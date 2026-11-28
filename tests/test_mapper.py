@@ -156,7 +156,7 @@ def test_llm_only_for_leftovers_and_logged(km):
     summary = Mapper(km, llm=fake, llm_below=0.4).run(recs, store, "t")
     asked = [r.name for r in fake.requests]
     assert "MAT" not in asked and "Zork" in asked
-    assert all(len(r.candidates) <= 5 for r in fake.requests)
+    assert all(len(r.candidates) <= 15 for r in fake.requests)  # mapper.llm.widen: name, template, parent, functions
     logged = store.conn.execute("SELECT COUNT(*), SUM(cost_usd) FROM llm_calls").fetchone()
     assert logged[0] == summary["llm_calls"] == len(fake.requests)
     nodes = {n["label"]: n for n in store.nodes("t", "point")}

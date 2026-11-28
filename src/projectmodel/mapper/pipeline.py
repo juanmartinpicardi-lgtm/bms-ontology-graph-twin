@@ -325,7 +325,9 @@ class Mapper:
             r = rec_by_pid[pid]
             eq = groups.get(member.get(pid, ""))
             # The rules' final class first, its name runners-up, then what the template and the model add (widen).
-            cands = widen(self.km, [cls, *(c for c, _ in guesses[pid].alternatives)], eq.template if eq else None)
+            # A fallback guess (no class name matched) has no candidates: the model is not asked to guess blind.
+            alts = guesses[pid].alternatives
+            cands = widen(self.km, [cls, *(c for c, _ in alts)], eq.template if eq else None) if alts else []
             req = LLMRequest(r.name, r.path, eq.cls if eq else None, cands)
             ans = self.llm.classify_point(req)
             if ans is None:

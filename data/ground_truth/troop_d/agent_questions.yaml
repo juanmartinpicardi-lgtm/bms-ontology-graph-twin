@@ -56,10 +56,13 @@ questions:
         text: The economizer's 60 °F maximum mixed air temperature has no setpoint point (MA-SP is the preheat's 55 °F)
         answer: ['60', 'mixed air|economi']
         cite: ['seq:air-handling-unit/G', 'check:setpoint.G|*', 'issue:*']
+      # Optional since Q1 (28 Nov 2026): the setup's context rules now class CHWV-O as Valve_Position_Command, as the key
+      # does, so the defect this fact describes is gone when the rules run.
       - id: valve-class
         text: The chilled water valve output CHWV-O is classed as a flow sensor, which does not fit an output (unsure class)
         answer: ['CHWV-O|chilled water valve|cooling valve', 'sensor|class']
         cite: ['check:class|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O', 'pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O']
+        optional: true
       - id: fire-alarm-gap
         text: Section L shuts the fans down on fire alarm, but the unit has no fire alarm input
         answer: ['fire alarm']
@@ -162,10 +165,12 @@ questions:
         text: The BMS has two lab exhaust fans, EF-LAB-1 and EF-LAB-2, each with its own points
         answer: ['EF-LAB-?1', 'EF-LAB-?2']
         cite: ['unit:EFLAB1', 'unit:EFLAB2', 'check:*|unit:EFLAB?', 'check:*|pt:TROOPD-NAE01/FC-1.EF-LAB-*']
+      # Optional since Q1: the context rules now class EF-LAB-n-SPD (a BO) as Fan_Speed_Command, as the key does.
       - id: speed-output
         text: Each fan's speed output (EF-LAB-n-SPD, a BO) is classed as a speed sensor
         answer: ['SPD|speed', 'output|sensor|class']
         cite: ['check:class|pt:TROOPD-NAE01/FC-1.EF-LAB-*']
+        optional: true
       - id: roof-location
         text: The EF-LAB unit from the drawings fails the Brick location shape (floor:RF is not a Location)
         answer: ['RF|roof|location']

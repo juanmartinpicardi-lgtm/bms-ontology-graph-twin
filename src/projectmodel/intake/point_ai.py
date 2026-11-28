@@ -20,7 +20,8 @@ mapper uses (`mapper/llm.py`):
    dev sets decide whether agreement is auto-accepted. When they differ, the fact stays below review (SPLIT_CAP).
    `PM_AI_VOTE=off` asks one model, as before.
 
-With PM_AI=off or no credentials nothing is called and the facts are exactly the rules' facts.
+With PM_AI=off or no credentials nothing is called and the facts are exactly the rules' facts (the context
+rules below are rules: they run either way).
 """
 from __future__ import annotations
 

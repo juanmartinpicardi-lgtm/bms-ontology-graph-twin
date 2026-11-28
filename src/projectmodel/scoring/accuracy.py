@@ -69,6 +69,16 @@ def point_classes(reports: Path) -> list[dict]:
         rules_row = next((r for r in (rules_report or {}).get("rows", []) if r.get("set") == s), None)
         systems = [r for r in (pc or {}).get("rows", []) if r["kind"] == "system" and r["set"] == s]
         rules_pct = rules_row["exact_pct"] if rules_row else None
+        if systems and rules_row:
+            # Rules alone is a setup too (the mapper's default asks no model): it competes with rules + each model.
+            a = rules_row.get("auto_accept", {}).get("calibrated", {})
+            systems = [*systems, {"label": rules_row["label"] + " alone", "model": "rules alone", "set": s,
+                                  "exact_pct": rules_pct, "right_or_broader_pct": rules_row["right_or_broader_pct"],
+                                  "auto": {"threshold": rules_row["auto_accept"]["threshold"], "n": a.get("n", 0),
+                                           "pct": a.get("pct"), "wrong": a.get("wrong", 0),
+                                           "right_pct": _pct(a.get("n", 0) - a.get("wrong", 0), a.get("n", 0))},
+                                  "review": rules_row["n"] - a.get("n", 0), "wrong": None,
+                                  "wrong_narrower_than_key": None, "exact_or_narrower_pct": None}]
         if systems:
             # The best row whose auto-accept band meets the target; else the best row.
             good = [r for r in systems if (r["auto"]["right_pct"] or 100) >= AUTO_TARGET]
@@ -76,9 +86,13 @@ def point_classes(reports: Path) -> list[dict]:
             auto = {"threshold": best["auto"]["threshold"], "n": best["auto"]["n"], "share_pct": best["auto"]["pct"],
                     "right_pct": best["auto"]["right_pct"], "wrong": best["auto"]["wrong"], "review": best["review"]}
             machine, label = best["exact_pct"], best["label"]
-            narrower, wrong = best["wrong_narrower_than_key"], best["wrong"]
+            # The key-coarseness count comes from the best row that has one (rules alone does not).
+            keyed = max((r for r in systems if r.get("wrong_narrower_than_key") is not None),
+                        key=lambda r: r["exact_or_narrower_pct"] or 0, default=None)
+            narrower, wrong = ((keyed["wrong_narrower_than_key"], keyed["wrong"]) if keyed else (None, None))
+            top_wrong = (keyed or {}).get("top_wrong") or []
             extra = {"right_or_broader_pct": best["right_or_broader_pct"],
-                     "exact_or_narrower_pct": best["exact_or_narrower_pct"],
+                     "exact_or_narrower_pct": (keyed or {}).get("exact_or_narrower_pct"),
                      "rows": {r["model"]: {"machine_pct": r["exact_pct"], "auto_n": r["auto"]["n"],
                                            "auto_right_pct": r["auto"]["right_pct"]} for r in systems}}
         elif rules_row:
@@ -87,18 +101,22 @@ def point_classes(reports: Path) -> list[dict]:
             auto = {"threshold": rules_row.get("auto_accept", {}).get("threshold"), "n": a.get("n", 0),
                     "share_pct": a.get("pct"), "right_pct": right, "wrong": a.get("wrong")}
             machine, label, narrower, wrong, extra = rules_pct, rules_row["label"], None, None, {}
+            top_wrong = []
         else:
             continue
         why, closes = [], []
         if machine is not None and machine < FLOOR:
             if s.startswith("alpha"):
+                if best.get("model") == "rules alone" and len(systems) > 1:
+                    why.append("Every model tried scores lower than the rules alone on this key: the models "
+                               "choose the more exact Brick class, the key holds the coarser one.")
                 if narrower:
                     why.append(f"{narrower} of the {wrong} wrong points are a more exact class than Alpha's answer key: "
                                "the key was converted from Haystack tags, which cannot say 'position' or 'run' (a "
                                "0-100% damper command is keyed Damper_Command; the machine says "
                                "Damper_Position_Command). Exact or narrower: "
                                f"{extra.get('exact_or_narrower_pct')}%.")
-                for name, got, key, n in (best.get("top_wrong") or [])[:3] if systems else []:
+                for name, got, key, n in top_wrong[:3]:
                     if n >= 10:
                         why.append(f"{n} wrong points are one name, '{name}': the machine says {got}, the key "
                                    f"says {key}.")

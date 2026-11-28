@@ -71,7 +71,8 @@ class Router:
         """Two models to vote (plan-delivery §6.8 item 3): the first enabled model of each family, in the order given
         (Claude and Gemini make different mistakes). When only one family answers on this project, its first two
         enabled models. Fewer than two enabled: what there is (the vote then degrades to one model's answer)."""
-        on = [k for k in dict.fromkeys(keys) if k not in self.not_enabled and k in MODELS]
+        on = [k for k in dict.fromkeys(keys) if k not in self.not_enabled and k in MODELS
+              and (not self._given or MODELS[k].family in self._providers)]  # a test router: its providers only
         firsts: dict[str, str] = {}
         for k in on:
             firsts.setdefault(MODELS[k].family, k)

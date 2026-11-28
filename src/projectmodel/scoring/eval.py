@@ -34,6 +34,13 @@ SETS = {
     "learning": ["alpha/names_paths"],  # the learning loop (W10): its own module, scoring/learning.py
 }
 HELD_OUT = {"liberty_boe"}
+# The bake-off's default models (plan-delivery §6.8 item 2): the strongest of both families, then the vote. A model
+# this GCP project has not enabled is skipped after one failed call and the report says why.
+BAKEOFF = {
+    "point_class": ["opus", "fable", "argon", "hydrogen", "vote"],
+    "plan_meaning": ["opus", "fable", "argon", "hydrogen"],
+    "sequence_read": ["opus", "fable", "argon", "hydrogen"],
+}
 
 
 def _km():
@@ -575,7 +582,7 @@ def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None =
         from ..ai.calls import Router
         from ..ai.jobs import get_job
 
-        models = models or [*get_job("point_class").chain, *get_job("point_class").contender]
+        models = models or BAKEOFF["point_class"]
         router = router or Router()
         if not router.ready:
             out["skipped"] = [{"model": m, "why": router.why_not_ready() or "model calls are off"} for m in models]
@@ -584,7 +591,12 @@ def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None =
             if store is None:
                 from ..db.store import Store
                 store = Store(ROOT / "data/kg.sqlite")
+            if not router.learnt:
+                router.learn(store)  # skip the models the call log says this project cannot call
+            answered: list[str] = []
             for m in models:
+                if m == "vote":  # the strongest pair among the models that answered in this run
+                    m = "vote:" + "+".join(router.pick_pair(answered or list(models)))
                 per_set, skipped = {}, None
                 for s in sets:
                     its, cost = point_class_items(s, m, router, store, log, max_questions)
@@ -596,6 +608,8 @@ def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None =
                     out["skipped"].append({"model": m, "why": skipped})
                     log(f"point_class: {skipped}")
                     continue
+                if not m.startswith("vote"):
+                    answered.append(m)
                 # A model's calibration is measured per answer: one question is one judgment, however many typicals
                 # it is applied to (Troop D asks once for 100+ boxes). Points get their question's calibrated value.
                 questions = by_question([i for its, _ in per_set.values() for i in its if i["answered"]])
@@ -640,7 +654,8 @@ def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None =
             c = cal.fit(job, fit_items)
             p = cal.save(c, {"sets": sets, "n": len(fit_items), "k_folds": K_FOLDS, "min_n": cal.MIN_N,
                              "strata": sorted(k for k in c.curves if k != "*"),
-                             "heldout_worst_gap": {r["label"]: r["calibrated_worst_gap"] for r in out["rows"]}})
+                             "heldout_worst_gap": {r["label"]: r.get("calibrated_worst_gap") for r in out["rows"]
+                                                   if r["kind"] != "system"}})
             out["calibration_after"] = c.ref
             log(f"{job}: calibration {c.ref} written to {p.relative_to(ROOT)}")
     return out
@@ -867,7 +882,7 @@ def plan_meaning_rows(sets: list[str], models: list[str] | None, *, router=None,
                      "exact_pct": rules[s]["pct"], "raw": [], "calibrated": [], "calibrated_worst_gap": None,
                      "raw_worst_gap": None, "verdict": {"says": "rules alone"}})
     job = get_job("plan_meaning")
-    models = models or list(dict.fromkeys([*job.chain, *job.contender]))
+    models = models or BAKEOFF["plan_meaning"]
     router = router or Router()
     if not router.ready:
         skipped = [{"model": m, "why": router.why_not_ready() or "model calls are off"} for m in models]
@@ -1057,7 +1072,7 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
         rules["verdict"] = {"says": "rules: the baseline"}
         rules.pop("_labels")
         out["rows"].append(rules)
-        models_ = models or [*get_job(job).chain, *get_job(job).contender]
+        models_ = models or BAKEOFF[job]
         router = router or Router()
         if not router.ready:
             out["skipped"] += [{"model": m, "why": router.why_not_ready() or "model calls are off"} for m in models_]
