@@ -34,7 +34,7 @@ families:
                    spec_sections: ["233619"]}
   fume_hood:      {brick_class: Equipment, schedule_words: [CANOPY HOOD, SNORKEL HOOD, FUME HOOD], spec_sections: ["115313"]}
   hydronic_specialty: {brick_class: Equipment, schedule_words: [HYDRONIC SPECIALTIES, AIR SEPARATOR, EXPANSION TANK,
-                   BUFFER TANK], spec_sections: ["232116"]}
+                   BUFFER TANK], spec_sections: ["232116", "232114"]}
   water_treatment: {brick_class: Equipment, schedule_words: [GLYCOL FEED, CHEMICAL FEED, SHOT FEEDER], spec_sections: ["2325"]}
   valve:          {brick_class: Valve, unit: false, schedule_words: [CONTROL VALVE], spec_sections: ["230923.11"]}
   controller:     {brick_class: Field_Controller, unit: false, schedule_words: [], spec_sections: ["230923"]}

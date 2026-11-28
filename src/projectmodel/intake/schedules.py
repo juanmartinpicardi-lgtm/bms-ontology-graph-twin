@@ -64,7 +64,7 @@ def read(paths: list[tuple[Path, str]], plan_tags: dict[str, dict], log) -> list
                 continue
             got = [_row_fact(r, _title_for(r, titles), src) for r in rows]
             for f, r in zip(got, rows):  # manufacturer, model, basis of design read by their column headers
-                if f:
+                if f and "make" not in f["data"]["attrs"]:  # a layout's own make and model come first
                     a = f["data"]["attrs"]
                     a.update({k: v for k, v in make_model(ws, r.words[0], rows=[x.words[0] for x in rows]).items()
                               if k not in a})

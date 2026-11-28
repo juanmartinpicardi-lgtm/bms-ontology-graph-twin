@@ -59,3 +59,25 @@ manufacturers:
   - {name: Vibro-Acoustics, aliases: [VIBRO ACOUSTICS, VIBRO-ACOUSTICS], sites: [vibro-acoustics.com],
      families: [accessory]}
   - {name: Ruskin, aliases: [RUSKIN], sites: [ruskin.com], families: [accessory]}
+  # Named in the dev sets' schedules (makes and approved alternates) with no vendor id checked
+  - {name: American Wheatley, aliases: [WHEATLEY, AMERICAN WHEATLEY], sites: [amwheatley.com], families: [hydronic_specialty, water_treatment]}
+  - {name: Carel, aliases: [CAREL], sites: [carel.com], families: [humidifier]}
+  - {name: Markel, aliases: [MARKEL], sites: [marleymep.com], families: [unit_heater]}
+  - {name: Car-Mon, aliases: [CARMON, CAR-MON], sites: [carmonproducts.com], families: [fume_hood]}
+  - {name: Monoxivent, aliases: [MONOXIVENT], sites: [monoxivent.com], families: [fume_hood]}
+  - {name: Ventaire, aliases: [VENTAIRE], sites: [ventaire.com], families: [fume_hood]}
+  - {name: Fulton, aliases: [FULTON, FULTON ENDURA], sites: [fulton.com], families: [boiler]}
+  - {name: Cleaver-Brooks, aliases: [CLEAVER BROOKS, CLEAVER-BROOKS, CLEAVER BROOKS CLEARFIRE], sites: [cleaverbrooks.com], families: [boiler]}
+  - {name: AERCO, aliases: [AERCO], sites: [aerco.com], families: [boiler]}
+  - {name: Acme, aliases: [ACME], sites: [acmefan.com], families: [exhaust_fan]}
+  - {name: PennBarry, aliases: [PENNBARRY], sites: [pennbarry.com], families: [exhaust_fan]}
+  - {name: Twin City Fan, aliases: [TWIN CITY FAN, TWIN CITY FAN COMPANIES], sites: [tcf.com], families: [exhaust_fan]}
+  - {name: Lennox, aliases: [LENNOX], sites: [lennox.com], families: [split_system, rtu]}
+  - {name: Mitsubishi Electric, aliases: [MITSUBISHI, MITSUBISHI ELECTRIC], sites: [mitsubishicomfort.com], families: [split_system]}
+  - {name: Panasonic, aliases: [PANASONIC], sites: [panasonic.com], families: [split_system]}
+  - {name: Samsung, aliases: [SAMSUNG], sites: [samsunghvac.com], families: [split_system]}
+  - {name: Brasch, aliases: [BRASCH], sites: [braschenv.com], families: [unit_heater]}
+  - {name: Ouellet, aliases: [OUELLET], sites: [ouellet.com], families: [unit_heater]}
+  - {name: Chromalox, aliases: [CHROMALOX], sites: [chromalox.com], families: [unit_heater]}
+  - {name: USA Coil, aliases: [USA COIL], sites: [usacoil.com], families: [coil]}
+  - {name: MK Plastics, aliases: [MK PLASTICS], sites: [mkplastics.com], families: [exhaust_fan]}
