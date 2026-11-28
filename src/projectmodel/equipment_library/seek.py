@@ -147,7 +147,8 @@ def candidate_classes(family: str | None, km) -> list[str]:
     words = FAMILY_WORDS.get(family or "", [])
     out += [c for c in km.by_kind("point") if any(w in c for w in words)]
     out += GENERIC
-    return [c for c in dict.fromkeys(out) if c in km.classes][:70]
+    out += sorted(km.by_kind("point"))  # the knowledge model's point subset (about 100), never all of Brick
+    return [c for c in dict.fromkeys(out) if c in km.classes][:150]
 
 
 def check_seek(out: Any, values: dict) -> str | None:
@@ -275,6 +276,10 @@ def seek(make: str, model: str, lib: Library, *, family: str | None = None, urls
               "candidates": "\n".join(cands),
               "pages": "\n\n".join(f"[{k}]\n{v}" for k, v in page_text.items()),
               "candidate_list": cands, "page_text": page_text}
+    if store is None:  # every model call is logged (ai/calls.py), in the app's store under project "library"
+        from ..db.store import Store
+        from .catalog import ROOT
+        store = Store(ROOT / "data" / "kg.sqlite")
     res = run_job("library_seek", values, router=router, store=store, project="library")
     out = res.output
     points = [PointRow(p["name"], p["object"].replace(" ", ""), p["protocol"], p["class"], p["units"], p["access"],

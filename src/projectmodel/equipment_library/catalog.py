@@ -158,6 +158,12 @@ class Library:
                 if e.kind == "model" and e.status != "rejected" and e.manufacturer == m.name and e.matches(model)]
         return min(hits, key=lambda e: (not e.approved, -max((len(p) for p in e.model_codes), default=0)), default=None)
 
+    def make_only(self, manufacturer: str | None, family: str | None) -> Entry | None:
+        """A proposal that names only a make for a family ("Temtrol air handler, model to confirm")."""
+        m = self.manufacturer(manufacturer)
+        return next((e for e in self.entries.values() if m and e.kind == "model" and not e.model_codes
+                     and e.manufacturer == m.name and e.family == family and e.status != "rejected"), None)
+
     def representative(self, family: str | None) -> Entry | None:
         return next((e for e in self.entries.values() if e.kind == "representative" and e.family == family), None)
 
@@ -300,8 +306,8 @@ def _check_entry(e: Entry, eid: str, lib: Library, km) -> list[str]:
     if e.kind == "model":
         if not lib.manufacturer(e.manufacturer):
             out.append(f"manufacturer {e.manufacturer!r} is not in manufacturers.yaml")
-        if not e.model_codes:
-            out.append("a model entry needs model_codes")
+        if not e.model_codes and e.status != "proposed":
+            out.append("an approved model entry needs model_codes (a proposal may name only the make)")
     elif e.model_codes:
         out.append("a representative entry has no model codes")
     docs = {d.id: d for d in e.documents}

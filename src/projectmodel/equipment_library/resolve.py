@@ -68,6 +68,7 @@ class Choice:
     why: str = ""
     field_wiring: bool = False     # true only with an approved model entry that has a point list
     agree: list[str] = field(default_factory=list)  # other rungs that say the same
+    pending: str | None = None     # a proposed entry for this make (model to confirm), while the representative serves
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -111,11 +112,14 @@ def resolve(unit: str, family: str | None, evidence: list[Evidence], lib: Librar
     if agree:
         conf = min(0.99, conf + 0.02 * len(agree))
     rep = None if entry else lib.representative(family)
-    needs_seek = bool(make and model and entry is None)
+    pending = lib.make_only(make, family) if make and not entry else None
+    needs_seek = bool(make and model and (entry is None or not entry.has_point_list))
     src = decide.src
     why = f"{decide.kind.title()} says {make or '?'} {model or ''}".strip()
     if entry:
         why += f": library entry {entry.id} ({entry.status})"
+        if needs_seek:
+            why += ", no point list yet: library_seek can read one"
     elif needs_seek:
         why += ": no library entry yet, library_seek can propose one"
     else:
@@ -123,7 +127,8 @@ def resolve(unit: str, family: str | None, evidence: list[Evidence], lib: Librar
     return Choice(unit, family, make, model, entry.id if entry else (rep.id if rep else None), entry is None,
                   needs_seek, (entry or rep).status if (entry or rep) else None, decide.kind, decide.rank,
                   candidates, round(conf, 3), decide.method, src, why=why,
-                  field_wiring=bool(entry and entry.approved and entry.has_point_list), agree=agree)
+                  field_wiring=bool(entry and entry.approved and entry.has_point_list), agree=agree,
+                  pending=pending.id if pending else None)
 
 
 def _same(lib: Library, e: Evidence, make: str | None, model: str | None) -> bool:
