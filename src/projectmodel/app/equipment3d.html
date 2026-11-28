@@ -325,7 +325,7 @@ const modelUpdate = model.update;
 model.update = (t, dt) => modelUpdate?.(t, flowOn ? dt : 0);
 tick();
 window.__sim = { sim, state: () => simState, seconds: () => simSeconds };
-if (DATA.embed) document.body.classList.add("embed");
+if (DATA.embed || new URLSearchParams(location.search).has("embed")) document.body.classList.add("embed");
 if (DATA.tools) document.body.classList.add("tools");
 
 // ---- view modes, wired to the mode bar and to the command API -------------------------------------------------

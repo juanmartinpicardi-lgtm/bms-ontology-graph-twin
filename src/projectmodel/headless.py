@@ -51,7 +51,8 @@ class PageError(RuntimeError):
 
 class Page:
     def __init__(self, ws_url: str):
-        self.ws = connect(ws_url, max_size=64 * 2**20, open_timeout=20)
+        self._conn = connect(ws_url, max_size=64 * 2**20, open_timeout=20)
+        self.ws = self._conn.__enter__()
         self._ids = itertools.count(1)
         self.console: list[dict] = []
         self.send("Runtime.enable")
@@ -140,7 +141,7 @@ class Page:
 
     def close(self) -> None:
         try:
-            self.ws.close()
+            self._conn.__exit__(None, None, None)
         except Exception:
             pass
 
