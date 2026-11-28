@@ -830,3 +830,200 @@ table.plain tr:last-child td {
   color: var(--mute);
   font-size: var(--fs-xs);
 }
+
+/* lists: equipment, tree, links ------------------------------------------------------------------------------- */
+.eq-row,
+.tree-row,
+.edge-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--r-sm);
+  font: inherit;
+  font-size: var(--fs);
+  transition: background var(--t-fast) var(--ease);
+}
+.eq-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+  padding: 7px 10px;
+}
+.tree-row {
+  height: 28px;
+  padding-right: 8px;
+  user-select: none;
+}
+.edge-row {
+  height: 26px;
+  padding: 0 6px;
+}
+.eq-row:hover,
+.tree-row:hover,
+.edge-row:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.eq-row.on,
+.tree-row.on {
+  background: var(--accent-soft);
+  color: var(--text);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.tree-row.rejected .ellipsis,
+.edge-row.rejected .ellipsis {
+  text-decoration: line-through;
+  color: var(--faint);
+}
+.twisty {
+  display: inline-flex;
+  width: 14px;
+  flex: none;
+  color: var(--mute);
+}
+.twisty svg {
+  transition: transform var(--t-fast) var(--ease);
+}
+.faint {
+  color: var(--faint);
+}
+.text {
+  color: var(--text);
+}
+
+/* project cards ---------------------------------------------------------------------------------------------- */
+.pcard {
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.pcard:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
+}
+
+/* the guided setup ------------------------------------------------------------------------------------------- */
+.steps-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+.steps-line li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.steps-line .n,
+.step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.step-n.done {
+  background: var(--good-soft);
+  color: var(--good);
+}
+.step-n.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  background: none;
+  border-radius: var(--r);
+  text-align: left;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs);
+}
+.step-item:hover {
+  background: var(--surface-2);
+}
+.step-item.on {
+  background: var(--accent-soft);
+}
+.step-item.on .step-n:not(.done) {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: 18px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--sunken);
+  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.drop.on,
+.page.dropping {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.log {
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 10px 14px 12px;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--text-2);
+  white-space: pre-wrap;
+}
+.q-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+}
+details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 14px;
+  color: var(--mute);
+  transition: transform var(--t-fast) var(--ease);
+}
+details[open] > summary::before {
+  transform: rotate(90deg);
+}

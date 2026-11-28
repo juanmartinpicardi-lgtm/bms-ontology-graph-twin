@@ -37,6 +37,7 @@ from .deps import DB
 
 ROOT = Path(__file__).resolve().parents[3]
 WEB = ROOT / "web/dist"
+FONTS = ROOT / "src/projectmodel/app/static/fonts"
 log = logging.getLogger("projectmodel.api")
 
 
@@ -98,6 +99,8 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
     async def http_error(request: Request, exc: HTTPException):
         return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)
 
+    if FONTS.is_dir():  # the app's typeface, shared with the Streamlit app and the viewers
+        app.mount("/fonts", StaticFiles(directory=FONTS), name="fonts")
     if serve_web and WEB.is_dir():
         app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
 
