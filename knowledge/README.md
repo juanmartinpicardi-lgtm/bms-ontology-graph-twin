@@ -33,3 +33,9 @@ project's scopes on their next run. `PM_KNOWLEDGE_DIR` points everything at a co
 `scripts/learning_loop.py` uses one, so nothing here changes).
 
 Check every file: `.venv/bin/python -m pytest tests/test_memory.py`.
+
+Memory layer (D5, `src/projectmodel/journal.py`, `memory.py`, `curator.py`): with a person's consent, every action is
+an episode in their journal. Facts and preferences are remembered at once; rules are saved only when a person answers
+"Save this as a rule?" and picks a scope (this project, designer, contractor, customer, everywhere). A rule for
+everywhere goes to `skills/global/learned-conventions-global/` only if the dev-set score does not drop. Every entry
+and rule can be edited, paused (kept but not used: the `paused:` section of a rules file) and forgotten.

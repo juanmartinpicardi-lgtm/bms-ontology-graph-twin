@@ -688,6 +688,7 @@ def _mapper_dev_check(kind: str, entry: dict, pid: str) -> dict:
     from .conventions import LAYER_ORDER, Layer, apply_conventions, load_layers, scopes_for
     from .knowledge_model import load_knowledge_model
     from .mapper.pipeline import Mapper
+    from .scoring.learning import truth
     from .scoring.score import load_ground_truth, score_project
 
     bare = load_knowledge_model()
@@ -703,18 +704,34 @@ def _mapper_dev_check(kind: str, entry: dict, pid: str) -> dict:
                                                                               "instead_of")}, "id": pid}]
         extra = Layer("global", Path(f"proposal-{pid}.yaml"), rule, skill_name("global"))
         row = {"project": project}
+        gt = load_ground_truth(project.split("/")[0])
+        classes = {}
         for label, km in (("before", apply_conventions(bare, layers)),
                           ("after", apply_conventions(bare, sorted(
                               [*layers, extra], key=lambda la: LAYER_ORDER.index(la.scope.split("/")[0]))))):
             st = Store(":memory:")
             Mapper(km).run(_records(csv), st, project)
-            sc = score_project(st, project, load_ground_truth(project.split("/")[0]), km, 0.8)
+            sc = score_project(st, project, gt, km, 0.8)
             row[label] = {m: sc[m] for m in DEV_MEASURES}
+            classes[label] = {n["id"]: n["class"] for n in st.nodes(project, "point")}
+            key = truth(st, project, gt)
+        # Point by point: what the rule itself changed, against the answer key.
+        changed = [p for p in key if classes["before"].get(p) != classes["after"].get(p)]
+        row["rule"] = {"changed": len(changed),
+                       "fixed": sum(classes["after"][p] == key[p] for p in changed),
+                       "broke": sum(classes["before"][p] == key[p] for p in changed)}
+        row["rule"]["still_wrong"] = row["rule"]["changed"] - row["rule"]["fixed"] - row["rule"]["broke"]
         row["dropped"] = [m for m in DEV_MEASURES if (row["after"][m] or 0) < (row["before"][m] or 0)]
         sets.append(row)
-    dropped = [f"{r['project']} {m} {r['before'][m]} → {r['after'][m]}" for r in sets for m in r["dropped"]]
-    return {"measured": True, "ok": not dropped, "sets": sets,
-            "why": ("it lowers the dev-set score: " + "; ".join(dropped)) if dropped else "no dev-set score drops"}
+    why = [f"{r['project']} {m} {r['before'][m]} → {r['after'][m]}" for r in sets for m in r["dropped"]]
+    for r in sets:
+        x = r["rule"]
+        if x["broke"]:
+            why.append(f"{r['project']}: it makes {x['broke']} right points wrong")
+        if x["changed"] and x["fixed"] <= x["still_wrong"]:
+            why.append(f"{r['project']}: of {x['changed']} points it changes, only {x['fixed']} become right")
+    return {"measured": True, "ok": not why, "sets": sets,
+            "why": ("it lowers the dev-set score: " + "; ".join(why)) if why else "no dev-set score drops"}
 
 
 # kind -> check. A package that adds a rule kind with a dev-set score registers it here (D3: the I/O plan's edits).
