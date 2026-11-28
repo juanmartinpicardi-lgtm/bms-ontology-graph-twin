@@ -1,0 +1,43 @@
+# Equipment families: how the library sorts units, and how a unit's family is recognised in a project's documents.
+#
+#   brick_class      the knowledge-model class an entry of this family has (validated on load)
+#   template         our equipment template (knowledge_model/templates/), when there is one
+#   schedule_words   words of a schedule title that mean this family (the longest match wins: "FAN COIL" beats "FAN")
+#   spec_sections    MasterFormat numbers (Division 23) whose section is about this family; prefixes match
+#   unit             true: a piece of equipment the library resolves a make and model for. false: listed in schedules
+#                    but not a unit (grilles, louvers, attenuators): skipped
+#
+# A family with no template still gets library entries (a humidifier's manual); its points come from the library only.
+
+families:
+  chiller:        {brick_class: Chiller, template: chiller, schedule_words: [CHILLER], spec_sections: ["2364"]}
+  boiler:         {brick_class: Boiler, template: boiler, schedule_words: [BOILER], spec_sections: ["2352"]}
+  pump:           {brick_class: Pump, template: pump, schedule_words: [PUMP], spec_sections: ["232123"]}
+  ahu:            {brick_class: AHU, template: ahu, schedule_words: [AIR HANDLING, AIR HANDLER, DOAS, DEDICATED OUTSIDE AIR,
+                   MAKEUP AIR, MAKE-UP AIR, ERV, ENERGY RECOVERY], spec_sections: ["237313", "237323", "237333", "2372"]}
+  rtu:            {brick_class: RTU, template: rtu, schedule_words: [ROOFTOP, PACKAGED ROOFTOP], spec_sections: ["237413", "2374"]}
+  vav:            {brick_class: VAV, template: vav, schedule_words: [VAV, TERMINAL UNIT, AIR TERMINAL],
+                   spec_sections: ["2336"]}
+  fcu:            {brick_class: FCU, template: fcu, schedule_words: [FAN COIL], spec_sections: ["238219"]}
+  exhaust_fan:    {brick_class: Exhaust_Fan, template: exhaust_fan, schedule_words: [EXHAUST FAN, LAB EXHAUST FAN, FAN],
+                   spec_sections: ["2334"]}
+  split_system:   {brick_class: Split_System, template: split_system, schedule_words: [SPLIT, MINI-SPLIT, VRF],
+                   spec_sections: ["238126", "238129"]}
+  unit_heater:    {brick_class: Unit_Heater, template: unit_heater, schedule_words: [UNIT HEATER, ELECTRIC HEATER,
+                   CABINET HEATER, CABINET UNIT HEATER], spec_sections: ["238239", "238233"]}
+  heat_exchanger: {brick_class: Heat_Exchanger, template: heat_exchanger, schedule_words: [HEAT EXCHANGER],
+                   spec_sections: ["2357"]}
+  cooling_tower:  {brick_class: Cooling_Tower, template: cooling_tower, schedule_words: [COOLING TOWER], spec_sections: ["2365"]}
+  humidifier:     {brick_class: Humidifier, schedule_words: [HUMIDIFIER], spec_sections: ["238413"]}
+  coil:           {brick_class: HVAC_Equipment, schedule_words: [REHEAT COIL, HEATING COIL, COOLING COIL], spec_sections: ["238216"]}
+  lab_valve:      {brick_class: Terminal_Unit, schedule_words: [ROOM SUPPLY VALVE, EXHAUST VALVE, AIR VALVE],
+                   spec_sections: ["233619"]}
+  fume_hood:      {brick_class: Equipment, schedule_words: [CANOPY HOOD, SNORKEL HOOD, FUME HOOD], spec_sections: ["115313"]}
+  hydronic_specialty: {brick_class: Equipment, schedule_words: [HYDRONIC SPECIALTIES, AIR SEPARATOR, EXPANSION TANK,
+                   BUFFER TANK], spec_sections: ["232116"]}
+  water_treatment: {brick_class: Equipment, schedule_words: [GLYCOL FEED, CHEMICAL FEED, SHOT FEEDER], spec_sections: ["2325"]}
+  valve:          {brick_class: Valve, unit: false, schedule_words: [CONTROL VALVE], spec_sections: ["230923.11"]}
+  controller:     {brick_class: Field_Controller, unit: false, schedule_words: [], spec_sections: ["230923"]}
+  vfd:            {brick_class: Variable_Frequency_Drive, schedule_words: [VFD, VARIABLE FREQUENCY DRIVE], spec_sections: ["262923"]}
+  accessory:      {brick_class: Equipment, unit: false, schedule_words: [GRILLE, DIFFUSER, REGISTER, LOUVER, ATTENUATOR,
+                   PENTHOUSE, GRD, LEGEND], spec_sections: ["2337", "233300"]}
