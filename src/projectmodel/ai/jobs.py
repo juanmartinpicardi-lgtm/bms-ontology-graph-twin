@@ -20,6 +20,7 @@ import jsonschema
 from ..db.store import Store
 from .. import file_ai as _file_ai
 from ..intake import sequence_ai as _sequence_ai
+from ..systest import author as _systest_author
 from .calls import Router, default_router
 from .providers import ModelError, ModelRequest, ModelUnavailable
 from .prompts import load_prompt
@@ -190,6 +191,9 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("document_digest", "Documents: what a file is", "hydrogen", ("argon",), ("sonnet",), prompt="document_digest",
         schema=_file_ai.DIGEST_SCHEMA, check=_file_ai.check_digest, max_tokens=3000, effort="low", status="built",
         people="Change the category if wrong"),
+    Job("systest_scenario", "System test: scenario from a sentence", "sonnet", ("hydrogen", "argon"), ("opus",),
+        prompt="systest_scenario", schema=_systest_author.SCHEMA, check=_systest_author.check, max_tokens=6000,
+        effort="low", status="built", people="Confirm the proposed scenario"),
 ]}
 
 

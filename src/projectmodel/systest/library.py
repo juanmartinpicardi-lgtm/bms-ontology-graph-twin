@@ -346,3 +346,47 @@ def systems(tests_dir: Path = TESTS_DIR) -> dict[str, dict]:
 
 def kinds_covered(system: dict) -> list[str]:
     return sorted({sc["kind"] for sc in system["scenarios"]})
+
+
+# a project's own scenarios ------------------------------------------------------------------------------------
+# Scenarios added for one building (systest.author: from a sentence) live in that project's file, never in the shared
+# library: data/systest/<project>.yaml, {system: [scenario, ...]}. They run alongside the library's.
+
+PROJECT_DIR = ROOT / "data/systest"
+
+
+def project_file(project: str, folder: Path | None = None) -> Path:
+    slug = re.sub(r"[^a-z0-9_-]+", "_", project.lower()).strip("_") or "project"
+    return (folder or PROJECT_DIR) / f"{slug}.yaml"
+
+
+def project_scenarios(project: str, folder: Path | None = None) -> dict[str, list[dict]]:
+    p = project_file(project, folder)
+    return (yaml.safe_load(p.read_text()) or {}) if p.exists() else {}
+
+
+def save_project_scenario(project: str, system: str, scenario: dict, folder: Path | None = None) -> Path:
+    """Add (or replace, by id) one scenario in the project's file."""
+    p = project_file(project, folder)
+    data = project_scenarios(project, folder)
+    data[system] = [s for s in data.get(system, []) if s["id"] != scenario["id"]] + [scenario]
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=120))
+    return p
+
+
+def with_project(project: str, lib: dict | None = None, folder: Path | None = None) -> dict[str, dict]:
+    """The library with the project's own scenarios added to their systems. A project scenario that no longer passes
+    the checks (the library changed under it) is left out with its problems listed in system['skipped']."""
+    lib = dict(lib if lib is not None else systems())
+    for name, extra in project_scenarios(project, folder).items():
+        if name not in lib:
+            continue
+        base = lib[name]
+        have = {s["id"] for s in base["scenarios"]}
+        keep, skipped = [], []
+        for sc in extra:
+            problems = check_scenario(sc, base) + ([f"{sc['id']}: the library has this id"] if sc["id"] in have else [])
+            (skipped.append({"id": sc.get("id"), "problems": problems}) if problems else keep.append(sc))
+        lib[name] = base | {"scenarios": base["scenarios"] + keep, "skipped": skipped}
+    return lib
