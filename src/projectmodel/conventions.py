@@ -4,7 +4,9 @@
     km2 = apply_conventions(km, layers)                        # new model; km and the files are untouched
     scopes_for("alpha/names_paths")                            # from conventions/projects.yaml
 
-Layering: knowledge model <- contractor <- customer <- site (layers are sorted into that order).
+Layering: knowledge model <- global <- designer <- contractor <- customer <- site (layers are sorted into that order).
+Only global and designer rules come from skills (learned rules saved "everywhere" or for a design firm); the others may
+also have a conventions/<scope>.yaml file.
   abbreviations       a later layer overrides a token or adds a new one
   equipment_patterns  extend the template's name patterns
   class_hints         extend; a later layer's hints are tried first; the same pattern text replaces an earlier one
@@ -33,13 +35,15 @@ import yaml
 from .knowledge_model import ROOT, ClassHint, IgnoreRule, KnowledgeModel, KnowledgeModelError
 
 CONV_DIR = ROOT / "conventions"
-LAYER_ORDER = ("contractor", "customer", "site")
+LAYER_ORDER = ("global", "designer", "contractor", "customer", "site")
 # provenance: who approved which learned entry (curator.py), keyed by entry; read by people, not by the mapper
+# paused: rules a person paused on the Memory page (memory.pause); kept in the file, never applied
 FILE_KEYS = {"scope", "description", "author", "abbreviations", "equipment_patterns", "class_hints", "ignore",
-             "provenance"}
+             "provenance", "paused"}
 # A class hint is {pattern, class}; a learned one also says who approved it and why, and may be scoped.
 HINT_KEYS = {"pattern", "class"}
-HINT_OPTIONAL = {"id", "template", "instead_of", "why", "approved_by", "approved_at", "evidence"}
+HINT_OPTIONAL = {"id", "template", "instead_of", "why", "approved_by", "approved_at", "evidence", "edited_by",
+                 "edited_at", "paused_by", "paused_at", "resumed_by", "resumed_at", "dev_score"}
 
 
 class ConventionError(KnowledgeModelError):
@@ -113,6 +117,8 @@ def scopes_for(project: str, conv_dir: Path = CONV_DIR, knowledge: Path | None =
     site = f"site/{project.split('/')[0]}"
     if site not in scopes and _has_rules(site, conv_dir, knowledge):
         scopes = [*scopes, site]
+    if "global" not in scopes and _has_rules("global", conv_dir, knowledge):
+        scopes = ["global", *scopes]  # rules a person saved for everywhere, after the dev-set check (curator.py)
     return [s for s in scopes if s.split("/")[0] in LAYER_ORDER and _has_rules(s, conv_dir, knowledge)]
 
 
@@ -123,8 +129,8 @@ def load_layers(scopes: list[str], conv_dir: Path = CONV_DIR, knowledge: Path | 
     for scope in scopes:
         kind = scope.split("/")[0]
         path = Path(conv_dir) / f"{scope}.yaml"
-        if kind not in LAYER_ORDER or scope.count("/") != 1:
-            problems.append(f"{scope}: scope must be <{'|'.join(LAYER_ORDER)}>/<name>")
+        if kind not in LAYER_ORDER or scope.count("/") != (0 if scope == "global" else 1):
+            problems.append(f"{scope}: scope must be global or <{'|'.join(LAYER_ORDER[1:])}>/<name>")
             continue
         skills = skill_rule_files(scope, "conventions.yaml", knowledge)
         if not path.exists() and not skills:
@@ -150,6 +156,7 @@ def learned_terms(project: str, conv_dir: Path = CONV_DIR, knowledge: Path | Non
     scopes = _listed(project, conv_dir)
     if (site := f"site/{project.split('/')[0]}") not in scopes:
         scopes.append(site)
+    scopes = ["global", *scopes]
     out = []
     for scope in scopes:
         for _, p in skill_rule_files(scope, "terms.yaml", knowledge):

@@ -4,6 +4,9 @@ Notes are context, never graph facts: they don't change classes or scores, and a
 touches them. They are keyed by node id (or "src|rel|dst" for an edge), which survive re-runs; if the
 target disappears from the graph the note is reported as orphaned, never dropped. No hard delete:
 editing changes the body, and a note leaves the active list by being resolved or superseded.
+
+Notes stay as they were said. Memory learns from them (curator.learn_from_notes): a naming note becomes a remembered
+fact, or a proposed abbreviation. Adding a note is an episode in the author's journal once they agreed.
 """
 
 from __future__ import annotations
@@ -41,6 +44,10 @@ def add_note(store: Store, project: str, target_kind: str, target_id: str, targe
             "INSERT INTO notes (project, target_kind, target_id, target_label, topic, body, author, source,"
             " source_ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (project, target_kind, target_id, target_label, topic, body.strip(), author.strip(), source, source_ref))
+    from . import journal  # the author's journal, when they agreed to be recorded (memory learns from notes)
+    journal.record(store, "note", author, f"Note on {target_label or project} ({topic}): {body.strip()[:160]}",
+                   {"note": cur.lastrowid, "target": [target_kind, target_id], "topic": topic, "source": source},
+                   project=project, action="add")
     return cur.lastrowid
 
 

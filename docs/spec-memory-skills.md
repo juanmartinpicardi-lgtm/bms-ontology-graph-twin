@@ -322,6 +322,22 @@ procedure: zone temperature → VAV damper and airflow → AHU discharge air →
 | M5 | **Curator.** Background job, proposal schema, checks, lanes, Pending tab, dev-score gate | Making the same fix 3 times in review produces a proposal; once approved, the 4th case is fixed by the rule; the dev score does not drop |
 | M6 | **Agent use.** Memory in the agent's context, `memory_search`, `skill_view`, `journal_search`, `propose` | The agent cites the memory entry or skill it used, and a correction in chat becomes a pending proposal |
 
+**Built in D5 (engine, 28 Nov 2026, plan-delivery §6.4).** The screens come in wave 5 (React); these functions are
+what they call.
+
+| Part | Where | What it does |
+|---|---|---|
+| Journal (M4) | `journal.py` | One episode per action: review, setup answer, agent question, rule saved or refused, memory change, note. FTS5 search. Nothing is recorded for a person until they say yes (`set_consent`); they can see, search and delete their own episodes, or switch recording off |
+| Write path (M2) | `memory.py` | Two lanes. **Remembered** (`remember`): facts and preferences, saved at once. **Rules**: only on a person's click (`curator.answer`), with a scope. Every entry and rule: `edit`, `pause`, `resume`, `forget`, checked before it is kept |
+| Triggers | `curator.after_episode` | The same fix (or the same signed edit, such as a setup answer) made twice asks "Save this as a rule?" (`curator.asks`) with the choices: this project, its designer, contractor and customer, everywhere, no |
+| Dev-set gate | `curator.dev_check` | A rule for everywhere is mapped on Alpha (both exports) with and without it. Refused when a score drops, when it makes a right point wrong, or when it fixes no more points than it leaves wrong. Kinds with no dev-set score (setup terms, edit rules) are not offered for everywhere |
+| Tribal knowledge | `curator.learn_from_notes`, `learn_from_conventions` | A naming note becomes a remembered fact, or a proposed abbreviation ("DA means discharge air"); a conventions file's description becomes a fact |
+| Agent (M6) | `agent_tools.MemoryTools` | `memory_search`, `journal_search` (the person's own only), `propose_memory` (remembered now; a rule waits for the click). Each turn is an episode |
+| Hooks | `review.py`, `intake/state.py` (`attach`), `notes.py`, `agent/chat.py` | Write the episodes. Saved setup-answer rules are applied when a step is read, with the rule id in the fact's `rules` |
+
+Tables `journal_consent`, `episodes`, `episodes_fts` sit apart from the graph tables, so the Postgres layer (F1) can
+move them on their own. Rules saved for everywhere live in `knowledge/skills/global/learned-conventions-global/`.
+
 Measures, added to the score report: corrections per 1,000 points on each new building (should fall), share of
 facts read by rules rather than models (should rise), proposals approved vs rejected, entries reverted.
 

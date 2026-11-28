@@ -14,8 +14,26 @@ Layout:
 
 Scopes layer from general to specific: global, designer, contractor, customer, site. Memory is capped per scope (the
 sum of the active entries' text); a file over its cap fails to load, so memory is merged rather than appended. Skill
-rules name knowledge-model classes, which are checked against the model the same way conventions are. Nothing here
-writes the files: changes arrive through the Memory page (M2) and the curator's approved proposals (M5).
+rules name knowledge-model classes, which are checked against the model the same way conventions are.
+
+The write API (plan-delivery §6.4, D5): what the Memory page and the agent call. Two lanes:
+
+    remembered   preferences and facts that do not change outputs: saved as people work, one click to forget
+                     remember(scope, text, author, kind="fact")          -> the new entry (dict)
+    rule         anything that changes how documents are read or outputs are built: never saved here directly. It is
+                 a proposal (curator.py) saved only on a person's click, with a scope; once saved it lives in a
+                 skill's rules/ file (knowledge/skills/<scope>/learned-conventions-<name>/rules/*.yaml)
+
+    items(project=None)                      every entry and rule, both lanes, as rows the page shows
+    get(item_id)                             one of them
+    edit(item_id, by, text=... | changes)    a memory entry's text or kind; a rule's pattern, class, words or value
+    pause(item_id, by) · resume(item_id, by) a paused item stays on the page but is not used
+    forget(item_id, by)                      gone from the files (git keeps the history)
+    edit_rules(project, area)                the saved edit rules for a project's scopes (read path for D3 and setup)
+
+Every write is checked before it is kept (scope, kind, cap, knowledge-model classes) and the file is left as it was
+when a check fails. With `store`, each write also lands in the person's journal (journal.py), when they agreed.
+An entry marked `locked` can be changed by a person, never by the curator or the agent (`actor`).
 """
 
 from __future__ import annotations
@@ -43,9 +61,9 @@ LAYERS = ("global", "designer", "contractor", "customer", "site")
 CAPS = {"global": 4000, "designer": 2500, "contractor": 2500, "customer": 2500, "site": 2500, "person": 1200}
 ENTRY_KINDS = ("principle", "fact", "preference", "warning")
 ENTRY_METHODS = ("human", "curator", "import")
-ENTRY_STATUS = ("active", "retired")
+ENTRY_STATUS = ("active", "paused", "retired")
 SKILL_STATUS = ("active", "draft", "retired")
-RULE_FILES = ("conventions.yaml", "tags.yaml", "layouts.yaml", "terms.yaml", "variants.yaml")
+RULE_FILES = ("conventions.yaml", "tags.yaml", "layouts.yaml", "terms.yaml", "variants.yaml", "edits.yaml")
 SECTIONS = ("When to use", "Procedure", "Pitfalls", "Verification")
 NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 SCOPE = re.compile(r"^(global|(designer|contractor|customer|site|person)/[a-z0-9]+(-[a-z0-9]+)*)$")
@@ -205,6 +223,12 @@ def _check_rules(skill: Skill, km: KnowledgeModel | None, where: str, problems: 
             problems.append(f"{where}/{rel}: not valid YAML: {e}")
             continue
         at = f"{where}/{rel}"
+        if p.name == "edits.yaml":
+            for i, er in enumerate(data.get("edits") or []):
+                if not isinstance(er, dict) or not er.get("id") or not er.get("area") \
+                        or not isinstance(er.get("when"), dict) or not isinstance(er.get("then"), dict):
+                    problems.append(f"{at}: edits[{i}] needs an id, an area, and `when` and `then` mappings")
+            continue
         if p.name == "layouts.yaml":
             for i, lay in enumerate(data.get("layouts") or []):
                 if not lay.get("title") or not isinstance(lay.get("columns"), list) or not lay["columns"]:
@@ -392,3 +416,416 @@ def load_knowledge(root: Path | None = None, km: KnowledgeModel | None = None,
     if problems:
         raise KnowledgeError(problems)
     return Knowledge(root, memory, skills, projects)
+
+
+# the write API (plan-delivery §6.4, D5) ------------------------------------------------------------------------------
+
+LANES = ("remembered", "rule")
+AUTO_KINDS = ("fact", "preference")   # what the remembered lane may save without asking
+ACTORS = ("person", "curator", "agent")
+RULE_KINDS = {"class_hints": "conventions.yaml", "abbreviations": "conventions.yaml", "terms": "terms.yaml",
+              "edits": "edits.yaml"}
+
+
+class MemoryWriteError(ValueError):
+    """A write that fails a check; the files are left as they were."""
+
+
+def _memory_path(scope: str, root: Path) -> Path:
+    kind = scope_kind(scope)
+    if scope == "global":
+        return root / "memory" / "global.yaml"
+    name = scope.split("/", 1)[1]
+    return root / ("people" if kind == "person" else f"memory/{kind}") / f"{name}.yaml"
+
+
+def _all_ids(root: Path) -> set[str]:
+    ids = set()
+    for p in [*(root / "memory").rglob("*.yaml"), *(root / "people").glob("*.yaml")]:
+        data = yaml.safe_load(p.read_text()) or {}
+        ids |= {str(e.get("id")) for e in data.get("entries") or [] if isinstance(e, dict)}
+    return ids
+
+
+def _next_id(root: Path) -> str:
+    nums = [int(i[2:]) for i in _all_ids(root) if re.fullmatch(r"m-\d+", i)]
+    return f"m-{max([0, *nums]) + 1:04d}"
+
+
+def _dump(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=116))
+
+
+def _write_checked(path: Path, data: dict, check) -> None:
+    """Write `data`, run `check()` (raises a list of problems), put the old text back when it fails."""
+    old = path.read_text() if path.exists() else None
+    _dump(path, data)
+    try:
+        problems = check()
+    except Exception:
+        problems = None
+        _restore(path, old)
+        raise
+    if problems:
+        _restore(path, old)
+        raise MemoryWriteError("; ".join(problems))
+
+
+def _restore(path: Path, old: str | None) -> None:
+    if old is None:
+        path.unlink(missing_ok=True)
+    else:
+        path.write_text(old)
+
+
+def _check_memory_file(path: Path, root: Path, scope: str) -> list[str]:
+    problems: list[str] = []
+    _load_memory(path, root, scope, problems)
+    return problems
+
+
+def _journal(store, person: str, action: str, item: dict, detail: dict | None = None, project: str = "") -> None:
+    if store is None:
+        return
+    from . import journal
+    journal.record(store, "memory", person, f"{action.capitalize()} {item['lane']} {item['id']}: {item['text'][:120]}",
+                   {"item": item["id"], "lane": item["lane"], "scope": item["scope"], **(detail or {})},
+                   project=project, action=action, scopes=[item["scope"]])
+
+
+def remember(scope: str, text: str, author: str, kind: str = "fact", *, source: dict | None = None,
+             actor: str = "person", knowledge: Path | None = None, store=None, project: str = "",
+             person: str | None = None) -> dict:
+    """The remembered lane: a preference or a fact that does not change outputs, saved now. A person may also write a
+    principle or a warning (their click is the approval); the curator and the agent may write facts and preferences
+    only. The same text in the same scope is not saved twice. Over the scope's cap: refused (merge or forget first).
+    Returns the entry as `get` shows it."""
+    root = Path(knowledge) if knowledge is not None else knowledge_dir()
+    text = " ".join((text or "").split())
+    if not SCOPE.match(scope or ""):
+        raise MemoryWriteError(f"scope {scope!r} is not global or <designer|contractor|customer|site|person>/<name>")
+    if not text:
+        raise MemoryWriteError("a memory entry needs text")
+    if not author.strip():
+        raise MemoryWriteError("a memory entry needs who taught it")
+    if actor not in ACTORS:
+        raise MemoryWriteError(f"actor must be one of {ACTORS}")
+    if kind not in ENTRY_KINDS:
+        raise MemoryWriteError(f"kind must be one of {ENTRY_KINDS}")
+    if actor != "person" and kind not in AUTO_KINDS:
+        raise MemoryWriteError(f"a {kind} changes how we work: only a person writes one (the {actor} may propose it)")
+    path = _memory_path(scope, root)
+    data = (yaml.safe_load(path.read_text()) or {}) if path.exists() else {"scope": scope, "entries": []}
+    entries = data.setdefault("entries", []) or []
+    data["entries"] = entries
+    for e in entries:
+        if " ".join(str(e.get("text", "")).split()).lower() == text.lower():
+            return _entry_item(scope, e, path, root)
+    raw = {"id": _next_id(root), "kind": kind, "text": text, "source": source or {},
+           "method": "human" if actor == "person" else "curator", "author": author.strip(), "status": "active",
+           "locked": False, "created": date.today().isoformat(), "used": 0}
+    entries.append(raw)
+    _write_checked(path, data, lambda: _check_memory_file(path, root, scope))
+    item = _entry_item(scope, raw, path, root)
+    _journal(store, person or author, "remember", item, project=project)
+    return item
+
+
+def _entry_item(scope: str, e: dict, path: Path, root: Path) -> dict:
+    return {"id": str(e["id"]), "lane": "remembered", "scope": scope, "kind": e.get("kind"),
+            "text": " ".join(str(e.get("text", "")).split()), "status": e.get("status", "active"),
+            "author": str(e.get("author", "")), "method": e.get("method"), "created": str(e.get("created", "")),
+            "source": e.get("source") or {}, "locked": bool(e.get("locked", False)), "used": int(e.get("used", 0)),
+            "file": _rel(path, root)}
+
+
+# rules: entries of the learned-conventions skills ------------------------------------------------------------------
+
+def rule_files(root: Path) -> list[tuple[str, Path]]:
+    """(scope, path) of every rules file of a learned-conventions skill, global included."""
+    out = []
+    for f in sorted((root / "skills").rglob("learned-conventions-*/rules/*.yaml")):
+        rel = f.relative_to(root / "skills").parts
+        out.append(("/".join(rel[:-3]), f))
+    return out
+
+
+def _rule_text(kind: str, e: dict) -> str:
+    if kind == "class_hints":
+        return " ".join([f"Names matching `{e['pattern']}` are {e['class']}",
+                         *([f"on {e['template']} equipment"] if e.get("template") else []),
+                         *([f"instead of {e['instead_of']}"] if e.get("instead_of") else [])])
+    if kind == "abbreviations":
+        words = e["words"]
+        shown = " ".join(map(str, words)) if words and not isinstance(words[0], list) else str(words or "no meaning")
+        return f"“{e['token']}” in a name means {shown}"
+    if kind == "terms":
+        return f"Points described as “{e['phrase']}” are {e['class']}"
+    when = ", ".join(f"{k} {v!r}" for k, v in (e.get("when") or {}).items())
+    then = ", ".join(f"{k} {v!r}" for k, v in (e.get("then") or {}).items())
+    return f"In {e.get('area')}: when {when}, set {then}"
+
+
+def _rules_in(data: dict, section: dict | None = None) -> list[tuple[str, dict]]:
+    """(kind, entry) for each rule in a rules file (or its paused section). Entries carry their id and stamp."""
+    d = data if section is None else section
+    prov = data.get("provenance") or {}
+    out = []
+    for h in d.get("class_hints") or []:
+        if h.get("id"):
+            out.append(("class_hints", dict(h)))
+    for tok, words in (d.get("abbreviations") or {}).items():
+        pv = prov.get(f"abbreviations.{tok}") or {}
+        if pv.get("id"):
+            out.append(("abbreviations", {"token": str(tok), "words": words, **pv}))
+    for phrase, cls in (d.get("terms") or {}).items():
+        pv = prov.get(phrase) or {}
+        if pv.get("id"):
+            out.append(("terms", {"phrase": str(phrase), "class": cls, **pv}))
+    for er in d.get("edits") or []:
+        if er.get("id"):
+            out.append(("edits", dict(er)))
+    return out
+
+
+def _rule_item(scope: str, kind: str, e: dict, status: str, path: Path, root: Path) -> dict:
+    return {"id": str(e["id"]), "lane": "rule", "scope": scope, "kind": kind, "text": _rule_text(kind, e),
+            "status": status, "author": str(e.get("approved_by", "")), "method": "curator",
+            "created": str(e.get("approved_at", "")), "source": {"proposal": e["id"], "why": e.get("why", ""),
+                                                                 "evidence": e.get("evidence")},
+            "locked": False, "used": 0, "file": _rel(path, root), "entry": e}
+
+
+def _find_rule(item_id: str, root: Path) -> tuple[str, Path, dict, str, dict, str] | None:
+    """(scope, path, file data, kind, entry, status) of the rule `item_id`."""
+    for scope, path in rule_files(root):
+        data = yaml.safe_load(path.read_text()) or {}
+        for status, section in (("active", None), ("paused", data.get("paused") or {})):
+            for kind, e in _rules_in(data, section):
+                if e["id"] == item_id:
+                    return scope, path, data, kind, e, status
+    return None
+
+
+def _remove_rule(data: dict, kind: str, e: dict, section: dict) -> None:
+    if kind == "class_hints":
+        section["class_hints"] = [h for h in section.get("class_hints") or [] if h.get("id") != e["id"]]
+    elif kind == "edits":
+        section["edits"] = [h for h in section.get("edits") or [] if h.get("id") != e["id"]]
+    elif kind == "abbreviations":
+        (section.get("abbreviations") or {}).pop(e["token"], None)
+    elif kind == "terms":
+        (section.get("terms") or {}).pop(e["phrase"], None)
+
+
+def _put_rule(data: dict, kind: str, e: dict, section: dict) -> None:
+    stamp = {k: v for k, v in e.items() if k not in ("token", "words", "phrase", "class")}
+    if kind in ("class_hints", "edits"):
+        section.setdefault(kind, []).append(e)
+    elif kind == "abbreviations":
+        section.setdefault("abbreviations", {})[e["token"]] = e["words"]
+        data.setdefault("provenance", {})[f"abbreviations.{e['token']}"] = stamp
+    elif kind == "terms":
+        section.setdefault("terms", {})[e["phrase"]] = e["class"]
+        data.setdefault("provenance", {})[e["phrase"]] = stamp
+
+
+def _tidy(data: dict) -> dict:
+    paused = {k: v for k, v in (data.get("paused") or {}).items() if v}
+    data.pop("paused", None)
+    if paused:
+        data["paused"] = paused
+    return data
+
+
+def check_rules_file(scope: str, path: Path, data: dict, km: KnowledgeModel | None = None) -> list[str]:
+    """Problems with a learned rules file, checked against the knowledge model as any convention or term."""
+    from .knowledge_model import load_knowledge_model
+    km = km or load_knowledge_model()
+    problems = []
+    if path.name == "conventions.yaml":
+        from .conventions import ConventionError, Layer, apply_conventions
+        try:
+            apply_conventions(km, [Layer(scope, path, {"scope": scope, **data}, path.parent.parent.name)])
+        except ConventionError as err:
+            problems += err.problems
+    for phrase, cls in {**(data.get("terms") or {}), **((data.get("paused") or {}).get("terms") or {})}.items():
+        if cls not in km.classes or km.classes[cls].kind != "point":
+            problems.append(f"terms.{phrase}: {cls!r} is not a point class of the knowledge model")
+    for er in [*(data.get("edits") or []), *((data.get("paused") or {}).get("edits") or [])]:
+        if not er.get("area") or not isinstance(er.get("when"), dict) or not isinstance(er.get("then"), dict):
+            problems.append(f"edits.{er.get('id')}: needs an area, and `when` and `then` mappings")
+    return problems
+
+
+# both lanes --------------------------------------------------------------------------------------------------------
+
+def items(project: str | None = None, *, knowledge: Path | None = None, store=None,
+          status: str | None = None) -> list[dict]:
+    """Every memory entry and rule as the Memory page lists them: global first, then each scope; for `project`, only
+    the scopes that apply to it (global, its designer, contractor, customer, site). With `store`, a rule's `used` is
+    the number of graph nodes whose provenance names it now."""
+    root = Path(knowledge) if knowledge is not None else knowledge_dir()
+    kb = load_knowledge(root)
+    scopes = None
+    if project:
+        scopes = set(kb.scopes_for(project)) | {f"site/{project.split('/')[0]}"}
+    out = []
+    for scope, mf in kb.memory.items():
+        if scopes is None or scope in scopes:
+            out += [_entry_item(scope, e.__dict__, mf.path, root) for e in mf.entries]
+    for scope, path in rule_files(root):
+        if scopes is not None and scope not in scopes:
+            continue
+        data = yaml.safe_load(path.read_text()) or {}
+        for st, section in (("active", None), ("paused", data.get("paused") or {})):
+            out += [_rule_item(scope, k, e, st, path, root) for k, e in _rules_in(data, section)]
+    if store is not None:
+        uses = rule_uses(store)
+        for it in out:
+            if it["lane"] == "rule":
+                it["used"] = uses.get(f"{it['scope']}:{it['id']}", 0)
+    if status:
+        out = [i for i in out if i["status"] == status]
+    order = {k: i for i, k in enumerate(("global", "designer", "contractor", "customer", "site", "person"))}
+    return sorted(out, key=lambda i: (order[scope_kind(i["scope"])], i["scope"], i["lane"], i["id"]))
+
+
+def rule_uses(store, project: str | None = None) -> dict[str, int]:
+    """"<scope>:<id>" -> how many nodes name that rule in their provenance now (attrs.convention)."""
+    import json
+    from collections import Counter
+    q, args = "SELECT attrs FROM nodes WHERE attrs LIKE '%\"convention\"%'", []
+    if project:
+        q, args = q + " AND project = ?", [project]
+    n: Counter = Counter()
+    for (attrs,) in store.conn.execute(q, args):
+        conv = json.loads(attrs or "{}").get("convention") or []
+        n.update([conv] if isinstance(conv, str) else conv)
+    return dict(n)
+
+
+def get(item_id: str, *, knowledge: Path | None = None) -> dict | None:
+    root = Path(knowledge) if knowledge is not None else knowledge_dir()
+    if hit := _find_entry(item_id, root):
+        scope, path, _, e = hit
+        return _entry_item(scope, e, path, root)
+    if hit := _find_rule(item_id, root):
+        scope, path, _, kind, e, status = hit
+        return _rule_item(scope, kind, e, status, path, root)
+    return None
+
+
+def _find_entry(item_id: str, root: Path) -> tuple[str, Path, dict, dict] | None:
+    for p in [*(root / "memory").rglob("*.yaml"), *(root / "people").glob("*.yaml")]:
+        data = yaml.safe_load(p.read_text()) or {}
+        for e in data.get("entries") or []:
+            if isinstance(e, dict) and str(e.get("id")) == item_id:
+                return str(data.get("scope")), p, data, e
+    return None
+
+
+def _change(item_id: str, by: str, action: str, apply, *, actor: str = "person", knowledge: Path | None = None,
+            store=None, km: KnowledgeModel | None = None, project: str = "") -> dict | None:
+    """Run `apply(kind, entry, status) -> new status | None (gone)` on an entry or a rule, check, write."""
+    if not (by or "").strip():
+        raise MemoryWriteError(f"{action} needs the person's name")
+    if actor not in ACTORS:
+        raise MemoryWriteError(f"actor must be one of {ACTORS}")
+    root = Path(knowledge) if knowledge is not None else knowledge_dir()
+    if hit := _find_entry(item_id, root):
+        scope, path, data, e = hit
+        if e.get("locked") and actor != "person":
+            raise MemoryWriteError(f"{item_id} is locked: only a person changes it")
+        before = _entry_item(scope, e, path, root)
+        new_status = apply("entry", e, e.get("status", "active"))
+        if new_status is None:
+            data["entries"] = [x for x in data["entries"] if x is not e]
+        else:
+            e["status"] = new_status
+            e["text"] = " ".join(str(e["text"]).split())
+        _write_checked(path, data, lambda: _check_memory_file(path, root, scope))
+        after = None if new_status is None else _entry_item(scope, e, path, root)
+    elif hit := _find_rule(item_id, root):
+        if actor != "person":
+            raise MemoryWriteError("a rule changes outputs: only a person edits, pauses or forgets it")
+        scope, path, data, kind, e, status = hit
+        before = _rule_item(scope, kind, e, status, path, root)
+        section = data if status == "active" else data.setdefault("paused", {})
+        _remove_rule(data, kind, e, section)
+        new_e = dict(e)
+        new_status = apply(kind, new_e, status)
+        if new_status is None:
+            if kind in ("abbreviations", "terms"):
+                (data.get("provenance") or {}).pop(f"abbreviations.{e['token']}" if kind == "abbreviations"
+                                                   else e["phrase"], None)
+        else:
+            new_e[f"{action}_by"] = by.strip()
+            new_e[f"{action}_at"] = date.today().isoformat()
+            _put_rule(data, kind, new_e, data if new_status == "active" else data.setdefault("paused", {}))
+        _write_checked(path, _tidy(data), lambda: check_rules_file(scope, path, data, km))
+        after = None if new_status is None else _rule_item(scope, kind, new_e, new_status, path, root)
+    else:
+        raise KeyError(f"no memory entry or rule {item_id!r}")
+    _journal(store, by, action, after or before, {"before": before["text"], "after": (after or {}).get("text")},
+             project=project)
+    return after
+
+
+def edit(item_id: str, by: str, *, text: str | None = None, kind: str | None = None, changes: dict | None = None,
+         **kw) -> dict:
+    """Change an entry's text or kind, or a rule's fields (`changes`: pattern, class, template, instead_of for a class
+    hint; words for an abbreviation; class for a term; when or then for an edit rule). Checked before it is kept."""
+    allowed = {"class_hints": {"pattern", "class", "template", "instead_of"}, "abbreviations": {"words"},
+               "terms": {"class"}, "edits": {"when", "then"}}
+
+    def apply(k, e, status):
+        if k == "entry":
+            if text is not None:
+                if not " ".join(text.split()):
+                    raise MemoryWriteError("a memory entry needs text")
+                e["text"] = " ".join(text.split())
+            if kind is not None:
+                if kind not in ENTRY_KINDS:
+                    raise MemoryWriteError(f"kind must be one of {ENTRY_KINDS}")
+                e["kind"] = kind
+            return status
+        bad = set(changes or {}) - allowed[k]
+        if bad or not changes:
+            raise MemoryWriteError(f"a {k} rule can change {sorted(allowed[k])}, not {sorted(bad) or 'nothing'}")
+        e.update(changes)
+        return status
+    return _change(item_id, by, "edited", apply, **kw)
+
+
+def pause(item_id: str, by: str, **kw) -> dict:
+    """Keep the item on the page but stop using it (not in prompts; a paused rule is not applied)."""
+    return _change(item_id, by, "paused", lambda k, e, s: "paused", **kw)
+
+
+def resume(item_id: str, by: str, **kw) -> dict:
+    return _change(item_id, by, "resumed", lambda k, e, s: "active", **kw)
+
+
+def forget(item_id: str, by: str, **kw) -> None:
+    """Remove the item from the files."""
+    _change(item_id, by, "forgot", lambda k, e, s: None, **kw)
+
+
+def edit_rules(project: str, area: str | None = None, *, knowledge: Path | None = None) -> list[dict]:
+    """The active edit rules (rules/edits.yaml of the learned-conventions skills) for `project`'s scopes: global, its
+    listed scopes (designer, contractor, customer) and its site. Each: {id, scope, area, when, then, ...}. The reader
+    that applies one names its id in the fact's provenance (intake/state.py for setup answers; D3 for the I/O plan)."""
+    from .conventions import CONV_DIR, _listed
+    root = Path(knowledge) if knowledge is not None else knowledge_dir()
+    scopes = ["global", *_listed(project, CONV_DIR), f"site/{project.split('/')[0]}"]
+    out = []
+    for scope, path in rule_files(root):
+        if path.name != "edits.yaml" or scope not in scopes:
+            continue
+        for er in (yaml.safe_load(path.read_text()) or {}).get("edits") or []:
+            if area is None or er.get("area") == area:
+                out.append({"scope": scope, **er})
+    rank = {s: i for i, s in enumerate(scopes)}
+    return sorted(out, key=lambda r: -rank[r["scope"]])   # the most specific scope first
