@@ -158,6 +158,9 @@ def parse(expr: str) -> ast.Expression:
                              ast.Load, ast.Name, ast.Attribute, ast.Constant, *_CMP, *_BIN)):
             if isinstance(node, ast.Constant) and not isinstance(node.value, (int, float)):
                 raise ValueError(f"only numbers are allowed as constants: {node.value!r}")
+            name = node.attr if isinstance(node, ast.Attribute) else node.id if isinstance(node, ast.Name) else ""
+            if name.startswith("_"):
+                raise ValueError(f"names may not start with _: {name!r}")
             continue
         if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.Not, ast.USub)):
             continue
