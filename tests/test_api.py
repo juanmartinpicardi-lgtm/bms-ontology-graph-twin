@@ -46,6 +46,8 @@ def client(tmp_path_factory, folders):
     app = create_app(db, seed=False, serve_web=False)
     with TestClient(app) as c:
         yield c
+    from projectmodel.db import backend
+    backend.SQLITE_ANY_THREAD = False  # the rest of the suite keeps SQLite's default
 
 
 def events(text: str) -> list[tuple[str, dict]]:

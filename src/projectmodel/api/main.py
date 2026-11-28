@@ -60,6 +60,7 @@ def _seed(app: FastAPI) -> None:
 
 
 def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -> FastAPI:
+    backend.SQLITE_ANY_THREAD = True  # see backend.py: a request's store may move between worker threads
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         try:

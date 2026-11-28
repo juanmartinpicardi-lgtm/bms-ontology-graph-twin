@@ -23,6 +23,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 MAIN_DB = ROOT / "data/kg.sqlite"
+# The web API sets this: FastAPI may open a request's store in one worker thread and run the route in another. Each
+# request still has its own connection. Everything else keeps SQLite's default (one thread per connection).
+SQLITE_ANY_THREAD = False
 
 
 def database_url() -> str | None:
@@ -56,7 +59,7 @@ def connect(path: str):
         return PgConnection(url, schema_for(path), drop_on_close=path == ":memory:")
     if path != ":memory:":
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    conn = sqlite3.connect(path, check_same_thread=not SQLITE_ANY_THREAD)
     conn.row_factory = sqlite3.Row
     return conn
 

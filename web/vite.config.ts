@@ -12,8 +12,6 @@ export default defineConfig({
     outDir: "dist",
     sourcemap: true,
     chunkSizeWarningLimit: 1500,
-    rollupOptions: {
-      output: { manualChunks: (id) => (id.includes("ag-grid") ? "grid" : id.includes("react-markdown") || id.includes("remark") || id.includes("micromark") || id.includes("mdast") ? "markdown" : undefined) },
-    },
+    // No manual chunks: the data grid comes in with the review page (a lazy import in main.tsx), not before.
   },
 });

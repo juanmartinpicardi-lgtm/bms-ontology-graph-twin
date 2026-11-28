@@ -32,6 +32,11 @@ PY
 }
 trap cleanup EXIT
 
+# Some tests read the app's own graph (data/kg.sqlite on SQLite, the public schema here): map Alpha into it first,
+# as the app does on its first start
+echo "Mapping Alpha into the test database..."
+PM_DATABASE_URL="$PG/$DB" uv run python -c "from projectmodel.build import build_all; from projectmodel.db.backend import MAIN_DB; build_all(MAIN_DB)" >/dev/null
+
 SQLITE_ONLY=(
   --deselect tests/test_agent.py::test_tool_loop_runs_the_tools_and_streams_the_answer
   --deselect tests/test_ai.py::test_not_enabled_models_fall_back_to_the_contender
