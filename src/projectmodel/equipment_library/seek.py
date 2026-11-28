@@ -276,10 +276,11 @@ def seek(make: str, model: str, lib: Library, *, family: str | None = None, urls
               "candidates": "\n".join(cands),
               "pages": "\n\n".join(f"[{k}]\n{v}" for k, v in page_text.items()),
               "candidate_list": cands, "page_text": page_text}
-    if store is None:  # every model call is logged (ai/calls.py), in the app's store under project "library"
-        from ..db.store import Store
+    if store is None:  # every model call is logged (ai/calls.py), under project "library": in the app's store when
+        from ..db.store import Store  # there is one, else in the library's own (never create an empty app store)
         from .catalog import ROOT
-        store = Store(ROOT / "data" / "kg.sqlite")
+        app = ROOT / "data" / "kg.sqlite"
+        store = Store(app if app.exists() else ROOT / "data" / "library" / "calls.sqlite")
     res = run_job("library_seek", values, router=router, store=store, project="library")
     out = res.output
     points = [PointRow(p["name"], p["object"].replace(" ", ""), p["protocol"], p["class"], p["units"], p["access"],
