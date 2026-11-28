@@ -45,6 +45,8 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .backend import connect
+
 METHODS = ("parsed", "rule", "template", "llm", "human", "document")
 STATUSES = ("proposed", "confirmed", "rejected")
 CONFIRMED_BY = ("human", "agreement", "auto")
@@ -269,10 +271,7 @@ class Store:
     def __init__(self, path: Path | str, auto: AutoAccept | None = None):
         self.path = str(path)
         self.auto = auto or AutoAccept.from_env()
-        if self.path != ":memory:":
-            Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self.conn = sqlite3.connect(self.path)
-        self.conn.row_factory = sqlite3.Row
+        self.conn = connect(self.path)  # a SQLite file, or Postgres when PM_DATABASE_URL is set (backend.py)
         self._migrate_methods()
         self._migrate_row_columns()
         self.conn.executescript(SCHEMA)
