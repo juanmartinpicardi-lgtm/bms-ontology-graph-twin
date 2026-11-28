@@ -19,6 +19,7 @@ from ..intake import pdfdoc, schedules, tags
 from .catalog import Library
 
 # letters, a dash, a number, maybe a floor-dotted or dashed second number: FC-1.16, SAV-3, CHWP-2.1, EH-9
+CODE_NAMES = {"CSD-1", "NFPA-70", "NFPA-90A", "UL-1995", "UL-181", "UL-555"}
 LOOSE_TAG = re.compile(r"^(?:\(E\))?[A-Z]{1,4}-\d{1,3}(?:[.-]\d{1,3})?[A-Za-z]?$")
 
 
@@ -63,6 +64,8 @@ def scan(path: Path, lib: Library, name: str | None = None) -> list[ScheduleUnit
             if not ttext or not lib.is_unit_family(family):
                 continue
             tag = r.words[0].text.strip(",.;:")
+            if tag.upper() in CODE_NAMES:  # a code cited in a note (ASME CSD-1), not a unit
+                continue
             fact = schedules._row_fact(r, title, {}) if tags.parse(tag) else None
             layout = (fact or {}).get("data", {}).get("attrs", {})
             if lib.manufacturer(layout.get("make")):  # the schedule reader's own layout (Troop D's columns)
@@ -73,6 +76,8 @@ def scan(path: Path, lib: Library, name: str | None = None) -> list[ScheduleUnit
                 got = schedules.make_model(ws, r.words[0], rows=starts)
                 how = "column" if got else "none"
             make, model = got.get("manufacturer"), got.get("model")
+            if model and model.strip().upper() in ("MODEL", "NONE", "N/A"):
+                model = None  # the cell's first word only: the row text below has the model
             known = lib.manufacturer(make)
             if make and not known:  # "LOCHINVAR KHB285N" or "265 LOCHINVAR KHB285N" in one cell
                 for i in range(len(make.split())):
@@ -90,13 +95,17 @@ def scan(path: Path, lib: Library, name: str | None = None) -> list[ScheduleUnit
             elif make and (not re.search(r"[A-Za-z]{3}", make) or len(make.split()) > 3):
                 make = None  # a number or a sentence of a note read under the header, not a name
             if model:  # stop at the next column's number: "FHP 10 900" -> FHP, "KV 3007D" stays
+                model = re.sub(r"^MODEL\s+(?=\S)", "", model, flags=re.I)  # "MODEL 3420 SERIES" -> 3420 SERIES
                 toks = model.split()
                 keep = toks[:1] + [x for x in toks[1:3]]
                 cut = next((i for i, x in enumerate(keep) if i and re.fullmatch(r"[\d,.\"]+", x)), len(keep))
                 model = " ".join(keep[:cut])
-            if model and (model.upper() in ("MODEL", "NONE") or not re.search(r"\d", model)) \
-                    and not re.fullmatch(r"[A-Z]{2,6}", model or ""):
-                model = None
+            if model and (model.upper() in ("MODEL", "NONE", "N/A")
+                          or (not re.search(r"\d", model) and not re.fullmatch(r"[A-Z]{2,6}", model))):
+                model = None  # a header word, or words with no code in them
+            if model and " " not in model and re.search(r"\d", model) and re.search(r"[a-z]", model) \
+                    and re.search(r"[A-Z]", model):
+                model = model.upper()  # "Khb285N" -> KHB285N: model codes are written in capitals
             src = {"file": name, "page": page + 1, "sheet": sheet, "bbox": r.bbox}
             unit = ScheduleUnit(tag, family, ttext, make, model, got.get("basis_of_design"), how, src,
                                 notes.get(id(title), []))

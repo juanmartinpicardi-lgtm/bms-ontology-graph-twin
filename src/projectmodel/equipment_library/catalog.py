@@ -371,7 +371,7 @@ def write_entry(e: Entry, root: Path = LIBRARY_DIR) -> Path:
     _dump(folder / "documents.yaml", {"documents": [{k: v for k, v in vars(d).items() if v not in ("", None)}
                                                     for d in e.documents]})
     _dump(folder / "points.yaml", {"points": [
-        {("class" if k == "cls" else k): v for k, v in vars(p).items() if v not in ("", None) or k == "cls"}
+        {("class" if k == "cls" else k): v for k, v in vars(p).items() if v not in ("", None) or k in ("name", "object", "protocol", "cls")}
         for p in e.points]})
     _dump(folder / "variant.yaml", e.variant or {})
     e.path = folder

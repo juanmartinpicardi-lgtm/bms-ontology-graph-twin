@@ -1,0 +1,52 @@
+id: phoenix-controls-bsva110
+kind: model
+manufacturer: Phoenix Controls
+family: lab_valve
+model_family: Phoenix Controls BSVA110
+brick_class: Terminal_Unit
+template: null
+model_codes:
+- BSVA110
+capacity: {}
+protocols: []
+bacnet_vendor_id: 26
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: itd_d1_lab
+  unit: GEV-3
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: D-1
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: GEV-5
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: GEV-6
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: SEV-1
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: SEV-3
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: SEV-4
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: SEV-5
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

@@ -13,6 +13,7 @@ Entries already reviewed by a person (approved, rejected) or written by library_
 """
 from __future__ import annotations
 
+import shutil
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -176,6 +177,10 @@ def seed(sets: list[str] = tuple(DEV_SETS), root: Path | None = None, km=None, w
                 write_entry(old, lib.root)
             else:
                 write_entry(e, lib.root)
+        for old in lib.entries.values():  # a rule's proposal no schedule names any more: gone with the next run
+            if old.kind == "model" and old.status == "proposed" and old.proposed_by.get("method") == "rule" \
+                    and old.id not in props and old.path:
+                shutil.rmtree(old.path)
         lib = load_library(lib.root, km=km)
     else:
         lib.entries.update({**reps, **props})

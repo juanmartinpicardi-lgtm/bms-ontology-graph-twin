@@ -1,0 +1,28 @@
+id: qmark-muh104
+kind: model
+manufacturer: Qmark
+family: unit_heater
+model_family: Qmark MUH104
+brick_class: Unit_Heater
+template: unit_heater
+model_codes:
+- MUH104
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: troop_d
+  unit: UH04
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: UH05
+  file: 2_equipment_schedules.pdf
+  page: 1
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

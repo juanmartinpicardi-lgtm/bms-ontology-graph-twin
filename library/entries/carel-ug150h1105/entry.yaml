@@ -1,0 +1,24 @@
+id: carel-ug150h1105
+kind: model
+manufacturer: Carel
+family: humidifier
+model_family: Carel Ug150H1105
+brick_class: Humidifier
+template: null
+model_codes:
+- Ug150H1105
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: itd_d1_lab
+  unit: HUM-1
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 2
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

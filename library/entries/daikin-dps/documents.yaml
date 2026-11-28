@@ -1,0 +1,12 @@
+documents:
+- id: d1
+  type: protocol_guide
+  title: 'Network Integration Guide ED 15112-20 / Group: Controls / Part Number: ED 15112'
+  url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/ED%2015112-20.pdf
+  fetched: '2026-11-28'
+  version: ED 15112-20
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 68
+  local_path: data/library/oem/daikin-dps/ED_15112-20.pdf
+  gcs_path: gs://<project-bucket>/library/oem/daikin-dps/ED_15112-20.pdf
+  sha256: 192db9a9b7677b2abd4fe66253d7a7d512a0f9dda1aa7f3a2161a114ab1df861

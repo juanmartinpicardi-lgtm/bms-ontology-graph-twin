@@ -1,0 +1,20 @@
+id: representative-vav
+kind: representative
+manufacturer: ''
+family: vav
+model_family: Representative vav
+brick_class: VAV
+template: vav
+model_codes: []
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: approved
+approved_by: 'rule: built from knowledge model template vav'
+proposed_by:
+  method: template
+  by: seed
+  date: '2026-11-28'
+seen_in: []
+notes: Stands in for a unit with no make or model in its documents. Good for controls diagrams and estimates; not for field
+  wiring.
