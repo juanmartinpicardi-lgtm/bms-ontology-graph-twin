@@ -27,6 +27,25 @@ method=rule with the convention's id in the provenance. A person's decision is n
 replaced by any run (db/store.py). Rejected proposals stay rejected: the same proposal is not made again.
 
 Proposals wait in SQLite (`proposals`, spec-memory-skills §5.2), not in git: only approved conventions are files.
+
+Memory layer (plan-delivery §6.4, D5): the journal (journal.py) triggers the curator, and a person answers inline.
+
+    after_episode(store, km, episode_id)        run after a hook writes an episode: a fix made twice, or the same
+                                                setup answer (any edit with a signature) given twice, becomes a
+                                                pending proposal. Returns the "Save this as a rule?" asks it touched
+    asks(store, project, person)                the pending proposals to ask about, each with its scope choices
+    scope_choices(project, kind)                this project (its site), its designer, contractor and customer,
+                                                and everywhere (only for kinds that have a dev-set score)
+    answer(store, km, id, by, choice)           a choice's key or scope saves the rule there; "no" refuses it
+    dev_check(kind, entry)                      the dev-set score with and without the rule (Alpha, both exports)
+    learn_from_notes(store, km, project)        naming notes become remembered facts, or proposed abbreviations
+    learn_from_conventions(store, km, project)  convention files' descriptions become remembered facts; their
+                                                abbreviations are proposed for the project's wider scopes
+
+A rule saved "everywhere" (scope global) must not lower the dev-set score: `approve` runs `dev_check` first and
+refuses when any measure drops (the proposal stays pending, so the person can save it for a narrower scope). Kinds with
+no dev-set score yet (setup terms, edit rules) are not offered for everywhere. `liberty_boe` is never used here.
+Saved and refused rules are episodes in the decider's journal.
 """
 
 from __future__ import annotations
@@ -41,6 +60,7 @@ from pathlib import Path
 
 import yaml
 
+from . import journal
 from .db.store import REVIEW, Store
 from .knowledge_model import KnowledgeModel
 from .review import name_words
@@ -315,7 +335,7 @@ def scope_of(project: str) -> str:
 
 
 def skill_name(scope: str) -> str:
-    return f"learned-conventions-{scope.split('/', 1)[1]}"
+    return "learned-conventions-global" if scope == "global" else f"learned-conventions-{scope.split('/', 1)[1]}"
 
 
 def entry_of(c: Candidate, oid: str) -> dict:
@@ -416,7 +436,8 @@ def propose(store: Store, km: KnowledgeModel, project: str, *, router=None, min_
     return [proposal(store, p) for p in out]
 
 
-FILES = {"class_hints": "rules/conventions.yaml", "abbreviations": "rules/conventions.yaml", "terms": "rules/terms.yaml"}
+FILES = {"class_hints": "rules/conventions.yaml", "abbreviations": "rules/conventions.yaml", "terms": "rules/terms.yaml",
+         "edits": "rules/edits.yaml"}
 
 
 def record(store: Store, project: str, kind: str, entry: dict, title: str, why: str, evidence: list[dict],
@@ -474,13 +495,13 @@ def _now() -> str:
 def _skill_md(name: str, scope: str, version: int, rules: list[str], approved_by: str, evidence: list[str],
               entries: list[dict]) -> str:
     front = {"name": name,
-             "description": f"Naming conventions people taught by their review fixes on {scope}, approved one by one.",
+             "description": f"Rules people taught by their fixes and edits, for {scope}, approved one by one.",
              "version": version,
              "metadata": {"projectmodel": {"scope": scope, "applies_to": {"step": "mapper and setup"}, "rules": rules,
                                            "status": "active", "locked": False, "method": "curator",
                                            "approved_by": approved_by, "evidence": evidence}}}
     lines = [f"- `{e['id']}` {e['kind']}: `{e['pattern']}` → {e['says']} (approved by {e['approved_by']}, "
-             f"{e['approved_at']})" for e in entries]
+             f"{e['approved_at']}){' (paused)' if e.get('status') == 'paused' else ''}" for e in entries]
     body = f"""# Learned conventions: {scope}
 
 ## When to use
@@ -506,9 +527,11 @@ fixes came from.
 
 
 def approve(store: Store, km: KnowledgeModel, pid: str, by: str, *, knowledge: Path | None = None,
-            entry: dict | None = None) -> Path:
-    """A person approves proposal `pid` (optionally with an edited entry): it is written to the scope's learned
-    conventions skill and checked against the knowledge model before anything is saved. Returns the rules file."""
+            entry: dict | None = None, scope: str | None = None) -> Path:
+    """A person approves proposal `pid` (optionally with an edited entry) for `scope` (default: the project's site;
+    one of scope_choices). It is written to that scope's learned-conventions skill and checked against the knowledge
+    model before anything is saved. For scope global, the dev-set score must not drop (dev_check), else ValueError
+    and the proposal stays pending. Returns the rules file."""
     from .conventions import ConventionError, Layer, _knowledge_root, apply_conventions
 
     if not by.strip():
@@ -519,20 +542,40 @@ def approve(store: Store, km: KnowledgeModel, pid: str, by: str, *, knowledge: P
     if p["status"] != "pending":
         raise ValueError(f"proposal {pid} is already {p['status']}")
     pay = p["payload"]
-    scope, kind, name = p["scope"], pay["kind"], pay["skill"]
+    kind = pay["kind"]
+    scope = scope or p["scope"]
+    allowed = [c["scope"] for c in scope_choices(p["project"], kind)]
+    if scope not in allowed:
+        raise ValueError(f"a {kind} rule from {p['project']} can be saved for {', '.join(allowed)}, not {scope!r}")
+    name = skill_name(scope)
     folder = _knowledge_root(knowledge) / "skills" / scope / name
     rules_path = folder / pay["file"]
     data = (yaml.safe_load(rules_path.read_text()) or {}) if rules_path.exists() else {}
     when = date.today().isoformat()
     e = dict(entry or pay["entry"])
     stamp = {"id": pid, "approved_by": by, "approved_at": when, "why": p["why"], "evidence": len(p["evidence"])}
+    checks = dict(p["checks"])
+    if scope == "global":
+        dc = dev_check(kind, e, pid)
+        checks["dev_score"] = dc
+        with store.conn:
+            store.conn.execute("UPDATE proposals SET checks = ? WHERE id = ?", (json.dumps(checks), pid))
+        if not dc["ok"]:
+            raise ValueError(f"not saved for everywhere: {dc['why']}")
+        stamp["dev_score"] = {"set": [r["project"] for r in dc["sets"]], "ok": True}
     if kind == "terms":
         if e.get("class") not in km.classes or km.classes[e["class"]].kind != "point":
             raise ValueError(f"{e.get('class')} is not a point class of the knowledge model")
         data.setdefault("terms", {})[e["phrase"]] = e["class"]
         data.setdefault("provenance", {})[e["phrase"]] = stamp
+    elif kind == "edits":
+        if not e.get("area") or not isinstance(e.get("when"), dict) or not isinstance(e.get("then"), dict):
+            raise ValueError("an edit rule needs an area, and `when` and `then` mappings")
+        data = {"description": f"Edits people made twice and saved as rules for {scope}; read by the step named in "
+                               "each rule's area.", **data}
+        data["edits"] = [x for x in data.get("edits") or [] if x.get("id") != pid] + [e | stamp]
     else:
-        data = {"description": f"Learned from review fixes and interviews on {scope}; each entry approved by a "
+        data = {"description": f"Learned from review fixes and interviews for {scope}; each entry approved by a "
                                "person.", **data}
         if kind == "abbreviations":
             data.setdefault("abbreviations", {})[e["token"]] = e["words"]
@@ -555,10 +598,14 @@ def approve(store: Store, km: KnowledgeModel, pid: str, by: str, *, knowledge: P
                             sorted(set(pm.get("rules") or []) | {pay["file"]}), by,
                             sorted(set(pm.get("evidence") or []) | {pid}),
                             [x for x in learned(knowledge) if x["scope"] == scope]))
+    pay = (pay if entry is None else pay | {"entry": entry}) | {"skill": name, "saved_for": scope}
     with store.conn:
-        store.conn.execute("UPDATE proposals SET status = 'approved', decided_by = ?, decided_at = ?, payload = ?"
-                           " WHERE id = ?", (by, _now(), json.dumps(pay if entry is None else pay | {"entry": entry}),
-                                             pid))
+        store.conn.execute("UPDATE proposals SET status = 'approved', decided_by = ?, decided_at = ?, payload = ?,"
+                           " scope = ?, target = ?, checks = ? WHERE id = ?",
+                           (by, _now(), json.dumps(pay), scope, name, json.dumps(checks), pid))
+    journal.record(store, "rule", by, f"Saved rule {pid} for {scope}: {pay.get('title', '')}",
+                   {"proposal": pid, "kind": kind, "entry": e, "scope": scope, "file": str(rules_path)},
+                   project=p["project"], action="saved", scopes=[scope])
     return rules_path
 
 
@@ -570,29 +617,265 @@ def reject(store: Store, pid: str, by: str, why: str = "") -> None:
     with store.conn:
         store.conn.execute("UPDATE proposals SET status = 'rejected', decided_by = ?, decided_at = ?, reason = ?"
                            " WHERE id = ?", (by, _now(), why, pid))
+    journal.record(store, "rule", by, f"Refused rule {pid}: {p['payload'].get('title', '')}",
+                   {"proposal": pid, "kind": p["payload"]["kind"], "entry": p["payload"]["entry"], "why": why},
+                   project=p["project"], action="refused", scopes=[p["scope"]])
 
 
 def learned(knowledge: Path | None = None) -> list[dict]:
-    """Every approved learned convention on disk: scope, id, kind, what it says, who approved it."""
-    from .conventions import _knowledge_root, entry_text
+    """Every approved learned convention and edit rule on disk: scope, id, kind, what it says, who approved it, and
+    whether it is active or paused (memory.pause)."""
+    from .conventions import _knowledge_root
+    from .memory import _rules_in, _rule_text, rule_files
 
+    names = {"class_hints": "class hint", "abbreviations": "abbreviation", "terms": "setup term", "edits": "edit rule"}
     out = []
-    for f in sorted((_knowledge_root(knowledge) / "skills").glob("*/*/learned-conventions-*/rules/*.yaml")):
-        scope = "/".join(f.parts[-5:-3])
+    for scope, f in rule_files(_knowledge_root(knowledge)):
         data = yaml.safe_load(f.read_text()) or {}
-        for h in data.get("class_hints") or []:
-            out.append({"scope": scope, "id": h.get("id", ""), "kind": "class hint", "pattern": h["pattern"],
-                        "says": " ".join([h["class"], *([f"on {h['template']}"] if h.get("template") else []),
-                                          *([f"instead of {h['instead_of']}"] if h.get("instead_of") else [])]),
-                        "approved_by": h.get("approved_by", ""), "approved_at": str(h.get("approved_at", ""))})
-        for token, words in (data.get("abbreviations") or {}).items():
-            pv = (data.get("provenance") or {}).get(f"abbreviations.{token}") or {}
-            out.append({"scope": scope, "id": pv.get("id", ""), "kind": "abbreviation", "pattern": str(token),
-                        "says": entry_text(words), "approved_by": pv.get("approved_by", ""),
-                        "approved_at": str(pv.get("approved_at", ""))})
-        for phrase, cls in (data.get("terms") or {}).items():
-            pv = (data.get("provenance") or {}).get(phrase) or {}
-            out.append({"scope": scope, "id": pv.get("id", ""), "kind": "setup term", "pattern": phrase,
-                        "says": entry_text(cls), "approved_by": pv.get("approved_by", ""),
-                        "approved_at": str(pv.get("approved_at", ""))})
+        for status, section in (("active", None), ("paused", data.get("paused") or {})):
+            for kind, e in _rules_in(data, section):
+                pattern = {"class_hints": e.get("pattern"), "abbreviations": e.get("token"),
+                           "terms": e.get("phrase"), "edits": e.get("area")}[kind]
+                says = _rule_text(kind, e) if kind == "edits" else (
+                    " ".join([e["class"], *([f"on {e['template']}"] if e.get("template") else []),
+                              *([f"instead of {e['instead_of']}"] if e.get("instead_of") else [])])
+                    if kind == "class_hints" else entry_text_of(kind, e))
+                out.append({"scope": scope, "id": e.get("id", ""), "kind": names[kind], "pattern": str(pattern),
+                            "says": says, "approved_by": e.get("approved_by", ""),
+                            "approved_at": str(e.get("approved_at", "")), "status": status})
+    return out
+
+
+def entry_text_of(kind: str, e: dict) -> str:
+    from .conventions import entry_text
+    return entry_text(e["words"] if kind == "abbreviations" else e["class"])
+
+
+# 5. the memory layer: triggers from the journal, scopes, the dev-set gate (plan-delivery §6.4) ------------------------
+
+QUESTION = "Save this as a rule?"
+# The dev sets a rule for everywhere is checked on (CLAUDE.md §5). Never a held-out set.
+DEV_MAPPER_SETS = (("alpha/names_paths", "data/blind/alpha/names_paths.csv"),
+                   ("alpha/names_only", "data/blind/alpha/names_only.csv"))
+HELD_OUT = ("liberty_boe",)
+DEV_MEASURES = ("H1_grouped_right_pct", "H2_exact_pct", "H2_auto_accepted_exact_pct")
+
+
+def scope_choices(project: str, kind: str = "class_hints") -> list[dict]:
+    """Where a rule from `project` can be saved: this project (its site), the project's designer, contractor and
+    customer (conventions/projects.yaml), and everywhere when the kind has a dev-set score."""
+    from .conventions import CONV_DIR, _listed
+
+    site = scope_of(project)
+    out = [{"key": "project", "scope": site, "label": f"This project ({site.split('/', 1)[1]})"}]
+    names = {"designer": "Designer", "contractor": "Contractor", "customer": "Customer"}
+    for sc in _listed(project, CONV_DIR):
+        k = sc.split("/", 1)[0]
+        if k in names and sc not in {c["scope"] for c in out}:
+            out.append({"key": k, "scope": sc, "label": f"{names[k]}: {sc.split('/', 1)[1]}"})
+    if kind in DEV_CHECKS:
+        out.append({"key": "everywhere", "scope": "global", "label": "Everywhere (checked on the dev sets first)"})
+    return out
+
+
+def _records(csv: str):
+    from .adapters.haystack import read_blind_export
+    return read_blind_export(Path(__file__).resolve().parents[2] / csv)
+
+
+def _mapper_dev_check(kind: str, entry: dict, pid: str) -> dict:
+    """Map each dev export with its own conventions, then again with the rule added for everywhere; score both."""
+    from .conventions import LAYER_ORDER, Layer, apply_conventions, load_layers, scopes_for
+    from .knowledge_model import load_knowledge_model
+    from .mapper.pipeline import Mapper
+    from .scoring.score import load_ground_truth, score_project
+
+    bare = load_knowledge_model()
+    sets = []
+    for project, csv in DEV_MAPPER_SETS:
+        assert not any(h in project for h in HELD_OUT)
+        layers = load_layers(scopes_for(project))
+        rule = {"scope": "global"}
+        if kind == "abbreviations":
+            rule["abbreviations"] = {entry["token"]: entry["words"]}
+        else:
+            rule["class_hints"] = [{**{k: v for k, v in entry.items() if k in ("pattern", "class", "template",
+                                                                              "instead_of")}, "id": pid}]
+        extra = Layer("global", Path(f"proposal-{pid}.yaml"), rule, skill_name("global"))
+        row = {"project": project}
+        for label, km in (("before", apply_conventions(bare, layers)),
+                          ("after", apply_conventions(bare, sorted(
+                              [*layers, extra], key=lambda la: LAYER_ORDER.index(la.scope.split("/")[0]))))):
+            st = Store(":memory:")
+            Mapper(km).run(_records(csv), st, project)
+            sc = score_project(st, project, load_ground_truth(project.split("/")[0]), km, 0.8)
+            row[label] = {m: sc[m] for m in DEV_MEASURES}
+        row["dropped"] = [m for m in DEV_MEASURES if (row["after"][m] or 0) < (row["before"][m] or 0)]
+        sets.append(row)
+    dropped = [f"{r['project']} {m} {r['before'][m]} → {r['after'][m]}" for r in sets for m in r["dropped"]]
+    return {"measured": True, "ok": not dropped, "sets": sets,
+            "why": ("it lowers the dev-set score: " + "; ".join(dropped)) if dropped else "no dev-set score drops"}
+
+
+# kind -> check. A package that adds a rule kind with a dev-set score registers it here (D3: the I/O plan's edits).
+DEV_CHECKS = {"class_hints": _mapper_dev_check, "abbreviations": _mapper_dev_check}
+
+
+def dev_check(kind: str, entry: dict, pid: str = "dev-check") -> dict:
+    """{measured, ok, sets: [{project, before, after, dropped}], why}. Kinds with no dev-set score: not ok."""
+    fn = DEV_CHECKS.get(kind)
+    if fn is None:
+        return {"measured": False, "ok": False, "sets": [],
+                "why": f"no dev-set score exists yet for {kind} rules, so they are saved per scope, not everywhere"}
+    return fn(kind, entry, pid)
+
+
+def _evidence_people(p: dict) -> set[str]:
+    return {journal.person_key(x.get("by") or x.get("person")) for x in p["evidence"]}
+
+
+def _ask(p: dict) -> dict:
+    return p | {"question": QUESTION, "choices": [*scope_choices(p["project"], p["payload"]["kind"]),
+                                                  {"key": "no", "scope": None, "label": "No"}]}
+
+
+def asks(store: Store, project: str | None = None, person: str | None = None) -> list[dict]:
+    """Pending proposals to ask about inline, each with `question` and `choices`. With `person`: only the ones that
+    person's own edits taught."""
+    return [_ask(p) for p in pending(store, project)
+            if person is None or journal.person_key(person) in _evidence_people(p)]
+
+
+def answer(store: Store, km: KnowledgeModel, pid: str, by: str, choice: str, *, knowledge: Path | None = None,
+           entry: dict | None = None) -> dict:
+    """The person's click on "Save this as a rule?": a choice key (project, designer, contractor, customer,
+    everywhere) or a scope saves it there; "no" refuses it. Returns the proposal as it now is."""
+    p = proposal(store, pid)
+    if p is None:
+        raise KeyError(f"no proposal {pid}")
+    if choice == "no":
+        reject(store, pid, by, "answered no to “save this as a rule?”")
+        return proposal(store, pid)
+    by_key = {c["key"]: c["scope"] for c in scope_choices(p["project"], p["payload"]["kind"])}
+    approve(store, km, pid, by, knowledge=knowledge, entry=entry, scope=by_key.get(choice, choice))
+    return proposal(store, pid)
+
+
+def _edit_text(entry: dict) -> str:
+    from .memory import _rule_text
+    return _rule_text("edits", entry)
+
+
+def _propose_edit(store: Store, rep: dict) -> str | None:
+    """A repeated signed edit (journal.repeated) as a pending edit rule. The hook put the candidate rule in the
+    episode's detail["rule"]: {area, when, then}."""
+    rule = rep["detail"].get("rule")
+    if not rule:
+        return None
+    evidence = [{"episode": eid, "person": person} for eid, person in
+                zip(rep["episodes"], [journal.episode(store, e)["person"] for e in rep["episodes"]])]
+    why = (f"The same edit was made {rep['n']} times (by {', '.join(rep['people'])}). Saved as a rule, the step "
+           f"applies it on its next run and names the rule in the fact's provenance.")
+    with store.conn:
+        return record(store, rep["project"], "edits", rule, _edit_text(rule), why, evidence,
+                      {"knowledge_model": "not needed", "would_change": None, "phrased_by": "rules",
+                       "signature": rep["signature"]})
+
+
+def after_episode(store: Store, km: KnowledgeModel | None, eid: str | None) -> list[dict]:
+    """The curator's trigger: run right after a hook writes episode `eid` (None: nothing was recorded, so nothing to
+    learn from). A class fix made twice (find) or a signed edit made twice (journal.repeated) becomes a pending
+    proposal. Returns the asks this episode touched, ready for the inline "Save this as a rule?"."""
+    ep = journal.episode(store, eid) if eid else None
+    if ep is None:
+        return []
+    touched: list[str] = []
+    if ep["kind"] == "review" and ep["action"] == "fix" and km is not None and ep["project"]:
+        nodes = set(ep["detail"].get("ids") or [])
+        for p in propose(store, km, ep["project"], use_model=False):
+            if nodes & {x["node"] for x in p["evidence"]}:
+                touched.append(p["id"])
+    if ep["signature"]:
+        for rep in journal.repeated(store, project=ep["project"]):
+            if rep["signature"] == ep["signature"] and (pid := _propose_edit(store, rep)):
+                touched.append(pid)
+    journal.mark_curated(store, [eid])
+    return [_ask(p) for pid in touched if (p := proposal(store, pid)) and p["status"] == "pending"]
+
+
+# 6. memory learns from tribal knowledge ------------------------------------------------------------------------------
+
+def learn_from_notes(store: Store, km: KnowledgeModel, project: str, *, knowledge: Path | None = None) -> dict:
+    """Active naming notes of `project`: a sentence “X means …” becomes a proposed abbreviation (a rule: it waits for a
+    click); any other naming note becomes a remembered fact for the project's site (it changes no output). A note
+    already remembered is skipped; a fact that would go over the site's cap is skipped with the reason."""
+    from . import interview, memory, notes
+
+    root = Path(knowledge) if knowledge is not None else memory.knowledge_dir()
+    scope = scope_of(project)
+    have = {str((i["source"] or {}).get("note")) for i in memory.items(knowledge=root) if i["scope"] == scope}
+    out = {"remembered": [], "proposals": [], "skipped": []}
+    graph = _graph(store, project)
+    for n in notes.notes_by_project(store, project, topic="naming"):
+        pids = []
+        with store.conn:
+            for sent in interview._sentences(n["body"]):
+                pid, _ = interview.propose_abbreviation(store, km, project, sent, n["author"], "note", str(n["id"]),
+                                                        graph)
+                if pid:
+                    pids.append(pid)
+        if pids:
+            out["proposals"] += pids
+            continue
+        if str(n["id"]) in have:
+            continue
+        text = " ".join(n["body"].split())
+        text = text if len(text) <= 300 else text[:297] + "…"
+        where = f" ({n['target_label']})" if n["target_label"] else ""
+        try:
+            out["remembered"].append(memory.remember(
+                scope, f"Note{where}: {text}", n["author"], "fact", actor="curator", knowledge=root,
+                source={"note": n["id"], "project": project}))
+        except memory.MemoryWriteError as e:
+            out["skipped"].append({"note": n["id"], "why": str(e)})
+    return out
+
+
+def learn_from_conventions(store: Store, km: KnowledgeModel, project: str, *, knowledge: Path | None = None) -> dict:
+    """The hand-written convention files of `project`'s scopes (conventions/<scope>.yaml): each file's description is
+    a remembered fact of its scope (once); each abbreviation with a meaning is proposed as a rule, so a person can
+    save it for the project's designer, contractor, customer or everywhere."""
+    from . import memory
+    from .conventions import CONV_DIR, scopes_for
+
+    root = Path(knowledge) if knowledge is not None else memory.knowledge_dir()
+    out = {"remembered": [], "proposals": [], "skipped": []}
+    have = {(i["scope"], str((i["source"] or {}).get("conventions"))) for i in memory.items(knowledge=root)}
+    wider = len(scope_choices(project, "abbreviations")) > 1
+    for scope in scopes_for(project):
+        path = CONV_DIR / f"{scope}.yaml"
+        if not path.exists():
+            continue
+        data = yaml.safe_load(path.read_text()) or {}
+        desc = " ".join(str(data.get("description") or "").split())
+        if desc and (scope, scope) not in have:
+            try:
+                out["remembered"].append(memory.remember(
+                    scope, desc[:400], str(data.get("author") or "conventions file"), "fact", actor="curator",
+                    knowledge=root, source={"conventions": scope}))
+            except memory.MemoryWriteError as e:
+                out["skipped"].append({"conventions": scope, "why": str(e)})
+        if not wider:
+            continue
+        with store.conn:
+            for token, words in (data.get("abbreviations") or {}).items():
+                if not words:
+                    continue  # a token with no meaning teaches nothing beyond its site
+                pid = record(store, project, "abbreviations", {"token": str(token), "words": words},
+                             f"“{str(token).upper()}” means {entry_text_of('abbreviations', {'words': words})}",
+                             f"The conventions file of {scope} says so. Save it for a wider scope to use it on "
+                             "other projects too.", [{"node": "", "name": str(token), "by": "", "source": str(path)}],
+                             {"knowledge_model": "ok", "would_change": None, "phrased_by": "rules"})
+                if pid:
+                    out["proposals"].append(pid)
     return out

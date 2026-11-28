@@ -20,6 +20,10 @@ new hasPoint edge, with the equipment it left.
   move_points   - put points on another equipment                 -> human hasPoint edge, old edge rejected
   accept_edges / reject_edges - a link (feeds, hasPoint, serves...) is right / wrong
   accept_agreed - every proposed row two or more documents agree on (no conflict), at or above a combined confidence
+
+Every action is also an episode in the reviewer's journal (journal.py, kind review), only once the reviewer agreed to
+be recorded. A class fix then triggers the curator (curator.after_episode): the same fix made twice becomes a pending
+"Save this as a rule?" proposal, which the screen asks with curator.asks(store, project, reviewer).
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ import json
 import re
 from datetime import datetime, timezone
 
+from . import journal
 from .db.store import REVIEW, Store
 from .knowledge_model import KnowledgeModel
 
@@ -68,11 +73,34 @@ def features(store: Store, project: str, row, km: KnowledgeModel | None = None) 
     return out
 
 
+VERBS = {"accept": "Accepted", "fix": "Fixed", "reject": "Rejected", "move": "Moved", "accept_edges": "Accepted",
+         "reject_edges": "Rejected"}
+
+
+def _record(store: Store, project: str, reviewer: str, action: str, items: list[dict], km=None, **extra) -> None:
+    """One journal episode for one review action (nothing when the reviewer has not agreed); a fix triggers the
+    curator."""
+    if not items:
+        return
+    what = "links" if action.endswith("_edges") else "points" if all(i.get("kind", "point") == "point" for i in items) \
+        else "items"
+    names = ", ".join(sorted({str(i.get("label") or i.get("id")) for i in items})[:5])
+    to = f" to {extra['cls']}" if action == "fix" else f" to {extra['equipment']}" if action == "move" else ""
+    summary = f"{VERBS[action]} {len(items)} {what}{to}: {names}{'…' if len(items) > 5 else ''}"
+    eid = journal.record(store, "review", reviewer, summary,
+                         {"ids": [i["id"] for i in items], "items": items[:200], **extra},
+                         project=project, action=action)
+    if eid and action == "fix":
+        from . import curator
+        curator.after_episode(store, km, eid)
+
+
 def _update_nodes(store: Store, project: str, ids: list[str], reviewer: str, action: str,
                   cls: str | None = None, keep_class: bool = True, km: KnowledgeModel | None = None) -> int:
     rows = store.conn.execute(
         f"SELECT * FROM nodes WHERE project = ? AND id IN ({','.join('?' * len(ids))})", [project, *ids]
     ).fetchall() if ids else []
+    done = []
     with store.conn:
         for r in rows:
             attrs = json.loads(r["attrs"])
@@ -92,6 +120,9 @@ def _update_nodes(store: Store, project: str, ids: list[str], reviewer: str, act
                 (new_cls, status, confidence, json.dumps(attrs), f"{action} by {reviewer}", REVIEW,
                  "human" if status == "confirmed" else None, project, r["id"]),
             )
+            done.append({"id": r["id"], "kind": r["kind"], "label": r["label"], "before": previous.get("class"),
+                         "after": new_cls})
+    _record(store, project, reviewer, action, done, km, **({"cls": cls} if action == "fix" else {}))
     return len(rows)
 
 
@@ -146,11 +177,17 @@ def move_points(store: Store, project: str, point_ids: list[str], equip_id: str,
                 " source_file = 'review', source_ref = excluded.source_ref",
                 (project, equip_id, pid, f"move by {reviewer}", project, attrs, REVIEW),
             )
+    labels = {r["id"]: r["label"] for r in store.conn.execute(
+        f"SELECT id, label FROM nodes WHERE project = ? AND id IN ({','.join('?' * len(point_ids))})",
+        [project, *point_ids])} if point_ids else {}
+    _record(store, project, reviewer, "move", [{"id": p, "kind": "point", "label": labels.get(p, p)}
+                                               for p in point_ids], equipment=equip_id)
     return len(point_ids)
 
 
 def _update_edges(store: Store, project: str, keys: list[tuple[str, str, str]], reviewer: str, action: str) -> int:
     n = 0
+    done = []
     with store.conn:
         for src, rel, dst in keys:
             r = store.conn.execute("SELECT * FROM edges WHERE project = ? AND src = ? AND rel = ? AND dst = ?",
@@ -168,6 +205,9 @@ def _update_edges(store: Store, project: str, keys: list[tuple[str, str, str]], 
                 (status, json.dumps(attrs), f"{action} by {reviewer}", REVIEW,
                  "human" if status == "confirmed" else None, project, src, rel, dst))
             n += 1
+            done.append({"id": f"{src}|{rel}|{dst}", "kind": "edge", "label": f"{src} {rel} {dst}",
+                         "before": previous.get("status"), "after": status})
+    _record(store, project, reviewer, f"{action}_edges", done)
     return n
 
 
