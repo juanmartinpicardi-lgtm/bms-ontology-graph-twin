@@ -32,7 +32,7 @@ from ..knowledge_model import KnowledgeModel, Template
 from ..records import RawRecord
 from ..units import point_unit
 from .classify import ClassGuess, ClassMatcher
-from .llm import LLMProvider, LLMRequest, NoLLM
+from .llm import LLMProvider, LLMRequest, NoLLM, widen
 
 # Words that say where in the system a point sits; if a name has any, templates don't override it.
 POSITION_WORDS = {"supply", "discharge", "return", "mixed", "outside", "exhaust", "relief", "zone", "hot",
@@ -324,7 +324,9 @@ class Mapper:
                 continue
             r = rec_by_pid[pid]
             eq = groups.get(member.get(pid, ""))
-            req = LLMRequest(r.name, r.path, eq.cls if eq else None, [c for c, _ in guesses[pid].alternatives])
+            # The rules' final class first, its name runners-up, then what the template and the model add (widen).
+            cands = widen(self.km, [cls, *(c for c, _ in guesses[pid].alternatives)], eq.template if eq else None)
+            req = LLMRequest(r.name, r.path, eq.cls if eq else None, cands)
             ans = self.llm.classify_point(req)
             if ans is None:
                 continue

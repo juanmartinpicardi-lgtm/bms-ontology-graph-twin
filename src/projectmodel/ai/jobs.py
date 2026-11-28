@@ -273,3 +273,81 @@ def run_job(job_id: str, values: dict, *, router: Router | None = None, store: S
             return result
     raise ModelError(f"{job.title}: every model failed: "
                      + "; ".join(f"{a['model']}: {a['problem']}" for a in result.attempts))
+
+
+# Voting (plan-delivery §6.8 item 3) --------------------------------------------------------------------------------
+# Two models answer the same question on their own, ideally from two families (Claude and Gemini). When they pick the
+# same id, the answer is more likely right and its confidence rises; when they differ, the fact goes to a person.
+# The combined confidence is raw: each caller calibrates it on the vote's own strata (`calibration.vote_keys`), so an
+# agreement band is auto-accepted only when the dev sets show it is right that often.
+
+VOTE_KEYS = {"point_class": "class", "point_bind": "pick"}  # jobs that answer with one id
+VOTE_POOL = ("opus", "fable", "sonnet", "argon", "hydrogen", "haiku")  # strongest first, both families
+SPLIT_CAP = 0.5  # a disagreement never reaches auto-accept, whatever the calibration says
+
+
+def vote_pair(job_id: str, router: Router, models: list[str] | None = None) -> list[str]:
+    """The two models that vote on a job: `models` as given, else the strongest enabled pair (`Router.pick_pair`)."""
+    if models:
+        return list(models)[:2]
+    job = get_job(job_id)
+    return router.pick_pair([*VOTE_POOL, *job.chain, *job.contender])
+
+
+def combine_votes(job_id: str, answers: dict[str, Any]) -> dict:
+    """One answer from each model's output (None for a model that failed), as the job's output plus `vote`:
+    {models, answers: model -> id, agree: True | False | None (one answer only)}.
+
+    agree   both picked the same id (or both said none): confidence 1 - (1 - a)(1 - b), the chance that not both are
+            wrong if they erred independently. Raw: it is calibrated on the vote's agreement stratum before use.
+    split   the more confident answer, its confidence capped at SPLIT_CAP: a person decides.
+    one     only one model answered: its answer as it is (agree None), calibrated as a single model."""
+    field_ = VOTE_KEYS[job_id]
+    got = {m: o for m, o in answers.items() if o is not None}
+    ids = {m: o.get(field_) for m, o in got.items()}
+    vote = {"models": list(answers), "answers": ids, "agree": None}
+    if not got:
+        return {field_: None, "confidence": 0.0, "why": "no model answered", "vote": vote}
+    best_m = max(got, key=lambda m: float(got[m]["confidence"]))
+    out = dict(got[best_m])
+    if len(got) < 2:
+        return {**out, "vote": vote}
+    a, b = (float(o["confidence"]) for o in list(got.values())[:2])
+    if len(set(ids.values())) == 1:
+        vote["agree"] = True
+        out["confidence"] = round(1 - (1 - a) * (1 - b), 4)
+    else:
+        vote["agree"] = False
+        out["confidence"] = round(min(float(out["confidence"]), SPLIT_CAP), 4)
+    out["why"] = " | ".join(f"{m}: {o.get('why', '')}" for m, o in got.items())
+    return {**out, "vote": vote}
+
+
+def run_vote(job_id: str, values: dict, *, models: list[str] | None = None, router: Router | None = None,
+             store: Store | None = None, project: str = "", revision: int = 0, user_content: list | None = None
+             ) -> JobResult:
+    """Run a one-id job on two models, each on its own (`run_job` with `model=`, no escalation: each attempt is
+    logged), and combine their answers (`combine_votes`). `result.model` is "vote:<a>+<b>". Raises ModelUnavailable
+    when nothing can be called, ModelError when both models failed."""
+    if job_id not in VOTE_KEYS:
+        raise ModelError(f"job {job_id!r} answers with more than one id; it has no vote")
+    router = router or default_router()
+    pair = vote_pair(job_id, router, models)
+    result = JobResult(job_id, None, "vote:" + "+".join(pair))
+    answers: dict[str, Any] = {}
+    for m in pair:
+        try:
+            r = run_job(job_id, values, router=router, store=store, project=project, revision=revision, model=m,
+                        user_content=user_content)
+            answers[m] = r.output
+            result.attempts += r.attempts
+            result.cost_usd += r.cost_usd
+            result.latency_s += r.latency_s
+        except ModelError as e:
+            answers[m] = None
+            result.attempts.append({"model": m, "call": None, "problem": str(e)})
+    if all(v is None for v in answers.values()):
+        raise ModelError(f"{get_job(job_id).title}: both voters failed: "
+                         + "; ".join(f"{a['model']}: {a['problem']}" for a in result.attempts))
+    result.output = combine_votes(job_id, answers)
+    return result

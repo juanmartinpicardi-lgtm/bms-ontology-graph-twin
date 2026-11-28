@@ -217,7 +217,7 @@ def point_class_questions(source: str) -> list[dict]:
                  "items": [(f["data"].get("device"), gt[f["data"]["ref"]]["brick_class"], f["data"].get("class"),
                             f["id"]) for f in q.facts if f["data"]["ref"] in gt and gt[f["data"]["ref"]]["brick_class"]]}
                 for q in qs]
-    from ..mapper.llm import class_definition
+    from ..mapper.llm import class_definition, widen
     items, _ = mapper_items(source)
     run = _CACHE[("mapper", source)]
     rec = {f"pt:{r.source_id}": r for r in run["records"]}
@@ -234,9 +234,10 @@ def point_class_questions(source: str) -> list[dict]:
             continue
         r, guess = rec[i["id"]], run["guesses"][i["id"]]
         eq = groups.get(member.get(i["id"], ""))
-        cands = [c for c, _ in guess.alternatives]
-        if not cands:
+        if not guess.alternatives:
             continue
+        # As the mapper asks (pipeline.py): the rules' class, its runners-up, then what the template adds (widen).
+        cands = widen(m.km, [i["cls"], *(c for c, _ in guess.alternatives)], eq.template if eq else None)
         values = {"name": r.name, "path": r.path or "(none)", "equipment_class": (eq.cls if eq else None) or "(unknown)",
                   "candidates": "\n".join(f"- {c}" + (f": {d}" if (d := class_definition(m.km, c)) else "")
                                           for c in cands), "candidate_list": cands}
@@ -340,6 +341,38 @@ def _ask_all(qs: list[dict], model: str, router, store, log, source: str, batch:
     return [first, *rest]
 
 
+def vote_members(model: str, router) -> list[str]:
+    """The two models of a vote row: "vote:argon+hydrogen" as named, "vote" the strongest enabled pair."""
+    from ..ai.jobs import vote_pair
+    return model.split(":", 1)[1].split("+") if ":" in model else vote_pair("point_class", router)
+
+
+def _vote_answers(qs, model, router, store, log, source) -> tuple[str, list[dict]]:
+    """A vote's answer per question, from each member's own answers (asked, or reused): `combine_votes`, with the
+    members' cost and time added up."""
+    from ..ai.jobs import combine_votes
+
+    pair = vote_members(model, router)
+    name = "vote:" + "+".join(pair)
+    per = {m: _ask_all(qs, m, router, store, log, source) for m in pair}
+    out = []
+    for n in range(len(qs)):
+        mine = {m: per[m][n] for m in pair}
+        if any(a.get("not_enabled") for a in mine.values()):
+            out.append(next(a for a in mine.values() if a.get("not_enabled")))
+            continue
+        outs = {m: (None if a.get("error") else {"class": a.get("class"), "confidence": a.get("confidence", 0.0),
+                                                 "why": ""}) for m, a in mine.items()}
+        v = combine_votes("point_class", outs)
+        out.append({"class": v["class"], "confidence": v["confidence"], "vote": v["vote"],
+                    "cost_usd": sum(a.get("cost_usd", 0.0) for a in mine.values()),
+                    "latency_s": sum(a.get("latency_s", 0.0) for a in mine.values()),
+                    "calls": sum(a.get("calls", 0) for a in mine.values()),
+                    "cached": all(a.get("cached") for a in mine.values()),
+                    **({"error": "both voters failed"} if all(o is None for o in outs.values()) else {})})
+    return name, out
+
+
 def point_class_items(source: str, model: str, router, store, log=print, max_questions: int | None = None
                       ) -> tuple[list[dict], dict]:
     qs = _cache(("pcq", source), lambda: point_class_questions(source))
@@ -347,7 +380,10 @@ def point_class_items(source: str, model: str, router, store, log=print, max_que
         qs = qs[:max_questions]
     items, cost = [], {"items": 0, "points": 0, "questions": len(qs), "calls": 0, "usd": 0.0, "seconds": 0.0,
                        "asked": 0, "cached": 0, "failed": 0, "none": 0}
-    answers = _ask_all(qs, model, router, store, log, source)
+    if model.startswith("vote"):
+        model, answers = _vote_answers(qs, model, router, store, log, source)
+    else:
+        answers = _ask_all(qs, model, router, store, log, source)
     caller = "intake" if source == "troop_d" else "mapper"
     for n, (q, a) in enumerate(zip(qs, answers), 1):
         if a.get("not_enabled"):
@@ -365,12 +401,83 @@ def point_class_items(source: str, model: str, router, store, log=print, max_que
             raw = a.get("confidence", 0.0) if a.get("class") else 0.0
             # One answer is one observation of the model, whatever number of typicals it is applied to: the folds
             # split by question, so copies of one answer never sit on both sides.
-            items.append(_item(raw, cls, true, cal.model_keys(model, caller), f"{source}:{q['key']}", unit=group,
+            keys = (cal.vote_keys(model, a["vote"]["agree"], caller) if a.get("vote")
+                    else cal.model_keys(model, caller))
+            items.append(_item(raw, cls, true, keys, f"{source}:{q['key']}", unit=group,
                                id=fid, rule_cls=rule_cls, set=source, model=model,
-                               answered=bool(a.get("class")), reachable=true in q["candidates"], fixed=False))
+                               answered=bool(a.get("class")), reachable=true in q["candidates"], fixed=False,
+                               agree=(a.get("vote") or {}).get("agree")))
     _save_answers()
     cost["items"] = cost["points"] = len(items)
     return items, cost
+
+
+# the whole system: rules, then the model on what the rules leave -------------------------------------------------
+
+def _rules_heldout(source: str) -> tuple[list[dict], list[float]]:
+    """The rules' items on a set and their held-out calibrated confidences (as the mapper or intake job scores them)."""
+    def run():
+        items = intake_items(source)[0] if source == "troop_d" else mapper_items(source)[0]
+        return items, _heldout("intake" if source == "troop_d" else "mapper", items)
+    return _cache(("rules_held", source), run)
+
+
+def system_row(source: str, model: str, model_items: list[dict], held: dict) -> dict:
+    """Every point of a set as the app delivers it: the rules' class where the rules are sure (auto-accepted), the
+    model's answer where it was asked (rules' class when it said none). Confidences are held-out calibrated; one
+    model's answer is capped below auto-accept (AI_CAP), a vote's agreement may pass it (VOTE_CAP), a split never
+    does (SPLIT_CAP), as intake/point_ai.py applies them.
+
+    machine    exact share over all points: what the machine gets right on its own
+    auto       the points confirmed with no person (calibrated confidence at or above auto-accept), and how many are
+               right: the auto-accept band's accuracy
+    review     the rest: proposals a person reviews
+    narrower   wrong against the key but a subclass of the key's class: the key is coarser than the answer (Alpha's
+               answer key comes from Haystack tags, which cannot say "position" or "run")"""
+    from collections import Counter
+
+    from ..ai.jobs import SPLIT_CAP
+    from ..intake.point_ai import AI_CAP, VOTE_CAP
+
+    rules, rules_conf = _rules_heldout(source)
+    asked = {i["id"]: i for i in model_items}
+    accept = auto_accept()
+    finals = []
+    for r, rc in zip(rules, rules_conf):
+        mi = asked.get(r["id"])
+        if mi is None or not mi["answered"]:
+            finals.append((r["cls"], r["true"], rc if mi is None else min(rc, accept - 1e-6), r.get("name")))
+            continue
+        agree = mi.get("agree")  # None: one model's answer
+        cap = VOTE_CAP if agree is True else SPLIT_CAP if agree is False else AI_CAP
+        finals.append((mi["cls"], mi["true"], min(held.get(mi["group"], 0.0), cap), r.get("name")))
+    n = len(finals)
+    ok = [c == t for c, t, _, _ in finals]
+    auto = [k for k, (_, _, c, _) in enumerate(finals) if c >= accept]
+    wrong = [k for k in range(n) if not ok[k]]
+    narrower = sum(1 for k in wrong if finals[k][0] and broader_or_same(finals[k][1], finals[k][0]))
+    return {"label": f"{source} · rules + {model}", "kind": "system", "set": source, "model": model, "n": n,
+            "exact_pct": _pct(sum(ok), n), "right_or_broader_pct": _pct(sum(broader_or_same(c, t) for c, t, _, _ in finals), n),
+            "rules_alone_exact_pct": _pct(sum(r["ok"] for r in rules), n),
+            "asked": len(asked), "auto": {"threshold": accept, "n": len(auto), "pct": _pct(len(auto), n),
+                                          "right_pct": _pct(sum(ok[k] for k in auto), len(auto)),
+                                          "wrong": sum(not ok[k] for k in auto)},
+            "review": n - len(auto), "wrong": len(wrong), "wrong_narrower_than_key": narrower,
+            "exact_or_narrower_pct": _pct(sum(ok) + narrower, n),
+            "top_wrong": [[*k, v] for k, v in Counter((finals[k][3], finals[k][0], finals[k][1])
+                                                      for k in wrong).most_common(8)],
+            "verdict": {"says": "the whole system on this set"}}
+
+
+def print_system_row(row: dict, out=print) -> None:
+    a = row["auto"]
+    out(f"    machine         exact {_fmt(row['exact_pct'], '%')} of {row['n']} points (rules alone "
+        f"{_fmt(row['rules_alone_exact_pct'], '%')}; {row['asked']} asked); right or broader "
+        f"{_fmt(row['right_or_broader_pct'], '%')}")
+    out(f"    auto-accepted   {a['n']} ({_fmt(a['pct'], '%')}) at {a['threshold']}, {_fmt(a['right_pct'], '%')} right "
+        f"({a['wrong']} wrong); {row['review']} to review")
+    out(f"    key             {row['wrong_narrower_than_key']} of {row['wrong']} wrong answers are a subclass of the "
+        f"key's class (exact or narrower {_fmt(row['exact_or_narrower_pct'], '%')})")
 
 
 # evaluate and report -----------------------------------------------------------------------------------------------
@@ -507,12 +614,17 @@ def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None =
                     row["raw_worst_gap"], row["calibrated_worst_gap"] = (cal.worst_gap(row["raw"]),
                                                                          cal.worst_gap(row["calibrated"]))
                     row["calibrated_by_point_worst_gap"] = cal.worst_gap(row["calibrated_by_point"])
+                    if m.startswith("vote"):
+                        row["vote"] = {t: {"n": len(x), "right_pct": _pct(sum(i["ok"] for i in x), len(x))}
+                                       for t, v in (("agree", True), ("split", False), ("one", None))
+                                       if (x := [i for i in its if i.get("agree") is v])}
                     row["reachable_pct"] = _pct(sum(i["reachable"] for i in its), len(its))
                     row["rules_exact_pct"] = _pct(sum(i["rule_cls"] == i["true"] for i in its), len(its))
                     row["verdict"] = cal.verdict(metric=row["exact_pct"], rules_metric=row["rules_exact_pct"],
                                                  table=row["calibrated"], usd_per_1000=row["usd_per_1000"],
                                                  budget=budget)
                     out["rows"].append(row)
+                    out["rows"].append(system_row(s, m, its, held))
                 fit_items += questions
     elif job == "plan_meaning":
         rows, fit_items, skipped = plan_meaning_rows(sets, models, router=router, store=store, budget=budget, log=log)
@@ -547,6 +659,9 @@ def print_report(r: dict, out=print) -> None:
         if row["kind"] == "plan":
             print_plan_row(row, out)
             continue
+        if row["kind"] == "system":
+            print_system_row(row, out)
+            continue
         acc = (f"    accuracy        exact {_fmt(row['exact_pct'], '%')}, right or broader "
                f"{_fmt(row['right_or_broader_pct'], '%')} (n {row['n']})")
         if row["kind"] == "model":
@@ -558,6 +673,9 @@ def print_report(r: dict, out=print) -> None:
             out(f"    auto-accepted   at {a['threshold']}: raw {a['raw']['n']} ({_fmt(a['raw']['pct'], '%')}), "
                 f"{a['raw']['wrong']} wrong; calibrated {a['calibrated']['n']} ({_fmt(a['calibrated']['pct'], '%')}), "
                 f"{a['calibrated']['wrong']} wrong")
+        if v := row.get("vote"):
+            out("    vote            " + "; ".join(f"{t} {x['n']} points ({_fmt(x['right_pct'], '%')} right)"
+                                                  for t, x in v.items()))
         if row["kind"] == "model":
             out(f"    calibration     per answer ({row['questions_answered']} questions); per point, calibrated worst "
                 f"gap {_fmt(row['calibrated_by_point_worst_gap'])} pts")

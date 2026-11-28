@@ -67,6 +67,17 @@ class Router:
         """The first of these models not known to be off for this project (the first one when all are)."""
         return next((k for k in keys if k not in self.not_enabled), keys[0])
 
+    def pick_pair(self, keys: list[str]) -> list[str]:
+        """Two models to vote (plan-delivery §6.8 item 3): the first enabled model of each family, in the order given
+        (Claude and Gemini make different mistakes). When only one family answers on this project, its first two
+        enabled models. Fewer than two enabled: what there is (the vote then degrades to one model's answer)."""
+        on = [k for k in dict.fromkeys(keys) if k not in self.not_enabled and k in MODELS]
+        firsts: dict[str, str] = {}
+        for k in on:
+            firsts.setdefault(MODELS[k].family, k)
+        pair = list(firsts.values())[:2]
+        return pair if len(pair) == 2 else on[:2]
+
     @property
     def ready(self) -> bool:
         return self._given or self.config.ready
