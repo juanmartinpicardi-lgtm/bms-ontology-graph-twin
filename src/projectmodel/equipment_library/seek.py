@@ -37,7 +37,8 @@ DOC_RULES = [
     ("submittal", r"submittal"),
     ("data_sheet", r"data ?sheet|product data|specification sheet|catalog"),
 ]
-POINT_PAGE = re.compile(r"\b(AI|AV|BI|BV|BO|AO|MSV|MV):\s?\d+\b|\b(holding|input) registers?\b|\b4\d{4}\b", re.I)
+BACNET_OBJ = re.compile(r"\b(AI|AV|AO|BI|BV|BO|MSV|MSI|MSO|MV)\s?:?\s?\d{1,4}\b")
+MODBUS_REG = re.compile(r"\b[34]\d{4}\b|\b(holding|input) registers?\b", re.I)
 GENERIC = ["Alarm", "Fault_Status", "Status", "Run_Status", "On_Off_Status", "Enable_Command", "Run_Enable_Command",
            "Start_Stop_Command", "Mode_Command", "Mode_Status", "Setpoint", "Temperature_Setpoint", "Current_Sensor",
            "Power_Sensor", "Pressure_Sensor", "Flow_Sensor", "Speed_Command", "Communication_Loss_Alarm",
@@ -114,9 +115,8 @@ def follow_pdf_links(page_url: str, html: str, model: str) -> list[str]:
 
 
 def pdf_pages(path: Path) -> list[str]:
-    import pdfplumber
-    with pdfplumber.open(path) as pdf:
-        return [p.extract_text() or "" for p in pdf.pages]
+    from .spec import page_texts  # read once, cached by the file's hash
+    return page_texts(path)
 
 
 def doc_type(title: str, first_page: str) -> str:
@@ -130,9 +130,12 @@ def doc_title(first_page: str, fallback: str) -> str:
 
 
 def point_pages(pages: list[str]) -> list[int]:
-    """1-based pages that hold point tables: many object ids or registers on one page."""
-    scored = [(len(POINT_PAGE.findall(t)), i + 1) for i, t in enumerate(pages)]
-    return [p for n, p in scored if n >= 4]
+    """1-based pages that hold point tables. BACnet tables first: when a document has BACnet object tables, its
+    Modbus register pages (the same points again) are left out."""
+    bac = [i + 1 for i, t in enumerate(pages) if len(BACNET_OBJ.findall(t)) >= 6]
+    if bac:
+        return bac
+    return [i + 1 for i, t in enumerate(pages) if len(MODBUS_REG.findall(t)) >= 6]
 
 
 # ---------------------------------------------------------------------- 3. read

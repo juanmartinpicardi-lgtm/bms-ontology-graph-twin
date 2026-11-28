@@ -20,6 +20,7 @@ import jsonschema
 from ..db.store import Store
 from .. import file_ai as _file_ai
 from ..intake import sequence_ai as _sequence_ai
+from ..equipment_library import seek as _library_seek
 from .calls import Router, default_router
 from .providers import ModelError, ModelRequest, ModelUnavailable
 from .prompts import load_prompt
@@ -190,6 +191,11 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("document_digest", "Documents: what a file is", "hydrogen", ("argon",), ("sonnet",), prompt="document_digest",
         schema=_file_ai.DIGEST_SCHEMA, check=_file_ai.check_digest, max_tokens=3000, effort="low", status="built",
         people="Change the category if wrong"),
+    # Equipment library (equipment_library/seek.py): a make and model's public documents read into a proposed entry,
+    # protocols and point list with page citations, for a person to approve once.
+    Job("library_seek", "Equipment library: read a model's documents", "hydrogen", ("argon",), ("opus",),
+        prompt="library_seek", schema=_library_seek.SCHEMA, check=_library_seek.check_seek, max_tokens=32000,
+        effort="low", status="built", people="Approve the entry"),
 ]}
 
 
