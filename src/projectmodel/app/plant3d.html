@@ -110,6 +110,7 @@
   .pin[data-mode="near"] .pcls { display: block; }
   .pin[data-mode="far"] .pval { display: none; }
   .pin[data-mode="dot"] .pcard, .pin[data-mode="dot"] .leader { display: none; }
+  .pin.crowded .pcard, .pin.crowded .leader { visibility: hidden; }
   .pin[data-mode="dot"] .dot { width: 6px; height: 6px; left: -3px; top: -3px; background: var(--accent); box-shadow: 0 0 0 1.5px var(--bg), 0 0 6px var(--accent); }
   .pin.flagged .pcard { outline: 2px solid var(--accent); background: var(--panel); }
   .pin.ghost .dot { background: transparent; border: 1.5px dashed var(--muted); box-shadow: none; }
@@ -213,8 +214,8 @@ const plant = PlantView.build(DATA, viewer);
 plant.pointParts = new Set();  // X-ray: per-unit point parts are marked on each unit (see solidUnits below)
 viewer.setModel(plant);
 viewer.view("hero", false);
-// X-ray keeps the parts with points solid in every unit
-for (const u of plant.units) u.model.group.traverse(o => { if (u.model.pointParts.has(o.name)) o.userData.keep = true; });
+// X-ray ghosts every unit (only sensors, valves and other functional parts stay solid): the plant is about the
+// water path, not one unit's parts
 
 const counts = plant.units.reduce((n, u) => (n[u.template] = (n[u.template] || 0) + 1, n), {});
 const terms = (DATA.air || []).reduce((n, a) => n + a.count, 0);
@@ -224,7 +225,7 @@ $("plSub").innerHTML = [
   esc(DATA.project),
 ].filter(Boolean).join(" · ");
 const legend = [[Parts.MEDIUM[sys.medium] ?? 0x2f80d8, `${MED[sys.medium] || "Water"} supply`],
-                [{ chilled_water: 0x7cc4ff, hot_water: 0xff9a7a }[sys.medium] ?? 0xb8c2cc, `${MED[sys.medium] || "Water"} return`]];
+                [{ chilled_water: 0x9f8cff, hot_water: 0xff9a7a }[sys.medium] ?? 0xb8c2cc, `${MED[sys.medium] || "Water"} return`]];
 $("legend").innerHTML = legend.map(([c, l]) => `<div><i style="background:#${new THREE.Color(c).getHexString()}"></i>${l}</div>`).join("")
   + (terms ? `<div><i style="background:var(--air-supply)"></i>Supply air</div>` : "")
   + `<div><span class="dotst" style="background:var(--accent);margin:0 9px 0 7px"></span>Point (dot far, card near)</div>`;
@@ -240,18 +241,18 @@ const valueOf = id => { for (const s of states.values()) if (s.values[id]) retur
 
 // --- pins: every point of every unit, and the plant's own --------------------------------------------------------
 const owner = new Map();  // point id -> {unit, point}
-const pinSets = [];
+const pinSets = [], board = [];
 for (const u of plant.units) {
   const size = u.size.length();
-  const ls = Labels.create(viewer, u.model, u.payload, { onSelect: id => selectPoint(id), value: valueOf, heroDistance: size * 1.5, dotFar: 1.9 });
+  const ls = Labels.create(viewer, u.model, u.payload, { onSelect: id => selectPoint(id), value: valueOf, heroDistance: size * 1.5, dotFar: 1.9, board });
   pinSets.push(ls);
   for (const [id, p] of Object.entries(u.payload.points)) owner.set(id, { unit: u, point: p, labels: ls });
 }
 const sysPins = Labels.create(viewer, plant.plantModel, { points: DATA.points, slots: [] },
-                              { onSelect: id => selectPoint(id), value: valueOf, heroDistance: 14, dotFar: 2.6 });
+                              { onSelect: id => selectPoint(id), value: valueOf, heroDistance: 14, dotFar: 2.6, board });
 pinSets.push(sysPins);
 for (const [id, p] of Object.entries(DATA.points)) owner.set(id, { unit: null, point: p, labels: sysPins });
-viewer.onFrame(() => pinSets.forEach(l => l.layout()));
+viewer.onFrame(() => { board.length = 0; pinSets.forEach(l => l.layout()); });
 const pinned = [...owner.values()].filter(o => o.labels.pinOf(Object.keys(o.unit ? o.unit.payload.points : DATA.points).find(k => (o.unit ? o.unit.payload.points : DATA.points)[k] === o.point))).length;
 
 // --- unit tags in the scene and cards in the strip ------------------------------------------------------------------

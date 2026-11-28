@@ -48,8 +48,9 @@ REAL = {
            "with copper headers, valves and piping, a plenum or housed supply fan with motor and VFD, supply duct",
     "vav": "a VAV terminal box: sheet metal box, round inlet collar with flow cross, damper actuator and controller "
            "on the side, rectangular outlet, duct to it from the main",
-    "rvav": "a VAV box with a hot water reheat coil on its outlet: box, inlet collar, actuator, controller, coil "
-            "with two pipe connections and a control valve",
+    "rvav": "a VAV box with a reheat coil on its outlet (hot water: coil, two pipes, control valve; electric: heater "
+            "box with its control panel), possibly fan-powered (fan and plenum inlet): inlet collar, actuator, "
+            "controller. Draw what the points say, not a guess",
     "fcu": "a fan coil unit: compact cabinet, blower, coil with piping and valves, drain pan, filter, return grille",
     "chiller": "a water-cooled or air-cooled chiller: evaporator and condenser shells (or condenser coils and fans "
                "on top), compressors, control panel, chilled water nozzles with flanges, insulation on the cold side",
@@ -58,7 +59,9 @@ REAL = {
     "pump": "an end-suction or inline circulating pump: volute casing, motor, coupling guard, base, suction and "
             "discharge pipes with valves and gauges, VFD near it",
     "cooling_tower": "a cooling tower: box casing with louvers, fan stack and fan on top, basin, piping",
-    "heat_exchanger": "a plate heat exchanger: frame with plates and tie bolts, four nozzles",
+    "heat_exchanger": "a plate heat exchanger (frame, plates, tie bolts, four nozzles) or, for steam to hot water, a "
+                      "shell-and-tube converter (shell on saddles, tube bundle, steam inlet, condensate outlet, two "
+                      "water nozzles)",
     "exhaust_fan": "a roof exhaust fan: dome or upblast hood on a curb, motor, damper",
     "unit_heater": "a hydronic or electric unit heater: small box hung high, fan at the back, louvers in front",
     "split_system": "a split system: outdoor condensing unit with fan grille and indoor fan coil, refrigerant lines",

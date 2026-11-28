@@ -82,9 +82,10 @@ const UnitHeater = (() => {
     }
     lv.position.set(L, 0, 0);
     add("louvers", lv);
-    stream("return", [V(-1.4, yc, 0.15), V(0.05, yc, 0.15)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
-    stream("supply", [V(0.3, yc, D / 2 - 0.08), V(L - 0.05, yc, D / 2 - 0.08)], { size: 0.45, spacing: 0.28, groups: 2, gap: 0.1 });
-    stream("supply", [V(L + 0.15, yc - 0.1, 0.1), V(L + 1.0, yc - 0.7, 0.1), V(L + 1.5, 0.5, 0.1)], { size: 0.6, spacing: 0.3, groups: 2, gap: 0.12 });
+    // a heater: cool room air in (blue), warm air out (red), down along the louvers' angle
+    stream("supply", [V(-1.4, yc, 0.15), V(0.05, yc, 0.15)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
+    stream("return", [V(0.3, yc, D / 2 - 0.08), V(L - 0.05, yc, D / 2 - 0.08)], { size: 0.45, spacing: 0.28, groups: 2, gap: 0.1 });
+    stream("return", [V(L + 0.15, yc - 0.1, 0.1), V(L + 0.9, yc - 0.5, 0.1), V(L + 1.6, yc - 1.4, 0.1)], { size: 0.6, spacing: 0.3, groups: 2, gap: 0.12 });
     label("Room air", V(-0.9, yb + 0.3, 0.2));
     label("Warm air", V(L + 1.1, yc + 0.1, 0.3));
 

@@ -12,7 +12,7 @@ const PlantView = (() => {
                          boiler: Boiler.build, pump: Pump.build, rtu: RTU.build, cooling_tower: CoolingTower.build,
                          heat_exchanger: HeatExchanger.build });
   // Supply and return of the same medium: supply in the medium's colour, return lighter ("cold / warm").
-  const RETURN = { chilled_water: 0x7cc4ff, hot_water: 0xff9a7a, condenser_water: 0x8fe0cf, water: 0xb8c2cc };
+  const RETURN = { chilled_water: 0x9f8cff, hot_water: 0xff9a7a, condenser_water: 0x8fe0cf, water: 0xb8c2cc };
   const ROW_GAP = 5.5, UNIT_GAP = 1.4;
 
   function build(data, viewer) {

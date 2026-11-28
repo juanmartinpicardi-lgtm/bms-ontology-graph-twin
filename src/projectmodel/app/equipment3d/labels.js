@@ -10,7 +10,9 @@ const Labels = (() => {
 
   // Pins are children of the part they sit on, so they follow it when the view explodes and when the plant view
   // moves a unit into place. `heroDistance` sets the detail levels (the plant view passes the unit's own size).
-  function create(viewer, model, data, { onSelect, value = () => null, heroDistance = null, dotFar = 2.4 } = {}) {
+  // board: an array shared by several pin sets on one page (the plant view): the caller empties it before each
+  // frame's layouts, so the sets keep clear of each other's cards.
+  function create(viewer, model, data, { onSelect, value = () => null, heroDistance = null, dotFar = 2.4, board = null } = {}) {
     const pins = [], byPoint = new Map();
     // Group placed points by their (possibly sub-equipment-shifted) anchor.
     const groups = new Map();
@@ -82,14 +84,14 @@ const Labels = (() => {
     function layout() {
       if (frame++ % 2) return;  // every other frame is plenty
       const cam = viewer.camera, W = innerWidth, H = innerHeight, hero = heroDistance || model.heroDistance || 25;
-      const placed = [];
+      const placed = board || [];
       for (const f of fixed) {
         v3.copy(f.obj.getWorldPosition(wp)).project(cam);
         const w = f.el.offsetWidth, h = f.el.offsetHeight, x = (v3.x + 1) / 2 * W - w / 2, y = (1 - v3.y) / 2 * H - h / 2;
         if (v3.z <= 1) placed.push({ x, y, w, h });
       }
       // screen chrome (details panel, component dock) and the model's own labels (air streams, links) are taken
-      for (const el of [...["panel", "dock", "tools"].map(id => document.getElementById(id)),
+      for (const el of [...["panel", "dock", "tools", "header", "modes", "strip", "legend", "help"].map(id => document.getElementById(id)),
                         ...viewer.labelLayer.querySelectorAll(".stream, .morechip")]) {
         const r = el?.getBoundingClientRect();
         if (r?.width) placed.push({ x: r.left, y: r.top, w: r.width, h: r.height });
@@ -110,7 +112,9 @@ const Labels = (() => {
         if (!p.w) { p.w = p.card.offsetWidth; p.h = p.card.offsetHeight; }
         vis.push({ p, sx: (v3.x + 1) / 2 * W, sy: (1 - v3.y) / 2 * H });
       }
-      vis.sort((a, b) => a.sy - b.sy || a.sx - b.sx);
+      // the selected, flagged and hovered cards get their place first; then top to bottom
+      const rank = p => (p === selected || p.flagged || p.hover ? 0 : 1);
+      vis.sort((a, b) => rank(a.p) - rank(b.p) || a.sy - b.sy || a.sx - b.sx);
       const free = (x, y, w, h) => x > 4 && y > 60 && x + w < W - 4 && y + h < H - 4 &&
         !placed.some(r => x < r.x + r.w + 6 && x + w + 6 > r.x && y < r.y + r.h + 4 && y + h + 4 > r.y);
       for (const { p, sx, sy } of vis) {
@@ -119,7 +123,12 @@ const Labels = (() => {
           const up = 22 + k * (h + 8), down = 18 + k * (h + 8);
           cands.push([14, -up - h], [-w - 14, -up - h], [14, down], [-w - 14, down]);
         }
-        let [dx, dy] = cands.find(([dx, dy]) => free(sx + dx, sy + dy, w, h)) || cands[0];
+        const spot = cands.find(([dx, dy]) => free(sx + dx, sy + dy, w, h));
+        // no free spot: the card folds to its dot (hover or zoom in to read it) rather than cover another card
+        const crowded = !spot && rank(p) === 1;
+        p.el.classList.toggle("crowded", crowded);
+        if (crowded) continue;
+        const [dx, dy] = spot || cands[0];
         placed.push({ x: sx + dx, y: sy + dy, w, h });
         p.card.style.transform = `translate(${dx}px, ${dy}px)`;
         // leader to the nearest corner of the card

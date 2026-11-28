@@ -108,3 +108,12 @@ def test_sim_is_deterministic_and_follows_the_schedule(payloads, tmp_path):
     assert ahu["stuck"] is None                            # the stuck valve needs a reheat VAV
     z0, z1, valve = out["eq:Airside AHU-2/VAV 1-2-1"]["stuck"]
     assert valve == 100 and z1 > z0 + 2                    # valve held open, zone drifts up
+
+
+def test_current_and_water_side_pressure_units():
+    from projectmodel.value_model import describe
+    amps = describe("Current_Sensor", "power", None, None, "chiller")  # a motor current in the chiller's power slot
+    assert amps["unit"] == "A" and amps["driver"] == "unit_current"
+    assert describe("Current_Sensor", None)["unit"] == "A"
+    assert describe("Pressure_Sensor", None, None, None, "chiller")["unit"] == "psi"
+    assert describe("Pressure_Sensor", None, None, None, "ahu")["unit"] == "inH₂O"

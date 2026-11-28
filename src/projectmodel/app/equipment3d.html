@@ -152,6 +152,7 @@
   #perf { position: absolute; right: 56px; bottom: 14px; z-index: 3; font: 10.5px ui-monospace, SFMono-Regular, Menlo, monospace;
     color: var(--muted); pointer-events: none; text-align: right; }
   .pin[data-mode="dot"] .pcard, .pin[data-mode="dot"] .leader { display: none; }
+  .pin.crowded .pcard, .pin.crowded .leader { visibility: hidden; }
   .pin[data-mode="dot"] .dot { width: 7px; height: 7px; left: -3.5px; top: -3.5px; }
   .pin.flagged .pcard { outline: 2px solid var(--accent); background: var(--panel); }
   .pin.flagged .dot { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
