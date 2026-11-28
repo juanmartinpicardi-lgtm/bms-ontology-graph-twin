@@ -80,7 +80,7 @@ class AHU(Model):
               "fan_fail": 0, "sensor_oat": 0, "reset": 0, "chws": 44}
     SPINUP = 8.0      # s from command to proof of run, a healthy fan
     STATIC_100 = 3.0  # in.wc at full speed, open ducts
-    BLOCKED = 2.2     # static multiplier with the duct shut (fire or smoke dampers closed)
+    BLOCKED = 3.0     # static multiplier with the duct shut (fire or smoke dampers closed)
 
     def __init__(self, P, B, U, setup=None):
         super().__init__(P, B, U, setup)
@@ -226,7 +226,7 @@ class VAV(Model):
     parallel fan of a fan-powered box), a damper loop on airflow, and the zone as one thermal mass."""
 
     INPUTS = {"occupied": 1, "load": 0.0, "sat": 55, "ahu_on": 1, "sensor_zone": 0, "damper_stuck": -1,
-              "zone_t": 72}
+              "zone_t": 72, "balanced": 0}
 
     def __init__(self, P, B, U, setup=None):
         super().__init__(P, B, U, setup)
@@ -237,7 +237,7 @@ class VAV(Model):
         self.fan = str(U.get("fan_type") or "").upper() == "PARALLEL"
         self.fan_cfm = float(U.get("fan_cfm") or self.qheat) if self.fan else 0.0
         self.zone = float(self.i["zone_t"])
-        self.cap = 1.08 * self.qmax / 6  # Btu/°F: a 10-minute time constant at full airflow
+        self.cap = 1.08 * self.qmax / 2  # Btu/°F: a 30-minute time constant at full airflow
         self.flow = self.qmin if self.i["occupied"] else 0.0
         self.damper = 100 * self.flow / (1.3 * self.qmax)
         self.dat = float(self.i["sat"])
@@ -294,9 +294,12 @@ class VAV(Model):
         self.reheat = want
         rise = self.reheat / 100 * self.kw * 3412 / (1.08 * total) if total > 1 else 0.0
         self.dat = lag(self.dat, mix + rise, dt, 20.0)
-        q = r["load"] * 1.08 * self.qmax * 20  # Btu/h; 1.0 = design cooling load
+        if r["balanced"]:  # the load that holds the starting zone temperature at the occupied minimum airflow
+            q = 1.08 * self.qmin * (r["zone_t"] - r["sat"])
+        else:
+            q = r["load"] * 1.08 * self.qmax * 20  # Btu/h; 1.0 = design cooling load
         self.zone += (q + 1.08 * total * (self.dat - self.zone)) / self.cap / 3600 * dt
-        if B["low_flow_alarm"] and sp > 0 and self.flow < P["low_flow_fraction"] * sp:
+        if B["low_flow_alarm"] and sp > 0 and self.flow < P["low_flow_fraction"] / 100 * sp:
             self.low += dt
         else:
             self.low = 0.0
@@ -307,7 +310,7 @@ class VAV(Model):
         r = self.i
         return {"occupied": r["occupied"], "load": r["load"], "zone_t": self.zone,
                 "zone_reading": self.sensor(r["sensor_zone"], self.zone), "clg_sp": clg, "htg_sp": htg,
-                "min_cfm": qmin, "max_cfm": self.qmax, "heating_cfm": self.qheat, "airflow": self.flow,
+                "airflow_min": qmin, "airflow": self.flow,
                 "airflow_sp": self.sp, "damper": self.damper, "reheat": self.reheat,
                 "reheat_enabled": int(self.reheat > 0), "dat": self.dat, "sat": r["sat"], "fan_cmd": self.fan_cmd,
                 "cooling_loop": self.cool, "heating_loop": self.heat, "alarm_sensor": self.alarm_sensor,
@@ -344,13 +347,14 @@ class Plant(Model):
         self.enabled, self.run, self.starting = [False] * n, [False] * n, [0.0] * n
         self.pump_on, self.pump_run, self.pump_t = [False] * self.npumps, [False] * self.npumps, [0.0] * self.npumps
         self.q = [0.0] * n
-        self.n_want, self.up_t, self.dn_t, self.off_t, self.bad = 1, 0.0, 0.0, 1e9, 0.0
+        self.n_want, self.up_t, self.dn_t, self.off_t, self.bad, self.noflow = 1, 0.0, 0.0, 1e9, 0.0, 0.0
         self.rot_at, self.lag_starts, self.alarm_sensor = 0.0, 0, 0
         super().__init__(P, B, U, setup)
         cold, warm = (P["supply_sp"] + 12, P["supply_sp"] + 12) if kind == "chw" else (110.0, 110.0)
         self.tr = self.ts = float(cold if kind == "chw" else warm)
         self.speed = self.flow = 0.0
         self.handover: int | None = None
+        self.pump_handover: int | None = None
         self.pi_pump = PI(8, 0.05)
 
     def set(self, key, value):
@@ -381,13 +385,15 @@ class Plant(Model):
             self.rot_at = self.clock
             old = self.order[0]
             self.order = self.order[1:] + self.order[:1]
+            old_pump = self.duty
             self.duty = (self.duty + 1) % self.npumps
             self.handover = old if self.run[old] else None
+            self.pump_handover = old_pump if self.pump_run[old_pump] else None
         self.clock += dt
         demand = bool(r["call"]) and not (self.kind == "hw" and B["oat_lockout"] and r["oat"] >= P["lockout_oat"])
         self.off_t = 0.0 if demand else self.off_t + dt
         freeze = B["freeze_pump"] and (r["freeze_request"] > 0 if self.kind == "chw" else r["oat"] < P["freeze_oat"])
-        run_on = B["pump_off_delay"] and any(self.pump_run) and self.off_t < P["pump_off_delay"]
+        run_on = B["pumps_run_on"] and any(self.pump_run) and self.off_t <= P["pump_off_delay"]
         pumps_wanted = demand or run_on or freeze
         # pumps: duty, standby on a duty pump fault
         duty, standby = self.duty, (self.duty + 1) % self.npumps
@@ -397,12 +403,17 @@ class Plant(Model):
             self.pump_on[duty] = True
             if self.pump_failed[duty] and B["standby_on_fault"] and self.npumps > 1:
                 self.pump_on[standby] = True
+            if self.pump_handover is not None:  # rotation: the old duty pump runs until the new one has started
+                self.pump_on[self.pump_handover] = True
         for k in range(self.npumps):
             ok = self.pump_on[k] and not self.pump_failed[k]
             self.pump_t[k] = self.pump_t[k] + dt if ok else 0.0
             self.pump_run[k] = self.pump_t[k] >= self.PUMP_START
+        if self.pump_handover is not None and self.pump_run[duty]:  # the new duty pump runs: the old one stops now
+            self.pump_run[self.pump_handover], self.pump_t[self.pump_handover] = False, 0.0
+            self.pump_handover = None
         running_pumps = sum(self.pump_run)
-        min_speed = clamp(100 * P["min_flow_fraction"] * max(self.unit_gpm) / self.pump_gpm, 0, 100)
+        min_speed = clamp(100 * P["min_flow_fraction"] / 100 * max(self.unit_gpm) / self.pump_gpm, 0, 100)
         if running_pumps and (demand or run_on):
             if self.kind == "chw":
                 want = max(min_speed, self.pi_pump.step(self.tr - P["return_max"], dt))
@@ -419,16 +430,23 @@ class Plant(Model):
         self.speed += clamp(want - self.speed, -5 * dt, 5 * dt)
         self.flow = self.speed / 100 * self.pump_gpm * (1 if running_pumps <= 1 else 1.6) if running_pumps else 0.0
         # staging: flow (chilled water, per the sequence) or capacity (hot water)
-        on = demand and self.flow >= 0.9 * P["min_flow_fraction"] * max(self.unit_gpm)
+        # flow proof: the units drop out only when the loop has had too little flow for 30 s (a pump changeover is
+        # a few seconds)
+        low = self.flow < 0.9 * P["min_flow_fraction"] / 100 * max(self.unit_gpm)
+        self.noflow = self.noflow + dt if low else 0.0
+        on = demand and any(self.pump_on) and self.noflow < 30.0
         if not on:
             self.n_want, self.up_t, self.dn_t = 1, 0.0, 0.0
         else:
             sp = self.supply_sp()
             if self.kind == "chw":
-                up, down = self.flow > P["lag_on_flow"], self.flow < P["lag_off_flow"]
+                lead_gpm = self.unit_gpm[self.order[0]]
+                on_at = P["lag_on_flow"] if P["lag_on_flow"] > 0 else 0.95 * lead_gpm  # 0: the library's default
+                off_at = P["lag_off_flow"] if P["lag_off_flow"] > 0 else 0.85 * lead_gpm
+                up, down = self.flow > on_at, self.flow < off_at
             else:
                 up = self.ts < sp - P["stage_up_drop"]
-                down = r["load"] * self.design < P["stage_down_fraction"] * self.caps[self.order[0]]
+                down = r["load"] * self.design < P["stage_down_fraction"] / 100 * self.caps[self.order[0]]
             self.up_t = self.up_t + dt if up and self.n_want < n else 0.0
             self.dn_t = self.dn_t + dt if down and self.n_want > 1 else 0.0
             if self.up_t >= P["stage_up_delay"]:
@@ -474,7 +492,7 @@ class Plant(Model):
         duty, standby = self.duty, (self.duty + 1) % self.npumps
         out = {"call": r["call"], "load": r["load"], "oat": r["oat"], "flow": self.flow, "supply_t": self.ts,
                "supply_reading": self.sensor(r["sensor_supply"], self.ts), "return_t": self.tr,
-               "supply_sp": self.supply_sp(), "lead_index": lead + 1, "duty_index": duty + 1,
+               "active_sp": self.supply_sp(), "lead_index": lead + 1, "duty_index": duty + 1,
                "units_running": sum(self.run), "pumps_running": sum(self.pump_run), "pump_speed": self.speed,
                "lag_starts": self.lag_starts, "alarm_sensor": self.alarm_sensor,
                "alarm_pump": int(any(self.pump_failed)), "alarm_unit": int(any(self.failed)),

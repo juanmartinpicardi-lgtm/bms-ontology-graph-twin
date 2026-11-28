@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from .library import TIME_UNITS
 
 WORD_NUMBERS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
-                "nine": 9, "ten": 10, "fifteen": 15, "twenty": 20, "thirty": 30, "sixty": 60}
+                "nine": 9, "ten": 10, "fifteen": 15, "twenty": 20, "thirty": 30, "sixty": 60, "every": 1}
 UNIT_RX = [
     ("%RH", r"%\s*RH\b"),
     ("°F", r"(?:°\s*F?|deg(?:ree)?s?\.?(?:\s*F\b)?|def\s*F\b)"),
@@ -144,7 +144,7 @@ class Sequence:
         by_letter = {s["letter"]: s for s in self.sections}
         for x in self.extra:  # the reader keeps full sentences of the setpoints it saw; the section text may be cut
             s = " ".join(x["text"].split()).strip(" .")
-            if not any(s.lower()[:60] in t for t in seen):
+            if not any(s.lower() in t for t in seen):
                 out.append((by_letter.get(x["section"], {"letter": x["section"], "title": ""}), s))
                 seen.append(s.lower())
         return out
@@ -197,7 +197,10 @@ def find_behaviour(name: str, spec: dict, seq: Sequence | None) -> Fact | None:
     if seq is None:
         return None
     topic_hits, stated = [], None
-    for sec, s in seq.sentences():
+    span = int(find.get("span", 1))  # read the sentence with the next ones of its section ("... shut down. The
+    sents = seq.sentences()          # cooling coil valve shall open ...")
+    joined = [(sec, " ".join(x for (sc2, x) in sents[i:i + span] if sc2 is sec)) for i, (sec, _) in enumerate(sents)]
+    for sec, s in joined:
         if find.get("section") and not _has(sec.get("title", ""), find["section"]):
             continue
         if find.get("topic") and not _has(s, find["topic"]):
@@ -266,7 +269,7 @@ def build(system: dict, seq: Sequence | None, attrs: dict | None = None, overrid
             d = spec["default"]
             v = float(d["value"]) * (TIME_UNITS[spec["unit"]] if spec["unit"] in TIME_UNITS else 1)
             f = Fact(name, "param", spec["text"], v, spec["unit"], "default", d["source"], [_default_cite(d)],
-                     show(v, spec["unit"]))
+                     d.get("shown") or show(v, spec["unit"]))
         facts[name] = f
     for name, spec in system["behaviours"].items():
         f = find_behaviour(name, spec, seq)

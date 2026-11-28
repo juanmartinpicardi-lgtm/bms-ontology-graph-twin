@@ -78,7 +78,7 @@ SYSTEM_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "required": ["system", "title", "families", "model", "signals", "inputs", "params", "behaviours", "scenarios"],
     "properties": {
-        "system": {"type": "string"}, "title": {"type": "string"}, "about": {"type": "string"},
+        "system": {"type": "string"}, "title": {"type": "string"}, "about": {"type": "string"}, "dt": {"type": "number"},
         "families": {"type": "array", "items": {"type": "string"}},
         "model": {"type": "string"},
         "signals": {"type": "object", "additionalProperties": {
@@ -102,15 +102,20 @@ SYSTEM_SCHEMA = {
 # durations -------------------------------------------------------------------------------------------------------
 
 DURATION = re.compile(r"^\s*(?P<v>\d+(?:\.\d+)?)\s*(?P<u>s|sec|seconds?|min|minutes?|h|hours?|days?)?\s*$", re.I)
+SUM = re.compile(r"^\s*(?P<a>[a-z0-9_]+)\s*(?P<op>[+-])\s*(?P<b>[0-9.]+\s*[a-z]*)\s*$")
 TIME_UNITS = {"s": 1, "min": 60, "h": 3600, "day": 86400, "week": 604800}
 
 
 def seconds(x, params: dict | None = None) -> float:
-    """A duration in seconds: a number (seconds), "10 min", or a param name whose value is a time."""
+    """A duration in seconds: a number (seconds), "10 min", a param name whose value is a time, or a param plus or
+    minus a duration ("pump_off_delay + 60")."""
     if isinstance(x, (int, float)):
         return float(x)
     if params is not None and x in params:
         return float(params[x])
+    if m := SUM.match(str(x)):
+        base = seconds(m.group("a"), params)
+        return base + seconds(m.group("b")) * (1 if m.group("op") == "+" else -1)
     m = DURATION.match(str(x))
     if not m:
         raise ValueError(f"not a duration or a time param: {x!r}")
@@ -122,6 +127,8 @@ def seconds(x, params: dict | None = None) -> float:
 def is_duration(x, time_params: set[str]) -> bool:
     if isinstance(x, (int, float)):
         return x >= 0
+    if (m := SUM.match(str(x))) and m.group("a") in time_params:
+        return bool(DURATION.match(m.group("b")))
     return x in time_params or bool(DURATION.match(str(x)))
 
 
@@ -215,6 +222,14 @@ def evaluate(expr: str, env: dict) -> float | bool:
 TEXT_PARAM = re.compile(r"\{([a-z0-9_]+)\}")
 
 
+def timing_param(x) -> str | None:
+    """The param a step's timing names ("lag_delay", "pump_off_delay + 60"), or None."""
+    if not isinstance(x, str):
+        return None
+    m = SUM.match(x)
+    return m.group("a") if m else x
+
+
 def time_params(system: dict) -> set[str]:
     return {k for k, p in system["params"].items() if p["unit"] in ("s", "min", "h", "day", "week")}
 
@@ -285,7 +300,7 @@ def check_scenario(sc: dict, system: dict) -> list[str]:
             if r not in requirements:
                 problems.append(f"{where}: unknown requirement {r!r}")
         cited = set(st.get("uses", [])) | (used & set(params)) | set(TEXT_PARAM.findall(st["text"]))
-        cited |= {st[k] for k in ("within", "start", "hold") if isinstance(st.get(k), str) and st[k] in params}
+        cited |= {timing_param(st[k]) for k in ("within", "start", "hold") if timing_param(st.get(k)) in params}
         if not cited:
             problems.append(f"{where}: no citation: name the params or behaviours it rests on in `uses`")
     return problems
@@ -296,7 +311,10 @@ def check_system(system: dict) -> list[str]:
         jsonschema.validate(system, SYSTEM_SCHEMA)
     except jsonschema.ValidationError as e:
         return [f"{system.get('system', '?')}: schema at {'/'.join(map(str, e.absolute_path))}: {e.message}"]
-    problems = []
+    problems = [f"{system['system']}: {n!r} is both a signal and a param"
+                for n in sorted(set(system["signals"]) & set(system["params"]))]
+    problems += [f"{system['system']}: {n!r} is both a param and a behaviour"
+                 for n in sorted(set(system["params"]) & set(system["behaviours"]))]
     for name, s in system["signals"].items():
         if s.get("of") and s["of"] not in ("unit", "units", "lead", "lag"):
             problems.append(f"{system['system']}: signal {name!r} has an unknown `of`")

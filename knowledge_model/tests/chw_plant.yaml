@@ -1,0 +1,299 @@
+# System test scenarios: chilled water plant (one run for the whole plant: its chillers and pumps).
+# Format: knowledge_model/tests/README.md. Results are always simulated.
+system: chw_plant
+title: Chilled water plant
+about: Chillers in lead/lag order and duty/standby pumps on one loop. Patterned on ASHRAE Guideline 36-2021 §5.20
+  (chiller plants), simplified to what a two-chiller plant's sequence says.
+families: [chiller]
+model: plant_chw
+dt: 2
+
+requirements:
+  two_units: two chillers or more
+  two_pumps: two pumps or more
+
+inputs:
+  call: the building calls for cooling, the air handler's chilled water valve is open (1)
+  load: cooling load as a share of the coils' design load
+  oat: outdoor air temperature, °F
+  lead_trip: the lead chiller trips (1)
+  duty_pump_fault: the duty pump's drive faults (1)
+  freeze_request: an air handler's freezestat asks the pump for this speed, %
+  sensor_supply: the chilled water supply temperature sensor fails (1)
+
+signals:
+  call: {text: call for cooling, states: ["OFF", "ON"], points: []}
+  load: {text: cooling load, unit: "-", points: []}
+  oat: {text: outdoor air temperature, unit: °F, points: [{family: chiller, words: [ambient]}]}
+  flow: {text: chilled water flow, unit: gpm, points: [{classes: [Chilled_Water_Flow_Sensor]}, {words: [chilled water flow]}]}
+  supply_t: {text: chilled water supply temperature, unit: °F,
+             points: [{words: [chilled water supply temperature]}, {family: chiller, words: [leaving]}]}
+  supply_reading: {text: chilled water supply temperature as the controller reads it, unit: °F,
+                   points: [{words: [chilled water supply temperature]}]}
+  return_t: {text: chilled water return temperature, unit: °F, points: [{words: [chilled water return temperature]}]}
+  active_sp: {text: chilled water supply setpoint in use, unit: °F, points: [{family: chiller, words: [setpoint]}]}
+  lead_index: {text: which chiller leads (1 = the first), unit: "-", points: [{words: [lead chiller]}]}
+  duty_index: {text: which pump is duty (1 = the first), unit: "-", points: [{words: [duty pump]}]}
+  units_running: {text: chillers running, unit: "-", points: [{family: chiller, words: [enable]}]}
+  pumps_running: {text: pumps running, unit: "-", points: [{family: pump, words: [status]}]}
+  pump_speed: {text: pump speed, unit: "%", points: [{family: pump, words: [speed]}]}
+  lag_starts: {text: lag chiller starts, unit: "-", points: []}
+  alarm_sensor: {text: supply sensor alarm, states: [NORMAL, ALARM], points: []}
+  alarm_pump: {text: pump fault, states: [NORMAL, ALARM], points: [{family: pump, words: [fault]}]}
+  alarm_unit: {text: chiller fault, states: [NORMAL, ALARM], points: [{family: chiller, words: [communication]}]}
+  lead.run: {text: lead chiller runs, states: ["OFF", "RUN"], of: lead, points: [{family: chiller, words: [enable]}]}
+  lead.enable: {text: lead chiller enable, states: ["OFF", "ON"], of: lead, points: [{family: chiller, words: [enable]}]}
+  lead.valve: {text: lead chiller isolation valve, states: [CLOSED, OPEN], of: lead,
+               points: [{family: chiller, words: [isolation valve]}]}
+  lag.run: {text: lag chiller runs, states: ["OFF", "RUN"], of: lag, points: [{family: chiller, words: [enable]}]}
+  lag.enable: {text: lag chiller enable, states: ["OFF", "ON"], of: lag, points: [{family: chiller, words: [enable]}]}
+  lag.valve: {text: lag chiller isolation valve, states: [CLOSED, OPEN], of: lag,
+              points: [{family: chiller, words: [isolation valve]}]}
+  duty_pump.run: {text: duty pump runs, states: ["OFF", "RUN"], points: [{family: pump, words: [status]}]}
+  standby_pump.run: {text: standby pump runs, states: ["OFF", "RUN"], points: [{family: pump, words: [status]}]}
+  unit1.run: {text: the first chiller runs, states: ["OFF", "RUN"], of: units, points: [{family: chiller, words: [enable]}]}
+  unit2.run: {text: the second chiller runs, states: ["OFF", "RUN"], of: units, points: [{family: chiller, words: [enable]}]}
+
+params:
+  supply_sp:
+    text: chilled water supply setpoint
+    unit: °F
+    find: {section: [chiller], all: [[leaving water temperature, leaving chilled water, supply temperature of]],
+           near: [leaving water temperature, leaving chilled water, supply temperature of]}
+    default: {value: 44, source: library, cite: "Library default: 44 °F chilled water supply (adj); Guideline 36-2021
+      §5.20 resets it by trim and respond."}
+  return_max:
+    text: return water temperature above which the pumps speed up
+    unit: °F
+    find: {section: [pump], all: [[rises above]], near: [rises above]}
+    default: {value: 56, source: library, cite: "Library default: pumps speed up to keep the return below 56 °F."}
+  min_flow_fraction:
+    text: chiller minimum flow, as a share of a chiller's design flow
+    unit: "%"
+    default: {value: 50, source: library, cite: "Library default: a chiller's minimum flow is half its design flow (per
+      the manufacturer, adj)."}
+  lag_on_flow:
+    text: loop flow above which the lag chiller is enabled
+    unit: gpm
+    find: {section: [chiller], all: [[lag chiller shall enable, increases above, rises above]], near: [above]}
+    default: {value: 0, shown: "95 % of a chiller's design flow", source: library, cite: "Library default: the lag
+      chiller is enabled when the loop flow passes 95 % of one chiller's design flow."}
+  lag_off_flow:
+    text: loop flow below which the lag chiller is disabled
+    unit: gpm
+    find: {section: [chiller], all: [[lag chiller shall disable, falls below, drops below]], near: [below]}
+    default: {value: 0, shown: "85 % of a chiller's design flow", source: library, cite: "Library default: the lag
+      chiller is disabled when the loop flow falls under 85 % of one chiller's design flow."}
+  stage_up_delay:
+    text: time the staging condition must hold before a chiller is added
+    unit: min
+    find: {section: [chiller], all: [[lag], [stage, enable]], none: [rotate]}
+    default: {value: 5, source: library, cite: "Library default: a stage change needs its condition to hold for 5 min
+      (Guideline 36-2021 §5.20 stages on held conditions; adj)."}
+  stage_down_delay:
+    text: time the destaging condition must hold before a chiller is removed
+    unit: min
+    default: {value: 5, source: library, cite: "Library default: 5 min before a chiller is removed (adj)."}
+  rotation_period:
+    text: how often the lead chiller and the duty pump change
+    unit: day
+    find: {all: [[rotate]]}
+    default: {value: 7, source: library, cite: "Library default: lead/lag rotates every week (Guideline 36-2021 §5.20
+      rotates by run hours; adj)."}
+  pump_off_delay:
+    text: time the pumps keep running after the call for cooling ends
+    unit: min
+    find: {section: [pump], all: [[disable]]}
+    default: {value: 5, source: library, cite: "Library default: pumps run 5 min after the last chiller stops."}
+  freeze_pump_speed:
+    text: pump speed on an air handler freezestat trip
+    unit: "%"
+    find: {section: [pump], all: [[freeze]]}
+    default: {value: 30, source: library, cite: "Library default: 30 % pump speed for freeze protection."}
+  failover_window:
+    text: time for the next chiller to run after a chiller trips
+    unit: min
+    default: {value: 10, source: library, cite: "Library default: within 10 minutes of a lead chiller trip, the lag
+      chiller runs (Guideline 36-2021 §5.20: a failed chiller is replaced by the next in the staging order)."}
+  pump_failover_window:
+    text: time for the standby pump to run after the duty pump faults
+    unit: s
+    default: {value: 60, source: library, cite: "Library default: the standby pump runs within 60 s of a duty pump
+      fault."}
+  startup_window:
+    text: time for the plant to reach its setpoint from a start
+    unit: min
+    default: {value: 20, source: library, cite: "Library default: from a call for cooling the plant reaches its
+      setpoint within 20 minutes."}
+  sensor_fault_delay:
+    text: time before a failed sensor raises an alarm
+    unit: s
+    default: {value: 60, source: library, cite: "Library default: a sensor out of range for 60 s raises an alarm."}
+
+behaviours:
+  pumps_on_call:
+    text: the duty pump enables on a call for cooling
+    find: {section: [pump], topic: [call for cooling], effect: [[enable]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.20: the plant (pumps first) enables on chiller plant requests."}
+  standby_on_fault:
+    text: the standby pump enables when the duty pump fails
+    find: {topic: [stand-by pump, standby pump], effect: [[alarm, fail, fault]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.20: a failed pump is replaced by the next one."}
+  rotation:
+    text: the lead chiller and the duty pump rotate
+    find: {topic: [rotate, rotation], effect: [[week, run hours, rotate]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.20: lead/lag rotation of chillers and pumps."}
+  lead_valve_open:
+    text: the lead chiller's valve opens when it is selected
+    find: {section: [chiller], topic: [lead chiller is selected], effect: [[opened, open]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.20: a chiller's isolation valve opens before it starts."}
+  lag_valve_with_lag:
+    text: the lag chiller's valve opens with the lag chiller
+    find: {section: [chiller], topic: [lag chiller], effect: [[control valve shall open, valve shall open]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.20: a chiller's isolation valve opens when it stages on."}
+  chiller_after_pumps:
+    text: the lead chiller runs once the pumps run
+    find: {section: [chiller], topic: [pumps are enabled], effect: [[lead chiller]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.20: chillers start after their pumps prove flow."}
+  flow_staging:
+    text: the lag chiller stages on loop flow
+    find: {section: [chiller], topic: [flow rate], effect: [[lag chiller shall enable, lag chiller]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.20: chillers stage on the plant's load."}
+  factory_controls:
+    text: each chiller holds its leaving water temperature on its own controls
+    find: {section: [chiller], topic: [factory installed controller, factory controls], effect: [[sensors]]}
+    default: {source: library, cite: "Library default: a packaged chiller controls its own leaving water temperature."}
+  failover:
+    text: a tripped chiller is replaced by the next one
+    find: {topic: [chiller trips, chiller fails, chiller alarm, chiller fault, chiller failure], effect: [[lag, next, standby]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.20: a failed chiller is replaced by the next one in the staging
+      order."}
+  freeze_pump:
+    text: an air handler freezestat trip runs the duty pump
+    find: {topic: [freeze stat, freezestat], effect: [[pump], [enable, run]]}
+    default: {source: library, cite: "Library default: a freezestat trip runs the coil's pump."}
+  pumps_run_on:
+    text: the pumps run on after the call ends, then stop
+    find: {section: [pump], topic: [closes, bypass], effect: [[disabled, disable]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.20: pumps run on after the last chiller stops, then stop."}
+  oat_lockout:
+    text: the plant is locked out in mild weather
+    default: {value: false, source: library, cite: "Library default: no outdoor lockout for chilled water."}
+
+scenarios:
+  - id: chw_plant.startup
+    title: Start on a call for cooling
+    kind: startup
+    setup: {call: 0, load: 0, oat: 85}
+    events: [{name: call, at: 60, set: {call: 1, load: 0.5}}]
+    steps:
+      - {id: duty_pump_runs, after: call, within: 60, expect: "duty_pump.run == 1", uses: [pumps_on_call],
+         text: "On a call for cooling the duty pump runs within 1 min"}
+      - {id: lead_valve_opens, after: call, within: 10, expect: "lead.valve == 1", uses: [lead_valve_open],
+         text: "The lead chiller's valve opens"}
+      - {id: lead_runs, after: call, within: 600, expect: "lead.run == 1", uses: [chiller_after_pumps],
+         text: "With the pumps running, the lead chiller runs within 10 min"}
+      - {id: lag_settles_off, after: call, start: startup_window + 600, within: startup_window + 1800, mode: holds,
+         expect: "lag.run == 0", uses: [flow_staging],
+         text: "Once the loop has pulled down, at half load only the lead chiller runs (the lag may help during pull-down)"}
+      - {id: supply_reached, after: call, within: startup_window, hold: 300, expect: "abs(supply_t - supply_sp) <= 1.5",
+         text: "The plant reaches {supply_sp} (±1.5 °F) within {startup_window}"}
+
+  - id: chw_plant.staging
+    title: Staging the lag chiller on and off
+    kind: staging
+    requires: [two_units]
+    setup: {call: 1, load: 0.4, oat: 90}
+    events:
+      - {name: load_up, at: 1800, set: {load: 0.95}}
+      - {name: load_down, at: 5400, set: {load: 0.4}}
+    steps:
+      - {id: lag_runs, after: load_up, within: 900, expect: "lag.run == 1",
+         uses: [flow_staging, lag_on_flow, stage_up_delay],
+         text: "When loop flow passes {lag_on_flow} for {stage_up_delay}, the lag chiller runs (within 15 min of the load rise)"}
+      - {id: lag_valve_opens, after: load_up, within: 900, expect: "lag.valve == 1", uses: [lag_valve_with_lag],
+         text: "The lag chiller's valve opens with it"}
+      - {id: supply_held, after: load_up, start: 1500, within: 3600, mode: holds, expect: "supply_t <= supply_sp + 2",
+         text: "With both chillers the plant holds {supply_sp} (+2 °F) at near design load"}
+      - {id: lag_stops, after: load_down, within: 1200, expect: "lag.run == 0", uses: [lag_off_flow],
+         text: "When loop flow falls below {lag_off_flow}, the lag chiller stops"}
+      - {id: no_short_cycle, mode: never, expect: "lag_starts > 1", uses: [lag_on_flow, lag_off_flow],
+         text: "The lag chiller starts once: no short-cycling between {lag_off_flow} and {lag_on_flow}"}
+
+  - id: chw_plant.rotation
+    title: Weekly lead/lag rotation
+    kind: rotation
+    requires: [two_units, two_pumps]
+    setup: {call: 1, load: 0.4, oat: 85}
+    events: [{name: rotation_due, at: 1800, days: 7}]
+    steps:
+      - {id: lead_moves, after: rotation_due, within: 60, expect: "lead_index == 2", uses: [rotation],
+         text: "After {rotation_period} the lead moves to the second chiller"}
+      - {id: duty_pump_moves, after: rotation_due, within: 60, expect: "duty_index == 2", uses: [rotation],
+         text: "and the duty moves to the second pump"}
+      - {id: new_lead_runs, after: rotation_due, within: 600, expect: "unit2.run == 1", uses: [rotation],
+         text: "The new lead chiller runs within 10 min"}
+      - {id: old_lead_stops, after: rotation_due, within: 900, expect: "unit1.run == 0", uses: [rotation, flow_staging],
+         text: "Once it runs, the old lead stops (one chiller is enough at this load)"}
+      - {id: cooling_kept, after: rotation_due, within: 1200, mode: holds, expect: "supply_t <= supply_sp + 3",
+         text: "Cooling is kept through the change: supply stays within 3 °F of {supply_sp}"}
+
+  - id: chw_plant.failover
+    title: Lead chiller trip
+    kind: failover
+    requires: [two_units]
+    setup: {call: 1, load: 0.4, oat: 85}
+    events: [{name: lead_trips, at: 1800, set: {lead_trip: 1}}]
+    steps:
+      - {id: lag_runs, after: lead_trips, within: failover_window, expect: "lag.run == 1", uses: [failover],
+         text: "Within {failover_window} of a lead chiller trip, the lag chiller runs"}
+      - {id: supply_recovers, after: lead_trips, within: 1800, hold: 300, expect: "abs(supply_t - supply_sp) <= 1.5",
+         uses: [failover], text: "The plant is back at {supply_sp} (±1.5 °F) within 30 min"}
+
+  - id: chw_plant.pump_failover
+    title: Duty pump fault
+    kind: failover
+    requires: [two_pumps]
+    setup: {call: 1, load: 0.4, oat: 85}
+    events: [{name: pump_fails, at: 1800, set: {duty_pump_fault: 1}}]
+    steps:
+      - {id: standby_runs, after: pump_fails, within: pump_failover_window, expect: "standby_pump.run == 1",
+         uses: [standby_on_fault], text: "Within {pump_failover_window} of a duty pump fault, the standby pump runs"}
+      - {id: chiller_keeps_running, after: pump_fails, within: 900, mode: holds, expect: "lead.run == 1",
+         uses: [standby_on_fault], text: "The lead chiller keeps running through the pump change"}
+
+  - id: chw_plant.sensor_fault
+    title: Supply temperature sensor fault
+    kind: sensor_fault
+    setup: {call: 1, load: 0.4, oat: 85}
+    events: [{name: sensor_fails, at: 1800, set: {sensor_supply: 1}}]
+    steps:
+      - {id: alarm, after: sensor_fails, within: "sensor_fault_delay + 4", expect: "alarm_sensor == 1",
+         text: "A failed supply sensor raises an alarm within {sensor_fault_delay}"}
+      - {id: cooling_kept, after: sensor_fails, within: 900, mode: holds, expect: "abs(supply_t - supply_sp) <= 1.5",
+         uses: [factory_controls], text: "The chillers keep {supply_sp} (±1.5 °F) on their own leaving water sensors"}
+
+  - id: chw_plant.shutdown
+    title: End of the call for cooling
+    kind: shutdown
+    setup: {call: 1, load: 0.4, oat: 85}
+    events: [{name: call_ends, at: 1800, set: {call: 0, load: 0}}]
+    steps:
+      - {id: chillers_stop, after: call_ends, within: 60, expect: "units_running == 0", uses: [chiller_after_pumps],
+         text: "When the call for cooling ends, the chillers stop"}
+      - {id: pumps_run_on, after: call_ends, within: pump_off_delay, mode: never, expect: "pumps_running == 0",
+         uses: [pumps_run_on], text: "The pumps keep running for {pump_off_delay} after the valve closes"}
+      - {id: pumps_stop, after: call_ends, within: "pump_off_delay + 60", expect: "pumps_running == 0",
+         uses: [pumps_run_on], text: "then stop"}
+
+  - id: chw_plant.freeze
+    title: Air handler freezestat runs the pump
+    kind: freeze
+    setup: {call: 0, load: 0, oat: 20}
+    events: [{name: freezestat, at: 300, set: {freeze_request: 25}}]
+    steps:
+      - {id: duty_pump_runs, after: freezestat, within: 60, expect: "duty_pump.run == 1", uses: [freeze_pump],
+         text: "On an air handler freezestat trip the duty pump runs within 1 min"}
+      - {id: pump_speed, after: freezestat, start: 60, within: 900, mode: holds,
+         expect: "abs(pump_speed - freeze_pump_speed) <= 1", uses: [freeze_pump],
+         text: "at {freeze_pump_speed}"}

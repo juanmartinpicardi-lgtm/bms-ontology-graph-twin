@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass, field
 
 from . import library, logic as logic_mod
-from .library import TEXT_PARAM, evaluate, names, seconds
+from .library import TEXT_PARAM, evaluate, names, seconds, timing_param
 from .models import MODELS
 
 LABEL = "Simulated: results come from a simulation of the sequence, not from the building."
@@ -57,7 +57,8 @@ def step_cites(st: dict, system: dict, lg: logic_mod.Logic) -> list[dict]:
     used = list(st.get("uses", []))
     used += [n for n in sorted(names(st["expect"])) if n in system["params"]]
     used += TEXT_PARAM.findall(st["text"])
-    used += [st[k] for k in ("within", "start", "hold") if isinstance(st.get(k), str) and st[k] in system["params"]]
+    used += [timing_param(st.get(k)) for k in ("within", "start", "hold")
+             if timing_param(st.get(k)) in system["params"]]
     out, seen = [], set()
     for name in dict.fromkeys(used):
         f = lg.facts[name]
@@ -74,8 +75,7 @@ def capabilities(system: dict, attrs: dict) -> set[str]:
     m = system["model"]
     if m == "vav":
         caps = {"reheat"} if float(attrs.get("heat_kw") or 0) > 0 else {"cooling_only"}
-        if str(attrs.get("fan_type") or "").upper() == "PARALLEL":
-            caps.add("fan")
+        caps.add("fan" if str(attrs.get("fan_type") or "").upper() == "PARALLEL" else "no_fan")
         return caps
     if m == "ahu":
         return {"economizer"} | ({"preheat"} if float(attrs.get("preheat_kw") or 0) > 0 else set())
@@ -95,7 +95,7 @@ def run_scenario(system: dict, sc: dict, lg: logic_mod.Logic, unit: Unit, *, dt:
             "unit": unit.tag, "unit_id": unit.id, "simulated": True, "about": sc.get("about", "")}
     missing = [r for r in sc.get("requires", []) if r not in unit.caps]
     if missing:
-        return head | {"status": "not_applicable", "why": f"{unit.tag} has no " + ", ".join(
+        return head | {"status": "not_applicable", "why": f"Not for {unit.tag}: it needs " + " and ".join(
             system["requirements"].get(r, r) for r in missing), "steps": []}
     dt = dt or float(system.get("dt", 1.0))
     expected = lg.params()                  # the sequence's values: what the steps check against
@@ -153,11 +153,14 @@ def judge(system, st, lg, unit, ts, rows, w0, w1, hold, at) -> dict:
                        for s in sorted(used) if s in sigs]}
     missing = [r for r in st.get("requires", []) if r not in unit.caps]
     if missing:
-        return head | {"status": "not_applicable", "observed": f"{unit.tag} has no " + ", ".join(
+        return head | {"status": "not_applicable", "observed": f"Not for {unit.tag}: it needs " + " and ".join(
             system["requirements"].get(r, r) for r in missing)}
     env_base = lg.params()
     anchor = at[st.get("after", "start")]
-    idx = [i for i, t in enumerate(ts) if w0 - 1e-9 <= t <= w1 + 1e-9]
+    mode = head["mode"]
+    # becomes: the end of the window counts; holds and never: the window is [start, end), so "for 10 min" means
+    # up to the 10th minute, not one sample past it
+    idx = [i for i, t in enumerate(ts) if w0 - 1e-9 <= t and (t <= w1 + 1e-9 if mode == "becomes" else t < w1 - 1e-9)]
 
     def ok(i):
         return bool(evaluate(st["expect"], env_base | rows[i]))
@@ -172,7 +175,6 @@ def judge(system, st, lg, unit, ts, rows, w0, w1, hold, at) -> dict:
     def show(v):
         return ", ".join(f"{k} = {x}" for k, x in v.items())
 
-    mode = head["mode"]
     if not idx:
         return head | {"status": "fail", "observed": "the window is outside the simulated time"}
     if mode == "becomes":
@@ -219,8 +221,7 @@ def trace_of(system: dict, sc: dict, ts: list, rows: list, every: float = 10.0) 
 # a whole site --------------------------------------------------------------------------------------------------
 
 def run(site, *, system: str | None = None, scenario: str | None = None, unit: str | None = None,
-        overrides: dict | None = None, library_systems: dict | None = None, trace: bool = False,
-        sequence_edit=None) -> dict:
+        overrides: dict | None = None, library_systems: dict | None = None, trace: bool = False) -> dict:
     """Run the library on a site (building.Site): every system it has, or one system, one scenario, one unit.
     `overrides` (param or behaviour -> value) are programmed-logic errors to test; they change the simulation only.
     Returns a JSON-ready result with every step's expected text, citations, observed value and pass/fail."""
