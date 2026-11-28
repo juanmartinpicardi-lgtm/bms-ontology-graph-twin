@@ -1,0 +1,88 @@
+import { StrictMode, Suspense, lazy } from "react";
+import { createRoot } from "react-dom/client";
+import { Navigate, RouterProvider, createBrowserRouter, useRouteError } from "react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/components.css";
+import { AppState, useApp } from "./state";
+import { Shell } from "./shell/Shell";
+import { Loading } from "./ui";
+import { Projects } from "./pages/Projects";
+import { Later } from "./pages/Later";
+import { SetupHome } from "./pages/setup/SetupHome";
+import { SetupBuilding } from "./pages/setup/SetupBuilding";
+import { ProjectLayout } from "./pages/project/ProjectLayout";
+import { Twin } from "./pages/project/Twin";
+import { Tree } from "./pages/project/Tree";
+import { Graph3D } from "./pages/project/Graph3D";
+import { Equipment } from "./pages/project/Equipment";
+import { Documents } from "./pages/project/Documents";
+
+// The data grid is large: it loads with the review page, not before.
+const Review = lazy(() => import("./pages/project/Review").then((m) => ({ default: m.Review })));
+
+const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1, refetchOnWindowFocus: false } } });
+
+function RouteError() {
+  const e = useRouteError() as Error;
+  return (
+    <div className="page">
+      <div className="note bad">Something went wrong on this page: {e?.message ?? String(e)}</div>
+    </div>
+  );
+}
+
+function Toasts() {
+  const { toasts } = useApp();
+  return (
+    <div className="toasts" role="status">
+      {toasts.map((t) => (
+        <div key={t.id} className="toast">
+          {t.text}
+          {t.action && <button onClick={t.action.run}>{t.action.label}</button>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const router = createBrowserRouter([
+  {
+    element: <Shell />,
+    errorElement: <RouteError />,
+    children: [
+      { index: true, element: <Navigate to="/projects" replace /> },
+      { path: "projects", element: <Projects /> },
+      { path: "setup", element: <SetupHome /> },
+      { path: "setup/:slug/:step?", element: <SetupBuilding /> },
+      { path: "later/:page", element: <Later /> },
+      {
+        path: "p/:site/:input",
+        element: <ProjectLayout />,
+        children: [
+          { index: true, element: <Navigate to="twin" replace /> },
+          { path: "twin", element: <Twin /> },
+          { path: "tree", element: <Tree /> },
+          { path: "graph", element: <Graph3D /> },
+          { path: "equipment", element: <Equipment /> },
+          { path: "review", element: <Suspense fallback={<Loading what="Opening the review" />}><Review /></Suspense> },
+          { path: "documents", element: <Documents /> },
+          { path: "later/:page", element: <Later /> },
+        ],
+      },
+      { path: "*", element: <Navigate to="/projects" replace /> },
+    ],
+  },
+]);
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <QueryClientProvider client={qc}>
+      <AppState>
+        <RouterProvider router={router} />
+        <Toasts />
+      </AppState>
+    </QueryClientProvider>
+  </StrictMode>,
+);
