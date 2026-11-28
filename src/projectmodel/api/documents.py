@@ -81,10 +81,12 @@ def document_page(site: str, input: str, id: str, page: int = 1, width: int = 14
 
 
 @router.post("/{site}/{input}/documents")
-async def add(site: str, input: str, files: list[UploadFile] = File(...), category: str | None = Form(None),
+def add(site: str, input: str, files: list[UploadFile] = File(...), category: str | None = Form(None),
               s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
     p = require_project(s, project_id(site, input))
-    out = [library.add(p, f.filename or "file", await f.read(), category) for f in files]
+    # a plain def, like every route that uses the store: FastAPI runs it in one worker thread, and SQLite's
+    # connection must stay in the thread that opened it
+    out = [library.add(p, f.filename or "file", f.file.read(), category) for f in files]
     _saved(p)
     return {"added": [_doc_json(d) for d in out]}
 

@@ -181,6 +181,8 @@ def set_location(slug: str, b: Located, user: User = Depends(current_user)) -> d
     loc = b.location
     if not {"address", "lat", "lng"} <= set(loc):
         raise HTTPException(422, "A location needs an address, lat and lng.")
+    if loc.get("provider") not in ("google", "openstreetmap"):
+        raise HTTPException(422, "A location comes from a map search (Google or OpenStreetMap).")
     with _lock(slug):
         it.set_location(loc, b.confirmed_by or user.name)
     _saved(it)

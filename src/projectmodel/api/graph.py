@@ -51,7 +51,7 @@ def _numbers(s: Store, project: str) -> dict:
     for kind, status, n, avg in s.conn.execute(
             "SELECT kind, status, COUNT(*), AVG(confidence) FROM nodes WHERE project = ?"
             " AND kind IN ('point', 'equipment') GROUP BY kind, status", (project,)):
-        out[kind] = out.get(kind, 0) + n
+        out[kind + "s" if kind == "point" else kind] += n
         out[status] = out.get(status, 0) + n
         total += n
         conf += (avg or 0) * n
