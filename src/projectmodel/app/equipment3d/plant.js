@@ -73,7 +73,7 @@ const Plant = (() => {
   }
 
   function kit(data, viewer) {
-    const group = new THREE.Group(), parts = {}, paths = {}, water = [], movers = [];
+    const group = new THREE.Group(), parts = {}, paths = {}, water = [], movers = [], ports = {};
     const add = (name, obj) => { obj.name = name; parts[name] = obj; group.add(obj); return obj; };
     const label = (text, p, cls) => { const l = viewer.label(text, cls); l.position.copy(p); group.add(l); return l; };
     const navLabel = (text, rel, p) => { const l = label(text, p, rel ? "stream nav" : "stream"); if (rel) l.element.dataset.eq = rel.id; return l; };
@@ -93,7 +93,12 @@ const Plant = (() => {
       const pr = Parts.particles(into ? pts.slice().reverse() : pts, Parts.MEDIUM[medium] ?? 0x9aa3ad, { size: r * 0.42, spacing: r * 1.7 });
       group.add(pr.mesh);
       water.push(pr);
-      if (name) paths[name] = { pts, r };
+      if (name) {
+        paths[name] = { pts, r };
+        // the outer end is where the plant view connects its piping: {p, dir (outwards), medium, into}
+        const n = pts.length;
+        ports[name] = { p: pts[n - 1].clone(), dir: pts[n - 1].clone().sub(pts[n - 2]).normalize(), medium, into, r };
+      }
       return pr;
     }
     // Put an object on a pipe at `at`, its x axis along the pipe (a valve body).
@@ -150,7 +155,7 @@ const Plant = (() => {
       const bounds = new THREE.Box3().setFromObject(group);
       for (const p of pad) bounds.expandByPoint(p);
       return {
-        group, parts, paths, bounds, anchor, pinPoint, ghosts: [...ghosts],
+        group, parts, paths, ports, bounds, anchor, pinPoint, ghosts: [...ghosts],
         update: (t, dt) => { water.forEach(w => w.update(t, dt)); movers.forEach(f => f(t, dt)); update?.(t, dt); },
         setState: s => setState?.(s),
         applyTheme: P => applyTheme?.(P),

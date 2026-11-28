@@ -16,7 +16,7 @@ const AHU = (() => {
 
   function build(data, viewer) {
     const v = data.variant || {};
-    const group = new THREE.Group(), parts = {}, paths = {}, flows = [], labels = [];
+    const group = new THREE.Group(), parts = {}, paths = {}, flows = [], labels = [], ports = {};
     const add = (name, obj) => { obj.name = name; parts[name] = obj; group.add(obj); return obj; };
     const marker = (name, p) => { const o = new THREE.Object3D(); o.position.copy(p); return add(name, o); };
     const label = (text, p, cls) => { const l = viewer.label(text, cls); l.position.copy(p); group.add(l); labels.push(l); return l; };
@@ -111,6 +111,7 @@ const AHU = (() => {
       const ends = { supply: st, return: k.userData.stubs.return.clone().add(kp) };
       for (const [side, e] of Object.entries(ends)) {
         const run = [e.clone(), V(e.x, 0.12 + (side === "return" ? 0.12 : 0), e.z), V(e.x, 0.12 + (side === "return" ? 0.12 : 0), zOut)];
+        ports[`${medium}_${side}`] = { p: run[run.length - 1].clone(), dir: V(0, 0, 1), medium };
         group.add(Parts.pipeRun(run, medium));
         const pr = Parts.particles(side === "supply" ? run.slice().reverse() : run, color);
         group.add(pr.mesh);
@@ -200,10 +201,12 @@ const AHU = (() => {
 
     // supply duct, riser and branch manifold to the downstream VAVs
     const yS = y0 + 1.5, sx1 = L + 1.9, rxc = sx1 + 0.6;
-    const feeds = data.relations?.feeds || [];
-    const n = Math.min(6, Math.max(1, feeds.length));
+    // In the plant view the air side draws every terminal itself: the riser goes up and out, no manifold here.
+    const feeds = data.plant_mode ? [] : data.relations?.feeds || [];
+    const n = data.plant_mode ? 0 : Math.min(6, Math.max(1, feeds.length));
     const lvl = i => y0 + 0.75 + i * 0.85;
-    const riserTop = Math.max(yS + 0.9, lvl(n - 1) + 0.6);
+    const riserTop = data.plant_mode ? yS + 3.2 : Math.max(yS + 0.9, lvl(n - 1) + 0.6);
+    ports.supply_air = { p: V(rxc, riserTop, 0), dir: V(0, 1, 0), size: [1.2, 1.4] };
     const sup = new THREE.Group();
     add("supply_duct", sup);
     sup.add(duct(V(L, yS, 0), V(sx1, yS, 0), 1.4, 1.1));
@@ -292,7 +295,7 @@ const AHU = (() => {
     bounds.expandByPoint(V(-4.8, 0, 0)).expandByPoint(V(bx1 + 3.9, 0, 0));
 
     return {
-      group, parts, paths, bounds, anchor, pinPoint, sensors,
+      group, parts, paths, bounds, anchor, pinPoint, sensors, ports,
       update: (t, dt) => {
         flows.forEach(f => f.update(t, dt));
         water.forEach(w => w.p.update(t, dt));
