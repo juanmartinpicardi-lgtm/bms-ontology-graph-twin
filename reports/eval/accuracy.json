@@ -1,0 +1,401 @@
+{
+ "date": "2026-11-28",
+ "floor_pct": 85.0,
+ "auto_target_pct": 98.0,
+ "summary": {
+  "jobs": 8,
+  "meet_floor": 5,
+  "auto_meets_target": 8,
+  "below": [
+   "point_class:alpha/names_paths",
+   "point_class:alpha/names_only",
+   "sequence_read"
+  ]
+ },
+ "blockers": [
+  {
+   "what": "Claude is not enabled on the GCP project",
+   "models": [
+    "fable",
+    "haiku",
+    "opus",
+    "sonnet"
+   ],
+   "detail": "Opus 5.5 and Fable 5.2 answer 404 / 403 on Vertex AI (Fable: data sharing for publisher 'anthropic' is off). Every bake-off and the vote ran on the two Gemini models (Argon and Hydrogen), which make more of the same mistakes than two families would.",
+   "fix": "In the Cloud console: Vertex AI \u2192 Model Garden \u2192 enable Claude Opus 5.5 and Fable 5.2, and turn on data sharing for Anthropic models. Then run `scripts/eval.py all --fit`."
+  }
+ ],
+ "jobs": [
+  {
+   "job": "point_class:troop_d",
+   "title": "Point classes, Troop D setup (readers + model)",
+   "metric": "exact class, all points of the set",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "troop_d \u00b7 rules + argon",
+   "models": [
+    "argon",
+    "hydrogen",
+    "vote:argon+hydrogen"
+   ],
+   "machine_pct": 97.2,
+   "rules_alone_pct": 96.0,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "threshold": 0.9,
+    "n": 801,
+    "share_pct": 94.6,
+    "right_pct": 98.3,
+    "wrong": 14,
+    "review": 46
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "right_or_broader_pct": 97.5,
+   "exact_or_narrower_pct": 97.4,
+   "rows": {
+    "argon": {
+     "machine_pct": 97.2,
+     "auto_n": 801,
+     "auto_right_pct": 98.3
+    },
+    "hydrogen": {
+     "machine_pct": 96.8,
+     "auto_n": 801,
+     "auto_right_pct": 98.3
+    },
+    "vote:argon+hydrogen": {
+     "machine_pct": 97.0,
+     "auto_n": 802,
+     "auto_right_pct": 98.1
+    },
+    "rules alone": {
+     "machine_pct": 96.0,
+     "auto_n": 805,
+     "auto_right_pct": 98.0
+    }
+   }
+  },
+  {
+   "job": "point_class:alpha/names_paths",
+   "title": "Point classes, Alpha names and folders (mapper + model)",
+   "metric": "exact class, all points of the set",
+   "sets": [
+    "alpha/names_paths"
+   ],
+   "best": "alpha/names_paths \u00b7 rules alone",
+   "models": [
+    "argon",
+    "hydrogen",
+    "vote:argon+hydrogen"
+   ],
+   "machine_pct": 83.5,
+   "rules_alone_pct": 83.5,
+   "floor_pct": 85.0,
+   "meets_floor": false,
+   "auto": {
+    "threshold": 0.9,
+    "n": 1118,
+    "share_pct": 66.5,
+    "right_pct": 98.5,
+    "wrong": 17,
+    "review": 564
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "below",
+   "why": [
+    "Every model tried scores lower than the rules alone on this key: the models choose the more exact Brick class, the key holds the coarser one.",
+    "With rules + argon, 167 of the 422 wrong points are a more exact class than Alpha's answer key: the key was converted from Haystack tags, which cannot say 'position' or 'run' (a 0-100% damper command is keyed Damper_Command; the machine says Damper_Position_Command). Exact or narrower: 84.8%.",
+    "With rules + argon, 138 wrong points are one name, 'Occupied status': the machine says Occupancy_Status, the key says Occupancy_Command.",
+    "With rules + argon, 105 wrong points are one name, 'Damper Command': the machine says Damper_Position_Command, the key says Damper_Command.",
+    "With rules + argon, 33 wrong points are one name, 'Htg Dmpr Cmnd 0-100': the machine says Damper_Position_Command, the key says Damper_Command."
+   ],
+   "closes": [
+    "A reviewed answer key: real points checked by a person (as-built point lists from past projects), not classes converted from Haystack tags.",
+    "One person's fix per pattern: the learning loop turns two fixes into a site convention and takes Alpha from 85% to 97% on the points nobody fixed (learning job).",
+    "Claude Opus 5.5 and Fable 5.2 enabled on the GCP project (a second model family for the vote)."
+   ],
+   "right_or_broader_pct": 83.8,
+   "exact_or_narrower_pct": 84.8,
+   "rows": {
+    "argon": {
+     "machine_pct": 74.9,
+     "auto_n": 1115,
+     "auto_right_pct": 98.7
+    },
+    "hydrogen": {
+     "machine_pct": 81.0,
+     "auto_n": 1115,
+     "auto_right_pct": 98.7
+    },
+    "vote:argon+hydrogen": {
+     "machine_pct": 74.9,
+     "auto_n": 1116,
+     "auto_right_pct": 98.7
+    },
+    "rules alone": {
+     "machine_pct": 83.5,
+     "auto_n": 1118,
+     "auto_right_pct": 98.5
+    }
+   }
+  },
+  {
+   "job": "point_class:alpha/names_only",
+   "title": "Point classes, Alpha names only (mapper + model)",
+   "metric": "exact class, all points of the set",
+   "sets": [
+    "alpha/names_only"
+   ],
+   "best": "alpha/names_only \u00b7 rules alone",
+   "models": [
+    "argon",
+    "hydrogen",
+    "vote:argon+hydrogen"
+   ],
+   "machine_pct": 71.0,
+   "rules_alone_pct": 71.0,
+   "floor_pct": 85.0,
+   "meets_floor": false,
+   "auto": {
+    "threshold": 0.9,
+    "n": 195,
+    "share_pct": 11.6,
+    "right_pct": 99.0,
+    "wrong": 2,
+    "review": 1487
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "below",
+   "why": [
+    "Every model tried scores lower than the rules alone on this key: the models choose the more exact Brick class, the key holds the coarser one.",
+    "With rules + argon, 165 of the 631 wrong points are a more exact class than Alpha's answer key: the key was converted from Haystack tags, which cannot say 'position' or 'run' (a 0-100% damper command is keyed Damper_Command; the machine says Damper_Position_Command). Exact or narrower: 72.3%.",
+    "With rules + argon, 138 wrong points are one name, 'Occupied status': the machine says Occupancy_Status, the key says Occupancy_Command.",
+    "With rules + argon, 105 wrong points are one name, 'Desired Airflow': the machine says Air_Flow_Setpoint, the key says Discharge_Air_Flow_Setpoint.",
+    "With rules + argon, 105 wrong points are one name, 'Current Airflow': the machine says Air_Flow_Sensor, the key says Discharge_Air_Flow_Sensor.",
+    "With names only, a point does not say which equipment it sits on, so the templates cannot help."
+   ],
+   "closes": [
+    "A reviewed answer key: real points checked by a person (as-built point lists from past projects), not classes converted from Haystack tags.",
+    "One person's fix per pattern: the learning loop turns two fixes into a site convention and takes Alpha from 85% to 97% on the points nobody fixed (learning job).",
+    "Claude Opus 5.5 and Fable 5.2 enabled on the GCP project (a second model family for the vote)."
+   ],
+   "right_or_broader_pct": 83.8,
+   "exact_or_narrower_pct": 72.3,
+   "rows": {
+    "argon": {
+     "machine_pct": 62.5,
+     "auto_n": 195,
+     "auto_right_pct": 99.0
+    },
+    "hydrogen": {
+     "machine_pct": 68.4,
+     "auto_n": 195,
+     "auto_right_pct": 99.0
+    },
+    "vote:argon+hydrogen": {
+     "machine_pct": 62.4,
+     "auto_n": 198,
+     "auto_right_pct": 99.0
+    },
+    "rules alone": {
+     "machine_pct": 71.0,
+     "auto_n": 195,
+     "auto_right_pct": 99.0
+    }
+   }
+  },
+  {
+   "job": "plan_meaning",
+   "title": "Tags placed in rooms (floor plans)",
+   "metric": "rooms and tag placements right, of keyed rooms + tags + false rooms",
+   "sets": [
+    "msu_mbb",
+    "itd_d1_lab"
+   ],
+   "best": "all dev sets \u00b7 argon",
+   "models": [
+    "argon",
+    "hydrogen"
+   ],
+   "machine_pct": 89.1,
+   "rules_alone_pct": 48.6,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "capped below auto-accept: a person confirms every answer",
+    "top_band": {
+     "n": 139,
+     "right_pct": 97.8
+    }
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "argon": 89.1,
+    "hydrogen": 82.6
+   }
+  },
+  {
+   "job": "sequence_read",
+   "title": "Sequence relations",
+   "metric": "F1 of relations vs the hand-built key (found and precision both shown)",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "troop_d \u00b7 hydrogen + rules",
+   "models": [
+    "argon",
+    "hydrogen",
+    "vote:argon+hydrogen",
+    "vote:argon+hydrogen either"
+   ],
+   "machine_pct": 84.9,
+   "rules_alone_pct": 29.9,
+   "floor_pct": 85.0,
+   "meets_floor": false,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "capped below auto-accept: a person confirms every answer",
+    "top_band": {
+     "n": 57,
+     "right_pct": 96.5
+    }
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "below",
+   "why": [
+    "Found 86.6% of the key's relations, 83.3% of what it proposed is in the key (troop_d \u00b7 hydrogen + rules). The key is hand-built from five Troop D sequences (67 required relations): one relation is 1.5 points, and the same model's answers move F1 by 2 to 3 points between runs.",
+    "The vote (vote:argon+hydrogen) keeps only relations both models give: precision 90.0%, found 79.1%. Keeping either model's relations finds more and is right less often."
+   ],
+   "closes": [
+    "More keyed sequences from real projects (a bigger key makes the number trustworthy).",
+    "A second model family (Claude) for the vote: two Gemini models miss the same relations."
+   ],
+   "found_pct": 86.6,
+   "precision_pct": 83.3,
+   "rows": {
+    "argon": {
+     "f1": 78.6,
+     "found_pct": 83.6,
+     "precision_pct": 74.2
+    },
+    "hydrogen": {
+     "f1": 84.9,
+     "found_pct": 86.6,
+     "precision_pct": 83.3
+    },
+    "vote:argon+hydrogen": {
+     "f1": 84.2,
+     "found_pct": 79.1,
+     "precision_pct": 90.0
+    },
+    "vote:argon+hydrogen either": {
+     "f1": 80.0,
+     "found_pct": 91.0,
+     "precision_pct": 71.3
+    }
+   }
+  },
+  {
+   "job": "point_bind",
+   "title": "Point binding (renamed BMS export)",
+   "metric": "F1 of submittal point to BMS object, all variations",
+   "sets": [
+    "baseline",
+    "names",
+    "folders",
+    "instances",
+    "missing",
+    "integrator",
+    "integrator_names_only"
+   ],
+   "best": "variations \u00b7 argon + rules",
+   "models": [
+    "argon",
+    "hydrogen"
+   ],
+   "machine_pct": 99.9,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 93,
+    "right_pct": 100.0
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "recall_pct": 99.9,
+   "precision_pct": 99.9
+  },
+  {
+   "job": "agent",
+   "title": "Agent answers and citations",
+   "metric": "share of the key's facts stated and cited, per question",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "troop_d \u00b7 argon",
+   "models": [
+    "argon"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "the agent never confirms a fact on its own: every write waits for a person"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "citation_pct": 100.0,
+   "questions": 10
+  },
+  {
+   "job": "learning",
+   "title": "Learning loop, Alpha points nobody fixed",
+   "metric": "exact class after two fixes per pattern",
+   "sets": [
+    "alpha/names_paths"
+   ],
+   "best": "alpha/names_paths",
+   "models": [],
+   "machine_pct": 97.3,
+   "rules_alone_pct": 85.3,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 1595,
+    "right_pct": 98.8
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "fixed_points": 34
+  }
+ ]
+}

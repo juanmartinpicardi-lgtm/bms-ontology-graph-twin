@@ -39,7 +39,7 @@ HELD_OUT = {"liberty_boe"}
 BAKEOFF = {
     "point_class": ["opus", "fable", "argon", "hydrogen", "vote"],
     "plan_meaning": ["opus", "fable", "argon", "hydrogen"],
-    "sequence_read": ["opus", "fable", "argon", "hydrogen"],
+    "sequence_read": ["opus", "fable", "argon", "hydrogen", "vote"],
 }
 
 
@@ -1081,17 +1081,15 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
         if store is None:
             from ..db.store import Store
             store = Store(ROOT / "data/kg.sqlite")
-        for m in models_:
-            for q in qs:
-                q.answer = None
-            sequence_ai.ask_all(qs, router, store, f"eval:{job}", model=m, log=log)
+        if not router.learnt:
+            router.learn(store)
+        answered: dict[str, dict] = {}  # model -> sequence id -> its answer, for the vote
+
+        def score(m: str, keys_of) -> None:
+            """Rows for the answers now in `qs` (model alone, model + rules), and their calibration items."""
             failed = [q for q in qs if q.answer.get("error")]
-            if failed and all(("404" in q.answer["error"] or "not enabled" in q.answer["error"].lower())
-                              for q in failed) and len(failed) == len(qs):
-                out["skipped"].append({"model": m, "why": failed[0].answer["error"][:160]})
-                log(f"{job}: {m} skipped ({failed[0].answer['error'][:120]})")
-                continue
-            cost = {"sequences": len(qs), "failed": len(failed), "calls": sum(len(q.answer.get("calls", [])) for q in qs),
+            cost = {"sequences": len(qs), "failed": len(failed),
+                    "calls": sum(len(q.answer.get("calls", [])) for q in qs),
                     "usd": round(sum(q.answer.get("cost_usd", 0.0) or q.answer.get("paid_usd", 0.0) for q in qs), 4),
                     "seconds": round(sum(q.answer.get("latency_s", 0.0) for q in qs), 1),
                     "logged": sum(bool(q.answer.get("logged")) for q in qs)}
@@ -1107,7 +1105,7 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
                     lab = labels.get((r["from"], r["rel"], r["to"]))
                     if lab is None:
                         continue
-                    items.append({"raw": r["raw"], "ok": lab != "fp", "keys": list(cal.model_keys(m, sequence_ai.CALLER)),
+                    items.append({"raw": r["raw"], "ok": lab != "fp", "keys": list(keys_of(sid, r)),
                                   "group": f"{sid}:{r['section']}", "fixed": False, "set": site})
             held = _heldout(job, items) if items else []
             for row in (row_m, row_b):
@@ -1122,8 +1120,37 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
             row_b["verdict"] = cal.verdict(metric=row_b["f1"], rules_metric=rules["f1"], table=row_b["calibrated"],
                                            usd_per_1000=row_b["usd_per_1000"], budget=budget)
             row_m["verdict"] = {"says": "model alone, for reference (the setup uses model + rules)"}
-            out["rows"] += [row_m, row_b]
-            fit_items += items
+            out["rows"].extend([row_m, row_b])
+            fit_items.extend(items)
+
+        for m in models_:
+            if m == "vote":
+                continue  # after every model has answered
+            if m in router.not_enabled:
+                out["skipped"].append({"model": m, "why": f"{m}: not enabled on this GCP project"})
+                continue
+            for q in qs:
+                q.answer = None
+            sequence_ai.ask_all(qs, router, store, f"eval:{job}", model=m, log=log)
+            failed = [q for q in qs if q.answer.get("error")]
+            if len(failed) == len(qs) and (m in router.not_enabled or all(
+                    "404" in q.answer["error"] or "403" in q.answer["error"]
+                    or "not enabled" in q.answer["error"].lower() for q in failed)):
+                out["skipped"].append({"model": m, "why": failed[0].answer["error"][:160]})
+                log(f"{job}: {m} skipped ({failed[0].answer['error'][:120]})")
+                continue
+            answered[m] = {q.seq["id"]: q.answer for q in qs}
+            score(m, lambda sid, r, m=m: cal.model_keys(m, sequence_ai.CALLER))
+        if "vote" in models_ and len(answered) >= 2:
+            pair = router.pick_pair(list(answered))
+            name = "vote:" + "+".join(pair)
+            for keep_split, label in ((False, name), (True, name + " either")):
+                agreed: dict[str, set] = {}
+                for q in qs:
+                    q.answer, agreed[q.seq["id"]] = vote_sequence_answer(
+                        [answered[m][q.seq["id"]] for m in pair], name, keep_split)
+                score(label, lambda sid, r: cal.vote_keys(name, (r["from"], r["rel"], r["to"]) in agreed[sid],
+                                                          sequence_ai.CALLER))
     if fit:
         if not fit_items:
             log(f"{job}: nothing to fit (no model relations); the stored calibration is unchanged")
@@ -1136,6 +1163,36 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
             out["calibration_after"] = c.ref
             log(f"{job}: calibration {c.ref} written to {p.relative_to(ROOT)}")
     return out
+
+
+def vote_sequence_answer(answers: list[dict], name: str, keep_split: bool) -> tuple[dict, set]:
+    """Two models' readings of one sequence as one answer: a relation both give is kept with the confidence
+    1 - (1 - a)(1 - b); one only one model gives is dropped, or with `keep_split` kept at SPLIT_CAP (a person
+    decides). Gaps and conflicts: both models'. Returns the answer and the agreed relation keys."""
+    from ..ai.jobs import SPLIT_CAP
+
+    ok = [a for a in answers if a and not a.get("error") and a.get("output")]
+    if not ok:
+        return (answers[0] if answers else {"error": "no answer"}), set()
+    if len(ok) == 1:
+        return ok[0], set()
+    rel = [{(r["from"], r["rel"], r["to"]): r for r in a["output"].get("relations", [])} for a in ok]
+    agreed = set(rel[0]) & set(rel[1])
+    relations = []
+    for k in dict.fromkeys([*rel[0], *rel[1]]):
+        if k in agreed:
+            a, b = float(rel[0][k]["confidence"]), float(rel[1][k]["confidence"])
+            relations.append(dict(rel[0][k], confidence=round(1 - (1 - a) * (1 - b), 4)))
+        elif keep_split:
+            r = rel[0].get(k) or rel[1][k]
+            relations.append(dict(r, confidence=min(float(r["confidence"]), SPLIT_CAP)))
+    output = dict(ok[0]["output"], relations=relations,
+                  gaps=[*ok[0]["output"].get("gaps", []), *ok[1]["output"].get("gaps", [])],
+                  conflicts=[*ok[0]["output"].get("conflicts", []), *ok[1]["output"].get("conflicts", [])])
+    answer = {"output": output, "model": name, "calls": [*ok[0].get("calls", []), *ok[1].get("calls", [])],
+              "cost_usd": sum(a.get("cost_usd", 0.0) or a.get("paid_usd", 0.0) for a in ok),
+              "latency_s": sum(a.get("latency_s", 0.0) for a in ok), "logged": all(a.get("logged") for a in ok)}
+    return answer, agreed
 
 
 def sequence_read_print(r: dict, out=print) -> None:

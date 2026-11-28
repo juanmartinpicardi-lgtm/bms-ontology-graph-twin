@@ -32,6 +32,13 @@ def _pct(n: float, d: float) -> float | None:
     return round(100 * n / d, 1) if d else None
 
 
+def _capped(table: list[dict]) -> dict:
+    """A job whose model answers are capped below auto-accept (plan_ai, sequence_ai): nothing is auto-accepted; the
+    calibrated top band is kept for reference."""
+    return {"n": 0, "right_pct": None, "note": "capped below auto-accept: a person confirms every answer",
+            "top_band": _band(table)}
+
+
 def _band(table: list[dict], band: str = "0.9-1.0") -> dict:
     b = next((x for x in table or [] if x["band"] == band), None)
     return {"n": b["n"], "right_pct": b["accuracy_pct"]} if b and b["n"] else {"n": 0, "right_pct": None}
@@ -110,16 +117,18 @@ def point_classes(reports: Path) -> list[dict]:
                 if best.get("model") == "rules alone" and len(systems) > 1:
                     why.append("Every model tried scores lower than the rules alone on this key: the models "
                                "choose the more exact Brick class, the key holds the coarser one.")
+                with_ = f"With rules + {keyed['model']}, " if keyed else ""
                 if narrower:
-                    why.append(f"{narrower} of the {wrong} wrong points are a more exact class than Alpha's answer key: "
+                    why.append(f"{with_}{narrower} of the {wrong} wrong points are a more exact class than Alpha's "
+                               "answer key: "
                                "the key was converted from Haystack tags, which cannot say 'position' or 'run' (a "
                                "0-100% damper command is keyed Damper_Command; the machine says "
                                "Damper_Position_Command). Exact or narrower: "
                                f"{extra.get('exact_or_narrower_pct')}%.")
                 for name, got, key, n in top_wrong[:3]:
                     if n >= 10:
-                        why.append(f"{n} wrong points are one name, '{name}': the machine says {got}, the key "
-                                   f"says {key}.")
+                        why.append(f"{with_}{n} wrong points are one name, '{name}': the machine says {got}, "
+                                   f"the key says {key}.")
                 if s.endswith("names_only"):
                     why.append("With names only, a point does not say which equipment it sits on, so the "
                                "templates cannot help.")
@@ -145,7 +154,7 @@ def plan_meaning(reports: Path) -> list[dict]:
     if not totals:
         return []
     best = max(totals, key=lambda x: x["exact_pct"] or 0)
-    auto = _band(best["calibrated"])
+    auto = _capped(best["calibrated"])
     why, closes = [], []
     if (best["exact_pct"] or 0) < FLOOR:
         why.append("Room labels and equipment tags are read from the page image; small or rotated text and tags "
@@ -172,11 +181,19 @@ def sequence_read(reports: Path) -> list[dict]:
     why, closes = [], []
     if machine < FLOOR or min(best["precision_pct"], best["recall_pct"]) < FLOOR:
         why.append(f"Found {best['recall_pct']}% of the key's relations, {best['precision_pct']}% of what it "
-                   "proposed is in the key. The key is hand-built from five Troop D sequences: one sequence's "
-                   "misses move the number by several points.")
-        closes.append("More keyed sequences from real projects (a bigger key makes the number trustworthy).")
+                   f"proposed is in the key ({best['label']}). The key is hand-built from five Troop D sequences "
+                   f"({r.get('key', {}).get('required', '?')} required relations): one relation is 1.5 points, and "
+                   "the same model's answers move F1 by 2 to 3 points between runs.")
+        votes = [x for x in rows if x["model"].startswith("vote")]
+        if votes:
+            v = max(votes, key=lambda x: x["precision_pct"] or 0)
+            why.append(f"The vote ({v['model']}) keeps only relations both models give: precision "
+                       f"{v['precision_pct']}%, found {v['recall_pct']}%. Keeping either model's relations "
+                       "finds more and is right less often.")
+        closes += ["More keyed sequences from real projects (a bigger key makes the number trustworthy).",
+                   "A second model family (Claude) for the vote: two Gemini models miss the same relations."]
     return [_entry("sequence_read", "Sequence relations", "F1 of relations vs the hand-built key (found and "
-                   "precision both shown)", r["sets"], machine, _band(best["calibrated"]), best=best["label"],
+                   "precision both shown)", r["sets"], machine, _capped(best["calibrated"]), best=best["label"],
                    models=_models(r), rules=rules, why=why, closes=closes,
                    extra={"found_pct": best["recall_pct"], "precision_pct": best["precision_pct"],
                           "rows": {x["model"]: {"f1": x["f1"], "found_pct": x["recall_pct"],
