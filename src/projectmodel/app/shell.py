@@ -774,6 +774,8 @@ def project_header(store: Store, sections: list, current, all_projects) -> None:
             n = summaries(store).get(project, {}).get("nodes", {})
             st.caption(f"{site.kind} · {n.get('point', 0):,} points · {n.get('equipment', 0)} equipment",
                        width="content")
+            from projectmodel.app.costs_ui import header_cost
+            header_cost(store, project)
             st.space("stretch")
             with st.container(key="projpick", width="content"):
                 st.selectbox("Project", shown, key="_project_pick", format_func=lambda p: site_of(p).name,

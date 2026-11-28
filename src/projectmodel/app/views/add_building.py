@@ -1437,6 +1437,8 @@ def document_step() -> None:
         st.button(f"{nq} question{'s' if nq > 1 else ''} from this document wait for you in Review",
                   icon=":material/help:", type="tertiary", key="to_review",
                   on_click=lambda: st.session_state.update(ab_view_want="review", ab_out="side"))
+    from projectmodel.app.costs_ui import step_line  # what reading this step cost, from the call log
+    step_line(get_store(), it.slug, step_id, len(files))
     if stale := steps.stale(it, step_id):
         st.warning(f"{', '.join(stale)} changed since this step was read. **Read again** (the folder button) to use the latest.",
                    icon=":material/sync_problem:")
