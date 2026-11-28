@@ -17,11 +17,17 @@ from projectmodel.intake.submittal import _matcher
 READY = AIConfig(project="test-project")
 
 
+@pytest.fixture(autouse=True)
+def one_model(monkeypatch):
+    """These tests are about one model's answer; the vote has its own tests (test_vote.py)."""
+    monkeypatch.setenv("PM_AI_VOTE", "off")
+
+
 def router(*answers):
     return Router(READY, providers={"claude": Scripted(list(answers))})
 
 
-def point(device, short, desc, conf=0.75, io="AO"):
+def point(device, short, desc, conf=0.75, io="AV"):  # a value object: the context rules leave its class alone
     ref = f"NAE/FC-1.{device}.{short}"
     return {"id": f"pt:{ref}", "kind": "point", "label": f"{device}.{short}",
             "data": {"ref": ref, "device": device, "short": short, "description": desc, "io": io, "units": "%",
@@ -168,10 +174,10 @@ def test_batching_and_candidate_lists(monkeypatch, tmp_path):
         lines = values["candidates"].splitlines()
         assert [ln.split(":")[0][2:] for ln in lines] == cands and all(ln.startswith("- ") for ln in lines)
     by_name = {v["name"]: v for _, v, _, _ in seen}
-    damper = by_name["DPR-O · Damper Output · AO · %"]
+    damper = by_name["DPR-O · Damper Output · AV · %"]
     assert damper["equipment_class"] == "VAV" and damper["candidate_list"][0] == "Damper_Command"
     assert "Damper_Position_Command" in damper["candidate_list"]  # more specific than the rules' class
-    assert by_name["ECON-O · Economizer Damper · AO · %"]["equipment_class"] == "(unknown)"
+    assert by_name["ECON-O · Economizer Damper · AV · %"]["equipment_class"] == "(unknown)"
 
 
 def test_saved_answers_are_not_asked_again(monkeypatch):
