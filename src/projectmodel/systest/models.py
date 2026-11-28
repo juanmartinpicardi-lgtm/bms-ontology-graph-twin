@@ -350,8 +350,12 @@ class Plant(Model):
         self.n_want, self.up_t, self.dn_t, self.off_t, self.bad, self.noflow = 1, 0.0, 0.0, 1e9, 0.0, 0.0
         self.rot_at, self.lag_starts, self.alarm_sensor = 0.0, 0, 0
         super().__init__(P, B, U, setup)
-        cold, warm = (P["supply_sp"] + 12, P["supply_sp"] + 12) if kind == "chw" else (110.0, 110.0)
-        self.tr = self.ts = float(cold if kind == "chw" else warm)
+        # a plant set up with a call is already at its setpoint; one without starts from a loop that has drifted
+        if self.i["call"]:
+            start = self.supply_sp()
+        else:
+            start = P["supply_sp"] + 12 if kind == "chw" else 110.0
+        self.tr = self.ts = float(start)
         self.speed = self.flow = 0.0
         self.handover: int | None = None
         self.pump_handover: int | None = None

@@ -64,7 +64,7 @@ def numbers(sentence: str) -> list[dict]:
         unit = _unit_of(u) if u else None
         if m.group("neg"):
             v = -abs(v)
-        out.append({"value": v, "unit": unit, "at": m.start()})
+        out.append({"value": v, "unit": unit, "at": m.start(), "end": m.end()})
     return out
 
 
@@ -182,6 +182,9 @@ def find_param(name: str, spec: dict, seq: Sequence | None) -> Fact | None:
             at = min((s.lower().find(p.lower()) for p in ([near] if isinstance(near, str) else near)
                       if p.lower() in s.lower()), default=-1)
             nums = [n for n in nums if n["at"] >= at] if at >= 0 else nums
+        if after := find.get("followed_by"):  # the number must come just before one of these words ("20 °F outdoors")
+            words = [after] if isinstance(after, str) else after
+            nums = [n for n in nums if any(w.lower() in s[n["end"]:n["end"] + 12].lower() for w in words)]
         for n in nums if find.get("take", "first") == "first" else reversed(nums):
             v = to_unit(n["value"], n["unit"], want)
             if v is None:

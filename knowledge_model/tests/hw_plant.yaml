@@ -70,12 +70,12 @@ params:
   reset_oat_low:
     text: outdoor temperature at which the supply setpoint is at its top
     unit: °F
-    find: {all: [[reset], [outdoor, outside]], take: first, near: [outdoor, outside]}
+    find: {all: [[reset], [outdoor, outside]], take: first, followed_by: [outdoor, outside]}
     default: {value: 20, source: library, cite: "Library default: full reset at 20 °F outdoors (adj)."}
   reset_oat_high:
     text: outdoor temperature at which the supply setpoint is at its bottom
     unit: °F
-    find: {all: [[reset], [outdoor, outside]], take: last, near: [outdoor, outside]}
+    find: {all: [[reset], [outdoor, outside]], take: last, followed_by: [outdoor, outside]}
     default: {value: 60, source: library, cite: "Library default: no reset above 60 °F outdoors (adj)."}
   lockout_oat:
     text: outdoor temperature above which the plant is locked out
@@ -223,7 +223,7 @@ scenarios:
          text: "The supply setpoint follows the outdoor reset ({supply_sp_max} at {reset_oat_low}, {supply_sp_min} at
            {reset_oat_high})"}
       - {id: supply_reached, after: call, within: startup_window, hold: 300, expect: "abs(supply_t - active_sp) <= 3",
-         text: "The plant reaches its reset setpoint (±3 °F) within {startup_window}"}
+         uses: [outdoor_reset], text: "The plant reaches its reset setpoint (±3 °F) within {startup_window}"}
 
   - id: hw_plant.changeover
     title: Warm weather lockout and back
@@ -253,10 +253,10 @@ scenarios:
       - {id: lag_runs, after: load_up, within: 900, expect: "lag.run == 1",
          uses: [load_staging, stage_up_drop, stage_up_delay],
          text: "When the supply falls {stage_up_drop} below its setpoint for {stage_up_delay}, the lag boiler fires"}
-      - {id: lag_valve_opens, after: load_up, within: 900, expect: "lag.valve == 1",
+      - {id: lag_valve_opens, after: load_up, within: 900, expect: "lag.valve == 1", uses: [load_staging],
          text: "The lag boiler's valve opens with it"}
       - {id: supply_held, after: load_up, start: 1500, within: 3600, mode: holds, expect: "supply_t >= active_sp - 5",
-         text: "With both boilers the plant holds its setpoint (−5 °F) at near design load"}
+         uses: [load_staging, outdoor_reset], text: "With both boilers the plant holds its setpoint (−5 °F) at near design load"}
       - {id: lag_stops, after: load_down, within: 1200, expect: "lag.run == 0",
          uses: [load_staging, stage_down_fraction, stage_down_delay],
          text: "When the load falls under {stage_down_fraction} of the lead boiler for {stage_down_delay}, the lag
@@ -280,7 +280,7 @@ scenarios:
       - {id: old_lead_stops, after: rotation_due, within: 600, expect: "unit1.run == 0", uses: [rotation],
          text: "Once it fires, the old lead stops (one boiler is enough at this load)"}
       - {id: heating_kept, after: rotation_due, within: 1200, mode: holds, expect: "supply_t >= active_sp - 5",
-         text: "Heating is kept through the change: supply stays within 5 °F of its setpoint"}
+         uses: [rotation, outdoor_reset], text: "Heating is kept through the change: supply stays within 5 °F of its setpoint"}
 
   - id: hw_plant.failover
     title: Lead boiler trip
@@ -320,7 +320,7 @@ scenarios:
   - id: hw_plant.shutdown
     title: End of the call for heating
     kind: shutdown
-    setup: {call: 1, load: 0.4, oat: 30}
+    setup: {call: 1, load: 0.4, oat: 45}
     events: [{name: call_ends, at: 1800, set: {call: 0, load: 0}}]
     steps:
       - {id: boilers_stop, after: call_ends, within: 60, expect: "units_running == 0", uses: [boiler_after_pumps],
