@@ -21,3 +21,8 @@ data/eval/
 data/export/
 data/examples/
 data/library/
+# system test: the PDF is kept as a sample; JSON and CSV are rebuilt by scripts/systest.py
+reports/systest/*.json
+reports/systest/*.csv
+# system test: scenarios a project added for itself (systest.author)
+data/systest/
