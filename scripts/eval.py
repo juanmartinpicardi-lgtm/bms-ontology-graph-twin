@@ -11,6 +11,11 @@ and the bake-off verdict (§6.4). Results go to reports/eval/<job>.json.
     .venv/bin/python scripts/eval.py sequence_read --models argon hydrogen --fit   # sequences vs the hand-built key
     .venv/bin/python scripts/eval.py point_bind --models argon hydrogen --fit      # binding on Troop D's variations
     .venv/bin/python scripts/eval.py agent --models argon    # the agent's question set on Troop D (scoring/agent.py)
+    .venv/bin/python scripts/eval.py point_class --models argon hydrogen vote   # two models vote (ai/jobs.run_vote)
+    .venv/bin/python scripts/eval.py accuracy                # the accuracy page from the reports, no new runs
+
+`all` ends with the accuracy page (scoring/accuracy.py): per job, what the machine gets right on its own and how
+right its auto-accept band is, written to reports/eval/accuracy.json.
 
 Accuracy is exact and right-or-broader (the true class or a parent). Calibration is shown raw and calibrated; the
 calibrated column is held out: k-fold by equipment, each fold calibrated by a curve fitted on the others. `--fit`
@@ -33,6 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from projectmodel import calibration as cal  # noqa: E402
+from projectmodel.scoring import accuracy  # noqa: E402
 from projectmodel.scoring import eval as ev  # noqa: E402
 
 ORDER = ["mapper", "intake", "point_class", "plan_meaning", "sequence_read", "point_bind"]
@@ -41,7 +47,7 @@ EXTRA = ["learning", "agent"]  # not in `all`, not calibrated jobs: the learning
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("job", choices=[*ORDER, *EXTRA, "all"])
+    ap.add_argument("job", choices=[*ORDER, *EXTRA, "all", "accuracy"])
     ap.add_argument("--set", nargs="+", dest="sets", help="dev sets (default: the job's own)")
     ap.add_argument("--models", nargs="+",
                     help="point_class, plan_meaning, sequence_read: models to run (default: the job's chain and "
@@ -56,14 +62,22 @@ def main() -> int:
 
     budget = args.budget if args.budget is not None else cal.budget_usd_per_1000()
     store = None
-    if args.job in ("point_class", "plan_meaning", "sequence_read", "point_bind", "agent", "all"):
+    if args.job in ("point_class", "plan_meaning", "sequence_read", "point_bind", "agent", "all", "accuracy"):
         from projectmodel.db.store import Store
         store = Store(args.db)
-    for job in ORDER if args.job == "all" else [args.job]:
+    for job in ORDER if args.job == "all" else [] if args.job == "accuracy" else [args.job]:
         r = ev.evaluate(job, args.sets if args.job != "all" else None, args.models, store=store, fit=args.fit,
                         budget=budget, max_questions=args.max_questions)
         ev.print_report(r)
         print(f"\n  -> {ev.write_report(r).relative_to(ROOT)}")
+    if args.job in ("all", "accuracy"):
+        from projectmodel.ai.calls import Router
+        router = Router()
+        if store is not None:
+            router.learn(store)  # which models this GCP project could not call, from the call log
+        page = accuracy.build(not_enabled=router.not_enabled)
+        accuracy.print_page(page)
+        print(f"\n  -> {accuracy.write(page).relative_to(ROOT)}")
     return 0
 
 

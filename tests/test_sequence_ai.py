@@ -207,6 +207,7 @@ def test_eval_rules_row_offline():
     assert r["key"]["required"] == 67 and rules["kind"] == "rules"
     assert rules["precision_pct"] >= 60 and rules["recall_pct"] < 30  # rules read few loops, mostly right
     job = jobs.get_job("sequence_read")
-    assert len(r["skipped"]) == len(job.chain) + len(job.contender)
+    from projectmodel.scoring.eval import BAKEOFF
+    assert len(r["skipped"]) == len(BAKEOFF["sequence_read"])  # every bake-off model, the vote too
     with pytest.raises(ValueError):
         ev.evaluate("sequence_read", ["liberty_boe"], log=lambda m: None)

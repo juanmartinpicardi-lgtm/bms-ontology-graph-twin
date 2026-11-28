@@ -251,6 +251,18 @@ def model_keys(model: str | None, caller: str | None) -> tuple[str, ...]:
     return ((f"{model}|{caller}",) if caller else ()) + (model,)
 
 
+def vote_keys(model: str, agree: bool | None, caller: str | None = None) -> tuple[str, ...]:
+    """Vote strata (`ai.jobs.combine_votes`): the pair ("vote:argon+hydrogen") and whether the two models agreed,
+    split, or only one answered, as one caller uses it, then for any caller. Agreement and disagreement are right at
+    very different rates, so they never share a curve."""
+    tag = {True: "agree", False: "split", None: "one"}[agree]
+    return ((f"{model}:{tag}|{caller}",) if caller else ()) + (f"{model}:{tag}",)
+
+
+def calibrate_vote(job: str, raw: float, model: str, agree: bool | None, caller: str | None = None) -> float:
+    return load(job).apply(raw, vote_keys(model, agree, caller))
+
+
 def calibrate_model(job: str, raw: float, model: str | None, caller: str | None = None) -> float:
     """A model's own confidence, calibrated per job, model and caller (an uncalibrated model keeps its number)."""
     return load(job).apply(raw, model_keys(model, caller))

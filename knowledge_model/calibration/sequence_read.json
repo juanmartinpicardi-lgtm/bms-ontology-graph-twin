@@ -1,94 +1,172 @@
 {
  "job": "sequence_read",
- "version": 1,
- "fitted": "2026-11-24",
+ "version": 3,
+ "fitted": "2026-11-28",
  "sets": [
   "troop_d"
  ],
- "n": 172,
+ "n": 364,
  "k_folds": 5,
  "min_n": 20,
  "strata": [
   "argon",
   "argon|intake",
   "hydrogen",
-  "hydrogen|intake"
+  "hydrogen|intake",
+  "vote:argon+hydrogen:agree",
+  "vote:argon+hydrogen:agree|intake",
+  "vote:argon+hydrogen:split",
+  "vote:argon+hydrogen:split|intake"
  ],
  "heldout_worst_gap": {
-  "troop_d \u00b7 hydrogen + rules": 0.0,
-  "troop_d \u00b7 argon + rules": 1.1
+  "troop_d \u00b7 argon + rules": 4.6,
+  "troop_d \u00b7 hydrogen + rules": 0.1,
+  "troop_d \u00b7 vote:argon+hydrogen + rules": 1.0,
+  "troop_d \u00b7 vote:argon+hydrogen either + rules": 9.7
  },
  "curves": {
   "*": {
    "x": [
-    0.6,
+    0.4,
+    0.5,
     0.85,
     0.9,
-    0.95
+    0.95,
+    0.99,
+    0.995,
+    0.9975
    ],
    "y": [
-    0.7143,
-    0.7143,
-    0.7692,
-    0.9873
+    0.0,
+    0.4783,
+    0.4783,
+    0.6957,
+    0.8815,
+    0.8815,
+    0.9167,
+    1.0
    ],
-   "n": 172
+   "n": 364
   },
   "argon": {
    "x": [
-    0.6,
+    0.4,
+    0.8,
     0.85,
     0.9,
     0.95
    ],
    "y": [
-    0.6667,
-    0.6667,
-    0.8,
-    0.9706
+    0.0,
+    0.4,
+    0.4,
+    0.7778,
+    0.9259
    ],
-   "n": 95
+   "n": 102
   },
   "argon|intake": {
    "x": [
-    0.6,
+    0.4,
+    0.8,
     0.85,
     0.9,
     0.95
    ],
    "y": [
-    0.6667,
-    0.6667,
-    0.8,
-    0.9706
+    0.0,
+    0.4,
+    0.4,
+    0.7778,
+    0.9259
    ],
-   "n": 95
+   "n": 102
   },
   "hydrogen": {
    "x": [
     0.7,
+    0.75,
+    0.85,
     0.9,
     0.95
    ],
    "y": [
-    0.75,
-    0.75,
-    1.0
+    0.0,
+    0.0,
+    0.619,
+    0.619,
+    0.9649
    ],
-   "n": 77
+   "n": 80
   },
   "hydrogen|intake": {
    "x": [
     0.7,
+    0.75,
+    0.85,
     0.9,
     0.95
    ],
    "y": [
-    0.75,
-    0.75,
+    0.0,
+    0.0,
+    0.619,
+    0.619,
+    0.9649
+   ],
+   "n": 80
+  },
+  "vote:argon+hydrogen:agree": {
+   "x": [
+    0.985,
+    0.99,
+    0.995,
+    0.9975
+   ],
+   "y": [
+    0.5833,
+    0.5833,
+    0.9167,
     1.0
    ],
-   "n": 77
+   "n": 136
+  },
+  "vote:argon+hydrogen:agree|intake": {
+   "x": [
+    0.985,
+    0.99,
+    0.995,
+    0.9975
+   ],
+   "y": [
+    0.5833,
+    0.5833,
+    0.9167,
+    1.0
+   ],
+   "n": 136
+  },
+  "vote:argon+hydrogen:split": {
+   "x": [
+    0.4,
+    0.5
+   ],
+   "y": [
+    0.0,
+    0.5111
+   ],
+   "n": 46
+  },
+  "vote:argon+hydrogen:split|intake": {
+   "x": [
+    0.4,
+    0.5
+   ],
+   "y": [
+    0.0,
+    0.5111
+   ],
+   "n": 46
   }
  }
 }

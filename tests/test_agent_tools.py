@@ -131,13 +131,13 @@ def test_read_sequence(td):
 def test_run_check(td):
     r = td.run_check(AHU1)
     fails = {x["cite"] for x in r["results"] if x["status"] == "fail"}
-    assert f"check:class|{P}CHWV-O" in fails  # an analog output classed as a flow sensor
+    assert f"check:class|{P}CHWV-O" not in fails  # Q1: the I/O-type rule classes this analog output a command
     assert r["summary"]["binding"] == {"pass": 1, "fail": 0}  # 54 points on the AHU's controller, all BACnet objects
     for u in ("unit:EFLAB1", "unit:EFLAB2"):  # W7 bound the former orphan points: none is left loose
         assert td.run_check(u, ["binding"])["summary"]["binding"] == {"pass": 1, "fail": 0}
     spd = td.run_check("unit:EFLAB1", ["class"])
-    assert "check:class|pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-SPD" in {
-        x["cite"] for x in spd["results"] if x["status"] == "fail"}  # a BO classed as a speed sensor
+    assert "check:class|pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-SPD" not in {
+        x["cite"] for x in spd["results"] if x["status"] == "fail"}  # Q1: an output is a command, not a speed sensor
     c = td.run_check("unit:FVAV1", ["conflicts"])["results"][0]
     assert c["cite"] == "check:conflict|unit:FVAV1" and "104" in c["message"] and "108" in c["message"]
     assert c["relation"] == "rel:unit:FVAV1|serves|room:104"
@@ -159,7 +159,7 @@ def test_diagnose_ahu1(td):
     assert list(steps) == ["sequence", "loops", "interlocks", "setpoints", "checks", "gaps_and_conflicts", "operation"]
     assert steps["operation"]["status"] == "unknown" and "unknown" in d["verdict"]
     k = next(lp for lp in steps["loops"]["loops"] if lp["section"] == "K")
-    assert k["status"] == "problem" and any("CHWV-O" in p for p in k["problems"])
+    assert not any("CHWV-O" in p for p in k["problems"])  # Q1: the valve output is classed a command now
     vals = {(v["section_cite"], v.get("point")): v for v in steps["setpoints"]["values"] if v.get("point")}
     da = vals[("seq:air-handling-unit/K", P + "DA-SP")]
     assert da["status"] == "agree" and da["schedule"]["status"] == "agree"  # 53 °F; the schedule's 53.1 LAT

@@ -14,7 +14,7 @@ feed steps 2-3; ignore rules flag points for review. A scoped class hint (a lear
 template's equipment, only instead of one class) decides after step 3. Whatever a convention decided or contributed
 is recorded in attrs.convention, e.g. ["site/alpha:abbreviations.cc"] or ["site/alpha:lc-3f2a1b"].
 A point's units, when its record has them, are kept as written with their QUDT id (units.py); they do not take part
-in classification. Nothing is written back to any source.
+in classification. Mapping reads the sources and never changes them.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ from ..knowledge_model import KnowledgeModel, Template
 from ..records import RawRecord
 from ..units import point_unit
 from .classify import ClassGuess, ClassMatcher
-from .llm import LLMProvider, LLMRequest, NoLLM
+from .llm import LLMProvider, LLMRequest, NoLLM, widen
 
 # Words that say where in the system a point sits; if a name has any, templates don't override it.
 POSITION_WORDS = {"supply", "discharge", "return", "mixed", "outside", "exhaust", "relief", "zone", "hot",
@@ -324,7 +324,11 @@ class Mapper:
                 continue
             r = rec_by_pid[pid]
             eq = groups.get(member.get(pid, ""))
-            req = LLMRequest(r.name, r.path, eq.cls if eq else None, [c for c, _ in guesses[pid].alternatives])
+            # The rules' final class first, its name runners-up, then what the template and the model add (widen).
+            # A fallback guess (no class name matched) has no candidates: the model is not asked to guess blind.
+            alts = guesses[pid].alternatives
+            cands = widen(self.km, [cls, *(c for c, _ in alts)], eq.template if eq else None) if alts else []
+            req = LLMRequest(r.name, r.path, eq.cls if eq else None, cands)
             ans = self.llm.classify_point(req)
             if ans is None:
                 continue
