@@ -110,7 +110,7 @@ const PlantView = (() => {
     const sY = y0 + 0.5 * stages.length + 0.3, rY = Math.max(1.0, Math.min(...returnTo.map(p => p.p.y), 1.2));
 
     // Consumers stand to the right of the plant, in line with the back row.
-    let cx = plantBox.max.x + 7;
+    let cx = plantBox.max.x + 4.5;
     for (const u of consumers) {
       u.model.group.position.set(cx - u.local.min.x, 0, rowZ[last] - (u.local.min.z + u.local.max.z) / 2);
       cx += u.size.x + 4;
@@ -213,39 +213,39 @@ const PlantView = (() => {
       const floors = [...new Set(a.terminals.map(t => t.floor || "—"))];
       const g = new THREE.Group();
       g.name = `air:${a.ahu}`;
-      const H = 3.4, base = top.y + 0.6, sideZ = top.z;
-      const trunkX0 = top.x + 1.6;
-      // riser from the AHU up through the floors
+      const H = 3.2, base = top.y + 0.6, X = top.x;
+      // riser from the AHU up through the floors; each floor's trunk runs back (-z) from it
       const riserTop = base + H * (floors.length - 1);
-      g.add(Parts.duct(V(top.x, top.y - 0.2, sideZ), V(top.x, riserTop + 0.45, sideZ), 1.2, 1.4, { capB: true }));
-      const fl = Parts.flow([V(top.x, top.y, sideZ + 0.75), V(top.x, riserTop, sideZ + 0.75)], viewer.theme().air.supply, { spacing: 0.5, groups: 2 });
+      g.add(Parts.duct(V(X, top.y - 0.2, top.z), V(X, riserTop + 0.45, top.z), 1.2, 1.4, { capB: true }));
+      const fl = Parts.flow([V(X + 0.75, top.y, top.z), V(X + 0.75, riserTop, top.z)], viewer.theme().air.supply,
+                            { normal: V(1, 0, 0), spacing: 0.5, groups: 2 });
       g.add(fl.mesh); flows.push({ chev: fl });
       const boxes = [], per = new Map();
-      floors.forEach((f, k) => per.set(f, a.terminals.filter(t => (t.floor || "—") === f)));
+      floors.forEach(f => per.set(f, a.terminals.filter(t => (t.floor || "—") === f)));
       const maxN = Math.max(...[...per.values()].map(v => Math.ceil(v.length / 2)));
-      const pitch = 1.9, trunkLen = maxN * pitch + 1.2;
+      const pitch = 1.55, z0 = top.z - 1.4, trunkLen = maxN * pitch + 1.0;
       floors.forEach((f, k) => {
         const y = base + H * k, ts = per.get(f);
-        // floor slab: a faint plate so the levels read
-        const slab = box(V(top.x - 1.2, y - 1.15, sideZ - 4.4), V(trunkX0 + trunkLen + 0.8, y - 1.1, sideZ + 4.4),
-                         new THREE.MeshStandardMaterial({ color: 0x8aa0b8, transparent: true, opacity: 0.08, depthWrite: false, roughness: 0.9 }));
+        const slab = box(V(X - 3.4, y - 1.15, z0 - trunkLen - 0.6), V(X + 3.4, y - 1.1, top.z + 1.0),
+                         new THREE.MeshStandardMaterial({ color: 0x8aa0b8, transparent: true, opacity: 0.07, depthWrite: false, roughness: 0.9 }));
         slab.castShadow = false;
+        slab.userData.keep = true;  // already faint: X-ray leaves it as it is
         g.add(slab);
-        g.add(Parts.duct(V(top.x + 0.6, y, sideZ), V(trunkX0 + trunkLen, y, sideZ), 0.9, 0.7, { capB: true }));
-        const tf = Parts.flow([V(top.x + 0.7, y + 0.42, sideZ), V(trunkX0 + trunkLen - 0.2, y + 0.42, sideZ)], viewer.theme().air.supply,
+        g.add(Parts.duct(V(X, y, top.z - 0.6), V(X, y, z0 - trunkLen), 0.9, 0.7, { capB: true }));
+        const tf = Parts.flow([V(X, y + 0.42, top.z - 0.7), V(X, y + 0.42, z0 - trunkLen + 0.2)], viewer.theme().air.supply,
                               { normal: V(0, 1, 0), spacing: 0.7, groups: 2, size: 0.8 });
         g.add(tf.mesh); flows.push({ chev: tf });
         const lab = viewer.label(`${f} · ${ts.length} terminal${ts.length === 1 ? "" : "s"}`, "stream floorTag");
-        lab.position.set(top.x - 0.6, y + 0.9, sideZ + 3.6);
+        lab.position.set(X + 3.6, y - 0.6, top.z + 0.4);
         g.add(lab);
         ts.forEach((t, i) => {
-          const side = i % 2 ? -1 : 1, x = trunkX0 + 0.6 + Math.floor(i / 2) * pitch;
-          boxes.push({ t, p: V(x, y, sideZ + side * 2.4), side, branchFrom: V(x, y, sideZ + side * 0.45) });
+          const side = i % 2 ? -1 : 1, z = z0 - 0.4 - Math.floor(i / 2) * pitch;
+          boxes.push({ t, p: V(X + side * 2.2, y, z), side, branchFrom: V(X + side * 0.45, y, z) });
         });
       });
       // instanced terminals: box, inlet collar, branch duct, status strip (damper %)
       const n = boxes.length, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = V(1, 1, 1);
-      const body = new THREE.InstancedMesh(new RoundedBoxGeometry(1.0, 0.5, 0.75, 2, 0.04), MAT.duct, n);
+      const body = new THREE.InstancedMesh(new RoundedBoxGeometry(1.0, 0.5, 0.75, 2, 0.04), MAT.duct, n);  // long side along x
       const fan = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.22, 0.3, 20), new THREE.MeshStandardMaterial({ color: 0x3d6f9e, metalness: 0.5, roughness: 0.4 }), n);
       const run = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.16, 1, 16), MAT.trim, n);
       const strip = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 0.06, 0.02),
@@ -254,9 +254,9 @@ const PlantView = (() => {
         body.setMatrixAt(i, m4.compose(b.p, q.identity(), s.set(1, 1, 1)));
         fan.setMatrixAt(i, b.t.fan_powered ? m4.compose(b.p.clone().add(V(0, 0.38, 0)), q.identity(), s.set(1, 1, 1))
                                            : m4.makeScale(0, 0, 0));
-        const len = Math.abs(b.p.z - b.branchFrom.z) - 0.37, mid = b.branchFrom.clone().add(V(0, 0, b.side * len / 2));
-        run.setMatrixAt(i, m4.compose(mid, q.setFromAxisAngle(V(1, 0, 0), Math.PI / 2), s.set(1, len, 1)));
-        strip.setMatrixAt(i, m4.compose(b.p.clone().add(V(0, 0.12, b.side * 0.385)), q.identity(), s.set(1, 1, 1)));
+        const len = Math.abs(b.p.x - b.branchFrom.x) - 0.5, mid = b.branchFrom.clone().add(V(b.side * len / 2, 0, 0));
+        run.setMatrixAt(i, m4.compose(mid, q.setFromAxisAngle(V(0, 0, 1), Math.PI / 2), s.set(1, len, 1)));
+        strip.setMatrixAt(i, m4.compose(b.p.clone().add(V(0, 0.12, 0.385)), q.identity(), s.set(1, 1, 1)));
         strip.setColorAt(i, new THREE.Color(0x3fb4ff));
       });
       for (const im of [body, fan, run, strip]) { im.castShadow = im !== strip; im.receiveShadow = true; im.userData.keep = im === strip; g.add(im); }
@@ -264,7 +264,7 @@ const PlantView = (() => {
       // a name tag per terminal (small; detail on hover)
       for (const b of boxes) {
         const l = viewer.label(b.t.label, "ttag");
-        l.position.copy(b.p).add(V(0, 0.55, 0));
+        l.position.copy(b.p).add(V(b.side * 0.2, 0.5, 0));
         l.element.dataset.term = b.t.id;
         g.add(l);
         b.tag = l;
@@ -290,13 +290,40 @@ const PlantView = (() => {
         return V(c.x, b.max.y + 0.1, c.z);
       },
     };
+    // Labels drawn by the builders (part names, pipe ends) and terminal tags clutter the whole-plant view: they show
+    // only when the camera is close to their unit or floor, or when the unit is focused.
+    const near = [];
+    for (const u of units) {
+      const ls = [];
+      u.model.group.traverse(o => { if (o.isCSS2DObject && /\bstream\b/.test(o.element.className)) ls.push(o); });
+      const c = new THREE.Box3().setFromObject(u.model.group);
+      near.push({ ls, c: c.getCenter(V(0, 0, 0)), r: c.getSize(V(0, 0, 0)).length() * 1.15, unit: u.id });
+    }
+    for (const a of air) {
+      const byFloor = new Map();
+      for (const b of a.boxes) { const k = b.t.floor || "—"; if (!byFloor.has(k)) byFloor.set(k, []); byFloor.get(k).push(b); }
+      for (const bs of byFloor.values()) {
+        const bb = new THREE.Box3(); for (const b of bs) bb.expandByPoint(b.p);
+        near.push({ ls: bs.map(b => b.tag), c: bb.getCenter(V(0, 0, 0)), r: Math.max(9, bb.getSize(V(0, 0, 0)).length() * 0.9) });
+      }
+    }
+    let focusUnit = null, nf = 0;
+    const proximity = cam => {
+      if (nf++ % 6) return;
+      for (const n of near) {
+        const on = (n.unit && n.unit === focusUnit) || cam.position.distanceTo(n.c) < n.r;
+        for (const l of n.ls) l.visible = on;
+      }
+    };
     let flowRate = 1;
     return {
+      setFocusUnit: id => { focusUnit = id; nf = 0; },
       group, bounds, units, consumers, plantUnits, air, parts, paths, plantModel, headers,
       explodeRoots: () => units.map(u => u.model.group),
       setFlow: on => { flowRate = on ? 1 : 0; },
       setFlowSpeed: k => { for (const f of flows) if (f.pr) f.pr.setSpeed(k * (f.speed ?? 1)); },
       update: (t, dt) => {
+        proximity(viewer.camera);
         for (const u of units) u.model.update?.(t, dt * flowRate);
         for (const f of flows) { if (f.pr) f.pr.update(t, dt * flowRate); if (f.chev) f.chev.update(t, dt * flowRate); }
       },

@@ -55,7 +55,9 @@ const Core = (() => {
     return t;
   }
 
-  async function createViewer(container, labelLayer, { forceWebGL = false } = {}) {
+  async function createViewer(container, labelLayer, { forceWebGL = false, inset = null } = {}) {
+    // inset: {top, bottom} in px of the view covered by panels; camera presets frame the model in the rest
+    inset ||= { top: 0, bottom: 0 };
     forceWebGL ||= new URLSearchParams(location.search).get("renderer") === "webgl";
     const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: false, forceWebGL });
     renderer.setPixelRatio(Math.min(2, devicePixelRatio));
@@ -185,7 +187,8 @@ const Core = (() => {
       const c = box.getCenter(V(0, 0, 0));
       const dir = V(...(DIRS[name] || DIRS.hero)).normalize();
       const fwd = dir.clone().negate(), right = fwd.clone().cross(camera.up).normalize(), up = right.clone().cross(fwd);
-      const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), th = tv * camera.aspect;
+      const H = container.clientHeight || innerHeight, free = Math.max(0.4, 1 - (inset.top + inset.bottom) / H);
+      const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * free, th = tv / free * camera.aspect;
       const margin = name === "fit" ? 1.12 : 1.04;
       // Centre the bounds on screen: shift the target to the middle of the corners' extent across the view.
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -203,6 +206,9 @@ const Core = (() => {
         const f = d.dot(fwd);
         dist = Math.max(dist, f + Math.abs(d.dot(right)) * margin / th, f + Math.abs(d.dot(up)) * margin / tv);
       }
+      // panels cover the top and bottom: move the camera so the model sits in the middle of the free band
+      const shift = (inset.bottom - inset.top) / H * dist * tv / free;
+      target.addScaledVector(up, -shift);
       return { pos: target.clone().addScaledVector(dir, dist), target };
     }
     let lastView = "hero", userMoved = false;

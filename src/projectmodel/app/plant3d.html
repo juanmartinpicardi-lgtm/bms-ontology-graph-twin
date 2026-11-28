@@ -70,13 +70,13 @@
   .kpi b small { font-size: 11px; color: var(--muted); font-weight: 500; margin-left: 3px; }
   .dotst { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--off); }
   .dotst.ok { background: var(--ok); box-shadow: 0 0 6px var(--ok); } .dotst.warn { background: var(--warn); }
-  #modes { left: 50%; bottom: 84px; transform: translateX(-50%); padding: 6px 10px; display: flex; gap: 10px;
-    align-items: center; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 140px); }
+  #modes { left: 50%; bottom: 84px; transform: translateX(-50%); padding: 6px 10px; display: flex; gap: 8px; white-space: nowrap;
+    align-items: center; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 100px); }
   #modes label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--muted);
     text-transform: uppercase; letter-spacing: .05em; }
-  #modes input[type=range] { width: 110px; accent-color: var(--accent); }
+  #modes input[type=range] { width: 90px; accent-color: var(--accent); }
   #modes .sep { width: 1px; align-self: stretch; background: var(--line); }
-  #legend { right: 12px; bottom: 136px; padding: 8px 12px; font-size: 11px; color: var(--muted); display: grid; gap: 3px; z-index: 2; }
+  #legend { left: 12px; bottom: 170px; padding: 8px 12px; font-size: 11px; color: var(--muted); display: grid; gap: 3px; z-index: 2; }
   #legend i { display: inline-block; width: 22px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
   #perf { position: absolute; right: 14px; bottom: 120px; z-index: 3; color: var(--muted); pointer-events: none; }
   /* scene labels */
@@ -208,7 +208,7 @@ document.title = `${sys.label} · Plant`;
 $("plName").textContent = sys.label;
 $("eyebrow").textContent = `Plant view · ${MED[sys.medium] || "Water"}`;
 
-const viewer = await Core.createViewer($("view"), $("labels"));
+const viewer = await Core.createViewer($("view"), $("labels"), { inset: { top: 120, bottom: 140 } });
 const plant = PlantView.build(DATA, viewer);
 plant.pointParts = new Set();  // X-ray: per-unit point parts are marked on each unit (see solidUnits below)
 viewer.setModel(plant);
@@ -263,7 +263,9 @@ for (const u of plant.units) {
   el.onclick = () => focusUnit(u.id);
   const o = new CSS2DObject(el);
   const b = new THREE.Box3().setFromObject(u.model.group);
-  o.position.set((b.min.x + b.max.x) / 2, b.max.y + 0.7, (b.min.z + b.max.z) / 2);
+  // pumps sit in the front row, low: their tag goes on the floor in front of them, not up over the chillers behind
+  if (u.role === "pump") o.position.set((b.min.x + b.max.x) / 2, b.min.y + 0.1, b.max.z + 0.9);
+  else o.position.set((b.min.x + b.max.x) / 2, b.max.y + 0.7, (b.min.z + b.max.z) / 2);
   plant.group.add(o);
   tags.set(u.id, { el, o });
 }
@@ -280,7 +282,7 @@ function unitStatus(u, s) {
   if (u.template === "chiller" && p) return p.run ? { ok: true, text: `RUN · ${Math.round(p.plr * 100)} %` } : { ok: false, text: "STANDBY" };
   if (u.template === "pump" && p) return p.run ? { ok: true, text: `RUN · ${Math.round(p.speed)} %` } : { ok: false, text: "STANDBY" };
   if (u.template === "boiler" && p) return p.run ? { ok: true, text: `FIRING · ${Math.round((p.firing ?? p.plr ?? 0) * 100)} %` } : { ok: false, text: "OFF" };
-  if (u.role === "consumer" && a) return a.run ? { ok: true, text: `RUN · ${Math.round(a.sfSpeed ?? a.fan ?? 0 || 70)} %` } : { ok: false, text: "OFF" };
+  if (u.role === "consumer" && a) return a.run ? { ok: true, text: `RUN · ${Math.round(a.fan?.supply?.speed ?? 0)} %` } : { ok: false, text: "OFF" };
   return p?.run ? { ok: true, text: "RUN" } : { ok: false, text: "OFF" };
 }
 
@@ -381,11 +383,12 @@ function focusUnit(id, { isolate = false } = {}) {
   for (const c of strip.querySelectorAll(".ucard")) c.classList.toggle("sel", c.dataset.u === u.id);
   for (const [k, t] of tags) t.el.classList.toggle("sel", k === u.id);
   viewer.isolate(isolate ? [u.model.group] : null);
+  plant.setFocusUnit(u.id);
   viewer.focusBox(new THREE.Box3().setFromObject(u.model.group));
   const pts = Object.entries(u.payload.points);
   openPanel(`<div class="muted" style="font-size:12px">${esc(sys.label)} · ${esc(u.role)}</div><h2>${esc(u.label)}</h2>
     <span class="chip">${esc(u.payload.equipment.cls)}</span><span class="chip">template ${esc(u.template)}</span>
-    ${table({ make: u.make, model: u.model ? null : null, "make / model": [u.make, u.model].filter(Boolean).join(" ") || "not in the documents",
+    ${table({ "make / model": [u.make, u.model].filter(Boolean).join(" ") || "not in the documents",
               status: unitStatus(u, states.get(u.id)).text, "points": pts.length,
               "on a slot": pts.filter(([, p]) => p.role).length, "by name rule": pts.filter(([, p]) => p.pinned_by === "pin rule").length,
               "on the controller": pts.filter(([, p]) => p.pinned_by === "fallback").length })}
@@ -410,7 +413,7 @@ const airBox = () => { const bx = new THREE.Box3(); for (const a of plant.air) {
 const waterBox = () => { const bx = new THREE.Box3(); for (const u of plant.plantUnits) bx.expandByObject(u.model.group); for (const n of ["supply_header", "return_header"]) if (plant.parts[n]) bx.expandByObject(plant.parts[n]); return bx; };
 $("airBtn").onclick = () => plant.air.length && viewer.focusBox(airBox(), "hero");
 $("waterBtn").onclick = () => viewer.focusBox(waterBox(), "hero");
-for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => { viewer.isolate(null); viewer.view(b.dataset.view); };
+for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => { viewer.isolate(null); plant.setFocusUnit(null); viewer.view(b.dataset.view); };
 
 // --- modes and commands -------------------------------------------------------------------------------------------
 const pressed = (id, on) => $(id).setAttribute("aria-pressed", on);
