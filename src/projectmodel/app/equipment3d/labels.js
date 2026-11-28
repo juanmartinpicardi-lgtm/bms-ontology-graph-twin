@@ -8,7 +8,9 @@ const Labels = (() => {
   const chip = (id, v) => `<span class="pval sim ${v?.state ? "st-" + v.state : ""}" data-v="${esc(id)}" ` +
     `title="Simulated value; unit inferred from the class">${esc(v?.text ?? "—")}</span>`;
 
-  function create(viewer, model, data, { onSelect, value = () => null } = {}) {
+  // Pins are children of the part they sit on, so they follow it when the view explodes and when the plant view
+  // moves a unit into place. `heroDistance` sets the detail levels (the plant view passes the unit's own size).
+  function create(viewer, model, data, { onSelect, value = () => null, heroDistance = null, dotFar = 2.4 } = {}) {
     const pins = [], byPoint = new Map();
     // Group placed points by their (possibly sub-equipment-shifted) anchor.
     const groups = new Map();
@@ -45,9 +47,12 @@ const Labels = (() => {
                    `<span class="pcls">${esc(p.cls)} · ${(p.confidence ?? 0).toFixed(2)}</span></div>`;
           }).join("") + (g.missing || []).map(ghostRow).join("");
       const obj = new CSS2DObject(el);
-      obj.position.copy(pos);
-      viewer.scene.add(obj);
-      const pin = { key, el, card, line, obj, pos, ids: g.ids, ghost: !!g.ghost, w: 0, h: 0, mode: "" };
+      const host = model.parts[g.part] || model.parts[g.part.split(".")[0]] || model.group;
+      host.updateMatrixWorld(true);
+      obj.position.copy(host.worldToLocal(pos.clone()));
+      host.add(obj);
+      const pin = { key, el, card, line, obj, pos, ids: g.ids, ghost: !!g.ghost, w: 0, h: 0, mode: "", part: g.part,
+                    world: () => obj.getWorldPosition(new THREE.Vector3()) };
       pins.push(pin);
       for (const id of g.ids) byPoint.set(id, pin);
       card.addEventListener("mouseenter", () => { pin.hover = true; });
@@ -68,18 +73,18 @@ const Labels = (() => {
       const o = new CSS2DObject(el), c = new THREE.Vector3();
       for (const f of filters) c.add(model.pinPoint(f, null));
       o.position.copy(c.divideScalar(filters.length)).setY(0.05);  // on the floor, under the casing
-      viewer.scene.add(o);
-      fixed.push({ el, pos: o.position });
+      model.group.add(o);
+      fixed.push({ el, obj: o, pos: o.position });
     }
 
-    const v3 = new THREE.Vector3();
-    let selected = null, frame = 0;
+    const v3 = new THREE.Vector3(), wp = new THREE.Vector3();
+    let selected = null, frame = 0, shown = true;
     function layout() {
       if (frame++ % 2) return;  // every other frame is plenty
-      const cam = viewer.camera, W = innerWidth, H = innerHeight, hero = model.heroDistance || 25;
+      const cam = viewer.camera, W = innerWidth, H = innerHeight, hero = heroDistance || model.heroDistance || 25;
       const placed = [];
       for (const f of fixed) {
-        v3.copy(f.pos).project(cam);
+        v3.copy(f.obj.getWorldPosition(wp)).project(cam);
         const w = f.el.offsetWidth, h = f.el.offsetHeight, x = (v3.x + 1) / 2 * W - w / 2, y = (1 - v3.y) / 2 * H - h / 2;
         if (v3.z <= 1) placed.push({ x, y, w, h });
       }
@@ -91,11 +96,17 @@ const Labels = (() => {
       }
       const vis = [];
       for (const p of pins) {
-        v3.copy(p.pos).project(cam);
+        p.obj.getWorldPosition(wp);
+        const cut = viewer.clipped?.(wp) || false;
+        p.obj.visible = shown && !cut;
+        if (!p.obj.visible) continue;
+        v3.copy(wp).project(cam);
         if (v3.z > 1) continue;  // behind the camera (CSS2DRenderer hides it)
-        const d = cam.position.distanceTo(p.pos);
-        const mode = p.hover || selected === p || d < hero * 0.45 ? "near" : d > hero * 1.35 ? "far" : "mid";
+        const d = cam.position.distanceTo(wp);
+        const mode = p.hover || selected === p || p.flagged || d < hero * 0.45 ? "near"
+          : d > hero * dotFar ? "dot" : d > hero * 1.35 ? "far" : "mid";
         if (mode !== p.mode) { p.el.dataset.mode = p.mode = mode; p.w = 0; }
+        if (mode === "dot") continue;  // a dot only: no card to place
         if (!p.w) { p.w = p.card.offsetWidth; p.h = p.card.offsetHeight; }
         vis.push({ p, sx: (v3.x + 1) / 2 * W, sy: (1 - v3.y) / 2 * H });
       }
@@ -125,11 +136,16 @@ const Labels = (() => {
       selected = pin || null;
       return pin;
     }
-    function setVisible(on) { for (const p of pins) p.obj.visible = on; }
+    function setVisible(on) { shown = !!on; for (const p of pins) p.obj.visible = shown; }
+    // Flag pins (a highlight command): their cards open fully whatever the distance.
+    function flag(ids) {
+      const set = new Set(ids || []);
+      for (const p of pins) { p.flagged = p.ids.some(i => set.has(i)); p.el.classList.toggle("flagged", p.flagged); }
+    }
 
     // values changed: cards may change width, so measure again on the next layout
     const remeasure = () => { for (const p of pins) p.w = 0; };
-    return { pins, layout, select, setVisible, remeasure, pinOf: id => byPoint.get(id) };
+    return { pins, layout, select, setVisible, flag, remeasure, pinOf: id => byPoint.get(id), visible: () => shown };
   }
 
   return { create, esc, chip };

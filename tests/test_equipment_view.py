@@ -182,5 +182,5 @@ def test_render_html_inlines_modules_and_data(store, km, anchors):
                   "const UnitHeater", "const Split", "const CoolingTower", "const HeatExchanger", "const Meter"):
         assert const in html
     assert html.count("</script>") == 2  # import map and the one module script: nothing inlined closes it early
-    assert "three@0.170.0" in html and len(MODULES) == 16
+    assert "three@0.180.0/build/three.webgpu.js" in html and len(MODULES) == 17 and "const Commands" in html
     assert '<html lang="en" data-theme="dark">' in render_html(p, theme="dark")

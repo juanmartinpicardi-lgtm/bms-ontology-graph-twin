@@ -4,12 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Equipment 3D</title>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
+<!--__IMPORTMAP__-->
 <!--__FONTS__-->
 <style>
   /* Same tokens as graph3d.html, plus scene tokens (--air-*, --metal-*). The scene reads them, so it always
@@ -22,7 +17,7 @@
     --s-proposed: #bf8700; --s-confirmed: #007000; --s-rejected: #ee3124;
     --air-outside: #1f9d55; --air-return: #d1453b; --air-mixed: #c98a12; --air-supply: #1f8fe0;
     --pill: #303030; --pill-text: #f0f0f0;
-    --shadow: 0.16; --bloom: 0; --exposure: 1.0;
+    --shadow: 0.16; --bloom: 0; --exposure: 1.0; --xray: #1f6fd1;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -32,7 +27,7 @@
       --s-proposed: #d29922; --s-confirmed: #68d560; --s-rejected: #ff644c;
       --air-outside: #3fd17a; --air-return: #ff5a4e; --air-mixed: #f2b134; --air-supply: #3fb4ff;
       --pill: #272727; --pill-text: #f0f0f0;
-      --shadow: 0.55; --bloom: 0.5; --exposure: 1.05;
+      --shadow: 0.55; --bloom: 0.5; --exposure: 1.05; --xray: #5fb8ff;
     }
   }
   :root[data-theme="dark"] {
@@ -42,7 +37,7 @@
     --s-proposed: #d29922; --s-confirmed: #68d560; --s-rejected: #ff644c;
     --air-outside: #3fd17a; --air-return: #ff5a4e; --air-mixed: #f2b134; --air-supply: #3fb4ff;
     --pill: #272727; --pill-text: #f0f0f0;
-    --shadow: 0.55; --bloom: 0.5; --exposure: 1.05;
+    --shadow: 0.55; --bloom: 0.5; --exposure: 1.05; --xray: #5fb8ff;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
@@ -146,7 +141,25 @@
      (the header fills the top of a narrow frame, the zoom buttons sit bottom right). */
   body.embed.tools #tools { display: flex !important; top: auto; right: auto; bottom: 10px; left: 10px;
     justify-content: flex-start; }
+  /* Mode bar (bottom centre): explode, X-ray, section, flow, labels, playback. Same idiom in the plant view. */
+  #modes { left: 50%; bottom: 12px; transform: translateX(-50%); padding: 6px 10px; display: flex; gap: 10px;
+    align-items: center; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 140px); }
+  #modes label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .05em; }
+  #modes input[type=range] { width: 110px; accent-color: var(--accent); }
+  #modes .sep { width: 1px; align-self: stretch; background: var(--line); }
+  #modes select { background: var(--chip); color: var(--text); border: 1px solid #909090; border-radius: 4px; font: inherit; font-size: 11px; padding: 1px 3px; }
+  #perf { position: absolute; right: 56px; bottom: 14px; z-index: 3; font: 10.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted); pointer-events: none; text-align: right; }
+  .pin[data-mode="dot"] .pcard, .pin[data-mode="dot"] .leader { display: none; }
+  .pin[data-mode="dot"] .dot { width: 7px; height: 7px; left: -3.5px; top: -3.5px; }
+  .pin.flagged .pcard { outline: 2px solid var(--accent); background: var(--panel); }
+  .pin.flagged .dot { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
+  body.embed #modes, body.embed #perf { display: none !important; }
+  #help { bottom: 64px; }
+  #dock { bottom: 96px; }
   @media (max-width: 760px) {
+    #modes { bottom: 56px; max-width: calc(100% - 24px); }
     #tools { top: auto; bottom: 12px; }
     #help, #dock { display: none; }
     #panel { top: auto; left: 12px; right: 12px; width: auto; height: 50%; }
@@ -167,23 +180,37 @@
   <button data-view="hero">Hero</button>
   <button data-view="front">Front</button>
   <button data-view="top">Top</button>
+  <button data-view="side">Side</button>
   <button id="frontWall" aria-pressed="false" title="Show the front wall (translucent)">Front wall</button>
   <button id="pinsBtn" aria-pressed="true" title="Show or hide the point labels">Labels</button>
 </div>
+<div id="modes" class="card" role="toolbar" aria-label="View modes">
+  <label title="Pull the parts apart">Explode <input id="explode" type="range" min="0" max="100" value="0" aria-label="Explode"></label>
+  <button id="xrayBtn" aria-pressed="false" title="See through the casing; the parts with points stay solid">X-ray</button>
+  <span class="sep"></span>
+  <button id="sectionBtn" aria-pressed="false" title="Cut the model with a plane">Section</button>
+  <select id="sectionAxis" aria-label="Section axis"><option value="x">across</option><option value="z">front to back</option><option value="y">height</option></select>
+  <input id="sectionAt" type="range" min="0" max="100" value="50" aria-label="Section position">
+  <span class="sep"></span>
+  <button id="flowBtn" aria-pressed="true" title="Animated flow in ducts and pipes">Flow</button>
+  <button id="playBtn" aria-pressed="true" title="Play or pause the simulated day">Pause</button>
+  <select id="speed" aria-label="Playback speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="16">16×</option></select>
+</div>
+<div id="perf"></div>
 <div id="dock"></div>
 <div id="panel" class="card"><button class="close" id="closePanel" aria-label="Close">×</button><div id="panelBody"></div></div>
 <div id="help" class="card">Press <kbd>?</kbd> for controls</div>
 
 <script type="module">
 import * as THREE from "three";
+import * as TSL from "three/tsl";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ao } from "three/addons/tsl/display/GTAONode.js";
+import { bloom } from "three/addons/tsl/display/BloomNode.js";
+import { fxaa } from "three/addons/tsl/display/FXAANode.js";
 
 const DATA = /*__DATA__*/null;
 
@@ -203,13 +230,14 @@ document.getElementById("eqSub").innerHTML =
      .map(([k, on]) => esc((typeof on === "string" ? on : k).replace(/_/g, " "))),
    `fit ${Math.round(eq.slot_fill * 100)}%`, esc(DATA.project)].join(" · ");
 
-const viewer = Core.createViewer(document.getElementById("view"), document.getElementById("labels"));
+const viewer = await Core.createViewer(document.getElementById("view"), document.getElementById("labels"));
 const BUILD = { ahu: AHU.build, vav: VAV.build, rvav: VAV.build, fcu: FCU.build, chiller: Chiller.build, boiler: Boiler.build,
                 pump: Pump.build, rtu: RTU.build, exhaust_fan: ExhaustFan.build, unit_heater: UnitHeater.build,
                 split_system: Split.build, cooling_tower: CoolingTower.build, heat_exchanger: HeatExchanger.build,
                 meter: Meter.build };
 const model = BUILD[eq.template](DATA, viewer);
-viewer.scene.add(model.group);
+// X-ray keeps the parts that carry points solid
+model.pointParts = new Set(Object.values(DATA.points).flatMap(p => p.part ? [p.part, p.part.split(".")[0]] : []));
 viewer.setModel(model);
 viewer.view("hero", false);
 
@@ -220,7 +248,7 @@ function selectPoint(id) {
   const pin = labels.select(id);
   panels.showPoint(id);
   panels.highlight(id);
-  if (pin) viewer.focus(pin.pos);
+  if (pin) viewer.focus(pin.world());
 }
 function openEquipment(id) {
   const href = DATA.links?.[id];
@@ -254,10 +282,9 @@ const params = new URLSearchParams(location.search), hour = parseFloat(params.ge
 const sim = Sim.create(DATA, { seed: params.get("seed"), scenario: app?.scenario || params.get("scenario") || "normal",
                                hour: Number.isFinite(hour) ? hour : null,
                                offset: app?.offset ?? (app?.started ? Math.max(0, Date.now() / 1000 - app.started) : 0) });
-let simSeconds = 0, simState = sim.sample(sim.hourAt(0)), sinceTick = 1;
-const value = id => simState.values[id];
-labels = Labels.create(viewer, model, DATA, { onSelect: selectPoint, value });
-panels = Panels.create(DATA, { onSelectPoint: selectPoint, onOpenEquipment: openEquipment, value });
+let simSeconds = 0, simState = sim.sample(sim.hourAt(0)), sinceTick = 1, playing = true, speed = 1, flowOn = true;
+labels = Labels.create(viewer, model, DATA, { onSelect: selectPoint, value: id => simState.values[id] });
+panels = Panels.create(DATA, { onSelectPoint: selectPoint, onOpenEquipment: openEquipment, value: id => simState.values[id] });
 viewer.onFrame(labels.layout);
 const scenarioSel = document.getElementById("scenario");
 scenarioSel.innerHTML = sim.scenarios.map(s => `<option value="${s.key}">${esc(s.label)}</option>`).join("");
@@ -284,37 +311,137 @@ function tick() {
   document.getElementById("simClock").textContent =
     `${Sim.clock(simState.h)} · outdoor ${a.oat.toFixed(1)} °F · ${a.occ ? "occupied" : "unoccupied"}`;
 }
-// the simulated clock runs with the render loop, so it pauses with it when the tab is hidden
+// the simulated clock runs with the render loop, so it pauses with it when the tab is hidden; Pause freezes the
+// values but keeps the view live
 viewer.onFrame((t, dt) => {
-  simSeconds += dt;
+  if (!playing) return;
+  simSeconds += dt * speed;
   if (app?.span) simSeconds %= app.span;
   sinceTick += dt;
   if (sinceTick >= 0.25) { sinceTick = 0; tick(); }
 });
+// Flow off: the particles and chevrons stop (the model's update keeps running for fans and valves)
+const modelUpdate = model.update;
+model.update = (t, dt) => modelUpdate?.(t, flowOn ? dt : 0);
 tick();
 window.__sim = { sim, state: () => simState, seconds: () => simSeconds };
 if (DATA.embed) document.body.classList.add("embed");
 if (DATA.tools) document.body.classList.add("tools");
-// What the agent tour drives from outside: show a point (label, camera; the details panel only when asked), a view.
+
+// ---- view modes, wired to the mode bar and to the command API -------------------------------------------------
+const $ = id => document.getElementById(id);
+const pressed = (id, on) => $(id)?.setAttribute("aria-pressed", on);
+const ui = {
+  explode(f) { viewer.setExplode(f); $("explode").value = Math.round(f * 100); },
+  xray(on) { viewer.setXray(on); pressed("xrayBtn", on); },
+  section(s) { const r = viewer.setSection(s); pressed("sectionBtn", r.on); $("sectionAxis").value = r.axis; $("sectionAt").value = Math.round(r.at * 100); return r; },
+  labels(on) { labels.setVisible(on); pressed("pinsBtn", on); },
+  flow(on) { flowOn = on; pressed("flowBtn", on); },
+  play(on) { playing = on; pressed("playBtn", on); $("playBtn").textContent = on ? "Pause" : "Play"; },
+  speed(x) { speed = x; $("speed").value = String(x); },
+};
+$("explode").oninput = e => ui.explode(e.target.value / 100);
+$("xrayBtn").onclick = () => ui.xray(!viewer.state().xray);
+$("sectionBtn").onclick = () => ui.section({ on: !viewer.state().section.on });
+$("sectionAxis").onchange = e => ui.section({ axis: e.target.value, on: true });
+$("sectionAt").oninput = e => ui.section({ at: e.target.value / 100, on: true });
+$("flowBtn").onclick = () => ui.flow(!flowOn);
+$("playBtn").onclick = () => ui.play(!playing);
+$("speed").onchange = e => ui.speed(+e.target.value);
+$("pinsBtn").onclick = () => ui.labels(!labels.visible());
+for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => viewer.view(b.dataset.view);
+setInterval(() => { const s = viewer.stats(); $("perf").textContent = `${s.backend === "webgpu" ? "WebGPU" : "WebGL 2"} · ${s.fps.toFixed(0)} fps · ${s.quality}`; }, 1000);
+
+// Find things by id or by name, for commands.
+const partObj = name => model.parts[name] || model.parts[String(name).split(".")[0]];
+function pointsOf(args) {
+  const ids = [].concat(args.point ?? [], args.points ?? []).map(String);
+  for (const id of ids) if (!DATA.points[id]) {
+    const hit = Object.entries(DATA.points).find(([, p]) => p.label.toLowerCase() === id.toLowerCase());
+    if (!hit) throw new Error(`no point ${id} on ${eq.label}`);
+    ids[ids.indexOf(id)] = hit[0];
+  }
+  return ids;
+}
+function partsOf(args) {
+  return [].concat(args.part ?? [], args.parts ?? []).map(n => {
+    const o = partObj(n);
+    if (!o) throw new Error(`no part ${n}; parts: ${Object.keys(model.parts).join(", ")}`);
+    return o;
+  });
+}
+const state = () => ({ ...viewer.state(), labels: labels.visible(), flow: flowOn, playing, speed,
+                       scenario: sim.scenario(), sim_hour: +simState.h.toFixed(2), selected: panels.current?.() ?? null });
+Commands.create({
+  viewer: "equipment3d",
+  state,
+  restore: s => {
+    viewer.setCamera({ position: s.camera.position, target: s.camera.target });
+    ui.xray(s.xray); ui.explode(s.explode); ui.section(s.section); ui.labels(s.labels); ui.flow(s.flow);
+    ui.play(s.playing); ui.speed(s.speed);
+    viewer.isolate(null); viewer.highlight(null); labels.flag([]);
+  },
+  handlers: {
+    set_view: a => {
+      if (a.view) viewer.view(a.view, a.animate !== false);
+      if (a.labels !== undefined) ui.labels(!!a.labels);
+      if (a.flow !== undefined) ui.flow(!!a.flow);
+      if (a.quality) viewer.setQuality(a.quality);
+      if (a.rotate !== undefined) viewer.controls.autoRotate = !!a.rotate;
+      return { views: viewer.views() };
+    },
+    explode: a => { ui.explode(Commands.num(a.amount ?? 1, "amount")); return { amount: viewer.state().explode }; },
+    xray: a => { ui.xray(Commands.toggle(a.on, viewer.state().xray)); return { on: viewer.state().xray }; },
+    section: a => ui.section({ on: Commands.toggle(a.on, viewer.state().section.on),
+                               ...(a.axis ? { axis: ({ x: "x", y: "y", z: "z", across: "x", height: "y", depth: "z" })[a.axis] || (() => { throw new Error("axis must be x, y or z"); })() } : {}),
+                               ...(a.at !== undefined ? { at: Commands.num(a.at, "at") } : {}),
+                               ...(a.flip !== undefined ? { flip: !!a.flip } : {}) }),
+    focus: a => {
+      if (a.point || a.points) { const [id] = pointsOf(a); const pin = labels.select(id); panels.highlight(id); if (pin) viewer.focus(pin.world(), a.dist ?? 6); return { point: id }; }
+      const objs = partsOf(a);
+      if (!objs.length) { viewer.isolate(null); viewer.view("hero"); return { cleared: true }; }
+      const box = new THREE.Box3();
+      for (const o of objs) box.expandByObject(o);
+      if (a.isolate !== false) viewer.isolate(objs);
+      viewer.focusBox(box);
+      return { parts: objs.map(o => o.name) };
+    },
+    select: a => { const [id] = pointsOf(a); selectPoint(id); return { point: id }; },
+    highlight: a => {
+      if (a.clear) { viewer.highlight(null); labels.flag([]); return { cleared: true }; }
+      const ids = a.point || a.points ? pointsOf(a) : [];
+      const objs = [...partsOf(a), ...ids.map(id => partObj(DATA.points[id].part)).filter(Boolean)];
+      viewer.highlight(objs);
+      labels.flag(ids);
+      return { points: ids, parts: objs.map(o => o.name) };
+    },
+    camera: a => { viewer.setCamera(a, a.animate !== false); return viewer.state().camera; },
+    play: a => {
+      if (a.scenario) { if (!Sim.SCENARIOS[a.scenario]) throw new Error(`unknown scenario ${a.scenario}; known: ${Object.keys(Sim.SCENARIOS).join(", ")}`); sim.setScenario(a.scenario); if (scenarioSel.isConnected) scenarioSel.value = a.scenario; simSeconds = 0; }
+      if (a.hour !== undefined) simSeconds = Math.max(0, (Commands.num(a.hour, "hour", 0, 24) - sim.hourAt(0) + 24) % 24) * 60;
+      if (a.speed !== undefined) ui.speed(Commands.num(a.speed, "speed", 0.1, 64));
+      ui.play(true); tick();
+      return { scenario: sim.scenario(), hour: +simState.h.toFixed(2) };
+    },
+    pause: () => { ui.play(false); return { hour: +simState.h.toFixed(2) }; },
+    stats: () => viewer.stats(),
+  },
+});
+
+// What the agent tour drives from outside (kept for the pages that already use it).
 window.__eq3dApi = {
   point(id, { panel = false, dist = 9 } = {}) {
     const pin = labels.select(id);
     panels.highlight(id);
     if (panel) panels.showPoint(id); else panels.close();
-    if (pin) viewer.focus(pin.pos, dist);
+    if (pin) viewer.focus(pin.world(), dist);
     return !!pin;
   },
   clear() { labels.select(null); panels.close(); },
   view: name => viewer.view(name),
   rotate: on => { viewer.controls.autoRotate = on; viewer.controls.autoRotateSpeed = 0.6; },
 };
-document.getElementById("pinsBtn").onclick = e => {
-  const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
-  e.currentTarget.setAttribute("aria-pressed", on);
-  labels.setVisible(on);
-};
 
-for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => viewer.view(b.dataset.view);
 const panelEl = document.getElementById("panel");
 new MutationObserver(() => document.body.classList.toggle("panel-open", panelEl.style.display === "block"))
   .observe(panelEl, { attributes: true, attributeFilter: ["style"] });
@@ -325,8 +452,12 @@ ViewerControls.mount({
   gestures: [["Drag", "Rotate around the equipment"], ["Right-drag or Shift-drag", "Pan"],
              ["Scroll or pinch", "Zoom towards the pointer"], ["Click a point label", "Its details, source and value"],
              ["Click fed by / feeds", "Open that equipment"]],
-  keys: [["1 / 2 / 3", "Hero, front and top views", e => viewer.view({ 1: "hero", 2: "front", 3: "top" }[e.key])],
+  keys: [["1 / 2 / 3 / 4", "Hero, front, top and side views", e => viewer.view({ 1: "hero", 2: "front", 3: "top", 4: "side" }[e.key])],
          ["L", "Point labels on / off", () => click("pinsBtn")],
+         ["X", "X-ray on / off", () => click("xrayBtn")],
+         ["E", "Explode / assemble", () => ui.explode(viewer.state().explode > 0.5 ? 0 : 1)],
+         ["S", "Section cut on / off", () => click("sectionBtn")],
+         ["P", "Play / pause the simulated day", () => click("playBtn")],
          ["W", "Front wall on / off", () => click("frontWall")],
          ["Esc", "Close the details", () => document.getElementById("closePanel").click()]],
 });
@@ -339,6 +470,7 @@ document.getElementById("frontWall").onclick = e => {
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => viewer.applyTheme());
 new MutationObserver(() => viewer.applyTheme()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 window.__eq3d = viewer;  // for debugging and visual checks
+window.__ready = true;   // render_check waits for this
 </script>
 </body>
 </html>

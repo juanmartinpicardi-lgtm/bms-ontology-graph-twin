@@ -23,7 +23,15 @@ from .value_model import describe
 
 ANCHORS = KM_DIR / "templates" / "anchors.yaml"
 APP = Path(__file__).resolve().parent / "app"
-MODULES = ("core.js", "parts.js", "sim.js", "ahu.js", "vav.js", "plant.js", "fcu.js", "chiller.js", "boiler.js", "pump.js",
+THREE_VERSION = "0.180.0"  # three.js, pinned; the WebGPU build (three.webgpu.js) with its WebGL 2 fallback
+CDN = f"https://cdn.jsdelivr.net/npm/three@{THREE_VERSION}"
+IMPORTMAP = ('<script type="importmap">\n{ "imports": {\n'
+             f'  "three": "{CDN}/build/three.webgpu.js",\n'
+             f'  "three/webgpu": "{CDN}/build/three.webgpu.js",\n'
+             f'  "three/tsl": "{CDN}/build/three.tsl.js",\n'
+             f'  "three/addons/": "{CDN}/examples/jsm/"\n'
+             '} }\n</script>')
+MODULES = ("core.js", "commands.js", "parts.js", "sim.js", "ahu.js", "vav.js", "plant.js", "fcu.js", "chiller.js", "boiler.js", "pump.js",
            "fans.js", "rtu.js", "terminal.js", "waterside.js",
            "labels.js", "panels.js")  # inlined in this order into equipment3d.html
 
@@ -38,6 +46,9 @@ def anchor_problems(km: KnowledgeModel, anchors: dict) -> list[str]:
     problems = []
     for tid, spec in anchors.items():
         where = f"anchors.yaml: {tid}"
+        problems += pin_rule_problems(where, spec)
+        if tid.startswith("_"):  # not a template: the plant view's own section (_plant_system)
+            continue
         if tid not in km.templates:
             problems.append(f"{where} is not a template")
             continue
@@ -59,6 +70,33 @@ def anchor_problems(km: KnowledgeModel, anchors: dict) -> list[str]:
             if part not in parts:
                 problems.append(f"{where}: sub_equipment {cls} -> {part!r} is not in parts")
     return problems
+
+
+def pin_rule_problems(where: str, spec: dict) -> list[str]:
+    """pin_rules and pin_fallback name declared parts; each rule has words and a valid `at`."""
+    parts, out = set(spec.get("parts", [])), []
+    fb = spec.get("pin_fallback")
+    if fb is not None and fb not in parts:
+        out.append(f"{where}: pin_fallback {fb!r} is not in parts")
+    for i, r in enumerate(spec.get("pin_rules") or []):
+        if not (r.get("all") or r.get("any")):
+            out.append(f"{where}: pin rule {i + 1} has no words (all / any)")
+        if r.get("part") not in parts:
+            out.append(f"{where}: pin rule {i + 1} names part {r.get('part')!r}, which is not in parts")
+        if "at" in r and not 0 <= r["at"] <= 1:
+            out.append(f"{where}: pin rule {i + 1} has at={r['at']}, must be 0-1")
+    return out
+
+
+def pin_place(spec: dict, text: str, km: KnowledgeModel) -> tuple[str | None, float | None, str]:
+    """Where a point that fits no slot sits on the model, for its pin (display only): the first pin rule whose words
+    are in `text` (the point's name and description), else the fallback part. Returns (part, at, how)."""
+    words = set(km.name_rules.words(text)) | {t.lower() for t in km.name_rules.tokenize(text)}
+    for r in spec.get("pin_rules") or []:
+        if set(r.get("all") or []) <= words and (not r.get("any") or words & set(r["any"])):
+            return r["part"], r.get("at"), "pin rule"
+    fb = spec.get("pin_fallback")
+    return (fb, None, "fallback") if fb else (None, None, "")
 
 
 def template_for(cls: str | None, label: str, attrs: dict | None, km: KnowledgeModel) -> Template | None:
@@ -127,6 +165,8 @@ def medium(*names: str, km: KnowledgeModel) -> str | None:
     return None
 
 
+PUMP_CLASSES = {"Chilled_Water_Pump": "chilled_water", "Hot_Water_Pump": "hot_water",
+                "Condenser_Water_Pump": "condenser_water"}
 METER_KINDS = {"Electrical_Meter": "electric", "Gas_Meter": "gas", "Chilled_Water_Meter": "chilled_water",
                "Hot_Water_Meter": "hot_water"}
 
@@ -180,8 +220,9 @@ def variant(template: Template, slots: dict[str, list[str]], name: str, sub_part
         water = (has("cw_entering_temp", "cw_leaving_temp", "cw_flow", "cond_iso_valve")
                  or "condenser" in km.name_rules.words(name))
         return {"water_cooled": water, "air_cooled": not water}
-    if template.id == "pump":
-        return {"vfd": has("speed"), "medium": medium(name, parent_label, km=km) or "water"}
+    if template.id == "pump":  # the class says the water when it can (Troop D's "CWP" is a chilled water pump)
+        by_class = next((m for c, m in PUMP_CLASSES.items() if cls and cls in km.classes and km.is_a(cls, c)), None)
+        return {"vfd": has("speed"), "medium": by_class or medium(name, parent_label, km=km) or "water"}
     return {}
 
 
@@ -216,13 +257,18 @@ def _natural(label: str) -> list:
 
 
 def _point(p: TreeNode) -> dict:
-    return {"label": p.label, "cls": p.cls, "confidence": p.prov.get("confidence"), "status": p.prov.get("status"),
-            "prov": p.prov, "via": p.via}
+    out = {"label": p.label, "cls": p.cls, "confidence": p.prov.get("confidence"), "status": p.prov.get("status"),
+           "prov": p.prov, "via": p.via}
+    if (p.attrs or {}).get("description"):
+        out["description"] = p.attrs["description"]
+    return out
 
 
 def equipment_payload(store: Store, project: str, equip_id: str, km: KnowledgeModel,
-                      anchors: dict | None = None, tree=None) -> dict:
-    """`tree`: the project's tree when the caller already built it (one tree for a whole project's graphics)."""
+                      anchors: dict | None = None, tree=None, pin_all: bool = False) -> dict:
+    """`tree`: the project's tree when the caller already built it (one tree for a whole project's graphics).
+    `pin_all`: give the points that fit no slot a place too (anchors.yaml pin_rules, else the type's fallback part),
+    so every point has a pin; they stay in `unplaced` (no slot) and carry `pinned_by` ("pin rule" or "fallback")."""
     anchors = load_anchors() if anchors is None else anchors
     tree = build_tree(store, project) if tree is None else tree
     eq = tree.by_id.get(equip_id)
@@ -266,6 +312,11 @@ def equipment_payload(store: Store, project: str, equip_id: str, km: KnowledgeMo
             points[pid].update(role=role, part=part, at=a.get("at"))
     for pid in unplaced:
         points[pid].update(role=None, part=None, at=None)
+        if pin_all:
+            p = points[pid]
+            part, at, how = pin_place(spec, f"{p['label']} {p.get('description', '')}", km)
+            if part:
+                p.update(part=part, at=at, pinned_by=how)
     parent = tree.by_id.get(tree.parent.get(eq.id, ""))
     var = variant(template, slots, eq.label, sub_parts, km, parent.label if parent else "", eq.cls, eq.attrs,
                   tuple(p["label"] for p in points.values()))
@@ -315,7 +366,7 @@ def render_template(theme: str | None = None) -> str:
     payloads itself (the agent tour)."""
     modules = "\n".join([(APP / "viewer_controls.js").read_text()]
                         + [(APP / "equipment3d" / m).read_text() for m in MODULES])
-    html = (APP / "equipment3d.html").read_text().replace("/*__MODULES__*/", modules)
+    html = (APP / "equipment3d.html").read_text().replace("/*__MODULES__*/", modules).replace("<!--__IMPORTMAP__-->", IMPORTMAP)
     if theme in ("light", "dark"):
         html = html.replace('<html lang="en">', f'<html lang="en" data-theme="{theme}">', 1)
     return with_fonts(html)

@@ -32,10 +32,10 @@ const Core = (() => {
     const n = 1024, c = document.createElement("canvas");
     c.width = c.height = n;
     const g = c.getContext("2d");
-    const line = dark ? "rgba(140,190,255,0.16)" : "rgba(40,60,90,0.10)";
+    const line = dark ? "rgba(140,190,255,0.07)" : "rgba(40,60,90,0.06)";
     g.strokeStyle = line;
     for (let i = 0; i <= 64; i++) {
-      g.lineWidth = i % 8 === 0 ? 2 : 1;
+      g.lineWidth = i % 8 === 0 ? 1.6 : 0.8;
       const p = i * n / 64;
       g.beginPath(); g.moveTo(p, 0); g.lineTo(p, n); g.stroke();
       g.beginPath(); g.moveTo(0, p); g.lineTo(n, p); g.stroke();
@@ -43,11 +43,11 @@ const Core = (() => {
     // radial fade to transparent, plus two thin rings (a stage under the equipment)
     g.globalCompositeOperation = "destination-in";
     const r = g.createRadialGradient(n / 2, n / 2, n * 0.05, n / 2, n / 2, n / 2);
-    r.addColorStop(0, "rgba(0,0,0,1)"); r.addColorStop(0.6, "rgba(0,0,0,0.55)"); r.addColorStop(1, "rgba(0,0,0,0)");
+    r.addColorStop(0, "rgba(0,0,0,1)"); r.addColorStop(0.45, "rgba(0,0,0,0.6)"); r.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = r;
     g.fillRect(0, 0, n, n);
     g.globalCompositeOperation = "source-over";
-    g.strokeStyle = dark ? "rgba(120,180,255,0.20)" : "rgba(40,60,90,0.12)";
+    g.strokeStyle = dark ? "rgba(120,180,255,0.10)" : "rgba(40,60,90,0.08)";
     for (const k of [0.3, 0.42]) { g.lineWidth = 2; g.beginPath(); g.arc(n / 2, n / 2, n * k, 0, Math.PI * 2); g.stroke(); }
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
@@ -258,7 +258,7 @@ const Core = (() => {
       Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: r * 5 });
       key.shadow.camera.updateProjectionMatrix();
       key.shadow.mapSize.setScalar(r > 18 ? 4096 : 2048);
-      grid.scale.set(r * 3.2, r * 3.2, 1);
+      grid.scale.set(r * 2.6, r * 2.6, 1);
       grid.position.set(c.x, 0.002, c.z);
       aoPass.radius.value = THREE.MathUtils.clamp(s.length() * 0.02, 0.25, 0.9);
     }

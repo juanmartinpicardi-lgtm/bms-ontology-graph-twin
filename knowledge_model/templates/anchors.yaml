@@ -7,6 +7,11 @@
 #                   An anchor on a fan part (supply_fan.vfd) moves to the sub-equipment's part (return_fan.vfd).
 #   anchors:        role -> {part, at (0-1 along a duct or pipe), label_side}
 #
+#   pin_rules:      where a point that fits no slot sits, so every point gets a pin (display only: the mapper and
+#                   the scores never read these). First rule whose words are all in the point's name and
+#                   description wins: {all: [words], any: [words], part, at}. Words are the name rules' canonical
+#                   words (km.name_rules.words). A point no rule matches sits on `pin_fallback`.
+#
 # Setpoints sit with the sensor they control, so they stack in one label card.
 # scripts/validate_km.py checks that every slot role of a type here has an anchor, and the reverse.
 
@@ -16,6 +21,22 @@ ahu:
           cooling_coil, cooling_coil.valve, heating_coil, heating_coil.valve,
           supply_fan, supply_fan.vfd, return_fan, return_fan.vfd,
           return_duct, supply_duct, building_ref, controller]
+  pin_fallback: controller
+  pin_rules:
+    - {all: [chilled, water], part: cooling_coil.valve}
+    - {any: [chw, chwv, chws, chwr, ccla], part: cooling_coil.valve}
+    - {all: [hot, water], part: heating_coil.valve}
+    - {any: [preheat, ph], part: mixing_box}
+    - {any: [humidity, humidifier, hum], part: supply_duct, at: 0.6}
+    - {all: [outside, air], part: outside_air_inlet, at: 0.4}
+    - {all: [mixed, air], part: mixing_box}
+    - {all: [supply, fan], part: supply_fan.vfd}
+    - {all: [supply, air], part: supply_duct, at: 0.5}
+    - {any: [exhaust, ead, relief], part: return_duct, at: 0.3}
+    - {all: [return, air], part: return_duct, at: 0.5}
+    - {any: [filter], part: bag_filter}
+    - {any: [bldgp, building], part: building_ref}
+    - {any: [dap, static, duct], part: supply_duct, at: 0.8}
   sub_equipment:
     Supply_Fan: supply_fan
     Return_Fan: return_fan
@@ -84,6 +105,17 @@ chiller:
   parts: [evaporator, condenser, compressor, control_panel,
           chw_leaving_pipe, chw_entering_pipe, cw_entering_pipe, cw_leaving_pipe,
           chw_entering_pipe.valve, cw_entering_pipe.valve]
+  pin_fallback: control_panel
+  pin_rules:
+    - {any: [ambient, amb], part: condenser}
+    - {any: [condenser, condensing, discharge], part: condenser}
+    - {all: [evaporator, flow], part: chw_entering_pipe, at: 0.75}
+    - {any: [evaporator, evaporating], part: evaporator}
+    - {any: [suction, suct], part: compressor}
+    - {any: [isolation, isov], part: chw_entering_pipe.valve}
+    - {any: [compressor, current, power, amps], part: compressor}
+    - {all: [leaving, temperature], part: chw_leaving_pipe, at: 0.5}
+    - {all: [entering, temperature], part: chw_entering_pipe, at: 0.4}
   sub_equipment: {}
   anchors:
     chw_leaving_temp:   {part: chw_leaving_pipe, at: 0.5, label_side: up}
@@ -112,6 +144,11 @@ boiler:
 
 pump:
   parts: [motor, volute, suction_pipe, discharge_pipe, discharge_pipe.valve, vfd]
+  pin_fallback: motor
+  pin_rules:
+    - {any: [vfd, speed, frequency, fault, drive], part: vfd}
+    - {any: [suction], part: suction_pipe, at: 0.5}
+    - {any: [discharge, pressure, differential], part: discharge_pipe, at: 0.5}
   sub_equipment: {}
   anchors:
     cmd:                {part: motor}
@@ -248,3 +285,19 @@ meter:
     power:              {part: display}
     flow:               {part: line, at: 0.5}
     cost:               {part: display}
+
+# The plant's own points (a chilled or hot water system node with a controller of its own, e.g. Troop D's
+# CHW-PLANT): where they sit in the plant view (docs/spec-plant-view.md). Same rule shape as pin_rules; parts are
+# the plant view's shared pipes and the plant controller.
+_plant_system:
+  parts: [supply_header, return_header, flow_meter, dp_sensor, bypass_valve, plant_controller]
+  pin_fallback: plant_controller
+  pin_rules:
+    - {any: [lead, lag, rotation, select, mode, schedule, enable], part: plant_controller}
+    - {any: [flow, gpm], part: flow_meter}
+    - {any: [differential, dp], part: dp_sensor}
+    - {any: [bypass], part: bypass_valve}
+    - {all: [supply, temperature], part: supply_header, at: 0.7}
+    - {any: [chws, cws, hws, lwt], part: supply_header, at: 0.7}
+    - {all: [return, temperature], part: return_header, at: 0.3}
+    - {any: [chwr, cwr, hwr, ewt], part: return_header, at: 0.3}
