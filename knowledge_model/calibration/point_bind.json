@@ -1,6 +1,6 @@
 {
  "job": "point_bind",
- "version": 2,
+ "version": 3,
  "fitted": "2026-11-29",
  "sets": [
   "baseline",
@@ -11,7 +11,7 @@
   "integrator",
   "integrator_names_only"
  ],
- "n": 5607,
+ "n": 5696,
  "k_folds": 5,
  "min_n": 20,
  "strata": [
@@ -19,12 +19,15 @@
   "argon|binding",
   "hydrogen",
   "hydrogen|binding",
+  "opus",
+  "opus|binding",
   "rule|device object",
   "rule|reference",
   "rule|same name",
   "rule|words"
  ],
  "heldout_worst_gap": {
+  "variations \u00b7 opus + rules": 0.0,
   "variations \u00b7 argon + rules": 0.0,
   "variations \u00b7 hydrogen + rules": 0.0
  },
@@ -50,7 +53,7 @@
     1.0,
     1.0
    ],
-   "n": 5607
+   "n": 5696
   },
   "argon": {
    "x": [
@@ -95,6 +98,28 @@
     1.0
    ],
    "n": 91
+  },
+  "opus": {
+   "x": [
+    0.8,
+    0.97
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 89
+  },
+  "opus|binding": {
+   "x": [
+    0.8,
+    0.97
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 89
   },
   "rule|device object": {
    "x": [

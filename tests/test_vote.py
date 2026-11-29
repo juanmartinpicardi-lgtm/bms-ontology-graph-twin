@@ -203,3 +203,21 @@ def test_claude_asks_for_the_schema_in_the_prompt_when_structured_outputs_are_re
         p.schema_in_prompt = False
         p._complete = lambda m, r, on_text=None: (_ for _ in ()).throw(ModelError("HTTP 400: other"))
         p.complete(MODELS["opus"], req)
+
+
+def test_accuracy_page_compares_opus_with_gemini_and_with_the_page_before(tmp_path):
+    rows = [_system("argon", 90, 98.5), _system("opus", 92, 98.6), _system("vote:opus+argon", 90.5, 99.0)]
+    for r in rows:
+        r["set"], r["label"] = "troop_d", f"troop_d · rules + {r['model']}"
+    (tmp_path / "point_class.json").write_text(json.dumps({"rows": [
+        *rows, {"kind": "model", "set": "troop_d", "model": "opus", "label": "troop_d · opus",
+                "cost": {"usd": 0.25}}], "skipped": []}))
+    (tmp_path / "accuracy_before_opus.json").write_text(json.dumps({"date": "2026-11-28", "jobs": [
+        {"job": "point_class:troop_d", "machine_pct": 88.0, "best": "argon",
+         "auto": {"n": 50, "share_pct": 50.0, "right_pct": 98.0}}]}))
+    page = accuracy.build(tmp_path)
+    j = page["jobs"][0]
+    assert j["before_opus"]["change_pts"] == 4.0 and j["before_opus"]["auto"]["n"] == 50
+    assert j["opus"]["switch"] and j["opus"]["opus_best"] == "opus" and page["switch_to_opus"] == [j["job"]]
+    assert page["cost_per_building"]["per_job"]["point_class:troop_d"] == {"opus": 0.25}
+    assert page["baseline"] == "2026-11-28" and not page["blockers"]

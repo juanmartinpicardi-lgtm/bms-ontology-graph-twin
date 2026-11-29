@@ -12,18 +12,7 @@
    "sequence_read"
   ]
  },
- "blockers": [
-  {
-   "what": "Claude is not enabled on the GCP project",
-   "models": [
-    "fable",
-    "haiku",
-    "sonnet"
-   ],
-   "detail": "Opus 5.5 and Fable 5.2 answer 404 / 403 on Vertex AI (Fable: data sharing for publisher 'anthropic' is off). Every bake-off and the vote ran on the two Gemini models (Argon and Hydrogen), which make more of the same mistakes than two families would.",
-   "fix": "In the Cloud console: Vertex AI \u2192 Model Garden \u2192 enable Claude Opus 5.5 and Fable 5.2, and turn on data sharing for Anthropic models. Then run `scripts/eval.py all --fit`."
-  }
- ],
+ "blockers": [],
  "jobs": [
   {
    "job": "point_class:troop_d",
@@ -63,32 +52,72 @@
     "opus": {
      "machine_pct": 96.9,
      "auto_n": 801,
+     "auto_share_pct": 94.6,
      "auto_right_pct": 98.3
     },
     "argon": {
      "machine_pct": 97.2,
      "auto_n": 801,
+     "auto_share_pct": 94.6,
      "auto_right_pct": 98.3
     },
     "hydrogen": {
      "machine_pct": 96.8,
      "auto_n": 801,
+     "auto_share_pct": 94.6,
      "auto_right_pct": 98.3
     },
     "vote:opus+argon": {
      "machine_pct": 97.2,
      "auto_n": 811,
+     "auto_share_pct": 95.7,
      "auto_right_pct": 98.2
     },
     "vote:argon+hydrogen": {
      "machine_pct": 97.0,
      "auto_n": 802,
+     "auto_share_pct": 94.7,
      "auto_right_pct": 98.1
     },
     "rules alone": {
      "machine_pct": 96.0,
      "auto_n": 805,
+     "auto_share_pct": 95.0,
      "auto_right_pct": 98.0
+    }
+   },
+   "before_opus": {
+    "machine_pct": 97.2,
+    "machine_now_pct": 97.2,
+    "change_pts": 0.0,
+    "best": "troop_d \u00b7 rules + argon",
+    "best_now": "troop_d \u00b7 rules + vote:opus+argon",
+    "auto": {
+     "n": 801,
+     "share_pct": 94.6,
+     "right_pct": 98.3
+    },
+    "auto_now": {
+     "n": 811,
+     "share_pct": 95.7,
+     "right_pct": 98.2
+    }
+   },
+   "opus": {
+    "opus_best": "vote:opus+argon",
+    "opus_pct": 97.2,
+    "gemini_best": "argon",
+    "gemini_pct": 97.2,
+    "switch": false,
+    "default_today": "vote:opus+argon",
+    "keep": "vote:opus+argon",
+    "says": "Keep vote:opus+argon: vote:opus+argon scores 97.2, argon 97.2. vote:opus+argon auto-accepts 10 more points (811 at 98.2% right vs 801 at 98.3%).",
+    "rows": {
+     "opus": 96.9,
+     "vote:opus+argon": 97.2,
+     "argon": 97.2,
+     "hydrogen": 96.8,
+     "vote:argon+hydrogen": 97.0
     }
    }
   },
@@ -131,8 +160,7 @@
    ],
    "closes": [
     "A reviewed answer key: real points checked by a person (as-built point lists from past projects), not classes converted from Haystack tags.",
-    "One person's fix per pattern: the learning loop turns two fixes into a site convention and takes Alpha from 85% to 97% on the points nobody fixed (learning job).",
-    "Claude Opus 5.5 and Fable 5.2 enabled on the GCP project (a second model family for the vote)."
+    "One person's fix per pattern: the learning loop turns two fixes into a site convention and takes Alpha from 85% to 97% on the points nobody fixed (learning job)."
    ],
    "right_or_broader_pct": 83.8,
    "exact_or_narrower_pct": 85.0,
@@ -140,32 +168,72 @@
     "opus": {
      "machine_pct": 81.0,
      "auto_n": 1115,
+     "auto_share_pct": 66.3,
      "auto_right_pct": 98.7
     },
     "argon": {
      "machine_pct": 74.9,
      "auto_n": 1115,
+     "auto_share_pct": 66.3,
      "auto_right_pct": 98.7
     },
     "hydrogen": {
      "machine_pct": 81.0,
      "auto_n": 1115,
+     "auto_share_pct": 66.3,
      "auto_right_pct": 98.7
     },
     "vote:opus+argon": {
      "machine_pct": 74.9,
      "auto_n": 1116,
+     "auto_share_pct": 66.3,
      "auto_right_pct": 98.7
     },
     "vote:argon+hydrogen": {
      "machine_pct": 74.9,
      "auto_n": 1116,
+     "auto_share_pct": 66.3,
      "auto_right_pct": 98.7
     },
     "rules alone": {
      "machine_pct": 83.5,
      "auto_n": 1118,
+     "auto_share_pct": 66.5,
      "auto_right_pct": 98.5
+    }
+   },
+   "before_opus": {
+    "machine_pct": 83.5,
+    "machine_now_pct": 83.5,
+    "change_pts": 0.0,
+    "best": "alpha/names_paths \u00b7 rules alone",
+    "best_now": "alpha/names_paths \u00b7 rules alone",
+    "auto": {
+     "n": 1118,
+     "share_pct": 66.5,
+     "right_pct": 98.5
+    },
+    "auto_now": {
+     "n": 1118,
+     "share_pct": 66.5,
+     "right_pct": 98.5
+    }
+   },
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 81.0,
+    "gemini_best": "hydrogen",
+    "gemini_pct": 81.0,
+    "switch": false,
+    "default_today": "argon",
+    "keep": "hydrogen",
+    "says": "Keep hydrogen: opus scores 81.0, hydrogen 81.0. The app runs argon today (74.9): hydrogen is better. Rules alone (83.5) beat every model here, so the model choice changes no delivered class.",
+    "rows": {
+     "opus": 81.0,
+     "vote:opus+argon": 74.9,
+     "argon": 74.9,
+     "hydrogen": 81.0,
+     "vote:argon+hydrogen": 74.9
     }
    }
   },
@@ -209,8 +277,7 @@
    ],
    "closes": [
     "A reviewed answer key: real points checked by a person (as-built point lists from past projects), not classes converted from Haystack tags.",
-    "One person's fix per pattern: the learning loop turns two fixes into a site convention and takes Alpha from 85% to 97% on the points nobody fixed (learning job).",
-    "Claude Opus 5.5 and Fable 5.2 enabled on the GCP project (a second model family for the vote)."
+    "One person's fix per pattern: the learning loop turns two fixes into a site convention and takes Alpha from 85% to 97% on the points nobody fixed (learning job)."
    ],
    "right_or_broader_pct": 83.8,
    "exact_or_narrower_pct": 74.4,
@@ -218,32 +285,72 @@
     "opus": {
      "machine_pct": 68.7,
      "auto_n": 195,
+     "auto_share_pct": 11.6,
      "auto_right_pct": 99.0
     },
     "argon": {
      "machine_pct": 62.5,
      "auto_n": 195,
+     "auto_share_pct": 11.6,
      "auto_right_pct": 99.0
     },
     "hydrogen": {
      "machine_pct": 68.4,
      "auto_n": 195,
+     "auto_share_pct": 11.6,
      "auto_right_pct": 99.0
     },
     "vote:opus+argon": {
      "machine_pct": 62.4,
      "auto_n": 196,
+     "auto_share_pct": 11.7,
      "auto_right_pct": 99.0
     },
     "vote:argon+hydrogen": {
      "machine_pct": 62.4,
      "auto_n": 198,
+     "auto_share_pct": 11.8,
      "auto_right_pct": 99.0
     },
     "rules alone": {
      "machine_pct": 71.0,
      "auto_n": 195,
+     "auto_share_pct": 11.6,
      "auto_right_pct": 99.0
+    }
+   },
+   "before_opus": {
+    "machine_pct": 71.0,
+    "machine_now_pct": 71.0,
+    "change_pts": 0.0,
+    "best": "alpha/names_only \u00b7 rules alone",
+    "best_now": "alpha/names_only \u00b7 rules alone",
+    "auto": {
+     "n": 195,
+     "share_pct": 11.6,
+     "right_pct": 99.0
+    },
+    "auto_now": {
+     "n": 195,
+     "share_pct": 11.6,
+     "right_pct": 99.0
+    }
+   },
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 68.7,
+    "gemini_best": "hydrogen",
+    "gemini_pct": 68.4,
+    "switch": false,
+    "default_today": "argon",
+    "keep": "opus",
+    "says": "Keep opus: opus is only 0.3 points better than hydrogen (68.7 vs 68.4), under the 1-point bar. The app runs argon today (62.5): opus is better. Rules alone (71.0) beat every model here, so the model choice changes no delivered class.",
+    "rows": {
+     "opus": 68.7,
+     "vote:opus+argon": 62.4,
+     "argon": 62.5,
+     "hydrogen": 68.4,
+     "vote:argon+hydrogen": 62.4
     }
    }
   },
@@ -283,6 +390,38 @@
     "opus": 87.7,
     "argon": 89.1,
     "hydrogen": 82.6
+   },
+   "before_opus": {
+    "machine_pct": 89.1,
+    "machine_now_pct": 89.1,
+    "change_pts": 0.0,
+    "best": "all dev sets \u00b7 argon",
+    "best_now": "all dev sets \u00b7 argon",
+    "auto": {
+     "n": 0,
+     "share_pct": null,
+     "right_pct": null
+    },
+    "auto_now": {
+     "n": 0,
+     "share_pct": null,
+     "right_pct": null
+    }
+   },
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 87.7,
+    "gemini_best": "argon",
+    "gemini_pct": 89.1,
+    "switch": false,
+    "default_today": "hydrogen",
+    "keep": "argon",
+    "says": "Keep argon: opus scores 87.7, argon 89.1. The app runs hydrogen today (82.6): argon is better.",
+    "rows": {
+     "opus": 87.7,
+     "argon": 89.1,
+     "hydrogen": 82.6
+    }
    }
   },
   {
@@ -323,8 +462,7 @@
     "The vote (vote:argon+hydrogen) keeps only relations both models give: precision 90.0%, found 79.1%. Keeping either model's relations finds more and is right less often."
    ],
    "closes": [
-    "More keyed sequences from real projects (a bigger key makes the number trustworthy).",
-    "A second model family (Claude) for the vote: two Gemini models miss the same relations."
+    "More keyed sequences from real projects (a bigger key makes the number trustworthy)."
    ],
    "found_pct": 86.6,
    "precision_pct": 83.3,
@@ -364,6 +502,40 @@
      "found_pct": 91.0,
      "precision_pct": 71.3
     }
+   },
+   "before_opus": {
+    "machine_pct": 84.9,
+    "machine_now_pct": 84.9,
+    "change_pts": 0.0,
+    "best": "troop_d \u00b7 hydrogen + rules",
+    "best_now": "troop_d \u00b7 hydrogen + rules",
+    "auto": {
+     "n": 0,
+     "share_pct": null,
+     "right_pct": null
+    },
+    "auto_now": {
+     "n": 0,
+     "share_pct": null,
+     "right_pct": null
+    }
+   },
+   "opus": {
+    "opus_best": "vote:opus+argon",
+    "opus_pct": 80.0,
+    "gemini_best": "hydrogen",
+    "gemini_pct": 84.9,
+    "switch": false,
+    "default_today": "hydrogen",
+    "keep": "hydrogen",
+    "says": "Keep hydrogen: vote:opus+argon scores 80.0, hydrogen 84.9.",
+    "rows": {
+     "opus": 79.4,
+     "vote:opus+argon": 80.0,
+     "argon": 78.6,
+     "hydrogen": 84.9,
+     "vote:argon+hydrogen": 84.2
+    }
    }
   },
   {
@@ -379,17 +551,18 @@
     "integrator",
     "integrator_names_only"
    ],
-   "best": "variations \u00b7 argon + rules",
+   "best": "variations \u00b7 opus + rules",
    "models": [
     "argon",
-    "hydrogen"
+    "hydrogen",
+    "opus"
    ],
    "machine_pct": 99.9,
    "rules_alone_pct": null,
    "floor_pct": 85.0,
    "meets_floor": true,
    "auto": {
-    "n": 91,
+    "n": 89,
     "right_pct": 100.0
    },
    "auto_target_pct": 98.0,
@@ -398,7 +571,44 @@
    "why": [],
    "closes": [],
    "recall_pct": 99.9,
-   "precision_pct": 99.9
+   "precision_pct": 99.9,
+   "rows": {
+    "opus": 99.9,
+    "argon": 99.9,
+    "hydrogen": 99.9
+   },
+   "before_opus": {
+    "machine_pct": 99.9,
+    "machine_now_pct": 99.9,
+    "change_pts": 0.0,
+    "best": "variations \u00b7 argon + rules",
+    "best_now": "variations \u00b7 opus + rules",
+    "auto": {
+     "n": 93,
+     "share_pct": null,
+     "right_pct": 100.0
+    },
+    "auto_now": {
+     "n": 89,
+     "share_pct": null,
+     "right_pct": 100.0
+    }
+   },
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 99.9,
+    "gemini_best": "argon",
+    "gemini_pct": 99.9,
+    "switch": false,
+    "default_today": "argon",
+    "keep": "argon",
+    "says": "Keep argon: opus scores 99.9, argon 99.9.",
+    "rows": {
+     "opus": 99.9,
+     "argon": 99.9,
+     "hydrogen": 99.9
+    }
+   }
   },
   {
    "job": "agent",
@@ -407,11 +617,12 @@
    "sets": [
     "troop_d"
    ],
-   "best": "troop_d \u00b7 argon",
+   "best": "troop_d \u00b7 opus",
    "models": [
-    "argon"
+    "argon",
+    "opus"
    ],
-   "machine_pct": 98.3,
+   "machine_pct": 100.0,
    "rules_alone_pct": null,
    "floor_pct": 85.0,
    "meets_floor": true,
@@ -426,7 +637,42 @@
    "why": [],
    "closes": [],
    "citation_pct": 100.0,
-   "questions": 10
+   "questions": 10,
+   "rows": {
+    "opus": 100.0,
+    "argon": 100.0
+   },
+   "before_opus": {
+    "machine_pct": 98.3,
+    "machine_now_pct": 100.0,
+    "change_pts": 1.7,
+    "best": "troop_d \u00b7 argon",
+    "best_now": "troop_d \u00b7 opus",
+    "auto": {
+     "n": 0,
+     "share_pct": null,
+     "right_pct": null
+    },
+    "auto_now": {
+     "n": 0,
+     "share_pct": null,
+     "right_pct": null
+    }
+   },
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "opus",
+    "keep": "opus",
+    "says": "Keep opus: opus scores 100.0, argon 100.0.",
+    "rows": {
+     "opus": 100.0,
+     "argon": 100.0
+    }
+   }
   },
   {
    "job": "learning",
@@ -450,7 +696,79 @@
    "status": "ok",
    "why": [],
    "closes": [],
-   "fixed_points": 34
+   "fixed_points": 34,
+   "before_opus": {
+    "machine_pct": 97.3,
+    "machine_now_pct": 97.3,
+    "change_pts": 0.0,
+    "best": "alpha/names_paths",
+    "best_now": "alpha/names_paths",
+    "auto": {
+     "n": 1595,
+     "share_pct": null,
+     "right_pct": 98.8
+    },
+    "auto_now": {
+     "n": 1595,
+     "share_pct": null,
+     "right_pct": 98.8
+    }
+   }
   }
- ]
+ ],
+ "cost_per_building": {
+  "per_job": {
+   "point_class:troop_d": {
+    "opus": 0.253,
+    "argon": 0.1139,
+    "hydrogen": 0.1349,
+    "vote:opus+argon": 0.3669,
+    "vote:argon+hydrogen": 0.2488
+   },
+   "point_class:alpha/names_paths": {
+    "opus": 0.5256,
+    "argon": 0.2625,
+    "hydrogen": 0.3472,
+    "vote:opus+argon": 0.7924,
+    "vote:argon+hydrogen": 0.6097
+   },
+   "point_class:alpha/names_only": {
+    "opus": 0.6522,
+    "argon": 0.3248,
+    "hydrogen": 0.4127,
+    "vote:opus+argon": 0.9769,
+    "vote:argon+hydrogen": 0.7375
+   },
+   "sequence_read": {
+    "opus": 0.3148,
+    "argon": 0.2494,
+    "hydrogen": 0.1634,
+    "vote:opus+argon": 0.5643,
+    "vote:opus+argon either": 0.5643,
+    "vote:argon+hydrogen": 0.4129,
+    "vote:argon+hydrogen either": 0.4129
+   },
+   "plan_meaning": {
+    "opus": 0.2193,
+    "argon": 0.1706,
+    "hydrogen": 0.1587
+   },
+   "agent (10 questions)": {
+    "opus": 0.835,
+    "argon": 0.575
+   }
+  },
+  "setup_per_building": {
+   "argon": 0.5339,
+   "hydrogen": 0.457,
+   "opus": 0.7871,
+   "vote:argon+hydrogen": 0.8323,
+   "vote:argon+hydrogen either": 0.6974,
+   "vote:opus+argon": 1.1505,
+   "vote:opus+argon either": 1.0366
+  },
+  "note": "Troop D's setup: point classes, sequences, and one building's floor plans. A vote costs both of its models; for the floor plans (no vote) it counts the dearer member."
+ },
+ "switch_to_opus": [],
+ "baseline": "2026-11-28"
 }

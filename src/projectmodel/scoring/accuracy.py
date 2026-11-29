@@ -309,12 +309,20 @@ def opus_vs_gemini(entry: dict, not_enabled: dict | None = None) -> dict | None:
     om, gm = _metric(opus[o]) or 0, _metric(gemini[g]) or 0
     switch = om - gm >= SWITCH_MARGIN and _row_ok(opus[o])
     rules = _metric(rows.get("rules alone"))
+    today = app_default(entry["job"], not_enabled)
+    best = max(om, gm)
+    # Without a clear win, keep what the app runs today when it is within the margin of the best; else the best.
+    keep = today if today in rows and best - (_metric(rows[today]) or 0) < SWITCH_MARGIN and _row_ok(rows[today]) \
+        else (o if om > gm else g)
     if switch:
         says = f"Switch to {o}: {om} vs {gm} for {g} (+{round(om - gm, 1)} points)."
     elif om > gm:
-        says = f"Keep {g}: {o} is only {round(om - gm, 1)} points better ({om} vs {gm}), under the {SWITCH_MARGIN:g}-point bar."
+        says = (f"Keep {keep}: {o} is only {round(om - gm, 1)} points better than {g} ({om} vs {gm}), under the "
+                f"{SWITCH_MARGIN:g}-point bar.")
     else:
-        says = f"Keep {g}: {o} scores {om}, {g} {gm}."
+        says = f"Keep {keep}: {o} scores {om}, {g} {gm}."
+    if today and today not in (keep, o) and not switch and today in rows:
+        says += f" The app runs {today} today ({_metric(rows[today])}): {keep} is better."
     oa, ga = opus[o], gemini[g]
     if not switch and isinstance(oa, dict) and isinstance(ga, dict) and _row_ok(oa) and abs(om - gm) < SWITCH_MARGIN \
             and (oa.get("auto_n") or 0) > (ga.get("auto_n") or 0):
@@ -323,7 +331,7 @@ def opus_vs_gemini(entry: dict, not_enabled: dict | None = None) -> dict | None:
     if rules is not None and rules >= max(om, gm):
         says += f" Rules alone ({rules}) beat every model here, so the model choice changes no delivered class."
     return {"opus_best": o, "opus_pct": om, "gemini_best": g, "gemini_pct": gm, "switch": switch,
-            "default_today": app_default(entry["job"], not_enabled), "says": says,
+            "default_today": today, "keep": o if switch else keep, "says": says,
             "rows": {k: _metric(v) for k, v in {**opus, **gemini}.items()}}
 
 
