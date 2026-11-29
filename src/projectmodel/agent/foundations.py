@@ -86,6 +86,9 @@ PAGES = [
     ("Project", "Tribal knowledge", "This site's conventions and habits."),
     ("Shared knowledge", "Knowledge model", "The classes, templates and rules shared by every project."),
     ("Shared knowledge", "Tribal knowledge", "Conventions shared across projects, and the curator's proposals."),
+    ("Shared knowledge", "Equipment library", "Each make and model's documents, protocols and point list with pages, "
+                                              "the representative models, and the controller profiles. A person "
+                                              "approves an entry once."),
 ]
 
 VOCABULARY = [
