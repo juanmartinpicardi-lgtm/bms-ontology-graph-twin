@@ -1,0 +1,191 @@
+// Review: what waits for a person, in a data grid. Conflicts between sources come first, then the least sure.
+// Select rows (click, shift-click, ⌘A), then Accept (A), Reject (R) or Fix the class (F). Every decision is stored
+// with method=human and the signed-in person, so it survives re-reads and the score sees it.
+import { useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AgGridReact } from "ag-grid-react";
+import { AllCommunityModule, ModuleRegistry, themeQuartz, type ColDef, type GridApi } from "ag-grid-community";
+import { Check, CheckCheck, CircleAlert, Search, Tag, X } from "lucide-react";
+import { get, pp, send } from "../../api/client";
+import type { QueueItem } from "../../api/types";
+import { useApp, useKeys, usePublishScreen } from "../../state";
+import { Confidence, Empty, ErrorNote, Loading, Method, Popover } from "../../ui";
+import { useProjectId } from "./ProjectLayout";
+
+ModuleRegistry.registerModules([AllCommunityModule]);
+
+// The grid takes its colours from the app's tokens, so it follows the light and dark themes.
+const theme = themeQuartz.withParams({
+  backgroundColor: "var(--surface)",
+  foregroundColor: "var(--text)",
+  headerBackgroundColor: "var(--surface-2)",
+  headerTextColor: "var(--text-2)",
+  borderColor: "var(--line)",
+  rowHoverColor: "var(--surface-2)",
+  selectedRowBackgroundColor: "var(--accent-soft)",
+  accentColor: "var(--accent)",
+  fontFamily: "inherit",
+  fontSize: 13,
+  headerFontSize: 12,
+  headerFontWeight: 600,
+  rowHeight: 34,
+  headerHeight: 34,
+  wrapperBorderRadius: 10,
+  spacing: 6,
+});
+
+type Queue = { items: QueueItem[]; total: number; agreed: number; conflicts: number; nodes: Record<string, number>; decided: number };
+const KINDS = [["all", "Everything"], ["point", "Points"], ["equipment", "Equipment"], ["edge", "Links"]] as const;
+
+export function Review() {
+  const project = useProjectId();
+  const qc = useQueryClient();
+  const nav = useNavigate();
+  const { toast } = useApp();
+  const [kind, setKind] = useState<(typeof KINDS)[number][0]>("all");
+  const [q, setQ] = useState("");
+  const [picked, setPicked] = useState<QueueItem[]>([]);
+  const grid = useRef<GridApi<QueueItem> | null>(null);
+  const { data, error, isLoading } = useQuery({ queryKey: ["review", project], queryFn: () => get<Queue>(`${pp(project)}/review`) });
+  const fixKind = picked.length && picked.every((p) => p.kind === "equipment") ? "equipment" : "point";
+  const { data: classes } = useQuery({
+    queryKey: ["classes", project, fixKind],
+    queryFn: () => get<{ classes: { id: string; group: string }[] }>(`${pp(project)}/review/classes?kind=${fixKind}`),
+    enabled: picked.length > 0,
+  });
+
+  const rows = useMemo(() => (data?.items ?? []).filter((i) => kind === "all" || (kind === "edge" ? i.target === "edge" : i.target === "node" && i.kind === kind)), [data, kind]);
+  usePublishScreen({ page: "review", title: "Review", project, selection: picked.slice(0, 20).map((p) => ({ kind: p.kind, id: p.id, label: p.label })) });
+
+  const decide = useMutation({
+    mutationFn: (body: { action: string; ids?: string[]; class?: string }) => send<{ changed: number }>("POST", `${pp(project)}/review/decide`, body),
+    onSuccess: (r, body) => {
+      const words: Record<string, string> = { accept: "Accepted", reject: "Rejected", fix: "Fixed", accept_agreed: "Accepted" };
+      toast(`${words[body.action] ?? "Changed"} ${r.changed.toLocaleString()} ${r.changed === 1 ? "item" : "items"}${body.class ? ` as ${body.class}` : ""}.`);
+      grid.current?.deselectAll();
+      setPicked([]);
+      ["review", "project", "projects", "tree", "node"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+      qc.invalidateQueries({ queryKey: ["project", project] });
+    },
+    onError: (e) => toast(`Could not save: ${(e as Error).message}`),
+  });
+  const ids = picked.map((p) => p.id);
+  const act = (action: "accept" | "reject") => ids.length && !decide.isPending && decide.mutate({ action, ids });
+  const fix = (cls: string) => decide.mutate({ action: "fix", ids: picked.filter((p) => p.target === "node").map((p) => p.id), class: cls });
+  const fixToggle = useRef<() => void>(undefined);
+  useKeys({ a: () => act("accept"), r: () => act("reject"), f: () => picked.some((p) => p.target === "node") && fixToggle.current?.() }, [ids.join()]);
+
+  const cols = useMemo<ColDef<QueueItem>[]>(() => [
+    {
+      headerName: "Item", field: "label", flex: 2, minWidth: 220,
+      cellRenderer: (p: { data: QueueItem }) => (
+        <span className="row" style={{ gap: 6, minWidth: 0 }}>
+          {p.data.conflict.length > 0 && <CircleAlert size={13} color="var(--warn)" />}
+          <span className="ellipsis">{p.data.target === "edge" ? <>{p.data.src} <span className="mute">{p.data.rel}</span> {p.data.dst}</> : p.data.label}</span>
+        </span>
+      ),
+    },
+    { headerName: "Kind", field: "kind", width: 100 },
+    {
+      headerName: "Proposed", flex: 1, minWidth: 150, valueGetter: (p) => p.data?.class ?? p.data?.rel ?? "",
+      cellRenderer: (p: { data: QueueItem; value: string }) => <span className="ellipsis">{p.value}{p.data.conflict.length > 0 && <span className="mute"> · or {p.data.conflict.map((c: any) => c.class ?? c.dst).filter(Boolean).join(", ")}</span>}</span>,
+    },
+    { headerName: "Sure", field: "confidence", width: 110, sort: undefined, cellRenderer: (p: { value: number }) => <Confidence value={p.value} /> },
+    { headerName: "How", field: "method", width: 100, cellRenderer: (p: { value: string }) => <Method m={p.value} /> },
+    { headerName: "Agree", width: 80, valueGetter: (p) => p.data?.agree.length ?? 0, cellRenderer: (p: { value: number }) => p.value > 1 ? <span className="badge good">{p.value} docs</span> : <span className="mute">–</span> },
+    { headerName: "Source", flex: 1, minWidth: 160, valueGetter: (p) => `${p.data?.source_file ?? ""}${p.data?.source_ref ? " · " + p.data.source_ref : ""}`, cellClass: "mute" },
+  ], []);
+
+  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (isLoading || !data) return <Loading what="Gathering what waits for review" />;
+  const n = data.nodes;
+  const all = (n.confirmed ?? 0) + (n.proposed ?? 0) + (n.rejected ?? 0);
+
+  return (
+    <div className="page full">
+      <div className="kpis" style={{ marginBottom: 12 }}>
+        <div className="kpi"><small>Waiting</small><b className="num">{data.total.toLocaleString()}</b></div>
+        <div className="kpi"><small>Sources disagree</small><b className="num" style={{ color: data.conflicts ? "var(--warn)" : undefined }}>{data.conflicts.toLocaleString()}</b></div>
+        <div className="kpi"><small>Two or more documents agree</small><b className="num">{data.agreed.toLocaleString()}</b></div>
+        <div className="kpi"><small>Confirmed</small><b className="num">{all ? Math.round(((n.confirmed ?? 0) / all) * 100) : 0}%</b></div>
+        <div className="kpi"><small>Decided by a person</small><b className="num">{data.decided.toLocaleString()}</b></div>
+      </div>
+
+      {data.total === 0 ? (
+        <Empty icon={<CheckCheck size={28} />} title="Nothing waits for review">Every item is confirmed or rejected. New sources bring new proposals here.</Empty>
+      ) : (
+        <>
+          <div className="row wrap" style={{ marginBottom: 10, gap: 8 }}>
+            <div className="seg">
+              {KINDS.map(([k, label]) => <button key={k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}>{label}</button>)}
+            </div>
+            <div className="input-icon" style={{ width: 240 }}>
+              <Search size={14} />
+              <input className="input" placeholder="Filter the list" value={q} onChange={(e) => { setQ(e.target.value); grid.current?.setGridOption("quickFilterText", e.target.value); }} />
+            </div>
+            <span className="grow" />
+            {picked.length > 0 ? <span className="small mute">{picked.length.toLocaleString()} selected</span> : <span className="small mute">Select rows, then decide</span>}
+            <button className="btn good sm" disabled={!picked.length || decide.isPending} onClick={() => act("accept")} title="Accept (A)"><Check size={14} /> Accept <span className="kbd">A</span></button>
+            <Popover align="right" width={300} trigger={(_, toggle) => {
+              fixToggle.current = toggle;
+              return <button className="btn sm" disabled={!picked.some((p) => p.target === "node") || decide.isPending} onClick={toggle} title="Fix the class (F)"><Tag size={14} /> Fix class <span className="kbd">F</span></button>;
+            }}>
+              {(close) => <ClassPicker classes={classes?.classes ?? []} onPick={(c) => { close(); fix(c); }} />}
+            </Popover>
+            <button className="btn danger sm" disabled={!picked.length || decide.isPending} onClick={() => act("reject")} title="Reject (R)"><X size={14} /> Reject <span className="kbd">R</span></button>
+            {data.agreed > 0 && (
+              <button className="btn primary sm" disabled={decide.isPending} onClick={() => decide.mutate({ action: "accept_agreed" })} title="Accept every item that two or more documents agree on, with no conflict">
+                <CheckCheck size={14} /> Accept the {data.agreed.toLocaleString()} agreed
+              </button>
+            )}
+          </div>
+          <div style={{ flex: 1, minHeight: 320 }}>
+            <AgGridReact<QueueItem>
+              theme={theme}
+              rowData={rows}
+              columnDefs={cols}
+              getRowId={(p) => p.data.id}
+              rowSelection={{ mode: "multiRow", headerCheckbox: true, enableClickSelection: true }}
+              onGridReady={(e) => { grid.current = e.api; if (q) e.api.setGridOption("quickFilterText", q); }}
+              onSelectionChanged={(e) => setPicked(e.api.getSelectedRows())}
+              onRowDoubleClicked={(e) => e.data && e.data.target === "node" && nav(`/p/${project}/tree?node=${encodeURIComponent(e.data.id)}`)}
+              defaultColDef={{ sortable: true, resizable: true }}
+              animateRows={false}
+              suppressCellFocus={false}
+            />
+          </div>
+          <div className="xs mute" style={{ marginTop: 6 }}>Double-click a row to see it in the tree with its provenance.</div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ClassPicker({ classes, onPick }: { classes: { id: string; group: string }[]; onPick: (c: string) => void }) {
+  const [q, setQ] = useState("");
+  const [i, setI] = useState(0);
+  const list = useMemo(() => {
+    const s = q.trim().toLowerCase().replace(/\s+/g, "_");
+    return (s ? classes.filter((c) => c.id.toLowerCase().includes(s)) : classes).slice(0, 80);
+  }, [classes, q]);
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      <input autoFocus className="input" placeholder="Type a class, e.g. Supply_Air_Temperature_Sensor" value={q}
+        onChange={(e) => { setQ(e.target.value); setI(0); }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); setI((x) => Math.min(x + 1, list.length - 1)); }
+          if (e.key === "ArrowUp") { e.preventDefault(); setI((x) => Math.max(x - 1, 0)); }
+          if (e.key === "Enter" && list[i]) onPick(list[i].id);
+        }} />
+      <div style={{ maxHeight: 280, overflowY: "auto" }}>
+        {list.map((c, k) => (
+          <button key={c.id} className={`pop-item${k === i ? " on" : ""}`} onMouseEnter={() => setI(k)} onClick={() => onPick(c.id)}>
+            <div>{c.id.replace(/_/g, " ")}<small>{c.group}</small></div>
+          </button>
+        ))}
+        {!list.length && <div className="small mute" style={{ padding: 8 }}>No class matches.</div>}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,95 @@
+// Add a building: start from one of the example projects, or from your own documents. Buildings in progress below.
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, Building2, FileStack, MapPin, Plus, Trash2 } from "lucide-react";
+import { get, send } from "../../api/client";
+import type { Building, Example, SetupStep } from "../../api/types";
+import { useApp, usePublishScreen } from "../../state";
+import { ErrorNote, Loading, Spinner, fmtWhen } from "../../ui";
+
+type Index = { buildings: { slug: string; name: string; updated: number; created: number }[]; examples: Example[]; steps: SetupStep[] };
+
+export function SetupHome() {
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const { toast } = useApp();
+  const { data, error, isLoading } = useQuery({ queryKey: ["setup"], queryFn: () => get<Index>("/api/setup") });
+  const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
+  usePublishScreen({ page: "Add_building", title: "Add a building" });
+
+  const create = useMutation({
+    mutationFn: (b: { name: string; address?: string; example?: string }) => send<Building>("POST", "/api/setup", b),
+    onSuccess: (b) => { qc.invalidateQueries({ queryKey: ["setup"] }); nav(`/setup/${b.slug}`); },
+    onError: (e) => toast(`Could not start: ${(e as Error).message}`),
+  });
+  const remove = useMutation({
+    mutationFn: (slug: string) => send("DELETE", `/api/setup/${encodeURIComponent(slug)}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["setup"] }),
+  });
+
+  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (isLoading || !data) return <Loading />;
+  return (
+    <div className="page" style={{ maxWidth: 1100 }}>
+      <div className="page-head">
+        <h1>Add a building</h1>
+        <p className="mute">Give it the documents you have, one kind at a time. Each step reads them, builds part of the graph, and asks you only what it cannot tell.</p>
+      </div>
+
+      <ol className="steps-line">
+        {data.steps.map((s) => <li key={s.id}><span className="n">{s.n}</span>{s.title}</li>)}
+      </ol>
+
+      <h3 style={{ margin: "22px 0 10px" }}>Try it with an example project</h3>
+      <div className="grid-cards">
+        {data.examples.map((ex) => (
+          <div key={ex.slug} className="card pcard" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
+            <div className="row"><Building2 size={18} className="mute" /><b className="grow">{ex.name}</b></div>
+            <div className="small mute row" style={{ gap: 4 }}><MapPin size={13} /> {ex.place} · {ex.kind}</div>
+            <div className="small">{ex.blurb}</div>
+            <div className="xs mute">{Object.keys(ex.docs).length} documents ready · {ex.owner}</div>
+            <span className="grow" />
+            <button className="btn primary sm" style={{ alignSelf: "flex-start" }} disabled={create.isPending}
+              onClick={() => create.mutate({ name: ex.name, address: ex.address, example: ex.slug })}>
+              {create.isPending && create.variables?.example === ex.slug ? <Spinner size={14} /> : <ArrowRight size={14} />} Start with this one
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <h3 style={{ margin: "26px 0 10px" }}>Or your own building</h3>
+      <form className="card row wrap" style={{ padding: 14, gap: 8 }} onSubmit={(e) => { e.preventDefault(); name.trim() && create.mutate({ name, address }); }}>
+        <input className="input" style={{ width: 260 }} placeholder="Building name" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className="input grow" style={{ minWidth: 240 }} placeholder="Address (you can find it on a map next)" value={address} onChange={(e) => setAddress(e.target.value)} />
+        <button className="btn primary" disabled={!name.trim() || create.isPending}><Plus size={15} /> Start</button>
+      </form>
+
+      {data.buildings.length > 0 && (
+        <>
+          <h3 style={{ margin: "26px 0 10px" }}>In progress</h3>
+          <div className="card">
+            <table className="plain">
+              <tbody>
+                {data.buildings.map((b) => (
+                  <tr key={b.slug} style={{ cursor: "pointer" }} onClick={() => nav(`/setup/${b.slug}`)}>
+                    <td><div className="row"><FileStack size={15} className="mute" /><b>{b.name}</b></div></td>
+                    <td className="small mute">changed {fmtWhen(b.updated)}</td>
+                    <td style={{ textAlign: "right" }}>
+                      <button className="btn icon ghost sm" title="Remove this building (a published project stays)"
+                        onClick={(e) => { e.stopPropagation(); confirm(`Remove ${b.name} from the setup? Its uploads and answers go; a published project stays.`) && remove.mutate(b.slug); }}>
+                        <Trash2 size={14} />
+                      </button>
+                      <button className="btn ghost sm">Continue <ArrowRight size={14} /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

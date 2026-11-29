@@ -1,0 +1,42 @@
+# Run the whole app locally on Postgres, as on GCP but with no login:
+#   docker compose up --build        then open http://localhost:8080
+# The first start maps the Alpha site into the empty database (about a minute; the page says so).
+# The AI agent runs on Vertex AI: set PM_GCP_PROJECT and run `gcloud auth application-default login` once.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: pm
+      POSTGRES_PASSWORD: pm
+      POSTGRES_DB: pm
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pm"]
+      interval: 2s
+      retries: 30
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PM_DATABASE_URL: postgresql://pm:pm@db:5432/pm
+      PM_AUTH: dev
+      PM_DEV_USER: ${PM_DEV_USER:-dev@localhost}
+      PM_GCP_PROJECT: ${PM_GCP_PROJECT:-}
+      GOOGLE_APPLICATION_CREDENTIALS: /gcloud/application_default_credentials.json
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+    volumes:
+      # guided-setup uploads and added documents survive a restart (on GCP they go to Cloud Storage)
+      - files:/app/data/intake
+      - library:/app/data/library
+      - ${HOME}/.config/gcloud:/gcloud:ro
+
+volumes:
+  pgdata:
+  files:
+  library:

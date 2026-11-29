@@ -1,0 +1,119 @@
+"""The API and, when it is built, the React app, from one server.
+
+    uv run uvicorn projectmodel.api.main:app --reload --port 8000     the API (React dev server: cd web; npm run dev)
+    docker compose up                                                 both, with Postgres (docs/deploy_gcp.md)
+
+Routes, by area (each module's docstring lists its own):
+    /api/health, /api/me                         is it up, where the data lives, who is signed in
+    /api/projects/...                            projects, the graph, the 3D viewers (graph.py), review (review.py),
+                                                 documents (documents.py)
+    /api/setup/...                               the guided setup (setup.py)
+    /api/agent/...                               the agent dock, streaming (agent.py)
+    everything else                              the React app (web/dist), so a deep link like /p/alpha/names_paths/tree
+                                                 opens the app on that page
+
+At start: files kept in Cloud Storage come back to disk (db/blobs.py), and an empty database gets the Alpha site mapped
+into it in the background (about a minute; /api/health says "preparing" until then).
+"""
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from ..db import backend
+from ..db.blobs import get_blobs, restore_all
+from ..db.store import Store
+from ..projects import list_projects
+from . import agent, documents, graph, review, setup
+from .auth import User, current_user, mode
+from .deps import DB
+
+ROOT = Path(__file__).resolve().parents[3]
+WEB = ROOT / "web/dist"
+FONTS = ROOT / "src/projectmodel/app/static/fonts"
+log = logging.getLogger("projectmodel.api")
+
+
+def _seed(app: FastAPI) -> None:
+    """An empty database (a fresh Postgres, a fresh checkout): map the Alpha site into it, as Streamlit does on its
+    first start (build.py)."""
+    try:
+        s = Store(app.state.db)
+        if list_projects(s):
+            return
+        app.state.preparing = "Mapping the Alpha site into the knowledge graph (about a minute)"
+        from ..build import build_all
+        build_all(app.state.db)
+    except Exception as e:  # noqa: BLE001 - the app still serves; health says what went wrong
+        log.exception("seeding failed")
+        app.state.seed_error = str(e)
+    finally:
+        app.state.preparing = None
+        app.state.version += 1
+
+
+def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -> FastAPI:
+    backend.SQLITE_ANY_THREAD = True  # see backend.py: a request's store may move between worker threads
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        try:
+            app.state.restored = restore_all()
+        except Exception as e:  # noqa: BLE001
+            log.exception("restoring files from the bucket failed")
+            app.state.seed_error = f"Cloud Storage: {e}"
+        if seed:
+            threading.Thread(target=_seed, args=(app,), daemon=True).start()
+        yield
+
+    app = FastAPI(title="Project Model API", version="0.1", lifespan=lifespan,
+                  description="The knowledge graph of a building project, from its documents and exports.")
+    app.state.db = str(db)
+    app.state.version = 0
+    app.state.lock = threading.Lock()
+    app.state.preparing = None
+    app.state.seed_error = None
+    app.state.restored = 0
+    app.state.started = time.time()
+
+    @app.get("/api/health", tags=["system"])
+    def health(request: Request) -> dict:
+        st = request.app.state
+        return {"ok": st.seed_error is None, "preparing": st.preparing, "error": st.seed_error,
+                "database": backend.describe(), "files": get_blobs().describe(), "auth": mode(),
+                "restored_files": st.restored, "up_s": round(time.time() - st.started)}
+
+    @app.get("/api/me", tags=["system"])
+    def me(user: User = Depends(current_user)) -> dict:
+        return user.to_dict()
+
+    for r in (graph.router, review.router, documents.router, setup.router, agent.router):
+        app.include_router(r, dependencies=[Depends(current_user)])
+
+    @app.exception_handler(HTTPException)
+    async def http_error(request: Request, exc: HTTPException):
+        return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)
+
+    if FONTS.is_dir():  # the app's typeface, shared with the Streamlit app and the viewers
+        app.mount("/fonts", StaticFiles(directory=FONTS), name="fonts")
+    if serve_web and WEB.is_dir():
+        app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def spa(path: str, user: User = Depends(current_user)):
+            if path.startswith("api/"):
+                raise HTTPException(404, "No such API route")
+            f = WEB / path
+            if path and f.is_file() and WEB in f.resolve().parents:
+                return FileResponse(f)
+            return FileResponse(WEB / "index.html", headers={"Cache-Control": "no-cache"})
+    return app
+
+
+app = create_app()
