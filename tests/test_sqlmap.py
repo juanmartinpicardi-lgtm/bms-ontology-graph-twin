@@ -24,6 +24,8 @@ def test_functions():
     assert t("SELECT 1 WHERE at >= datetime('now', ?)") == \
         "SELECT 1 WHERE at >= to_char(timezone('utc', now()) + CAST(%s AS interval), 'YYYY-MM-DD HH24:MI:SS')"
     assert "CAST('-3 days' AS interval)" in t("SELECT datetime('now', '-3 days')")
+    assert t("SELECT 1 WHERE created_at >= date('now')") == \
+        "SELECT 1 WHERE created_at >= to_char(timezone('utc', now()), 'YYYY-MM-DD')"
     assert t("SELECT json_extract(attrs, '$.template') FROM nodes") == \
         "SELECT ((attrs)::jsonb ->> 'template') FROM nodes"
     assert t("SELECT json_array_length(log) FROM chats") == "SELECT json_array_length((log)::json) FROM chats"

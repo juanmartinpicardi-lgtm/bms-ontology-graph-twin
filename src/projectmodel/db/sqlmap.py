@@ -6,6 +6,7 @@ goes through `translate` first. It knows the handful of SQLite habits this code 
     ?                                   -> %s (and a literal % -> %%, for the driver)
     datetime('now')                     -> the same 'YYYY-MM-DD HH:MM:SS' text, in UTC
     datetime('now', ?) or ('-3 days')   -> the same, shifted (the shift read as a Postgres interval)
+    date('now')                         -> today as 'YYYY-MM-DD', in UTC
     json_extract(col, '$.key')          -> (col::jsonb ->> 'key')
     json_array_length(col)              -> json_array_length(col::json)
     INSERT OR IGNORE INTO t ...         -> INSERT INTO t ... ON CONFLICT DO NOTHING
@@ -29,6 +30,7 @@ from collections.abc import Callable
 NOW = "to_char(timezone('utc', now()), 'YYYY-MM-DD HH24:MI:SS')"
 
 _PRE = [
+    (re.compile(r"(?<![\w.])date\(\s*'now'\s*\)", re.I), "to_char(timezone('utc', now()), 'YYYY-MM-DD')"),
     (re.compile(r"datetime\(\s*'now'\s*\)", re.I), NOW),
     (re.compile(r"datetime\(\s*'now'\s*,\s*(\?|'[^']*')\s*\)", re.I),
      r"to_char(timezone('utc', now()) + CAST(\1 AS interval), 'YYYY-MM-DD HH24:MI:SS')"),
