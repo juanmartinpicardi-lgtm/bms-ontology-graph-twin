@@ -1,0 +1,53 @@
+// The left menu: the same pages as the Streamlit app (src/projectmodel/app/main.py), in the same groups. Pages that
+// have moved open here; the others say so and open in the current app until they move (`later`).
+import {
+  Bot, BookOpen, Box, Building2, CheckCheck, CircleCheckBig, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
+  Network, Orbit, Package, Plus, Route, Shapes, Sparkles, StickyNote, Table2, Users, Workflow, Zap, type LucideIcon,
+} from "lucide-react";
+
+export const STREAMLIT = (import.meta.env.VITE_STREAMLIT_URL as string | undefined) ?? "https://bms-ontology-graph-twin.streamlit.app";
+
+export type Item = { key: string; title: string; icon: LucideIcon; later?: string; hint?: string };
+
+export const OVERVIEW: Item[] = [
+  { key: "idea", title: "The idea", icon: Sparkles, later: "" },
+  { key: "why", title: "Why it matters", icon: Zap, later: "why-it-matters" },
+  { key: "how", title: "How it works", icon: Workflow, later: "how-it-works" },
+  { key: "architecture", title: "Architecture", icon: Network, later: "architecture" },
+  { key: "ontology", title: "Ontology", icon: Shapes, later: "ontology" },
+  { key: "roadmap", title: "Roadmap", icon: Route, later: "roadmap" },
+  { key: "complete", title: "Complete graph", icon: CircleCheckBig, later: "complete-graph" },
+  { key: "tour", title: "Agent tour", icon: Bot, later: "agent-tour" },
+];
+
+export const PROJECTS: Item[] = [
+  { key: "projects", title: "All projects", icon: Building2 },
+  { key: "setup", title: "Add a building", icon: Plus },
+];
+
+// One project's pages, in the Streamlit order; Review is new here (it was inside the setup and the tree).
+export const PROJECT_PAGES: Item[] = [
+  { key: "twin", title: "Digital twin", icon: Layers, hint: "The building in 3D" },
+  { key: "location", title: "Location", icon: MapPin, later: "location" },
+  { key: "tree", title: "Tree", icon: ListTree, hint: "Equipment, points and provenance" },
+  { key: "graph", title: "Graph 3D", icon: Orbit, hint: "The knowledge graph in 3D" },
+  { key: "equipment", title: "Equipments", icon: Box, hint: "One unit at a time, its points pinned" },
+  { key: "review", title: "Review", icon: CheckCheck, hint: "Accept, fix or reject what the machine proposed" },
+  { key: "graphics", title: "Graphics", icon: Gauge, later: "graphics" },
+  { key: "sequences", title: "Sequences", icon: Workflow, later: "sequences" },
+  { key: "data", title: "Data tables", icon: Table2, later: "data" },
+  { key: "documents", title: "Documentation", icon: FolderOpen, hint: "Every document of the project" },
+  { key: "notes", title: "Notes", icon: StickyNote, later: "Notes" },
+  { key: "project-tribal", title: "Tribal knowledge", icon: Users, later: "project-tribal-knowledge" },
+];
+
+export const SHARED: Item[] = [
+  { key: "km", title: "Knowledge model", icon: BookOpen, later: "Knowledge_model" },
+  { key: "tribal", title: "Tribal knowledge", icon: Users, later: "tribal-knowledge" },
+  { key: "equipment-library", title: "Equipment library", icon: Package, later: "equipment-library", hint: "OEM equipment and their point lists, shared by every project" },
+];
+
+export const ALL_LATER = [...OVERVIEW, ...PROJECT_PAGES, ...SHARED].filter((i) => i.later !== undefined);
+
+export const projectPath = (project: string, page = "twin") => `/p/${project}/${page}`;
+export const DOC_ICON = FileText;

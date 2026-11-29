@@ -1,0 +1,354 @@
+"""The guided setup: a new building from its documents, one step at a time (intake/ does the work).
+
+    GET    /api/setup                                     buildings in progress, example projects, the steps
+    POST   /api/setup                                     {name, address, example}: a new building
+    GET    /api/setup/{slug}                              the building: location, each step's files, counts, staleness
+    DELETE /api/setup/{slug}                              remove it (its project, if finished, stays)
+    POST   /api/setup/{slug}/reset                        start over: uploads, facts and answers go
+    GET    /api/setup/{slug}/locate?q=                    places matching an address or a building name
+    POST   /api/setup/{slug}/location                     {location, confirmed_by}: where the building is
+    POST   /api/setup/{slug}/steps/{step}/files           upload (multipart, one or more files)
+    POST   /api/setup/{slug}/steps/{step}/example         add the example project's document for this step
+    DELETE /api/setup/{slug}/steps/{step}/files/{name}    remove a file (the step is read again)
+    POST   /api/setup/{slug}/steps/{step}/read            read the step: the reader's log streams (server-sent events)
+    GET    /api/setup/{slug}/facts?step=&status=          what was read, with every decision applied
+    GET    /api/setup/{slug}/questions?step=              what waits for a person
+    POST   /api/setup/{slug}/facts/{fact_id}/answer       {status: confirmed|rejected|fixed, value, field} or a spot
+                                                          check's {given, status}; {status: "undo"} takes it back
+    POST   /api/setup/{slug}/questions/accept-all         confirm what the readers proposed (spot checks stay)
+    GET    /api/setup/{slug}/score                        the readers against the answer key, when there is one
+    POST   /api/setup/{slug}/finish                       publish: the building becomes a project
+
+After every change the building's folder is saved to Cloud Storage when a bucket is set (db/blobs.py), so a restart
+loses nothing.
+"""
+from __future__ import annotations
+
+import os
+import threading
+from collections import Counter
+
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from pydantic import BaseModel
+
+from ..db.blobs import get_blobs
+from ..db.store import Store
+from ..intake import examples, score as scoring, steps
+from ..intake.publish import project_id as intake_project, publish
+from ..intake.state import Intake, list_intakes
+from .auth import User, current_user
+from .deps import changed, store
+from .stream import sse
+
+router = APIRouter(prefix="/api/setup", tags=["setup"])
+DOC_STEPS = [s for s in steps.STEPS if s.types]  # the five documents; the last step (review) reads nothing
+_locks: dict[str, threading.Lock] = {}
+
+
+def _lock(slug: str) -> threading.Lock:
+    return _locks.setdefault(slug, threading.Lock())
+
+
+def _open(slug: str) -> Intake:
+    it = Intake(slug)
+    if not it.s:
+        raise HTTPException(404, f"No building {slug} in the setup")
+    return it
+
+
+def _saved(it: Intake) -> None:
+    """The building's folder to the bucket (nothing to do without one)."""
+    get_blobs().save_dir(f"intake/{it.slug}")
+
+
+def _step_json(s) -> dict:
+    return {"id": s.id, "n": s.n, "title": s.title, "ask": s.ask, "types": list(s.types), "builds": s.builds,
+            "looks_for": s.looks_for, "needs": list(s.needs)}
+
+
+def _example_json(ex) -> dict:
+    return {"slug": ex.slug, "name": ex.name, "place": ex.place, "address": ex.address, "kind": ex.kind,
+            "owner": ex.owner, "blurb": ex.blurb, "notes": list(ex.notes),
+            "docs": {k: {"name": d.name, "what": d.what, "stand_in": d.stand_in} for k, d in ex.docs.items()}}
+
+
+def _counts(facts: list[dict]) -> dict:
+    c = Counter(f["status"] for f in facts)
+    return {"facts": len(facts), "confirmed": c["confirmed"], "proposed": c["proposed"], "rejected": c["rejected"],
+            "questions": sum(1 for f in facts if f["status"] == "proposed" and f.get("ask")),
+            "kinds": dict(Counter(f["kind"] for f in facts))}
+
+
+def building(it: Intake) -> dict:
+    ex = examples.get(it.example)
+    out_steps = []
+    for s in DOC_STEPS:
+        facts = it.facts(s.id)
+        d = ex.docs.get(s.id) if ex else None
+        out_steps.append({
+            **_step_json(s), "files": [{k: f[k] for k in ("name", "size", "sha256", "added")} for f in it.files(s.id)],
+            "done": it.done(s.id), "read_at": it.read_at(s.id) or None, "stale": steps.stale(it, s.id),
+            "log": it.log(s.id), **_counts(facts),
+            "example": None if not ex else (
+                {"name": d.name, "what": d.what, "stand_in": d.stand_in,
+                 "ready": examples.available(ex.slug, s.id)} if d else {"missing": examples.missing_note(s.id)})})
+    allf = it.facts()
+    published = it.s.get("published")
+    return {"slug": it.slug, "name": it.name, "address": it.s.get("address", ""), "location": it.location,
+            "example": _example_json(ex) if ex else None, "test": it.s.get("test", False),
+            "created": it.s.get("created"), "updated": it.s.get("updated"), "steps": out_steps,
+            "review": {**_counts(allf), "open_questions": len(it.open_questions()),
+                       "waiting": sum(1 for f in allf if f["status"] == "proposed" and not f.get("ask")),
+                       "answer_key": _answer_key(it)},
+            "published": published, "project": published["project"] if published else intake_project(it)}
+
+
+def _answer_key(it: Intake) -> str | None:
+    keys = scoring.answer_keys()
+    key = (it.example if it.example in keys else None) or next((k for k in keys if k.split("_")[0] in it.slug), None)
+    return key if key and key != "liberty_boe" else None  # the held-out set is never scored here (CLAUDE.md §5)
+
+
+# the list and the building -----------------------------------------------------------------------------------------
+
+@router.get("")
+def index() -> dict:
+    return {"buildings": list_intakes(), "examples": [_example_json(e) for e in examples.EXAMPLES.values()],
+            "steps": [_step_json(s) for s in steps.STEPS]}
+
+
+class NewBuilding(BaseModel):
+    name: str
+    address: str = ""
+    example: str | None = None
+
+
+@router.post("")
+def create(b: NewBuilding, user: User = Depends(current_user)) -> dict:
+    if not b.name.strip():
+        raise HTTPException(422, "Give the building a name.")
+    if b.example and not examples.get(b.example):
+        raise HTTPException(422, f"No example project {b.example}")
+    it = Intake.create(b.name.strip(), b.address.strip(), example=b.example)
+    _saved(it)
+    return building(it)
+
+
+@router.get("/{slug}")
+def get_building(slug: str) -> dict:
+    return building(_open(slug))
+
+
+@router.delete("/{slug}")
+def delete(slug: str, user: User = Depends(current_user)) -> dict:
+    it = _open(slug)
+    with _lock(slug):
+        it.delete()
+    get_blobs().save_dir(f"intake/{slug}")  # the folder is gone: so are its files in the bucket
+    return {"removed": slug}
+
+
+@router.post("/{slug}/reset")
+def reset(slug: str, user: User = Depends(current_user)) -> dict:
+    it = _open(slug)
+    with _lock(slug):
+        it.reset()
+    _saved(it)
+    return building(it)
+
+
+# location ------------------------------------------------------------------------------------------------------------
+
+@router.get("/{slug}/locate")
+def locate(slug: str, q: str) -> dict:
+    from ..locate import LocateError, get_geocoder, location_dict
+    _open(slug)
+    g = get_geocoder(os.environ.get("GOOGLE_MAPS_API_KEY") or None)
+    try:
+        return {"provider": g.name, "places": [location_dict(x) for x in g.search(q)]}
+    except LocateError as e:
+        raise HTTPException(502, str(e)) from e
+
+
+class Located(BaseModel):
+    location: dict
+    confirmed_by: str | None = None
+
+
+@router.post("/{slug}/location")
+def set_location(slug: str, b: Located, user: User = Depends(current_user)) -> dict:
+    it = _open(slug)
+    loc = b.location
+    if not {"address", "lat", "lng"} <= set(loc):
+        raise HTTPException(422, "A location needs an address, lat and lng.")
+    if loc.get("provider") not in ("google", "openstreetmap"):
+        raise HTTPException(422, "A location comes from a map search (Google or OpenStreetMap).")
+    with _lock(slug):
+        it.set_location(loc, b.confirmed_by or user.name)
+    _saved(it)
+    return building(it)
+
+
+# files and reading ---------------------------------------------------------------------------------------------------
+
+def _doc_step(step: str):
+    s = steps.BY_ID.get(step)
+    if not s or not s.types:
+        raise HTTPException(404, f"No document step {step}")
+    return s
+
+
+@router.post("/{slug}/steps/{step}/files")
+async def upload(slug: str, step: str, files: list[UploadFile] = File(...), user: User = Depends(current_user)) -> dict:
+    from .. import fileread
+    it, s = _open(slug), _doc_step(step)
+    added = []
+    for f in files:
+        data = await f.read()
+        try:
+            name, data = fileread.for_step(f.filename or "upload", data, s.types)
+        except fileread.NotForThisStep as e:
+            raise HTTPException(422, str(e)) from e
+        with _lock(slug):
+            it = Intake(slug)
+            it.add_file(step, name, data)
+        added.append(name)
+    _saved(it)
+    return {"added": added, "building": building(Intake(slug))}
+
+
+@router.post("/{slug}/steps/{step}/example")
+def use_example(slug: str, step: str, user: User = Depends(current_user)) -> dict:
+    it, _ = _open(slug), _doc_step(step)
+    if not examples.get(it.example):
+        raise HTTPException(422, "This building was not started from an example project.")
+    try:
+        path = examples.file_for(it.example, step)
+    except examples.ExampleError as e:
+        raise HTTPException(502, str(e)) from e
+    if path is None:
+        raise HTTPException(404, examples.missing_note(step))
+    with _lock(slug):
+        it = Intake(slug)
+        it.add_file(step, path.name, path.read_bytes())
+    _saved(it)
+    return {"added": [path.name], "building": building(it)}
+
+
+@router.delete("/{slug}/steps/{step}/files/{name}")
+def remove_file(slug: str, step: str, name: str, user: User = Depends(current_user)) -> dict:
+    _open(slug)
+    _doc_step(step)
+    with _lock(slug):
+        it = Intake(slug)
+        it.remove_file(step, name)
+        steps.run(it, step, lambda m: None)  # what is left is read again (nothing left: the step is cleared)
+    _saved(it)
+    return building(Intake(slug))
+
+
+@router.post("/{slug}/steps/{step}/read")
+def read(slug: str, step: str, user: User = Depends(current_user)):
+    """Read the step's files; each line of the reader's log is an event, then `done` with the fact count."""
+    _open(slug)
+    _doc_step(step)
+
+    def work(emit):
+        with _lock(slug):
+            it = Intake(slug)
+            n = steps.run(it, step, lambda line: emit("log", {"line": line}))
+        _saved(it)
+        return {"facts": n, "building": building(Intake(slug))}
+
+    return sse(work)
+
+
+# facts and answers ---------------------------------------------------------------------------------------------------
+
+def _fact_json(f: dict) -> dict:
+    return {k: f.get(k) for k in ("id", "kind", "label", "data", "src", "method", "conf", "step", "ask", "status",
+                                   "decided")}
+
+
+@router.get("/{slug}/facts")
+def facts(slug: str, step: str | None = None, status: str | None = None, kind: str | None = None) -> dict:
+    it = _open(slug)
+    fs = [f for f in it.facts(step, kind) if not status or f["status"] == status]
+    return {**_counts(fs), "count": len(fs), "facts": [_fact_json(f) for f in fs]}  # the list wins over the count
+
+
+@router.get("/{slug}/questions")
+def questions(slug: str, step: str | None = None) -> dict:
+    it = _open(slug)
+    qs = it.open_questions(step)
+    answered = [f for f in it.facts(step) if f.get("ask") and (f["method"] == "human" or f.get("decided"))]
+    return {"questions": [_fact_json(f) for f in qs], "answered": [_fact_json(f) for f in answered]}
+
+
+class Answer(BaseModel):
+    status: str  # confirmed | rejected | fixed | undo
+    value: object | None = None
+    field: str | None = None
+    given: object | None = None  # a spot check's answer
+    skipped: bool = False         # a spot check the person cannot tell
+
+
+@router.post("/{slug}/facts/{fact_id:path}/answer")
+def answer(slug: str, fact_id: str, a: Answer, user: User = Depends(current_user)) -> dict:
+    it = _open(slug)
+    f = it.fact(fact_id)
+    if f is None:
+        raise HTTPException(404, f"No fact {fact_id}")
+    spot = bool((f.get("ask") or {}).get("spot"))
+    result = None
+    with _lock(slug):
+        it = Intake(slug)
+        if a.status == "undo":
+            it.undo(fact_id)
+        elif spot and a.skipped:
+            it.decide(fact_id, "confirmed", spot={"skipped": True})
+        elif spot:
+            if a.status not in ("fixed", "rejected"):
+                raise HTTPException(422, "A spot check takes your answer (given) or a rejection.")
+            result = it.answer_spot(fact_id, a.given, a.status)
+        elif a.status in ("confirmed", "rejected"):
+            it.decide(fact_id, a.status)
+        elif a.status == "fixed":
+            it.decide(fact_id, "fixed", a.value, a.field)
+        else:
+            raise HTTPException(422, f"Unknown answer {a.status}")
+    _saved(it)
+    return {"fact": _fact_json(Intake(slug).fact(fact_id)), "spot_right": result}
+
+
+@router.post("/{slug}/questions/accept-all")
+def accept_all(slug: str, step: str | None = None, user: User = Depends(current_user)) -> dict:
+    with _lock(slug):
+        it = _open(slug)
+        qs = [f for f in it.open_questions(step) if not f["ask"].get("spot")]
+        for f in qs:
+            it.decide(f["id"], "confirmed")
+    _saved(it)
+    return {"confirmed": len(qs)}
+
+
+@router.get("/{slug}/score")
+def score(slug: str) -> dict:
+    it = _open(slug)
+    key = _answer_key(it)
+    if not key:
+        return {"answer_key": None, "rows": []}
+    return {"answer_key": key, "rows": scoring.score(it, key)}
+
+
+@router.post("/{slug}/finish")
+def finish(slug: str, request: Request, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
+    it = _open(slug)
+    if not any(it.done(x.id) for x in DOC_STEPS):
+        raise HTTPException(422, "Read at least one document first.")
+    with _lock(slug):
+        it = Intake(slug)
+        project = publish(it, s)
+    _saved(it)
+    changed(request)
+    return {"project": project, "building": building(it)}
