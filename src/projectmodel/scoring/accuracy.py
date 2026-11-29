@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 REPORTS = ROOT / "reports/eval"
 FLOOR = 85.0
 AUTO_TARGET = 98.0
-CLAUDE = ("opus", "fable", "sonnet", "haiku")
+CLAUDE = ("opus",)  # the only Claude model we use (ai/models.py)
 
 
 def _load(job: str, reports: Path) -> dict | None:
@@ -363,14 +363,12 @@ def build(reports: Path = REPORTS, not_enabled: dict[str, str] | None = None) ->
         if ov := opus_vs_gemini(j, not_enabled):
             j["opus"] = ov
     blockers = []
-    off = sorted(m for m in (not_enabled or {}) if m in ("opus", "fable"))
+    off = sorted(m for m in (not_enabled or {}) if m in CLAUDE)
     if off:
-        names = {"opus": "Opus 5.5", "fable": "Fable 5.2"}
-        blockers.append({"what": "Claude " + " and ".join(names[m] for m in off) + " not enabled on the GCP project",
-                         "models": off,
-                         "detail": "; ".join(f"{names[m]}: {(not_enabled or {})[m][:160]}" for m in off),
-                         "fix": "In the Cloud console: Vertex AI → Model Garden → enable the model (Fable also needs "
-                                "data sharing for Anthropic models on). Then run `scripts/eval.py all --fit`."})
+        blockers.append({"what": "Claude Opus 5.5 is not enabled on the GCP project", "models": off,
+                         "detail": (not_enabled or {})["opus"][:200],
+                         "fix": "In the Cloud console: Vertex AI → Model Garden → enable Claude Opus 5.5. Then run "
+                                "`scripts/eval.py all --fit`."})
     return {"date": date.today().isoformat(), "floor_pct": FLOOR, "auto_target_pct": AUTO_TARGET,
             "summary": {"jobs": len(jobs), "meet_floor": sum(j["meets_floor"] for j in jobs),
                         "auto_meets_target": sum(j["auto_meets_target"] for j in jobs),

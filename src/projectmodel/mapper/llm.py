@@ -4,8 +4,8 @@ The provider is given a short candidate list (never the full Brick list) and mus
 none. Providers:
 
   none     no calls, no cost; leftovers go to human review as they are (the default)
-  haiku    the `point_class` job in `projectmodel.ai` (Claude Haiku 5.5 on Vertex AI, escalating to Sonnet 5.5)
-  sonnet   the same job, starting on Sonnet 5.5 (for the bake-off)
+  vertex   the `point_class` job in `projectmodel.ai` (its default model on Vertex AI, escalating to Opus 5.5)
+  opus     the same job on Opus 5.5 (also argon, hydrogen, vote, vote:a+b: for the bake-off)
   vote     two models answer on their own (`ai.jobs.run_vote`): agreement raises the confidence, a split goes to review
 
 A provider that logs its own calls (`logs_calls = True`) is bound to the store, project and revision before the
@@ -168,8 +168,8 @@ class JobClassifier:
 def get_provider(name: str, km=None) -> LLMProvider:
     if name == "none":
         return NoLLM()
-    if name in ("haiku", "vertex", "point_class"):
+    if name in ("vertex", "point_class"):
         return JobClassifier(km)
-    if name in ("sonnet", "opus") or name.startswith("vote"):
+    if name in ("opus", "argon", "hydrogen") or name.startswith("vote"):
         return JobClassifier(km, model=name)
-    raise ValueError(f"unknown LLM provider {name!r}; use none, haiku, sonnet or vote")
+    raise ValueError(f"unknown LLM provider {name!r}; use none, vertex, opus, argon, hydrogen or vote")

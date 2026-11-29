@@ -13,7 +13,7 @@ from projectmodel.db.store import Node, Store
 TROOP = "troop-d-crime-lab"
 
 
-def log(store, project, job, cost, seconds=1.0, model="claude-haiku-5-5", ok=True, tokens=(100, 20, 0)):
+def log(store, project, job, cost, seconds=1.0, model="gemini-4-argon", ok=True, tokens=(100, 20, 0)):
     return store.log_llm_call(project, 0, "scripted", model, "{}", "{}", cost, seconds, job=job, prompt=f"{job}@1",
                               input_tokens=tokens[0], output_tokens=tokens[1], cached_tokens=tokens[2], ok=ok)
 
@@ -23,14 +23,14 @@ def store(tmp_path):
     s = Store(tmp_path / "kg.sqlite")
     log(s, f"intake:{TROOP}", "plan_meaning", 0.12, 40.0, "claude-opus-5-5")
     log(s, f"intake:{TROOP}", "plan_meaning", 0.09, 30.0, "claude-opus-5-5")
-    log(s, f"intake:{TROOP}", "sequence_read", 0.30, 20.0, "claude-sonnet-5-5")
+    log(s, f"intake:{TROOP}", "sequence_read", 0.30, 20.0, "gemini-4-hydrogen")
     log(s, f"intake:{TROOP}:submittal", "point_class", 0.004, 1.5)
     log(s, f"intake:{TROOP}:submittal", "point_class", 0.003, 1.0)
     log(s, f"intake:{TROOP}:bms", "point_class", 0.002, 2.0)
     log(s, f"intake:{TROOP}:bms", "point_bind", 0.001, 0.5, ok=False)  # a failed call is a row, and it is counted
     log(s, f"intake:{TROOP}", "point_class", 0.005, 1.0)  # logged before the step was recorded
     log(s, f"{TROOP}/documents", "document_digest", 0.02, 3.0)
-    log(s, f"{TROOP}/documents", "agent_chat", 0.05, 6.0, "claude-sonnet-5-5")
+    log(s, f"{TROOP}/documents", "agent_chat", 0.05, 6.0, "gemini-4-hydrogen")
     log(s, "alpha/names_paths", "point_class", 0.5, 9.0)  # another building
     log(s, "", "agent_chat", 0.016, 2.0)                  # no building
     return s
@@ -129,7 +129,7 @@ def test_real_calls_through_the_router_are_counted(tmp_path):
     """The path a setup takes: Router.call prices and logs the call, costs.py reads it back."""
     store = Store(tmp_path / "kg.sqlite")
     ok = json.dumps({"class": "Zone_Air_Temperature_Sensor", "confidence": 0.9, "why": "ZN-T"})
-    router = Router(AIConfig(project="test-project"), providers={"claude": Scripted([ok, ok, ok])})
+    router = Router(AIConfig(project="test-project"), providers={"gemini": Scripted([ok, ok, ok])})
     values = {"name": "ZN-T", "path": "VAV-2-14", "equipment_class": "VAV", "candidate_list":
               ["Zone_Air_Temperature_Sensor"], "candidates": "- Zone_Air_Temperature_Sensor"}
     for _ in range(3):

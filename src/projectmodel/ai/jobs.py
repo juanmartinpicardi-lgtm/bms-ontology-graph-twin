@@ -147,49 +147,50 @@ def _check_plan_meaning(out: Any, values: dict) -> str | None:
 
 
 JOBS: dict[str, Job] = {j.id: j for j in [
-    # Gemini reads the page image with our candidates (intake/plan_ai.py). Contender: Argon stands in while Claude is
-    # not enabled on the project (Sonnet, the spec's contender, answers 404 there in Nov 2026).
-    Job("plan_meaning", "Floor plans: meaning", "hydrogen", ("argon", "sonnet"), ("opus",), prompt="plan_meaning",
+    # Opus 5.5 is the only Claude model we use (ai/models.py): each Fable or Sonnet slot is Opus; a job that ran on
+    # Haiku (cheap, many calls) runs on its Gemini contender and escalates to Opus.
+    # Gemini reads the page image with our candidates (intake/plan_ai.py); Argon is the contender.
+    Job("plan_meaning", "Floor plans: meaning", "hydrogen", ("argon",), ("opus",), prompt="plan_meaning",
         schema=PLAN_MEANING_SCHEMA, check=_check_plan_meaning, max_tokens=16000, effort="low", status="built",
         people="Answer asks"),
-    Job("schedule_layout", "Schedules: draft a layout per firm", "opus", ("argon",), ("fable",),
+    Job("schedule_layout", "Schedules: draft a layout per firm", "opus", ("argon",), (),
         people="Approve the layout"),
-    # Contenders stand in while Claude is not enabled on our project: Hydrogen (the spec's contender; best on the
-    # Troop D bake-off, F1 87 vs Argon's 83, $0.03 a sequence), then Argon. Schema and check: intake/sequence_ai.py.
-    Job("sequence_read", "Sequences", "sonnet", ("hydrogen", "argon"), ("opus",), prompt="sequence_read",
+    # Contenders stand in when Opus does not answer: Hydrogen (the spec's contender; best Gemini on the Troop D
+    # bake-off), then Argon. Schema and check: intake/sequence_ai.py.
+    Job("sequence_read", "Sequences", "opus", ("hydrogen", "argon"), (), prompt="sequence_read",
         schema=_sequence_ai.SCHEMA, check=_sequence_ai.check, max_tokens=32000, effort="low", status="built",
         people="Confirm the logic"),
-    Job("submittal_read", "Controls submittal", "hydrogen", ("sonnet",), ("opus",), people="Answer asks"),
-    Job("bms_headers", "BMS export: unknown headers", None, (), ("haiku",)),
-    # Contender: the spec's (Jev, gpt-oss-20b) are not on our Vertex AI project yet; Argon stands in while Claude is
-    # not enabled (live: right class on the sample point, 4.7 s, $0.0023 a point vs Hydrogen's 17 s, $0.0037).
-    Job("point_class", "Point → class", "haiku", ("argon",), ("sonnet",), prompt="point_class", schema=POINT_CLASS_SCHEMA,
+    Job("submittal_read", "Controls submittal", "hydrogen", (), ("opus",), people="Answer asks"),
+    Job("bms_headers", "BMS export: unknown headers", None, (), ("opus",)),
+    # Argon (live: right class on the sample point, 4.7 s, $0.0023 a point vs Hydrogen's 17 s, $0.0037); the setup's
+    # vote adds Opus as the second family (ai/jobs.run_vote).
+    Job("point_class", "Point → class", "argon", (), ("opus",), prompt="point_class", schema=POINT_CLASS_SCHEMA,
         check=_check_point_class, max_tokens=1000, effort="low", status="built",
         people="Review below the threshold"),
-    Job("same_unit", "Same unit across documents", "haiku", people="Confirm"),
+    Job("same_unit", "Same unit across documents", "hydrogen", people="Confirm"),
     # W7: for a submittal point the rules could not bind, pick its BMS object from the device's free objects
-    # (intake/binding.py). Contenders stand in while Claude is not enabled on our project (Haiku and Sonnet 404).
-    Job("point_bind", "Point binding: submittal point to BMS object", "haiku", ("argon", "hydrogen"), ("sonnet",),
+    # (intake/binding.py). Hydrogen stands in when Argon does not answer.
+    Job("point_bind", "Point binding: submittal point to BMS object", "argon", ("hydrogen",), ("opus",),
         prompt="point_bind", schema=POINT_BIND_SCHEMA, check=_check_point_bind, max_tokens=1000, effort="low",
         status="built", people="Confirm below the threshold"),
-    Job("equipment_variant", "Equipment 3D: pick the variant", "haiku", ("hydrogen",)),
+    Job("equipment_variant", "Equipment 3D: pick the variant", "hydrogen"),
     # The learning loop (curator.py): the rules find repeated fixes and the patterns that cover them; the model only
-    # picks one of those patterns per candidate and phrases the proposal. Hydrogen stands in while Claude is off.
-    Job("memory_curator", "Memory curator", "sonnet", ("hydrogen", "argon"), ("opus", "fable"),
+    # picks one of those patterns per candidate and phrases the proposal. Hydrogen stands in when Opus is off.
+    Job("memory_curator", "Memory curator", "opus", ("hydrogen", "argon"), (),
         prompt="memory_curator", schema=MEMORY_CURATOR_SCHEMA, check=_check_memory_curator, max_tokens=4000,
         effort="low", status="built", people="Approve"),
-    Job("agent_chat", "Agent, text", "sonnet", ("argon",), ("opus",), prompt="agent_chat", max_tokens=16000,
+    Job("agent_chat", "Agent, text", "opus", ("argon",), (), prompt="agent_chat", max_tokens=16000,
         effort="low", status="built", people="Ask, correct, confirm writes"),
-    Job("agent_reason", "Agent, reasoning", "opus", ("argon",), ("fable",), prompt="agent_chat", max_tokens=32000,
+    Job("agent_reason", "Agent, reasoning", "opus", ("argon",), (), prompt="agent_chat", max_tokens=32000,
         effort="high", status="built"),
-    Job("name_resolve", "Name to entity, when rules are ambiguous", "haiku"),
+    Job("name_resolve", "Name to entity, when rules are ambiguous", "hydrogen"),
     Job("snapshot_question", "Snapshot and photo questions", "hydrogen"),
     # Any file a person gives (fileread.py reads it): the knowledge it teaches, each item quoting the file, for the
     # person to confirm (file_ai.py); and what a project document is, for the Documentation page.
     Job("knowledge_extract", "Knowledge from any file", "hydrogen", ("argon",), ("opus",), prompt="knowledge_extract",
         schema=_file_ai.KNOWLEDGE_SCHEMA, check=_file_ai.check_knowledge, max_tokens=8000, effort="low",
         status="built", people="Confirm each rule and note"),
-    Job("document_digest", "Documents: what a file is", "hydrogen", ("argon",), ("sonnet",), prompt="document_digest",
+    Job("document_digest", "Documents: what a file is", "hydrogen", ("argon",), ("opus",), prompt="document_digest",
         schema=_file_ai.DIGEST_SCHEMA, check=_file_ai.check_digest, max_tokens=3000, effort="low", status="built",
         people="Change the category if wrong"),
     # Equipment library (equipment_library/seek.py): a make and model's public documents read into a proposed entry,
@@ -197,7 +198,7 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("library_seek", "Equipment library: read a model's documents", "hydrogen", ("argon",), ("opus",),
         prompt="library_seek", schema=_library_seek.SCHEMA, check=_library_seek.check_seek, max_tokens=32000,
         effort="low", status="built", people="Approve the entry"),
-    Job("systest_scenario", "System test: scenario from a sentence", "sonnet", ("hydrogen", "argon"), ("opus",),
+    Job("systest_scenario", "System test: scenario from a sentence", "opus", ("hydrogen", "argon"), (),
         prompt="systest_scenario", schema=_systest_author.SCHEMA, check=_systest_author.check, max_tokens=6000,
         effort="low", status="built", people="Confirm the proposed scenario"),
 ]}
@@ -292,7 +293,7 @@ def run_job(job_id: str, values: dict, *, router: Router | None = None, store: S
 # agreement band is auto-accepted only when the dev sets show it is right that often.
 
 VOTE_KEYS = {"point_class": "class", "point_bind": "pick"}  # jobs that answer with one id
-VOTE_POOL = ("opus", "fable", "sonnet", "argon", "hydrogen", "haiku")  # strongest first, both families
+VOTE_POOL = ("opus", "argon", "hydrogen")  # strongest first, both families (Opus is our only Claude model)
 SPLIT_CAP = 0.5  # a disagreement never reaches auto-accept, whatever the calibration says
 
 

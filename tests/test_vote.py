@@ -36,9 +36,9 @@ def km():
 
 def test_pick_pair_takes_one_model_per_family_and_skips_models_that_are_off():
     r = Router(READY, providers={"claude": Scripted([]), "gemini": Scripted([])})
-    assert r.pick_pair(["opus", "fable", "argon", "hydrogen"]) == ["opus", "argon"]
-    r.not_enabled.update({"opus": "404", "fable": "403"})
-    assert r.pick_pair(["opus", "fable", "argon", "hydrogen"]) == ["argon", "hydrogen"]  # one family: two of it
+    assert r.pick_pair(["opus", "argon", "hydrogen"]) == ["opus", "argon"]
+    r.not_enabled.update({"opus": "404"})
+    assert r.pick_pair(["opus", "argon", "hydrogen"]) == ["argon", "hydrogen"]  # one family: two of it
     only_gemini = Router(READY, providers={"gemini": Scripted([])})  # a test router calls only its own providers
     assert only_gemini.pick_pair(["opus", "argon"]) == ["argon"]
 
@@ -159,7 +159,7 @@ def test_accuracy_page_picks_the_best_safe_row_and_says_why_below_the_floor(tmp_
     (tmp_path / "learning.json").write_text(json.dumps({"sets": ["alpha/names_paths"], "runs": [{
         "project": "alpha/names_paths", "fixed_points": 34, "overall": {
             "before": {"pct": 85.3}, "after": {"pct": 97.3}, "above_threshold_after": {"n": 1595, "pct": 98.8}}}]}))
-    page = accuracy.build(tmp_path, not_enabled={"opus": "404", "fable": "403"})
+    page = accuracy.build(tmp_path, not_enabled={"opus": "404"})
     alpha = next(j for j in page["jobs"] if j["job"] == "point_class:alpha/names_paths")
     assert alpha["best"].endswith("argon")  # the vote is better but its auto band is under 98%
     assert alpha["machine_pct"] == 84 and not alpha["meets_floor"] and alpha["status"] == "below"
@@ -167,7 +167,7 @@ def test_accuracy_page_picks_the_best_safe_row_and_says_why_below_the_floor(tmp_
     assert any("Claude" in c for c in alpha["closes"])
     learn = next(j for j in page["jobs"] if j["job"] == "learning")
     assert learn["status"] == "ok" and learn["why"] == []
-    assert page["blockers"] and page["blockers"][0]["models"] == ["fable", "opus"]
+    assert page["blockers"] and page["blockers"][0]["models"] == ["opus"]
     lines = []
     accuracy.print_page(page, lines.append)
     assert any("BLOCKER" in ln for ln in lines) and any("<- below" in ln for ln in lines)

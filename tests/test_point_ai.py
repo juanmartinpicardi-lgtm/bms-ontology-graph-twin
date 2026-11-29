@@ -23,8 +23,8 @@ def one_model(monkeypatch):
     monkeypatch.setenv("PM_AI_VOTE", "off")
 
 
-def router(*answers):
-    return Router(READY, providers={"claude": Scripted(list(answers))})
+def router(*answers):  # point_class runs on Argon (ai/jobs.py)
+    return Router(READY, providers={"gemini": Scripted(list(answers))})
 
 
 def point(device, short, desc, conf=0.75, io="AV"):  # a value object: the context rules leave its class alone
@@ -94,7 +94,7 @@ def test_answer_is_a_capped_llm_proposal_with_the_rules_guess_kept():
         d = f["data"]
         assert d["class"] == "Damper_Position_Command"
         assert d["rule_class"] == "Damper_Command" and d["rule_conf"] == 0.75
-        assert d["ai"]["why"].startswith("DPR-O") and d["ai"]["model"] == "haiku" and d["ai"]["calls"]
+        assert d["ai"]["why"].startswith("DPR-O") and d["ai"]["model"] == "argon" and d["ai"]["calls"]
         assert "Damper_Position_Command" in d["ai"]["candidates"]
     rows = store.conn.execute("SELECT job, model, input, output, cost_usd, latency_s, ok FROM llm_calls").fetchall()
     assert len(rows) == 1 and rows[0]["job"] == "point_class" and rows[0]["ok"] == 1
@@ -116,7 +116,7 @@ def test_agreeing_answer_keeps_the_higher_confidence_below_auto_accept():
 def test_no_fit_or_failure_keeps_the_rules_guess():
     facts = [point("VAVE-01", "DPR-O", "Damper Output"), point("VAVE-01", "X-1", "Mystery Thing", io="AV")]
     cache = {}
-    r = Router(READY, providers={"claude": Scripted([json.dumps({"class": None, "confidence": 0.2, "why": "no"}),
+    r = Router(READY, providers={"gemini": Scripted([json.dumps({"class": None, "confidence": 0.2, "why": "no"}),
                                                      ModelError("boom"), ModelError("boom"), ModelError("boom")])})
     s = point_ai.refine(facts, [], lambda m: None, project="t", cache=cache, router=r, store=Store(":memory:"))
     assert s["none"] == 1 and s["error"] == 1
@@ -145,7 +145,7 @@ def test_batching_and_candidate_lists(monkeypatch, tmp_path):
         threads.add(threading.get_ident())
         seen.append((job_id, values, project, store))
         out = {"class": values["candidate_list"][0], "confidence": 0.6, "why": "first candidate"}
-        return JobResult(job_id, out, "haiku", attempts=[{"model": "haiku", "call": len(seen), "problem": None}],
+        return JobResult(job_id, out, "argon", attempts=[{"model": "argon", "call": len(seen), "problem": None}],
                          cost_usd=0.001, latency_s=0.1)
 
     monkeypatch.setattr(jobs, "run_job", fake_run_job)

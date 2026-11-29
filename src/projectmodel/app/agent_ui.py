@@ -349,15 +349,15 @@ def show_packet(store, chips: list[Chip], state) -> None:
 
 
 # Routing and model, the two pills under the input. Route: how hard the agent thinks (auto: by the question, briefly,
-# or the reasoning model when asked to think it through). Model: auto lets the job pick (Sonnet 5.5 where it is
+# or the reasoning model when asked to think it through). Model: auto lets the job pick (Opus 5.5 where it is
 # enabled, else Gemini 4 Argon); a model picked here answers the whole turn.
 ROUTES = {"auto": ("Auto-route", "auto_awesome", "By the question: brief, or deep when you ask to think it through"),
           "quick": ("Quick", "bolt", "Thinks briefly: answers sooner"),
           "thorough": ("Thorough", "psychology", "Thinks longer: slower, for root causes")}
 ROUTE_EFFORT = {"auto": None, "quick": "low", "thorough": "high"}
-PICKS = ["auto", "argon", "hydrogen", "sonnet", "opus", "haiku"]
+PICKS = ["auto", "argon", "hydrogen", "opus"]
 PICK_NOTE = {"argon": "Steady: 4 to 9 s a step", "hydrogen": "Cheaper; speed varies a lot",
-             "sonnet": "Best balance", "opus": "Deepest reasoning", "haiku": "Fastest and cheapest"}
+             "opus": "Deepest reasoning"}
 
 
 def picks() -> list[str]:

@@ -37,9 +37,9 @@ HELD_OUT = {"liberty_boe"}
 # The bake-off's default models (plan-delivery §6.8 item 2): the strongest of both families, then the vote. A model
 # this GCP project has not enabled is skipped after one failed call and the report says why.
 BAKEOFF = {
-    "point_class": ["opus", "fable", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
-    "plan_meaning": ["opus", "fable", "argon", "hydrogen"],
-    "sequence_read": ["opus", "fable", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
+    "point_class": ["opus", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
+    "plan_meaning": ["opus", "argon", "hydrogen"],
+    "sequence_read": ["opus", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
 }
 
 

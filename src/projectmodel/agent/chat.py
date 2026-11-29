@@ -16,8 +16,9 @@ Citations (spec-agent §9, plan §6.1 "candidates in, ids out"): every [[id]] in
 in this conversation. After the answer, `check_citations` finds the ones that are not; when there are some, the model
 is asked once to rewrite the answer with tool ids only. What is left unverified is in TurnResult.bad_cites.
 
-Routing: Sonnet 5.5 at low effort by default; Opus 5.5 when the person asks to think it through, or once the turn
-needs more than HANDOVER tool hops (when that is another model). When the GCP project has not enabled a Claude model,
+Routing: Opus 5.5 (our only Claude model) at low effort by default; the reasoning job (high effort) when the person
+asks to think it through, or once the turn needs more than HANDOVER tool hops (when that is another model). When the
+GCP project has not enabled Opus,
 the job's contender (Gemini 4 Argon) takes over, with the same tools and history. A model picked in the dock answers
 the whole turn (when it is enabled). Every model call is logged by the router (job agent_chat or agent_reason).
 """
@@ -41,7 +42,7 @@ from ..ai.prompts import load_prompt
 from ..ai.providers import ModelError, ModelNotEnabled, ModelRequest, ModelUnavailable
 
 MAX_STEPS = 14       # model calls in one turn
-HANDOVER = 4         # tool hops on Sonnet before Opus takes over
+HANDOVER = 4         # tool hops on the chat model before the reasoning model takes over (when they differ)
 RESULT_CHARS = 30000  # diagnose on a large unit is ~20k characters
 REPAIRS = 1         # rewrites asked for when the answer cites ids no tool returned
 THINK = re.compile(r"(?i)\b(think (it|this) (through|over)|think about it|reason (it|this) out|step by step|"
@@ -257,7 +258,7 @@ class Agent:
             if job == "agent_chat" and hops >= HANDOVER and not pinned:
                 # Hand over to the reasoning model. When that is the same model (no Opus in this project: Argon
                 # both), stay on the chat job: thinking harder half way through costs time and adds little.
-                # A family that already answered "not enabled" (Sonnet 404: Claude is off here) is not tried again.
+                # A family that already answered "not enabled" (Opus 404: Claude is off here) is not tried again.
                 off = {get_model(k).family for k in self.router.not_enabled}
                 if (nxt := pick_model(self.router, "agent_reason")) != model and get_model(nxt).family not in off:
                     job, model = "agent_reason", nxt
@@ -322,7 +323,7 @@ class Agent:
 
 
 def pick_model(router: Router, job: str) -> str:
-    """The job's default model, or its contender when this GCP project has not enabled the default (Sonnet 5.5 ->
+    """The job's default model, or its contender when this GCP project has not enabled the default (Opus 5.5 ->
     Gemini 4 Argon for agent_chat)."""
     j = get_job(job)
     return router.first_enabled([m for m in (j.default, *j.contender) if m])

@@ -34,19 +34,24 @@ class Model:
         return round(usd / 1e6, 6)
 
 
+# Claude Opus 5.5 is the only Claude model we use (decided 2026-11-29): Fable, Sonnet and Haiku are not in MODELS, so no
+# job, bake-off, vote or picker can call them. Their prices stay in RETIRED for old llm_calls rows.
 MODELS: dict[str, Model] = {m.key: m for m in [
-    Model("fable", "claude", "claude-fable-5-2", "Claude Fable 5.2", 8.00, 40.00, 0.20),
     Model("opus", "claude", "claude-opus-5-5", "Claude Opus 5.5", 4.00, 20.00, 0.20),
-    Model("sonnet", "claude", "claude-sonnet-5-5", "Claude Sonnet 5.5", 2.00, 10.00, 0.10),
-    Model("haiku", "claude", "claude-haiku-5-5", "Claude Haiku 5.5", 0.10, 0.50),
     Model("hydrogen", "gemini", "gemini-4-hydrogen", "Gemini 4 Hydrogen", 1.50, 7.50),
     Model("argon", "gemini", "gemini-4-argon", "Gemini 4 Argon (price unconfirmed)", 2.50, 15.00),
+]}
+RETIRED: dict[str, Model] = {m.key: m for m in [
+    Model("fable", "claude", "claude-fable-5-2", "Claude Fable 5.2", 8.00, 40.00, 0.20),
+    Model("sonnet", "claude", "claude-sonnet-5-5", "Claude Sonnet 5.5", 2.00, 10.00, 0.10),
+    Model("haiku", "claude", "claude-haiku-5-5", "Claude Haiku 5.5", 0.10, 0.50),
 ]}
 
 
 def get_model(key: str) -> Model:
     if key not in MODELS:
-        raise KeyError(f"unknown model {key!r}; known: {sorted(MODELS)}")
+        why = " (retired: Opus 5.5 is the only Claude model we use)" if key in RETIRED else ""
+        raise KeyError(f"unknown model {key!r}{why}; known: {sorted(MODELS)}")
     return MODELS[key]
 
 

@@ -175,7 +175,7 @@ def test_the_model_picks_an_option_and_phrases_it(mapped, km):
     router = Router(AIConfig(project="test"), providers={"claude": Scripted([json.dumps(answer)])})
     [p] = curator.propose(mapped, km, P, router=router)
     assert p["payload"]["chosen"] == oid and p["payload"]["title"] == "VAV occupied status is a command"
-    assert p["checks"]["phrased_by"] == "sonnet" and p["payload"]["entry"]["class"] == WANT
+    assert p["checks"]["phrased_by"] == "opus" and p["payload"]["entry"]["class"] == WANT
     calls = mapped.conn.execute("SELECT job, ok FROM llm_calls").fetchall()
     assert [tuple(r) for r in calls] == [("memory_curator", 1)]
 
