@@ -274,7 +274,7 @@ def _fact_json(f: dict) -> dict:
 def facts(slug: str, step: str | None = None, status: str | None = None, kind: str | None = None) -> dict:
     it = _open(slug)
     fs = [f for f in it.facts(step, kind) if not status or f["status"] == status]
-    return {"facts": [_fact_json(f) for f in fs], **_counts(fs)}
+    return {**_counts(fs), "count": len(fs), "facts": [_fact_json(f) for f in fs]}  # the list wins over the count
 
 
 @router.get("/{slug}/questions")

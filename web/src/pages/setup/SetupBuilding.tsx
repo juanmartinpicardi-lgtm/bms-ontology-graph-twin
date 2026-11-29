@@ -48,7 +48,7 @@ export function SetupBuilding() {
   const doc = b.steps.find((s) => s.id === current);
 
   return (
-    <div className="page" style={{ flexDirection: "row", gap: 18, alignItems: "flex-start" }}>
+    <div className="page" style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
       <aside className="card" style={{ width: 250, flex: "none", padding: 10, position: "sticky", top: 0 }}>
         <div style={{ padding: "6px 8px 10px" }}>
           <b>{b.name}</b>
@@ -173,7 +173,7 @@ function DocStep({ b, s, base, slug, set, refresh, next }: {
       <div>
         <div className="xs mute" style={{ textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600 }}>Step {s.n}</div>
         <h2>{s.title}</h2>
-        <p className="mute small" style={{ maxWidth: 720 }}>{s.ask} It looks for {s.looks_for}; it builds {s.builds}.</p>
+        <p className="mute small" style={{ maxWidth: 720 }}>{s.ask}{/[.?!]$/.test(s.ask.trim()) ? "" : "."} It looks for {s.looks_for}; it builds {s.builds}.</p>
         {s.needs.length > 0 && <p className="xs mute">Reads best after: {s.needs.join(", ")}.</p>}
       </div>
 

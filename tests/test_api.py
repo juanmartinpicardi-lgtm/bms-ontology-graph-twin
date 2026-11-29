@@ -184,7 +184,7 @@ def test_guided_setup_from_start_to_project(client):
     assert step["done"] and step["facts"] == done[1]["facts"]
 
     facts = client.get(f"/api/setup/{slug}/facts", params={"step": "bms"}).json()
-    assert facts["facts"] == done[1]["facts"]
+    assert len(facts["facts"]) == facts["count"] == done[1]["facts"] and facts["facts"][0]["step"] == "bms"
     qs = client.get(f"/api/setup/{slug}/questions").json()["questions"]
     if qs:
         f = qs[0]
