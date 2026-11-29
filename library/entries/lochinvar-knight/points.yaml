@@ -1,0 +1,412 @@
+points:
+- name: Boiler Enable / Room Th. 1
+  object: BV:0
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Boiler Enable / Room Th. 1
+  document: d1
+  page: 17
+  confidence: 0.9
+- name: Room Th.2
+  object: BV:1
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Room Th.2
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Room Th.3
+  object: BV:2
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Room Th.3
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Tank Thermostat
+  object: BV:4
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Tank Thermostat
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Flow Switch
+  object: BI:1
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Flow Switch
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Gas Pressure Switch
+  object: BI:2
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Gas Pressure Switch
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Louver Proving Switch
+  object: BI:3
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Louver Proving Switch
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Air Pressure Switch
+  object: BI:4
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Air Pressure Switch
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Blocked Drain Switch
+  object: BI:5
+  protocol: bacnet
+  class: Alarm
+  access: R
+  description: Blocked Drain Switch
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Auto Reset High Limit
+  object: BI:6
+  protocol: bacnet
+  class: Alarm
+  access: R
+  description: Auto Reset High Limit
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Flame
+  object: BI:7
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Flame
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: Room Thermostat 1
+  object: BI:8
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Room Thermostat 1
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Tank Thermostat
+  object: BI:9
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Tank Thermostat
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Room Thermostat 2
+  object: BI:23
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Room Thermostat 2
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Run Time Contacts
+  object: BI:32
+  protocol: bacnet
+  class: Run_Status
+  access: R
+  description: Run Time Contacts
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: Alarm Contacts
+  object: BI:33
+  protocol: bacnet
+  class: Alarm
+  access: R
+  description: Alarm Contacts
+  document: d1
+  page: 17
+  confidence: 0.9
+- name: Boiler Pump
+  object: BI:34
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Boiler Pump
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: DHW Pump
+  object: BI:35
+  protocol: bacnet
+  class: Status
+  access: R
+  description: DHW Pump
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: Louver Relay
+  object: BI:36
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Louver Relay
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Gas Valve
+  object: BI:37
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Gas Valve
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: System Pump
+  object: BI:38
+  protocol: bacnet
+  class: Status
+  access: R
+  description: System Pump
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: BI Inputs 0 - 15
+  object: AI:0
+  protocol: bacnet
+  class: Status
+  access: R
+  description: BI Inputs 0 - 15
+  document: d1
+  page: 17
+  confidence: 0.6
+- name: BI Inputs 16 - 31
+  object: AI:1
+  protocol: bacnet
+  class: Status
+  access: R
+  description: BI Inputs 16 - 31
+  document: d1
+  page: 17
+  confidence: 0.6
+- name: BI Inputs 32 - 47
+  object: AI:2
+  protocol: bacnet
+  class: Status
+  access: R
+  description: BI Inputs 32 - 47
+  document: d1
+  page: 17
+  confidence: 0.6
+- name: System / Cascade Setpoint
+  object: AI:3
+  protocol: bacnet
+  class: Leaving_Hot_Water_Temperature_Setpoint
+  units: Deg C
+  access: R
+  description: System / Cascade Setpoint
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: System Pump Speed
+  object: AI:4
+  protocol: bacnet
+  class: Speed_Sensor
+  units: Percent
+  access: R
+  description: System Pump Speed
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: Cascade Total Power
+  object: AI:5
+  protocol: bacnet
+  class: Power_Sensor
+  units: Percent
+  access: R
+  description: Cascade Total Power
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: Cascade Current Power
+  object: AI:6
+  protocol: bacnet
+  class: Power_Sensor
+  units: Percent
+  access: R
+  description: Cascade Current Power
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: Outlet Setpoint
+  object: AI:7
+  protocol: bacnet
+  class: Leaving_Hot_Water_Temperature_Setpoint
+  units: Deg C
+  access: R
+  description: Outlet Setpoint
+  document: d1
+  page: 17
+  confidence: 0.9
+- name: Outlet Temperature
+  object: AI:8
+  protocol: bacnet
+  class: Leaving_Hot_Water_Temperature_Sensor
+  units: Deg C
+  access: R
+  description: Outlet Temperature
+  document: d1
+  page: 17
+  confidence: 0.95
+- name: Inlet Temperature
+  object: AI:9
+  protocol: bacnet
+  class: Entering_Hot_Water_Temperature_Sensor
+  units: Deg C
+  access: R
+  description: Inlet Temperature
+  document: d1
+  page: 17
+  confidence: 0.95
+- name: Flue Temperature
+  object: AI:10
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: Deg C
+  access: R
+  description: Flue Temperature
+  document: d1
+  page: 18
+  confidence: 0.9
+- name: Firing Rate
+  object: AI:11
+  protocol: bacnet
+  class: Sensor
+  units: Percent
+  access: R
+  description: Firing Rate
+  document: d1
+  page: 18
+  confidence: 0.7
+- name: Boiler Pump Speed
+  object: AI:12
+  protocol: bacnet
+  class: Speed_Sensor
+  units: Percent
+  access: R
+  description: Boiler Pump Speed
+  document: d1
+  page: 18
+  confidence: 0.8
+- name: Boiler Status Code
+  object: AI:13
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Boiler Status Code
+  document: d1
+  page: 18
+  confidence: 0.9
+- name: Boiler Blocking Code
+  object: AI:14
+  protocol: bacnet
+  class: Fault_Status
+  access: R
+  description: Boiler Blocking Code
+  document: d1
+  page: 18
+  confidence: 0.8
+- name: Boiler Lockout Code
+  object: AI:15
+  protocol: bacnet
+  class: Fault_Status
+  access: R
+  description: Boiler Lockout Code
+  document: d1
+  page: 18
+  confidence: 0.9
+- name: Configuration
+  object: AV:0
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Configuration
+  document: d1
+  page: 18
+  confidence: 0.8
+- name: BV 0-4
+  object: AV:1
+  protocol: bacnet
+  class: Command
+  access: RW
+  description: BV 0-4
+  document: d1
+  page: 18
+  confidence: 0.7
+- name: 0-10V BMS Input
+  object: AV:2
+  protocol: bacnet
+  class: Command
+  units: Percent
+  access: RW
+  description: 0-10V BMS Input
+  document: d1
+  page: 18
+  confidence: 0.7
+- name: Tank Setpoint
+  object: AV:3
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: Deg C
+  access: RW
+  description: Tank Setpoint
+  document: d1
+  page: 18
+  confidence: 0.9
+- name: Tank Temperature
+  object: AV:4
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: Deg C
+  access: RW
+  description: Tank Temperature
+  document: d1
+  page: 18
+  confidence: 0.9
+- name: Outdoor Temperature
+  object: AV:5
+  protocol: bacnet
+  class: Outside_Air_Temperature_Sensor
+  units: Deg C
+  access: RW
+  description: Outdoor Temperature
+  document: d1
+  page: 18
+  confidence: 0.95
+- name: System Supply Temperature
+  object: AV:6
+  protocol: bacnet
+  class: Leaving_Hot_Water_Temperature_Sensor
+  units: Deg C
+  access: RW
+  description: System Supply Temperature
+  document: d1
+  page: 18
+  confidence: 0.85

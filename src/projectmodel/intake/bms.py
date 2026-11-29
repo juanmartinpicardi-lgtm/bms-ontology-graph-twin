@@ -35,6 +35,8 @@ COLUMNS = {  # first match wins; Metasys, Niagara and generic BACnet export head
     "device_instance": ["device instance", "device id", "dev. inst.", "device instance number"],
     "trunk": ["trunk", "network", "field bus", "fieldbus", "bus"],
     "address": ["address", "mac address", "mstp address", "ms/tp address"],
+    "vendor_id": ["vendor id", "vendor identifier", "vendor_id", "vendor-identifier"],  # equipment library (D2)
+    "model_name": ["model name", "model", "model_name", "model-name"],
 }
 
 
@@ -175,8 +177,16 @@ def _int(text: str) -> int | str | None:
 def _bacnet_device(r: dict, col: dict) -> dict:
     """The device's BACnet instance, trunk and address, where the export has those columns."""
     out = {"instance": _int(_cell(r, col, "device_instance")), "trunk": _cell(r, col, "trunk") or None,
-           "address": _int(_cell(r, col, "address"))}
+           "address": _int(_cell(r, col, "address")),
+           # BACnet vendor id and model name, for the equipment library's make-and-model evidence (D2). A device
+           # written like "AHU-1 (FAC4911 + IOM4711)" carries its controller's model in parentheses.
+           "vendor_id": _int(_cell(r, col, "vendor_id")), "model_name": _cell(r, col, "model_name") or _paren(r, col)}
     return {k: v for k, v in out.items() if v is not None}
+
+
+def _paren(r: dict, col: dict) -> str | None:
+    m = re.search(r"\(([^)]+)\)\s*$", _cell(r, col, "device") or "")
+    return m.group(1).strip() if m else None
 
 
 def _bacnet_object(r: dict, col: dict) -> dict:

@@ -1,0 +1,23 @@
+id: temtrol-ahu-model-to-confirm
+kind: model
+manufacturer: Temtrol
+family: ahu
+model_family: Temtrol ahu
+brick_class: AHU
+template: ahu
+model_codes: []
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: troop_d
+  unit: AHU01
+  file: 2_equipment_schedules.pdf
+  page: 1
+notes: 'The schedule names the make only: the model is still to confirm.'

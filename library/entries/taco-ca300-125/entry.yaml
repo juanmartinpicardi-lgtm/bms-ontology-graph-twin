@@ -1,0 +1,24 @@
+id: taco-ca300-125
+kind: model
+manufacturer: Taco
+family: hydronic_specialty
+model_family: Taco CA300-125
+brick_class: Equipment
+template: null
+model_codes:
+- CA300-125
+capacity: {}
+protocols: []
+bacnet_vendor_id: 1020
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: msu_mbb
+  unit: ET-1
+  file: MSU_schedules_M101-M102_M401.pdf
+  page: 2
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

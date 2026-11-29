@@ -1,0 +1,20 @@
+id: representative-vfd
+kind: representative
+manufacturer: ''
+family: vfd
+model_family: Representative vfd
+brick_class: Variable_Frequency_Drive
+template: null
+model_codes: []
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: approved
+approved_by: 'rule: family with no template'
+proposed_by:
+  method: template
+  by: seed
+  date: '2026-11-28'
+seen_in: []
+notes: Stands in for a unit with no make or model in its documents. Good for controls diagrams and estimates; not for field
+  wiring.

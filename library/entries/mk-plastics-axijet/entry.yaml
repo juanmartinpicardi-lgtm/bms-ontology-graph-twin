@@ -1,0 +1,24 @@
+id: mk-plastics-axijet
+kind: model
+manufacturer: MK Plastics
+family: exhaust_fan
+model_family: MK Plastics AXIJET
+brick_class: Exhaust_Fan
+template: exhaust_fan
+model_codes:
+- AXIJET
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: itd_d1_lab
+  unit: LEF-1
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 2
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

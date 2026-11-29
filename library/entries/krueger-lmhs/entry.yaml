@@ -1,0 +1,172 @@
+id: krueger-lmhs
+kind: model
+manufacturer: Krueger
+family: vav
+model_family: Krueger LMHS
+brick_class: VAV
+template: vav
+model_codes:
+- LMHS
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: troop_d
+  unit: VAV01
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV02
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV03
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV04
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV05
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV06
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV07
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV08
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV09
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV10
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV11
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV12
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV13
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV14
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV15
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV16
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV17
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV18
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAV19
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE01
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE02
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE03
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE04
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE05
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE06
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE07
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE08
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE09
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE10
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE11
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE12
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE13
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE14
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE15
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE16
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE17
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE18
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: VAVE19
+  file: 2_equipment_schedules.pdf
+  page: 1
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

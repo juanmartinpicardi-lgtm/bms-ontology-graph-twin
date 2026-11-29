@@ -1,0 +1,20 @@
+id: representative-chiller
+kind: representative
+manufacturer: ''
+family: chiller
+model_family: Representative chiller
+brick_class: Chiller
+template: chiller
+model_codes: []
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: approved
+approved_by: 'rule: built from knowledge model template chiller'
+proposed_by:
+  method: template
+  by: seed
+  date: '2026-11-28'
+seen_in: []
+notes: Stands in for a unit with no make or model in its documents. Good for controls diagrams and estimates; not for field
+  wiring.

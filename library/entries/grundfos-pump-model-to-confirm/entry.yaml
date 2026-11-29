@@ -1,0 +1,27 @@
+id: grundfos-pump-model-to-confirm
+kind: model
+manufacturer: Grundfos
+family: pump
+model_family: Grundfos pump
+brick_class: Pump
+template: pump
+model_codes: []
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: itd_d1_lab
+  unit: BP-1
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: BP-2
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+notes: 'The schedule names the make only: the model is still to confirm.'

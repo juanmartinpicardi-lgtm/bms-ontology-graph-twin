@@ -100,6 +100,8 @@ shared = [
     st.Page(APP / "views/knowledge_model.py", title="Knowledge model", icon=":material/account_tree:",
             url_path="Knowledge_model"),
     st.Page(APP / "views/tribal.py", title="Tribal knowledge", icon=":material/groups:", url_path="tribal-knowledge"),
+    st.Page(APP / "views/equipment_library.py", title="Equipment library", icon=":material/inventory_2:",
+            url_path="equipment-library"),
 ]
 
 page = st.navigation(overview + projects + this_project + shared, position="hidden")

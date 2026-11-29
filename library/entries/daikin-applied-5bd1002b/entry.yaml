@@ -1,0 +1,24 @@
+id: daikin-applied-5bd1002b
+kind: model
+manufacturer: Daikin Applied
+family: coil
+model_family: Daikin Applied 5BD1002B
+brick_class: HVAC_Equipment
+template: null
+model_codes:
+- 5BD1002B
+capacity: {}
+protocols: []
+bacnet_vendor_id: 3
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: itd_d1_lab
+  unit: HC-8
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 2
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

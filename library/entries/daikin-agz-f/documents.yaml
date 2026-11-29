@@ -1,0 +1,12 @@
+documents:
+- id: d1
+  type: protocol_guide
+  title: ENGINEERING SUBMITTAL DATA / ED 19131-1 / APRIL 2026
+  url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/ED 19131-1.pdf/
+  fetched: '2026-11-28'
+  version: ED 19131-1
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 48
+  local_path: data/library/oem/daikin-agz-f/ED_19131-1.pdf
+  gcs_path: gs://<project-bucket>/library/oem/daikin-agz-f/ED_19131-1.pdf
+  sha256: cee0226e2e4c0ffdb7aee06d7f3d327c7585212b0eb1f50c5f60fa8df9e17226
