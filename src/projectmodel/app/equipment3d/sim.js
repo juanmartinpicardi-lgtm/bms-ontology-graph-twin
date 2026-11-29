@@ -186,6 +186,7 @@ const Sim = (() => {
       case "firing_rate": return pl?.firing ?? 0;
       case "unit_run": return (pl || v || a).run ? 1 : 0;
       case "unit_power": return pl ? pl.power + (pl.run ? n(0.4) : 0) : 0;
+      case "unit_current": return pl ? pl.power * 1.4 + (pl.run ? n(0.5) : 0) : 0;
       case "pump_speed": return pl?.speed ?? 0;
       case "pump_freq": return pl?.freq ?? 0;
       case "pump_dp": return pl?.dp ?? 0;

@@ -1,0 +1,19 @@
+blind_id,name,path
+rtu-001,RTU-1 Supply Air Temp,Roof/RTU-1
+rtu-002,RTU-1 Supply Air Temp Sp,Roof/RTU-1
+rtu-003,RTU-1 Return Air Temp,Roof/RTU-1
+rtu-004,RTU-1 Mixed Air Temp,Roof/RTU-1
+rtu-005,RTU-1 Outside Air Temp,Roof/RTU-1
+rtu-006,RTU-1 Zone Temp,Roof/RTU-1
+rtu-007,RTU-1 Zone Temp Sp,Roof/RTU-1
+rtu-008,RTU-1 Duct Static Pressure,Roof/RTU-1
+rtu-009,RTU-1 OA Damper Cmd,Roof/RTU-1
+rtu-010,RTU-1 Supply Fan Cmd,Roof/RTU-1
+rtu-011,RTU-1 Supply Fan Speed,Roof/RTU-1
+rtu-012,RTU-1 Supply Fan Status,Roof/RTU-1
+rtu-013,RTU-1 Cooling Stage 1 Cmd,Roof/RTU-1
+rtu-014,RTU-1 Cooling Stage 2 Cmd,Roof/RTU-1
+rtu-015,RTU-1 Heating Stage 1 Cmd,Roof/RTU-1
+rtu-016,RTU-1 Filter Status,Roof/RTU-1
+rtu-017,RTU-1 Occupancy Mode,Roof/RTU-1
+rtu-018,RTU-1 Alarm,Roof/RTU-1

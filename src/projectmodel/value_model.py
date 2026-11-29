@@ -156,8 +156,16 @@ def setpoint(cls: str) -> dict:
     return _spec("setpoint", None, 50, (0, 100), "constant", generic=True)
 
 
-def by_class(cls: str) -> dict:
-    """Spec for a point with no slot: its class family, with a neutral random walk."""
+WATER_SIDE = {"chiller", "boiler", "pump", "cooling_tower", "heat_exchanger", "plant"}
+
+
+def by_class(cls: str, template: str | None = None) -> dict:
+    """Spec for a point with no slot: its class family, with a neutral random walk. On water-side equipment a
+    pressure is pipe or refrigerant pressure (psi), not duct static (inH2O)."""
+    if "Pressure" in cls and template in WATER_SIDE and not cls.endswith("_Setpoint"):
+        return _spec("analog", PSI, 60, (0, 200), "generic")
+    if "Current" in cls:
+        return _spec("analog", "A", 40, (0, 100), "generic")
     if cls.endswith("_Setpoint"):
         return setpoint(cls)
     if cls.endswith("Status") and "Fan" in cls or cls in ("Run_Status", "On_Off_Status"):
@@ -192,7 +200,11 @@ def describe(cls: str | None, role: str | None, part: str | None = None, deck: s
     elif role and cls.endswith("_Setpoint"):
         spec = setpoint(cls)
     else:
-        spec = by_class(cls)
+        spec = by_class(cls, template)
+    if "Current" in cls and spec.get("unit") == "kW":  # a motor current filed in the power slot: amps, same load
+        # 460 V three-phase at 0.9 power factor: about 1.4 A per kW
+        spec.update(unit="A", base=round(spec["base"] * 1.4), range=[0, round(spec["range"][1] * 1.4)],
+                    driver="unit_current" if spec.get("driver") == "unit_power" else spec.get("driver"))
     if deck:
         spec["deck"] = deck
     spec["unit_source"] = "inferred"

@@ -107,12 +107,23 @@ src/projectmodel/app/equipment3d/
   sim.js         simulated values (§6)
 ```
 
-- **three.js**, pinned exact version from cdn.jsdelivr.net (e.g. `three@0.170.0`, ES modules via an import map),
+- **three.js**, pinned exact version from cdn.jsdelivr.net (e.g. `three@0.180.0`, ES modules via an import map),
   plus `OrbitControls` and `CSS2DRenderer` for labels from the same version.
 - The Python side inlines the JS modules into one HTML string (as `render_html` does today) so Streamlit's
   `st.iframe` and a standalone export both work with no server.
 - **Look and motion:** see §4.4. That section is the quality bar, not a nice-to-have.
 - **Missing required slot:** the part is drawn as a translucent **ghost** with a "expected, not found" pin.
+
+**Since D7 (Nov 2026):** three.js `0.180.0`, WebGPU renderer (`three.webgpu.js`) with WebGL 2 fallback
+(`?renderer=webgl` forces it); post-processing in TSL (ambient occlusion, bloom, FXAA); auto quality that steps down
+until it holds 60 fps and stays there. Modes on every page: explode, X-ray, section cut, flow, play/pause. Every viewer
+takes the postMessage commands in [viewer-commands.md](viewer-commands.md). Points with no anchor slot get a pin
+from `pin_rules` / `pin_fallback` in anchors.yaml (see [spec-plant-view.md](spec-plant-view.md)). Pins that find no
+free space fold to their dot. The plant view is in [spec-plant-view.md](spec-plant-view.md).
+
+**Render check:** `scripts/render_check.py` draws every builder and the plant in headless Chrome, measures load time
+and fps, and asks a vision model on Vertex AI (Gemini, logged in `llm_calls`, job `render_check`) to list what an
+engineer would find wrong next to the real unit. Fix, then run it again (`--only chiller pump`).
 
 ### 4.3 Labels and interaction
 

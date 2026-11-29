@@ -1,28 +1,84 @@
-// Scene, camera, lights, orbit controls, labels, theme and the animation loop.
-// The modules in this folder are inlined into one <script type="module"> by equipment_view.render_html, after the
-// three.js imports (THREE, OrbitControls, CSS2DRenderer, ...). Each module is one const, so they share one scope.
+// Scene, renderer, camera, lights, post-processing, the view modes (X-ray, section, explode, isolate, highlight),
+// camera presets, adaptive quality and the animation loop. Shared by the equipment and plant viewers.
+// The modules in this folder are inlined into one <script type="module"> by equipment_view.render_html (and
+// plant_view.render_html), after the three.js imports: THREE is the WebGPU build (three.webgpu.js), TSL the node
+// functions (three.tsl.js), plus OrbitControls, CSS2DRenderer, RoomEnvironment, RoundedBoxGeometry, ao, bloom, fxaa.
+// Each module is one const, so they share one scope.
+//
+// Renderer: three.js WebGPURenderer. It runs on WebGPU where the browser has it and falls back to its WebGL 2
+// backend by itself; `?renderer=webgl` forces the fallback (for comparisons and old GPUs).
 const Core = (() => {
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const theme = () => ({
-    bg: css("--bg"), text: css("--text"), muted: css("--muted"),
+    bg: css("--bg"), text: css("--text"), muted: css("--muted"), accent: css("--accent"),
     air: { outside: css("--air-outside"), return: css("--air-return"), mixed: css("--air-mixed"), supply: css("--air-supply") },
     shadow: parseFloat(css("--shadow")), bloom: parseFloat(css("--bloom")), exposure: parseFloat(css("--exposure")),
+    xray: css("--xray") || "#5fb8ff",
     dark: getComputedStyle(document.documentElement).colorScheme === "dark",
   });
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  function createViewer(container, labelLayer) {
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    renderer.setClearColor(0x000000, 0);  // transparent: the page background shows through, exactly --bg
+  // Quality steps, best first. The viewer starts at the best and steps down while the frame rate stays under 50 fps
+  // (and back up when there is room), so a laptop holds 60 fps and a desktop gets everything.
+  const QUALITY = [
+    { name: "ultra", dpr: 2, ao: true, bloom: true, shadows: true },
+    { name: "high", dpr: 1.5, ao: true, bloom: true, shadows: true },
+    { name: "medium", dpr: 1.25, ao: false, bloom: true, shadows: true },
+    { name: "low", dpr: 1, ao: false, bloom: false, shadows: false },
+  ];
+
+  // A soft floor: fine grid with a radial fade, drawn once on a canvas (no asset file).
+  function floorTexture(dark) {
+    const n = 1024, c = document.createElement("canvas");
+    c.width = c.height = n;
+    const g = c.getContext("2d");
+    const line = dark ? "rgba(140,190,255,0.07)" : "rgba(40,60,90,0.06)";
+    g.strokeStyle = line;
+    for (let i = 0; i <= 64; i++) {
+      g.lineWidth = i % 8 === 0 ? 1.6 : 0.8;
+      const p = i * n / 64;
+      g.beginPath(); g.moveTo(p, 0); g.lineTo(p, n); g.stroke();
+      g.beginPath(); g.moveTo(0, p); g.lineTo(n, p); g.stroke();
+    }
+    // radial fade to transparent, plus two thin rings (a stage under the equipment)
+    g.globalCompositeOperation = "destination-in";
+    const r = g.createRadialGradient(n / 2, n / 2, n * 0.05, n / 2, n / 2, n / 2);
+    r.addColorStop(0, "rgba(0,0,0,1)"); r.addColorStop(0.45, "rgba(0,0,0,0.6)"); r.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = r;
+    g.fillRect(0, 0, n, n);
+    g.globalCompositeOperation = "source-over";
+    g.strokeStyle = dark ? "rgba(120,180,255,0.10)" : "rgba(40,60,90,0.08)";
+    for (const k of [0.3, 0.42]) { g.lineWidth = 2; g.beginPath(); g.arc(n / 2, n / 2, n * k, 0, Math.PI * 2); g.stroke(); }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+
+  async function createViewer(container, labelLayer, { forceWebGL = false, inset = null } = {}) {
+    // inset: {top, bottom} in px of the view covered by panels; camera presets frame the model in the rest
+    inset ||= { top: 0, bottom: 0 };
+    forceWebGL ||= new URLSearchParams(location.search).get("renderer") === "webgl";
+    const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: false, forceWebGL });
     renderer.setPixelRatio(Math.min(2, devicePixelRatio));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
+    await renderer.init();
+    const backend = renderer.backend?.isWebGPUBackend ? "webgpu" : "webgl2";
 
     const labels = new CSS2DRenderer({ element: labelLayer });
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400);
+    // Everything drawn sits under one clipping group, so the section cut is one plane for the whole scene.
+    const root = new THREE.ClippingGroup();
+    const cutPlane = new THREE.Plane(V(-1, 0, 0), 0);
+    root.clippingPlanes = [cutPlane];
+    root.enabled = false;
+    root.clipShadows = true;
+    scene.add(root);
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 600);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
@@ -30,76 +86,115 @@ const Core = (() => {
     controls.autoRotateSpeed = 0.7;
     controls.maxPolarAngle = Math.PI * 0.495;  // stay above the floor
 
-    // Studio lighting: generated room environment (no asset file), one soft key light, a weak rim light.
+    // Image-based lighting from a generated studio room (no asset file), a soft key light with shadows, a cool rim.
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.32;
-    const key = new THREE.DirectionalLight(0xffffff, 2.6);
-    key.position.set(-5, 20, 6);
+    scene.environmentIntensity = 0.45;
+    const key = new THREE.DirectionalLight(0xffffff, 2.4);
+    key.position.set(-5, 20, 8);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
-    key.shadow.radius = 6;
+    key.shadow.radius = 5;
     key.shadow.bias = -0.0004;
-    key.shadow.normalBias = 0.02;
-    Object.assign(key.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 1, far: 60 });
+    key.shadow.normalBias = 0.03;
     scene.add(key, key.target);
-    const rim = new THREE.DirectionalLight(0xbcd2ff, 0.6);
+    const rim = new THREE.DirectionalLight(0xbcd2ff, 0.7);
     rim.position.set(14, 8, -12);
-    scene.add(rim);
+    const fill = new THREE.HemisphereLight(0xdfe9ff, 0x1a1d22, 0.35);
+    scene.add(rim, fill);
 
-    // Ground: shadow only, so it sits on the page background in either theme.
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200),
-      new THREE.ShadowMaterial({ opacity: 0.4 }));
+    // Floor: a shadow catcher plus the faded grid, so the equipment stands on something in either theme.
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.4 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
-    scene.add(ground);
+    ground.renderOrder = -2;
+    const grid = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
+    grid.rotation.x = -Math.PI / 2;
+    grid.position.y = 0.002;
+    grid.renderOrder = -1;
+    scene.add(ground, grid);
 
-    const composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, camera));
-    const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.45, 0.82);
-    // Bloom adds light but must keep the canvas transparent, or it paints the page background black.
-    Object.assign(bloom.blendMaterial, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-                                         blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
-    composer.addPass(bloom);
-    composer.addPass(new OutputPass());
+    // Post-processing (TSL): scene pass with normals -> ground-truth ambient occlusion (GTAO, half resolution) ->
+    // bloom on emissive status lights and flow -> output transform -> FXAA.
+    const post = new THREE.PostProcessing(renderer);
+    const scenePass = TSL.pass(scene, camera);
+    scenePass.setMRT(TSL.mrt({ output: TSL.output, normal: TSL.normalView }));
+    const sColor = scenePass.getTextureNode("output"), sDepth = scenePass.getTextureNode("depth"),
+          sNormal = scenePass.getTextureNode("normal");
+    const aoPass = ao(sDepth, sNormal, camera);
+    aoPass.resolutionScale = 0.5;
+    aoPass.radius.value = 0.35;
+    aoPass.thickness.value = 1;
+    const aoAmount = TSL.uniform(1), bloomAmount = TSL.uniform(0.6);
+    const lit = TSL.vec4(sColor.rgb.mul(TSL.mix(TSL.float(1), aoPass.getTextureNode().r, aoAmount)), sColor.a);
+    const bloomPass = bloom(lit, 0.6, 0.45, 0.85);
+    const graphs = {};
+    function buildGraph(q) {
+      const k = `${q.ao}|${q.bloom}`;
+      if (!graphs[k]) {
+        let n = q.ao ? lit : sColor;
+        if (q.bloom) n = n.add(bloomPass.mul(bloomAmount));
+        graphs[k] = fxaa(TSL.renderOutput(n));
+      }
+      post.outputColorTransform = false;
+      post.outputNode = graphs[k];
+      post.needsUpdate = true;
+    }
 
     const frameFns = [];
-    let model = null, P = theme(), fly = null;
+    let model = null, P = theme(), fly = null, qi = 0, xrayOn = false, explodeF = 0, isolated = null, highlighted = null;
+
+    function setQuality(i) {
+      qi = Math.max(0, Math.min(QUALITY.length - 1, i));
+      const q = QUALITY[qi];
+      renderer.setPixelRatio(Math.min(q.dpr, devicePixelRatio));
+      key.castShadow = q.shadows;
+      buildGraph({ ao: q.ao && !xrayOn && P.ao !== false, bloom: q.bloom && P.bloom > 0 });
+      resize();
+    }
 
     function applyTheme() {
       P = theme();
+      scene.background = new THREE.Color(P.bg);
       ground.material.opacity = P.shadow;
-      bloom.strength = P.bloom;
-      bloom.enabled = P.bloom > 0;  // bloom on a light page only greys it
+      bloomAmount.value = P.bloom;
       renderer.toneMappingExposure = P.exposure;
+      grid.material.map?.dispose();
+      grid.material.map = floorTexture(P.dark);
+      grid.material.needsUpdate = true;
+      xrayMat.color.set(P.xray);
+      edgeMat.color.set(P.xray);
+      setQuality(qi);
       model?.applyTheme?.(P);
     }
 
     function resize() {
       const w = container.clientWidth, h = container.clientHeight;
       renderer.setSize(w, h);
-      composer.setSize(w, h);
       labels.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
     addEventListener("resize", resize);
-    resize();
 
-    // Camera presets, relative to the model's bounds. "hero" is the three-quarter view from the front and above.
-    const DIRS = { hero: [-0.3, 0.36, 1], front: [0, 0.08, 1], top: [0, 1, 0.02], fit: [-0.3, 0.36, 1] };
+    // ---- camera presets, relative to the model's bounds ----------------------------------------------------------
+    // "hero" is the three-quarter view from the front and above.
+    const DIRS = { hero: [-0.3, 0.36, 1], front: [0, 0.08, 1], top: [0, 1, 0.02], side: [1, 0.12, 0.02],
+                   back: [0.35, 0.4, -1], iso: [1, 0.8, 1], fit: [-0.3, 0.36, 1] };
     // Camera on `dir` from the bounds' centre, just far enough that every corner of the bounds is in view.
-    function preset(name) {
-      const box = model.bounds, c = box.getCenter(new THREE.Vector3());
-      const dir = new THREE.Vector3(...(DIRS[name] || DIRS.hero)).normalize();
+    function preset(name, box = model.bounds) {
+      const c = box.getCenter(V(0, 0, 0));
+      const dir = V(...(DIRS[name] || DIRS.hero)).normalize();
       const fwd = dir.clone().negate(), right = fwd.clone().cross(camera.up).normalize(), up = right.clone().cross(fwd);
-      const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), th = tv * camera.aspect;
+      const H = container.clientHeight || innerHeight, free = Math.max(0.4, 1 - (inset.top + inset.bottom) / H);
+      const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * free, th = tv / free * camera.aspect;
       const margin = name === "fit" ? 1.12 : 1.04;
       // Centre the bounds on screen: shift the target to the middle of the corners' extent across the view.
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       const corners = [];
       for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
-        const d = new THREE.Vector3(x, y, z).sub(c);
+        const d = V(x, y, z).sub(c);
         corners.push(d);
         x0 = Math.min(x0, d.dot(right)); x1 = Math.max(x1, d.dot(right));
         y0 = Math.min(y0, d.dot(up)); y1 = Math.max(y1, d.dot(up));
@@ -111,12 +206,17 @@ const Core = (() => {
         const f = d.dot(fwd);
         dist = Math.max(dist, f + Math.abs(d.dot(right)) * margin / th, f + Math.abs(d.dot(up)) * margin / tv);
       }
+      // panels cover the top and bottom: move the camera so the model sits in the middle of the free band
+      const shift = (inset.bottom - inset.top) / H * dist * tv / free;
+      target.addScaledVector(up, -shift);
       return { pos: target.clone().addScaledVector(dir, dist), target };
     }
     let lastView = "hero", userMoved = false;
     controls.addEventListener("start", () => { userMoved = true; fly = null; });
     addEventListener("resize", () => { if (model && !userMoved && lastView) view(lastView, false); });
+    const flyTo = (to, secs = 0.8) => { fly = { from: camera.position.clone(), fromT: controls.target.clone(), to, t: 0, secs }; };
     function view(name, animate = true) {
+      if (!DIRS[name]) throw new Error(`unknown view ${name}; known: ${Object.keys(DIRS).join(", ")}`);
       lastView = name;
       userMoved = false;
       const to = preset(name);
@@ -126,44 +226,219 @@ const Core = (() => {
         controls.update();
         return;
       }
-      fly = { from: camera.position.clone(), fromT: controls.target.clone(), to, t: 0 };
+      flyTo(to);
     }
-
     // Fly to a point, keeping the current viewing direction, close enough to read its labels.
     function focus(p, dist = 7) {
       const dir = camera.position.clone().sub(controls.target).normalize();
       lastView = null;
-      fly = { from: camera.position.clone(), fromT: controls.target.clone(), to: { pos: p.clone().addScaledVector(dir, dist), target: p.clone() }, t: 0 };
+      flyTo({ pos: p.clone().addScaledVector(dir, dist), target: p.clone() });
     }
-
+    // Fly so that a box fills the view, from the current direction (or a named one).
+    function focusBox(box, dirName = null) {
+      const dir = dirName ? null : camera.position.clone().sub(controls.target).normalize();
+      if (dir) DIRS._cur = [dir.x, dir.y, dir.z];
+      const to = preset(dirName || "_cur", box);
+      lastView = null;
+      flyTo(to);
+    }
     // Zoom by a factor along the current line of sight, animated, within the orbit limits.
     function zoom(f) {
       const off = camera.position.clone().sub(controls.target);
       const d = THREE.MathUtils.clamp(off.length() * f, controls.minDistance, controls.maxDistance);
       lastView = null;
-      fly = { from: camera.position.clone(), fromT: controls.target.clone(),
-              to: { pos: controls.target.clone().addScaledVector(off.normalize(), d), target: controls.target.clone() }, t: 0 };
+      flyTo({ pos: controls.target.clone().addScaledVector(off.normalize(), d), target: controls.target.clone() });
+    }
+    // Set the camera exactly (an external caller restoring a view).
+    function setCamera({ position, target, fov } = {}, animate = true) {
+      if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      const to = { pos: position ? V(...position) : camera.position.clone(), target: target ? V(...target) : controls.target.clone() };
+      lastView = null;
+      if (animate) flyTo(to); else { camera.position.copy(to.pos); controls.target.copy(to.target); controls.update(); }
+    }
+
+    function fitLights(box) {
+      const c = box.getCenter(V(0, 0, 0)), s = box.getSize(V(0, 0, 0)), r = Math.max(s.x, s.z, s.y) * 0.75 + 2;
+      key.target.position.copy(c);
+      key.position.copy(c).add(V(-0.25, 1, 0.4).normalize().multiplyScalar(r * 2.2));
+      Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: r * 5 });
+      key.shadow.camera.updateProjectionMatrix();
+      key.shadow.mapSize.setScalar(r > 18 ? 4096 : 2048);
+      grid.scale.set(r * 2.6, r * 2.6, 1);
+      grid.position.set(c.x, 0.002, c.z);
+      aoPass.radius.value = THREE.MathUtils.clamp(s.length() * 0.02, 0.25, 0.9);
     }
 
     function setModel(m) {
       model = m;
+      if (m.group.parent !== root) root.add(m.group);
       model.bounds ??= new THREE.Box3().setFromObject(model.group);
       model.heroDistance = preset("hero").pos.distanceTo(preset("hero").target);
-      const s = model.bounds.getSize(new THREE.Vector3()).length();
+      const s = model.bounds.getSize(V(0, 0, 0)).length();
       controls.maxDistance = s * 2.5;
-      controls.minDistance = 1.5;
+      controls.minDistance = 1.2;
+      camera.far = Math.max(200, s * 6);
+      camera.updateProjectionMatrix();
+      fitLights(model.bounds);
       applyTheme();
     }
 
+    // ---- view modes ----------------------------------------------------------------------------------------------
+    // X-ray: shells turn into a fresnel glass in the theme's x-ray colour with their edges drawn; the parts that
+    // carry points, pipes, flow and sensors stay solid, so what the graph knows stands out.
+    const xrayMat = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
+                                                     blending: THREE.AdditiveBlending, toneMapped: false });
+    {
+      const f = TSL.float(1).sub(TSL.normalView.dot(TSL.positionViewDirection).abs()).pow(2.2);
+      xrayMat.colorNode = TSL.color(P.xray);
+      xrayMat.opacityNode = f.mul(0.55).add(0.035);
+      xrayMat.color = new THREE.Color(P.xray);
+      // the colour follows the theme through a uniform
+      const u = TSL.uniform(new THREE.Color(P.xray));
+      xrayMat.colorNode = u;
+      xrayMat.color = u.value;
+    }
+    const edgeMat = new THREE.LineBasicMaterial({ color: P.xray, transparent: true, opacity: 0.5, depthWrite: false,
+                                                  toneMapped: false });
+    const edgeCache = new Map();
+    const swapped = new Map();  // mesh -> original material
+    function solid(o) {
+      // what stays solid in X-ray / isolate: tagged functional, sensors, flow particles, pipes, and point parts
+      for (let n = o; n && n !== model.group; n = n.parent) {
+        if (n.userData.functional || n.userData.keep) return true;
+        if (n.name?.startsWith("sensor:")) return true;
+        if (model.pointParts?.has(n.name)) return true;
+      }
+      return o.isInstancedMesh && o.material?.emissiveIntensity > 0.5;  // particles and chevrons
+    }
+    function ghostMesh(o, keep) {
+      if (!o.isMesh || o === ground) return;
+      if (keep(o)) { restoreMesh(o); return; }
+      if (!swapped.has(o)) swapped.set(o, { mat: o.material, cast: o.castShadow });
+      o.material = xrayMat;
+      o.castShadow = false;
+      if (!o.isInstancedMesh && o.geometry?.attributes?.position?.count < 6000) {
+        let e = o.userData.edges;
+        if (!e) {
+          let g = edgeCache.get(o.geometry);
+          if (!g) { g = new THREE.EdgesGeometry(o.geometry, 28); edgeCache.set(o.geometry, g); }
+          e = o.userData.edges = new THREE.LineSegments(g, edgeMat);
+          e.raycast = () => {};
+          o.add(e);
+        }
+        e.visible = true;
+      }
+    }
+    function restoreMesh(o) {
+      const s = swapped.get(o);
+      if (s) { o.material = s.mat; o.castShadow = s.cast; swapped.delete(o); }
+      if (o.userData.edges) o.userData.edges.visible = false;
+    }
+    function applyGhosts() {
+      if (!model) return;
+      const isoSet = isolated && new Set(isolated);
+      const inIso = o => { for (let n = o; n; n = n.parent) if (isoSet.has(n)) return true; return false; };
+      const keep = isoSet ? (o => inIso(o)) : (o => solid(o));
+      const ghosting = xrayOn || !!isoSet;
+      model.group.traverse(o => { if (o.isMesh && !o.isLineSegments) (ghosting ? ghostMesh(o, keep) : restoreMesh(o)); });
+      setQuality(qi);
+    }
+    function setXray(on) { xrayOn = !!on; applyGhosts(); }
+    // Isolate: only these objects stay solid (a component chapter, a unit in the plant); null shows everything.
+    function isolate(objs) { isolated = objs && objs.length ? objs : null; applyGhosts(); }
+
+    // Highlight: the objects glow in the accent colour, pulsing, until cleared.
+    const glowMats = new Map();
+    function highlight(objs) {
+      for (const [o, mat] of glowMats) { if (o.material?.userData?.glow) o.material = mat; }
+      glowMats.clear();
+      highlighted = objs && objs.length ? objs : null;
+      if (!highlighted) return;
+      const accent = new THREE.Color(P.accent || "#1792e5");
+      for (const obj of highlighted) obj.traverse(o => {
+        if (!o.isMesh || o.isLineSegments || o.material === xrayMat || glowMats.has(o)) return;
+        const m = o.material.clone();
+        if (m.emissive) { m.emissive = accent.clone(); m.emissiveIntensity = 0.6; }
+        m.userData = { glow: true };
+        glowMats.set(o, o.material);
+        o.material = m;
+      });
+    }
+    frameFns.push(t => {
+      if (!highlighted) return;
+      const k = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 4));
+      for (const o of glowMats.keys()) if (o.material.userData?.glow && o.material.emissive) o.material.emissiveIntensity = k;
+    });
+
+    // Explode: parts move away from the model's centre (more sideways than up), the enclosure panels furthest, so
+    // the inside opens up. Point pins ride with their parts (they are children of the parts).
+    let explodeBase = null;
+    const SHELL = /casing|cabinet|enclosure|shell|housing_panel|front_wall|roof|door|panel_set|skin/;
+    function explodeTargets() {
+      const out = [], c = model.bounds.getCenter(V(0, 0, 0)), size = model.bounds.getSize(V(0, 0, 0)).length();
+      const push = (o, shell) => {
+        const b = new THREE.Box3().setFromObject(o);
+        if (b.isEmpty()) return;
+        const d = b.getCenter(V(0, 0, 0)).sub(c).multiply(V(1, 0.55, 1));
+        if (d.length() < size * 0.02) d.set(0, shell ? size * 0.1 : 0, shell ? size * 0.06 : 0);
+        out.push({ o, base: o.position.clone(), dir: o.parent.worldToLocal(o.getWorldPosition(V(0, 0, 0)).add(d)).sub(o.position), k: shell ? 1.6 : 1 });
+      };
+      for (const unit of model.explodeRoots?.() || [model.group]) {
+        for (const o of unit.children) {
+          if (o.isCSS2DObject || o.userData.noExplode) continue;
+          if (SHELL.test(o.name || "") && o.children.length > 1) { for (const ch of o.children) if (!ch.isCSS2DObject) push(ch, true); }
+          else push(o, false);
+        }
+      }
+      return out;
+    }
+    function setExplode(f) {
+      explodeF = THREE.MathUtils.clamp(+f || 0, 0, 1);
+      if (!model) return;
+      if (!explodeBase) { if (!explodeF) return; explodeBase = explodeTargets(); }
+      const e = explodeF * explodeF * (3 - 2 * explodeF) * 1.1;  // smoothstep
+      for (const t of explodeBase) t.o.position.copy(t.base).addScaledVector(t.dir, e * t.k);
+      if (!explodeF) { explodeBase = null; }
+      model.onExplode?.(explodeF);
+    }
+
+    // Section cut: one plane across the scene along x, y or z, at 0-1 of the model's extent; `flip` keeps the
+    // other side.
+    let section = { on: false, axis: "x", at: 0.5, flip: false };
+    function setSection(s = {}) {
+      section = { ...section, ...s };
+      const b = model.bounds, ax = section.axis;
+      const pos = b.min[ax] + (b.max[ax] - b.min[ax]) * section.at;
+      const n = V(0, 0, 0); n[ax] = section.flip ? 1 : -1;
+      cutPlane.normal.copy(n);
+      cutPlane.constant = section.flip ? -pos : pos;
+      root.enabled = !!section.on;
+      return section;
+    }
+    const clipped = p => root.enabled && cutPlane.distanceToPoint(p) < 0;
+
+    // ---- loop ----------------------------------------------------------------------------------------------------
     const clock = new THREE.Clock();
-    let running = true, raf = 0, frames = 0;
+    let running = true, frames = 0, adapt = { t: 0, n: 0, fps: 0, auto: true, lowFor: 0, highFor: 0 }, info = {};
     function frame() {
       if (!running) return;
-      raf = requestAnimationFrame(frame);
       frames++;
       const dt = Math.min(clock.getDelta(), 0.1), t = clock.elapsedTime;
+      // frame rate over half-second windows; step quality down below 50 fps, up again above 58 fps after a while
+      adapt.t += dt; adapt.n++;
+      if (adapt.t >= 0.5) {
+        adapt.fps = adapt.n / adapt.t;
+        adapt.t = 0; adapt.n = 0;
+        if (adapt.auto && !document.hidden) {
+          // Below 55 fps for 2 s: one step down, and never back above it (a level that could not hold 60 once will
+          // not later; going back up only to drop again shows as stutter). Above 58 for 10 s: try one step up.
+          if (adapt.fps < 55) { adapt.lowFor++; adapt.highFor = 0; } else if (adapt.fps > 58) { adapt.highFor++; adapt.lowFor = 0; }
+          if (adapt.lowFor >= 4 && qi < QUALITY.length - 1) { setQuality(qi + 1); adapt.lowFor = 0; adapt.cap = qi; }
+          if (adapt.highFor >= 20 && qi > (adapt.cap ?? 0)) { setQuality(qi - 1); adapt.highFor = 0; adapt.lowFor = -6; }
+        }
+      }
       if (fly) {
-        fly.t = Math.min(1, fly.t + dt / 0.8);
+        fly.t = Math.min(1, fly.t + dt / fly.secs);
         const e = fly.t < 0.5 ? 4 * fly.t ** 3 : 1 - (-2 * fly.t + 2) ** 3 / 2;
         camera.position.lerpVectors(fly.from, fly.to.pos, e);
         controls.target.lerpVectors(fly.fromT, fly.to.target, e);
@@ -172,26 +447,48 @@ const Core = (() => {
       controls.update();
       for (const f of frameFns) f(t, dt);
       model?.update?.(t, dt);
-      composer.render();
+      post.render();
       labels.render(scene, camera);
+      info = renderer.info?.render || {};
     }
+    renderer.setAnimationLoop(frame);
     // Pause rendering when the tab is hidden.
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) { running = false; cancelAnimationFrame(raf); }
-      else if (!running) { running = true; clock.getDelta(); frame(); }
+      if (document.hidden) { running = false; renderer.setAnimationLoop(null); }
+      else if (!running) { running = true; clock.getDelta(); renderer.setAnimationLoop(frame); }
     });
-    frame();
+    applyTheme();
+    resize();
 
-    return { scene, camera, renderer, controls, view, focus, zoom, setModel, applyTheme, onFrame: f => frameFns.push(f),
-             labelLayer,
-             frames: () => frames,
-             theme: () => P, label: (text, cls = "stream") => {
-               const d = document.createElement("div");
-               d.className = cls;
-               d.textContent = text;
-               return new CSS2DObject(d);
-             } };
+    return {
+      scene, root, camera, renderer, controls, backend, labelLayer,
+      view, focus, focusBox, zoom, setCamera, setModel, applyTheme, preset,
+      setXray, isolate, highlight, setExplode, setSection, clipped,
+      onFrame: f => frameFns.push(f),
+      frames: () => frames,
+      theme: () => P,
+      views: () => Object.keys(DIRS).filter(k => !k.startsWith("_")),
+      setQuality: (name) => {
+        if (name === "auto") { adapt.auto = true; return; }
+        const i = QUALITY.findIndex(q => q.name === name);
+        if (i < 0) throw new Error(`unknown quality ${name}; known: auto, ${QUALITY.map(q => q.name).join(", ")}`);
+        adapt.auto = false;
+        setQuality(i);
+      },
+      state: () => ({
+        camera: { position: camera.position.toArray().map(v => +v.toFixed(3)), target: controls.target.toArray().map(v => +v.toFixed(3)) },
+        view: lastView, xray: xrayOn, explode: +explodeF.toFixed(3), section: { ...section },
+      }),
+      stats: () => ({ fps: +adapt.fps.toFixed(1), backend, quality: QUALITY[qi].name, auto: adapt.auto,
+                      calls: info.drawCalls ?? info.calls ?? null, triangles: info.triangles ?? null }),
+      label: (text, cls = "stream") => {
+        const d = document.createElement("div");
+        d.className = cls;
+        d.textContent = text;
+        return new CSS2DObject(d);
+      },
+    };
   }
 
-  return { createViewer, theme };
+  return { createViewer, theme, QUALITY };
 })();
