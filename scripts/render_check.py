@@ -14,7 +14,8 @@ Sources (dev sets only): Alpha names+paths (AHU, VAV, chiller, boiler, pump, tow
 meter), Troop D (reheat VAV, unit heater, split system, and the plant view), and two small demo exports in
 tests/fixtures (FCU, RTU). Reference pictures: any image in docs/reference/equipment/ named after the template
 (e.g. chiller.jpg), plus the TVDA screenshots in reports/equipment3d/tvda/ as the quality bar for the RTU and the
-plant. Every model call is logged in llm_calls (job "render_check") of --db.
+plant. Every model call is logged in llm_calls (job "render_check") of --db. Models: Gemini Hydrogen by default,
+Argon or Claude Opus 5.5 with --model (the only models in ai/models.py).
 """
 
 import argparse
@@ -30,6 +31,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from projectmodel.adapters.haystack import read_blind_export  # noqa: E402
 from projectmodel.ai.calls import ModelRequest, default_router  # noqa: E402
+from projectmodel.ai.models import MODELS  # noqa: E402
 from projectmodel.db.store import Store  # noqa: E402
 from projectmodel.equipment_view import equipment_payload, load_anchors, node_template, render_html  # noqa: E402
 from projectmodel.headless import Browser, file_url  # noqa: E402
@@ -159,7 +161,8 @@ def main():
     ap.add_argument("--only", nargs="*", help="templates to check (and 'plant')")
     ap.add_argument("--no-model", action="store_true", help="render and measure only")
     ap.add_argument("--no-troop-d", action="store_true", help="skip Troop D (its build takes ~15 s)")
-    ap.add_argument("--model", default="hydrogen", help="vision model key (ai/models.py)")
+    ap.add_argument("--model", default="hydrogen", choices=sorted(MODELS),
+                    help="vision model: Gemini (hydrogen, argon) or Claude Opus 5.5 (opus), the models in ai/models.py")
     ap.add_argument("--db", default=str(ROOT / "data/kg.sqlite"), help="store whose llm_calls logs the calls")
     ap.add_argument("--theme", default="dark")
     args = ap.parse_args()
