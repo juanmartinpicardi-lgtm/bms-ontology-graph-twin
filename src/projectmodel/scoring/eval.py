@@ -37,9 +37,9 @@ HELD_OUT = {"liberty_boe"}
 # The bake-off's default models (plan-delivery §6.8 item 2): the strongest of both families, then the vote. A model
 # this GCP project has not enabled is skipped after one failed call and the report says why.
 BAKEOFF = {
-    "point_class": ["opus", "fable", "argon", "hydrogen", "vote"],
+    "point_class": ["opus", "fable", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
     "plan_meaning": ["opus", "fable", "argon", "hydrogen"],
-    "sequence_read": ["opus", "fable", "argon", "hydrogen", "vote"],
+    "sequence_read": ["opus", "fable", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
 }
 
 
@@ -1124,7 +1124,7 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
             fit_items.extend(items)
 
         for m in models_:
-            if m == "vote":
+            if m.startswith("vote"):
                 continue  # after every model has answered
             if m in router.not_enabled:
                 out["skipped"].append({"model": m, "why": f"{m}: not enabled on this GCP project"})
@@ -1141,9 +1141,14 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
                 continue
             answered[m] = {q.seq["id"]: q.answer for q in qs}
             score(m, lambda sid, r, m=m: cal.model_keys(m, sequence_ai.CALLER))
-        if "vote" in models_ and len(answered) >= 2:
-            pair = router.pick_pair(list(answered))
+        names = []  # "vote": the strongest pair that answered; "vote:a+b": that pair, when both answered
+        for v in (m for m in models_ if m.startswith("vote")):
+            pair = router.pick_pair(list(answered)) if v == "vote" else v.split(":", 1)[1].split("+")
             name = "vote:" + "+".join(pair)
+            if len(pair) == 2 and all(m in answered for m in pair) and name not in names:
+                names.append(name)
+        for name in names:
+            pair = name.split(":", 1)[1].split("+")
             for keep_split, label in ((False, name), (True, name + " either")):
                 agreed: dict[str, set] = {}
                 for q in qs:
