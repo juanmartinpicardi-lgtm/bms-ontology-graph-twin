@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 REPORTS = ROOT / "reports/eval"
 FLOOR = 85.0
 AUTO_TARGET = 98.0
-CLAUDE = ("opus", "fable", "sonnet", "haiku")
+CLAUDE = ("opus",)  # the only Claude model we use (ai/models.py)
 
 
 def _load(job: str, reports: Path) -> dict | None:
@@ -101,6 +101,7 @@ def point_classes(reports: Path) -> list[dict]:
             extra = {"right_or_broader_pct": best["right_or_broader_pct"],
                      "exact_or_narrower_pct": (keyed or {}).get("exact_or_narrower_pct"),
                      "rows": {r["model"]: {"machine_pct": r["exact_pct"], "auto_n": r["auto"]["n"],
+                                           "auto_share_pct": r["auto"]["pct"],
                                            "auto_right_pct": r["auto"]["right_pct"]} for r in systems}}
         elif rules_row:
             a = rules_row.get("auto_accept", {}).get("calibrated", {})
@@ -138,9 +139,8 @@ def point_classes(reports: Path) -> list[dict]:
                            "and takes Alpha from 85% to 97% on the points nobody fixed (learning job)."]
             else:
                 closes.append("Real answer keys from past projects.")
-        if _skipped_claude(pc):
-            closes.append("Claude Opus 5.5 and Fable 5.2 enabled on the GCP project (a second model family for "
-                          "the vote).")
+        if "opus" in _skipped_claude(pc):
+            closes.append("Claude Opus 5.5 enabled on the GCP project (a second model family for the vote).")
         out.append(_entry("point_class:" + s, title, "exact class, all points of the set", [s], machine, auto,
                           best=label, models=_models(pc or {}), rules=rules_pct, why=why, closes=closes, extra=extra))
     return out
@@ -160,7 +160,7 @@ def plan_meaning(reports: Path) -> list[dict]:
         why.append("Room labels and equipment tags are read from the page image; small or rotated text and tags "
                    "outside any room are the misses.")
         closes.append("Page text and image together, and a cross-check with the controls submittal's room schedule.")
-    if _skipped_claude(r):
+    if "opus" in _skipped_claude(r):
         closes.append("Claude Opus 5.5 enabled for the second opinion on each sheet.")
     return [_entry("plan_meaning", "Tags placed in rooms (floor plans)", "rooms and tag placements right, of keyed "
                    "rooms + tags + false rooms", r["sets"], best["exact_pct"], auto, best=best["label"],
@@ -190,8 +190,9 @@ def sequence_read(reports: Path) -> list[dict]:
             why.append(f"The vote ({v['model']}) keeps only relations both models give: precision "
                        f"{v['precision_pct']}%, found {v['recall_pct']}%. Keeping either model's relations "
                        "finds more and is right less often.")
-        closes += ["More keyed sequences from real projects (a bigger key makes the number trustworthy).",
-                   "A second model family (Claude) for the vote: two Gemini models miss the same relations."]
+        closes.append("More keyed sequences from real projects (a bigger key makes the number trustworthy).")
+        if not any("opus" in x["model"] for x in rows):
+            closes.append("A second model family (Claude) for the vote: two Gemini models miss the same relations.")
     return [_entry("sequence_read", "Sequence relations", "F1 of relations vs the hand-built key (found and "
                    "precision both shown)", r["sets"], machine, _capped(best["calibrated"]), best=best["label"],
                    models=_models(r), rules=rules, why=why, closes=closes,
@@ -216,7 +217,8 @@ def point_bind(reports: Path) -> list[dict]:
     return [_entry("point_bind", "Point binding (renamed BMS export)", "F1 of submittal point to BMS object, all "
                    "variations", r["sets"], best["f1"], auto, best=best["label"], models=_models(r),
                    rules=next((x["f1"] for x in rows if x["kind"] == "rules"), None),
-                   extra={"recall_pct": best["recall_pct"], "precision_pct": best["precision_pct"]})]
+                   extra={"recall_pct": best["recall_pct"], "precision_pct": best["precision_pct"],
+                          "rows": {x["model"]: x["f1"] for x in rows if x.get("model")}})]
 
 
 def agent(reports: Path) -> list[dict]:
@@ -230,7 +232,8 @@ def agent(reports: Path) -> list[dict]:
     return [_entry("agent", "Agent answers and citations", "share of the key's facts stated and cited, per question",
                    r["sets"], best["correct_pct"], {"n": 0, "right_pct": None, "note": "the agent never confirms a "
                    "fact on its own: every write waits for a person"}, best=best["label"], models=_models(r),
-                   extra={"citation_pct": best["citation_pct"], "questions": best["questions"]})]
+                   extra={"citation_pct": best["citation_pct"], "questions": best["questions"],
+                          "rows": {x["model"]: x["correct_pct"] for x in rows}})]
 
 
 def learning(reports: Path) -> list[dict]:
@@ -244,27 +247,164 @@ def learning(reports: Path) -> list[dict]:
                    models=[], rules=o["before"]["pct"], extra={"fixed_points": r["runs"][0]["fixed_points"]})]
 
 
+# Before and after Opus ---------------------------------------------------------------------------------------------
+
+BASELINE = "accuracy_before_opus.json"  # the page of 2026-11-28, when only the two Gemini models answered
+SWITCH_MARGIN = 1.0  # points: Opus must beat the best Gemini setup by this much to become the default
+APP_JOB = {"point_class": "point_class", "plan_meaning": "plan_meaning", "sequence_read": "sequence_read",
+           "point_bind": "point_bind", "agent": "agent_chat"}
+
+
+def _metric(v) -> float | None:
+    return v if v is None or isinstance(v, (int, float)) else v.get("machine_pct", v.get("f1"))
+
+
+def _row_ok(v) -> bool:
+    """A row whose auto-accept band (when it has one) is at least AUTO_TARGET right."""
+    return not isinstance(v, dict) or v.get("auto_right_pct") is None or v["auto_right_pct"] >= AUTO_TARGET
+
+
+def before_after(entry: dict, before: dict | None) -> dict | None:
+    """The job's numbers on the baseline page next to today's."""
+    if not before:
+        return None
+    a, b = entry["auto"], before["auto"]
+    return {"machine_pct": before["machine_pct"], "machine_now_pct": entry["machine_pct"],
+            "change_pts": (round(entry["machine_pct"] - before["machine_pct"], 1)
+                           if entry["machine_pct"] is not None and before["machine_pct"] is not None else None),
+            "best": before["best"], "best_now": entry["best"],
+            "auto": {"n": b.get("n"), "share_pct": b.get("share_pct"), "right_pct": b.get("right_pct")},
+            "auto_now": {"n": a.get("n"), "share_pct": a.get("share_pct"), "right_pct": a.get("right_pct")}}
+
+
+def app_default(job: str, not_enabled: dict | None) -> str | None:
+    """The model the app asks first for this job today: the first of its chain and contenders that answers. The
+    Troop D setup votes (intake/point_ai.py): the strongest pair of the vote pool, one model per family."""
+    from ..ai.jobs import VOTE_POOL, get_job
+    from ..ai.models import MODELS
+    off = not_enabled or {}
+    if job == "point_class:troop_d":
+        firsts: dict[str, str] = {}
+        for k in (k for k in VOTE_POOL if k not in off):
+            firsts.setdefault(MODELS[k].family, k)
+        if len(firsts) >= 2:
+            return "vote:" + "+".join(list(firsts.values())[:2])
+    try:
+        j = get_job(APP_JOB[job.split(":")[0]])
+    except (KeyError, ValueError):
+        return None
+    return next((m for m in [*j.chain, *j.contender] if m not in off), None)
+
+
+def opus_vs_gemini(entry: dict, not_enabled: dict | None = None) -> dict | None:
+    """Opus alone or as a voter against the best Gemini-only setup, and whether the job should switch to Opus:
+    it must win by SWITCH_MARGIN points with an auto-accept band still at AUTO_TARGET."""
+    rows = {k: v for k, v in (entry.get("rows") or {}).items() if not k.endswith(" either")}
+    opus = {k: v for k, v in rows.items() if "opus" in k}
+    gemini = {k: v for k, v in rows.items() if k != "rules alone" and not any(c in k for c in CLAUDE)}
+    if not opus or not gemini:
+        return None
+    o = max(opus, key=lambda k: (_row_ok(opus[k]), _metric(opus[k]) or 0))
+    g = max(gemini, key=lambda k: (_row_ok(gemini[k]), _metric(gemini[k]) or 0))
+    om, gm = _metric(opus[o]) or 0, _metric(gemini[g]) or 0
+    switch = om - gm >= SWITCH_MARGIN and _row_ok(opus[o])
+    rules = _metric(rows.get("rules alone"))
+    today = app_default(entry["job"], not_enabled)
+    best = max(om, gm)
+    # Without a clear win, keep what the app runs today when it is within the margin of the best; else the best.
+    keep = today if today in rows and best - (_metric(rows[today]) or 0) < SWITCH_MARGIN and _row_ok(rows[today]) \
+        else (o if om > gm else g)
+    if switch:
+        says = f"Switch to {o}: {om} vs {gm} for {g} (+{round(om - gm, 1)} points)."
+    elif om > gm:
+        says = (f"Keep {keep}: {o} is only {round(om - gm, 1)} points better than {g} ({om} vs {gm}), under the "
+                f"{SWITCH_MARGIN:g}-point bar.")
+    else:
+        says = f"Keep {keep}: {o} scores {om}, {g} {gm}."
+    if today and today not in (keep, o) and not switch and today in rows:
+        says += f" The app runs {today} today ({_metric(rows[today])}): {keep} is better."
+    oa, ga = opus[o], gemini[g]
+    if not switch and isinstance(oa, dict) and isinstance(ga, dict) and _row_ok(oa) and abs(om - gm) < SWITCH_MARGIN \
+            and (oa.get("auto_n") or 0) > (ga.get("auto_n") or 0):
+        says += (f" {o} auto-accepts {oa['auto_n'] - ga['auto_n']} more points ({oa['auto_n']} at "
+                 f"{oa['auto_right_pct']}% right vs {ga['auto_n']} at {ga['auto_right_pct']}%).")
+    if rules is not None and rules >= max(om, gm):
+        says += f" Rules alone ({rules}) beat every model here, so the model choice changes no delivered class."
+    return {"opus_best": o, "opus_pct": om, "gemini_best": g, "gemini_pct": gm, "switch": switch,
+            "default_today": today, "keep": o if switch else keep, "says": says,
+            "rows": {k: _metric(v) for k, v in {**opus, **gemini}.items()}}
+
+
+def costs(reports: Path) -> dict:
+    """Model cost per building, per job and model, from the bake-off reports (cached answers keep the cost of the
+    call that made them). A building is one dev set: Troop D for points and sequences (847 points, 5 sequences), the
+    average of msu_mbb and itd_d1_lab for floor plans."""
+    out: dict[str, dict] = {}
+    pc = _load("point_class", reports) or {}
+    for r in pc.get("rows", []):
+        if r["kind"] == "model" and r.get("cost"):
+            out.setdefault("point_class:" + r["set"], {})[r["model"]] = round(r["cost"]["usd"], 4)
+    sq = _load("sequence_read", reports) or {}
+    for r in sq.get("rows", []):
+        if r["kind"] in ("model", "model+rules") and r.get("cost") and r.get("model") and r["set"] == "troop_d":
+            out.setdefault("sequence_read", {}).setdefault(r["model"], round(r["cost"]["usd"], 4))
+    pm = _load("plan_meaning", reports) or {}
+    per: dict[str, list[float]] = {}
+    for r in pm.get("rows", []):
+        if r.get("model") and r.get("cost") and not r["label"].startswith("all dev sets"):
+            per.setdefault(r["model"], []).append(r["cost"]["usd"])
+    if per:
+        out["plan_meaning"] = {m: round(sum(v) / len(v), 4) for m, v in per.items()}
+    ag = _load("agent", reports) or {}
+    for r in ag.get("rows", []):
+        if r["kind"] == "model" and r.get("usd_per_question") is not None:
+            out.setdefault("agent (10 questions)", {})[r["model"]] = round(10 * r["usd_per_question"], 4)
+    setup = ("point_class:troop_d", "sequence_read", "plan_meaning")
+    models = sorted({m for j in setup for m in out.get(j, {})})
+    totals = {m: round(sum(out[j].get(m, _member_cost(out[j], m)) for j in setup if j in out), 4) for m in models}
+    return {"per_job": out, "setup_per_building": totals,
+            "note": "Troop D's setup: point classes, sequences, and one building's floor plans. A vote costs both "
+                    "of its models; for the floor plans (no vote) it counts the dearer member."}
+
+
+def _member_cost(job_costs: dict, model: str) -> float:
+    if model.startswith("vote:"):
+        return max((job_costs.get(m, 0.0) for m in model.split(":", 1)[1].split("+")), default=0.0)
+    return 0.0
+
+
 def build(reports: Path = REPORTS, not_enabled: dict[str, str] | None = None) -> dict:
     """The accuracy page from the job reports in `reports`. `not_enabled`: models this GCP project cannot call."""
     jobs = [*point_classes(reports), *plan_meaning(reports), *sequence_read(reports), *point_bind(reports),
             *agent(reports), *learning(reports)]
+    base = _load(BASELINE.removesuffix(".json"), reports)
+    before = {j["job"]: j for j in (base or {}).get("jobs", [])}
+    for j in jobs:
+        if ba := before_after(j, before.get(j["job"])):
+            j["before_opus"] = ba
+        if ov := opus_vs_gemini(j, not_enabled):
+            j["opus"] = ov
     blockers = []
     off = sorted(m for m in (not_enabled or {}) if m in CLAUDE)
     if off:
-        blockers.append({"what": "Claude is not enabled on the GCP project",
-                         "models": off,
-                         "detail": "Opus 5.5 and Fable 5.2 answer 404 / 403 on Vertex AI (Fable: data sharing for "
-                                   "publisher 'anthropic' is off). Every bake-off and the vote ran on the two Gemini "
-                                   "models (Argon and Hydrogen), which make more of the same mistakes than two "
-                                   "families would.",
-                         "fix": "In the Cloud console: Vertex AI → Model Garden → enable Claude Opus 5.5 and Fable "
-                                "5.2, and turn on data sharing for Anthropic models. Then run `scripts/eval.py all "
-                                "--fit`."})
+        blockers.append({"what": "Claude Opus 5.5 is not enabled on the GCP project", "models": off,
+                         "detail": (not_enabled or {})["opus"][:200],
+                         "fix": "In the Cloud console: Vertex AI → Model Garden → enable Claude Opus 5.5. Then run "
+                                "`scripts/eval.py all --fit`."})
     return {"date": date.today().isoformat(), "floor_pct": FLOOR, "auto_target_pct": AUTO_TARGET,
             "summary": {"jobs": len(jobs), "meet_floor": sum(j["meets_floor"] for j in jobs),
                         "auto_meets_target": sum(j["auto_meets_target"] for j in jobs),
                         "below": [j["job"] for j in jobs if j["status"] != "ok"]},
-            "blockers": blockers, "jobs": jobs}
+            "blockers": blockers, "jobs": jobs, "cost_per_building": costs(reports),
+            "switch_to_opus": [j["job"] for j in jobs if j.get("opus", {}).get("switch")],
+            "baseline": (base or {}).get("date")}
+
+
+def _auto_text(a: dict) -> str:
+    if not a.get("n"):
+        return "none"
+    share = f" ({a['share_pct']}% of points)" if a.get("share_pct") is not None else ""
+    return f"{a['n']}{share} at {a['right_pct']}% right"
 
 
 def print_page(page: dict, out=print) -> None:
@@ -281,6 +421,24 @@ def print_page(page: dict, out=print) -> None:
         m = "-" if j["machine_pct"] is None else f"{j['machine_pct']}%"
         r = "-" if j["rules_alone_pct"] is None else f"{j['rules_alone_pct']}%"
         out(f"  {j['title'][:58]:58} {m:>8} {r:>7}   {auto:>22}{flag}")
+    if page.get("baseline"):
+        out(f"\n  before Opus ({page['baseline']}) -> now")
+        for j in page["jobs"]:
+            if b := j.get("before_opus"):
+                out(f"  {j['title'][:58]:58} {b['machine_pct']}% -> {b['machine_now_pct']}%   auto "
+                    f"{_auto_text(b['auto'])} -> {_auto_text(b['auto_now'])}")
+    if any(j.get("opus") for j in page["jobs"]):
+        out("\n  Opus vs Gemini")
+        for j in page["jobs"]:
+            if o := j.get("opus"):
+                out(f"  {j['title'][:58]:58} {'SWITCH' if o['switch'] else 'keep  '}  (today {o['default_today']}) "
+                    f"{o['says']}")
+    if c := page.get("cost_per_building"):
+        out("\n  model cost per building (USD)")
+        for job, by in c["per_job"].items():
+            out(f"  {job:40} " + "  ".join(f"{m} ${v}" for m, v in sorted(by.items(), key=lambda x: x[1])))
+        out(f"  {'setup total (Troop D)':40} " + "  ".join(
+            f"{m} ${v}" for m, v in sorted(c["setup_per_building"].items(), key=lambda x: x[1])))
     for j in page["jobs"]:
         if j["status"] == "ok":
             continue

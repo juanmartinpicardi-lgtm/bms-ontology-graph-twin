@@ -37,11 +37,26 @@ def answer(cls, conf=0.9):
 # models, config, prompts -----------------------------------------------------------------------------------------
 
 def test_cost_counts_cache_reads_and_writes_at_their_rates():
-    sonnet = get_model("sonnet")
-    assert sonnet.cost(1_000_000, 0) == 2.0
-    assert sonnet.cost(0, 1_000_000) == 10.0
-    assert sonnet.cost(0, 0, cache_read=1_000_000) == 0.1
-    assert sonnet.cost(0, 0, cache_write=1_000_000) == 2.5
+    opus = get_model("opus")
+    assert opus.cost(1_000_000, 0) == 4.0
+    assert opus.cost(0, 1_000_000) == 20.0
+    assert opus.cost(0, 0, cache_read=1_000_000) == 0.2
+    assert opus.cost(0, 0, cache_write=1_000_000) == 5.0
+
+
+def test_opus_is_the_only_claude_model():
+    from projectmodel.ai.jobs import VOTE_POOL
+    from projectmodel.ai.models import RETIRED
+    assert [k for k, m in MODELS.items() if m.family == "claude"] == ["opus"]
+    assert set(RETIRED) == {"fable", "sonnet", "haiku"}
+    with pytest.raises(KeyError, match="retired"):
+        get_model("sonnet")
+    used = {m for j in JOBS.values() for m in (j.default, *j.contender, *j.escalate) if m} | set(VOTE_POOL)
+    assert used <= set(MODELS)
+    from projectmodel.api import agent as api_agent
+    from projectmodel.app import agent_ui
+    for picks, notes in ((api_agent.PICKS, api_agent.PICK_NOTE), (agent_ui.PICKS, agent_ui.PICK_NOTE)):
+        assert set(picks) - {"auto"} <= set(MODELS) and set(notes) <= set(MODELS)  # the React app's and Streamlit's
 
 
 def test_model_id_can_be_overridden(monkeypatch):
@@ -161,19 +176,19 @@ def test_prompt_render_fills_placeholders_and_refuses_gaps():
 def test_every_call_is_logged_with_job_prompt_tokens_and_cost():
     store = Store(":memory:")
     r = router("hello")
-    resp = r.call("sonnet", ModelRequest("sys", [{"role": "user", "content": "hi"}]), job="agent_chat",
+    resp = r.call("opus", ModelRequest("sys", [{"role": "user", "content": "hi"}]), job="agent_chat",
                   prompt="agent_chat@1", store=store, project="alpha/names_paths")
     assert resp.text == "hello" and resp.cost_usd > 0 and resp.call_id
     row = store.conn.execute("SELECT * FROM llm_calls").fetchone()
     assert row["job"] == "agent_chat" and row["prompt"] == "agent_chat@1" and row["ok"] == 1
-    assert row["model"] == "claude-sonnet-5-5" and row["input_tokens"] == 100 and row["output_tokens"] == 20
+    assert row["model"] == "claude-opus-5-5" and row["input_tokens"] == 100 and row["output_tokens"] == 20
     assert row["cost_usd"] == pytest.approx(resp.cost_usd)
 
 
 def test_a_failed_call_is_logged_as_failed():
     store = Store(":memory:")
     with pytest.raises(ModelError):
-        router(ModelError("HTTP 500")).call("haiku", ModelRequest("s", [{"role": "user", "content": "x"}]),
+        router(ModelError("HTTP 500")).call("opus", ModelRequest("s", [{"role": "user", "content": "x"}]),
                                             job="point_class", store=store)
     row = store.conn.execute("SELECT ok, error FROM llm_calls").fetchone()
     assert row["ok"] == 0 and "500" in row["error"]
@@ -184,11 +199,11 @@ def test_a_timed_out_call_is_logged_and_tried_once_more():
 
     store = Store(":memory:")
     req = ModelRequest("s", [{"role": "user", "content": "x"}])
-    resp = router(ModelTimeout("stalled"), "ok").call("haiku", req, job="point_class", store=store)
+    resp = router(ModelTimeout("stalled"), "ok").call("opus", req, job="point_class", store=store)
     assert resp.text == "ok"
     assert [r[0] for r in store.conn.execute("SELECT ok FROM llm_calls ORDER BY id")] == [0, 1]
     with pytest.raises(ModelTimeout):  # only once more
-        router(ModelTimeout("a"), ModelTimeout("b"), "never").call("haiku", req, job="point_class", store=store)
+        router(ModelTimeout("a"), ModelTimeout("b"), "never").call("opus", req, job="point_class", store=store)
 
 
 def test_a_stalled_gemini_stream_is_a_timeout_whatever_the_http_library():
@@ -222,27 +237,27 @@ def test_the_eval_reuses_a_logged_answer_instead_of_paying_twice(monkeypatch, tm
     monkeypatch.setitem(ev._CACHE, "answers", {})
     store = Store(":memory:")
     q = {"key": "q1", "values": point_values()}
-    first = ev.ask(q, "haiku", router(answer("Zone_Air_Temperature_Sensor", 0.7)), store)
+    first = ev.ask(q, "opus", router(answer("Zone_Air_Temperature_Sensor", 0.7)), store)
     assert first["class"] == "Zone_Air_Temperature_Sensor" and not first.get("cached")
     ev._CACHE["answers"] = {}  # the answers file is lost, as when a run is stopped before saving it
-    again = ev.ask(q, "haiku", router(), store)  # a provider with no answer left: any call would fail
+    again = ev.ask(q, "opus", router(), store)  # a provider with no answer left: any call would fail
     assert again["cached"] and again["class"] == "Zone_Air_Temperature_Sensor" and again["confidence"] == 0.7
     assert store.conn.execute("SELECT COUNT(*) FROM llm_calls").fetchone()[0] == 1
-    assert ev.ask(q, "sonnet", router(answer("Zone_Air_Temperature_Sensor")), store).get("cached") is None
+    assert ev.ask(q, "argon", router(answer("Zone_Air_Temperature_Sensor"), family="gemini"), store).get("cached") is None
 
 
 def test_no_model_raises_unavailable_and_logs_nothing():
     store = Store(":memory:")
     r = Router(AIConfig(project=None, enabled=False, why_off="no GCP project"))
     with pytest.raises(ModelUnavailable, match="no GCP project"):
-        r.call("haiku", ModelRequest("s", [{"role": "user", "content": "x"}]), job="point_class", store=store)
+        r.call("opus", ModelRequest("s", [{"role": "user", "content": "x"}]), job="point_class", store=store)
     assert store.conn.execute("SELECT COUNT(*) FROM llm_calls").fetchone()[0] == 0
 
 
 def test_images_are_logged_as_size_and_hash():
     store = Store(":memory:")
     img = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "A" * 5000}}
-    router("ok").call("sonnet", ModelRequest("s", [{"role": "user", "content": [img]}]), job="snapshot_question",
+    router("ok").call("opus", ModelRequest("s", [{"role": "user", "content": [img]}]), job="snapshot_question",
                       store=store)
     logged = store.conn.execute("SELECT input FROM llm_calls").fetchone()[0]
     assert "A" * 100 not in logged and "5000 b64 chars" in logged
@@ -267,17 +282,18 @@ def test_old_llm_calls_table_gets_the_new_columns(tmp_path):
 
 def test_job_returns_typed_json_from_the_default_model():
     store = Store(":memory:")
-    res = run_job("point_class", point_values(), router=router(answer("Zone_Air_Temperature_Sensor")), store=store)
-    assert res.output["class"] == "Zone_Air_Temperature_Sensor" and res.model == "haiku" and not res.escalated
+    res = run_job("point_class", point_values(), router=router(answer("Zone_Air_Temperature_Sensor"), family="gemini"),
+                  store=store)
+    assert res.output["class"] == "Zone_Air_Temperature_Sensor" and res.model == "argon" and not res.escalated
     assert store.conn.execute("SELECT prompt FROM llm_calls").fetchone()[0] == "point_class@1"
 
 
 def test_an_answer_outside_the_candidates_escalates():
     store = Store(":memory:")
-    scripted = Scripted([answer("Made_Up_Class"), answer("Zone_Air_Temperature_Sensor")])
-    r = Router(READY, providers={"claude": scripted})
+    r = Router(READY, providers={"gemini": Scripted([answer("Made_Up_Class")]),
+                                 "claude": Scripted([answer("Zone_Air_Temperature_Sensor")])})
     res = run_job("point_class", point_values(), router=r, store=store)
-    assert [a["model"] for a in res.attempts] == ["haiku", "sonnet"] and res.escalated
+    assert [a["model"] for a in res.attempts] == ["argon", "opus"] and res.escalated
     assert "not one of the candidates" in res.attempts[0]["problem"]
     assert res.output["class"] == "Zone_Air_Temperature_Sensor"
     assert store.conn.execute("SELECT COUNT(*) FROM llm_calls").fetchone()[0] == 2
@@ -286,7 +302,8 @@ def test_an_answer_outside_the_candidates_escalates():
 def test_invalid_json_escalates_then_fails_when_every_model_fails():
     store = Store(":memory:")
     with pytest.raises(ModelError, match="every model failed"):
-        run_job("point_class", point_values(), router=router("not json", '{"class": 3}'), store=store)
+        run_job("point_class", point_values(), store=store, router=Router(READY, providers={
+            "gemini": Scripted(["not json"]), "claude": Scripted(['{"class": 3}'])}))
     rows = store.conn.execute("SELECT ok FROM llm_calls").fetchall()
     assert [r[0] for r in rows] == [0, 1]  # the first call's output was not JSON; the second failed the schema
 
@@ -311,7 +328,7 @@ def test_mapper_uses_the_point_class_job_for_leftovers_only(km):
     store = Store(":memory:")
     recs = [RawRecord("p1", "test", "t.csv", 1, "MAT", path="AHU-1"),
             RawRecord("p2", "test", "t.csv", 2, "Sply Tmp Alt", path="AHU-1")]
-    clf = JobClassifier(km, router=Router(READY, providers={"claude": _PickFirst()}))
+    clf = JobClassifier(km, router=Router(READY, providers={"gemini": _PickFirst()}))
     summary = Mapper(km, llm=clf, llm_below=0.99).run(recs, store, "t")
     rows = store.conn.execute("SELECT job, project, revision FROM llm_calls").fetchall()
     assert summary["llm_calls"] == len(rows) >= 1
@@ -324,7 +341,7 @@ def test_a_sure_model_still_goes_to_review(km):
     from projectmodel.scoring.score import DEFAULT_ACCEPT
     store = Store(":memory:")
     recs = [RawRecord("p1", "test", "t.csv", 1, "Sply Tmp Alt", path="AHU-1")]
-    clf = JobClassifier(km, router=Router(READY, providers={"claude": _PickFirst(0.99)}))
+    clf = JobClassifier(km, router=Router(READY, providers={"gemini": _PickFirst(0.99)}))
     Mapper(km, llm=clf, llm_below=0.99).run(recs, store, "t")
     (n,) = [n for n in store.nodes("t", "point") if n["method"] == "llm"]
     assert n["confidence"] == LLM_CAP < DEFAULT_ACCEPT
@@ -342,9 +359,10 @@ def test_mapper_without_credentials_keeps_the_rules_answer(km):
 
 def test_provider_names():
     assert get_provider("none").name == "none"
-    assert get_provider("haiku").name.startswith("vertex")
-    with pytest.raises(ValueError):
-        get_provider("gpt")
+    assert get_provider("vertex").name.startswith("vertex") and get_provider("opus").name.startswith("vertex")
+    for name in ("gpt", "haiku", "sonnet"):
+        with pytest.raises(ValueError):
+            get_provider(name)
 
 
 class _PickFirst:
@@ -406,10 +424,10 @@ def test_vertex_claude_request_shape_and_response():
     seen = []
     tools = [{"name": "describe", "description": "d", "input_schema": {"type": "object"}, "runs": "server"}]
     resp = VertexClaude(READY, client=fake).complete(
-        get_model("sonnet"), ModelRequest("sys", [{"role": "user", "content": "hi"}], tools=tools,
+        get_model("opus"), ModelRequest("sys", [{"role": "user", "content": "hi"}], tools=tools,
                                           json_schema={"type": "object"}, effort="low"), seen.append)
     k = fake.kwargs
-    assert k["model"] == "claude-sonnet-5-5" and k["system"][0]["cache_control"] == {"type": "ephemeral"}
+    assert k["model"] == "claude-opus-5-5" and k["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert k["tools"] == [{"name": "describe", "description": "d", "input_schema": {"type": "object"}}]
     assert k["output_config"] == {"effort": "low", "format": {"type": "json_schema", "schema": {"type": "object"}}}
     assert "thinking" not in k and "temperature" not in k
@@ -484,25 +502,31 @@ def test_claude_gets_clean_messages_after_gemini_turns():
     assert msgs[0]["content"][1]["_gemini_sig"] == "AQ=="  # the conversation itself keeps them
 
 
-def test_not_enabled_models_fall_back_to_the_contender(tmp_path):
+@pytest.fixture
+def opus_first(monkeypatch):
+    """point_class as a job whose default is Opus and whose contender is Argon (sequence_read's shape)."""
+    from dataclasses import replace
+    monkeypatch.setitem(JOBS, "point_class", replace(JOBS["point_class"], default="opus", contender=("argon",),
+                                                     escalate=()))
+
+
+def test_not_enabled_models_fall_back_to_the_contender(tmp_path, opus_first):
     from projectmodel.ai import ModelNotEnabled
     store = Store(tmp_path / "kg.sqlite")
-    off = [ModelNotEnabled("Claude Haiku 5.5: HTTP 404: not found"), ModelNotEnabled("Sonnet: HTTP 404: not found")]
     answer_ = '{"class": "Zone_Air_Temperature_Sensor", "confidence": 0.9, "why": "ZN-T"}'
-    claude, gemini = Scripted(off), Scripted([answer_, answer_])
+    claude, gemini = Scripted([ModelNotEnabled("Claude Opus 5.5: HTTP 404: not found")]), Scripted([answer_, answer_])
     r = Router(READY, providers={"claude": claude, "gemini": gemini})
-    assert JOBS["point_class"].contender == ("argon",)
     assert run_job("point_class", point_values(), router=r, store=store).model == "argon"
-    assert set(r.not_enabled) == {"haiku", "sonnet"}
+    assert set(r.not_enabled) == {"opus"}
     assert run_job("point_class", point_values(), router=r, store=store).model == "argon"
-    assert [m for m, _ in claude.requests] == ["haiku", "sonnet"]  # learnt once: the second run goes straight to argon
+    assert [m for m, _ in claude.requests] == ["opus"]  # learnt once: the second run goes straight to argon
     oks = sqlite3.connect(tmp_path / "kg.sqlite").execute("SELECT model, ok FROM llm_calls ORDER BY id").fetchall()
-    assert oks == [("claude-haiku-5-5", 0), ("claude-sonnet-5-5", 0), ("gemini-4-argon", 1), ("gemini-4-argon", 1)]
+    assert oks == [("claude-opus-5-5", 0), ("gemini-4-argon", 1), ("gemini-4-argon", 1)]
 
 
-def test_a_job_that_fails_its_checks_does_not_fall_to_the_contender():
+def test_a_job_that_fails_its_checks_does_not_fall_to_the_contender(opus_first):
     gemini = Scripted([])
-    r = Router(READY, providers={"claude": Scripted(['{"class": "Made_Up", "confidence": 0.9, "why": "x"}'] * 2),
+    r = Router(READY, providers={"claude": Scripted(['{"class": "Made_Up", "confidence": 0.9, "why": "x"}']),
                                  "gemini": gemini})
     with pytest.raises(ModelError, match="every model failed"):
         run_job("point_class", point_values(), router=r)
@@ -512,7 +536,7 @@ def test_a_job_that_fails_its_checks_does_not_fall_to_the_contender():
 def test_status_errors_name_models_that_are_not_enabled():
     from projectmodel.ai import ModelNotEnabled
     from projectmodel.ai.providers import _status_error
-    m = get_model("fable")
+    m = get_model("opus")
     assert isinstance(_status_error(m, 403, "requires data sharing to be enabled"), ModelNotEnabled)
     assert isinstance(_status_error(m, 404, "Publisher model ... was not found"), ModelNotEnabled)
     e = _status_error(m, 429, "quota")

@@ -133,6 +133,18 @@ class Provider(Protocol):
 
 # Claude ----------------------------------------------------------------------------------------------------------
 
+def structured_outputs_refused(message: str) -> bool:
+    """A 400 saying the project's organization policy does not allow Claude's structured outputs."""
+    m = message.lower()
+    return "structured_outputs" in m and ("allowedpartnermodelfeatures" in m or "disallowed feature" in m)
+
+
+def schema_instruction(system: str, schema: dict) -> str:
+    """The system prompt with the JSON schema the answer must follow, for when the schema cannot be enforced."""
+    return (f"{system}\n\nAnswer with one JSON object only, no text around it, that matches this JSON schema:\n"
+            f"{json.dumps(schema)}")
+
+
 _TOOL_KEYS = ("name", "description", "input_schema")
 
 
@@ -147,15 +159,31 @@ class VertexClaude:
             client = AnthropicVertex(project_id=config.project, region=config.region_for("claude"), max_retries=2,
                                      timeout=request_timeout_s(), credentials=config.credentials)
         self.client = client
+        # Some GCP projects forbid Claude's structured outputs by organization policy
+        # (constraints/vertexai.allowedPartnerModelFeatures). Then the schema goes in the prompt and the text answer is
+        # parsed as JSON (calls.parse_json); learnt on the first refusal, kept for this provider's life.
+        self.schema_in_prompt = False
 
     def complete(self, model: Model, req: ModelRequest, on_text: OnText = None) -> ModelResponse:
+        try:
+            return self._complete(model, req, on_text)
+        except ModelError as e:
+            if req.json_schema and not self.schema_in_prompt and structured_outputs_refused(str(e)):
+                self.schema_in_prompt = True
+                return self._complete(model, req, on_text)
+            raise
+
+    def _complete(self, model: Model, req: ModelRequest, on_text: OnText = None) -> ModelResponse:
         import anthropic
 
+        system = req.system
+        if req.json_schema and self.schema_in_prompt:
+            system = schema_instruction(system, req.json_schema)
         kwargs: dict[str, Any] = {
             "model": model.id,
             "max_tokens": req.max_tokens,
             # The system prompt is the stable prefix (instructions, knowledge-model excerpt, memory): cache it.
-            "system": [{"type": "text", "text": req.system, "cache_control": {"type": "ephemeral"}}],
+            "system": [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             "messages": _clean(req.messages),
         }
         if req.tools:
@@ -163,7 +191,7 @@ class VertexClaude:
         output_config: dict[str, Any] = {}
         if req.effort:
             output_config["effort"] = req.effort
-        if req.json_schema:
+        if req.json_schema and not self.schema_in_prompt:
             output_config["format"] = {"type": "json_schema", "schema": req.json_schema}
         if output_config:
             kwargs["output_config"] = output_config

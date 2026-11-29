@@ -53,9 +53,9 @@ STEP_WORDS = {"find_nodes": ("Searching the graph", "Searched the graph"), "desc
               "diagnose": ("Checking the design of", "Checked the design of"),
               "skill_view": ("Reading the skill", "Read the skill")}
 ROUTE_EFFORT = {"auto": None, "quick": "low", "thorough": "high"}
-PICKS = ["auto", "argon", "hydrogen", "sonnet", "opus", "haiku"]
+PICKS = ["auto", "argon", "hydrogen", "opus"]  # Opus 5.5 is the only Claude model we use (ai/models.py)
 PICK_NOTE = {"argon": "Steady: 4 to 9 s a step", "hydrogen": "Cheaper; speed varies a lot",
-             "sonnet": "Best balance", "opus": "Deepest reasoning", "haiku": "Fastest and cheapest"}
+             "opus": "Deepest reasoning"}
 
 
 def get_router(db):

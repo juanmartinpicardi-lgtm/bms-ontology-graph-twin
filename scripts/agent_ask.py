@@ -34,7 +34,7 @@ def main() -> int:
     ap.add_argument("question")
     ap.add_argument("--project", default="alpha/names_paths")
     ap.add_argument("--focus", help="a node id the person is looking at")
-    ap.add_argument("--model", help="pin a model (fable, opus, sonnet, haiku, hydrogen, argon); default: auto")
+    ap.add_argument("--model", help="pin a model (opus, argon, hydrogen); default: auto")
     ap.add_argument("--effort", choices=["low", "medium", "high"], help="override the job's effort")
     ap.add_argument("--quiet", action="store_true", help="print only the summary line")
     ap.add_argument("--db", default=str(ROOT / "data/kg.sqlite"), help="the store (and where model calls are logged)")

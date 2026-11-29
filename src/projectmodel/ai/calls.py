@@ -17,7 +17,7 @@ from ..db.store import Store
 from .config import AIConfig, load_config
 from .models import MODELS, Model, get_model
 from .providers import (ModelError, ModelNotEnabled, ModelRequest, ModelResponse, ModelTimeout, ModelUnavailable,
-                        NoModel, OnText, Provider, VertexClaude, VertexGemini, not_enabled)
+                        NoModel, OnText, Provider, Scripted, VertexClaude, VertexGemini, not_enabled)
 
 RETRIES_ON_TIMEOUT = 1  # a request that timed out (no answer seen, see providers.ModelTimeout) is tried once more
 
@@ -88,7 +88,9 @@ class Router:
 
     def provider(self, family: str) -> Provider:
         if family not in self._providers:
-            if not self.config.ready:
+            if self._given:  # a test router never reaches the network: a family it was not given has no answer
+                self._providers[family] = Scripted([])
+            elif not self.config.ready:
                 self._providers[family] = NoModel(self.why_not_ready())
             elif family == "claude":
                 self._providers[family] = VertexClaude(self.config)
@@ -154,6 +156,12 @@ def parse_json(text: str) -> Any:
     try:
         return json.loads(t)
     except json.JSONDecodeError as e:
+        i, j = t.find("{"), t.rfind("}")  # a JSON object with a sentence around it (schema asked in the prompt)
+        if 0 <= i < j:
+            try:
+                return json.loads(t[i:j + 1])
+            except json.JSONDecodeError:
+                pass
         raise ModelError(f"output is not valid JSON: {e}") from e
 
 

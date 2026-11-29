@@ -36,9 +36,9 @@ def km():
 
 def test_pick_pair_takes_one_model_per_family_and_skips_models_that_are_off():
     r = Router(READY, providers={"claude": Scripted([]), "gemini": Scripted([])})
-    assert r.pick_pair(["opus", "fable", "argon", "hydrogen"]) == ["opus", "argon"]
-    r.not_enabled.update({"opus": "404", "fable": "403"})
-    assert r.pick_pair(["opus", "fable", "argon", "hydrogen"]) == ["argon", "hydrogen"]  # one family: two of it
+    assert r.pick_pair(["opus", "argon", "hydrogen"]) == ["opus", "argon"]
+    r.not_enabled.update({"opus": "404"})
+    assert r.pick_pair(["opus", "argon", "hydrogen"]) == ["argon", "hydrogen"]  # one family: two of it
     only_gemini = Router(READY, providers={"gemini": Scripted([])})  # a test router calls only its own providers
     assert only_gemini.pick_pair(["opus", "argon"]) == ["argon"]
 
@@ -159,7 +159,7 @@ def test_accuracy_page_picks_the_best_safe_row_and_says_why_below_the_floor(tmp_
     (tmp_path / "learning.json").write_text(json.dumps({"sets": ["alpha/names_paths"], "runs": [{
         "project": "alpha/names_paths", "fixed_points": 34, "overall": {
             "before": {"pct": 85.3}, "after": {"pct": 97.3}, "above_threshold_after": {"n": 1595, "pct": 98.8}}}]}))
-    page = accuracy.build(tmp_path, not_enabled={"opus": "404", "fable": "403"})
+    page = accuracy.build(tmp_path, not_enabled={"opus": "404"})
     alpha = next(j for j in page["jobs"] if j["job"] == "point_class:alpha/names_paths")
     assert alpha["best"].endswith("argon")  # the vote is better but its auto band is under 98%
     assert alpha["machine_pct"] == 84 and not alpha["meets_floor"] and alpha["status"] == "below"
@@ -167,8 +167,57 @@ def test_accuracy_page_picks_the_best_safe_row_and_says_why_below_the_floor(tmp_
     assert any("Claude" in c for c in alpha["closes"])
     learn = next(j for j in page["jobs"] if j["job"] == "learning")
     assert learn["status"] == "ok" and learn["why"] == []
-    assert page["blockers"] and page["blockers"][0]["models"] == ["fable", "opus"]
+    assert page["blockers"] and page["blockers"][0]["models"] == ["opus"]
     lines = []
     accuracy.print_page(page, lines.append)
     assert any("BLOCKER" in ln for ln in lines) and any("<- below" in ln for ln in lines)
     assert json.loads(accuracy.write(page, tmp_path).read_text())["summary"]["jobs"] == 2
+
+
+# Claude where the organization policy forbids structured outputs -------------------------------------------------
+
+def test_claude_asks_for_the_schema_in_the_prompt_when_structured_outputs_are_refused():
+    from projectmodel.ai.calls import parse_json
+    from projectmodel.ai.models import MODELS
+    from projectmodel.ai.providers import ModelRequest, ModelResponse, VertexClaude, structured_outputs_refused
+
+    refusal = ("Claude Opus 5.5: HTTP 400: Organization Policy constraint constraints/vertexai."
+               "allowedPartnerModelFeatures violated ... disallowed feature structured_outputs for Partner model")
+    assert structured_outputs_refused(refusal) and not structured_outputs_refused("HTTP 400: bad request")
+    p = VertexClaude(READY, client=object())
+    sent = []
+
+    def fake(model, req, on_text=None):
+        sent.append(p.schema_in_prompt)
+        if not p.schema_in_prompt:
+            raise ModelError(refusal)
+        return ModelResponse(text='Here: {"class": "Command"}', content=[], tool_calls=[], stop_reason="end_turn")
+
+    p._complete = fake
+    req = ModelRequest(system="s", messages=[{"role": "user", "content": "x"}], json_schema={"type": "object"})
+    assert p.complete(MODELS["opus"], req).text.endswith("}") and sent == [False, True]
+    p.complete(MODELS["opus"], req)
+    assert sent == [False, True, True]  # learnt once: no second refused call
+    assert parse_json('Here: {"class": "Command"}') == {"class": "Command"}
+    with pytest.raises(ModelError):
+        p.schema_in_prompt = False
+        p._complete = lambda m, r, on_text=None: (_ for _ in ()).throw(ModelError("HTTP 400: other"))
+        p.complete(MODELS["opus"], req)
+
+
+def test_accuracy_page_compares_opus_with_gemini_and_with_the_page_before(tmp_path):
+    rows = [_system("argon", 90, 98.5), _system("opus", 92, 98.6), _system("vote:opus+argon", 90.5, 99.0)]
+    for r in rows:
+        r["set"], r["label"] = "troop_d", f"troop_d · rules + {r['model']}"
+    (tmp_path / "point_class.json").write_text(json.dumps({"rows": [
+        *rows, {"kind": "model", "set": "troop_d", "model": "opus", "label": "troop_d · opus",
+                "cost": {"usd": 0.25}}], "skipped": []}))
+    (tmp_path / "accuracy_before_opus.json").write_text(json.dumps({"date": "2026-11-28", "jobs": [
+        {"job": "point_class:troop_d", "machine_pct": 88.0, "best": "argon",
+         "auto": {"n": 50, "share_pct": 50.0, "right_pct": 98.0}}]}))
+    page = accuracy.build(tmp_path)
+    j = page["jobs"][0]
+    assert j["before_opus"]["change_pts"] == 4.0 and j["before_opus"]["auto"]["n"] == 50
+    assert j["opus"]["switch"] and j["opus"]["opus_best"] == "opus" and page["switch_to_opus"] == [j["job"]]
+    assert page["cost_per_building"]["per_job"]["point_class:troop_d"] == {"opus": 0.25}
+    assert page["baseline"] == "2026-11-28" and not page["blockers"]

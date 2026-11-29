@@ -1,7 +1,7 @@
 """Check which models this machine can call on Vertex AI: one tiny call per model, each logged to llm_calls.
 
     .venv/bin/python scripts/ai_check.py                  # every model in ai/models.py
-    .venv/bin/python scripts/ai_check.py haiku sonnet     # just these
+    .venv/bin/python scripts/ai_check.py opus argon       # just these
     .venv/bin/python scripts/ai_check.py --job point_class  # one real run of a job
 
 Needs Application Default Credentials (`gcloud auth application-default login`) and a GCP project (see

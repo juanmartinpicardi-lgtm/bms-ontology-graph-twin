@@ -8,7 +8,7 @@
  "band_n": 30,
  "tolerance": 5.0,
  "budget_usd_per_1000": null,
- "calibration_before": "intake@2",
+ "calibration_before": "intake@3",
  "rows": [
   {
    "label": "troop_d \u00b7 rules",
@@ -120,13 +120,13 @@
    ],
    "calls_per_1000": 0.0,
    "usd_per_1000": 0.0,
-   "seconds_per_1000": 36.44,
+   "seconds_per_1000": 16.87,
    "cost": {
     "items": 847,
     "points": 847,
     "calls": 0,
     "usd": 0.0,
-    "seconds": 30.864
+    "seconds": 14.289
    },
    "raw_worst_gap": 21.3,
    "calibrated_worst_gap": 0.4,
