@@ -9,7 +9,7 @@
  "band_n": 30,
  "tolerance": 5.0,
  "budget_usd_per_1000": null,
- "calibration_before": "plan_meaning@1",
+ "calibration_before": "plan_meaning@2",
  "rows": [
   {
    "label": "msu_mbb \u00b7 rules",
@@ -80,6 +80,489 @@
    "raw_worst_gap": null,
    "verdict": {
     "says": "rules alone"
+   }
+  },
+  {
+   "label": "msu_mbb \u00b7 opus",
+   "kind": "plan",
+   "set": "msu_mbb",
+   "model": "opus",
+   "score": {
+    "rooms": 36,
+    "rooms_found": 36,
+    "rooms_floor": 36,
+    "rooms_named": 35,
+    "rooms_ok": 35,
+    "false_rooms": [
+     "100",
+     "180",
+     "2021",
+     "300",
+     "425"
+    ],
+    "tags": 35,
+    "placed": 35,
+    "placements_ok": 30,
+    "wrong": [
+     "FC-1.19: L1/159 (key L1/160|162)",
+     "FC-2.11: L2/229 (key L2/231)",
+     "FC-2.12: L2/230 (key L2/229)",
+     "FC-2.13: L2/234 (key L2/233)",
+     "FC-3.1: L3/None (key L3/302)"
+    ],
+    "n": 76,
+    "right": 65,
+    "pct": 85.5
+   },
+   "rules": {
+    "rooms": 36,
+    "rooms_found": 36,
+    "rooms_floor": 36,
+    "rooms_named": 36,
+    "rooms_ok": 36,
+    "false_rooms": [
+     "100",
+     "180",
+     "2021",
+     "300",
+     "425"
+    ],
+    "tags": 35,
+    "placed": 4,
+    "placements_ok": 3,
+    "wrong": [
+     "CH-1: L3/302 (key RF/-)"
+    ],
+    "n": 76,
+    "right": 39,
+    "pct": 51.3
+   },
+   "n": 76,
+   "exact_pct": 85.5,
+   "rules_exact_pct": 51.3,
+   "answers": 74,
+   "answers_right_pct": 89.2,
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 15,
+     "mean_conf_pct": 48.6,
+     "accuracy_pct": 73.3,
+     "gap": 24.8
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 10,
+     "mean_conf_pct": 61.5,
+     "accuracy_pct": 90.0,
+     "gap": 28.5
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 21,
+     "mean_conf_pct": 72.9,
+     "accuracy_pct": 95.2,
+     "gap": 22.3
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 19,
+     "mean_conf_pct": 82.4,
+     "accuracy_pct": 89.5,
+     "gap": 7.1
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 9,
+     "mean_conf_pct": 90.0,
+     "accuracy_pct": 100.0,
+     "gap": 10.0
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 1,
+     "mean_conf_pct": 36.8,
+     "accuracy_pct": 0.0,
+     "gap": 36.8
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 3,
+     "mean_conf_pct": 48.1,
+     "accuracy_pct": 66.7,
+     "gap": 18.5
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 12,
+     "mean_conf_pct": 75.4,
+     "accuracy_pct": 83.3,
+     "gap": 7.9
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 6,
+     "mean_conf_pct": 85.1,
+     "accuracy_pct": 66.7,
+     "gap": 18.4
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 52,
+     "mean_conf_pct": 97.9,
+     "accuracy_pct": 96.2,
+     "gap": 1.8
+    }
+   ],
+   "cost": {
+    "sheets": 3,
+    "answered": 3,
+    "failed": 0,
+    "usd": 0.17376,
+    "seconds": 39.4,
+    "calls": 3,
+    "cached": 0
+   },
+   "usd_per_sheet": 0.0579,
+   "usd_per_1000": 2.3481,
+   "seconds_per_sheet": 13.1,
+   "verdict": {
+    "says": "see the all-dev-sets row"
+   },
+   "raw_worst_gap": null,
+   "calibrated_worst_gap": 1.8
+  },
+  {
+   "label": "itd_d1_lab \u00b7 opus",
+   "kind": "plan",
+   "set": "itd_d1_lab",
+   "model": "opus",
+   "score": {
+    "rooms": 28,
+    "rooms_found": 28,
+    "rooms_floor": 28,
+    "rooms_named": 28,
+    "rooms_ok": 28,
+    "false_rooms": [
+     "006",
+     "802"
+    ],
+    "tags": 32,
+    "placed": 32,
+    "placements_ok": 28,
+    "wrong": [
+     "SAV-4: L1/124 (key L1/123|125)",
+     "HC-5: L1/123 (key L1/119)",
+     "DFC-1: L1/113 (key L1/115)",
+     "WH-2: L1/112 (key L1/113)"
+    ],
+    "n": 62,
+    "right": 56,
+    "pct": 90.3
+   },
+   "rules": {
+    "rooms": 28,
+    "rooms_found": 28,
+    "rooms_floor": 28,
+    "rooms_named": 28,
+    "rooms_ok": 28,
+    "false_rooms": [
+     "006",
+     "802"
+    ],
+    "tags": 32,
+    "placed": 1,
+    "placements_ok": 0,
+    "wrong": [
+     "EF-5: L1/116 (key RF/-)"
+    ],
+    "n": 62,
+    "right": 28,
+    "pct": 45.2
+   },
+   "n": 62,
+   "exact_pct": 90.3,
+   "rules_exact_pct": 45.2,
+   "answers": 115,
+   "answers_right_pct": 96.5,
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 1,
+     "mean_conf_pct": 34.0,
+     "accuracy_pct": 100.0,
+     "gap": 66.0
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 3,
+     "mean_conf_pct": 53.7,
+     "accuracy_pct": 100.0,
+     "gap": 46.3
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 10,
+     "mean_conf_pct": 60.5,
+     "accuracy_pct": 70.0,
+     "gap": 9.5
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 13,
+     "mean_conf_pct": 73.1,
+     "accuracy_pct": 100.0,
+     "gap": 26.9
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 66,
+     "mean_conf_pct": 82.7,
+     "accuracy_pct": 98.5,
+     "gap": 15.8
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 22,
+     "mean_conf_pct": 90.0,
+     "accuracy_pct": 100.0,
+     "gap": 10.0
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 1,
+     "mean_conf_pct": 0.0,
+     "accuracy_pct": 100.0,
+     "gap": 100.0
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 9,
+     "mean_conf_pct": 75.7,
+     "accuracy_pct": 77.8,
+     "gap": 2.0
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 10,
+     "mean_conf_pct": 85.4,
+     "accuracy_pct": 90.0,
+     "gap": 4.6
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 95,
+     "mean_conf_pct": 99.3,
+     "accuracy_pct": 98.9,
+     "gap": 0.3
+    }
+   ],
+   "cost": {
+    "sheets": 4,
+    "answered": 4,
+    "failed": 0,
+    "usd": 0.26488,
+    "seconds": 57.3,
+    "calls": 4,
+    "cached": 0
+   },
+   "usd_per_sheet": 0.0662,
+   "usd_per_1000": 2.3033,
+   "seconds_per_sheet": 14.3,
+   "verdict": {
+    "says": "see the all-dev-sets row"
+   },
+   "raw_worst_gap": 15.8,
+   "calibrated_worst_gap": 0.3
+  },
+  {
+   "label": "all dev sets \u00b7 opus",
+   "kind": "plan",
+   "set": "msu_mbb+itd_d1_lab",
+   "model": "opus",
+   "n": 138,
+   "exact_pct": 87.7,
+   "rules_exact_pct": 48.6,
+   "answers": 189,
+   "answers_right_pct": 93.7,
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 1,
+     "mean_conf_pct": 34.0,
+     "accuracy_pct": 100.0,
+     "gap": 66.0
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 18,
+     "mean_conf_pct": 49.4,
+     "accuracy_pct": 77.8,
+     "gap": 28.4
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 20,
+     "mean_conf_pct": 61.0,
+     "accuracy_pct": 80.0,
+     "gap": 19.0
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 34,
+     "mean_conf_pct": 73.0,
+     "accuracy_pct": 97.1,
+     "gap": 24.1
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 85,
+     "mean_conf_pct": 82.6,
+     "accuracy_pct": 96.5,
+     "gap": 13.8
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 31,
+     "mean_conf_pct": 90.0,
+     "accuracy_pct": 100.0,
+     "gap": 10.0
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 1,
+     "mean_conf_pct": 0.0,
+     "accuracy_pct": 100.0,
+     "gap": 100.0
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 1,
+     "mean_conf_pct": 36.8,
+     "accuracy_pct": 0.0,
+     "gap": 36.8
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 3,
+     "mean_conf_pct": 48.1,
+     "accuracy_pct": 66.7,
+     "gap": 18.5
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 21,
+     "mean_conf_pct": 75.6,
+     "accuracy_pct": 81.0,
+     "gap": 5.4
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 16,
+     "mean_conf_pct": 85.3,
+     "accuracy_pct": 81.2,
+     "gap": 4.0
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 147,
+     "mean_conf_pct": 98.8,
+     "accuracy_pct": 98.0,
+     "gap": 0.8
+    }
+   ],
+   "cost": {
+    "usd": 0.43864,
+    "sheets": 7
+   },
+   "usd_per_sheet": 0.0627,
+   "usd_per_1000": 2.3208,
+   "raw_worst_gap": 24.1,
+   "calibrated_worst_gap": 0.8,
+   "verdict": {
+    "default_ok": true,
+    "checks": {
+     "beats rules alone": true,
+     "calibrated within 5 points (bands of 30+)": true
+    },
+    "budget_usd_per_1000": null,
+    "says": "may be the default"
    }
   },
   {
@@ -249,7 +732,7 @@
     "usd": 0.11853,
     "seconds": 94.4,
     "calls": 3,
-    "cached": 0
+    "cached": 3
    },
    "usd_per_sheet": 0.0395,
    "usd_per_1000": 1.6018,
@@ -422,7 +905,7 @@
     "usd": 0.22274,
     "seconds": 159.6,
     "calls": 4,
-    "cached": 0
+    "cached": 4
    },
    "usd_per_sheet": 0.0557,
    "usd_per_1000": 1.8109,
@@ -737,7 +1220,7 @@
     "usd": 0.12265,
     "seconds": 88.3,
     "calls": 3,
-    "cached": 0
+    "cached": 3
    },
    "usd_per_sheet": 0.0409,
    "usd_per_1000": 1.6574,
@@ -912,7 +1395,7 @@
     "usd": 0.1948,
     "seconds": 140.2,
     "calls": 4,
-    "cached": 0
+    "cached": 4
    },
    "usd_per_sheet": 0.0487,
    "usd_per_1000": 1.5837,
@@ -1056,13 +1539,9 @@
  ],
  "skipped": [
   {
-   "model": "opus",
-   "why": "opus: not enabled on this GCP project"
-  },
-  {
    "model": "fable",
    "why": "fable: not enabled on this GCP project"
   }
  ],
- "calibration_after": "plan_meaning@2"
+ "calibration_after": "plan_meaning@3"
 }

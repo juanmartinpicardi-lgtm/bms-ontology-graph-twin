@@ -1,5 +1,5 @@
 {
- "date": "2026-11-28",
+ "date": "2026-11-29",
  "floor_pct": 85.0,
  "auto_target_pct": 98.0,
  "summary": {
@@ -18,7 +18,6 @@
    "models": [
     "fable",
     "haiku",
-    "opus",
     "sonnet"
    ],
    "detail": "Opus 5.5 and Fable 5.2 answer 404 / 403 on Vertex AI (Fable: data sharing for publisher 'anthropic' is off). Every bake-off and the vote ran on the two Gemini models (Argon and Hydrogen), which make more of the same mistakes than two families would.",
@@ -33,11 +32,13 @@
    "sets": [
     "troop_d"
    ],
-   "best": "troop_d \u00b7 rules + argon",
+   "best": "troop_d \u00b7 rules + vote:opus+argon",
    "models": [
     "argon",
     "hydrogen",
-    "vote:argon+hydrogen"
+    "opus",
+    "vote:argon+hydrogen",
+    "vote:opus+argon"
    ],
    "machine_pct": 97.2,
    "rules_alone_pct": 96.0,
@@ -45,11 +46,11 @@
    "meets_floor": true,
    "auto": {
     "threshold": 0.9,
-    "n": 801,
-    "share_pct": 94.6,
-    "right_pct": 98.3,
-    "wrong": 14,
-    "review": 46
+    "n": 811,
+    "share_pct": 95.7,
+    "right_pct": 98.2,
+    "wrong": 15,
+    "review": 36
    },
    "auto_target_pct": 98.0,
    "auto_meets_target": true,
@@ -59,6 +60,11 @@
    "right_or_broader_pct": 97.5,
    "exact_or_narrower_pct": 97.4,
    "rows": {
+    "opus": {
+     "machine_pct": 96.9,
+     "auto_n": 801,
+     "auto_right_pct": 98.3
+    },
     "argon": {
      "machine_pct": 97.2,
      "auto_n": 801,
@@ -68,6 +74,11 @@
      "machine_pct": 96.8,
      "auto_n": 801,
      "auto_right_pct": 98.3
+    },
+    "vote:opus+argon": {
+     "machine_pct": 97.2,
+     "auto_n": 811,
+     "auto_right_pct": 98.2
     },
     "vote:argon+hydrogen": {
      "machine_pct": 97.0,
@@ -92,7 +103,9 @@
    "models": [
     "argon",
     "hydrogen",
-    "vote:argon+hydrogen"
+    "opus",
+    "vote:argon+hydrogen",
+    "vote:opus+argon"
    ],
    "machine_pct": 83.5,
    "rules_alone_pct": 83.5,
@@ -111,10 +124,10 @@
    "status": "below",
    "why": [
     "Every model tried scores lower than the rules alone on this key: the models choose the more exact Brick class, the key holds the coarser one.",
-    "With rules + argon, 167 of the 422 wrong points are a more exact class than Alpha's answer key: the key was converted from Haystack tags, which cannot say 'position' or 'run' (a 0-100% damper command is keyed Damper_Command; the machine says Damper_Position_Command). Exact or narrower: 84.8%.",
-    "With rules + argon, 138 wrong points are one name, 'Occupied status': the machine says Occupancy_Status, the key says Occupancy_Command.",
-    "With rules + argon, 105 wrong points are one name, 'Damper Command': the machine says Damper_Position_Command, the key says Damper_Command.",
-    "With rules + argon, 33 wrong points are one name, 'Htg Dmpr Cmnd 0-100': the machine says Damper_Position_Command, the key says Damper_Command."
+    "With rules + opus, 66 of the 319 wrong points are a more exact class than Alpha's answer key: the key was converted from Haystack tags, which cannot say 'position' or 'run' (a 0-100% damper command is keyed Damper_Command; the machine says Damper_Position_Command). Exact or narrower: 85.0%.",
+    "With rules + opus, 138 wrong points are one name, 'Occupied status': the machine says Occupancy_Status, the key says Occupancy_Command.",
+    "With rules + opus, 33 wrong points are one name, 'Htg Dmpr Cmnd 0-100': the machine says Damper_Position_Command, the key says Damper_Command.",
+    "With rules + opus, 33 wrong points are one name, 'Clg Dmpr Pos. %': the machine says Damper_Position_Sensor, the key says Damper_Command."
    ],
    "closes": [
     "A reviewed answer key: real points checked by a person (as-built point lists from past projects), not classes converted from Haystack tags.",
@@ -122,8 +135,13 @@
     "Claude Opus 5.5 and Fable 5.2 enabled on the GCP project (a second model family for the vote)."
    ],
    "right_or_broader_pct": 83.8,
-   "exact_or_narrower_pct": 84.8,
+   "exact_or_narrower_pct": 85.0,
    "rows": {
+    "opus": {
+     "machine_pct": 81.0,
+     "auto_n": 1115,
+     "auto_right_pct": 98.7
+    },
     "argon": {
      "machine_pct": 74.9,
      "auto_n": 1115,
@@ -132,6 +150,11 @@
     "hydrogen": {
      "machine_pct": 81.0,
      "auto_n": 1115,
+     "auto_right_pct": 98.7
+    },
+    "vote:opus+argon": {
+     "machine_pct": 74.9,
+     "auto_n": 1116,
      "auto_right_pct": 98.7
     },
     "vote:argon+hydrogen": {
@@ -157,7 +180,9 @@
    "models": [
     "argon",
     "hydrogen",
-    "vote:argon+hydrogen"
+    "opus",
+    "vote:argon+hydrogen",
+    "vote:opus+argon"
    ],
    "machine_pct": 71.0,
    "rules_alone_pct": 71.0,
@@ -176,10 +201,10 @@
    "status": "below",
    "why": [
     "Every model tried scores lower than the rules alone on this key: the models choose the more exact Brick class, the key holds the coarser one.",
-    "With rules + argon, 165 of the 631 wrong points are a more exact class than Alpha's answer key: the key was converted from Haystack tags, which cannot say 'position' or 'run' (a 0-100% damper command is keyed Damper_Command; the machine says Damper_Position_Command). Exact or narrower: 72.3%.",
-    "With rules + argon, 138 wrong points are one name, 'Occupied status': the machine says Occupancy_Status, the key says Occupancy_Command.",
-    "With rules + argon, 105 wrong points are one name, 'Desired Airflow': the machine says Air_Flow_Setpoint, the key says Discharge_Air_Flow_Setpoint.",
-    "With rules + argon, 105 wrong points are one name, 'Current Airflow': the machine says Air_Flow_Sensor, the key says Discharge_Air_Flow_Sensor.",
+    "With rules + opus, 97 of the 527 wrong points are a more exact class than Alpha's answer key: the key was converted from Haystack tags, which cannot say 'position' or 'run' (a 0-100% damper command is keyed Damper_Command; the machine says Damper_Position_Command). Exact or narrower: 74.4%.",
+    "With rules + opus, 138 wrong points are one name, 'Occupied status': the machine says Occupancy_Status, the key says Occupancy_Command.",
+    "With rules + opus, 105 wrong points are one name, 'Desired Airflow': the machine says Air_Flow_Setpoint, the key says Discharge_Air_Flow_Setpoint.",
+    "With rules + opus, 105 wrong points are one name, 'Current Airflow': the machine says Air_Flow_Sensor, the key says Discharge_Air_Flow_Sensor.",
     "With names only, a point does not say which equipment it sits on, so the templates cannot help."
    ],
    "closes": [
@@ -188,8 +213,13 @@
     "Claude Opus 5.5 and Fable 5.2 enabled on the GCP project (a second model family for the vote)."
    ],
    "right_or_broader_pct": 83.8,
-   "exact_or_narrower_pct": 72.3,
+   "exact_or_narrower_pct": 74.4,
    "rows": {
+    "opus": {
+     "machine_pct": 68.7,
+     "auto_n": 195,
+     "auto_right_pct": 99.0
+    },
     "argon": {
      "machine_pct": 62.5,
      "auto_n": 195,
@@ -198,6 +228,11 @@
     "hydrogen": {
      "machine_pct": 68.4,
      "auto_n": 195,
+     "auto_right_pct": 99.0
+    },
+    "vote:opus+argon": {
+     "machine_pct": 62.4,
+     "auto_n": 196,
      "auto_right_pct": 99.0
     },
     "vote:argon+hydrogen": {
@@ -223,7 +258,8 @@
    "best": "all dev sets \u00b7 argon",
    "models": [
     "argon",
-    "hydrogen"
+    "hydrogen",
+    "opus"
    ],
    "machine_pct": 89.1,
    "rules_alone_pct": 48.6,
@@ -244,6 +280,7 @@
    "why": [],
    "closes": [],
    "rows": {
+    "opus": 87.7,
     "argon": 89.1,
     "hydrogen": 82.6
    }
@@ -259,8 +296,11 @@
    "models": [
     "argon",
     "hydrogen",
+    "opus",
     "vote:argon+hydrogen",
-    "vote:argon+hydrogen either"
+    "vote:argon+hydrogen either",
+    "vote:opus+argon",
+    "vote:opus+argon either"
    ],
    "machine_pct": 84.9,
    "rules_alone_pct": 29.9,
@@ -289,6 +329,11 @@
    "found_pct": 86.6,
    "precision_pct": 83.3,
    "rows": {
+    "opus": {
+     "f1": 79.4,
+     "found_pct": 76.1,
+     "precision_pct": 82.9
+    },
     "argon": {
      "f1": 78.6,
      "found_pct": 83.6,
@@ -298,6 +343,16 @@
      "f1": 84.9,
      "found_pct": 86.6,
      "precision_pct": 83.3
+    },
+    "vote:opus+argon": {
+     "f1": 80.0,
+     "found_pct": 74.6,
+     "precision_pct": 86.2
+    },
+    "vote:opus+argon either": {
+     "f1": 78.2,
+     "found_pct": 85.1,
+     "precision_pct": 72.3
     },
     "vote:argon+hydrogen": {
      "f1": 84.2,
@@ -334,7 +389,7 @@
    "floor_pct": 85.0,
    "meets_floor": true,
    "auto": {
-    "n": 93,
+    "n": 91,
     "right_pct": 100.0
    },
    "auto_target_pct": 98.0,

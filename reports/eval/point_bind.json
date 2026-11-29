@@ -13,9 +13,9 @@
  "min_n": 20,
  "band_n": 30,
  "tolerance": 5.0,
- "budget_usd_per_1000": 1.0,
+ "budget_usd_per_1000": null,
  "prompt": "point_bind@1",
- "calibration_before": "none",
+ "calibration_before": "point_bind@1",
  "rows": [
   {
    "scenario": "baseline",
@@ -177,17 +177,17 @@
    "scenario": "integrator",
    "points": 775,
    "key_bindings": 716,
-   "bound": 710,
-   "right": 708,
+   "bound": 712,
+   "right": 710,
    "wrong": 2,
-   "missed": 8,
+   "missed": 6,
    "precision_pct": 99.7,
-   "recall_pct": 98.9,
-   "f1": 99.3,
+   "recall_pct": 99.2,
+   "f1": 99.4,
    "by_rule": {
     "words": {
-     "n": 694,
-     "right": 692
+     "n": 696,
+     "right": 694
     },
     "same description": {
      "n": 12,
@@ -200,8 +200,8 @@
    },
    "auto": {
     "threshold": 0.9,
-    "n": 710,
-    "pct": 91.6,
+    "n": 712,
+    "pct": 91.9,
     "wrong": 2
    },
    "label": "integrator \u00b7 rules",
@@ -245,8 +245,8 @@
    "precision_pct": 99.9,
    "recall_pct": 97.5,
    "f1": 98.7,
-   "right": 4570,
-   "bound": 4576,
+   "right": 4572,
+   "bound": 4578,
    "key_bindings": 4689,
    "label": "variations \u00b7 rules",
    "kind": "pooled",
@@ -296,7 +296,7 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 5423,
+     "n": 5425,
      "mean_conf_pct": 99.9,
      "accuracy_pct": 99.9,
      "gap": 0.0
@@ -326,21 +326,21 @@
     },
     {
      "band": "0.6-0.7",
-     "n": 45,
-     "mean_conf_pct": 66.3,
-     "accuracy_pct": 95.6,
-     "gap": 29.2
+     "n": 46,
+     "mean_conf_pct": 66.2,
+     "accuracy_pct": 95.7,
+     "gap": 29.5
     },
     {
      "band": "0.7-0.8",
-     "n": 304,
+     "n": 301,
      "mean_conf_pct": 75.1,
      "accuracy_pct": 98.7,
      "gap": 23.6
     },
     {
      "band": "0.8-0.9",
-     "n": 1674,
+     "n": 1678,
      "mean_conf_pct": 86.3,
      "accuracy_pct": 100.0,
      "gap": 13.7
@@ -563,16 +563,16 @@
    "model": "argon",
    "cost": {
     "questions": 34,
-    "asked": 0,
-    "logged": 34,
+    "asked": 34,
+    "logged": 0,
     "cached": 0,
-    "calls": 0,
+    "calls": 34,
     "model_bound": 0,
     "none": 34,
     "error": 0,
-    "paid_usd": 0.0974
+    "paid_usd": 0.0981
    },
-   "usd_per_1000": 0.1257,
+   "usd_per_1000": 0.1266,
    "rules_f1": 99.8
   },
   {
@@ -588,12 +588,12 @@
    "f1": 99.8,
    "by_rule": {
     "words": {
-     "n": 694,
-     "right": 692
+     "n": 696,
+     "right": 694
     },
     "model": {
-     "n": 8,
-     "right": 8
+     "n": 6,
+     "right": 6
     },
     "same description": {
      "n": 12,
@@ -615,18 +615,18 @@
    "set": "integrator",
    "model": "argon",
    "cost": {
-    "questions": 42,
-    "asked": 0,
-    "logged": 42,
+    "questions": 40,
+    "asked": 40,
+    "logged": 0,
     "cached": 0,
-    "calls": 0,
-    "model_bound": 8,
+    "calls": 40,
+    "model_bound": 6,
     "none": 34,
     "error": 0,
-    "paid_usd": 0.1263
+    "paid_usd": 0.1192
    },
-   "usd_per_1000": 0.163,
-   "rules_f1": 99.3
+   "usd_per_1000": 0.1538,
+   "rules_f1": 99.4
   },
   {
    "scenario": "integrator_names_only",
@@ -665,16 +665,16 @@
    "model": "argon",
    "cost": {
     "questions": 134,
-    "asked": 0,
-    "logged": 134,
+    "asked": 134,
+    "logged": 0,
     "cached": 0,
-    "calls": 0,
+    "calls": 134,
     "model_bound": 108,
     "none": 55,
     "error": 0,
-    "paid_usd": 0.4067
+    "paid_usd": 0.4076
    },
-   "usd_per_1000": 0.5248,
+   "usd_per_1000": 0.5259,
    "rules_f1": 91.5
   },
   {
@@ -762,34 +762,34 @@
     },
     {
      "band": "0.6-0.7",
-     "n": 45,
-     "mean_conf_pct": 66.3,
-     "accuracy_pct": 95.6,
-     "gap": 29.2
+     "n": 46,
+     "mean_conf_pct": 66.2,
+     "accuracy_pct": 95.7,
+     "gap": 29.5
     },
     {
      "band": "0.7-0.8",
-     "n": 304,
+     "n": 301,
      "mean_conf_pct": 75.1,
      "accuracy_pct": 98.7,
      "gap": 23.6
     },
     {
      "band": "0.8-0.9",
-     "n": 1674,
+     "n": 1678,
      "mean_conf_pct": 86.3,
      "accuracy_pct": 100.0,
      "gap": 13.7
     },
     {
      "band": "0.9-1.0",
-     "n": 3514,
-     "mean_conf_pct": 97.0,
+     "n": 3512,
+     "mean_conf_pct": 96.9,
      "accuracy_pct": 100.0,
-     "gap": 3.0
+     "gap": 3.1
     }
    ],
-   "model_answers": 93,
+   "model_answers": 91,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -835,10 +835,10 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 93,
-     "mean_conf_pct": 98.2,
+     "n": 91,
+     "mean_conf_pct": 98.1,
      "accuracy_pct": 100.0,
-     "gap": 1.8
+     "gap": 1.9
     }
    ],
    "calibrated": [
@@ -886,25 +886,24 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 93,
+     "n": 91,
      "mean_conf_pct": 100.0,
      "accuracy_pct": 100.0,
      "gap": 0.0
     }
    ],
-   "raw_worst_gap": 1.8,
+   "raw_worst_gap": 1.9,
    "calibrated_worst_gap": 0.0,
    "calibrated_by_point_worst_gap": 0.0,
-   "usd_per_1000": 0.1296,
+   "usd_per_1000": 0.1284,
    "rules_f1": 98.7,
    "verdict": {
     "default_ok": true,
     "checks": {
      "beats rules alone": true,
-     "calibrated within 5 points (bands of 30+)": true,
-     "under the cost budget": true
+     "calibrated within 5 points (bands of 30+)": true
     },
-    "budget_usd_per_1000": 1.0,
+    "budget_usd_per_1000": null,
     "says": "may be the default"
    }
   },
@@ -1117,16 +1116,16 @@
    "model": "hydrogen",
    "cost": {
     "questions": 34,
-    "asked": 0,
-    "logged": 34,
+    "asked": 34,
+    "logged": 0,
     "cached": 0,
-    "calls": 0,
+    "calls": 34,
     "model_bound": 0,
     "none": 34,
     "error": 0,
-    "paid_usd": 0.0957
+    "paid_usd": 0.095
    },
-   "usd_per_1000": 0.1235,
+   "usd_per_1000": 0.1226,
    "rules_f1": 99.8
   },
   {
@@ -1142,12 +1141,12 @@
    "f1": 99.8,
    "by_rule": {
     "words": {
-     "n": 694,
-     "right": 692
+     "n": 696,
+     "right": 694
     },
     "model": {
-     "n": 8,
-     "right": 8
+     "n": 6,
+     "right": 6
     },
     "same description": {
      "n": 12,
@@ -1169,18 +1168,18 @@
    "set": "integrator",
    "model": "hydrogen",
    "cost": {
-    "questions": 42,
-    "asked": 0,
-    "logged": 42,
+    "questions": 40,
+    "asked": 40,
+    "logged": 0,
     "cached": 0,
-    "calls": 0,
-    "model_bound": 8,
+    "calls": 40,
+    "model_bound": 6,
     "none": 34,
     "error": 0,
-    "paid_usd": 0.1312
+    "paid_usd": 0.1218
    },
-   "usd_per_1000": 0.1693,
-   "rules_f1": 99.3
+   "usd_per_1000": 0.1572,
+   "rules_f1": 99.4
   },
   {
    "scenario": "integrator_names_only",
@@ -1219,16 +1218,16 @@
    "model": "hydrogen",
    "cost": {
     "questions": 134,
-    "asked": 0,
-    "logged": 134,
+    "asked": 134,
+    "logged": 0,
     "cached": 0,
-    "calls": 0,
+    "calls": 134,
     "model_bound": 108,
     "none": 55,
     "error": 0,
-    "paid_usd": 0.428
+    "paid_usd": 0.4267
    },
-   "usd_per_1000": 0.5523,
+   "usd_per_1000": 0.5506,
    "rules_f1": 91.5
   },
   {
@@ -1316,34 +1315,34 @@
     },
     {
      "band": "0.6-0.7",
-     "n": 45,
-     "mean_conf_pct": 66.3,
-     "accuracy_pct": 95.6,
-     "gap": 29.2
+     "n": 46,
+     "mean_conf_pct": 66.2,
+     "accuracy_pct": 95.7,
+     "gap": 29.5
     },
     {
      "band": "0.7-0.8",
-     "n": 304,
+     "n": 301,
      "mean_conf_pct": 75.1,
      "accuracy_pct": 98.7,
      "gap": 23.6
     },
     {
      "band": "0.8-0.9",
-     "n": 1674,
+     "n": 1678,
      "mean_conf_pct": 86.3,
      "accuracy_pct": 100.0,
      "gap": 13.7
     },
     {
      "band": "0.9-1.0",
-     "n": 3514,
+     "n": 3512,
      "mean_conf_pct": 96.9,
      "accuracy_pct": 100.0,
      "gap": 3.1
     }
    ],
-   "model_answers": 93,
+   "model_answers": 91,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -1389,10 +1388,10 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 93,
-     "mean_conf_pct": 98.1,
+     "n": 91,
+     "mean_conf_pct": 98.2,
      "accuracy_pct": 100.0,
-     "gap": 1.9
+     "gap": 1.8
     }
    ],
    "calibrated": [
@@ -1440,36 +1439,44 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 93,
+     "n": 91,
      "mean_conf_pct": 100.0,
      "accuracy_pct": 100.0,
      "gap": 0.0
     }
    ],
-   "raw_worst_gap": 1.9,
+   "raw_worst_gap": 1.8,
    "calibrated_worst_gap": 0.0,
    "calibrated_by_point_worst_gap": 0.0,
-   "usd_per_1000": 0.1346,
+   "usd_per_1000": 0.1322,
    "rules_f1": 98.7,
    "verdict": {
     "default_ok": true,
     "checks": {
      "beats rules alone": true,
-     "calibrated within 5 points (bands of 30+)": true,
-     "under the cost budget": true
+     "calibrated within 5 points (bands of 30+)": true
     },
-    "budget_usd_per_1000": 1.0,
+    "budget_usd_per_1000": null,
     "says": "may be the default"
    }
   }
  ],
- "skipped": [],
+ "skipped": [
+  {
+   "model": "haiku",
+   "why": "haiku: not enabled on this GCP project"
+  },
+  {
+   "model": "sonnet",
+   "why": "sonnet: not enabled on this GCP project"
+  }
+ ],
  "rules_pooled": {
   "precision_pct": 99.9,
   "recall_pct": 97.5,
   "f1": 98.7,
-  "right": 4570,
-  "bound": 4576,
+  "right": 4572,
+  "bound": 4578,
   "key_bindings": 4689,
   "label": "variations \u00b7 rules",
   "kind": "pooled",
@@ -1519,7 +1526,7 @@
    },
    {
     "band": "0.9-1.0",
-    "n": 5423,
+    "n": 5425,
     "mean_conf_pct": 99.9,
     "accuracy_pct": 99.9,
     "gap": 0.0
@@ -1549,21 +1556,21 @@
    },
    {
     "band": "0.6-0.7",
-    "n": 45,
-    "mean_conf_pct": 66.3,
-    "accuracy_pct": 95.6,
-    "gap": 29.2
+    "n": 46,
+    "mean_conf_pct": 66.2,
+    "accuracy_pct": 95.7,
+    "gap": 29.5
    },
    {
     "band": "0.7-0.8",
-    "n": 304,
+    "n": 301,
     "mean_conf_pct": 75.1,
     "accuracy_pct": 98.7,
     "gap": 23.6
    },
    {
     "band": "0.8-0.9",
-    "n": 1674,
+    "n": 1678,
     "mean_conf_pct": 86.3,
     "accuracy_pct": 100.0,
     "gap": 13.7
@@ -1578,5 +1585,5 @@
   ]
  },
  "rules_calibrated_worst_gap": 0.0,
- "calibration_after": "point_bind@1"
+ "calibration_after": "point_bind@2"
 }
