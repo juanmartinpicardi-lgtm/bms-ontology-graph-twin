@@ -1,0 +1,254 @@
+# System test scenarios: VAV terminal units (one run per box: cooling only, electric reheat, parallel fan powered).
+# Format: knowledge_model/tests/README.md. Results are always simulated.
+system: vav
+title: VAV terminal unit
+about: A pressure independent VAV box with a cooling loop on airflow, and where the box has one, a reheat coil and a
+  parallel fan. Patterned on ASHRAE Guideline 36-2021 §5.5 to §5.7 (VAV cooling only, VAV reheat, parallel fan
+  powered).
+families: [vav, fvav]
+model: vav
+dt: 2
+
+requirements:
+  reheat: a reheat coil
+  cooling_only: a cooling only box
+  fan: a parallel fan
+  no_fan: a box with no fan
+
+inputs:
+  occupied: occupied mode (1) or unoccupied (0)
+  load: zone cooling load as a share of the box's design (1.0 = design; below 0 the zone needs heat)
+  sat: supply air temperature from the air handler, °F
+  ahu_on: the air handler runs (1)
+  sensor_zone: the zone temperature sensor fails (1)
+  damper_stuck: the damper is stuck at this position, % (-1 = free)
+  zone_t: zone temperature at the start, °F
+  balanced: the zone load is what holds its starting temperature at the minimum airflow (1)
+
+signals:
+  occupied: {text: occupied mode, states: [UNOCC, OCC], points: [{words: [occupancy]}]}
+  load: {text: zone load, unit: "-", points: []}
+  zone_t: {text: zone temperature, unit: °F, points: [{classes: [Zone_Air_Temperature_Sensor]}]}
+  zone_reading: {text: zone temperature as the controller reads it, unit: °F,
+                 points: [{classes: [Zone_Air_Temperature_Sensor]}]}
+  clg_sp: {text: active cooling setpoint, unit: °F, points: [{words: [cooling setpoint]}]}
+  htg_sp: {text: active heating setpoint, unit: °F, points: [{words: [heating setpoint]}]}
+  airflow_min: {text: active minimum airflow, unit: cfm, points: []}
+  airflow: {text: airflow, unit: cfm, points: [{words: [airflow], none: [setpoint]}]}
+  airflow_sp: {text: airflow setpoint, unit: cfm, points: [{words: [airflow setpoint]}]}
+  damper: {text: damper command, unit: "%", points: [{words: [damper]}]}
+  reheat: {text: reheat output, unit: "%", points: [{words: [heat, output]}]}
+  reheat_enabled: {text: reheat enable, states: ["OFF", "ON"], points: [{words: [heat, enable]}]}
+  dat: {text: discharge air temperature, unit: °F, points: [{words: [discharge air temperature]}]}
+  sat: {text: supply air temperature at the box, unit: °F, points: []}
+  fan_cmd: {text: parallel fan command, states: ["OFF", "ON"], points: [{words: [fan, command]}]}
+  cooling_loop: {text: cooling loop, unit: "%", points: []}
+  heating_loop: {text: heating loop, unit: "%", points: []}
+  alarm_sensor: {text: zone sensor alarm, states: [NORMAL, ALARM], points: []}
+  alarm_flow: {text: low airflow alarm, states: [NORMAL, ALARM], points: []}
+
+params:
+  max_cfm:
+    text: cooling (maximum) airflow
+    unit: cfm
+    attr: cooling_cfm
+    default: {value: 500, source: library, cite: "Library default: 500 cfm when the schedule gives none."}
+  min_cfm:
+    text: minimum airflow
+    unit: cfm
+    attr: min_cfm
+    default: {value: 150, source: library, cite: "Library default: 150 cfm when the schedule gives none."}
+  heating_cfm:
+    text: heating airflow
+    unit: cfm
+    attr: heating_cfm
+    default: {value: 150, source: library, cite: "Library default: the minimum airflow when the schedule gives none."}
+  occ_clg_sp:
+    text: occupied cooling setpoint
+    unit: °F
+    find: {all: [[occupied cooling setpoint]], none: [unoccupied]}
+    default: {value: 75, source: library, cite: "Library default: occupied cooling 75 °F (adj); the sequence leaves
+      the zone setpoints to the BAS."}
+  occ_htg_sp:
+    text: occupied heating setpoint
+    unit: °F
+    find: {all: [[occupied heating setpoint]], none: [unoccupied]}
+    default: {value: 70, source: library, cite: "Library default: occupied heating 70 °F (adj)."}
+  unocc_clg_sp:
+    text: unoccupied cooling setpoint
+    unit: °F
+    find: {all: [[unoccupied cooling setpoint]]}
+    default: {value: 85, source: library, cite: "Library default: unoccupied cooling 85 °F (adj)."}
+  unocc_htg_sp:
+    text: unoccupied heating setpoint
+    unit: °F
+    find: {all: [[unoccupied heating setpoint]]}
+    default: {value: 60, source: library, cite: "Library default: unoccupied heating 60 °F (adj)."}
+  unocc_min_cfm:
+    text: minimum airflow in unoccupied mode
+    unit: cfm
+    find: {section: [unoccupied], all: [[minimum]]}
+    default: {value: 0, source: g36, cite: "Guideline 36-2021 §5.6: in unoccupied mode the minimum airflow is zero."}
+  dat_max:
+    text: highest discharge air temperature in heating
+    unit: °F
+    find: {section: [heating], all: [[discharge air]], near: [discharge air]}
+    default: {value: 90, source: g36, cite: "Guideline 36-2021 §5.6: reheat discharge air limited (about 20 °F above
+      the space, 90 °F used here)."}
+  sensor_fault_delay:
+    text: time before a failed zone sensor raises an alarm
+    unit: s
+    default: {value: 60, source: library, cite: "Library default: a sensor out of range for 60 s raises an alarm."}
+  low_flow_fraction:
+    text: airflow below this share of setpoint is low
+    unit: "%"
+    default: {value: 70, source: g36, cite: "Guideline 36-2021 §5.6 alarms: low airflow when the airflow is below 70 %
+      of its setpoint for 5 minutes."}
+  low_flow_delay:
+    text: time airflow stays low before the alarm
+    unit: min
+    default: {value: 5, source: g36, cite: "Guideline 36-2021 §5.6 alarms: low airflow for 5 minutes."}
+
+behaviours:
+  deadband_minimum:
+    text: between the setpoints the box holds its minimum airflow
+    find: {section: [occupied], topic: [between the occupied heating and cooling], effect: [[minimum]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.6: in the deadband the airflow setpoint is the minimum."}
+  cooling_to_max:
+    text: as the zone warms the damper opens toward the cooling airflow
+    find: {section: [cooling], topic: [rises above], effect: [[damper], [open]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.6: the cooling loop resets airflow from minimum to cooling
+      maximum."}
+  satisfied_to_min:
+    text: when the zone is satisfied the damper closes to minimum
+    find: {section: [cooling], topic: [satisfied], effect: [[minimum]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.6: with the cooling loop at zero the airflow is the minimum."}
+  heating_reheat:
+    text: as the zone cools below setpoint the reheat coil enables
+    find: {section: [heating], topic: [falls below], effect: [[reheat, heating coil], [enable]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.6: the heating loop drives the reheat coil."}
+  heating_airflow:
+    text: in heating the damper opens to the heating airflow
+    find: {section: [heating], topic: [damper], effect: [[heating cfm]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.6: in heating the airflow goes up to the heating maximum."}
+  fan_in_heating:
+    text: a fan powered box runs its fan in heating
+    find: {section: [heating], topic: [fan], effect: [[fan shall enable, enable]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.7: the parallel fan runs in heating."}
+  reheat_dat_limit:
+    text: reheat holds a highest discharge air temperature
+    find: {section: [heating], topic: [discharge air], effect: [[maintain]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.6: the discharge air temperature is limited in heating."}
+  no_heat_while_cooling:
+    text: heating and cooling never run at once
+    default: {source: g36, cite: "Guideline 36-2021 §5.6: heating and cooling loops never run at the same time."}
+  unocc_min_zero:
+    text: in unoccupied mode the minimum airflow is reduced
+    find: {section: [unoccupied], topic: [minimum], effect: [[zero, reduce]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.6: in unoccupied mode the minimum airflow is zero."}
+  unocc_setback:
+    text: in unoccupied mode the setpoints set back
+    find: {section: [unoccupied], topic: [setback, set back], effect: [[setback, set back]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.6: unoccupied setpoints apply in unoccupied mode."}
+  sensor_fault_minimum:
+    text: with a failed zone sensor the box goes to its minimum airflow
+    default: {source: library, cite: "Library default: with no trustworthy zone temperature the loops rest and the
+      box holds its minimum airflow, with an alarm."}
+  low_flow_alarm:
+    text: an alarm when the airflow stays below its setpoint
+    default: {source: g36, cite: "Guideline 36-2021 §5.6 alarms: low airflow alarm."}
+
+scenarios:
+  - id: vav.startup
+    title: Occupied startup in the deadband
+    kind: startup
+    setup: {occupied: 0, balanced: 1, zone_t: 72}
+    events: [{name: occupied, at: 30, set: {occupied: 1}}]
+    steps:
+      - {id: minimum_airflow, after: occupied, within: 300, hold: 60,
+         expect: "abs(airflow - min_cfm) <= 0.1 * min_cfm + 10", uses: [deadband_minimum],
+         text: "In occupied mode with the zone between its setpoints, airflow goes to the minimum {min_cfm} (±10 %)"}
+      - {id: no_reheat, after: occupied, within: 600, mode: holds, expect: "reheat <= 0.5", uses: [deadband_minimum],
+         text: "Between the setpoints there is no reheat"}
+
+  - id: vav.cooling
+    title: Cooling to maximum airflow and back
+    kind: control
+    setup: {occupied: 1, load: 0.3, zone_t: 74, sat: 55}
+    events:
+      - {name: hot, at: 300, set: {load: 1.0}}
+      - {name: mild, at: 3300, set: {load: 0.2}}
+    steps:
+      - {id: opens_to_max, after: hot, within: 1500, expect: "airflow >= 0.9 * max_cfm", uses: [cooling_to_max],
+         text: "As the zone warms above {occ_clg_sp}, the damper opens to the cooling airflow {max_cfm} (90 %)"}
+      - {id: zone_held, after: hot, start: 1800, within: 3000, mode: holds, expect: "zone_t <= occ_clg_sp + 2",
+         uses: [cooling_to_max], text: "At design load the zone stays within 2 °F of {occ_clg_sp}"}
+      - {id: no_reheat_while_cooling, within: 3300, mode: holds, expect: "reheat <= 0.5", uses: [no_heat_while_cooling],
+         text: "No reheat while the zone cools"}
+      - {id: back_to_minimum, after: mild, within: 2400, expect: "airflow <= 1.1 * min_cfm + 10",
+         uses: [satisfied_to_min], text: "When the zone is satisfied the damper closes to its minimum {min_cfm}"}
+
+  - id: vav.heating
+    title: Reheat
+    kind: control
+    requires: [reheat]
+    setup: {occupied: 1, load: -0.05, zone_t: 71, sat: 55}
+    events: [{name: cold, at: 300, set: {load: -0.2}}]
+    steps:
+      - {id: reheat_on, after: cold, within: 1500, expect: "reheat_enabled == 1", uses: [heating_reheat],
+         text: "As the zone falls below {occ_htg_sp}, the reheat coil enables"}
+      - {id: discharge_limit, within: 3600, mode: holds, expect: "dat <= dat_max + 2", uses: [reheat_dat_limit],
+         text: "Reheat holds the discharge air at or below {dat_max} (+2 °F)"}
+      - {id: heating_airflow, requires: [no_fan], after: cold, within: 1500, expect: "airflow >= 0.9 * heating_cfm",
+         uses: [heating_airflow], text: "In heating the damper opens to the heating airflow {heating_cfm}"}
+      - {id: fan_runs, requires: [fan], after: cold, within: 1500, expect: "fan_cmd == 1", uses: [fan_in_heating],
+         text: "A fan powered box runs its parallel fan in heating"}
+      - {id: zone_held, after: cold, start: 1800, within: 3300, mode: holds, expect: "zone_t >= occ_htg_sp - 1.5",
+         uses: [heating_reheat], text: "The zone stays within 1.5 °F of {occ_htg_sp}"}
+
+  - id: vav.changeover
+    title: Cooling to heating changeover
+    kind: changeover
+    requires: [reheat]
+    setup: {occupied: 1, load: 0.8, zone_t: 75, sat: 55}
+    events: [{name: cools_off, at: 1200, set: {load: -0.2}}]
+    steps:
+      - {id: never_both, within: 4200, mode: never, expect: "cooling_loop > 0 and reheat > 0",
+         uses: [no_heat_while_cooling], text: "Heating and cooling never run at once"}
+      - {id: heating_takes_over, after: cools_off, within: 2400, expect: "reheat_enabled == 1",
+         uses: [heating_reheat], text: "When the load turns to heating, the reheat coil takes over"}
+
+  - id: vav.unoccupied
+    title: Unoccupied setback
+    kind: shutdown
+    setup: {occupied: 1, load: 0, zone_t: 72}
+    events: [{name: unoccupied, at: 300, set: {occupied: 0}}]
+    steps:
+      - {id: setpoints_set_back, after: unoccupied, within: 10,
+         expect: "clg_sp == unocc_clg_sp and htg_sp == unocc_htg_sp", uses: [unocc_setback],
+         text: "In unoccupied mode the setpoints set back to {unocc_clg_sp} cooling and {unocc_htg_sp} heating"}
+      - {id: minimum_to_zero, after: unoccupied, within: 300, hold: 60, expect: "airflow <= unocc_min_cfm + 10",
+         uses: [unocc_min_zero], text: "and the minimum airflow drops to {unocc_min_cfm}: in the deadband the damper closes"}
+
+  - id: vav.sensor_fault
+    title: Zone sensor fault
+    kind: sensor_fault
+    setup: {occupied: 1, load: 0.8, zone_t: 74, sat: 55}
+    events: [{name: fails, at: 900, set: {sensor_zone: 1}}]
+    steps:
+      - {id: alarm, after: fails, within: "sensor_fault_delay + 4", expect: "alarm_sensor == 1",
+         text: "A failed zone sensor raises an alarm within {sensor_fault_delay}"}
+      - {id: to_minimum, after: fails, within: 300, expect: "airflow <= 1.1 * min_cfm + 10",
+         uses: [sensor_fault_minimum], text: "and the box goes to its minimum airflow {min_cfm}"}
+
+  - id: vav.airflow_fault
+    title: Stuck damper, low airflow alarm
+    kind: alarm
+    setup: {occupied: 1, load: 0.9, zone_t: 74, sat: 55}
+    events: [{name: stuck, at: 1200, set: {damper_stuck: 10}}]
+    steps:
+      - {id: no_false_alarm, within: 1200, mode: never, expect: "alarm_flow == 1", uses: [low_flow_alarm],
+         text: "No airflow alarm while the box works"}
+      - {id: alarm, after: stuck, within: "low_flow_delay + 2 min", expect: "alarm_flow == 1",
+         uses: [low_flow_alarm, low_flow_fraction],
+         text: "With airflow below {low_flow_fraction} of setpoint for {low_flow_delay}, a low airflow alarm"}

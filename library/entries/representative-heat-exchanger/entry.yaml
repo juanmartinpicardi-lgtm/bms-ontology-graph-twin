@@ -1,0 +1,20 @@
+id: representative-heat-exchanger
+kind: representative
+manufacturer: ''
+family: heat_exchanger
+model_family: Representative heat exchanger
+brick_class: Heat_Exchanger
+template: heat_exchanger
+model_codes: []
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: approved
+approved_by: 'rule: built from knowledge model template heat_exchanger'
+proposed_by:
+  method: template
+  by: seed
+  date: '2026-11-28'
+seen_in: []
+notes: Stands in for a unit with no make or model in its documents. Good for controls diagrams and estimates; not for field
+  wiring.

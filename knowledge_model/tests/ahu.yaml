@@ -1,0 +1,364 @@
+# System test scenarios: VAV air handling unit (one run per air handler).
+# Format: knowledge_model/tests/README.md. The numbers come from the building's sequence first (params.find), then
+# the default below. Results are always simulated.
+system: ahu
+title: Air handling unit
+about: A VAV air handler with a supply fan on duct static, minimum outdoor air and an economizer, preheat, a chilled
+  water coil and the safeties. Patterned on ASHRAE Guideline 36-2021 §5.16 (multiple-zone VAV air handling units).
+families: [ahu]
+model: ahu
+dt: 1
+
+requirements:
+  economizer: an economizer
+  preheat: a preheat coil
+
+inputs:
+  occupied: occupied mode from the schedule (1) or unoccupied (0)
+  oat: outdoor air temperature, °F
+  rat: return air temperature, °F
+  ra_rh: return air humidity, %RH
+  freezestat: the low limit (freezestat) switch trips (1)
+  fire_alarm: the fire alarm is triggered (1)
+  duct_blocked: the supply duct is shut (fire or smoke dampers closed), so static rises (1)
+  fan_fail: the supply fan does not run when commanded (1)
+  sensor_oat: the outdoor air temperature sensor fails (1)
+  reset: a manual reset from the BAS (1)
+  chws: chilled water supply temperature at the coil, °F
+
+signals:
+  occupied: {text: occupied mode, states: [UNOCC, OCC], points: [{words: [occupancy]}]}
+  oat: {text: outdoor air temperature, unit: °F, points: [{classes: [Outside_Air_Temperature_Sensor]}]}
+  oat_reading: {text: outdoor air temperature as the controller reads it, unit: °F,
+                points: [{classes: [Outside_Air_Temperature_Sensor]}]}
+  ra_rh: {text: return air humidity, unit: "%RH", points: [{words: [return air humidity]}]}
+  mat: {text: mixed air temperature, unit: °F, points: [{classes: [Mixed_Air_Temperature_Sensor]}]}
+  sat: {text: supply air temperature, unit: °F, points: [{words: [supply air temperature], none: [setpoint]},
+                                                         {classes: [Discharge_Air_Temperature_Sensor]}]}
+  static: {text: duct static pressure, unit: in.wc, points: [{words: [duct static]},
+                                                             {classes: [Supply_Air_Static_Pressure_Sensor]}]}
+  sf_cmd: {text: supply fan start/stop, states: ["OFF", "ON"], points: [{words: [supply fan, start]}]}
+  sf_status: {text: supply fan status (proof of run), states: ["OFF", "RUN"], points: [{words: [supply fan, status]}]}
+  sf_speed: {text: supply fan speed (VFD), unit: "%", points: [{words: [supply fan, speed]}]}
+  ef_cmd: {text: exhaust fan start/stop, states: ["OFF", "ON"], points: [{words: [exhaust fan, start]}]}
+  ef_speed: {text: exhaust fan speed (VFD), unit: "%", points: [{words: [exhaust fan, speed]}]}
+  min_oa_damper: {text: minimum outdoor air damper, unit: "%", points: [{words: [minimum outdoor air damper]}]}
+  econ_damper: {text: economizer damper, unit: "%", points: [{words: [economizer]}]}
+  oa_damper: {text: outdoor air dampers (the more open of the two), unit: "%",
+              points: [{words: [minimum outdoor air damper]}, {words: [economizer]}]}
+  ra_damper: {text: return air damper, unit: "%", points: [{words: [return air damper]}]}
+  econ_enabled: {text: economizer enabled, states: ["OFF", "ON"], points: []}
+  chw_valve: {text: chilled water valve, unit: "%", points: [{words: [chilled water, valve]}]}
+  cooling_enabled: {text: cooling enabled, states: ["OFF", "ON"], points: []}
+  preheat: {text: preheat output, unit: "%", points: [{words: [preheat, output]}]}
+  preheat_enabled: {text: preheat enable, states: ["OFF", "ON"], points: [{words: [preheat, enable]}]}
+  chw_pump_request: {text: chilled water pump request from the air handler, unit: "%", points: []}
+  alarm_fan: {text: supply fan failure alarm, states: [NORMAL, ALARM], points: []}
+  alarm_sensor: {text: outdoor air sensor alarm, states: [NORMAL, ALARM], points: []}
+  alarm_freeze: {text: freezestat, states: [NORMAL, ALARM], points: [{classes: [Freeze_Status]}, {words: [freezestat]}]}
+  alarm_high_static: {text: high static pressure switch, states: [NORMAL, ALARM], points: [{words: [high static]}]}
+  alarm_fire: {text: fire alarm shutdown, states: [NORMAL, ALARM], points: [{words: [smoke]}]}
+
+params:
+  proof_delay:
+    text: time the supply fan has to prove it runs
+    unit: s
+    find: {all: [[proof]], near: within}
+    default: {value: 30, source: library, cite: "Library default: a fan proves its run within 30 s of its command (adj)."}
+  static_sp:
+    text: duct static pressure setpoint
+    unit: in.wc
+    find: {all: [[static pressure setpoint, static pressure of]], none: [switch]}
+    default: {value: 1.5, source: library, cite: "Library default: 1.5 in.wc. Guideline 36-2021 §5.16 resets the duct
+      static setpoint by trim and respond between limits the balancer sets; the test starts from 1.5 in.wc (adj)."}
+  high_static_limit:
+    text: high static pressure switch setting
+    unit: in.wc
+    find: {all: [[high static]], near: [greater than, above]}
+    default: {value: 3.0, source: library, cite: "Library default: the high static switch trips at 3.0 in.wc (adj)."}
+  sat_sp:
+    text: supply air temperature setpoint
+    unit: °F
+    find: {section: [cooling], all: [[discharge air temperature, supply air temperature]],
+           near: [discharge air temperature, supply air temperature]}
+    default: {value: 55, source: g36, cite: "Guideline 36-2021 §5.16: supply air temperature setpoint, 55 °F at design
+      cooling (reset upward by trim and respond)."}
+  cool_enable_mat:
+    text: mixed air temperature above which cooling is enabled
+    unit: °F
+    find: {section: [cooling], all: [[mixed air temperature]], near: [mixed air temperature]}
+    default: {value: 55, source: library, cite: "Library default: the cooling coil is enabled when the mixed air is
+      warmer than 55 °F."}
+  cool_lockout_oat:
+    text: outdoor temperature below which the cooling valve stays closed
+    unit: °F
+    find: {section: [cooling], all: [[outside air temperature, outdoor air temperature], [below]],
+           near: [outside air temperature, outdoor air temperature]}
+    default: {value: 40, source: library, cite: "Library default: no mechanical cooling below 40 °F outdoors."}
+  econ_high_limit:
+    text: economizer high limit (outdoor dry bulb)
+    unit: °F
+    find: {section: [economizer], all: [[outdoor air, outside air], [below]], none: [humidity, mixed air]}
+    default: {value: 65, source: g36, cite: "Guideline 36-2021 §5.1.17: fixed dry-bulb economizer high limit, set by
+      climate zone; 65 °F used here (adj)."}
+  econ_mat_max:
+    text: highest mixed air temperature the economizer holds
+    unit: °F
+    find: {section: [economizer], all: [[mixed air temperature]], near: [mixed air temperature]}
+    default: {value: 55, source: library, cite: "Library default: the economizer holds the mixed air at the supply air
+      setpoint, 55 °F."}
+  econ_rh_limit:
+    text: humidity above which the economizer is disabled
+    unit: "%RH"
+    find: {section: [economizer], all: [[humidity]]}
+    default: {value: 60, source: library, cite: "Library default: economizer disabled above 60 %RH."}
+  preheat_mat_sp:
+    text: mixed air temperature the preheat coil holds
+    unit: °F
+    find: {section: [preheat, pre-heat], all: [[maintain]], near: [mixed air temperature]}
+    default: {value: 45, source: library, cite: "Library default: preheat holds 45 °F leaving the coil."}
+  shutdown_cold_oat:
+    text: outdoor temperature below which a stopped unit keeps its chilled water valve part open
+    unit: °F
+    find: {section: [shutdown], all: [[chilled water valve], [below]], near: [below]}
+    default: {value: 32, source: library, cite: "Library default: below 32 °F outdoors a stopped unit keeps water moving
+      in its coil."}
+  shutdown_cold_valve_pos:
+    text: chilled water valve position on a cold shutdown
+    unit: "%"
+    find: {section: [shutdown], all: [[chilled water valve], [open]], take: last}
+    default: {value: 25, source: library, cite: "Library default: 25 % open on a cold shutdown."}
+  freeze_valve:
+    text: chilled water valve position on a freezestat trip
+    unit: "%"
+    find: {section: [safety], all: [[freeze stat, freezestat, low limit], [valve]], unit: "%"}
+    default: {value: 100, source: g36, cite: "Guideline 36-2021 §5.16 freeze protection: on a freezestat trip the coil
+      valves open fully."}
+  freeze_pump:
+    text: chilled water pump flow asked for on a freezestat trip
+    unit: "%"
+    find: {section: [safety], all: [[pump]]}
+    default: {value: 100, source: g36, cite: "Guideline 36-2021 §5.16 freeze protection: the coil pump is asked to run."}
+  sensor_fault_delay:
+    text: time before a failed sensor raises an alarm
+    unit: s
+    default: {value: 60, source: library, cite: "Library default: a sensor reading out of range for 60 s raises an
+      alarm (Guideline 36-2021 §5.1 alarms, adj)."}
+
+behaviours:
+  occupied_runs_fans:
+    text: in occupied mode the supply and exhaust fans run
+    find: {topic: [occupied mode], effect: [[supply], [fans shall run, shall run, shall operate]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.16: the supply fan runs in occupied mode."}
+  min_oa_when_occupied:
+    text: the minimum outdoor air damper is open whenever occupied
+    find: {topic: [minimum], effect: [[occupied, occupied mode]], none: [unoccupied mode the]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.16: the minimum outdoor air is kept whenever occupied."}
+  fan_proof_alarm:
+    text: an alarm when the supply fan does not prove it runs
+    find: {topic: [proof], effect: [[alarm]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.16: supply fan alarm when status does not match the command."}
+  freeze_stops_supply_fan:
+    text: a freezestat trip stops the supply fan
+    find: {topic: [freeze stat, freezestat, low limit], effect: [[supply fan], [shut, stop, "off"]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.16 freeze protection: a freezestat trip shuts the supply fan."}
+  freeze_stops_exhaust_fan:
+    text: a freezestat trip stops the exhaust fans
+    find: {topic: [freeze stat, freezestat, low limit], effect: [[exhaust fan], [shut, stop, "off"]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.16 freeze protection: a freezestat trip shuts the return and
+      relief fans."}
+  freeze_opens_valve:
+    text: a freezestat trip opens the cooling coil valve
+    find: {topic: [freeze stat, freezestat, low limit], effect: [[valve], [open]], span: 2}
+    default: {source: g36, cite: "Guideline 36-2021 §5.16 freeze protection: the coil valves open on a freezestat trip."}
+  freeze_enables_pump:
+    text: a freezestat trip asks the chilled water pump to run
+    find: {topic: [freeze stat, freezestat, low limit], effect: [[pump], [enable, run]], span: 2}
+    default: {source: g36, cite: "Guideline 36-2021 §5.16 freeze protection: the coil's pump is asked to run."}
+  fire_stops_fans:
+    text: the fire alarm stops the fans
+    find: {topic: [fire alarm, smoke], effect: [[supply fan], [shut, stop, "off"]]}
+    default: {source: library, cite: "Library default: the fire alarm stops the fans (per the fire alarm interface)."}
+  high_static_stops_fans:
+    text: the high static switch stops the fans
+    find: {topic: [high static], effect: [[supply fan], [shut, stop, "off"]]}
+    default: {source: library, cite: "Library default: the high static switch stops the supply fan."}
+  manual_reset:
+    text: safeties stay tripped until a manual reset
+    find: {topic: [safety devices, safeties], effect: [[manual reset, manually reset]]}
+    default: {source: library, cite: "Library default: safeties are manual reset."}
+  econ_humidity_lockout:
+    text: high humidity disables the economizer
+    find: {section: [economizer], topic: [humidity], effect: [[disabled, disable]]}
+    default: {source: library, cite: "Library default: the economizer is disabled on high humidity."}
+  sensor_fault_econ_lockout:
+    text: a failed outdoor air sensor locks the economizer out
+    find: {topic: [sensor fail, sensor fault, failed sensor, sensor failure], effect: [[economizer], [disable, lock]]}
+    default: {source: library, cite: "Library default (Guideline 36 practice): a failed outdoor air sensor locks the
+      economizer out and raises an alarm."}
+  econ_exhaust:
+    text: with the economizer open the exhaust fans run
+    find: {section: [economizer], topic: [economizer is opened, economizer is open], effect: [[exhaust fan]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.16: relief or exhaust follows the outdoor air."}
+  cooling_lockout:
+    text: the chilled water valve stays closed in cold weather
+    find: {section: [cooling], topic: [outside air temperature, outdoor air temperature], effect: [[closed, close]]}
+    default: {source: library, cite: "Library default: no mechanical cooling in cold weather."}
+  shutdown_fans_off:
+    text: a stopped unit has its fans off
+    find: {section: [shutdown], topic: [supply fan], effect: [["off"]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.16: fans off when the unit is off."}
+  shutdown_vfd_zero:
+    text: a stopped unit commands its fan drives to 0 %
+    find: {section: [shutdown], topic: [vfd], effect: [[0%, commanded to 0]]}
+    default: {source: library, cite: "Library default: drives to 0 % when stopped."}
+  shutdown_closes_oa:
+    text: a stopped unit shuts its outdoor air dampers
+    find: {section: [shutdown, ventilation], topic: [outside air damper, outdoor air damper], effect: [[shut, closed]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.16: outdoor air dampers closed when the unit is off."}
+  shutdown_cold_valve:
+    text: a stopped unit keeps its chilled water valve part open in freezing weather
+    find: {section: [shutdown], topic: [chilled water valve], effect: [[open]]}
+    default: {source: library, cite: "Library default: valve part open below freezing on a shutdown."}
+
+scenarios:
+  - id: ahu.startup
+    title: Occupied startup
+    kind: startup
+    about: The schedule turns the unit on; fans start and prove, static and supply air reach their setpoints.
+    setup: {occupied: 0, oat: 75, rat: 76}
+    events: [{name: occupied, at: 60, set: {occupied: 1}}]
+    steps:
+      - {id: fans_commanded, after: occupied, within: 10, expect: "sf_cmd == 1 and ef_cmd == 1",
+         uses: [occupied_runs_fans], text: "In occupied mode the supply and exhaust fans are commanded on"}
+      - {id: fan_proves, after: occupied, within: proof_delay, expect: "sf_status == 1", uses: [fan_proof_alarm],
+         text: "The supply fan proves it runs within {proof_delay} of its command"}
+      - {id: static_reached, after: occupied, within: 240, hold: 60, expect: "abs(static - static_sp) <= 0.15",
+         text: "Duct static reaches {static_sp} (±0.15 in.wc) within 4 min and holds"}
+      - {id: min_oa_open, after: occupied, within: 60, expect: "min_oa_damper >= 99", uses: [min_oa_when_occupied],
+         text: "The minimum outdoor air damper opens when the unit is occupied"}
+      - {id: supply_air_reached, after: occupied, within: 900, hold: 120, expect: "abs(sat - sat_sp) <= 1.0",
+         text: "Supply air reaches {sat_sp} (±1 °F) within 15 min and holds"}
+
+  - id: ahu.fan_failure
+    title: Supply fan fails to prove
+    kind: alarm
+    setup: {occupied: 0, fan_fail: 1}
+    events: [{name: occupied, at: 30, set: {occupied: 1}}]
+    steps:
+      - {id: no_proof, after: occupied, within: 120, mode: never, expect: "sf_status == 1", uses: [fan_proof_alarm],
+         text: "A fan that does not turn never shows proof of run"}
+      - {id: alarm, after: occupied, within: "proof_delay + 5", expect: "alarm_fan == 1", uses: [fan_proof_alarm],
+         text: "An alarm is raised when proof of run does not come within {proof_delay} of the command"}
+
+  - id: ahu.economizer
+    title: Economizer free cooling and its humidity lockout
+    kind: economizer
+    requires: [economizer]
+    setup: {occupied: 1, oat: 45, rat: 72, ra_rh: 40}
+    events: [{name: humid, at: 1500, set: {ra_rh: 65}}]
+    steps:
+      - {id: enabled, within: 120, expect: "econ_enabled == 1",
+         text: "Below {econ_high_limit} outdoors the economizer is enabled"}
+      - {id: mixed_air_limit, start: 600, within: 1500, mode: holds, expect: "mat <= econ_mat_max + 1",
+         text: "The economizer holds the mixed air at or below {econ_mat_max} (+1 °F)"}
+      - {id: exhaust_runs, start: 120, within: 1500, mode: holds, expect: "econ_damper < 5 or ef_cmd == 1",
+         uses: [econ_exhaust], text: "While the economizer is open the exhaust fans run"}
+      - {id: supply_air_held, start: 900, within: 1500, mode: holds, expect: "abs(sat - sat_sp) <= 1.5",
+         text: "Supply air holds {sat_sp} (±1.5 °F) on free cooling and the coil"}
+      - {id: humidity_lockout, after: humid, within: 60, expect: "econ_enabled == 0",
+         uses: [econ_humidity_lockout], text: "Above {econ_rh_limit} the economizer is disabled"}
+
+  - id: ahu.changeover
+    title: Economizer to mechanical cooling changeover
+    kind: changeover
+    requires: [economizer]
+    setup: {occupied: 1, oat: 50, rat: 72}
+    events: [{name: warm, at: 900, set: {oat: 72}}]
+    steps:
+      - {id: free_cooling_first, within: 300, expect: "econ_enabled == 1",
+         text: "Below {econ_high_limit} outdoors the unit cools with outdoor air first"}
+      - {id: economizer_off, after: warm, within: 60, expect: "econ_enabled == 0",
+         text: "When outdoor air rises above {econ_high_limit}, the economizer is disabled"}
+      - {id: dampers_to_minimum, after: warm, within: 300, expect: "econ_damper <= 1 and min_oa_damper >= 99",
+         uses: [min_oa_when_occupied], text: "and the outdoor air goes back to its minimum position"}
+      - {id: mechanical_holds, after: warm, start: 600, within: 1500, mode: holds, expect: "abs(sat - sat_sp) <= 1.5",
+         text: "The chilled water coil then holds supply air at {sat_sp} (±1.5 °F)"}
+
+  - id: ahu.cooling_lockout
+    title: No mechanical cooling in cold weather
+    kind: changeover
+    setup: {occupied: 1, oat: 35, rat: 72}
+    steps:
+      - {id: valve_closed, start: 60, within: 1200, mode: never, expect: "chw_valve > 0", uses: [cooling_lockout],
+         text: "Below {cool_lockout_oat} outdoors the chilled water valve stays closed"}
+
+  - id: ahu.freeze
+    title: Freezestat trip and manual reset
+    kind: freeze
+    setup: {occupied: 1, oat: 20, rat: 70}
+    events:
+      - {name: trip, at: 600, set: {freezestat: 1}}
+      - {name: clears, at: 900, set: {freezestat: 0}}
+      - {name: reset, at: 1200, set: {reset: 1}}
+    steps:
+      - {id: supply_fan_stops, after: trip, within: 5, expect: "sf_cmd == 0", uses: [freeze_stops_supply_fan],
+         text: "Within 5 s of a freezestat trip the supply fan is stopped"}
+      - {id: exhaust_fans_stop, after: trip, within: 5, expect: "ef_cmd == 0", uses: [freeze_stops_exhaust_fan],
+         text: "and the exhaust fans are stopped"}
+      - {id: valve_opens, after: trip, within: 10, expect: "chw_valve >= freeze_valve - 1", uses: [freeze_opens_valve],
+         text: "The cooling coil valve opens to {freeze_valve}"}
+      - {id: pump_asked, after: trip, within: 10, expect: "chw_pump_request >= freeze_pump - 0.5",
+         uses: [freeze_enables_pump], text: "The chilled water pump is asked to run at {freeze_pump}"}
+      - {id: stays_off, after: clears, within: 290, mode: holds, expect: "sf_cmd == 0", uses: [manual_reset],
+         text: "The fans stay off after the freezestat clears, until a manual reset"}
+      - {id: restarts_after_reset, after: reset, within: 60, expect: "sf_status == 1", uses: [manual_reset],
+         text: "After the manual reset the unit starts again"}
+
+  - id: ahu.high_static
+    title: High duct static shutdown
+    kind: safety
+    setup: {occupied: 1, oat: 75}
+    events: [{name: blocked, at: 600, set: {duct_blocked: 1}}]
+    steps:
+      - {id: switch_trips, after: blocked, within: 30, expect: "alarm_high_static == 1",
+         text: "With the duct shut, static passes {high_static_limit} and the high static switch trips"}
+      - {id: fans_stop, after: blocked, within: 30, expect: "sf_cmd == 0 and ef_cmd == 0",
+         uses: [high_static_stops_fans], text: "The supply and exhaust fans shut down"}
+
+  - id: ahu.sensor_fault
+    title: Outdoor air sensor fault
+    kind: sensor_fault
+    requires: [economizer]
+    setup: {occupied: 1, oat: 45, rat: 72}
+    events: [{name: fails, at: 900, set: {sensor_oat: 1}}]
+    steps:
+      - {id: alarm, after: fails, within: "sensor_fault_delay + 5", expect: "alarm_sensor == 1",
+         text: "A failed outdoor air sensor raises an alarm within {sensor_fault_delay}"}
+      - {id: economizer_locked_out, after: fails, within: 120, expect: "econ_enabled == 0",
+         uses: [sensor_fault_econ_lockout], text: "and the economizer is locked out"}
+
+  - id: ahu.shutdown
+    title: Stop command shutdown
+    kind: shutdown
+    setup: {occupied: 1, oat: 60}
+    events: [{name: stop, at: 900, set: {occupied: 0}}]
+    steps:
+      - {id: fans_off, after: stop, within: 5, expect: "sf_cmd == 0 and ef_cmd == 0", uses: [shutdown_fans_off],
+         text: "On a stop the supply and exhaust fans are off"}
+      - {id: drives_to_zero, after: stop, within: 5, expect: "sf_speed <= 0.5 and ef_speed <= 0.5",
+         uses: [shutdown_vfd_zero], text: "and their drives are commanded to 0 %"}
+      - {id: dampers_shut, after: stop, within: 10, expect: "oa_damper <= 1", uses: [shutdown_closes_oa],
+         text: "The outdoor air dampers shut"}
+      - {id: valve_closed, after: stop, within: 10, expect: "chw_valve <= 0.5", uses: [shutdown_cold_valve],
+         text: "Above {shutdown_cold_oat} outdoors the chilled water valve closes"}
+
+  - id: ahu.cold_shutdown
+    title: Shutdown in freezing weather
+    kind: shutdown
+    setup: {occupied: 1, oat: 25}
+    events: [{name: stop, at: 900, set: {occupied: 0}}]
+    steps:
+      - {id: valve_part_open, after: stop, within: 30, hold: 60,
+         expect: "abs(chw_valve - shutdown_cold_valve_pos) <= 0.5", uses: [shutdown_cold_valve],
+         text: "Below {shutdown_cold_oat} outdoors a stopped unit keeps its chilled water valve {shutdown_cold_valve_pos} open"}

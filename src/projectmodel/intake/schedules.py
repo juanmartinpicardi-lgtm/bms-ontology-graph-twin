@@ -63,6 +63,11 @@ def read(paths: list[tuple[Path, str]], plan_tags: dict[str, dict], log) -> list
                     f"({', '.join(sorted(found)[:6])}{'…' if len(found) > 6 else ''})")
                 continue
             got = [_row_fact(r, _title_for(r, titles), src) for r in rows]
+            for f, r in zip(got, rows):  # manufacturer, model, basis of design read by their column headers
+                if f and "make" not in f["data"]["attrs"]:  # a layout's own make and model come first
+                    a = f["data"]["attrs"]
+                    a.update({k: v for k, v in make_model(ws, r.words[0], rows=[x.words[0] for x in rows]).items()
+                              if k not in a})
             got = [f for f in got if f]
             # Rows under a schedule title that start with something tag-shaped the tag rules don't know (VAVE-1-07,
             # an owner's own scheme): read nothing from them, but count them so the step can say so.
@@ -217,6 +222,116 @@ def _dedupe(facts):
     for f in facts:
         seen.setdefault(f["id"], f)
     return list(seen.values())
+
+
+# ---------------------------------------------------------------- manufacturer, model, basis of design
+
+MAKE_HEADERS = {"MFGR", "MFGR.", "MFR", "MFR.", "MFG", "MFG.", "MANUFACTURER", "MANUF.", "MANUF", "MAKE"}
+MODEL_HEADERS = {"MODEL", "MODEL#", "MODEL:"}
+BOD = re.compile(r"\bBASIS\s+OF\s+DESIGN\b[:\s-]*(.*)", re.I)
+
+
+def make_model(ws, tag_word, rows=()) -> dict:
+    """The row's manufacturer, model and basis of design, read under those column headers (MFGR, MANUFACTURER,
+    MAKE; MODEL, MODEL NO; BASIS OF DESIGN). `tag_word`: the row's tag; `rows`: the other rows' tag words, which bound
+    this row's band. Handles one header per column, MANUFACTURER over MODEL in one column ("COOK" over "GC-148", or
+    "COOK MODEL GC-148" on one line), and transposed tables (headers down the left, one unit per column). Returns
+    {} when the page has no such headers."""
+    t = tag_word
+    every = [w for w in ws if w.text.upper() in MAKE_HEADERS | MODEL_HEADERS | {"BASIS"}]
+    if not every:
+        return {}
+    out = _transposed(ws, t, every)
+    if out:
+        return out
+    # headers sit above the table's first row (a MODEL inside a cell, "COOK MODEL GC-148", is not a header)
+    column = sorted([r for r in rows if abs(r.x0 - t.x0) < 15 and t.top - 700 < r.top <= t.top + 1] or [t],
+                    key=lambda r: -r.top)
+    first = column[0]
+    for r in column[1:]:  # walk up while the rows follow each other: a gap of more than 4 rows is another table
+        if first.top - r.top > 4 * 2.5 * max(t.size, 6):
+            break
+        first = r
+    heads = [w for w in every if w.top < first.top - 1]
+    same_line = [r for r in rows if abs(r.top - t.top) < 3 and r.x0 > t.x0 + 5]
+    x_end = min((r.x0 for r in same_line), default=1e9)  # the next table on this baseline starts there
+    below = [r for r in rows if r.top > t.top + 3 and abs(r.x0 - t.x0) < 15]
+    y_end = min(min((r.top for r in below), default=1e9), t.top + 3 * max(t.size, 6)) - 1
+    near = [h for h in heads if t.x0 - 5 < h.cx < x_end and 0 < t.top - h.top < 700]
+
+    def nearest(kind: set[str] | str):
+        cands = [h for h in near if (h.text.upper() in kind if isinstance(kind, set) else h.text.upper() == kind)]
+        return min(cands, key=lambda h: (round((t.top - h.top) / 40), abs(h.cx - t.cx)), default=None)
+
+    make_h, model_h, bod_h = nearest(MAKE_HEADERS), nearest(MODEL_HEADERS), nearest("BASIS")
+    out = {}
+    if make_h and model_h and abs(make_h.cx - model_h.cx) < 40 and 0 < model_h.top - make_h.top < 3 * make_h.size:
+        cell = _cell_lines(ws, make_h, t, y_end, x_end)  # stacked: MANUFACTURER over MODEL
+        if cell:
+            first, rest = cell[0], " ".join(cell[1:])
+            if " MODEL " in f" {first.upper()} ":
+                first, _, more = re.split(r"(\bMODEL\b)", first, maxsplit=1, flags=re.I)
+                rest = (more.strip(" :#") + " " + rest).strip()
+            out["manufacturer"], out["model"] = first.strip().title(), rest.strip() or None
+    else:
+        if make_h and (cell := _cell_lines(ws, make_h, t, y_end, x_end)):
+            make, _, more = (re.split(r"(\bMODEL\b:?)", cell[0], maxsplit=1, flags=re.I)
+                             if re.search(r"\bMODEL\b", cell[0], re.I) else (cell[0], "", ""))
+            out["manufacturer"] = make.strip().title()
+            if more.strip():  # one cell across both columns: "COOK MODEL GC-148"
+                out["model"] = more.strip(" :#")
+        if model_h and "model" not in out and (cell := _cell_lines(ws, model_h, t, y_end, x_end)):
+            out["model"] = cell[0]
+    if bod_h and (cell := _cell_lines(ws, bod_h, t, y_end, x_end)):
+        out["basis_of_design"] = " ".join(cell)
+    return {k: v for k, v in out.items() if v and v not in ("-", "--")}
+
+
+def _cell_lines(ws, head, t, y_end, x_end) -> list[str]:
+    """The words under a header, in the row's band, as lines of text. The column runs halfway to the header's
+    neighbours on its header line."""
+    line = [w for w in ws if abs(w.top - head.top) < 3 and w is not head]
+    left = max((w.x1 for w in line if w.x1 <= head.x0), default=head.x0 - 120)
+    right = min((w.x0 for w in line if w.x0 >= head.x1), default=head.x1 + 120)
+    lo = max((left + head.x0) / 2, head.x0 - 120, t.x1 + 1)
+    hi = min((right + head.x1) / 2, head.x1 + 120, x_end - 1)
+    cells = sorted((w for w in ws if lo <= w.cx <= hi and t.top - 2 <= w.top <= y_end and w is not t),
+                   key=lambda w: (round(w.top), w.x0))
+    lines: list[list] = []
+    for w in cells:
+        if lines and abs(lines[-1][0].top - w.top) < 3:
+            lines[-1].append(w)
+        else:
+            lines.append([w])
+    return [" ".join(w.text for w in ln) for ln in lines]
+
+
+def _transposed(ws, t, heads) -> dict:
+    """Headers down the left edge and units across (MSU's split system table): the value for this unit is on the
+    header's line, in the unit's column."""
+    out = {}
+    for h in heads:
+        if h.x1 > t.x0 or not (0 < h.top - t.top < 80):
+            continue
+        kind = "manufacturer" if h.text.upper() in MAKE_HEADERS else "model" if h.text.upper() in MODEL_HEADERS \
+            else None
+        if not kind or kind in out:
+            continue
+        vals = [w.text for w in ws if abs(w.top - h.top) < 3 and abs(w.cx - t.cx) < 45]
+        if vals:
+            out[kind] = " ".join(vals).title() if kind == "manufacturer" else " ".join(vals)
+    return out
+
+
+def basis_of_design_notes(ws) -> list[str]:
+    """Schedule notes naming a basis of design or approved manufacturers, as written ("BASIS OF DESIGN: GREENHECK",
+    "APPROVED ALTERNATE MANUFACTURERS: LENNOX, ..."). For the equipment library (equipment_library/resolve.py)."""
+    out = []
+    for ln in pdfdoc.lines(ws, gap=45):
+        text = ln.text
+        if BOD.search(text) or re.search(r"\b(ACCEPTABLE|APPROVED|ALTERNATE)\b.*\bMANUFACTURERS?\b", text, re.I):
+            out.append(text.strip())
+    return out
 
 
 # ---------------------------------------------------------------- checks

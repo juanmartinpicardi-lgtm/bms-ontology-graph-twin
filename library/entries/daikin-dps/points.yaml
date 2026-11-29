@@ -1,0 +1,1461 @@
+points:
+- name: Unit State
+  object: MSV:15
+  protocol: bacnet
+  class: Mode_Status
+  access: R
+  description: The current operating mode of the unit.
+  document: d1
+  page: 8
+  confidence: 0.9
+- name: Daikin Applied AHU Unit Status
+  object: MSV:1
+  protocol: bacnet
+  class: Status
+  access: R
+  description: The operating status (i.e. Mode) of the unit controller.
+  document: d1
+  page: 8
+  confidence: 0.85
+- name: Morning Warmup Status
+  object: MSV:49
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Indicates if Morning Warmup is active.
+  document: d1
+  page: 8
+  confidence: 0.7
+- name: Dehumidification Status
+  object: MSV:46
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Indicates if the dehumidification operation is currently active.
+  document: d1
+  page: 8
+  confidence: 0.8
+- name: Cooling Status
+  object: MSV:2
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Indicates if cooling is currently enabled.
+  document: d1
+  page: 8
+  confidence: 0.85
+- name: Heating Status
+  object: MSV:4
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Indicates if heating is currently enabled.
+  document: d1
+  page: 8
+  confidence: 0.85
+- name: Supplemental Heating Status
+  object: MSV:45
+  protocol: bacnet
+  class: Status
+  access: R
+  description: The current status of supplemental heating.
+  document: d1
+  page: 8
+  confidence: 0.8
+- name: Economizer Status
+  object: MSV:3
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Indicates if the economizer is currently enabled.
+  document: d1
+  page: 8
+  confidence: 0.85
+- name: Free Cooling Status
+  object: MSV:50
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Indicates if free cooling is available.
+  document: d1
+  page: 8
+  confidence: 0.8
+- name: Cooling Capacity
+  object: AV:1
+  protocol: bacnet
+  class: null
+  units: '%'
+  access: R
+  description: The current percentage of maximum unit cooling capacity.
+  document: d1
+  page: 8
+  confidence: 0.5
+- name: Heating Capacity
+  object: AV:2
+  protocol: bacnet
+  class: null
+  units: '%'
+  access: R
+  description: The current percentage of maximum unit heating capacity.
+  document: d1
+  page: 8
+  confidence: 0.5
+- name: Supplemental Heating Capacity
+  object: AV:54
+  protocol: bacnet
+  class: null
+  units: '%'
+  access: R
+  description: The current percentage of supplemental heating capacity.
+  document: d1
+  page: 8
+  confidence: 0.5
+- name: Supply Fan Capacity
+  object: AI:8
+  protocol: bacnet
+  class: Speed_Sensor
+  units: '%'
+  access: R
+  description: The current percentage of supply fan capacity.
+  document: d1
+  page: 8
+  confidence: 0.7
+- name: Return/Exhaust Fan Capacity
+  object: AI:10
+  protocol: bacnet
+  class: Speed_Sensor
+  units: '%'
+  access: R
+  description: The current percentage of return fan or exhaust fan capacity.
+  document: d1
+  page: 8
+  confidence: 0.7
+- name: Economizer Capacity
+  object: AV:15
+  protocol: bacnet
+  class: Damper_Position_Sensor
+  units: '%'
+  access: R
+  description: The current percentage of economizer capacity or outdoor air damper position.
+  document: d1
+  page: 8
+  confidence: 0.8
+- name: Emergency Override
+  object: MSV:10
+  protocol: bacnet
+  class: Command
+  access: W
+  description: Shuts off the unit controller.
+  document: d1
+  page: 9
+  confidence: 0.8
+- name: Application Mode
+  object: MSV:5
+  protocol: bacnet
+  class: Mode_Command
+  access: W
+  description: Sets the unit in an application mode.
+  document: d1
+  page: 9
+  confidence: 0.9
+- name: Control Temp Source
+  object: MSV:39
+  protocol: bacnet
+  class: Command
+  access: W
+  description: Selects the temperature sensor input to be used for heating/cooling changeover.
+  document: d1
+  page: 9
+  confidence: 0.7
+- name: Unit Support
+  object: MSV:16
+  protocol: bacnet
+  class: Software_Point
+  access: W
+  description: Sets the type of units passed from controller to BACnet network.
+  document: d1
+  page: 9
+  confidence: 0.8
+- name: Occupancy
+  object: MSV:6
+  protocol: bacnet
+  class: Occupancy_Status
+  access: R
+  description: Indicates if the unit is currently in occupied, unoccupied, or tenant override mode.
+  document: d1
+  page: 10
+  confidence: 0.95
+- name: Occupancy Mode
+  object: MSV:7
+  protocol: bacnet
+  class: Occupancy_Command
+  access: W
+  description: Sets the unit into a different occupancy mode.
+  document: d1
+  page: 10
+  confidence: 0.95
+- name: CurrentState
+  object: MSV:8
+  protocol: bacnet
+  class: Occupancy_Command
+  access: W
+  description: Commands the occupancy function when Occupancy Mode is set to Auto.
+  document: d1
+  page: 10
+  confidence: 0.9
+- name: NextState
+  object: MSV:9
+  protocol: bacnet
+  class: Occupancy_Command
+  access: W
+  description: Next occupancy state for Occupancy Scheduler Input.
+  document: d1
+  page: 10
+  confidence: 0.8
+- name: TimeToNextState
+  object: AV:3
+  protocol: bacnet
+  class: Software_Point
+  units: Min
+  access: W
+  description: Time to next occupancy state.
+  document: d1
+  page: 10
+  confidence: 0.7
+- name: Receive Heartbeat
+  object: AV:43
+  protocol: bacnet
+  class: Software_Point
+  units: Sec
+  access: W
+  description: Maximum period of time after last update before using default values.
+  document: d1
+  page: 10
+  confidence: 0.8
+- name: Control Temperature
+  object: AI:14
+  protocol: bacnet
+  class: Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current control temperature sensor reading.
+  document: d1
+  page: 10
+  confidence: 0.8
+- name: Discharge Air Temperature
+  object: AI:1
+  protocol: bacnet
+  class: Discharge_Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current reading of the unit discharge air temperature sensor.
+  document: d1
+  page: 10
+  confidence: 0.98
+- name: Return Air Temperature
+  object: AI:2
+  protocol: bacnet
+  class: Return_Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current reading from the unit return air temperature sensor.
+  document: d1
+  page: 10
+  confidence: 0.98
+- name: Space Temperature
+  object: AI:3
+  protocol: bacnet
+  class: Zone_Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current space or zone temperature from optional space air temperature sensor.
+  document: d1
+  page: 10
+  confidence: 0.95
+- name: Use TStat Setpoints
+  object: MSV:51
+  protocol: bacnet
+  class: Software_Point
+  access: W
+  description: Selects whether temperature setpoint can be adjusted via locally wired wall sensor.
+  document: d1
+  page: 10
+  confidence: 0.75
+- name: Outdoor Air Temperature
+  object: AI:4
+  protocol: bacnet
+  class: Outside_Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current value of a unit-mounted outdoor air temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.98
+- name: Entering Fan / Leaving Coil Temperature
+  object: AI:7
+  protocol: bacnet
+  class: Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current value of the unit entering fan/leaving coil air temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.85
+- name: Entering Water Temperature
+  object: AI:6
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °F
+  access: R
+  description: The current entering water temperature from entering water temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.8
+- name: Mixed Air Temperature
+  object: AI:5
+  protocol: bacnet
+  class: Mixed_Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current mixed air temperature from the mixed air temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.98
+- name: Discharge Line Temperature 1
+  object: AI:22
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °F
+  access: R
+  description: Inverter compressor (Comp.1) discharge line refrigerant temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.85
+- name: Discharge Line Temperature 2
+  object: AI:32
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °F
+  access: R
+  description: Inverter compressor (Comp.2) discharge line refrigerant temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.85
+- name: Discharge Line Temperature 3
+  object: AI:21
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °F
+  access: R
+  description: Inverter compressor (Comp.3) discharge line refrigerant temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.85
+- name: Defrost Temperature
+  object: AI:23
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °F
+  access: R
+  description: The current reading of the unit defrost temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.85
+- name: Inverter Compressor Body Temperature
+  object: AI:29
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °F
+  access: R
+  description: The current reading of the Inverter Compressor Body Temperature.
+  document: d1
+  page: 11
+  confidence: 0.85
+- name: Indoor Refrigerant Temperature
+  object: AI:27
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °F
+  access: R
+  description: The current indoor refrigerant temperature from indoor refrigerant temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.85
+- name: Outdoor Refrigerant Temperature
+  object: AI:28
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °F
+  access: R
+  description: The current outdoor refrigerant temperature from outdoor refrigerant temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.85
+- name: Suction Line Refrigerant Temperature
+  object: AI:24
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °F
+  access: R
+  description: The current reading of the unit suction line refrigerant temperature sensor.
+  document: d1
+  page: 11
+  confidence: 0.85
+- name: Exhaust Fan Status
+  object: BV:1
+  protocol: bacnet
+  class: Fan_Status
+  access: R
+  description: Indicates if unit controller is commanding return or exhaust fan to On.
+  document: d1
+  page: 11
+  confidence: 0.95
+- name: VAV Box Output
+  object: MSV:14
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Provided for interlocking field VAV box operation with unit heating or cooling.
+  document: d1
+  page: 11
+  confidence: 0.7
+- name: Duct Static Pressure
+  object: AV:6
+  protocol: bacnet
+  class: Discharge_Air_Static_Pressure_Sensor
+  units: '" WC'
+  access: R
+  description: The current duct static pressure sensor reading.
+  document: d1
+  page: 12
+  confidence: 0.9
+- name: Duct Static Pressure Setpoint
+  object: AV:7
+  protocol: bacnet
+  class: Discharge_Air_Static_Pressure_Setpoint
+  units: '" WC'
+  access: W
+  description: Sets the Duct Static Pressure Setpoint used to control discharge air fan VFD.
+  document: d1
+  page: 12
+  confidence: 0.9
+- name: Remote Supply Fan Capacity Control Flag
+  object: MSV:11
+  protocol: bacnet
+  class: Mode_Command
+  access: W
+  description: Selects the supply fan airflow control used on variable volume supply air fan.
+  document: d1
+  page: 12
+  confidence: 0.8
+- name: Supply Fan Capacity Input
+  object: AV:21
+  protocol: bacnet
+  class: Fan_Speed_Command
+  units: '%'
+  access: W
+  description: Sets the discharge air VFD speed when Supply Fan Capacity Control Flag is set to Speed.
+  document: d1
+  page: 12
+  confidence: 0.95
+- name: Building Static Pressure
+  object: AI:9
+  protocol: bacnet
+  class: Building_Air_Static_Pressure_Sensor
+  units: '" WC'
+  access: R
+  description: Displays the reading of the current building static pressure sensor.
+  document: d1
+  page: 12
+  confidence: 0.98
+- name: Building Static Pressure Setpoint
+  object: AV:8
+  protocol: bacnet
+  class: Building_Air_Static_Pressure_Setpoint
+  units: '" WC'
+  access: W
+  description: Sets the building static pressure setpoint for return/exhaust fan inlet VFD.
+  document: d1
+  page: 12
+  confidence: 0.98
+- name: Remote Return/Exhaust Fan Capacity Control Flag
+  object: MSV:12
+  protocol: bacnet
+  class: Mode_Command
+  access: W
+  description: Selects the return or exhaust fan airflow control.
+  document: d1
+  page: 12
+  confidence: 0.8
+- name: Return Fan Capacity Input
+  object: AV:22
+  protocol: bacnet
+  class: Fan_Speed_Command
+  units: '%'
+  access: W
+  description: Sets the return/exhaust air VFD speed when Control Flag = Speed.
+  document: d1
+  page: 13
+  confidence: 0.9
+- name: Exhaust Fan Capacity Input
+  object: AV:23
+  protocol: bacnet
+  class: Fan_Speed_Command
+  units: '%'
+  access: W
+  description: Overrides the local exhaust fan capacity control.
+  document: d1
+  page: 13
+  confidence: 0.9
+- name: Occupied Cooling Setpoint
+  object: AV:9
+  protocol: bacnet
+  class: Occupied_Cooling_Zone_Air_Temperature_Setpoint
+  units: °F
+  access: W
+  description: Sets the Occupied Cooling Setpoint value.
+  document: d1
+  page: 13
+  confidence: 0.9
+- name: Unoccupied Cooling Setpoint
+  object: AV:10
+  protocol: bacnet
+  class: Unoccupied_Cooling_Zone_Air_Temperature_Setpoint
+  units: °F
+  access: W
+  description: Sets temperature above which unit starts and provides unoccupied cooling.
+  document: d1
+  page: 13
+  confidence: 0.9
+- name: Network Discharge Air Cooling Setpoint
+  object: AV:13
+  protocol: bacnet
+  class: Discharge_Air_Temperature_Setpoint
+  units: °F
+  access: W
+  description: Sets the Network Cooling Discharge Setpoint.
+  document: d1
+  page: 13
+  confidence: 0.95
+- name: Min Discharge Air Cooling Setpoint
+  object: AV:14
+  protocol: bacnet
+  class: Discharge_Air_Temperature_Setpoint
+  units: °F
+  access: W
+  description: Sets the Minimum Discharge Air Cooling Setpoint.
+  document: d1
+  page: 13
+  confidence: 0.85
+- name: Conductivity
+  object: AI:12
+  protocol: bacnet
+  class: Sensor
+  access: R
+  description: Provides the conductivity of the water in the sump of evaporative cooled condenser.
+  document: d1
+  page: 13
+  confidence: 0.8
+- name: Space CO2
+  object: AI:13
+  protocol: bacnet
+  class: Sensor
+  units: ppm
+  access: R
+  description: The current space CO2 level from the optional space CO2 sensor.
+  document: d1
+  page: 14
+  confidence: 0.8
+- name: Outdoor Airflow
+  object: AV:42
+  protocol: bacnet
+  class: Outside_Air_Flow_Sensor
+  units: cfm
+  access: R
+  description: The amount of outdoor airflow entering the unit.
+  document: d1
+  page: 14
+  confidence: 0.98
+- name: Outdoor Airflow Setpoint
+  object: AV:53
+  protocol: bacnet
+  class: Air_Flow_Setpoint
+  units: cfm
+  access: W
+  description: The Outdoor Air Setpoint applies only to units configured for design flow.
+  document: d1
+  page: 14
+  confidence: 0.9
+- name: Outdoor Air Damper Minimum Position Input
+  object: AV:16
+  protocol: bacnet
+  class: Damper_Position_Command
+  units: '%'
+  access: W
+  description: Sets the Outdoor Air Damper Minimum Position setpoint.
+  document: d1
+  page: 14
+  confidence: 0.85
+- name: Space IAQ Input
+  object: AV:31
+  protocol: bacnet
+  class: Point
+  units: ppm
+  access: W
+  description: Indicates the current space CO2 level from the network.
+  document: d1
+  page: 14
+  confidence: 0.7
+- name: Occupied Heating Setpoint
+  object: AV:11
+  protocol: bacnet
+  class: Occupied_Heating_Zone_Air_Temperature_Setpoint
+  units: °F
+  access: W
+  description: Sets the Occupied Heating Setpoint value.
+  document: d1
+  page: 14
+  confidence: 0.9
+- name: Unoccupied Heating Setpoint
+  object: AV:12
+  protocol: bacnet
+  class: Unoccupied_Heating_Zone_Air_Temperature_Setpoint
+  units: °F
+  access: W
+  description: Sets the temperature for unoccupied heating.
+  document: d1
+  page: 14
+  confidence: 0.9
+- name: Max Discharge Air Heating Setpoint
+  object: AV:18
+  protocol: bacnet
+  class: Discharge_Air_Temperature_Setpoint
+  units: °F
+  access: W
+  description: Sets the maximum allowable discharge air heating setpoint.
+  document: d1
+  page: 14
+  confidence: 0.85
+- name: Morning Warm-up Heating Setpoint
+  object: AV:55
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: °F
+  access: W
+  description: Defines the morning warm-up heating setpoint.
+  document: d1
+  page: 14
+  confidence: 0.85
+- name: Network Discharge Air Heating Setpoint
+  object: AV:17
+  protocol: bacnet
+  class: Discharge_Air_Temperature_Setpoint
+  units: °F
+  access: W
+  description: Sets the Network Heating Discharge Setpoint.
+  document: d1
+  page: 14
+  confidence: 0.95
+- name: Relative Humidity
+  object: AI:11
+  protocol: bacnet
+  class: Zone_Air_Humidity_Sensor
+  units: '%'
+  access: R
+  description: The current reading of the optional relative humidity sensor.
+  document: d1
+  page: 15
+  confidence: 0.85
+- name: Relative Humidity Input
+  object: AV:19
+  protocol: bacnet
+  class: Point
+  units: '%'
+  access: W
+  description: Sets the relative humidity from the network.
+  document: d1
+  page: 15
+  confidence: 0.7
+- name: Relative Humidity Setpoint
+  object: AV:40
+  protocol: bacnet
+  class: Setpoint
+  units: '%'
+  access: W
+  description: Defines the Relative Humidity Setpoint via the network.
+  document: d1
+  page: 15
+  confidence: 0.85
+- name: Dew Point Temperature
+  object: AV:20
+  protocol: bacnet
+  class: Calculated_Point
+  units: °F
+  access: R
+  description: The current Dew Point Temperature value calculated from relative humidity sensor.
+  document: d1
+  page: 15
+  confidence: 0.8
+- name: Dew Point Setpoint
+  object: AV:41
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: °F
+  access: W
+  description: Defines the Dew Point Setpoint via the network.
+  document: d1
+  page: 15
+  confidence: 0.8
+- name: Reheat Capacity
+  object: AV:44
+  protocol: bacnet
+  class: null
+  units: '%'
+  access: R
+  description: Indicates the current percentage of the unit's reheat capacity.
+  document: d1
+  page: 15
+  confidence: 0.5
+- name: Minimum Leaving Coil Temperature Dehumidification Setpoint
+  object: AV:56
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: °F
+  access: W
+  description: Determines the point where cooling is staged up during dehumidification.
+  document: d1
+  page: 15
+  confidence: 0.85
+- name: Maximum Leaving Coil Temperature Dehumidification Setpoint
+  object: AV:57
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: °F
+  access: W
+  description: Determines the point where cooling is staged down during dehumidification.
+  document: d1
+  page: 15
+  confidence: 0.85
+- name: Energy Recovery Exhaust Air Temperature
+  object: AI:17
+  protocol: bacnet
+  class: Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current value of energy recovery wheel exhaust air temperature sensor.
+  document: d1
+  page: 15
+  confidence: 0.9
+- name: Energy Recovery Leaving Air Temperature
+  object: AI:16
+  protocol: bacnet
+  class: Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current value of energy recovery wheel leaving air temperature sensor.
+  document: d1
+  page: 15
+  confidence: 0.9
+- name: Energy Recovery Wheel Speed
+  object: AI:15
+  protocol: bacnet
+  class: Speed_Sensor
+  units: '%'
+  access: R
+  description: The current speed of the energy recovery wheel, expressed as a percentage.
+  document: d1
+  page: 15
+  confidence: 0.9
+- name: Energy Recovery Wheel Status
+  object: MSV:37
+  protocol: bacnet
+  class: On_Off_Status
+  access: R
+  description: The command status (On or Off) of the energy recovery wheel.
+  document: d1
+  page: 15
+  confidence: 0.9
+- name: Discharge Refrigerant Pressure
+  object: AI:26
+  protocol: bacnet
+  class: Pressure_Sensor
+  units: psi
+  access: R
+  description: The current reading of the unit discharge line refrigerant pressure sensor.
+  document: d1
+  page: 15
+  confidence: 0.95
+- name: Discharge Refrigerant Pressure Circuit 1
+  object: AI:30
+  protocol: bacnet
+  class: Pressure_Sensor
+  units: psi
+  access: R
+  description: The current reading from circuit 1 refrigerant discharge pressure sensor.
+  document: d1
+  page: 15
+  confidence: 0.95
+- name: Discharge Refrigerant Pressure Circuit 2
+  object: AI:31
+  protocol: bacnet
+  class: Pressure_Sensor
+  units: psi
+  access: R
+  description: The current reading from circuit 2 refrigerant discharge pressure sensor.
+  document: d1
+  page: 15
+  confidence: 0.95
+- name: Suction Refrigerant Pressure
+  object: AI:25
+  protocol: bacnet
+  class: Pressure_Sensor
+  units: psi
+  access: R
+  description: The current reading from refrigerant circuit suction pressure sensor.
+  document: d1
+  page: 15
+  confidence: 0.95
+- name: Supply Fan Hours
+  object: AV:100
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated supply fan hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Return/Exhaust Fan Hours
+  object: AV:101
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated return or exhaust fan hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Staged Exhaust 1 Hours
+  object: AV:102
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The second stage exhaust fan accumulated run hours.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Staged Exhaust 2 Hours
+  object: AV:103
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The first stage exhaust fan accumulated run hours.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Mechanical Cooling Hours
+  object: AV:104
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated mechanical cooling hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Compressor 1 Hours
+  object: AV:105
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated compressor 1 hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Compressor 2 Hours
+  object: AV:106
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated compressor 2 hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Compressor 3 Hours
+  object: AV:107
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated compressor 3 hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Compressor 4 Hours
+  object: AV:108
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated compressor 4 hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Compressor 5 Hours
+  object: AV:109
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated compressor 5 hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Compressor 6 Hours
+  object: AV:110
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated compressor 6 hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Compressor 7 Hours
+  object: AV:111
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated compressor 7 hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Compressor 8 Hours
+  object: AV:112
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated compressor 8 hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Compressor Cooling Hours
+  object: AV:113
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The compressor cooling accumulated run hours.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Compressor Heating Hours
+  object: AV:114
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The compressor heating accumulated run hours.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Dehumidification Hours
+  object: AV:119
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated dehumidification hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Economizer Hours
+  object: AV:117
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated economizer hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Energy Recovery Wheel Hours
+  object: AV:120
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated energy recovery wheel hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Heating Hours
+  object: AV:116
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated heating hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Inverter Compressor Hours
+  object: AV:115
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated inverter compressor hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Tenant Override Hours
+  object: AV:118
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated tenant override hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Variable Compressor Hours
+  object: AV:121
+  protocol: bacnet
+  class: Run_Time_Sensor
+  units: Hours
+  access: W
+  description: The accumulated Variable Compressor hours of operation.
+  document: d1
+  page: 16
+  confidence: 0.9
+- name: Defrost State
+  object: MSV:47
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Indicates the unit's current defrost state.
+  document: d1
+  page: 16
+  confidence: 0.85
+- name: Outdoor Air Temperature Input
+  object: AV:29
+  protocol: bacnet
+  class: Point
+  units: °F
+  access: W
+  description: Enables the outdoor air temperature to be configured from the network.
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Space Temperature Input
+  object: AV:28
+  protocol: bacnet
+  class: Point
+  units: °F
+  access: W
+  description: The current space or zone temperature network value.
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Primary Cool Enable
+  object: AV:34
+  protocol: bacnet
+  class: Enable_Command
+  access: W
+  description: Enables or disables the primary cooling.
+  document: d1
+  page: 17
+  confidence: 0.9
+- name: CoolEnablePct
+  object: AV:35
+  protocol: bacnet
+  class: Command
+  units: '%'
+  access: W
+  description: Reflects the percentage of cooling that is enabled.
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: Primary Heat Enable
+  object: AV:36
+  protocol: bacnet
+  class: Heating_Enable_Command
+  access: W
+  description: Enables or disables the primary heating.
+  document: d1
+  page: 17
+  confidence: 0.9
+- name: HeatEnablePct
+  object: AV:37
+  protocol: bacnet
+  class: Command
+  units: '%'
+  access: W
+  description: Reflects the percentage of heating that is enabled.
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: Economizer Enable
+  object: AV:32
+  protocol: bacnet
+  class: Enable_Command
+  access: W
+  description: Enables or disables the economizer.
+  document: d1
+  page: 17
+  confidence: 0.9
+- name: EconEnablePct
+  object: AV:33
+  protocol: bacnet
+  class: Command
+  units: '%'
+  access: W
+  description: Economizer enable percentage.
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: Waterflow Switch Input
+  object: AV:38
+  protocol: bacnet
+  class: Point
+  access: W
+  description: Allows the network to set the waterflow status.
+  document: d1
+  page: 17
+  confidence: 0.7
+- name: Effective Discharge Air Temperature Setpoint
+  object: AV:39
+  protocol: bacnet
+  class: Discharge_Air_Temperature_Setpoint
+  units: °F
+  access: R
+  description: Reflects the Effective Heating or Cooling Discharge Temperature Setpoint.
+  document: d1
+  page: 17
+  confidence: 0.95
+- name: AHU Loc/Net
+  object: MSV:38
+  protocol: bacnet
+  class: Status
+  access: R
+  description: Indicates if the unit controller is set to use local or network inputs.
+  document: d1
+  page: 17
+  confidence: 0.8
+- name: Unit Type
+  object: MSV:111
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: Defines the AHU model associated with the unit controller.
+  document: d1
+  page: 18
+  confidence: 0.8
+- name: Control Type
+  object: MSV:112
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: Defines the control logic for the unit.
+  document: d1
+  page: 18
+  confidence: 0.8
+- name: Cooling Type
+  object: MSV:113
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The type of cooling in the unit.
+  document: d1
+  page: 18
+  confidence: 0.8
+- name: Compressor Configuration
+  object: MSV:114
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The compressor configuration and compressor staging for the unit.
+  document: d1
+  page: 18
+  confidence: 0.8
+- name: Generic Cooling Stages
+  object: AV:163
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The number of generic cooling stages.
+  document: d1
+  page: 18
+  confidence: 0.8
+- name: Low Ambient
+  object: MSV:115
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: Indicates if Low Ambient control is available.
+  document: d1
+  page: 18
+  confidence: 0.8
+- name: Evap Condenser Control
+  object: MSV:116
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The type of evaporator condenser control in the unit.
+  document: d1
+  page: 18
+  confidence: 0.8
+- name: Damper Type
+  object: MSV:117
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The style of damper installed in the unit.
+  document: d1
+  page: 19
+  confidence: 0.8
+- name: Outdoor Air Flow Station
+  object: MSV:118
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The type of outdoor air flow station installed in the unit.
+  document: d1
+  page: 19
+  confidence: 0.8
+- name: Heating Type
+  object: MSV:119
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The type of heating in the unit.
+  document: d1
+  page: 19
+  confidence: 0.8
+- name: Maximum Heating Stages
+  object: AV:164
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The number of heating stages in the unit.
+  document: d1
+  page: 19
+  confidence: 0.8
+- name: Maximum Heat Rise
+  object: AV:165
+  protocol: bacnet
+  class: Software_Point
+  units: °F
+  access: R
+  description: The maximum heat rise in the unit.
+  document: d1
+  page: 19
+  confidence: 0.8
+- name: Supply Air Fan Type
+  object: MSV:120
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The model of supply air fan installed in the unit.
+  document: d1
+  page: 19
+  confidence: 0.8
+- name: Return Air Fan Type
+  object: MSV:121
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The model of return air fan installed in the unit.
+  document: d1
+  page: 19
+  confidence: 0.8
+- name: Second Duct Static Pressor Sensor
+  object: MSV:122
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: Indicates if a second duct static pressure sensor is installed in the unit.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Entering Fan/Leaving Coil Temperature Sensor
+  object: MSV:123
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: Indicates if an entering fan or leaving coil temperature sensor is installed.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Energy Recovery
+  object: MSV:124
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: Indicates if there is energy recovery in the unit and what type.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Cooling Circuit Type
+  object: MSV:125
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The type of cooling circuit for the unit.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Head Pressure Control
+  object: MSV:126
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: Indicates if Head Pressure Control is enabled or not.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Bypass Control
+  object: MSV:127
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The bypass control logic for a self-contained unit.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Unit Size
+  object: AV:166
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The unit size in tons of cooling.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Refrigerant Type
+  object: MSV:128
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The type of refrigerant in the unit.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Reheat Type
+  object: MSV:129
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The type of reheat in the unit.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Unit Voltage
+  object: MSV:130
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The voltage for the unit controller.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Expansion Valve Controller Type
+  object: MSV:131
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: The expansion valve type in the unit controller.
+  document: d1
+  page: 20
+  confidence: 0.8
+- name: Alarm Value
+  object: AV:27
+  protocol: bacnet
+  class: Alarm
+  access: R
+  description: Allows individual notification of the highest priority active alarm.
+  document: d1
+  page: 21
+  confidence: 0.95
+- name: Warning Alarm
+  object: AV:24
+  protocol: bacnet
+  class: Alarm
+  access: R
+  description: Allows individual notification of the highest priority active warning alarm.
+  document: d1
+  page: 21
+  confidence: 0.95
+- name: Problem Alarm
+  object: AV:25
+  protocol: bacnet
+  class: Alarm
+  access: R
+  description: Allows individual notification of the highest priority active problem alarm.
+  document: d1
+  page: 21
+  confidence: 0.95
+- name: Fault Alarm
+  object: AV:26
+  protocol: bacnet
+  class: Fault_Status
+  access: R
+  description: Allows individual notification of the highest priority active fault alarm.
+  document: d1
+  page: 21
+  confidence: 0.9
+- name: Clear Alarms
+  object: MSV:13
+  protocol: bacnet
+  class: Command
+  access: W
+  description: Clears all active alarms or all active alarms in a particular alarm class.
+  document: d1
+  page: 21
+  confidence: 0.85
+- name: Max Purge Time
+  object: AV:58
+  protocol: bacnet
+  class: Setpoint
+  units: Min
+  access: W
+  description: Activates a preoccupancy purge function period.
+  document: d1
+  page: 21
+  confidence: 0.75
+- name: Local OA Temperature
+  object: AV:5
+  protocol: bacnet
+  class: Outside_Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current outdoor air temperature provided by local outdoor air temperature sensor.
+  document: d1
+  page: 21
+  confidence: 0.95
+- name: Local Space Temperature
+  object: AV:4
+  protocol: bacnet
+  class: Zone_Air_Temperature_Sensor
+  units: °F
+  access: R
+  description: The current space air temperature provided by local space air temperature sensor.
+  document: d1
+  page: 21
+  confidence: 0.95
+- name: Network Demand Shed Enable
+  object: MSV:48
+  protocol: bacnet
+  class: Enable_Command
+  access: W
+  description: Enables the demand shed functionality.
+  document: d1
+  page: 21
+  confidence: 0.85

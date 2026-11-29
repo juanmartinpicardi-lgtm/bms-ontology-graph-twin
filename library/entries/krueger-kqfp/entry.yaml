@@ -1,0 +1,92 @@
+id: krueger-kqfp
+kind: model
+manufacturer: Krueger
+family: vav
+model_family: Krueger KQFP
+brick_class: VAV
+template: vav
+model_codes:
+- KQFP
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: troop_d
+  unit: FVAV01
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV02
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV03
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV04
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV05
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV06
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV07
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV08
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV09
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV10
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV11
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV12
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV13
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV14
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV15
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV16
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV17
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: FVAV18
+  file: 2_equipment_schedules.pdf
+  page: 1
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

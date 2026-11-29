@@ -1,0 +1,23 @@
+id: monoxivent-fume-hood-model-to-confirm
+kind: model
+manufacturer: Monoxivent
+family: fume_hood
+model_family: Monoxivent fume hood
+brick_class: Equipment
+template: null
+model_codes: []
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: itd_d1_lab
+  unit: CH-4
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+notes: 'The schedule names the make only: the model is still to confirm.'

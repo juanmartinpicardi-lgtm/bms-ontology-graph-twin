@@ -1,0 +1,41 @@
+id: lochinvar-knight
+kind: model
+manufacturer: Lochinvar
+family: boiler
+model_family: Lochinvar Knight boiler
+brick_class: Boiler
+template: boiler
+model_codes:
+- KH*
+capacity: {}
+protocols:
+- protocol: modbus_rtu
+  how: option_card
+  document: d1
+  page: 2
+  quote: All ModBus networks are implemented utilizing a master-slave arrangement where all boilers/water heaters are slaves
+    and the master is a building automation system capable of communicating over a RS-48
+- protocol: bacnet_mstp
+  how: option_card
+  document: d1
+  page: 2
+  quote: BACnet networks are implemented using a token passing process where multiple masters and slaves share a common RS-485
+    bus. The Lochinvar BACnet interface is a master only.
+bacnet_vendor_id: 661
+status: proposed
+approved_by: null
+proposed_by:
+  method: llm
+  job: library_seek
+  model: hydrogen
+  calls:
+  - 2
+  date: '2026-11-28'
+  cost_usd: 0.0588
+seen_in:
+- project: itd_d1_lab
+  unit: B-1
+- project: itd_d1_lab
+  unit: B-2
+notes: Requires an optional communication board kit mounted to the unit. To ensure proper operation when commanding via BACnet
+  or Modbus, re-send the configuration bits to AV:0 (or holding register 40001) prior to issuing a command.

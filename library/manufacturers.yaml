@@ -1,0 +1,83 @@
+# Manufacturers the equipment library knows: the names documents use for them, their BACnet vendor id, and the public
+# sites library_seek may read (fetch.py refuses any other host).
+#
+# BACnet vendor ids: ASHRAE's assigned list, read from bacnet.org/assigned-vendor-ids on 2026-11-28. Only ids checked
+# there are written here; a manufacturer without one has none on the list, or it was not checked.
+# aliases: upper case, as schedules and specs write them (misspellings included: "BELL & GOSSET").
+# families: equipment families (our templates) they make, for the representative model's candidate list.
+
+manufacturers:
+  - {name: Daikin Applied, aliases: [DAIKIN, DAIKIN APPLIED, MCQUAY], bacnet_vendor_id: 3,
+     sites: [daikinapplied.com], families: [chiller, ahu, rtu, fcu, vav]}
+  - {name: York, aliases: [YORK, YORK INTERNATIONAL, JOHNSON CONTROLS YORK], bacnet_vendor_id: 23,
+     sites: [york.com, johnsoncontrols.com], families: [chiller, ahu, rtu, split_system]}
+  - {name: Johnson Controls, aliases: [JOHNSON CONTROLS, JCI, METASYS], bacnet_vendor_id: 5,
+     sites: [johnsoncontrols.com], families: [controller]}
+  - {name: Trane, aliases: [TRANE], bacnet_vendor_id: 2, sites: [trane.com, tranetechnologies.com],
+     families: [chiller, ahu, rtu, vav, fcu, split_system]}
+  - {name: Carrier, aliases: [CARRIER], bacnet_vendor_id: 16, sites: [carrier.com, shareddocs.com],
+     families: [chiller, ahu, rtu, split_system]}
+  - {name: LG Electronics, aliases: [LG, LG ELECTRONICS], bacnet_vendor_id: 432, sites: [lghvac.com, lg.com],
+     families: [split_system, chiller]}
+  - {name: Quantech, aliases: [QUANTECH], sites: [quantech-hvac.com], families: [chiller]}
+  - {name: Petra, aliases: [PETRA], sites: [petra-eng.com], families: [chiller]}
+  - {name: Krueger, aliases: [KRUEGER], sites: [krueger-hvac.com], families: [vav]}
+  - {name: Titus, aliases: [TITUS], sites: [titus-hvac.com], families: [vav]}
+  - {name: Price Industries, aliases: [PRICE, PRICE INDUSTRIES], bacnet_vendor_id: 158, sites: [priceindustries.com],
+     families: [vav, fcu]}
+  - {name: Temtrol, aliases: [TEMTROL], sites: [temtrol.com], families: [ahu]}
+  - {name: Bell & Gossett, aliases: [BELL & GOSSETT, BELL & GOSSET, B&G], bacnet_vendor_id: 84,
+     note: "a Xylem brand; vendor id 84 is Xylem's", sites: [bellgossett.com, xylem.com], families: [pump]}
+  - {name: Taco, aliases: [TACO, TACO COMFORT SOLUTIONS], bacnet_vendor_id: 1020, sites: [tacocomfort.com, taco-hvac.com],
+     families: [pump, heat_exchanger]}
+  - {name: Armstrong, aliases: [ARMSTRONG], bacnet_vendor_id: 114, sites: [armstrongfluidtechnology.com], families: [pump]}
+  - {name: Grundfos, aliases: [GRUNDFOS], sites: [grundfos.com], families: [pump]}
+  - {name: Lochinvar, aliases: [LOCHINVAR], bacnet_vendor_id: 661, sites: [lochinvar.com], families: [boiler]}
+  - {name: Qmark, aliases: [QMARK, Q-MARK], sites: [marleymep.com, qmarkheaters.com], families: [unit_heater]}
+  - {name: Marley Engineered Products, aliases: [MARLEY, MARLEY ENGINEERED PRODUCTS], sites: [marleymep.com],
+     families: [unit_heater]}
+  - {name: Indeeco, aliases: [INDEECO], sites: [indeeco.com], families: [unit_heater]}
+  - {name: TPI, aliases: [TPI], sites: [tpicorp.com], families: [unit_heater]}
+  - {name: Neptronic, aliases: [NEPTRONIC], sites: [neptronic.com], families: [humidifier]}
+  - {name: Vertiv, aliases: [VERTIV, LIEBERT], bacnet_vendor_id: 113, sites: [vertiv.com], families: [split_system]}
+  - {name: Loren Cook, aliases: [COOK, LOREN COOK], sites: [lorencook.com], families: [exhaust_fan]}
+  - {name: Greenheck, aliases: [GREENHECK], bacnet_vendor_id: 1159, sites: [greenheck.com], families: [exhaust_fan]}
+  - {name: Advantage Controls, aliases: [ADVANTAGE, ADVANTAGE CONTROLS], bacnet_vendor_id: 292,
+     sites: [advantagecontrols.com], families: [water_treatment]}
+  - {name: Phoenix Controls, aliases: [PHOENIX, PHOENIX CONTROLS], bacnet_vendor_id: 26, sites: [phoenixcontrols.com],
+     families: [lab_valve]}
+  - {name: Belimo, aliases: [BELIMO], bacnet_vendor_id: 284, sites: [belimo.com], families: [valve]}
+  - {name: Danfoss, aliases: [DANFOSS], bacnet_vendor_id: 190, sites: [danfoss.com], families: [vfd]}
+  - {name: Tridium, aliases: [TRIDIUM, NIAGARA], bacnet_vendor_id: 36, sites: [tridium.com], families: [controller]}
+  - {name: Distech Controls, aliases: [DISTECH, DISTECH CONTROLS], bacnet_vendor_id: 364,
+     sites: [distech-controls.com, acuitybrands.com], families: [controller]}
+  - {name: Honeywell, aliases: [HONEYWELL], bacnet_vendor_id: 17, sites: [honeywell.com], families: [controller]}
+  - {name: Automated Logic, aliases: [AUTOMATED LOGIC, ALC], bacnet_vendor_id: 24, sites: [automatedlogic.com],
+     families: [controller]}
+  - {name: KMC Controls, aliases: [KMC, KMC CONTROLS], bacnet_vendor_id: 28, sites: [kmccontrols.com],
+     families: [controller]}
+  - {name: Vibro-Acoustics, aliases: [VIBRO ACOUSTICS, VIBRO-ACOUSTICS], sites: [vibro-acoustics.com],
+     families: [accessory]}
+  - {name: Ruskin, aliases: [RUSKIN], sites: [ruskin.com], families: [accessory]}
+  # Named in the dev sets' schedules (makes and approved alternates) with no vendor id checked
+  - {name: American Wheatley, aliases: [WHEATLEY, AMERICAN WHEATLEY], sites: [amwheatley.com], families: [hydronic_specialty, water_treatment]}
+  - {name: Carel, aliases: [CAREL], sites: [carel.com], families: [humidifier]}
+  - {name: Markel, aliases: [MARKEL], sites: [marleymep.com], families: [unit_heater]}
+  - {name: Car-Mon, aliases: [CARMON, CAR-MON], sites: [carmonproducts.com], families: [fume_hood]}
+  - {name: Monoxivent, aliases: [MONOXIVENT], sites: [monoxivent.com], families: [fume_hood]}
+  - {name: Ventaire, aliases: [VENTAIRE], sites: [ventaire.com], families: [fume_hood]}
+  - {name: Fulton, aliases: [FULTON, FULTON ENDURA], sites: [fulton.com], families: [boiler]}
+  - {name: Cleaver-Brooks, aliases: [CLEAVER BROOKS, CLEAVER-BROOKS, CLEAVER BROOKS CLEARFIRE], sites: [cleaverbrooks.com], families: [boiler]}
+  - {name: AERCO, aliases: [AERCO], sites: [aerco.com], families: [boiler]}
+  - {name: Acme, aliases: [ACME], sites: [acmefan.com], families: [exhaust_fan]}
+  - {name: PennBarry, aliases: [PENNBARRY], sites: [pennbarry.com], families: [exhaust_fan]}
+  - {name: Twin City Fan, aliases: [TWIN CITY FAN, TWIN CITY FAN COMPANIES], sites: [tcf.com], families: [exhaust_fan]}
+  - {name: Lennox, aliases: [LENNOX], sites: [lennox.com], families: [split_system, rtu]}
+  - {name: Mitsubishi Electric, aliases: [MITSUBISHI, MITSUBISHI ELECTRIC], sites: [mitsubishicomfort.com], families: [split_system]}
+  - {name: Panasonic, aliases: [PANASONIC], sites: [panasonic.com], families: [split_system]}
+  - {name: Samsung, aliases: [SAMSUNG], sites: [samsunghvac.com], families: [split_system]}
+  - {name: Brasch, aliases: [BRASCH], sites: [braschenv.com], families: [unit_heater]}
+  - {name: Ouellet, aliases: [OUELLET], sites: [ouellet.com], families: [unit_heater]}
+  - {name: Chromalox, aliases: [CHROMALOX], sites: [chromalox.com], families: [unit_heater]}
+  - {name: USA Coil, aliases: [USA COIL], sites: [usacoil.com], families: [coil]}
+  - {name: MK Plastics, aliases: [MK PLASTICS], sites: [mkplastics.com], families: [exhaust_fan]}

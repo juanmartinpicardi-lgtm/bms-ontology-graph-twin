@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..agent_tools import TOOLS, GraphTools
+from ..agent_tools import MEMORY_TOOLS, MemoryTools, call_memory
 from ..agent_tools import call as call_tool
 from ..ai.calls import Router
 from ..ai.jobs import get_job
@@ -97,6 +98,10 @@ def check_citations(text: str, history: list[dict], tools=None) -> list[str]:
     for c in citations(text):
         if c.startswith(("m-", "skill:")):
             continue  # memory entries and skills come from the system prompt and skill_view
+        if c.startswith(("lc-", "e-")):  # a rule or a journal episode: from memory_search or journal_search
+            if json.dumps(c)[1:-1] not in seen and c not in seen:
+                bad.append(c)
+            continue
         if (json.dumps(c)[1:-1] not in seen and c not in seen) or (resolve is not None and resolve(c) is None):
             bad.append(c)
     return bad
@@ -137,6 +142,8 @@ class Agent:
         coach and answer questions about the app itself on any page."""
         self.router, self.tools, self.kb, self.project, self.person = router, tools, knowledge, project, person
         self.store, self.app_context = store, app_context
+        # memory_search, journal_search, propose_memory (agent_tools.MemoryTools): need the store
+        self.memory = MemoryTools(store, getattr(tools, "km", None), project, person) if store is not None else None
 
     # prompt ------------------------------------------------------------------------------------------------------
 
@@ -167,9 +174,13 @@ class Agent:
         out = list(TOOLS) if self.tools else []
         if self.kb is not None and self.kb.skills:
             out.append(SKILL_TOOL)
+        if self.memory is not None:
+            out += MEMORY_TOOLS
         return out
 
     def _run_tool(self, name: str, args: dict) -> dict:
+        if self.memory is not None and name in {t["name"] for t in MEMORY_TOOLS}:
+            return call_memory(self.memory, name, args)
         if name == "skill_view":
             if self.kb is None:
                 return {"error": "no skills loaded"}
@@ -295,7 +306,19 @@ class Agent:
         res.seconds = round(time.perf_counter() - t0, 2)
         res.cited = citations(res.text)
         res.bad_cites = check_citations(res.text, history, self.tools) if self.tools is not None else []
+        self._journal(question, res)
         return res
+
+    def _journal(self, question: str, res: "TurnResult") -> None:
+        """The question and the answer as an episode in the person's journal, when they agreed (journal.py)."""
+        if self.store is None or not self.person:
+            return
+        from .. import journal
+        journal.record(self.store, "agent", self.person, f"Asked: {question.strip()[:200]}",
+                       {"question": question, "answer": res.text[:4000], "model": res.model, "steps": [
+                           {"name": s["name"], "input": s["input"], "summary": s["summary"]} for s in res.steps],
+                        "cited": res.cited, "cost_usd": round(res.cost_usd, 5), "error": res.error},
+                       project=self.project or "", action="ask")
 
 
 def pick_model(router: Router, job: str) -> str:

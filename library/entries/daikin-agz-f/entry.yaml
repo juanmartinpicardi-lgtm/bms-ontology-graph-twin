@@ -1,0 +1,42 @@
+id: daikin-agz-f
+kind: model
+manufacturer: Daikin Applied
+family: chiller
+model_family: Trailblazer Model AGZ, F-Vintage Air Cooled Chiller
+brick_class: Chiller
+template: chiller
+model_codes:
+- AGZ*F
+capacity: {}
+protocols:
+- protocol: bacnet_ip
+  how: option_card
+  document: d1
+  page: 3
+  quote: MicroTech® Chiller Unit Controller BACnet® IP, BACnet MS/TP®, and Modbus® Communication Module
+- protocol: bacnet_mstp
+  how: option_card
+  document: d1
+  page: 3
+  quote: MicroTech® Chiller Unit Controller BACnet® IP, BACnet MS/TP®, and Modbus® Communication Module
+- protocol: modbus_rtu
+  how: option_card
+  document: d1
+  page: 3
+  quote: MicroTech® Chiller Unit Controller BACnet® IP, BACnet MS/TP®, and Modbus® Communication Module
+bacnet_vendor_id: 3
+status: proposed
+approved_by: null
+proposed_by:
+  method: llm
+  job: library_seek
+  model: hydrogen
+  calls:
+  - 1
+  date: '2026-11-28'
+  cost_usd: 0.1364
+seen_in:
+- project: msu_mbb
+  unit: CH-1
+notes: Requires the MicroTech Chiller Unit Controller BACnet IP, BACnet MS/TP, and Modbus Communication Module (IM 1283).
+  Network writeable points are only used if Control Source is set to BAS on the unit HMI.

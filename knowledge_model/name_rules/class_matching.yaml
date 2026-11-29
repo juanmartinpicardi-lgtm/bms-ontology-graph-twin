@@ -8,6 +8,7 @@
 # name word -> class word (applied to parsed point/equipment names)
 name_synonyms:
   space: zone
+  occupancy: occupied  # Brick's Occupancy_* classes read as "occupied" (class_word_synonyms)
   room: zone
   signal: command
   output: command
@@ -22,6 +23,8 @@ name_synonyms:
   dd: vav             # dual-duct terminal box
   economizer: damper  # an economizer command drives the outside-air damper
   plant: system       # "Hot Water Plant" -> Hot_Water_System
+  outdoor: outside     # Brick says outside air
+  ambient: outside     # a chiller's or a sensor's ambient temperature is the outside air's
   inlet: entering     # Brick says entering/leaving for water and air temperatures
   outlet: leaving
 

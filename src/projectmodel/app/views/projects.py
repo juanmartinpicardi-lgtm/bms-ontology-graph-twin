@@ -11,8 +11,10 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "src"))
 
+from projectmodel.app.costs_ui import card_items  # noqa: E402
 from projectmodel.app.preview import building_svg  # noqa: E402
 from projectmodel.app.shell import THEME, box, get_store, knowledge_model, set_project, theme  # noqa: E402
+from projectmodel.costs import all_costs  # noqa: E402
 from projectmodel.progress import project_progress  # noqa: E402
 from projectmodel.progress import setup as setup_progress  # noqa: E402
 from projectmodel.intake.model import progress  # noqa: E402
@@ -35,6 +37,7 @@ st.html("""<style>
 store = get_store()
 projects = main_projects(list_projects(store))
 info = summaries(store)
+costs = all_costs(store)  # model cost per building, from the call log
 c = THEME[theme()]
 
 
@@ -151,7 +154,7 @@ for p in projects:
         kpi_grid([("Points", f"{num['points']:,}"), ("Equipment", f"{num['equipment']:,}"),
                   ("Relationships", f"{sum(v for r, v in s.get('links', {}).items() if r != 'hasPoint'):,}"),
                   ("Levels", str(len(levels))), ("Avg. confidence", f"{num['confidence']:.0%}"),
-                  ("To review", f"{num['review']:,}")])
+                  ("To review", f"{num['review']:,}"), *card_items(costs.get(site_id))])
         with st.container(horizontal=True, gap="small"):
             if st.button("Open project", key=f"open_{p}", type="primary", on_click=open_project, args=(p,),
                          help="Opens on its digital twin; the tree, graph and tables are in the project's tabs"):
@@ -183,7 +186,7 @@ for slug in intakes:  # buildings still being set up (a finished one is a projec
         st.caption("Next: " + setup_progress(slug)["next"])
         kpi_grid([("Documents read", f"{sum(1 for x in prog['steps'].values() if x['read'])} of 5"),
                   ("Questions open", f"{sum(x['open'] for x in prog['steps'].values())}"),
-                  ("Located", "Yes" if it.location else "No")])
+                  ("Located", "Yes" if it.location else "No"), *card_items(costs.get(slug))])
         if st.button("Continue the setup", key=f"intake_{slug}", type="primary", icon=":material/arrow_forward:",
                      on_click=open_intake, args=(slug,)):
             st.switch_page("views/add_building.py")

@@ -1,0 +1,24 @@
+id: bell-gossett-d40v
+kind: model
+manufacturer: Bell & Gossett
+family: hydronic_specialty
+model_family: Bell & Gossett D40V
+brick_class: Equipment
+template: null
+model_codes:
+- D40V
+capacity: {}
+protocols: []
+bacnet_vendor_id: 84
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: troop_d
+  unit: HS03
+  file: 2_equipment_schedules.pdf
+  page: 1
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

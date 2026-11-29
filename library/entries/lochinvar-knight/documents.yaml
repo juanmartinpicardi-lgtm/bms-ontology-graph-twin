@@ -1,0 +1,11 @@
+documents:
+- id: d1
+  type: protocol_guide
+  title: MODB-I-O_100161545_2000014822_Rev T / MODBUS AND BACNET / COMMUNICATION
+  url: https://assets.lochinvar.com/damroot/Original/10014/MODB-I-O_100161545_2000014822_Rev_T_(54850).pdf
+  fetched: '2026-11-28'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 52
+  local_path: data/library/oem/lochinvar-knight/MODB-I-O_100161545_2000014822_Rev_T__54850_.pdf
+  gcs_path: gs://<project-bucket>/library/oem/lochinvar-knight/MODB-I-O_100161545_2000014822_Rev_T__54850_.pdf
+  sha256: 98910372c5414d5f184059af94d584ab9969ec4b5163bbb7c4e7f468e19b0beb

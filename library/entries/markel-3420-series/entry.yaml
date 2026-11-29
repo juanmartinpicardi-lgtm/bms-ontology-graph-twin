@@ -1,0 +1,44 @@
+id: markel-3420-series
+kind: model
+manufacturer: Markel
+family: unit_heater
+model_family: Markel 3420 SERIES
+brick_class: Unit_Heater
+template: unit_heater
+model_codes:
+- 3420 SERIES
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: itd_d1_lab
+  unit: EH-1
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 3
+- project: itd_d1_lab
+  unit: EH-4
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 3
+- project: itd_d1_lab
+  unit: EH-6
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 3
+- project: itd_d1_lab
+  unit: EH-7
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 3
+- project: itd_d1_lab
+  unit: EH-8
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 3
+- project: itd_d1_lab
+  unit: EH-9
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 3
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

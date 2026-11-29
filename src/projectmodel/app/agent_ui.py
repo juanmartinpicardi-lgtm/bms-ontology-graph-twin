@@ -287,6 +287,8 @@ def _meta(turn: dict) -> str:
         [label_of(turn["model"])] if turn.get("model") else [])
     if turn.get("cost") is not None:  # the steps are counted on their own fold ("Thought in N steps")
         bits.append(f"${turn['cost']:.4f}")
+    if turn.get("calls"):  # model calls behind the answer, each one a row in the call log
+        bits.append(f"{turn['calls']} call{'s' if turn['calls'] != 1 else ''}")
     if turn.get("seconds"):
         bits.append(f"{turn['seconds']:.1f} s")
     return " · ".join(bits)
@@ -585,7 +587,7 @@ def _voice(audio, chips: list[Chip], state, tools, project, store, live) -> None
             res = voice_turn(_agent(tools, project, store), bytes_of(audio), packet, recent=_recent(log))
     log.append({"role": "user", "text": res.heard, "voice": True, "context": [c.label for c in chips]})
     log.append({"role": "assistant", "text": res.text, "steps": res.steps, "model": res.model, "cost": res.cost_usd,
-                "seconds": res.seconds, "error": res.error, "voice": True})
+                "calls": len(res.calls), "seconds": res.seconds, "error": res.error, "voice": True})
     if res.heard and res.text:  # so a typed follow-up knows what was said
         api += [{"role": "user", "content": f"(spoken) {res.heard}"},
                 {"role": "assistant", "content": [{"type": "text", "text": res.text}]}]
@@ -634,7 +636,7 @@ def _answer(question: str, chips: list[Chip], state, tools, project, store, live
             status.update(label=f"Thought in {n} step{'s' if n != 1 else ''}" if n else "Answered",
                           state="error" if res.error else "complete", expanded=False)
     log.append({"role": "assistant", "text": res.text, "steps": res.steps, "model": res.model, "cost": res.cost_usd,
-                "seconds": res.seconds, "error": res.error, "cited": res.cited, "note": res.note,
+                "calls": len(res.calls), "seconds": res.seconds, "error": res.error, "cited": res.cited, "note": res.note,
                 "bad_cites": res.bad_cites})
     _save(store, project)
     st.rerun()  # redraw the conversation from the log, with the steps folded and the badges final
