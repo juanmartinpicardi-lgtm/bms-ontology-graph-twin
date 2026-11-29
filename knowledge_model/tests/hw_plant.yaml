@@ -1,0 +1,343 @@
+# System test scenarios: hot water plant (one run for the whole plant: its boilers and pumps).
+# Format: knowledge_model/tests/README.md. Results are always simulated.
+system: hw_plant
+title: Hot water plant
+about: Boilers in lead/lag order and duty/standby pumps on one loop, with an outdoor air reset of the supply
+  temperature. Patterned on ASHRAE Guideline 36-2021 §5.21 (boiler plants), simplified to a two-boiler plant.
+families: [boiler]
+model: plant_hw
+dt: 2
+
+requirements:
+  two_units: two boilers or more
+  two_pumps: two pumps or more
+
+inputs:
+  call: the building calls for heating (1)
+  load: heating load as a share of the coils' design load
+  oat: outdoor air temperature, °F
+  lead_trip: the lead boiler trips (1)
+  duty_pump_fault: the duty pump's drive faults (1)
+  sensor_supply: the hot water supply temperature sensor fails (1)
+
+signals:
+  call: {text: call for heating, states: ["OFF", "ON"], points: []}
+  load: {text: heating load, unit: "-", points: []}
+  oat: {text: outdoor air temperature, unit: °F, points: [{words: [outdoor air temperature]}]}
+  flow: {text: hot water flow, unit: gpm, points: [{classes: [Hot_Water_Flow_Sensor]}, {words: [hot water flow]}]}
+  supply_t: {text: hot water supply temperature, unit: °F,
+             points: [{words: [hot water supply temperature]}, {family: boiler, words: [leaving]}]}
+  supply_reading: {text: hot water supply temperature as the controller reads it, unit: °F,
+                   points: [{words: [hot water supply temperature]}]}
+  return_t: {text: hot water return temperature, unit: °F, points: [{words: [hot water return temperature]}]}
+  active_sp: {text: hot water supply setpoint in use (after the outdoor reset), unit: °F,
+              points: [{family: boiler, words: [setpoint]}]}
+  lead_index: {text: which boiler leads (1 = the first), unit: "-", points: [{words: [lead boiler]}]}
+  duty_index: {text: which pump is duty (1 = the first), unit: "-", points: [{words: [duty pump]}]}
+  units_running: {text: boilers running, unit: "-", points: [{family: boiler, words: [enable]}]}
+  pumps_running: {text: pumps running, unit: "-", points: [{family: pump, words: [status]}]}
+  pump_speed: {text: pump speed, unit: "%", points: [{family: pump, words: [speed]}]}
+  lag_starts: {text: lag boiler starts, unit: "-", points: []}
+  alarm_sensor: {text: supply sensor alarm, states: [NORMAL, ALARM], points: []}
+  alarm_pump: {text: pump fault, states: [NORMAL, ALARM], points: [{family: pump, words: [fault]}]}
+  alarm_unit: {text: boiler fault, states: [NORMAL, ALARM], points: [{family: boiler, words: [alarm]}]}
+  lead.run: {text: lead boiler fires, states: ["OFF", "RUN"], of: lead, points: [{family: boiler, words: [enable]}]}
+  lead.enable: {text: lead boiler enable, states: ["OFF", "ON"], of: lead, points: [{family: boiler, words: [enable]}]}
+  lead.valve: {text: lead boiler isolation valve, states: [CLOSED, OPEN], of: lead,
+               points: [{family: boiler, words: [isolation valve]}]}
+  lag.run: {text: lag boiler fires, states: ["OFF", "RUN"], of: lag, points: [{family: boiler, words: [enable]}]}
+  lag.enable: {text: lag boiler enable, states: ["OFF", "ON"], of: lag, points: [{family: boiler, words: [enable]}]}
+  lag.valve: {text: lag boiler isolation valve, states: [CLOSED, OPEN], of: lag,
+              points: [{family: boiler, words: [isolation valve]}]}
+  duty_pump.run: {text: duty pump runs, states: ["OFF", "RUN"], points: [{family: pump, words: [status]}]}
+  standby_pump.run: {text: standby pump runs, states: ["OFF", "RUN"], points: [{family: pump, words: [status]}]}
+  unit1.run: {text: the first boiler fires, states: ["OFF", "RUN"], of: units, points: [{family: boiler, words: [enable]}]}
+  unit2.run: {text: the second boiler fires, states: ["OFF", "RUN"], of: units, points: [{family: boiler, words: [enable]}]}
+
+params:
+  supply_sp_max:
+    text: hot water supply setpoint in cold weather (top of the reset)
+    unit: °F
+    find: {all: [[reset], [maximum, max, cold]], near: [maximum, max]}
+    default: {value: 180, source: library, cite: "Library default: the hot water supply resets from 180 °F in cold
+      weather (adj; Guideline 36-2021 §5.21 resets by trim and respond)."}
+  supply_sp_min:
+    text: hot water supply setpoint in mild weather (bottom of the reset)
+    unit: °F
+    find: {all: [[reset], [minimum, min, mild]], near: [minimum, min]}
+    default: {value: 140, source: library, cite: "Library default: the hot water supply resets down to 140 °F in mild
+      weather (adj; non-condensing boilers keep their return above 130 °F)."}
+  reset_oat_low:
+    text: outdoor temperature at which the supply setpoint is at its top
+    unit: °F
+    find: {all: [[reset], [outdoor, outside]], take: first, followed_by: [outdoor, outside]}
+    default: {value: 20, source: library, cite: "Library default: full reset at 20 °F outdoors (adj)."}
+  reset_oat_high:
+    text: outdoor temperature at which the supply setpoint is at its bottom
+    unit: °F
+    find: {all: [[reset], [outdoor, outside]], take: last, followed_by: [outdoor, outside]}
+    default: {value: 60, source: library, cite: "Library default: no reset above 60 °F outdoors (adj)."}
+  lockout_oat:
+    text: outdoor temperature above which the plant is locked out
+    unit: °F
+    find: {all: [[lock out, lockout, locked out, disable]], near: [above]}
+    default: {value: 65, source: library, cite: "Library default: the boiler plant is locked out above 65 °F
+      outdoors (adj)."}
+  freeze_oat:
+    text: outdoor temperature below which the pumps run for freeze protection
+    unit: °F
+    find: {all: [[freeze]], near: [below]}
+    default: {value: 35, source: library, cite: "Library default: below 35 °F outdoors the duty pump runs to protect
+      the coils (adj)."}
+  stage_up_drop:
+    text: drop of the supply below its setpoint that adds a boiler
+    unit: °F
+    find: {all: [[lag boiler], [below setpoint, below the setpoint]], near: [below]}
+    default: {value: 5, source: library, cite: "Library default: a boiler is added when the supply is 5 °F below
+      its setpoint (Guideline 36-2021 §5.21 stages on load; adj)."}
+  stage_down_fraction:
+    text: plant load, as a share of the lead boiler's capacity, below which the lag boiler stops
+    unit: "%"
+    default: {value: 80, source: library, cite: "Library default: the lag boiler stops when one boiler could carry
+      80 % of the load (adj)."}
+  stage_up_delay:
+    text: time the staging condition must hold before a boiler is added
+    unit: min
+    find: {all: [[lag boiler], [stage, enable]], none: [rotate]}
+    default: {value: 5, source: library, cite: "Library default: a stage change needs its condition to hold for 5 min
+      (Guideline 36-2021 §5.21 stages on held conditions; adj)."}
+  stage_down_delay:
+    text: time the destaging condition must hold before a boiler is removed
+    unit: min
+    default: {value: 5, source: library, cite: "Library default: 5 min before a boiler is removed (adj)."}
+  rotation_period:
+    text: how often the lead boiler and the duty pump change
+    unit: day
+    find: {all: [[rotate]]}
+    default: {value: 7, source: library, cite: "Library default: lead/lag rotates every week (Guideline 36-2021 §5.21
+      rotates by run hours; adj)."}
+  pump_off_delay:
+    text: time the pumps keep running after the call for heating ends
+    unit: min
+    find: {section: [pump], all: [[disable]]}
+    default: {value: 5, source: library, cite: "Library default: pumps run 5 min after the last boiler stops, to carry
+      its heat away."}
+  min_flow_fraction:
+    text: boiler minimum flow, as a share of a boiler's design flow
+    unit: "%"
+    default: {value: 50, source: library, cite: "Library default: a boiler's minimum flow is half its design flow
+      (per the manufacturer, adj)."}
+  freeze_pump_speed:
+    text: pump speed for freeze protection
+    unit: "%"
+    find: {section: [pump], all: [[freeze]]}
+    default: {value: 30, source: library, cite: "Library default: 30 % pump speed for freeze protection."}
+  failover_window:
+    text: time for the next boiler to fire after a boiler trips
+    unit: min
+    default: {value: 10, source: library, cite: "Library default: within 10 minutes of a lead boiler trip, the lag
+      boiler fires (Guideline 36-2021 §5.21: a failed boiler is replaced by the next in the staging order)."}
+  pump_failover_window:
+    text: time for the standby pump to run after the duty pump faults
+    unit: s
+    default: {value: 60, source: library, cite: "Library default: the standby pump runs within 60 s of a duty pump
+      fault."}
+  startup_window:
+    text: time for the plant to reach its setpoint from a start
+    unit: min
+    default: {value: 30, source: library, cite: "Library default: from a call for heating the plant reaches its
+      setpoint within 30 minutes."}
+  sensor_fault_delay:
+    text: time before a failed sensor raises an alarm
+    unit: s
+    default: {value: 60, source: library, cite: "Library default: a sensor out of range for 60 s raises an alarm."}
+
+behaviours:
+  pumps_on_call:
+    text: the duty pump enables on a call for heating
+    find: {section: [pump], topic: [call for heat, heating request], effect: [[enable, start]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.21: the plant (pumps first) enables on boiler plant requests."}
+  standby_on_fault:
+    text: the standby pump enables when the duty pump fails
+    find: {topic: [stand-by pump, standby pump], effect: [[alarm, fail, fault]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.21: a failed pump is replaced by the next one."}
+  rotation:
+    text: the lead boiler and the duty pump rotate
+    find: {topic: [rotate, rotation], effect: [[week, run hours, rotate]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.21: lead/lag rotation of boilers and pumps."}
+  lead_valve_open:
+    text: the lead boiler's valve opens when it is selected
+    find: {topic: [lead boiler], effect: [[valve], [open]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.21: a boiler's isolation valve opens before it fires."}
+  boiler_after_pumps:
+    text: the lead boiler fires once the pumps run
+    find: {topic: [pump], effect: [[lead boiler], [enable, fire, start]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.21: boilers fire after their pumps prove flow."}
+  load_staging:
+    text: the lag boiler stages on the supply falling short of its setpoint, and off on low load
+    find: {topic: [lag boiler], effect: [[setpoint, load]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.21: boilers stage on the plant's load."}
+  outdoor_reset:
+    text: the supply setpoint resets with the outdoor temperature
+    find: {topic: [reset], effect: [[outdoor, outside]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.21: the hot water supply setpoint is reset."}
+  boiler_controls:
+    text: each boiler holds its supply temperature on its own controls
+    find: {topic: [factory installed controller, factory controls, boiler control panel], effect: [[sensor, control]]}
+    default: {source: library, cite: "Library default: a packaged boiler controls its own leaving water temperature."}
+  failover:
+    text: a tripped boiler is replaced by the next one
+    find: {topic: [boiler trips, boiler fails, boiler alarm, boiler fault, boiler failure], effect: [[lag, next, standby]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.21: a failed boiler is replaced by the next one in the staging
+      order."}
+  oat_lockout:
+    text: the plant is locked out in warm weather
+    find: {topic: [lock out, lockout, locked out], effect: [[outdoor, outside]]}
+    default: {source: library, cite: "Library default: the boiler plant is locked out in warm weather (summer/winter
+      changeover)."}
+  freeze_pump:
+    text: in freezing weather the duty pump runs even with no call for heating
+    find: {topic: [freeze], effect: [[pump], [run, enable, start]]}
+    default: {source: library, cite: "Library default: in freezing weather the duty pump runs to protect the coils."}
+  pumps_run_on:
+    text: the pumps run on after the call ends, then stop
+    find: {section: [pump], topic: [delay, run on], effect: [[disabled, disable, stop]]}
+    default: {source: g36, cite: "Guideline 36-2021 §5.21: pumps run on after the last boiler stops, then stop."}
+
+scenarios:
+  - id: hw_plant.startup
+    title: Start on a call for heating
+    kind: startup
+    setup: {call: 0, load: 0, oat: 30}
+    events: [{name: call, at: 60, set: {call: 1, load: 0.4}}]
+    steps:
+      - {id: duty_pump_runs, after: call, within: 60, expect: "duty_pump.run == 1", uses: [pumps_on_call],
+         text: "On a call for heating the duty pump runs within 1 min"}
+      - {id: lead_valve_opens, after: call, within: 10, expect: "lead.valve == 1", uses: [lead_valve_open],
+         text: "The lead boiler's valve opens"}
+      - {id: lead_runs, after: call, within: 300, expect: "lead.run == 1", uses: [boiler_after_pumps],
+         text: "With the pumps running, the lead boiler fires within 5 min"}
+      - {id: reset_setpoint, after: call, within: 60, expect: "abs(active_sp - (supply_sp_max - (oat - reset_oat_low) /
+           (reset_oat_high - reset_oat_low) * (supply_sp_max - supply_sp_min))) <= 0.5",
+         uses: [outdoor_reset, supply_sp_max, supply_sp_min, reset_oat_low, reset_oat_high],
+         text: "The supply setpoint follows the outdoor reset ({supply_sp_max} at {reset_oat_low}, {supply_sp_min} at
+           {reset_oat_high})"}
+      - {id: supply_reached, after: call, within: startup_window, hold: 300, expect: "abs(supply_t - active_sp) <= 3",
+         uses: [outdoor_reset], text: "The plant reaches its reset setpoint (±3 °F) within {startup_window}"}
+
+  - id: hw_plant.changeover
+    title: Warm weather lockout and back
+    kind: changeover
+    setup: {call: 1, load: 0.3, oat: 50}
+    events:
+      - {name: warm, at: 1800, set: {oat: 70}}
+      - {name: cool, at: 3600, set: {oat: 50}}
+    duration: 5400
+    steps:
+      - {id: boilers_lock_out, after: warm, within: 60, expect: "units_running == 0", uses: [oat_lockout, lockout_oat],
+         text: "Above {lockout_oat} outdoors the boilers are locked out"}
+      - {id: pumps_stop, after: warm, within: "pump_off_delay + 60", expect: "pumps_running == 0",
+         uses: [oat_lockout, pumps_run_on], text: "and the pumps stop after {pump_off_delay}"}
+      - {id: plant_returns, after: cool, within: 300, expect: "lead.run == 1", uses: [oat_lockout],
+         text: "When it is cooler again, the lead boiler fires within 5 min"}
+
+  - id: hw_plant.staging
+    title: Staging the lag boiler on and off
+    kind: staging
+    requires: [two_units]
+    setup: {call: 1, load: 0.4, oat: 20}
+    events:
+      - {name: load_up, at: 1800, set: {load: 0.95}}
+      - {name: load_down, at: 5400, set: {load: 0.4}}
+    steps:
+      - {id: lag_runs, after: load_up, within: 900, expect: "lag.run == 1",
+         uses: [load_staging, stage_up_drop, stage_up_delay],
+         text: "When the supply falls {stage_up_drop} below its setpoint for {stage_up_delay}, the lag boiler fires"}
+      - {id: lag_valve_opens, after: load_up, within: 900, expect: "lag.valve == 1", uses: [load_staging],
+         text: "The lag boiler's valve opens with it"}
+      - {id: supply_held, after: load_up, start: 1500, within: 3600, mode: holds, expect: "supply_t >= active_sp - 5",
+         uses: [load_staging, outdoor_reset], text: "With both boilers the plant holds its setpoint (−5 °F) at near design load"}
+      - {id: lag_stops, after: load_down, within: 1200, expect: "lag.run == 0",
+         uses: [load_staging, stage_down_fraction, stage_down_delay],
+         text: "When the load falls under {stage_down_fraction} of the lead boiler for {stage_down_delay}, the lag
+           boiler stops"}
+      - {id: no_short_cycle, mode: never, expect: "lag_starts > 1", uses: [load_staging],
+         text: "The lag boiler starts once: no short-cycling"}
+
+  - id: hw_plant.rotation
+    title: Weekly lead/lag rotation
+    kind: rotation
+    requires: [two_units, two_pumps]
+    setup: {call: 1, load: 0.4, oat: 30}
+    events: [{name: rotation_due, at: 1800, days: 7}]
+    steps:
+      - {id: lead_moves, after: rotation_due, within: 60, expect: "lead_index == 2", uses: [rotation],
+         text: "After {rotation_period} the lead moves to the second boiler"}
+      - {id: duty_pump_moves, after: rotation_due, within: 60, expect: "duty_index == 2", uses: [rotation],
+         text: "and the duty moves to the second pump"}
+      - {id: new_lead_runs, after: rotation_due, within: 300, expect: "unit2.run == 1", uses: [rotation],
+         text: "The new lead boiler fires within 5 min"}
+      - {id: old_lead_stops, after: rotation_due, within: 600, expect: "unit1.run == 0", uses: [rotation],
+         text: "Once it fires, the old lead stops (one boiler is enough at this load)"}
+      - {id: heating_kept, after: rotation_due, within: 1200, mode: holds, expect: "supply_t >= active_sp - 5",
+         uses: [rotation, outdoor_reset], text: "Heating is kept through the change: supply stays within 5 °F of its setpoint"}
+
+  - id: hw_plant.failover
+    title: Lead boiler trip
+    kind: failover
+    requires: [two_units]
+    setup: {call: 1, load: 0.4, oat: 30}
+    events: [{name: lead_trips, at: 1800, set: {lead_trip: 1}}]
+    steps:
+      - {id: lag_runs, after: lead_trips, within: failover_window, expect: "lag.run == 1", uses: [failover],
+         text: "Within {failover_window} of a lead boiler trip, the lag boiler fires"}
+      - {id: supply_recovers, after: lead_trips, within: 1800, hold: 300, expect: "abs(supply_t - active_sp) <= 3",
+         uses: [failover], text: "The plant is back at its setpoint (±3 °F) within 30 min"}
+
+  - id: hw_plant.pump_failover
+    title: Duty pump fault
+    kind: failover
+    requires: [two_pumps]
+    setup: {call: 1, load: 0.4, oat: 30}
+    events: [{name: pump_fails, at: 1800, set: {duty_pump_fault: 1}}]
+    steps:
+      - {id: standby_runs, after: pump_fails, within: pump_failover_window, expect: "standby_pump.run == 1",
+         uses: [standby_on_fault], text: "Within {pump_failover_window} of a duty pump fault, the standby pump runs"}
+      - {id: boiler_keeps_running, after: pump_fails, within: 900, mode: holds, expect: "lead.run == 1",
+         uses: [standby_on_fault], text: "The lead boiler keeps firing through the pump change"}
+
+  - id: hw_plant.sensor_fault
+    title: Supply temperature sensor fault
+    kind: sensor_fault
+    setup: {call: 1, load: 0.4, oat: 30}
+    events: [{name: sensor_fails, at: 1800, set: {sensor_supply: 1}}]
+    steps:
+      - {id: alarm, after: sensor_fails, within: "sensor_fault_delay + 4", expect: "alarm_sensor == 1",
+         text: "A failed supply sensor raises an alarm within {sensor_fault_delay}"}
+      - {id: heating_kept, after: sensor_fails, within: 900, mode: holds, expect: "abs(supply_t - active_sp) <= 3",
+         uses: [boiler_controls], text: "The boilers keep their setpoint (±3 °F) on their own leaving water sensors"}
+
+  - id: hw_plant.shutdown
+    title: End of the call for heating
+    kind: shutdown
+    setup: {call: 1, load: 0.4, oat: 45}
+    events: [{name: call_ends, at: 1800, set: {call: 0, load: 0}}]
+    steps:
+      - {id: boilers_stop, after: call_ends, within: 60, expect: "units_running == 0", uses: [boiler_after_pumps],
+         text: "When the call for heating ends, the boilers stop"}
+      - {id: pumps_run_on, after: call_ends, within: pump_off_delay, mode: never, expect: "pumps_running == 0",
+         uses: [pumps_run_on], text: "The pumps keep running for {pump_off_delay} to carry the boilers' heat away"}
+      - {id: pumps_stop, after: call_ends, within: "pump_off_delay + 60", expect: "pumps_running == 0",
+         uses: [pumps_run_on], text: "then stop"}
+
+  - id: hw_plant.freeze
+    title: Freeze protection with no call for heating
+    kind: freeze
+    setup: {call: 0, load: 0, oat: 45}
+    events: [{name: freezing, at: 300, set: {oat: 25}}]
+    steps:
+      - {id: duty_pump_runs, after: freezing, within: 60, expect: "duty_pump.run == 1", uses: [freeze_pump, freeze_oat],
+         text: "Below {freeze_oat} outdoors the duty pump runs within 1 min, with no call for heating"}
+      - {id: pump_speed, after: freezing, start: 120, within: 900, mode: holds,
+         expect: "abs(pump_speed - freeze_pump_speed) <= 1", uses: [freeze_pump],
+         text: "at {freeze_pump_speed}"}

@@ -968,3 +968,142 @@ def call(tools: GraphTools, name: str, args: dict | None = None) -> dict:
         return getattr(tools, name)(**(args or {}))
     except (KeyError, TypeError, ValueError) as e:
         return {"error": str(e.args[0]) if e.args else str(e)}
+
+
+# Memory tools (plan-delivery §6.4, spec-memory-skills §7 and M6) ---------------------------------------------------
+#   memory_search   what the team remembers and the rules saved, both lanes, by words; cite an entry [[m-0001]] and a
+#                   rule [[lc-…]]
+#   journal_search  the asking person's own journal (their past reviews, answers, questions), by words; cite [[e-…]]
+#   propose_memory  remembered lane: a fact or preference is saved now (one click to forget, on the Memory page);
+#                   rule lane: anything that changes outputs waits as a pending "Save this as a rule?" for the person
+# The agent never saves a rule: a person's click does (curator.answer).
+
+class MemoryTools:
+    def __init__(self, store: Store, km: KnowledgeModel | None = None, project: str | None = None,
+                 person: str | None = None, knowledge=None):
+        self.store, self.km, self.project, self.person, self.knowledge = store, km, project, person, knowledge
+
+    def memory_search(self, query: str = "", lane: str = "", scope: str = "", limit: int = 10) -> dict:
+        from . import memory
+        words = [w.lower() for w in re.findall(r"[\w%-]+", query or "")]
+        rows = []
+        for it in memory.items(self.project, knowledge=self.knowledge, store=self.store):
+            if (lane and it["lane"] != lane) or (scope and it["scope"] != scope) or it["status"] == "retired":
+                continue
+            hay = f"{it['text']} {it['scope']} {it['kind']}".lower()
+            hits = sum(w in hay for w in words)
+            if words and hits < len(words):
+                continue
+            rows.append((hits, it))
+        rows.sort(key=lambda x: -x[0])
+        out = [{"cite": it["id"], "lane": it["lane"], "scope": it["scope"], "kind": it["kind"], "text": it["text"],
+                "status": it["status"], "taught_by": it["author"], "used": it["used"]} for _, it in rows[:limit]]
+        return {"total": len(rows), "results": out,
+                "note": "Paused items are not used; say so if you mention one." if any(
+                    r["status"] == "paused" for r in out) else ""}
+
+    def journal_search(self, query: str = "", kind: str = "", limit: int = 10) -> dict:
+        from . import journal
+        if not self.person:
+            return {"results": [], "note": "No person is named, so there is no journal to search."}
+        if journal.consent(self.store, self.person) is None:
+            return {"results": [], "note": f"{self.person} has not been asked about recording yet: no journal."}
+        res = journal.search(self.store, query, person=self.person, kind=kind or None, limit=limit)
+        return {"total": len(res), "note": "" if journal.recording(self.store, self.person)
+                else f"Recording is off for {self.person}; older episodes may still be here.",
+                "results": [{"cite": e["id"], "kind": e["kind"], "action": e["action"], "project": e["project"],
+                             "summary": e["summary"], "at": e["created_at"]} for e in res]}
+
+    def propose_memory(self, text: str, lane: str = "remembered", kind: str = "fact", scope: str = "",
+                       rule: dict | None = None) -> dict:
+        from . import curator, memory
+        if not self.person:
+            return {"error": "memory is taught by a person: no person is named in this chat"}
+        site = curator.scope_of(self.project) if self.project else None
+        if lane == "remembered":
+            scope = scope or (f"person/{memory._slug(self.person)}" if kind == "preference" else site or "")
+            if not scope:
+                return {"error": "no project is open: give a scope (global needs a person, so propose a rule)"}
+            if scope == "global" or memory.scope_kind(scope) in ("designer", "contractor", "customer"):
+                return {"error": "only site and person memory is remembered automatically; wider scopes are taught "
+                                 "by a person on the Memory page"}
+            try:
+                item = memory.remember(scope, text, f"agent for {self.person}", kind, actor="agent",
+                                       knowledge=self.knowledge, store=self.store, project=self.project or "",
+                                       source={"agent": self.person}, person=self.person)
+            except memory.MemoryWriteError as e:
+                return {"error": str(e)}
+            return {"saved": True, "cite": item["id"], "scope": item["scope"], "text": item["text"],
+                    "note": "Remembered; it can be forgotten in one click on the Memory page."}
+        if lane != "rule":
+            return {"error": "lane must be remembered or rule"}
+        if not self.project:
+            return {"error": "a rule is proposed from a project: open one first"}
+        if not rule or rule.get("kind") not in ("class_hints", "abbreviations", "edits"):
+            return {"error": "give rule.kind (class_hints, abbreviations or edits) and its entry, e.g. "
+                             "{kind: class_hints, pattern, class} or {kind: abbreviations, token, words}"}
+        k = rule["kind"]
+        entry = {x: v for x, v in rule.items() if x != "kind"}
+        if k == "class_hints":
+            if self.km is None or entry.get("class") not in self.km.classes \
+                    or self.km.classes[entry["class"]].kind != "point":
+                return {"error": f"{entry.get('class')!r} is not a point class of the knowledge model"}
+            try:
+                re.compile(str(entry.get("pattern", "")))
+            except re.error as e:
+                return {"error": f"bad pattern: {e}"}
+        elif k == "abbreviations":
+            if self.km is not None and any(w not in self.km.name_rules.vocabulary for w in entry.get("words") or []):
+                return {"error": "every word of an abbreviation must be in the knowledge model's vocabulary"}
+        with self.store.conn:
+            pid = curator.record(self.store, self.project, k, entry, text,
+                                 f"The agent proposed it from a chat with {self.person}.",
+                                 [{"node": "", "name": text, "by": self.person, "source": "agent"}],
+                                 {"knowledge_model": "ok", "would_change": None, "phrased_by": "agent"})
+        if pid is None:
+            return {"saved": False, "note": "This rule was already decided (saved or refused) before."}
+        return {"saved": False, "proposal": pid, "question": curator.QUESTION,
+                "choices": [c["label"] for c in curator.scope_choices(self.project, k)] + ["No"],
+                "note": "Waiting for the person's click: the rule is not used until they save it."}
+
+
+MEMORY_TOOLS = [
+    {"name": "memory_search",
+     "description": "Search what the team remembers (facts, preferences, principles) and the rules saved from "
+                    "people's edits, for this project's scopes. Cite an entry as [[m-0001]], a rule as [[lc-…]].",
+     "input_schema": {"type": "object", "properties": {
+         "query": {"type": "string", "description": "Words that must all appear."},
+         "lane": {"type": "string", "enum": ["", "remembered", "rule"]},
+         "scope": {"type": "string", "description": "Only this scope, e.g. 'site/alpha' or 'global'."},
+         "limit": {"type": "integer", "default": 10}}}},
+    {"name": "journal_search",
+     "description": "Search the person's own journal: their past review actions, setup answers, questions to you, "
+                    "rules saved or refused. Only theirs, and only what they agreed to record. Cite as [[e-…]].",
+     "input_schema": {"type": "object", "properties": {
+         "query": {"type": "string"}, "kind": {"type": "string", "enum": ["", "review", "setup_answer", "agent",
+                                                                         "rule", "memory", "note", "teach"]},
+         "limit": {"type": "integer", "default": 10}}}},
+    {"name": "propose_memory",
+     "description": "Teach memory. lane=remembered saves a fact about this site or a preference of the person now "
+                    "(it changes no output). lane=rule proposes a rule that changes outputs; it waits for the "
+                    "person's click ('Save this as a rule?') and is never used before. Use it when the person "
+                    "corrects you or says 'remember that'.",
+     "input_schema": {"type": "object", "properties": {
+         "text": {"type": "string", "description": "The entry, or the rule in plain words."},
+         "lane": {"type": "string", "enum": ["remembered", "rule"]},
+         "kind": {"type": "string", "enum": ["fact", "preference"]},
+         "scope": {"type": "string", "description": "remembered lane: site/<site> or person/<name> (default: the "
+                                                    "project's site; a preference goes to the person)."},
+         "rule": {"type": "object", "description": "rule lane: {kind: class_hints, pattern, class} or "
+                                                    "{kind: abbreviations, token, words}."}},
+         "required": ["text"]}},
+]
+
+
+def call_memory(tools: MemoryTools, name: str, args: dict | None = None) -> dict:
+    if name not in {t["name"] for t in MEMORY_TOOLS}:
+        return {"error": f"unknown tool {name!r}; available: {[t['name'] for t in MEMORY_TOOLS]}"}
+    try:
+        return getattr(tools, name)(**(args or {}))
+    except (KeyError, TypeError, ValueError) as e:
+        return {"error": str(e.args[0]) if e.args else str(e)}

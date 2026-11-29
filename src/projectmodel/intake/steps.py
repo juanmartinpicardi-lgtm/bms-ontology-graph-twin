@@ -99,7 +99,7 @@ def run(it: Intake, step_id: str, log) -> int:
     else:
         facts = []
     if step_id in ("submittal", "bms"):  # points the rules leave unsure: the point_class job proposes a class
-        point_ai.refine(facts, live("equipment"), say, project=f"intake:{it.slug}",
+        point_ai.refine(facts, live("equipment"), say, project=f"intake:{it.slug}:{step_id}",  # the step: costs.py
                         cache=it.s.setdefault("ai_point_class", {}))
     gaps = coverage.check(step_id, facts, files)  # never end with nothing found and nothing said
     for g in gaps:

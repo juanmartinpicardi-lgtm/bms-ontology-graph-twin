@@ -1,0 +1,32 @@
+id: loren-cook-gc-148
+kind: model
+manufacturer: Loren Cook
+family: exhaust_fan
+model_family: Loren Cook GC-148
+brick_class: Exhaust_Fan
+template: exhaust_fan
+model_codes:
+- GC-148
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: itd_d1_lab
+  unit: EF-1
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: EF-2
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: EF-3
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

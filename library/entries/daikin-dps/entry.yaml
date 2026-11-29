@@ -1,0 +1,46 @@
+id: daikin-dps
+kind: model
+manufacturer: Daikin Applied
+family: rtu
+model_family: Rebel Packaged Rooftop
+brick_class: RTU
+template: rtu
+model_codes:
+- DPS*
+- DPH*
+capacity: {}
+protocols:
+- protocol: bacnet_ip
+  how: option_card
+  document: d1
+  page: 4
+  quote: 'A separate communication module is required. There are three communication module types: BACnet/IP, BACnet MS/TP,
+    or LonWorks applications.'
+- protocol: bacnet_mstp
+  how: option_card
+  document: d1
+  page: 4
+  quote: 'A separate communication module is required. There are three communication module types: BACnet/IP, BACnet MS/TP,
+    or LonWorks applications.'
+- protocol: lonworks
+  how: option_card
+  document: d1
+  page: 4
+  quote: 'A separate communication module is required. There are three communication module types: BACnet/IP, BACnet MS/TP,
+    or LonWorks applications.'
+bacnet_vendor_id: 3
+status: proposed
+approved_by: null
+proposed_by:
+  method: llm
+  job: library_seek
+  model: hydrogen
+  calls:
+  - 4
+  date: '2026-11-28'
+  cost_usd: 0.2112
+seen_in:
+- project: itd_d1_lab
+  unit: AHU-1
+notes: Requires a separate communication module (BACnet/IP, BACnet MS/TP, or LonWorks). MSV:38 (AHU Loc/Net) must be set to
+  Network (1) via the keypad display for most writeable network properties to apply.

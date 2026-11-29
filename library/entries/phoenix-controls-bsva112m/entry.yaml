@@ -1,0 +1,24 @@
+id: phoenix-controls-bsva112m
+kind: model
+manufacturer: Phoenix Controls
+family: lab_valve
+model_family: Phoenix Controls BSVA112M
+brick_class: Terminal_Unit
+template: null
+model_codes:
+- BSVA112M
+capacity: {}
+protocols: []
+bacnet_vendor_id: 26
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: itd_d1_lab
+  unit: SAV-9
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

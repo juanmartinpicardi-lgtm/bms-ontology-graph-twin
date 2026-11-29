@@ -1,5 +1,7 @@
 # Spec – The agent v0.1: always there, sees the screen, talks, acts
 
+> **Update 2026-11-29:** Claude Opus 5.5 is the only Claude model we use. Where this page names Sonnet 5.5, Haiku 5.5 or Fable 5.2, read Opus 5.5 for Sonnet and Fable, and the job's Gemini model (escalating to Opus) for Haiku. The models each job runs on today are in `src/projectmodel/ai/jobs.py`; the bake-off numbers are in `docs/accuracy.md`.
+
 Status: draft, 2026-11-20. Builds on `spec-ai-architecture.md` (models, provider layer) and `spec-memory-skills.md`
 (memory, skills, journal). Vocabulary as in `CLAUDE.md` §2.
 
@@ -25,7 +27,7 @@ becomes the agent's `troubleshoot-warm-zone` skill.
 
 ## 2. Non-goals (for now)
 
-- Writing to any source system (CLAUDE.md §8). The agent never commands real equipment; "simulation" always means
+- Writing to a source system on the agent's own initiative (CLAUDE.md §8: write-back only when the user asks, with a preview, a confirm and a log). The agent never commands real equipment; "simulation" always means
   our simulator (`equipment3d/sim.js`, the sequences page), clearly labelled as simulated.
 - Live BMS values. They arrive with the Niagara adapter; until then every value the agent shows is simulated.
 - Auth and per-user permissions (later). Writes are confirmed and attributed to a free-text name, as today.

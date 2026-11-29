@@ -1,0 +1,28 @@
+id: bell-gossett-1510-2bd
+kind: model
+manufacturer: Bell & Gossett
+family: pump
+model_family: Bell & Gossett 1510-2BD
+brick_class: Pump
+template: pump
+model_codes:
+- 1510-2BD
+capacity: {}
+protocols: []
+bacnet_vendor_id: 84
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: troop_d
+  unit: CWP01
+  file: 2_equipment_schedules.pdf
+  page: 1
+- project: troop_d
+  unit: CWP02
+  file: 2_equipment_schedules.pdf
+  page: 1
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

@@ -17,7 +17,7 @@ from ..db.store import Store
 from .config import AIConfig, load_config
 from .models import MODELS, Model, get_model
 from .providers import (ModelError, ModelNotEnabled, ModelRequest, ModelResponse, ModelTimeout, ModelUnavailable,
-                        NoModel, OnText, Provider, VertexClaude, VertexGemini, not_enabled)
+                        NoModel, OnText, Provider, Scripted, VertexClaude, VertexGemini, not_enabled)
 
 RETRIES_ON_TIMEOUT = 1  # a request that timed out (no answer seen, see providers.ModelTimeout) is tried once more
 
@@ -67,6 +67,18 @@ class Router:
         """The first of these models not known to be off for this project (the first one when all are)."""
         return next((k for k in keys if k not in self.not_enabled), keys[0])
 
+    def pick_pair(self, keys: list[str]) -> list[str]:
+        """Two models to vote (plan-delivery §6.8 item 3): the first enabled model of each family, in the order given
+        (Claude and Gemini make different mistakes). When only one family answers on this project, its first two
+        enabled models. Fewer than two enabled: what there is (the vote then degrades to one model's answer)."""
+        on = [k for k in dict.fromkeys(keys) if k not in self.not_enabled and k in MODELS
+              and (not self._given or MODELS[k].family in self._providers)]  # a test router: its providers only
+        firsts: dict[str, str] = {}
+        for k in on:
+            firsts.setdefault(MODELS[k].family, k)
+        pair = list(firsts.values())[:2]
+        return pair if len(pair) == 2 else on[:2]
+
     @property
     def ready(self) -> bool:
         return self._given or self.config.ready
@@ -76,7 +88,9 @@ class Router:
 
     def provider(self, family: str) -> Provider:
         if family not in self._providers:
-            if not self.config.ready:
+            if self._given:  # a test router never reaches the network: a family it was not given has no answer
+                self._providers[family] = Scripted([])
+            elif not self.config.ready:
                 self._providers[family] = NoModel(self.why_not_ready())
             elif family == "claude":
                 self._providers[family] = VertexClaude(self.config)
@@ -142,6 +156,12 @@ def parse_json(text: str) -> Any:
     try:
         return json.loads(t)
     except json.JSONDecodeError as e:
+        i, j = t.find("{"), t.rfind("}")  # a JSON object with a sentence around it (schema asked in the prompt)
+        if 0 <= i < j:
+            try:
+                return json.loads(t[i:j + 1])
+            except json.JSONDecodeError:
+                pass
         raise ModelError(f"output is not valid JSON: {e}") from e
 
 

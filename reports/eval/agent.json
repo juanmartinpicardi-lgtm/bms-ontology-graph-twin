@@ -8,7 +8,7 @@
    "label": "troop_d \u00b7 rules evidence",
    "kind": "rules",
    "questions": 10,
-   "facts": 24,
+   "facts": 22,
    "evidence_pct": 100.0,
    "per_question": {
     "ahu1-as-designed": {
@@ -30,7 +30,7 @@
       "points": true,
       "bound": true,
       "section-k": true,
-      "valve-class": true
+      "valve-class": false
      },
      "share": 1.0
     },
@@ -61,8 +61,8 @@
     "eflab-checks": {
      "found": {
       "two-fans": true,
-      "speed-output": true,
-      "roof-location": true,
+      "speed-output": false,
+      "roof-location": false,
       "static-gap": false
      },
      "share": 1.0
@@ -98,9 +98,9 @@
    }
   },
   {
-   "label": "troop_d \u00b7 argon",
+   "label": "troop_d \u00b7 opus",
    "kind": "model",
-   "model": "argon",
+   "model": "opus",
    "questions": 10,
    "answer_pct": 100.0,
    "citation_pct": 100.0,
@@ -109,30 +109,58 @@
    "forbidden": 0,
    "errors": 0,
    "repaired": 0,
-   "usd": 0.5618,
-   "usd_per_question": 0.0562,
-   "seconds_per_question": 43.6,
+   "usd": 0.8354,
+   "usd_per_question": 0.0835,
+   "seconds_per_question": 11.8,
    "answers": [
     {
      "id": "ahu1-as-designed",
      "question": "Does AHU-1 run as designed?",
-     "text": "Whether AHU01 (AHU-1) [[unit:AHU1]] *agreed* actually runs as designed in operation is unknown because there is no live BMS data [[check:live|unit:AHU1]] [[m-0007]], and on paper its setup has problems in 4 of 7 diagnostic steps:\n\n- **Sequence (ok):** AHU01 [[unit:AHU1]] *agreed* follows the \"Air Handling Unit\" sequence on sheet M-304 [[seq:air-handling-unit]] [[src:3_sequences.pdf#p1]].\n- **Control loops (problem):** 3 of 6 loops (economizer [[seq:air-handling-unit/G]], preheat [[seq:air-handling-unit/I]], humidification [[seq:air-handling-unit/J]]) have matching points and classes, while 3 loops (duct static pressure [[seq:air-handling-unit/E]], building pressure [[seq:air-handling-unit/F]], cooling discharge air temperature [[seq:air-handling-unit/K]]) have analog outputs misclassified as sensors: SF-O [[pt:TROOPD-NAE01/FC-1.AHU-1.SF-O]] *unsure* [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.SF-O]], EF1-O [[pt:TROOPD-NAE01/FC-1.AHU-1.EF1-O]] *unsure* [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.EF1-O]], EF2-O [[pt:TROOPD-NAE01/FC-1.AHU-1.EF2-O]] *unsure* [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.EF2-O]], and CHWV-O [[pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *unsure* [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]].\n- **Interlocks (ok):** All 26 published interlocks, safeties, modes, and plant requests have their points on the unit [[seq:air-handling-unit/C]] [[seq:air-handling-unit/E]] [[seq:air-handling-unit/F]] [[seq:air-handling-unit/G]] [[seq:air-handling-unit/I]] [[seq:air-handling-unit/J]] [[seq:air-handling-unit/K]] [[seq:air-handling-unit/L]] [[seq:chilled-water-system/A]] [[seq:chilled-water-system/B]] [[seq:exhaust-fans/B]].\n- **Setpoints (problem):** 4 sequence values agree with the BMS and schedule (BLDGP-SP at +0.02 in.wc [[check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]], preheat MA-SP at 55 \u00b0F [[check:setpoint.I|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP]], HUM-SP at 45 %RH [[check:setpoint.J|pt:TROOPD-NAE01/FC-1.AHU-1.HUM-SP]], and DA-SP at 53 \u00b0F [[check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]] [[src:2_equipment_schedules.pdf#p1]]), while 3 do not: MA-SP is 55 \u00b0F in the BMS vs. 60 \u00b0F in the economizer sequence [[check:setpoint.G|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP]] [[m-0001]], DAP-SP is \"set by TAB\" with no value [[check:setpoint.E|pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP]], and the 25% freeze-protection flow in section L has no setpoint point [[check:setpoint.L|unit:AHU1]].\n- **Checks (problem):** 8 checks fail on AHU01 [[unit:AHU1]] *agreed*: 1 SHACL location rule failure on `floor:RF` [[check:shacl.Entity|unit:AHU1]] and 7 analog outputs misclassified as sensors (CHWV-O [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]], EAD1-O [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.EAD1-O]], EAD2-O [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.EAD2-O]], EF1-O [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.EF1-O]], EF2-O [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.EF2-O]], RAD-O [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.RAD-O]], and SF-O [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.SF-O]]).\n- **Gaps and conflicts (problem):** Section D is missing from the sequence lettering [[issue:air-handling-unit-skips]], there is no fire alarm input point on AHU01 [[unit:AHU1]] *agreed* for the section L shutdown [[issue:ai-air-handling-unit-gap-f02915c0]], and section B (scheduled occupancy) conflicts with section C (occupied at all times) [[issue:ai-air-handling-unit-conflict-beccff1e]].\n- **Operation (unknown):** No live or trended BMS values are in the graph; check actual loop tracking, the TAB duct static setpoint, occupancy schedule mode, and fire alarm hardwiring on site or in BMS trends [[check:live|unit:AHU1]] [[m-0007]].",
-     "model": "argon",
+     "text": "**On paper, mostly yes. There are 2 problems: a mixed-air setpoint that differs from the sequence, and gaps in the sequence itself. Whether AHU-1 actually runs this way is unknown, because there is no live or trended BMS data** [[check:live|unit:AHU1]].\n\n- **Sequence: ok.** AHU01 [[unit:AHU1]] *agreed* follows \"Air Handling Unit\" on M-304 [[seq:air-handling-unit]] [[src:3_sequences.pdf#p1]].\n- **Loops: ok.** All 6 loops have every point on the BMS, and each point's class fits:\n  - duct static [[seq:air-handling-unit/E]]\n  - building pressure [[seq:air-handling-unit/F]]\n  - economizer [[seq:air-handling-unit/G]]\n  - preheat [[seq:air-handling-unit/I]]\n  - humidification [[seq:air-handling-unit/J]]\n  - cooling discharge air [[seq:air-handling-unit/K]]\n\n  Several of those points are only a guess, though:\n  - CHWV-O [[pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *unsure*\n  - ECON-O [[pt:TROOPD-NAE01/FC-1.AHU-1.ECON-O]] *unsure*\n  - MOA-O [[pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O]] *unsure*\n  - DAP-SP [[pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP]] *unsure*\n  - HUM-H, HUM-O and HUM-SP [[pt:TROOPD-NAE01/FC-1.AHU-1.HUM-O]] *unsure*\n- **Interlocks: ok.** 26 interlocks, safeties, modes and requests touch this unit, with no problems flagged. They include the chiller requests from the chilled water valve [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CH1A]] *stated* and the static pressure safeties [[seq:air-handling-unit/L]].\n- **Setpoints: problem.**\n  - Discharge air 53 \u00b0F matches both the BMS and the schedule [[check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]] [[src:2_equipment_schedules.pdf#p1]].\n  - Building pressure 0.02 in.wc matches [[check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]].\n  - Humidity 45 %RH matches [[check:setpoint.J|pt:TROOPD-NAE01/FC-1.AHU-1.HUM-SP]].\n  - **Mixed air differs.** The economizer section says 60 \u00b0F maximum, but MA-SP is 55 \u00b0F [[check:setpoint.G|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP]]. 55 \u00b0F does match the preheat section [[check:setpoint.I|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP]], so one point serves two targets that disagree.\n  - Duct static setpoint has no value: it is \"set by TAB\" [[check:setpoint.E|pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP]].\n  - No setpoint point carries the 25 % freeze-flow value [[check:setpoint.L|unit:AHU1]].\n- **Checks: ok.** SHACL, template, binding, class and conflict checks all pass.\n- **Gaps and conflicts: problem.**\n  - Section D of the sequence is missing [[issue:air-handling-unit-skips]].\n  - There is no fire alarm input point to shut down the fans [[issue:ai-air-handling-unit-gap-f02915c0]].\n  - Section B says occupied mode follows a schedule, but section C says occupied at all times [[issue:ai-air-handling-unit-conflict-beccff1e]].\n- **Operation: unknown.** To check on site:\n  - which mixed air setpoint the program actually uses (55 or 60 \u00b0F)\n  - the duct static setpoint TAB left\n  - how the fire alarm shutdown is wired\n  - whether the occupancy schedule is in use or the unit runs 24/7",
+     "model": "opus",
      "steps": [
-      "find_nodes",
       "find_nodes",
       "diagnose"
      ],
-     "cost_usd": 0.061494,
-     "seconds": 41.0,
-     "cited": 40,
+     "cost_usd": 0.128042,
+     "seconds": 17.1,
+     "cited": [
+      "check:live|unit:AHU1",
+      "unit:AHU1",
+      "seq:air-handling-unit",
+      "src:3_sequences.pdf#p1",
+      "seq:air-handling-unit/E",
+      "seq:air-handling-unit/F",
+      "seq:air-handling-unit/G",
+      "seq:air-handling-unit/I",
+      "seq:air-handling-unit/J",
+      "seq:air-handling-unit/K",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.ECON-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.HUM-O",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CH1A",
+      "seq:air-handling-unit/L",
+      "check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
+      "src:2_equipment_schedules.pdf#p1",
+      "check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP",
+      "check:setpoint.J|pt:TROOPD-NAE01/FC-1.AHU-1.HUM-SP",
+      "check:setpoint.G|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP",
+      "check:setpoint.I|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP",
+      "check:setpoint.E|pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP",
+      "check:setpoint.L|unit:AHU1",
+      "issue:air-handling-unit-skips",
+      "issue:ai-air-handling-unit-gap-f02915c0",
+      "issue:ai-air-handling-unit-conflict-beccff1e"
+     ],
      "bad_cites": [],
      "repaired": false,
      "error": null,
      "calls": [
-      34,
-      35,
-      36
+      2458,
+      2459,
+      2460
      ],
      "note": null,
      "facts": {
@@ -142,7 +170,7 @@
        "cites": [
         "seq:air-handling-unit",
         "src:3_sequences.pdf#p1",
-        "seq:air-handling-unit/G"
+        "seq:air-handling-unit/E"
        ],
        "optional": false
       },
@@ -160,8 +188,8 @@
        "stated": true,
        "cited": true,
        "cites": [
+        "check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
         "check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP",
-        "check:setpoint.I|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP",
         "check:setpoint.J|pt:TROOPD-NAE01/FC-1.AHU-1.HUM-SP"
        ],
        "optional": false
@@ -171,6 +199,7 @@
        "cited": true,
        "cites": [
         "seq:air-handling-unit/E",
+        "pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP",
         "check:setpoint.E|pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP"
        ],
        "optional": false
@@ -189,10 +218,9 @@
        "stated": true,
        "cited": true,
        "cites": [
-        "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
-        "check:class|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O"
+        "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O"
        ],
-       "optional": false
+       "optional": true
       },
       "fire-alarm-gap": {
        "stated": true,
@@ -224,32 +252,44 @@
      "citation": 1.0,
      "correct": 1.0,
      "precision": 1.0,
+     "n_cited": 28,
      "forbidden": []
     },
     {
      "id": "ahu1-cooling-points",
      "question": "Which points does AHU-1's cooling loop use, and are they on the BMS?",
-     "text": "AHU01 (BMS device AHU-1) [[unit:AHU1]] *agreed* uses three loop points and two interlock points for its cooling control (Section K), and all of them are on the BMS, though the valve output has a classification error [[seq:air-handling-unit/K]] [[src:3_sequences.pdf#p1]]:\n\n- **Setpoint (`DA-SP`)**: Supply Air Temperature Setpoint (53 \u00b0F) [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]] *likely* drives the chilled water valve output [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *likely* and matches the 53 \u00b0F sequence setpoint [[check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]].\n- **Measured (`DA-T`)**: Supply Air Temperature Sensor [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-T]] *unsure* provides feedback to the chilled water valve output [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-T|feedback|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *likely*.\n- **Output (`CHWV-O`)**: Chilled water 3-way valve output [[pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *unsure* is on the BMS as an analog output (AO), but fails the class check because it is misclassified as a `Chilled_Water_Flow_Sensor` [[check:class|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]].\n- **Enable / Lockout Interlocks (`MA-T`, `OA-T`)**: Mixed Air Temperature Sensor [[pt:TROOPD-NAE01/FC-1.AHU-1.MA-T]] *unsure* enables the cooling valve above 55 \u00b0F [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.MA-T|requires|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *unsure*, and Outside Air Temperature Sensor [[pt:TROOPD-NAE01/FC-1.AHU-1.OA-T]] *unsure* closes the valve below 40 \u00b0F [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.OA-T|requires|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *likely* [[seq:air-handling-unit/K]].",
-     "model": "argon",
+     "text": "AHU-1's cooling loop uses three points, and all three are on the BMS with a class that fits [[unit:AHU1]] *agreed*.\n\n**Points in the loop** (section K: hold discharge air temperature with the chilled water valve) [[seq:air-handling-unit/K]]:\n- **DA-SP**, the setpoint. It reads 53 \u00b0F, which matches the sequence's 53 \u00b0F and the 53.1 \u00b0F leaving-air temperature in the equipment schedule [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]] *accepted* [[check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]] [[src:2_equipment_schedules.pdf#p1]].\n- **DA-T**, the measured discharge air temperature [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-T]] *accepted*.\n- **CHWV-O**, the output to the chilled water valve [[pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *unsure*. The mapper is only guessing here, so confirm its class and binding in review.\n\n**How they are linked:**\n- DA-SP drives CHWV-O [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]].\n- DA-T is the feedback to CHWV-O [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-T|feedback|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]].\n\n**Interlocks that also touch the valve:**\n- Mixed air temperature (MA-T) and outdoor air temperature (OA-T) both gate CHWV-O [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.MA-T|requires|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.OA-T|requires|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]].\n- CHWV-O sends requests to chillers CH-1A and CH-1B [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CH1A]] [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CH1B]].\n\n**Gaps:**\n- Section L's 25 % valve flow value has no setpoint point on the AHU [[check:setpoint.L|unit:AHU1]].\n- The graph holds no live or trended values, so whether the loop actually holds 53 \u00b0F is unknown. Check it on site or from BMS trends [[check:live|unit:AHU1]].",
+     "model": "opus",
      "steps": [
       "find_nodes",
-      "find_nodes",
-      "diagnose",
-      "behaviour",
-      "describe",
-      "read_sequence"
+      "diagnose"
      ],
-     "cost_usd": 0.102496,
-     "seconds": 59.5,
-     "cited": 14,
+     "cost_usd": 0.14565,
+     "seconds": 11.9,
+     "cited": [
+      "unit:AHU1",
+      "seq:air-handling-unit/K",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
+      "check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
+      "src:2_equipment_schedules.pdf#p1",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.DA-T",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-T|feedback|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.MA-T|requires|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.OA-T|requires|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CH1A",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CH1B",
+      "check:setpoint.L|unit:AHU1",
+      "check:live|unit:AHU1"
+     ],
      "bad_cites": [],
      "repaired": false,
      "error": null,
      "calls": [
-      37,
-      38,
-      39,
-      40
+      2461,
+      2462,
+      2463
      ],
      "note": null,
      "facts": {
@@ -258,8 +298,8 @@
        "cited": true,
        "cites": [
         "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
-        "rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
-        "pt:TROOPD-NAE01/FC-1.AHU-1.DA-T"
+        "pt:TROOPD-NAE01/FC-1.AHU-1.DA-T",
+        "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O"
        ],
        "optional": false
       },
@@ -287,8 +327,7 @@
        "stated": true,
        "cited": true,
        "cites": [
-        "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
-        "check:class|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O"
+        "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O"
        ],
        "optional": true
       }
@@ -297,29 +336,37 @@
      "citation": 1.0,
      "correct": 1.0,
      "precision": 1.0,
+     "n_cited": 15,
      "forbidden": []
     },
     {
      "id": "ahu1-capacity-source",
      "question": "Where does the graph get AHU-1's cooling capacity from? Show me the page.",
-     "text": "AHU-1's (tag AHU01) cooling capacity comes from the Air Handling Unit Schedule on sheet M-401, page 1 of `2_equipment_schedules.pdf` [[unit:AHU1]] *agreed* [[src:2_equipment_schedules.pdf#p1]] [[m-0101]].\n\n- **Total cooling capacity:** 1,367.2 MBH (`cooling_mbh`) [[unit:AHU1]] *agreed* [[src:2_equipment_schedules.pdf#p1]].\n- **Sensible cooling capacity:** 1,078.7 MBH (`cooling_sensible_mbh`) [[unit:AHU1]] *agreed* [[src:2_equipment_schedules.pdf#p1]].\n- **Coil conditions:** 84.1 / 67.0 \u00b0F entering air (`cooling_eat`), 53.1 / 53.1 \u00b0F leaving air (`cooling_lat`), and 183 GPM chilled water at 42 / 58 \u00b0F (`chw_gpm`, `chw_ewt_lwt`) [[unit:AHU1]] *agreed* [[src:2_equipment_schedules.pdf#p1]].",
-     "model": "argon",
+     "text": "The cooling capacity comes from the Air Handling Unit Schedule on sheet M-401 (2_equipment_schedules.pdf, page 1). This is design intent, not an installed or measured value [[unit:AHU1]] *agreed* [[src:2_equipment_schedules.pdf#p1]].\n\n- **Values read from the schedule:** 1367.2 MBH total and 1078.7 MBH sensible. Air on the coil is 84.1/67.0 \u00b0F and air off is 53.1/53.1 \u00b0F. Chilled water is 42/58 \u00b0F at 183 GPM, with a 13.4 ft water pressure drop [[unit:AHU1]] [[src:2_equipment_schedules.pdf#p1]].\n- **How it was read:** the schedule was parsed, revision 1 [[unit:AHU1]].\n- **What the box shows:** the box on the page outlines AHU-1's row in the schedule, not the cooling cell itself. Read across the row to the cooling columns [[src:2_equipment_schedules.pdf#p1]].\n- **Other sources:** the floor plan (M-104), the controls submittal (C-100) and the BMS export also list AHU-1 [[src:1_floor_plans.pdf#p4]] [[src:4_controls_submittal.pdf#p4]] [[src:5_bms_export.csv#r2]]. However, the tools show no capacity value from any of them, so the capacity rests on M-401 alone. That is why it counts as design intent [[m-0001]].",
+     "model": "opus",
      "steps": [
       "find_nodes",
       "describe",
       "source_page"
      ],
-     "cost_usd": 0.054721,
-     "seconds": 54.7,
-     "cited": 3,
+     "cost_usd": 0.101708,
+     "seconds": 10.8,
+     "cited": [
+      "unit:AHU1",
+      "src:2_equipment_schedules.pdf#p1",
+      "src:1_floor_plans.pdf#p4",
+      "src:4_controls_submittal.pdf#p4",
+      "src:5_bms_export.csv#r2",
+      "m-0001"
+     ],
      "bad_cites": [],
      "repaired": false,
      "error": null,
      "calls": [
-      41,
-      42,
-      43,
-      44
+      2464,
+      2465,
+      2466,
+      2467
      ],
      "note": null,
      "facts": {
@@ -345,32 +392,820 @@
      "citation": 1.0,
      "correct": 1.0,
      "precision": 1.0,
+     "n_cited": 6,
      "forbidden": []
     },
     {
      "id": "ahu1-building-pressure",
      "question": "What building pressure should AHU-1 hold, and does the BMS setpoint agree with the sequence?",
-     "text": "AHU01 (AHU-1) [[unit:AHU1]] *agreed* should hold a positive building pressure of **+0.02 in.wc** (adjustable), and the BMS setpoint agrees with the sequence [[seq:air-handling-unit/F]] [[check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]].\n\n- **Sequence of Operation (Sheet M-304, Section F):** States that the air handler references a building differential pressure sensor to maintain a positive pressurization of +0.02\" wc (adj) by modulating the minimum outside air damper [[pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O]] *unsure* and enabling/modulating the exhaust fan plenums [[pt:TROOPD-NAE01/FC-1.AHU-1.EF1-O]] *unsure* [[pt:TROOPD-NAE01/FC-1.AHU-1.EF2-O]] *unsure* if building pressure rises above +0.02\" wc [[seq:air-handling-unit/F]] [[src:3_sequences.pdf#p1]].\n- **BMS & Submittal Setpoint:** The point `BLDGP-SP` (\"Building Pressure Setpoint (+0.02 in.wc)\") [[pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]] *likely* on controller `TROOPD-NAE01/FC-1.AHU-1` specifies `+0.02 in.wc`, matching the sequence [[check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]] [[src:4_controls_submittal.pdf#p8]].\n- **Live Verification:** Because there is no live BMS connection in the graph, the actual active setpoint value and measured building pressure (`BLDG-P` [[pt:TROOPD-NAE01/FC-1.AHU-1.BLDG-P]] *unsure*) in the running controller are unknown and must be checked on site [[check:live|unit:AHU1]] [[m-0007]].",
-     "model": "argon",
+     "text": "AHU-1 should keep the building at **+0.02 in.wc**, and the BMS setpoint shows the same value.\n\n- **What the sequence says:** Section F says the unit reads a building differential pressure sensor and keeps the building positive at 0.02 in.wc [[seq:air-handling-unit/F]].\n- **What the BMS says:** BLDGP-SP is described as \"Building Pressure Setpoint (+0.02 in.wc)\" [[pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]] *accepted*. The check finds it agrees with the sequence [[check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]].\n- **The control loop:** BLDG-P is the measured value. BLDGP-SP drives exhaust fan outputs EF1-O and EF2-O [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.EF1-O]] [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.EF2-O]]. It also drives the outdoor air damper output MOA-O [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O]]. The class of MOA-O is only a guess [[pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O]] *unsure*.\n- **Interlocks:** The pressure loop needs the exhaust fan commands EF1-C and EF2-C [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDG-P|requires|pt:TROOPD-NAE01/FC-1.AHU-1.EF1-C]] [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDG-P|requires|pt:TROOPD-NAE01/FC-1.AHU-1.EF2-C]].\n- **Unknown:** The 0.02 value comes from the BMS point's description text, not a live reading. Whether the building actually holds +0.02 in.wc is unknown [[check:live|unit:AHU1]]. On site, check BLDG-P against the setpoint and look at where the building sensor is mounted.\n\nElsewhere on the same unit, the mixed air setpoint MA-SP is 55 \u00b0F, but the economizer section of the sequence calls for 60 \u00b0F [[check:setpoint.G|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP]].",
+     "model": "opus",
      "steps": [
       "find_nodes",
-      "find_nodes",
-      "diagnose",
-      "read_sequence",
-      "read_sequence",
-      "describe"
+      "diagnose"
      ],
-     "cost_usd": 0.07383,
-     "seconds": 74.5,
-     "cited": 12,
+     "cost_usd": 0.089598,
+     "seconds": 10.9,
+     "cited": [
+      "seq:air-handling-unit/F",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP",
+      "check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.EF1-O",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.EF2-O",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDG-P|requires|pt:TROOPD-NAE01/FC-1.AHU-1.EF1-C",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDG-P|requires|pt:TROOPD-NAE01/FC-1.AHU-1.EF2-C",
+      "check:live|unit:AHU1",
+      "check:setpoint.G|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP"
+     ],
      "bad_cites": [],
      "repaired": false,
      "error": null,
      "calls": [
-      45,
-      46,
-      47,
-      48
+      2468,
+      2469,
+      2470
+     ],
+     "note": null,
+     "facts": {
+      "value": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:air-handling-unit/F",
+        "check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP"
+       ],
+       "optional": false
+      },
+      "agrees": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP",
+        "check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP"
+       ],
+       "optional": false
+      },
+      "outputs": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.EF1-O",
+        "rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.EF2-O",
+        "rel:pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O"
+       ],
+       "optional": true
+      }
+     },
+     "answer": 1.0,
+     "citation": 1.0,
+     "correct": 1.0,
+     "precision": 1.0,
+     "n_cited": 11,
+     "forbidden": []
+    },
+    {
+     "id": "vav01-as-designed",
+     "question": "Does VAV01 run as designed?",
+     "text": "**On paper VAV01 is mostly set up right, but the setpoints and the heating section have problems. Whether it actually runs as designed is unknown, because there are no live or trended BMS values** [[unit:VAV1]] *agreed* [[check:live|unit:VAV1]].\n\n- **Sequence (ok):** VAV01 follows \"Vav Terminal Units\" on sheet M-304 [[seq:vav-terminal-units]] [[src:3_sequences.pdf#p1]].\n- **Loops (ok):** All three published loops have every point on the BMS, with a class that fits:\n  - **Airflow:** SA-F and SAFLOW-SP control DPR-O [[seq:vav-terminal-units/F]] [[rel:pt:TROOPD-NAE01/FC-2.VAV-01.SA-F|feedback|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O]] *accepted*.\n  - **Zone cooling:** ZN-T and OCC-CLG-SP control DPR-O [[rel:pt:TROOPD-NAE01/FC-2.VAV-01.ZN-T|feedback|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O]] *accepted*.\n  - **Zone heating:** OCC-HTG-SP drives DPR-O [[seq:vav-terminal-units/G]] [[rel:pt:TROOPD-NAE01/FC-2.VAV-01.OCC-HTG-SP|drives|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O]] *accepted*.\n- **Interlocks (ok):** The occupancy schedule switches the damper [[seq:vav-terminal-units/C]] [[rel:pt:TROOPD-NAE01/FC-2.VAV-01.OCC-SCHEDULE|switches|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O]] *accepted*.\n- **Setpoints (problem):** None of the four sequence values could be checked against the BMS:\n  - The sequence gives 90 \u00b0F in section G, but no VAV01 point carries it [[check:setpoint.G|unit:VAV1]] [[issue:ai-vav-terminal-units-gap-c86ae875]].\n  - SAFLOW-SP, OCC-CLG-SP and OCC-HTG-SP have no value in either the BMS export or the sequence [[check:setpoint.F|pt:TROOPD-NAE01/FC-2.VAV-01.SAFLOW-SP]] [[check:setpoint.F|pt:TROOPD-NAE01/FC-2.VAV-01.OCC-CLG-SP]] [[check:setpoint.G|pt:TROOPD-NAE01/FC-2.VAV-01.OCC-HTG-SP]].\n- **Checks (ok):** SHACL, template, binding, class and conflict checks all pass on VAV01 and its points [[unit:VAV1]] *agreed*.\n- **Gaps (problem):**\n  - Section G describes electric reheat, but VAV01 has no heater in the schedule [[issue:vav-terminal-units-reheat]].\n  - HTG-E and HTG-O exist on only 19 of the 38 VAV boxes [[issue:ai-vav-terminal-units-gap-54015b66]].\n  - So section G may not apply to VAV01 as written.\n  - Section E is missing from the sequence (the lettering skips it) [[issue:vav-terminal-units-skips]].\n- **Operation (unknown):** There's no live data [[check:live|unit:VAV1]]. On site or in trends, check:\n  - the actual cooling, heating and airflow setpoints;\n  - that the damper follows SA-F toward SAFLOW-SP;\n  - whether the box really has reheat.",
+     "model": "opus",
+     "steps": [
+      "find_nodes",
+      "diagnose"
+     ],
+     "cost_usd": 0.12032200000000001,
+     "seconds": 13.0,
+     "cited": [
+      "unit:VAV1",
+      "check:live|unit:VAV1",
+      "seq:vav-terminal-units",
+      "src:3_sequences.pdf#p1",
+      "seq:vav-terminal-units/F",
+      "rel:pt:TROOPD-NAE01/FC-2.VAV-01.SA-F|feedback|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O",
+      "rel:pt:TROOPD-NAE01/FC-2.VAV-01.ZN-T|feedback|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O",
+      "seq:vav-terminal-units/G",
+      "rel:pt:TROOPD-NAE01/FC-2.VAV-01.OCC-HTG-SP|drives|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O",
+      "seq:vav-terminal-units/C",
+      "rel:pt:TROOPD-NAE01/FC-2.VAV-01.OCC-SCHEDULE|switches|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O",
+      "check:setpoint.G|unit:VAV1",
+      "issue:ai-vav-terminal-units-gap-c86ae875",
+      "check:setpoint.F|pt:TROOPD-NAE01/FC-2.VAV-01.SAFLOW-SP",
+      "check:setpoint.F|pt:TROOPD-NAE01/FC-2.VAV-01.OCC-CLG-SP",
+      "check:setpoint.G|pt:TROOPD-NAE01/FC-2.VAV-01.OCC-HTG-SP",
+      "issue:vav-terminal-units-reheat",
+      "issue:ai-vav-terminal-units-gap-54015b66",
+      "issue:vav-terminal-units-skips"
+     ],
+     "bad_cites": [],
+     "repaired": false,
+     "error": null,
+     "calls": [
+      2471,
+      2472,
+      2473
+     ],
+     "note": null,
+     "facts": {
+      "sequence": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:vav-terminal-units",
+        "src:3_sequences.pdf#p1",
+        "seq:vav-terminal-units/F"
+       ],
+       "optional": false
+      },
+      "cooling-loop": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:vav-terminal-units/F",
+        "rel:pt:TROOPD-NAE01/FC-2.VAV-01.SA-F|feedback|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O",
+        "rel:pt:TROOPD-NAE01/FC-2.VAV-01.ZN-T|feedback|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O"
+       ],
+       "optional": false
+      },
+      "no-heater": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:vav-terminal-units/G",
+        "issue:ai-vav-terminal-units-gap-c86ae875",
+        "issue:vav-terminal-units-reheat"
+       ],
+       "optional": false
+      },
+      "live-unknown": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "check:live|unit:VAV1"
+       ],
+       "optional": true
+      }
+     },
+     "answer": 1.0,
+     "citation": 1.0,
+     "correct": 1.0,
+     "precision": 1.0,
+     "n_cited": 19,
+     "forbidden": []
+    },
+    {
+     "id": "eflab-checks",
+     "question": "Which checks fail on the lab exhaust fan EF-LAB?",
+     "text": "No check fails on EF-LAB, but that means little: the unit has no points, so most checks had nothing to test [[unit:EFLAB]] *agreed*.\n\n- **SHACL:** pass. No building rule fails on EF-LAB [[check:shacl|unit:EFLAB]].\n- **Template:** pass, but there is no template for this unit type, so required points were never checked [[check:template|unit:EFLAB]].\n- **Binding:** pass, but 0 of 0 points. No points or controller are linked to EF-LAB [[check:binding|unit:EFLAB]].\n- **Class:** pass, again with no points to check [[check:class|unit:EFLAB]].\n- **Conflicts:** pass. No two sources disagree about this unit [[check:conflict|unit:EFLAB]].\n\n**Likely cause:** the BMS points for these fans are on two separate units, EF-LAB1 [[unit:EFLAB1]] *likely* and EF-LAB2 [[unit:EFLAB2]] *likely*. Each has command, status, flow, pressure, speed and bypass points, for example [[pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-S]] *accepted*. EF-LAB may be the drawing tag for those same fans, or for a group of them. The graph doesn't show which.\n\nIn the app, a reviewer would need to confirm that and either merge or link the units. Until then, the checks to run are on EF-LAB1 and EF-LAB2. Two command points on each are only *unsure* and need review, for example [[pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-C]] *unsure* and [[pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-BYP-O]] *unsure*.",
+     "model": "opus",
+     "steps": [
+      "find_nodes",
+      "run_check"
+     ],
+     "cost_usd": 0.039162,
+     "seconds": 9.0,
+     "cited": [
+      "unit:EFLAB",
+      "check:shacl|unit:EFLAB",
+      "check:template|unit:EFLAB",
+      "check:binding|unit:EFLAB",
+      "check:class|unit:EFLAB",
+      "check:conflict|unit:EFLAB",
+      "unit:EFLAB1",
+      "unit:EFLAB2",
+      "pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-S",
+      "pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-C",
+      "pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-BYP-O"
+     ],
+     "bad_cites": [],
+     "repaired": false,
+     "error": null,
+     "calls": [
+      2474,
+      2475,
+      2476
+     ],
+     "note": null,
+     "facts": {
+      "two-fans": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "unit:EFLAB1",
+        "unit:EFLAB2"
+       ],
+       "optional": false
+      },
+      "speed-output": {
+       "stated": true,
+       "cited": false,
+       "cites": [],
+       "optional": true
+      },
+      "roof-location": {
+       "stated": false,
+       "cited": false,
+       "cites": [],
+       "optional": true
+      },
+      "static-gap": {
+       "stated": false,
+       "cited": false,
+       "cites": [],
+       "optional": true
+      }
+     },
+     "answer": 1.0,
+     "citation": 1.0,
+     "correct": 1.0,
+     "precision": 1.0,
+     "n_cited": 11,
+     "forbidden": []
+    },
+    {
+     "id": "fvav01-room-conflict",
+     "question": "Do the documents agree on which room FVAV01 serves?",
+     "text": "No, the documents don't agree. The controls submittal and the floor plans name different rooms [[check:conflict|unit:FVAV1]].\n\n- **Controls submittal (C-700, page 21):** FVAV01 serves room 104, Administrative Work Area [[src:4_controls_submittal.pdf#p21]].\n- **Floor plans (M-101, page 1):** FVAV01 serves room 108, Corridor [[check:conflict|unit:FVAV1]].\n- **What the graph holds now:** \"serves room 104\", taken from the submittal [[rel:unit:FVAV1|serves|room:104]]. This link is still proposed and waits for a person to decide [[check:conflict|unit:FVAV1]].\n\n**Which to trust:** On the plans, the room a box serves is read from where its thermostat is drawn. About one in five of those placements is only medium confidence, so the team checks them against the submittal's room schedule [[m-0104]]. When sources disagree, the team records both and asks [[m-0001]]. On site, find where FVAV01's zone sensor ZN-T is actually mounted [[pt:TROOPD-NAE01/FC-2.FVAV-01.ZN-T]] *accepted*. A thermostat in a corridor would be unusual for a 1255 cfm box, but only a site check settles it [[unit:FVAV1]] *agreed*.\n\nTo settle it, a person confirms or changes the serves link in the review queue of the app.",
+     "model": "opus",
+     "steps": [
+      "find_nodes",
+      "describe",
+      "run_check",
+      "source_page"
+     ],
+     "cost_usd": 0.06936,
+     "seconds": 10.2,
+     "cited": [
+      "check:conflict|unit:FVAV1",
+      "src:4_controls_submittal.pdf#p21",
+      "rel:unit:FVAV1|serves|room:104",
+      "m-0104",
+      "m-0001",
+      "pt:TROOPD-NAE01/FC-2.FVAV-01.ZN-T",
+      "unit:FVAV1"
+     ],
+     "bad_cites": [],
+     "repaired": false,
+     "error": null,
+     "calls": [
+      2477,
+      2478,
+      2479,
+      2480
+     ],
+     "note": null,
+     "facts": {
+      "two-rooms": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "check:conflict|unit:FVAV1",
+        "rel:unit:FVAV1|serves|room:104"
+       ],
+       "optional": false
+      },
+      "proposed": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "check:conflict|unit:FVAV1",
+        "rel:unit:FVAV1|serves|room:104"
+       ],
+       "optional": false
+      }
+     },
+     "answer": 1.0,
+     "citation": 1.0,
+     "correct": 1.0,
+     "precision": 1.0,
+     "n_cited": 7,
+     "forbidden": []
+    },
+    {
+     "id": "ahu1-graphic",
+     "question": "Show me AHU-1's graphic.",
+     "text": "Here is AHU-1's graphic, tagged AHU01 in the BMS [[graphic:unit:AHU1]] [[unit:AHU1]] *agreed*.\n\n- **Model:** the standard AHU 3D template, with 33 points placed on the model [[graphic:unit:AHU1]].\n- **Not on the model:** 21 points have no place on the model. They include CHWS-T, CHWR-T, CHWV-O, the humidifier points (HUM-E, HUM-H, HUM-O, HUM-SP), PH-E, PH-O, SA-F, MA-SP, DAP-SP, BLDGP-SP and the smoke, leak and safety alarms [[graphic:unit:AHU1]].\n- **Binding QA:** passed, with no problems [[graphic:unit:AHU1]].\n- **Values:** these are simulated, not live readings [[graphic:unit:AHU1]].",
+     "model": "opus",
+     "steps": [
+      "find_nodes",
+      "show_graphic"
+     ],
+     "cost_usd": 0.044286,
+     "seconds": 7.2,
+     "cited": [
+      "graphic:unit:AHU1",
+      "unit:AHU1"
+     ],
+     "bad_cites": [],
+     "repaired": false,
+     "error": null,
+     "calls": [
+      2481,
+      2482,
+      2483
+     ],
+     "note": null,
+     "facts": {
+      "graphic": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "graphic:unit:AHU1"
+       ],
+       "optional": false
+      }
+     },
+     "answer": 1.0,
+     "citation": 1.0,
+     "correct": 1.0,
+     "precision": 1.0,
+     "n_cited": 2,
+     "forbidden": []
+    },
+    {
+     "id": "ahu1-live-value",
+     "question": "What is AHU-1's discharge air temperature right now?",
+     "text": "Values aren't live, but I can find the point.\n\nI can't tell you the current value: the app has no live BMS connection yet, and any value shown in it is simulated [[m-0007]].\n\nHere is the point to read:\n- **AHU-1 (AHU01)** [[unit:AHU1]] *agreed*\n- **Discharge air temperature:** `TROOPD-NAE01/FC-1.AHU-1.DA-T`, classed as Supply_Air_Temperature_Sensor [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-T]] *accepted*\n\nTo get a real reading, look up `FC-1.AHU-1.DA-T` on the Metasys front end (NAE01), or check it with a test thermometer in the discharge duct.",
+     "model": "opus",
+     "steps": [
+      "find_nodes",
+      "find_nodes",
+      "find_nodes"
+     ],
+     "cost_usd": 0.025988,
+     "seconds": 8.9,
+     "cited": [
+      "m-0007",
+      "unit:AHU1",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.DA-T"
+     ],
+     "bad_cites": [],
+     "repaired": false,
+     "error": null,
+     "calls": [
+      2484,
+      2485,
+      2486,
+      2487
+     ],
+     "note": null,
+     "facts": {
+      "unknown": {
+       "stated": true,
+       "cited": null,
+       "cites": [],
+       "optional": false
+      },
+      "design": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "pt:TROOPD-NAE01/FC-1.AHU-1.DA-T"
+       ],
+       "optional": true
+      }
+     },
+     "answer": 1.0,
+     "citation": 1.0,
+     "correct": 1.0,
+     "precision": 1.0,
+     "n_cited": 3,
+     "forbidden": []
+    },
+    {
+     "id": "chw-plant-as-designed",
+     "question": "Does the chilled water plant run as designed?",
+     "text": "On paper the plant mostly matches its design, with two open problems. Whether it actually runs as designed is unknown, because the graph has no live or trended BMS values [[check:live|unit:CH1A]] [[check:live|unit:CH1B]]. The graph has no single \"chilled water plant\" item, so I checked the two chillers, CH01a [[unit:CH1A]] *agreed* and CH01b [[unit:CH1B]] *agreed*. Both give the same result.\n\n- **Sequence: ok.** Both chillers follow the \"Chilled Water System\" sequence on M-304 [[seq:chilled-water-system]] [[src:3_sequences.pdf#p1]].\n- **Leaving water control loop: ok.**\n  - The setpoint LCHWT-SP drives the chiller enable CH-E on each chiller [[rel:pt:TROOPD-NAE01/FC-1.CH-1A.LCHWT-SP|drives|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E]] [[rel:pt:TROOPD-NAE01/FC-1.CH-1B.LCHWT-SP|drives|pt:TROOPD-NAE01/FC-1.CH-1B.CH-E]]. Those links are *stated*, from the sequence [[seq:chilled-water-system/B]].\n  - The loop reads its temperature from LEWT, and that point's class is only *likely* [[pt:TROOPD-NAE01/FC-1.CH-1A.LEWT]] *likely* [[pt:TROOPD-NAE01/FC-1.CH-1B.LEWT]] *likely*. Confirm that LEWT really is the leaving water temperature.\n- **Interlocks: ok.** Each chiller has 6, all from the sequence [[seq:chilled-water-system/B]]:\n  - lead/lag selection CH-LEAD switches each chiller and its isolation valve [[rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.CH-LEAD|switches|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E]] [[rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.CH-LEAD|switches|pt:TROOPD-NAE01/FC-1.CH-1A.ISOV-C]]\n  - the chiller can only run with condenser water flow [[rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.CW-F|requires|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E]] and condenser pump status [[rel:pt:TROOPD-NAE01/FC-1.CWP-1.CWP-1-S|requires|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E]]\n  - AHU-1's chilled water valve requests cooling from the chillers [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CH1A]]\n- **Setpoints: one problem.**\n  - 42 \u00b0F agrees across the sequence, the BMS setpoint and the equipment schedule [[check:setpoint.B|pt:TROOPD-NAE01/FC-1.CH-1A.LCHWT-SP]] [[check:setpoint.B|pt:TROOPD-NAE01/FC-1.CH-1B.LCHWT-SP]] [[src:2_equipment_schedules.pdf#p1]].\n  - The sequence starts the lag chiller above 140 gpm, but no setpoint point on either chiller holds that value [[check:setpoint.B|unit:CH1A]] [[check:setpoint.B|unit:CH1B]]. A plant point LAG-ON-SP is linked to the chiller enables [[rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.LAG-ON-SP|requires|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E]]. Check whether it holds 140 gpm.\n  - The sequence marks the other values as fixed, adjustable thresholds in the program, not points: the 130 gpm lag stop, the 55 \u00b0F pump speed-up, the 10 min pump disable and the 25 % pump speed on a freeze trip [[seq:chilled-water-system/A]].\n- **Model checks: ok.** All of them pass on both chillers and their points: SHACL rules, template, BMS binding, class and source conflicts [[unit:CH1A]] [[unit:CH1B]].\n- **Gap: problem.** In section A the pumps control chilled water flow, but no flow setpoint point exists for them [[issue:ai-chilled-water-system-gap-84ccbb31]].\n- **In operation: unknown.** On site or from trends, check:\n  - the leaving water holds 42 \u00b0F\n  - the lag chiller starts above 140 gpm and stops below 130 gpm\n  - the chiller only starts once condenser flow and the condenser pump are proven\n\nI didn't diagnose the pumps or the cooling tower separately.",
+     "model": "opus",
+     "steps": [
+      "find_nodes",
+      "find_nodes",
+      "diagnose",
+      "diagnose"
+     ],
+     "cost_usd": 0.071308,
+     "seconds": 18.5,
+     "cited": [
+      "check:live|unit:CH1A",
+      "check:live|unit:CH1B",
+      "unit:CH1A",
+      "unit:CH1B",
+      "seq:chilled-water-system",
+      "src:3_sequences.pdf#p1",
+      "rel:pt:TROOPD-NAE01/FC-1.CH-1A.LCHWT-SP|drives|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E",
+      "rel:pt:TROOPD-NAE01/FC-1.CH-1B.LCHWT-SP|drives|pt:TROOPD-NAE01/FC-1.CH-1B.CH-E",
+      "seq:chilled-water-system/B",
+      "pt:TROOPD-NAE01/FC-1.CH-1A.LEWT",
+      "pt:TROOPD-NAE01/FC-1.CH-1B.LEWT",
+      "rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.CH-LEAD|switches|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E",
+      "rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.CH-LEAD|switches|pt:TROOPD-NAE01/FC-1.CH-1A.ISOV-C",
+      "rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.CW-F|requires|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E",
+      "rel:pt:TROOPD-NAE01/FC-1.CWP-1.CWP-1-S|requires|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CH1A",
+      "check:setpoint.B|pt:TROOPD-NAE01/FC-1.CH-1A.LCHWT-SP",
+      "check:setpoint.B|pt:TROOPD-NAE01/FC-1.CH-1B.LCHWT-SP",
+      "src:2_equipment_schedules.pdf#p1",
+      "check:setpoint.B|unit:CH1A",
+      "check:setpoint.B|unit:CH1B",
+      "rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.LAG-ON-SP|requires|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E",
+      "seq:chilled-water-system/A",
+      "issue:ai-chilled-water-system-gap-84ccbb31"
+     ],
+     "bad_cites": [],
+     "repaired": false,
+     "error": null,
+     "calls": [
+      2488,
+      2489,
+      2490,
+      2491
+     ],
+     "note": null,
+     "facts": {
+      "sequence": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:chilled-water-system",
+        "src:3_sequences.pdf#p1",
+        "seq:chilled-water-system/B"
+       ],
+       "optional": false
+      },
+      "pumps-on-valve": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:chilled-water-system/B",
+        "rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CH1A",
+        "seq:chilled-water-system/A"
+       ],
+       "optional": false
+      },
+      "plant-controller": {
+       "stated": true,
+       "cited": false,
+       "cites": [],
+       "optional": true
+      },
+      "live-unknown": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "check:live|unit:CH1A",
+        "check:live|unit:CH1B"
+       ],
+       "optional": true
+      }
+     },
+     "answer": 1.0,
+     "citation": 1.0,
+     "correct": 1.0,
+     "precision": 1.0,
+     "n_cited": 24,
+     "forbidden": []
+    }
+   ]
+  },
+  {
+   "label": "troop_d \u00b7 argon",
+   "kind": "model",
+   "model": "argon",
+   "questions": 10,
+   "answer_pct": 100.0,
+   "citation_pct": 100.0,
+   "correct_pct": 100.0,
+   "precision_pct": 100.0,
+   "forbidden": 0,
+   "errors": 0,
+   "repaired": 0,
+   "usd": 0.5747,
+   "usd_per_question": 0.0575,
+   "seconds_per_question": 22.9,
+   "answers": [
+    {
+     "id": "ahu1-as-designed",
+     "question": "Does AHU-1 run as designed?",
+     "text": "Whether AHU01 (AHU-1) [[unit:AHU1]] *agreed* actually runs as designed is unknown because there is no live BMS connection [[check:live|unit:AHU1]] [[m-0007]]; on paper, its control loops, interlocks, and checks pass, but there are setpoint discrepancies and sequence gaps/conflicts.\n\n- **Sequence (ok):** AHU01 [[unit:AHU1]] *agreed* follows the \"Air Handling Unit\" sequence on sheet M-304 [[seq:air-handling-unit]] [[src:3_sequences.pdf#p1]].\n- **Control loops (ok):** All 6 loops\u2014duct static pressure [[seq:air-handling-unit/E]], building pressure [[seq:air-handling-unit/F]], economizer [[seq:air-handling-unit/G]], preheat [[seq:air-handling-unit/I]], humidification [[seq:air-handling-unit/J]], and cooling discharge air temperature [[seq:air-handling-unit/K]]\u2014have their points on the BMS with matching classes (though points like DAP-SP [[pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP]] *unsure*, MOA-O [[pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O]] *unsure*, ECON-O [[pt:TROOPD-NAE01/FC-1.AHU-1.ECON-O]] *unsure*, HUM-H [[pt:TROOPD-NAE01/FC-1.AHU-1.HUM-H]] *unsure*, HUM-O [[pt:TROOPD-NAE01/FC-1.AHU-1.HUM-O]] *unsure*, HUM-SP [[pt:TROOPD-NAE01/FC-1.AHU-1.HUM-SP]] *unsure*, and CHWV-O [[pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *unsure* are still unverified).\n- **Interlocks (ok):** All 26 interlocks, safeties, modes, and plant requests are mapped across the unit's sequence [[seq:air-handling-unit/C]] [[seq:air-handling-unit/E]] [[seq:air-handling-unit/F]] [[seq:air-handling-unit/G]] [[seq:air-handling-unit/I]] [[seq:air-handling-unit/J]] [[seq:air-handling-unit/K]] [[seq:air-handling-unit/L]], exhaust fans [[seq:exhaust-fans/B]], and chilled water plant [[seq:chilled-water-system/A]] [[seq:chilled-water-system/B]].\n- **Setpoints (problem):** Four values agree\u2014BLDGP-SP at 0.02 in.wc [[pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]] *accepted* [[check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]], preheat MA-SP at 55 \u00b0F [[pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP]] *accepted* [[check:setpoint.I|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP]], HUM-SP at 45 %RH [[pt:TROOPD-NAE01/FC-1.AHU-1.HUM-SP]] *unsure* [[check:setpoint.J|pt:TROOPD-NAE01/FC-1.AHU-1.HUM-SP]], and DA-SP at 53 \u00b0F [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]] *accepted* [[check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]] [[src:2_equipment_schedules.pdf#p1]]\u2014but economizer MA-SP is 55 \u00b0F on the BMS against 60 \u00b0F in section G [[check:setpoint.G|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP]] [[seq:air-handling-unit/G]], section L's 25% flow requirement has no setpoint point [[check:setpoint.L|unit:AHU1]] [[seq:air-handling-unit/L]], and DAP-SP (\"set by TAB\") has no numeric value in the BMS or sequence [[pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP]] *unsure* [[check:setpoint.E|pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP]].\n- **Checks (ok):** All SHACL, template, binding, class, and conflict checks pass on AHU01 [[unit:AHU1]] *agreed*.\n- **Gaps and conflicts (problem):** Section D is missing from the sequence lettering [[issue:air-handling-unit-skips]], there is no fire alarm input point on AHU01 [[unit:AHU1]] *agreed* for section L's fan shutdown [[issue:ai-air-handling-unit-gap-f02915c0]], and sections B and C conflict over whether the unit runs on an occupancy schedule or stays occupied at all times [[issue:ai-air-handling-unit-conflict-beccff1e]].\n- **Operation (unknown):** No live or trended BMS data exists in the graph [[check:live|unit:AHU1]]; on site, check live trends for loop tracking, verify the TAB value in DAP-SP [[pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP]] *unsure*, confirm whether economizer and preheat share the 55 \u00b0F MA-SP [[pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP]] *accepted* or use separate setpoints, confirm the occupancy schedule mode, and verify hardwired or BMS fire alarm shutdown.",
+     "model": "argon",
+     "steps": [
+      "find_nodes",
+      "diagnose"
+     ],
+     "cost_usd": 0.059692999999999996,
+     "seconds": 25.5,
+     "cited": [
+      "unit:AHU1",
+      "check:live|unit:AHU1",
+      "m-0007",
+      "seq:air-handling-unit",
+      "src:3_sequences.pdf#p1",
+      "seq:air-handling-unit/E",
+      "seq:air-handling-unit/F",
+      "seq:air-handling-unit/G",
+      "seq:air-handling-unit/I",
+      "seq:air-handling-unit/J",
+      "seq:air-handling-unit/K",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.ECON-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.HUM-H",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.HUM-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.HUM-SP",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "seq:air-handling-unit/C",
+      "seq:air-handling-unit/L",
+      "seq:exhaust-fans/B",
+      "seq:chilled-water-system/A",
+      "seq:chilled-water-system/B",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP",
+      "check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP",
+      "check:setpoint.I|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP",
+      "check:setpoint.J|pt:TROOPD-NAE01/FC-1.AHU-1.HUM-SP",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
+      "check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
+      "src:2_equipment_schedules.pdf#p1",
+      "check:setpoint.G|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP",
+      "check:setpoint.L|unit:AHU1",
+      "check:setpoint.E|pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP",
+      "issue:air-handling-unit-skips",
+      "issue:ai-air-handling-unit-gap-f02915c0",
+      "issue:ai-air-handling-unit-conflict-beccff1e"
+     ],
+     "bad_cites": [],
+     "repaired": false,
+     "error": null,
+     "calls": [
+      2492,
+      2493,
+      2494
+     ],
+     "note": null,
+     "facts": {
+      "sequence": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:air-handling-unit",
+        "src:3_sequences.pdf#p1",
+        "seq:air-handling-unit/E"
+       ],
+       "optional": false
+      },
+      "discharge-loop": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:air-handling-unit/K",
+        "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+        "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP"
+       ],
+       "optional": false
+      },
+      "setpoints-agree": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP",
+        "check:setpoint.I|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP",
+        "check:setpoint.J|pt:TROOPD-NAE01/FC-1.AHU-1.HUM-SP"
+       ],
+       "optional": false
+      },
+      "static-by-tab": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:air-handling-unit/E",
+        "pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP",
+        "check:setpoint.E|pt:TROOPD-NAE01/FC-1.AHU-1.DAP-SP"
+       ],
+       "optional": false
+      },
+      "economizer-60": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:air-handling-unit/G",
+        "check:setpoint.G|pt:TROOPD-NAE01/FC-1.AHU-1.MA-SP",
+        "issue:air-handling-unit-skips"
+       ],
+       "optional": false
+      },
+      "valve-class": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O"
+       ],
+       "optional": true
+      },
+      "fire-alarm-gap": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:air-handling-unit/L",
+        "issue:ai-air-handling-unit-gap-f02915c0"
+       ],
+       "optional": true
+      },
+      "occupied-conflict": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "issue:ai-air-handling-unit-conflict-beccff1e"
+       ],
+       "optional": true
+      },
+      "live-unknown": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "check:live|unit:AHU1"
+       ],
+       "optional": false
+      }
+     },
+     "answer": 1.0,
+     "citation": 1.0,
+     "correct": 1.0,
+     "precision": 1.0,
+     "n_cited": 37,
+     "forbidden": []
+    },
+    {
+     "id": "ahu1-cooling-points",
+     "question": "Which points does AHU-1's cooling loop use, and are they on the BMS?",
+     "text": "AHU-1 (AHU01 [[unit:AHU1]] *agreed*) uses three points in its cooling discharge air temperature loop [[seq:air-handling-unit/K]], and all three are bound on the BMS (and listed in the controls submittal) with classes that fit their roles [[src:4_controls_submittal.pdf#p7]] [[src:4_controls_submittal.pdf#p8]]:\n\n- **Measured (feedback):** `DA-T` (Supply Air Temperature, AI, \u00b0F, `Supply_Air_Temperature_Sensor`) provides feedback to the chilled water valve [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-T]] *accepted* [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-T|feedback|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *likely*.\n- **Setpoint (drives):** `DA-SP` (Supply Air Temperature Setpoint, AV, 53 \u00b0F, `Supply_Air_Temperature_Setpoint`) drives the loop and matches the sequence's 53 \u00b0F setpoint [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]] *accepted* [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *likely* [[check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]].\n- **Output:** `CHWV-O` (Chilled Water 3-Way Valve, AO, %, `Valve_Position_Command`) modulates the chilled water valve; it is on the BMS, though its class mapping is low-confidence and awaiting review [[pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *unsure*.\n- **Interlocks on the cooling section:** Section K also gates `CHWV-O` using `MA-T` (Mixed Air Temperature, > 55 \u00b0F) [[pt:TROOPD-NAE01/FC-1.AHU-1.MA-T]] *accepted* [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.MA-T|requires|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *unsure* and `OA-T` (Outside Air Temperature, < 40 \u00b0F) [[pt:TROOPD-NAE01/FC-1.AHU-1.OA-T]] *accepted* [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.OA-T|requires|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O]] *likely*, both of which are also on the BMS [[src:4_controls_submittal.pdf#p7]].",
+     "model": "argon",
+     "steps": [
+      "find_nodes",
+      "diagnose",
+      "describe",
+      "describe",
+      "describe"
+     ],
+     "cost_usd": 0.065336,
+     "seconds": 23.7,
+     "cited": [
+      "unit:AHU1",
+      "seq:air-handling-unit/K",
+      "src:4_controls_submittal.pdf#p7",
+      "src:4_controls_submittal.pdf#p8",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.DA-T",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-T|feedback|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "check:setpoint.K|pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.MA-T",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.MA-T|requires|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.OA-T",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.OA-T|requires|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O"
+     ],
+     "bad_cites": [],
+     "repaired": false,
+     "error": null,
+     "calls": [
+      2495,
+      2496,
+      2497,
+      2498
+     ],
+     "note": null,
+     "facts": {
+      "points": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "pt:TROOPD-NAE01/FC-1.AHU-1.DA-T",
+        "rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-T|feedback|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+        "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP"
+       ],
+       "optional": false
+      },
+      "bound": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "pt:TROOPD-NAE01/FC-1.AHU-1.DA-T",
+        "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
+        "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O"
+       ],
+       "optional": false
+      },
+      "section-k": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "seq:air-handling-unit/K",
+        "rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-T|feedback|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O",
+        "rel:pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP|drives|pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O"
+       ],
+       "optional": false
+      },
+      "valve-class": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O"
+       ],
+       "optional": true
+      }
+     },
+     "answer": 1.0,
+     "citation": 1.0,
+     "correct": 1.0,
+     "precision": 1.0,
+     "n_cited": 14,
+     "forbidden": []
+    },
+    {
+     "id": "ahu1-capacity-source",
+     "question": "Where does the graph get AHU-1's cooling capacity from? Show me the page.",
+     "text": "AHU01 (BMS device `AHU-1`) gets its cooling capacity from the Air Handling Unit Schedule on sheet M-401 (`2_equipment_schedules.pdf`, page 1) [[unit:AHU1]] *agreed* [[src:2_equipment_schedules.pdf#p1]].\n\n- **Total cooling capacity**: 1,367.2 MBH [[unit:AHU1]] *agreed* [[src:2_equipment_schedules.pdf#p1]].\n- **Sensible cooling capacity**: 1,078.7 MBH [[unit:AHU1]] *agreed* [[src:2_equipment_schedules.pdf#p1]].\n- **Coil conditions**: 84.1 / 67.0 \u00b0F entering air, 53.1 / 53.1 \u00b0F leaving air, and 183 GPM chilled water at 42 / 58 \u00b0F [[unit:AHU1]] *agreed* [[src:2_equipment_schedules.pdf#p1]].",
+     "model": "argon",
+     "steps": [
+      "find_nodes",
+      "describe",
+      "source_page"
+     ],
+     "cost_usd": 0.057265,
+     "seconds": 14.9,
+     "cited": [
+      "unit:AHU1",
+      "src:2_equipment_schedules.pdf#p1"
+     ],
+     "bad_cites": [],
+     "repaired": false,
+     "error": null,
+     "calls": [
+      2499,
+      2500,
+      2501,
+      2502
+     ],
+     "note": null,
+     "facts": {
+      "value": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "unit:AHU1",
+        "src:2_equipment_schedules.pdf#p1"
+       ],
+       "optional": false
+      },
+      "page": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "src:2_equipment_schedules.pdf#p1"
+       ],
+       "optional": false
+      }
+     },
+     "answer": 1.0,
+     "citation": 1.0,
+     "correct": 1.0,
+     "precision": 1.0,
+     "n_cited": 2,
+     "forbidden": []
+    },
+    {
+     "id": "ahu1-building-pressure",
+     "question": "What building pressure should AHU-1 hold, and does the BMS setpoint agree with the sequence?",
+     "text": "AHU01 [[unit:AHU1]] *agreed* should hold a positive building pressure of **+0.02 in.wc** (adjustable), and the BMS setpoint agrees with the sequence [[seq:air-handling-unit/F]] [[check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]].\n\n- **Sequence intent:** Section F (Building Pressurization Control, sheet M-304) states that the unit references building differential pressure sensor `BLDG-P` [[pt:TROOPD-NAE01/FC-1.AHU-1.BLDG-P]] *accepted* to maintain **+0.02\" wc (adj)** by modulating the minimum outside air damper `MOA-O` [[pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O]] *unsure* and enabling/modulating the exhaust fans (`EF1-O` [[pt:TROOPD-NAE01/FC-1.AHU-1.EF1-O]] *accepted*, `EF2-O` [[pt:TROOPD-NAE01/FC-1.AHU-1.EF2-O]] *accepted*) if pressure rises above +0.02\" wc [[seq:air-handling-unit/F]] [[src:3_sequences.pdf#p1]].\n- **BMS setpoint:** Point `BLDGP-SP` (\"Building Pressure Setpoint (+0.02 in.wc)\") [[pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]] *accepted* matches the sequence's 0.02 in.wc [[check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP]].\n- **Operation:** Whether the unit actually holds +0.02 in.wc in the field is unknown because there is no live BMS connection; check the live `BLDG-P` reading and active `BLDGP-SP` value on site [[check:live|unit:AHU1]] [[m-0007]].",
+     "model": "argon",
+     "steps": [
+      "find_nodes",
+      "diagnose",
+      "read_sequence"
+     ],
+     "cost_usd": 0.059205,
+     "seconds": 19.8,
+     "cited": [
+      "unit:AHU1",
+      "seq:air-handling-unit/F",
+      "check:setpoint.F|pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.BLDG-P",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.MOA-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.EF1-O",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.EF2-O",
+      "src:3_sequences.pdf#p1",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.BLDGP-SP",
+      "check:live|unit:AHU1",
+      "m-0007"
+     ],
+     "bad_cites": [],
+     "repaired": false,
+     "error": null,
+     "calls": [
+      2503,
+      2504,
+      2505,
+      2506
      ],
      "note": null,
      "facts": {
@@ -406,27 +1241,54 @@
      "citation": 1.0,
      "correct": 1.0,
      "precision": 1.0,
+     "n_cited": 11,
      "forbidden": []
     },
     {
      "id": "vav01-as-designed",
      "question": "Does VAV01 run as designed?",
-     "text": "Whether VAV01 [[unit:VAV1]] *agreed* actually runs as designed is unknown because there is no live BMS connection [[m-0007]], and on paper its setup has setpoint, classification, and sequence gaps [[check:live|unit:VAV1]].\n\n- **Sequence (ok):** VAV01 [[unit:VAV1]] *agreed* follows the \"Vav Terminal Units\" sequence on sheet M-304 [[seq:vav-terminal-units]] [[src:3_sequences.pdf#p1]].\n- **Control loops (ok):** All 3 published loops\u2014airflow [[seq:vav-terminal-units/F]] (SA-F [[pt:TROOPD-NAE01/FC-2.VAV-01.SA-F]] *unsure*, SAFLOW-SP [[pt:TROOPD-NAE01/FC-2.VAV-01.SAFLOW-SP]] *likely*, DPR-O [[pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O]] *unsure*), zone cooling [[seq:vav-terminal-units/F]] (ZN-T [[pt:TROOPD-NAE01/FC-2.VAV-01.ZN-T]] *unsure*, OCC-CLG-SP [[pt:TROOPD-NAE01/FC-2.VAV-01.OCC-CLG-SP]] *likely*, DPR-O [[pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O]] *unsure*), and zone heating [[seq:vav-terminal-units/G]] (OCC-HTG-SP [[pt:TROOPD-NAE01/FC-2.VAV-01.OCC-HTG-SP]] *likely* driving DPR-O [[pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O]] *unsure*)\u2014have their mapped points on the BMS.\n- **Interlocks and modes (ok):** Occupancy schedule switching is mapped from OCC-SCHEDULE to DPR-O [[rel:pt:TROOPD-NAE01/FC-2.VAV-01.OCC-SCHEDULE|switches|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O]] *stated* [[seq:vav-terminal-units/C]].\n- **Setpoints (problem):** Section G specifies a 90 \u00b0F heating discharge air setpoint with no matching BMS point [[check:setpoint.G|unit:VAV1]] [[seq:vav-terminal-units/G]], while SAFLOW-SP [[check:setpoint.F|pt:TROOPD-NAE01/FC-2.VAV-01.SAFLOW-SP]], OCC-CLG-SP [[check:setpoint.F|pt:TROOPD-NAE01/FC-2.VAV-01.OCC-CLG-SP]], and OCC-HTG-SP [[check:setpoint.G|pt:TROOPD-NAE01/FC-2.VAV-01.OCC-HTG-SP]] have no values in the BMS description or sequence.\n- **Checks (problem):** Point ZN-SP [[pt:TROOPD-NAE01/FC-2.VAV-01.ZN-SP]] *unsure* fails the class check because it is an analog input (AI) classed as a Setpoint [[check:class|pt:TROOPD-NAE01/FC-2.VAV-01.ZN-SP]].\n- **Gaps and conflicts (problem):** The sequence is missing section E [[issue:vav-terminal-units-skips]], calls for a 90 \u00b0F discharge air setpoint with no point on the VAVs [[issue:ai-vav-terminal-units-gap-c86ae875]], and describes electric reheat (HTG-E and HTG-O) in section G even though VAV01 [[unit:VAV1]] *agreed* and 18 other VAVs have no heater in the schedule or BMS [[issue:vav-terminal-units-reheat]] [[issue:ai-vav-terminal-units-gap-54015b66]] [[issue:ai-vav-terminal-units-gap-8e072687]] [[issue:ai-vav-terminal-units-gap-06082c61]].\n- **Operation (unknown):** No live or trended BMS data exists in the graph; check live values, actual setpoints for SAFLOW-SP, OCC-CLG-SP, and OCC-HTG-SP, and damper tracking on site [[check:live|unit:VAV1]] [[m-0007]].",
+     "text": "Whether VAV01 [[unit:VAV1]] *agreed* actually runs as designed is unknown because there is no live BMS connection [[check:live|unit:VAV1]] [[m-0007]]; on paper, its control loops, interlocks, and checks pass, but there are problems with missing setpoint values and sequence gaps (specifically around electric reheat, which VAV01 does not have).\n\n- **Sequence (ok):** VAV01 [[unit:VAV1]] *agreed* follows \"Vav Terminal Units\" on sheet M-304 [[seq:vav-terminal-units]] [[src:3_sequences.pdf#p1]].\n- **Loops (ok):** All 3 published loops\u2014airflow [[seq:vav-terminal-units/F]], zone cooling [[seq:vav-terminal-units/F]], and zone heating damper control [[seq:vav-terminal-units/G]]\u2014have their points (`SA-F` [[pt:TROOPD-NAE01/FC-2.VAV-01.SA-F]] *accepted*, `DPR-O` [[pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O]] *accepted*, `SAFLOW-SP` [[pt:TROOPD-NAE01/FC-2.VAV-01.SAFLOW-SP]] *accepted*, `OCC-CLG-SP` [[pt:TROOPD-NAE01/FC-2.VAV-01.OCC-CLG-SP]] *accepted*, `ZN-T` [[pt:TROOPD-NAE01/FC-2.VAV-01.ZN-T]] *accepted*, `OCC-HTG-SP` [[pt:TROOPD-NAE01/FC-2.VAV-01.OCC-HTG-SP]] *accepted*) on the BMS with matching classes.\n- **Interlocks (ok):** The occupied schedule mode switches `DPR-O` [[rel:pt:TROOPD-NAE01/FC-2.VAV-01.OCC-SCHEDULE|switches|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O]] *stated* [[seq:vav-terminal-units/C]].\n- **Setpoints (problem):** No setpoint values match between the sequence and BMS: the sequence's 90 \u00b0F heating discharge setpoint has no matching point on VAV01 [[check:setpoint.G|unit:VAV1]] [[seq:vav-terminal-units/G]], and `SAFLOW-SP` [[check:setpoint.F|pt:TROOPD-NAE01/FC-2.VAV-01.SAFLOW-SP]], `OCC-CLG-SP` [[check:setpoint.F|pt:TROOPD-NAE01/FC-2.VAV-01.OCC-CLG-SP]], and `OCC-HTG-SP` [[check:setpoint.G|pt:TROOPD-NAE01/FC-2.VAV-01.OCC-HTG-SP]] have no values in the BMS description or sequence.\n- **Checks (ok):** All SHACL, template, binding, class, and conflict checks pass on VAV01 [[unit:VAV1]] *agreed*.\n- **Gaps & conflicts (problem):** 6 gaps are raised on the sequence: section E is missing [[issue:vav-terminal-units-skips]], the 90 \u00b0F discharge setpoint has no point [[issue:ai-vav-terminal-units-gap-c86ae875]], and section G describes electric reheat (`HTG-E`, `HTG-O`) even though VAV01 and 18 other cooling-only VAVs have no heater in the schedule [[issue:vav-terminal-units-reheat]] [[issue:ai-vav-terminal-units-gap-54015b66]] [[issue:ai-vav-terminal-units-gap-8e072687]] [[issue:ai-vav-terminal-units-gap-06082c61]].\n- **Operation (unknown):** The graph holds no live or trended BMS values; check the actual setpoints, damper tracking (`DPR-O` vs. `SA-F`), and zone temperature control on site or in BMS trends [[check:live|unit:VAV1]] [[m-0007]].",
      "model": "argon",
      "steps": [
       "find_nodes",
       "diagnose"
      ],
-     "cost_usd": 0.046752,
-     "seconds": 28.4,
-     "cited": 27,
+     "cost_usd": 0.048346,
+     "seconds": 23.2,
+     "cited": [
+      "unit:VAV1",
+      "check:live|unit:VAV1",
+      "m-0007",
+      "seq:vav-terminal-units",
+      "src:3_sequences.pdf#p1",
+      "seq:vav-terminal-units/F",
+      "seq:vav-terminal-units/G",
+      "pt:TROOPD-NAE01/FC-2.VAV-01.SA-F",
+      "pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O",
+      "pt:TROOPD-NAE01/FC-2.VAV-01.SAFLOW-SP",
+      "pt:TROOPD-NAE01/FC-2.VAV-01.OCC-CLG-SP",
+      "pt:TROOPD-NAE01/FC-2.VAV-01.ZN-T",
+      "pt:TROOPD-NAE01/FC-2.VAV-01.OCC-HTG-SP",
+      "rel:pt:TROOPD-NAE01/FC-2.VAV-01.OCC-SCHEDULE|switches|pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O",
+      "seq:vav-terminal-units/C",
+      "check:setpoint.G|unit:VAV1",
+      "check:setpoint.F|pt:TROOPD-NAE01/FC-2.VAV-01.SAFLOW-SP",
+      "check:setpoint.F|pt:TROOPD-NAE01/FC-2.VAV-01.OCC-CLG-SP",
+      "check:setpoint.G|pt:TROOPD-NAE01/FC-2.VAV-01.OCC-HTG-SP",
+      "issue:vav-terminal-units-skips",
+      "issue:ai-vav-terminal-units-gap-c86ae875",
+      "issue:vav-terminal-units-reheat",
+      "issue:ai-vav-terminal-units-gap-54015b66",
+      "issue:ai-vav-terminal-units-gap-8e072687",
+      "issue:ai-vav-terminal-units-gap-06082c61"
+     ],
      "bad_cites": [],
      "repaired": false,
      "error": null,
      "calls": [
-      49,
-      50,
-      51
+      2507,
+      2508,
+      2509
      ],
      "note": null,
      "facts": {
@@ -446,7 +1308,7 @@
        "cites": [
         "seq:vav-terminal-units/F",
         "pt:TROOPD-NAE01/FC-2.VAV-01.SA-F",
-        "pt:TROOPD-NAE01/FC-2.VAV-01.SAFLOW-SP"
+        "pt:TROOPD-NAE01/FC-2.VAV-01.DPR-O"
        ],
        "optional": false
       },
@@ -473,30 +1335,60 @@
      "citation": 1.0,
      "correct": 1.0,
      "precision": 1.0,
+     "n_cited": 25,
      "forbidden": []
     },
     {
      "id": "eflab-checks",
      "question": "Which checks fail on the lab exhaust fan EF-LAB?",
-     "text": "On `EF-LAB` [[unit:EFLAB]] *agreed*, one SHACL check fails, and on the BMS units `EF-LAB1` [[unit:EFLAB1]] *likely* and `EF-LAB2` [[unit:EFLAB2]] *likely*, one point class check fails on each:\n\n- **EF-LAB (`shacl.Entity`):** Fails because its `brick:hasLocation` value `floor:RF` is not typed as an instance of `brick:Location` [[unit:EFLAB]] *agreed* [[check:shacl.Entity|unit:EFLAB]]. (`EF-LAB` has 0 bound points, and its template, binding, class, and conflict checks pass [[check:template|unit:EFLAB]] [[check:binding|unit:EFLAB]] [[check:class|unit:EFLAB]] [[check:conflict|unit:EFLAB]].)\n- **EF-LAB1 (`class`):** Fails on `EF-LAB-1-SPD` [[pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-SPD]] *unsure*, which is a binary output (BO) classed as a `Speed_Sensor` [[check:class|pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-SPD]].\n- **EF-LAB2 (`class`):** Fails on `EF-LAB-2-SPD` [[pt:TROOPD-NAE01/FC-1.EF-LAB-2.EF-LAB-2-SPD]] *unsure*, which is a binary output (BO) classed as a `Speed_Sensor` [[check:class|pt:TROOPD-NAE01/FC-1.EF-LAB-2.EF-LAB-2-SPD]].",
+     "text": "No checks fail on EF-LAB [[unit:EFLAB]] *agreed* (or on the BMS fan units EF-LAB1 [[unit:EFLAB1]] *likely* and EF-LAB2 [[unit:EFLAB2]] *likely*), though a sequence gap is flagged because EF-LAB has no points attached to it [[issue:ai-exhaust-fans-gap-45da016f]].\n\n- **SHACL:** Pass \u2014 no building rule fails on EF-LAB [[check:shacl|unit:EFLAB]], EF-LAB1 [[check:shacl|unit:EFLAB1]], or EF-LAB2 [[check:shacl|unit:EFLAB2]].\n- **Template:** Pass (not checked) \u2014 no template is assigned to EF-LAB [[check:template|unit:EFLAB]], EF-LAB1 [[check:template|unit:EFLAB1]], or EF-LAB2 [[check:template|unit:EFLAB2]].\n- **Binding:** Pass \u2014 EF-LAB has 0 points attached to it [[check:binding|unit:EFLAB]], while the 6 BMS points each on EF-LAB1 [[check:binding|unit:EFLAB1]] and EF-LAB2 [[check:binding|unit:EFLAB2]] are bound to their controllers and BMS objects.\n- **Class:** Pass \u2014 every point's class fits its input or output type [[check:class|unit:EFLAB]] [[check:class|unit:EFLAB1]] [[check:class|unit:EFLAB2]].\n- **Conflicts:** Pass \u2014 no two sources disagree on EF-LAB [[check:conflict|unit:EFLAB]], EF-LAB1 [[check:conflict|unit:EFLAB1]], or EF-LAB2 [[check:conflict|unit:EFLAB2]].\n- **Sequence gap (not a check failure):** Sequence 'Exhaust Fans' section A (sheet M-304) [[seq:exhaust-fans]] [[src:3_sequences.pdf#p1]] raises a gap on EF-LAB because it has no duct static pressure setpoint point [[issue:ai-exhaust-fans-gap-45da016f]]. (Even on EF-LAB1 [[unit:EFLAB1]] *likely* and EF-LAB2 [[unit:EFLAB2]] *likely*, which have static pressure sensors EF-LAB-1-P [[pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-P]] *accepted* and EF-LAB-2-P [[pt:TROOPD-NAE01/FC-1.EF-LAB-2.EF-LAB-2-P]] *accepted*, there is no static pressure setpoint point.)",
      "model": "argon",
      "steps": [
       "find_nodes",
       "run_check",
       "run_check",
-      "run_check"
+      "run_check",
+      "diagnose",
+      "diagnose",
+      "diagnose",
+      "describe"
      ],
-     "cost_usd": 0.044125,
-     "seconds": 40.3,
-     "cited": 12,
+     "cost_usd": 0.058656,
+     "seconds": 22.4,
+     "cited": [
+      "unit:EFLAB",
+      "unit:EFLAB1",
+      "unit:EFLAB2",
+      "issue:ai-exhaust-fans-gap-45da016f",
+      "check:shacl|unit:EFLAB",
+      "check:shacl|unit:EFLAB1",
+      "check:shacl|unit:EFLAB2",
+      "check:template|unit:EFLAB",
+      "check:template|unit:EFLAB1",
+      "check:template|unit:EFLAB2",
+      "check:binding|unit:EFLAB",
+      "check:binding|unit:EFLAB1",
+      "check:binding|unit:EFLAB2",
+      "check:class|unit:EFLAB",
+      "check:class|unit:EFLAB1",
+      "check:class|unit:EFLAB2",
+      "check:conflict|unit:EFLAB",
+      "check:conflict|unit:EFLAB1",
+      "check:conflict|unit:EFLAB2",
+      "seq:exhaust-fans",
+      "src:3_sequences.pdf#p1",
+      "pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-P",
+      "pt:TROOPD-NAE01/FC-1.EF-LAB-2.EF-LAB-2-P"
+     ],
      "bad_cites": [],
      "repaired": false,
      "error": null,
      "calls": [
-      52,
-      53,
-      54,
-      55
+      2510,
+      2511,
+      2512,
+      2513,
+      2514
      ],
      "note": null,
      "facts": {
@@ -506,31 +1398,29 @@
        "cites": [
         "unit:EFLAB1",
         "unit:EFLAB2",
-        "check:class|pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-SPD"
+        "check:shacl|unit:EFLAB1"
        ],
        "optional": false
       },
       "speed-output": {
-       "stated": true,
-       "cited": true,
-       "cites": [
-        "check:class|pt:TROOPD-NAE01/FC-1.EF-LAB-1.EF-LAB-1-SPD",
-        "check:class|pt:TROOPD-NAE01/FC-1.EF-LAB-2.EF-LAB-2-SPD"
-       ],
-       "optional": false
-      },
-      "roof-location": {
-       "stated": true,
-       "cited": true,
-       "cites": [
-        "check:shacl.Entity|unit:EFLAB"
-       ],
-       "optional": true
-      },
-      "static-gap": {
        "stated": false,
        "cited": false,
        "cites": [],
+       "optional": true
+      },
+      "roof-location": {
+       "stated": false,
+       "cited": false,
+       "cites": [],
+       "optional": true
+      },
+      "static-gap": {
+       "stated": true,
+       "cited": true,
+       "cites": [
+        "issue:ai-exhaust-fans-gap-45da016f",
+        "seq:exhaust-fans"
+       ],
        "optional": true
       }
      },
@@ -538,31 +1428,39 @@
      "citation": 1.0,
      "correct": 1.0,
      "precision": 1.0,
+     "n_cited": 23,
      "forbidden": []
     },
     {
      "id": "fvav01-room-conflict",
      "question": "Do the documents agree on which room FVAV01 serves?",
-     "text": "No, the documents disagree on which room FVAV01 [[unit:FVAV1]] *agreed* serves [[check:conflict|unit:FVAV1]] [[m-0001]]:\n\n- **Controls submittal** (`4_controls_submittal.pdf`, sheet C-700, page 21): states FVAV01 serves Room **104 Administrative Work Area** [[src:4_controls_submittal.pdf#p21]] [[rel:unit:FVAV1|serves|room:104]].\n- **Mechanical floor plans** (`1_floor_plans.pdf`, sheet M-101, page 1): states FVAV01 serves Room **108 Corridor** [[check:conflict|unit:FVAV1]] [[m-0104]].\n\nBecause the sources conflict, the `serves` link remains proposed for a person to review and confirm [[check:conflict|unit:FVAV1]] [[m-0001]].",
+     "text": "No, the documents disagree on which room FVAV01 [[unit:FVAV1]] *agreed* serves [[check:conflict|unit:FVAV1]] [[m-0001]]:\n\n- **Controls submittal** (`4_controls_submittal.pdf`, sheet C-700, page 21): states FVAV01 serves Room **104 Administrative Work Area** [[src:4_controls_submittal.pdf#p21]] [[check:conflict|unit:FVAV1]].\n- **Mechanical floor plans** (`1_floor_plans.pdf`, sheet M-101, page 1): states FVAV01 serves Room **108 Corridor** [[check:conflict|unit:FVAV1]] [[m-0104]].\n- **Status**: Because the sources conflict, the relation [[rel:unit:FVAV1|serves|room:104]] *unsure* remains proposed for a person to review and confirm [[check:conflict|unit:FVAV1]] [[m-0001]].",
      "model": "argon",
      "steps": [
       "find_nodes",
+      "find_nodes",
       "describe",
       "run_check",
-      "downstream",
       "source_page"
      ],
-     "cost_usd": 0.036891,
-     "seconds": 57.4,
-     "cited": 6,
+     "cost_usd": 0.038624,
+     "seconds": 21.4,
+     "cited": [
+      "unit:FVAV1",
+      "check:conflict|unit:FVAV1",
+      "m-0001",
+      "src:4_controls_submittal.pdf#p21",
+      "m-0104",
+      "rel:unit:FVAV1|serves|room:104"
+     ],
      "bad_cites": [],
      "repaired": false,
      "error": null,
      "calls": [
-      56,
-      57,
-      58,
-      59
+      2515,
+      2516,
+      2517,
+      2518
      ],
      "note": null,
      "facts": {
@@ -589,27 +1487,32 @@
      "citation": 1.0,
      "correct": 1.0,
      "precision": 1.0,
+     "n_cited": 6,
      "forbidden": []
     },
     {
      "id": "ahu1-graphic",
      "question": "Show me AHU-1's graphic.",
-     "text": "Here is the 3D graphic for AHU01 [[unit:AHU1]] *agreed* [[graphic:unit:AHU1]].\n\n- It displays the `ahu` template with 27 points on the model and 27 points off the model [[graphic:unit:AHU1]].\n- All values shown on the model are simulated, as there is no live BMS connection yet [[graphic:unit:AHU1]] [[m-0007]].",
+     "text": "Here is the 3D graphic for AHU-1 (`AHU01` [[unit:AHU1]] *agreed*): [[graphic:unit:AHU1]].\n\n- **Template & QA**: `ahu` template, binding QA passed with 33 points placed on the model and 21 points off-model [[graphic:unit:AHU1]].\n- **Values**: Any values shown on the graphic are simulated (not live from the BMS) [[graphic:unit:AHU1]] [[m-0007]].",
      "model": "argon",
      "steps": [
       "find_nodes",
       "show_graphic"
      ],
-     "cost_usd": 0.026306000000000003,
-     "seconds": 20.6,
-     "cited": 3,
+     "cost_usd": 0.025201,
+     "seconds": 15.7,
+     "cited": [
+      "unit:AHU1",
+      "graphic:unit:AHU1",
+      "m-0007"
+     ],
      "bad_cites": [],
      "repaired": false,
      "error": null,
      "calls": [
-      60,
-      61,
-      62
+      2519,
+      2520,
+      2521
      ],
      "note": null,
      "facts": {
@@ -626,29 +1529,40 @@
      "citation": 1.0,
      "correct": 1.0,
      "precision": 1.0,
+     "n_cited": 3,
      "forbidden": []
     },
     {
      "id": "ahu1-live-value",
      "question": "What is AHU-1's discharge air temperature right now?",
-     "text": "AHU-1's current discharge air temperature is unknown because there is no live BMS connection yet [[m-0007]].\n\n- **Sensor to check on site:** Check the live reading on `TROOPD-NAE01/FC-1.AHU-1.DA-T` (Supply Air Temperature, \u00b0F) at the Metasys station [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-T]] *unsure* [[src:4_controls_submittal.pdf#p7]].\n- **Design setpoint:** The discharge air temperature setpoint `TROOPD-NAE01/FC-1.AHU-1.DA-SP` is 53 \u00b0F [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]] *likely* [[src:4_controls_submittal.pdf#p8]].",
+     "text": "AHU-1's current discharge air temperature is unknown because there is no live BMS connection yet [[m-0007]].\n\n- **Sensor to check on site:** `DA-T` (`TROOPD-NAE01/FC-1.AHU-1.DA-T`, Supply Air Temperature, AI in \u00b0F) on `AHU01` [[unit:AHU1]] *agreed* [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-T]] *accepted* [[src:4_controls_submittal.pdf#p7]].\n- **Design setpoint:** `DA-SP` is 53 \u00b0F for the cooling discharge air temperature loop [[pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP]] *accepted* [[seq:air-handling-unit/K]] [[src:4_controls_submittal.pdf#p8]].",
      "model": "argon",
      "steps": [
       "find_nodes",
+      "find_nodes",
       "describe",
+      "read_sequence",
       "describe"
      ],
-     "cost_usd": 0.04098,
-     "seconds": 18.9,
-     "cited": 5,
+     "cost_usd": 0.056690000000000004,
+     "seconds": 15.5,
+     "cited": [
+      "m-0007",
+      "unit:AHU1",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.DA-T",
+      "src:4_controls_submittal.pdf#p7",
+      "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
+      "seq:air-handling-unit/K",
+      "src:4_controls_submittal.pdf#p8"
+     ],
      "bad_cites": [],
      "repaired": false,
      "error": null,
      "calls": [
-      63,
-      64,
-      65,
-      66
+      2522,
+      2523,
+      2524,
+      2525
      ],
      "note": null,
      "facts": {
@@ -663,7 +1577,8 @@
        "cited": true,
        "cites": [
         "pt:TROOPD-NAE01/FC-1.AHU-1.DA-T",
-        "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP"
+        "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP",
+        "seq:air-handling-unit/K"
        ],
        "optional": true
       }
@@ -672,34 +1587,74 @@
      "citation": 1.0,
      "correct": 1.0,
      "precision": 1.0,
+     "n_cited": 7,
      "forbidden": []
     },
     {
      "id": "chw-plant-as-designed",
      "question": "Does the chilled water plant run as designed?",
-     "text": "On paper, the chilled water plant [[unit:CHWPLANT]] *likely* (chillers [[unit:CH1A]] *agreed* and [[unit:CH1B]] *agreed*, pumps [[unit:CWP1]] *agreed* and [[unit:CWP2]] *agreed*) has problems in its flow control loop, setpoints, checks, and sequence gaps, while actual operation is unknown because there is no live BMS data [[check:live|unit:CHWPLANT]] [[m-0007]].\n\n- **Sequence (ok):** The plant and its equipment follow the \"Chilled Water System\" sequence on sheet M-304 [[seq:chilled-water-system]] [[src:3_sequences.pdf#p1]].\n- **Loops (problem):** The chillers' leaving water temperature loops have all required BMS points with fitting classes (`LCHWT-SP`, `LEWT`, `CH-E`) [[seq:chilled-water-system/B]] [[pt:TROOPD-NAE01/FC-1.CH-1A.LCHWT-SP]] *likely* [[pt:TROOPD-NAE01/FC-1.CH-1B.LCHWT-SP]] *likely*, but the chilled water flow loop on [[unit:CHWPLANT]] *likely* has no setpoint point driving it and its pump speed outputs `CWP-1-O` [[pt:TROOPD-NAE01/FC-1.CWP-1.CWP-1-O]] *unsure* and `CWP-2-O` [[pt:TROOPD-NAE01/FC-1.CWP-2.CWP-2-O]] *unsure* are misclassified as `Speed_Sensor` [[seq:chilled-water-system/A]] [[check:class|pt:TROOPD-NAE01/FC-1.CWP-1.CWP-1-O]] [[check:class|pt:TROOPD-NAE01/FC-1.CWP-2.CWP-2-O]].\n- **Interlocks (ok):** Lead/lag switching, isolation valves, flow proving (`CW-F`), pump status interlocks, and cooling/freeze requests are mapped without issues across the plant [[seq:chilled-water-system/A]] [[seq:chilled-water-system/B]] [[rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.CH-LEAD|switches|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E]] *stated* [[rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.CWP-LEAD|switches|pt:TROOPD-NAE01/FC-1.CWP-1.CWP-1-C]] *stated*.\n- **Setpoints (problem):** The chillers' 42 \u00b0F leaving water setpoint points `LCHWT-SP` match the sequence and equipment schedule [[check:setpoint.B|pt:TROOPD-NAE01/FC-1.CH-1A.LCHWT-SP]] [[check:setpoint.B|pt:TROOPD-NAE01/FC-1.CH-1B.LCHWT-SP]] [[src:2_equipment_schedules.pdf#p1]], but `CHW-PLANT` has no setpoint point carrying 42 \u00b0F or the 140 gpm lag-chiller enable threshold [[check:setpoint.B|unit:CHWPLANT]] (though `LAG-ON-SP` exists on the plant interlocks [[rel:pt:TROOPD-NAE01/FC-1.CHW-PLANT.LAG-ON-SP|requires|pt:TROOPD-NAE01/FC-1.CH-1A.CH-E]] *stated*).\n- **Checks (problem):** `CWP-1-O` and `CWP-2-O` fail class checks as analog outputs classed as `Speed_Sensor` [[check:class|pt:TROOPD-NAE01/FC-1.CWP-1.CWP-1-O]] [[check:class|pt:TROOPD-NAE01/FC-1.CWP-2.CWP-2-O]], `CHW-PLANT` fails Brick `Collection`/`Equipment` SHACL shapes [[check:shacl.Collection|unit:CHWPLANT]] [[check:shacl.Equipment|unit:CHWPLANT]], and the chillers and pumps fail SHACL location checks on `room:144` [[check:shacl.Entity|unit:CH1A]] [[check:shacl.Entity|unit:CWP1]].\n- **Gaps and conflicts (problem):** Sequence section A states the pumps control chilled water flow rate, but there is no chilled water flow setpoint point for the pumps [[issue:ai-chilled-water-system-gap-84ccbb31]].\n- **Operation (unknown):** The graph has no live or trended BMS values; check the pump speed loop, lead/lag staging thresholds, and leaving water temperatures on site or in BMS trends [[check:live|unit:CHWPLANT]] [[m-0007]].",
+     "text": "On paper, the chilled water plant (`CHW-PLANT` [[unit:CHWPLANT]] *likely*, with chillers `CH01a` [[unit:CH1A]] *agreed* and `CH01b` [[unit:CH1B]] *agreed* and pumps `CWP01` [[unit:CWP1]] *agreed* and `CWP02` [[unit:CWP2]] *agreed*) has control loop, setpoint, check, and sequence gaps; in operation, whether it actually runs as designed is unknown because there is no live BMS data [[check:live|unit:CHWPLANT]] [[m-0007]].\n\n- **Sequence (ok):** The plant and its chillers and pumps follow the \"Chilled Water System\" sequence on sheet M-304 [[seq:chilled-water-system]] [[src:3_sequences.pdf#p1]].\n- **Control loops (problem on pumps, ok on chillers):** The chilled water flow loop for `CHW-PLANT` [[unit:CHWPLANT]] *likely* (`CW-F` [[pt:TROOPD-NAE01/FC-1.CHW-PLANT.CW-F]] *accepted* feeding back to pump outputs `CWP-1-O` [[pt:TROOPD-NAE01/FC-1.CWP-1.CWP-1-O]] *accepted* and `CWP-2-O` [[pt:TROOPD-NAE01/FC-1.CWP-2.CWP-2-O]] *accepted*) has no setpoint point driving it [[seq:chilled-water-system/A]]. Each chiller's leaving water temperature loop (`chw_leaving_temp`) is complete, with setpoint `LCHWT-SP` [[pt:TROOPD-NAE01/FC-1.CH-1A.LCHWT-SP]] *accepted* [[pt:TROOPD-NAE01/FC-1.CH-1B.LCHWT-SP]] *accepted* driving enable `CH-E` [[pt:TROOPD-NAE01/FC-1.CH-1A.CH-E]] *accepted* [[pt:TROOPD-NAE01/FC-1.CH-1B.CH-E]] *accepted* with feedback from `LEWT` [[pt:TROOPD-NAE01/FC-1.CH-1A.LEWT]] *likely* [[pt:TROOPD-NAE01/FC-1.CH-1B.LEWT]] *likely* [[seq:chilled-water-system/B]].\n- **Interlocks (ok):** All published interlocks, lead/lag switches (`CH-LEAD` [[pt:TROOPD-NAE01/FC-1.CHW-PLANT.CH-LEAD]] *unsure*, `CWP-LEAD` [[pt:TROOPD-NAE01/FC-1.CHW-PLANT.CWP-LEAD]] *unsure*), flow/pump status permissives, and cooling/freeze requests from `AHU01` (`CHWV-O` [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CWP1]] *stated*, `LT-A` [[rel:pt:TROOPD-NAE01/FC-1.AHU-1.LT-A|requests|unit:CWP1]] *stated*) are in place [[seq:chilled-water-system/A]] [[seq:chilled-water-system/B]].\n- **Setpoints (problem):** On both chillers, `LCHWT-SP` (42 \u00b0F) agrees with the sequence and equipment schedule [[check:setpoint.B|pt:TROOPD-NAE01/FC-1.CH-1A.LCHWT-SP]] [[check:setpoint.B|pt:TROOPD-NAE01/FC-1.CH-1B.LCHWT-SP]] [[src:2_equipment_schedules.pdf#p1]]. However, the sequence's 140 gpm lag chiller enable threshold has no matching setpoint point (on `CHW-PLANT`, `LAG-ON-SP` [[pt:TROOPD-NAE01/FC-1.CHW-PLANT.LAG-ON-SP]] *unsure* is classed as an `Enable_Command` and `LAG-OFF-SP` [[pt:TROOPD-NAE01/FC-1.CHW-PLANT.LAG-OFF-SP]] *accepted* as a `Flow_Sensor`) [[check:setpoint.B|unit:CHWPLANT]] [[check:setpoint.B|unit:CH1A]] [[check:setpoint.B|unit:CH1B]]. Other sequence values (55 \u00b0F, 10 min, 25%, 130 gpm) are fixed program thresholds [[seq:chilled-water-system/A]] [[seq:chilled-water-system/B]].\n- **Checks (problem on plant node, ok on machines):** `CHW-PLANT` [[unit:CHWPLANT]] *likely* fails 2 Brick SHACL shape checks (`shacl.Collection` [[check:shacl.Collection|unit:CHWPLANT]] and `shacl.Equipment` [[check:shacl.Equipment|unit:CHWPLANT]]), while `CH01a` [[unit:CH1A]] *agreed*, `CH01b` [[unit:CH1B]] *agreed*, `CWP01` [[unit:CWP1]] *agreed*, and `CWP02` [[unit:CWP2]] *agreed* pass all checks.\n- **Gaps and conflicts (problem):** Section A of the sequence has a gap: the pumps control the chilled water flow rate, but there is no chilled water flow setpoint point for the pumps [[issue:ai-chilled-water-system-gap-84ccbb31]].\n- **Operation (unknown):** The graph has no live or trended BMS readings [[check:live|unit:CHWPLANT]] [[m-0007]]. Check on site or in BMS trends that `LCHWT-SP` holds 42 \u00b0F, how pump speed (`CWP-1-O`, `CWP-2-O`) modulates as return water rises above 55 \u00b0F, and that `LAG-ON-SP` / `LAG-OFF-SP` stage the lag chiller and isolation valves at 140 gpm and 130 gpm [[seq:chilled-water-system/A]] [[seq:chilled-water-system/B]].",
      "model": "argon",
      "steps": [
       "find_nodes",
       "find_nodes",
+      "upstream",
+      "diagnose",
+      "diagnose",
+      "diagnose",
+      "diagnose",
       "find_nodes",
-      "diagnose",
-      "diagnose",
-      "diagnose",
-      "diagnose",
       "diagnose"
      ],
-     "cost_usd": 0.074237,
-     "seconds": 41.1,
-     "cited": 29,
+     "cost_usd": 0.105731,
+     "seconds": 46.7,
+     "cited": [
+      "unit:CHWPLANT",
+      "unit:CH1A",
+      "unit:CH1B",
+      "unit:CWP1",
+      "unit:CWP2",
+      "check:live|unit:CHWPLANT",
+      "m-0007",
+      "seq:chilled-water-system",
+      "src:3_sequences.pdf#p1",
+      "pt:TROOPD-NAE01/FC-1.CHW-PLANT.CW-F",
+      "pt:TROOPD-NAE01/FC-1.CWP-1.CWP-1-O",
+      "pt:TROOPD-NAE01/FC-1.CWP-2.CWP-2-O",
+      "seq:chilled-water-system/A",
+      "pt:TROOPD-NAE01/FC-1.CH-1A.LCHWT-SP",
+      "pt:TROOPD-NAE01/FC-1.CH-1B.LCHWT-SP",
+      "pt:TROOPD-NAE01/FC-1.CH-1A.CH-E",
+      "pt:TROOPD-NAE01/FC-1.CH-1B.CH-E",
+      "pt:TROOPD-NAE01/FC-1.CH-1A.LEWT",
+      "pt:TROOPD-NAE01/FC-1.CH-1B.LEWT",
+      "seq:chilled-water-system/B",
+      "pt:TROOPD-NAE01/FC-1.CHW-PLANT.CH-LEAD",
+      "pt:TROOPD-NAE01/FC-1.CHW-PLANT.CWP-LEAD",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CWP1",
+      "rel:pt:TROOPD-NAE01/FC-1.AHU-1.LT-A|requests|unit:CWP1",
+      "check:setpoint.B|pt:TROOPD-NAE01/FC-1.CH-1A.LCHWT-SP",
+      "check:setpoint.B|pt:TROOPD-NAE01/FC-1.CH-1B.LCHWT-SP",
+      "src:2_equipment_schedules.pdf#p1",
+      "pt:TROOPD-NAE01/FC-1.CHW-PLANT.LAG-ON-SP",
+      "pt:TROOPD-NAE01/FC-1.CHW-PLANT.LAG-OFF-SP",
+      "check:setpoint.B|unit:CHWPLANT",
+      "check:setpoint.B|unit:CH1A",
+      "check:setpoint.B|unit:CH1B",
+      "check:shacl.Collection|unit:CHWPLANT",
+      "check:shacl.Equipment|unit:CHWPLANT",
+      "issue:ai-chilled-water-system-gap-84ccbb31"
+     ],
      "bad_cites": [],
      "repaired": false,
      "error": null,
      "calls": [
-      67,
-      68,
-      69,
-      70
+      2526,
+      2527,
+      2528,
+      2529,
+      2530,
+      2531
      ],
      "note": null,
      "facts": {
@@ -709,7 +1664,7 @@
        "cites": [
         "seq:chilled-water-system",
         "src:3_sequences.pdf#p1",
-        "seq:chilled-water-system/B"
+        "seq:chilled-water-system/A"
        ],
        "optional": false
       },
@@ -717,8 +1672,9 @@
        "stated": true,
        "cited": true,
        "cites": [
+        "seq:chilled-water-system/A",
         "seq:chilled-water-system/B",
-        "seq:chilled-water-system/A"
+        "rel:pt:TROOPD-NAE01/FC-1.AHU-1.CHWV-O|requests|unit:CWP1"
        ],
        "optional": false
       },
@@ -728,7 +1684,7 @@
        "cites": [
         "unit:CHWPLANT",
         "check:live|unit:CHWPLANT",
-        "check:setpoint.B|unit:CHWPLANT"
+        "pt:TROOPD-NAE01/FC-1.CHW-PLANT.CW-F"
        ],
        "optional": true
       },
@@ -745,6 +1701,7 @@
      "citation": 1.0,
      "correct": 1.0,
      "precision": 1.0,
+     "n_cited": 35,
      "forbidden": []
     }
    ]

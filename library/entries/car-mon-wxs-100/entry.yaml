@@ -1,0 +1,36 @@
+id: car-mon-wxs-100
+kind: model
+manufacturer: Car-Mon
+family: fume_hood
+model_family: Car-Mon WXS-100
+brick_class: Equipment
+template: null
+model_codes:
+- WXS-100
+capacity: {}
+protocols: []
+bacnet_vendor_id: null
+status: proposed
+approved_by: null
+proposed_by:
+  method: rule
+  by: 'seed: equipment schedule'
+  date: '2026-11-28'
+seen_in:
+- project: itd_d1_lab
+  unit: SN-1
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: SN-3
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: SN-4
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+- project: itd_d1_lab
+  unit: SN-5
+  file: ITD_schedules_M5.0-M5.3.pdf
+  page: 1
+notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'

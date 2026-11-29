@@ -34,6 +34,13 @@ SETS = {
     "learning": ["alpha/names_paths"],  # the learning loop (W10): its own module, scoring/learning.py
 }
 HELD_OUT = {"liberty_boe"}
+# The bake-off's default models (plan-delivery §6.8 item 2): the strongest of both families, then the vote. A model
+# this GCP project has not enabled is skipped after one failed call and the report says why.
+BAKEOFF = {
+    "point_class": ["opus", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
+    "plan_meaning": ["opus", "argon", "hydrogen"],
+    "sequence_read": ["opus", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
+}
 
 
 def _km():
@@ -217,7 +224,7 @@ def point_class_questions(source: str) -> list[dict]:
                  "items": [(f["data"].get("device"), gt[f["data"]["ref"]]["brick_class"], f["data"].get("class"),
                             f["id"]) for f in q.facts if f["data"]["ref"] in gt and gt[f["data"]["ref"]]["brick_class"]]}
                 for q in qs]
-    from ..mapper.llm import class_definition
+    from ..mapper.llm import class_definition, widen
     items, _ = mapper_items(source)
     run = _CACHE[("mapper", source)]
     rec = {f"pt:{r.source_id}": r for r in run["records"]}
@@ -234,9 +241,10 @@ def point_class_questions(source: str) -> list[dict]:
             continue
         r, guess = rec[i["id"]], run["guesses"][i["id"]]
         eq = groups.get(member.get(i["id"], ""))
-        cands = [c for c, _ in guess.alternatives]
-        if not cands:
+        if not guess.alternatives:
             continue
+        # As the mapper asks (pipeline.py): the rules' class, its runners-up, then what the template adds (widen).
+        cands = widen(m.km, [i["cls"], *(c for c, _ in guess.alternatives)], eq.template if eq else None)
         values = {"name": r.name, "path": r.path or "(none)", "equipment_class": (eq.cls if eq else None) or "(unknown)",
                   "candidates": "\n".join(f"- {c}" + (f": {d}" if (d := class_definition(m.km, c)) else "")
                                           for c in cands), "candidate_list": cands}
@@ -340,6 +348,38 @@ def _ask_all(qs: list[dict], model: str, router, store, log, source: str, batch:
     return [first, *rest]
 
 
+def vote_members(model: str, router) -> list[str]:
+    """The two models of a vote row: "vote:argon+hydrogen" as named, "vote" the strongest enabled pair."""
+    from ..ai.jobs import vote_pair
+    return model.split(":", 1)[1].split("+") if ":" in model else vote_pair("point_class", router)
+
+
+def _vote_answers(qs, model, router, store, log, source) -> tuple[str, list[dict]]:
+    """A vote's answer per question, from each member's own answers (asked, or reused): `combine_votes`, with the
+    members' cost and time added up."""
+    from ..ai.jobs import combine_votes
+
+    pair = vote_members(model, router)
+    name = "vote:" + "+".join(pair)
+    per = {m: _ask_all(qs, m, router, store, log, source) for m in pair}
+    out = []
+    for n in range(len(qs)):
+        mine = {m: per[m][n] for m in pair}
+        if any(a.get("not_enabled") for a in mine.values()):
+            out.append(next(a for a in mine.values() if a.get("not_enabled")))
+            continue
+        outs = {m: (None if a.get("error") else {"class": a.get("class"), "confidence": a.get("confidence", 0.0),
+                                                 "why": ""}) for m, a in mine.items()}
+        v = combine_votes("point_class", outs)
+        out.append({"class": v["class"], "confidence": v["confidence"], "vote": v["vote"],
+                    "cost_usd": sum(a.get("cost_usd", 0.0) for a in mine.values()),
+                    "latency_s": sum(a.get("latency_s", 0.0) for a in mine.values()),
+                    "calls": sum(a.get("calls", 0) for a in mine.values()),
+                    "cached": all(a.get("cached") for a in mine.values()),
+                    **({"error": "both voters failed"} if all(o is None for o in outs.values()) else {})})
+    return name, out
+
+
 def point_class_items(source: str, model: str, router, store, log=print, max_questions: int | None = None
                       ) -> tuple[list[dict], dict]:
     qs = _cache(("pcq", source), lambda: point_class_questions(source))
@@ -347,7 +387,10 @@ def point_class_items(source: str, model: str, router, store, log=print, max_que
         qs = qs[:max_questions]
     items, cost = [], {"items": 0, "points": 0, "questions": len(qs), "calls": 0, "usd": 0.0, "seconds": 0.0,
                        "asked": 0, "cached": 0, "failed": 0, "none": 0}
-    answers = _ask_all(qs, model, router, store, log, source)
+    if model.startswith("vote"):
+        model, answers = _vote_answers(qs, model, router, store, log, source)
+    else:
+        answers = _ask_all(qs, model, router, store, log, source)
     caller = "intake" if source == "troop_d" else "mapper"
     for n, (q, a) in enumerate(zip(qs, answers), 1):
         if a.get("not_enabled"):
@@ -365,12 +408,83 @@ def point_class_items(source: str, model: str, router, store, log=print, max_que
             raw = a.get("confidence", 0.0) if a.get("class") else 0.0
             # One answer is one observation of the model, whatever number of typicals it is applied to: the folds
             # split by question, so copies of one answer never sit on both sides.
-            items.append(_item(raw, cls, true, cal.model_keys(model, caller), f"{source}:{q['key']}", unit=group,
+            keys = (cal.vote_keys(model, a["vote"]["agree"], caller) if a.get("vote")
+                    else cal.model_keys(model, caller))
+            items.append(_item(raw, cls, true, keys, f"{source}:{q['key']}", unit=group,
                                id=fid, rule_cls=rule_cls, set=source, model=model,
-                               answered=bool(a.get("class")), reachable=true in q["candidates"], fixed=False))
+                               answered=bool(a.get("class")), reachable=true in q["candidates"], fixed=False,
+                               agree=(a.get("vote") or {}).get("agree")))
     _save_answers()
     cost["items"] = cost["points"] = len(items)
     return items, cost
+
+
+# the whole system: rules, then the model on what the rules leave -------------------------------------------------
+
+def _rules_heldout(source: str) -> tuple[list[dict], list[float]]:
+    """The rules' items on a set and their held-out calibrated confidences (as the mapper or intake job scores them)."""
+    def run():
+        items = intake_items(source)[0] if source == "troop_d" else mapper_items(source)[0]
+        return items, _heldout("intake" if source == "troop_d" else "mapper", items)
+    return _cache(("rules_held", source), run)
+
+
+def system_row(source: str, model: str, model_items: list[dict], held: dict) -> dict:
+    """Every point of a set as the app delivers it: the rules' class where the rules are sure (auto-accepted), the
+    model's answer where it was asked (rules' class when it said none). Confidences are held-out calibrated; one
+    model's answer is capped below auto-accept (AI_CAP), a vote's agreement may pass it (VOTE_CAP), a split never
+    does (SPLIT_CAP), as intake/point_ai.py applies them.
+
+    machine    exact share over all points: what the machine gets right on its own
+    auto       the points confirmed with no person (calibrated confidence at or above auto-accept), and how many are
+               right: the auto-accept band's accuracy
+    review     the rest: proposals a person reviews
+    narrower   wrong against the key but a subclass of the key's class: the key is coarser than the answer (Alpha's
+               answer key comes from Haystack tags, which cannot say "position" or "run")"""
+    from collections import Counter
+
+    from ..ai.jobs import SPLIT_CAP
+    from ..intake.point_ai import AI_CAP, VOTE_CAP
+
+    rules, rules_conf = _rules_heldout(source)
+    asked = {i["id"]: i for i in model_items}
+    accept = auto_accept()
+    finals = []
+    for r, rc in zip(rules, rules_conf):
+        mi = asked.get(r["id"])
+        if mi is None or not mi["answered"]:
+            finals.append((r["cls"], r["true"], rc if mi is None else min(rc, accept - 1e-6), r.get("name")))
+            continue
+        agree = mi.get("agree")  # None: one model's answer
+        cap = VOTE_CAP if agree is True else SPLIT_CAP if agree is False else AI_CAP
+        finals.append((mi["cls"], mi["true"], min(held.get(mi["group"], 0.0), cap), r.get("name")))
+    n = len(finals)
+    ok = [c == t for c, t, _, _ in finals]
+    auto = [k for k, (_, _, c, _) in enumerate(finals) if c >= accept]
+    wrong = [k for k in range(n) if not ok[k]]
+    narrower = sum(1 for k in wrong if finals[k][0] and broader_or_same(finals[k][1], finals[k][0]))
+    return {"label": f"{source} · rules + {model}", "kind": "system", "set": source, "model": model, "n": n,
+            "exact_pct": _pct(sum(ok), n), "right_or_broader_pct": _pct(sum(broader_or_same(c, t) for c, t, _, _ in finals), n),
+            "rules_alone_exact_pct": _pct(sum(r["ok"] for r in rules), n),
+            "asked": len(asked), "auto": {"threshold": accept, "n": len(auto), "pct": _pct(len(auto), n),
+                                          "right_pct": _pct(sum(ok[k] for k in auto), len(auto)),
+                                          "wrong": sum(not ok[k] for k in auto)},
+            "review": n - len(auto), "wrong": len(wrong), "wrong_narrower_than_key": narrower,
+            "exact_or_narrower_pct": _pct(sum(ok) + narrower, n),
+            "top_wrong": [[*k, v] for k, v in Counter((finals[k][3], finals[k][0], finals[k][1])
+                                                      for k in wrong).most_common(8)],
+            "verdict": {"says": "the whole system on this set"}}
+
+
+def print_system_row(row: dict, out=print) -> None:
+    a = row["auto"]
+    out(f"    machine         exact {_fmt(row['exact_pct'], '%')} of {row['n']} points (rules alone "
+        f"{_fmt(row['rules_alone_exact_pct'], '%')}; {row['asked']} asked); right or broader "
+        f"{_fmt(row['right_or_broader_pct'], '%')}")
+    out(f"    auto-accepted   {a['n']} ({_fmt(a['pct'], '%')}) at {a['threshold']}, {_fmt(a['right_pct'], '%')} right "
+        f"({a['wrong']} wrong); {row['review']} to review")
+    out(f"    key             {row['wrong_narrower_than_key']} of {row['wrong']} wrong answers are a subclass of the "
+        f"key's class (exact or narrower {_fmt(row['exact_or_narrower_pct'], '%')})")
 
 
 # evaluate and report -----------------------------------------------------------------------------------------------
@@ -468,7 +582,7 @@ def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None =
         from ..ai.calls import Router
         from ..ai.jobs import get_job
 
-        models = models or [*get_job("point_class").chain, *get_job("point_class").contender]
+        models = models or BAKEOFF["point_class"]
         router = router or Router()
         if not router.ready:
             out["skipped"] = [{"model": m, "why": router.why_not_ready() or "model calls are off"} for m in models]
@@ -477,7 +591,12 @@ def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None =
             if store is None:
                 from ..db.store import Store
                 store = Store(ROOT / "data/kg.sqlite")
+            if not router.learnt:
+                router.learn(store)  # skip the models the call log says this project cannot call
+            answered: list[str] = []
             for m in models:
+                if m == "vote":  # the strongest pair among the models that answered in this run
+                    m = "vote:" + "+".join(router.pick_pair(answered or list(models)))
                 per_set, skipped = {}, None
                 for s in sets:
                     its, cost = point_class_items(s, m, router, store, log, max_questions)
@@ -489,6 +608,8 @@ def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None =
                     out["skipped"].append({"model": m, "why": skipped})
                     log(f"point_class: {skipped}")
                     continue
+                if not m.startswith("vote"):
+                    answered.append(m)
                 # A model's calibration is measured per answer: one question is one judgment, however many typicals
                 # it is applied to (Troop D asks once for 100+ boxes). Points get their question's calibrated value.
                 questions = by_question([i for its, _ in per_set.values() for i in its if i["answered"]])
@@ -507,12 +628,17 @@ def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None =
                     row["raw_worst_gap"], row["calibrated_worst_gap"] = (cal.worst_gap(row["raw"]),
                                                                          cal.worst_gap(row["calibrated"]))
                     row["calibrated_by_point_worst_gap"] = cal.worst_gap(row["calibrated_by_point"])
+                    if m.startswith("vote"):
+                        row["vote"] = {t: {"n": len(x), "right_pct": _pct(sum(i["ok"] for i in x), len(x))}
+                                       for t, v in (("agree", True), ("split", False), ("one", None))
+                                       if (x := [i for i in its if i.get("agree") is v])}
                     row["reachable_pct"] = _pct(sum(i["reachable"] for i in its), len(its))
                     row["rules_exact_pct"] = _pct(sum(i["rule_cls"] == i["true"] for i in its), len(its))
                     row["verdict"] = cal.verdict(metric=row["exact_pct"], rules_metric=row["rules_exact_pct"],
                                                  table=row["calibrated"], usd_per_1000=row["usd_per_1000"],
                                                  budget=budget)
                     out["rows"].append(row)
+                    out["rows"].append(system_row(s, m, its, held))
                 fit_items += questions
     elif job == "plan_meaning":
         rows, fit_items, skipped = plan_meaning_rows(sets, models, router=router, store=store, budget=budget, log=log)
@@ -528,7 +654,8 @@ def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None =
             c = cal.fit(job, fit_items)
             p = cal.save(c, {"sets": sets, "n": len(fit_items), "k_folds": K_FOLDS, "min_n": cal.MIN_N,
                              "strata": sorted(k for k in c.curves if k != "*"),
-                             "heldout_worst_gap": {r["label"]: r["calibrated_worst_gap"] for r in out["rows"]}})
+                             "heldout_worst_gap": {r["label"]: r.get("calibrated_worst_gap") for r in out["rows"]
+                                                   if r["kind"] != "system"}})
             out["calibration_after"] = c.ref
             log(f"{job}: calibration {c.ref} written to {p.relative_to(ROOT)}")
     return out
@@ -547,6 +674,9 @@ def print_report(r: dict, out=print) -> None:
         if row["kind"] == "plan":
             print_plan_row(row, out)
             continue
+        if row["kind"] == "system":
+            print_system_row(row, out)
+            continue
         acc = (f"    accuracy        exact {_fmt(row['exact_pct'], '%')}, right or broader "
                f"{_fmt(row['right_or_broader_pct'], '%')} (n {row['n']})")
         if row["kind"] == "model":
@@ -558,6 +688,9 @@ def print_report(r: dict, out=print) -> None:
             out(f"    auto-accepted   at {a['threshold']}: raw {a['raw']['n']} ({_fmt(a['raw']['pct'], '%')}), "
                 f"{a['raw']['wrong']} wrong; calibrated {a['calibrated']['n']} ({_fmt(a['calibrated']['pct'], '%')}), "
                 f"{a['calibrated']['wrong']} wrong")
+        if v := row.get("vote"):
+            out("    vote            " + "; ".join(f"{t} {x['n']} points ({_fmt(x['right_pct'], '%')} right)"
+                                                  for t, x in v.items()))
         if row["kind"] == "model":
             out(f"    calibration     per answer ({row['questions_answered']} questions); per point, calibrated worst "
                 f"gap {_fmt(row['calibrated_by_point_worst_gap'])} pts")
@@ -749,7 +882,7 @@ def plan_meaning_rows(sets: list[str], models: list[str] | None, *, router=None,
                      "exact_pct": rules[s]["pct"], "raw": [], "calibrated": [], "calibrated_worst_gap": None,
                      "raw_worst_gap": None, "verdict": {"says": "rules alone"}})
     job = get_job("plan_meaning")
-    models = models or list(dict.fromkeys([*job.chain, *job.contender]))
+    models = models or BAKEOFF["plan_meaning"]
     router = router or Router()
     if not router.ready:
         skipped = [{"model": m, "why": router.why_not_ready() or "model calls are off"} for m in models]
@@ -939,7 +1072,7 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
         rules["verdict"] = {"says": "rules: the baseline"}
         rules.pop("_labels")
         out["rows"].append(rules)
-        models_ = models or [*get_job(job).chain, *get_job(job).contender]
+        models_ = models or BAKEOFF[job]
         router = router or Router()
         if not router.ready:
             out["skipped"] += [{"model": m, "why": router.why_not_ready() or "model calls are off"} for m in models_]
@@ -948,17 +1081,15 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
         if store is None:
             from ..db.store import Store
             store = Store(ROOT / "data/kg.sqlite")
-        for m in models_:
-            for q in qs:
-                q.answer = None
-            sequence_ai.ask_all(qs, router, store, f"eval:{job}", model=m, log=log)
+        if not router.learnt:
+            router.learn(store)
+        answered: dict[str, dict] = {}  # model -> sequence id -> its answer, for the vote
+
+        def score(m: str, keys_of) -> None:
+            """Rows for the answers now in `qs` (model alone, model + rules), and their calibration items."""
             failed = [q for q in qs if q.answer.get("error")]
-            if failed and all(("404" in q.answer["error"] or "not enabled" in q.answer["error"].lower())
-                              for q in failed) and len(failed) == len(qs):
-                out["skipped"].append({"model": m, "why": failed[0].answer["error"][:160]})
-                log(f"{job}: {m} skipped ({failed[0].answer['error'][:120]})")
-                continue
-            cost = {"sequences": len(qs), "failed": len(failed), "calls": sum(len(q.answer.get("calls", [])) for q in qs),
+            cost = {"sequences": len(qs), "failed": len(failed),
+                    "calls": sum(len(q.answer.get("calls", [])) for q in qs),
                     "usd": round(sum(q.answer.get("cost_usd", 0.0) or q.answer.get("paid_usd", 0.0) for q in qs), 4),
                     "seconds": round(sum(q.answer.get("latency_s", 0.0) for q in qs), 1),
                     "logged": sum(bool(q.answer.get("logged")) for q in qs)}
@@ -974,7 +1105,7 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
                     lab = labels.get((r["from"], r["rel"], r["to"]))
                     if lab is None:
                         continue
-                    items.append({"raw": r["raw"], "ok": lab != "fp", "keys": list(cal.model_keys(m, sequence_ai.CALLER)),
+                    items.append({"raw": r["raw"], "ok": lab != "fp", "keys": list(keys_of(sid, r)),
                                   "group": f"{sid}:{r['section']}", "fixed": False, "set": site})
             held = _heldout(job, items) if items else []
             for row in (row_m, row_b):
@@ -989,8 +1120,42 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
             row_b["verdict"] = cal.verdict(metric=row_b["f1"], rules_metric=rules["f1"], table=row_b["calibrated"],
                                            usd_per_1000=row_b["usd_per_1000"], budget=budget)
             row_m["verdict"] = {"says": "model alone, for reference (the setup uses model + rules)"}
-            out["rows"] += [row_m, row_b]
-            fit_items += items
+            out["rows"].extend([row_m, row_b])
+            fit_items.extend(items)
+
+        for m in models_:
+            if m.startswith("vote"):
+                continue  # after every model has answered
+            if m in router.not_enabled:
+                out["skipped"].append({"model": m, "why": f"{m}: not enabled on this GCP project"})
+                continue
+            for q in qs:
+                q.answer = None
+            sequence_ai.ask_all(qs, router, store, f"eval:{job}", model=m, log=log)
+            failed = [q for q in qs if q.answer.get("error")]
+            if len(failed) == len(qs) and (m in router.not_enabled or all(
+                    "404" in q.answer["error"] or "403" in q.answer["error"]
+                    or "not enabled" in q.answer["error"].lower() for q in failed)):
+                out["skipped"].append({"model": m, "why": failed[0].answer["error"][:160]})
+                log(f"{job}: {m} skipped ({failed[0].answer['error'][:120]})")
+                continue
+            answered[m] = {q.seq["id"]: q.answer for q in qs}
+            score(m, lambda sid, r, m=m: cal.model_keys(m, sequence_ai.CALLER))
+        names = []  # "vote": the strongest pair that answered; "vote:a+b": that pair, when both answered
+        for v in (m for m in models_ if m.startswith("vote")):
+            pair = router.pick_pair(list(answered)) if v == "vote" else v.split(":", 1)[1].split("+")
+            name = "vote:" + "+".join(pair)
+            if len(pair) == 2 and all(m in answered for m in pair) and name not in names:
+                names.append(name)
+        for name in names:
+            pair = name.split(":", 1)[1].split("+")
+            for keep_split, label in ((False, name), (True, name + " either")):
+                agreed: dict[str, set] = {}
+                for q in qs:
+                    q.answer, agreed[q.seq["id"]] = vote_sequence_answer(
+                        [answered[m][q.seq["id"]] for m in pair], name, keep_split)
+                score(label, lambda sid, r: cal.vote_keys(name, (r["from"], r["rel"], r["to"]) in agreed[sid],
+                                                          sequence_ai.CALLER))
     if fit:
         if not fit_items:
             log(f"{job}: nothing to fit (no model relations); the stored calibration is unchanged")
@@ -1003,6 +1168,36 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
             out["calibration_after"] = c.ref
             log(f"{job}: calibration {c.ref} written to {p.relative_to(ROOT)}")
     return out
+
+
+def vote_sequence_answer(answers: list[dict], name: str, keep_split: bool) -> tuple[dict, set]:
+    """Two models' readings of one sequence as one answer: a relation both give is kept with the confidence
+    1 - (1 - a)(1 - b); one only one model gives is dropped, or with `keep_split` kept at SPLIT_CAP (a person
+    decides). Gaps and conflicts: both models'. Returns the answer and the agreed relation keys."""
+    from ..ai.jobs import SPLIT_CAP
+
+    ok = [a for a in answers if a and not a.get("error") and a.get("output")]
+    if not ok:
+        return (answers[0] if answers else {"error": "no answer"}), set()
+    if len(ok) == 1:
+        return ok[0], set()
+    rel = [{(r["from"], r["rel"], r["to"]): r for r in a["output"].get("relations", [])} for a in ok]
+    agreed = set(rel[0]) & set(rel[1])
+    relations = []
+    for k in dict.fromkeys([*rel[0], *rel[1]]):
+        if k in agreed:
+            a, b = float(rel[0][k]["confidence"]), float(rel[1][k]["confidence"])
+            relations.append(dict(rel[0][k], confidence=round(1 - (1 - a) * (1 - b), 4)))
+        elif keep_split:
+            r = rel[0].get(k) or rel[1][k]
+            relations.append(dict(r, confidence=min(float(r["confidence"]), SPLIT_CAP)))
+    output = dict(ok[0]["output"], relations=relations,
+                  gaps=[*ok[0]["output"].get("gaps", []), *ok[1]["output"].get("gaps", [])],
+                  conflicts=[*ok[0]["output"].get("conflicts", []), *ok[1]["output"].get("conflicts", [])])
+    answer = {"output": output, "model": name, "calls": [*ok[0].get("calls", []), *ok[1].get("calls", [])],
+              "cost_usd": sum(a.get("cost_usd", 0.0) or a.get("paid_usd", 0.0) for a in ok),
+              "latency_s": sum(a.get("latency_s", 0.0) for a in ok), "logged": all(a.get("logged") for a in ok)}
+    return answer, agreed
 
 
 def sequence_read_print(r: dict, out=print) -> None:

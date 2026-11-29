@@ -6,16 +6,22 @@ requires-python = ">=3.11,<3.12"
 dependencies = [
     "anthropic[vertex]>=2.11.0",
     "brickschema>=0.8.0",
+    "fastapi>=0.115",
+    "google-cloud-storage>=2.18",
     "google-genai>=3.6.1",
+    "httpx>=0.27",
     "jsonschema>=4.26.0",
     "pandas>=3.1.1",
     "pdfplumber>=0.11.10",
+    "psycopg[binary]>=3.2",
     "pypdfium2>=5.15.2",
     "pytest>=9.2.0",
+    "python-multipart>=0.0.9",
     "pyyaml>=6.0.3",
     "rdflib>=7.6.0",
     "reportlab>=4.2",
     "streamlit>=1.67.0",
+    "uvicorn[standard]>=0.30",
 ]
 
 [build-system]

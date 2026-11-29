@@ -1,0 +1,63 @@
+# Honeywell Optimizer Advanced controller and its Panel Bus I/O modules.
+# Every count cites the datasheet and page it is read from. The PDFs are kept in data/library/oem/_controllers/ (not in git).
+
+documents:
+  - id: hon-adv-ds
+    title: Optimizer Advanced Controller product datasheet (31-00631-02)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/Optimizer-Advanced-Controller-Product-Datasheet-31-00631-02.pdf
+    fetched: "2026-11-28"
+    sha256: 958946ed58489b93bc1f810670e8a4221b2292068a58e7494c897272aba24715
+  - id: hon-io-ds
+    title: I/O Modules, expansion modules and wiring adapter datasheet (31-00588-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/IO-Modules-Product-Datasheet-31-00588-04.pdf
+    fetched: "2026-11-28"
+    sha256: fc9fb9a353beb1fa27aaa538d9664e46c15c0381cfabc2187fa3d4b8b5235bf9
+
+controllers:
+  - id: honeywell-n-adv-134
+    manufacturer: Honeywell
+    model: Optimizer Advanced N-ADV-134-H
+    model_codes: [N-ADV-134-H*]
+    role: supervisory
+    brick_class: Supervisory_Controller
+    bacnet_vendor_id: 17
+    io: {}                                   # I/O comes from Panel Bus I/O modules on the touch flakes
+    ports: {ethernet: 4, rs485: 4, hmi: 1}
+    ports_src: {document: hon-adv-ds, page: 2}
+    protocols: [bacnet_ip, bacnet_mstp, modbus_rtu, panel_bus, m_bus]
+    protocols_src: {document: hon-adv-ds, page: 1}
+    expansion:
+      - {bus: panel_bus, max_modules: 64, max_per_type: 16, document: hon-adv-ds, page: 10}
+    licences:
+      - {part: N-ADV-00050-100PC, devices: 3, points: 50, panel_bus_points: 100}
+      - {part: N-ADV-00100-255PC, devices: 5, points: 100, panel_bus_points: 255}
+      - {part: N-ADV-00500-100PC, devices: 10, points: 500, panel_bus_points: 100}
+      - {part: N-ADV-01250-255PC, devices: 25, points: 1250, panel_bus_points: 255}
+      - {part: N-ADV-05000-255PC, devices: 100, points: 5000, panel_bus_points: 255}
+      - {part: N-ADV-10000-255PC, devices: 200, points: 10000, panel_bus_points: 255}
+    licences_src: {document: hon-adv-ds, page: 3}
+    notes: "Native BACnet Building Controller (B-BC) profile; Niagara inside. N-ADV-133 has 3 RS-485 ports, N-ADV-112 has 2."
+    notes_src: {document: hon-adv-ds, page: 1}
+    status: proposed
+
+  # Panel Bus I/O modules (page 2 of the I/O datasheet). IOD- parts are the same with a Hand-Off-Auto display.
+  - {id: honeywell-io-16uio, manufacturer: Honeywell, model: IO-16UIO, model_codes: [IO-16UIO*, IOD-16UIO*], role: io_module,
+     brick_class: IO_Module, io: {uio: 16}, io_src: {document: hon-io-ds, page: 2}, parents: [honeywell-n-adv-134], status: proposed}
+  - {id: honeywell-io-16ui, manufacturer: Honeywell, model: IO-16UI, model_codes: [IO-16UI-*], role: io_module,
+     brick_class: IO_Module, io: {ui: 16}, io_src: {document: hon-io-ds, page: 2}, parents: [honeywell-n-adv-134], status: proposed}
+  - {id: honeywell-io-16di, manufacturer: Honeywell, model: IO-16DI, model_codes: [IO-16DI*], role: io_module,
+     brick_class: IO_Module, io: {di: 16}, io_src: {document: hon-io-ds, page: 2}, parents: [honeywell-n-adv-134], status: proposed}
+  - {id: honeywell-io-8dor, manufacturer: Honeywell, model: IO-8DOR, model_codes: [IO-8DOR*, IOD-8DOR*], role: io_module,
+     brick_class: IO_Module, io: {do: 8}, io_types: {do: "changeover relay"}, io_src: {document: hon-io-ds, page: 2},
+     parents: [honeywell-n-adv-134], status: proposed}
+  - {id: honeywell-io-8uio, manufacturer: Honeywell, model: IO-8UIO, model_codes: [IO-8UIO*, IOD-8UIO*], role: io_module,
+     brick_class: IO_Module, io: {uio: 8}, io_src: {document: hon-io-ds, page: 2}, parents: [honeywell-n-adv-134], status: proposed}
+  - {id: honeywell-io-4uio, manufacturer: Honeywell, model: IO-4UIO, model_codes: [IO-4UIO*, IOD-4UIO*], role: io_module,
+     brick_class: IO_Module, io: {uio: 4}, io_src: {document: hon-io-ds, page: 2}, parents: [honeywell-n-adv-134], status: proposed}
+  - {id: honeywell-io-8ao, manufacturer: Honeywell, model: IO-8AO, model_codes: [IO-8AO*, IOD-8AO*], role: io_module,
+     brick_class: IO_Module, io: {ao: 8}, io_src: {document: hon-io-ds, page: 2}, parents: [honeywell-n-adv-134], status: proposed}
+  - {id: honeywell-io-8di, manufacturer: Honeywell, model: IO-8DI, model_codes: [IO-8DI*], role: io_module,
+     brick_class: IO_Module, io: {di: 8}, io_src: {document: hon-io-ds, page: 2}, parents: [honeywell-n-adv-134], status: proposed}
+  - {id: honeywell-io-4dor, manufacturer: Honeywell, model: IO-4DOR, model_codes: [IO-4DOR*, IOD-4DOR*, IO-4DORE*, IOD-4DORE*],
+     role: io_module, brick_class: IO_Module, io: {do: 4}, io_types: {do: "changeover relay (DORE: gold-plated)"},
+     io_src: {document: hon-io-ds, page: 2}, parents: [honeywell-n-adv-134], status: proposed}

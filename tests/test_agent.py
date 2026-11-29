@@ -116,7 +116,7 @@ def test_tool_loop_runs_the_tools_and_streams_the_answer(tmp_path):
     assert res.error is None
     assert tools.calls == [("find_nodes", "1-2-81"), ("describe", VAV.id), ("upstream", VAV.id)]
     assert [s["summary"] for s in res.steps] == ["1 found", "Airside AHU-2/VAV 1-2-81 · VAV · likely", "1 linked"]
-    assert res.cited == [AHU.id] and res.model == "sonnet"
+    assert res.cited == [AHU.id] and res.model == "opus"
     assert any(e.type == "text" and "fed by" in e.data for e in events)
     # the conversation alternates user / assistant and every tool_use has its tool_result
     assert [m["role"] for m in history] == ["user", "assistant", "user", "assistant", "user", "assistant"]
@@ -124,7 +124,7 @@ def test_tool_loop_runs_the_tools_and_streams_the_answer(tmp_path):
     assert "<context>" in history[0]["content"]
     # every model call is logged with its job and cost
     rows = sqlite3.connect(tmp_path / "kg.sqlite").execute("SELECT job, ok, model FROM llm_calls").fetchall()
-    assert rows == [("agent_chat", 1, "claude-sonnet-5-5")] * 3 and len(res.calls) == 3
+    assert rows == [("agent_chat", 1, "claude-opus-5-5")] * 3 and len(res.calls) == 3
     req = scripted.requests[0][1]
     assert {t["name"] for t in req.tools} >= {"find_nodes", "describe", "upstream"}
 
@@ -137,26 +137,39 @@ def test_tool_errors_go_back_to_the_model():
     assert res.text == "Not found."
 
 
-def test_hands_over_to_opus_after_long_walks():
+def test_a_long_walk_stays_on_opus_at_low_effort():
+    """Opus does chat and reasoning: a long walk stays on the chat job, no handover."""
     walk = [tool_use(("find_nodes", {"query": "x"})) for _ in range(HANDOVER + 1)]
     a, scripted = agent(*walk, "Done.")
     events = []
     res = a.run([], "Where does this come from?", {}, emit=events.append)
-    models = [m for m, _ in scripted.requests]
-    assert models[:HANDOVER] == ["sonnet"] * HANDOVER and set(models[HANDOVER:]) == {"opus"}
-    assert res.model == "opus" and [e.data["model"] for e in events if e.type == "model"] == ["sonnet", "opus"]
+    assert {m for m, _ in scripted.requests} == {"opus"} and {r.effort for _, r in scripted.requests} == {"low"}
+    assert res.model == "opus" and [e.data["model"] for e in events if e.type == "model"] == ["opus"]
+
+
+def test_hands_over_to_the_reasoning_model_when_it_differs(monkeypatch):
+    from dataclasses import replace
+    from projectmodel.ai.jobs import JOBS
+    monkeypatch.setitem(JOBS, "agent_chat", replace(JOBS["agent_chat"], default="argon", contender=()))
+    walk = [tool_use(("find_nodes", {"query": "x"})) for _ in range(HANDOVER + 1)]
+    gemini, claude = Scripted(walk[:HANDOVER]), Scripted([*walk[HANDOVER:], "Done."])
+    events = []
+    res = Agent(Router(READY, providers={"claude": claude, "gemini": gemini}), tools=FakeTools(), project="p").run(
+        [], "Where does this come from?", {}, emit=events.append)
+    assert len(gemini.requests) == HANDOVER and {m for m, _ in claude.requests} == {"opus"}
+    assert res.model == "opus" and [e.data["model"] for e in events if e.type == "model"] == ["argon", "opus"]
 
 
 def test_gemini_takes_the_turn_when_claude_is_not_enabled():
     from projectmodel.ai import ModelNotEnabled
     from projectmodel.agent.chat import pick_model
     gemini = Scripted([tool_use(("find_nodes", {"query": "x"})), "Done."])
-    claude = Scripted([ModelNotEnabled("Claude Sonnet 5.5: HTTP 404: not found")])
+    claude = Scripted([ModelNotEnabled("Claude Opus 5.5: HTTP 404: not found")])
     r = Router(READY, providers={"claude": claude, "gemini": gemini})
     events, history = [], []
     res = Agent(r, tools=FakeTools(), project="p").run(history, "Hi", {}, emit=events.append)
     assert res.error is None and res.model == "argon" and res.text == "Done."
-    assert [e.data["model"] for e in events if e.type == "model"] == ["sonnet", "argon"]
+    assert [e.data["model"] for e in events if e.type == "model"] == ["opus", "argon"]
     assert [m for m, _ in gemini.requests] == ["argon", "argon"] and len(claude.requests) == 1
     assert pick_model(r, "agent_chat") == "argon"  # the next question goes straight to Gemini
     assert [m["role"] for m in history] == ["user", "assistant", "user", "assistant"]
@@ -176,28 +189,27 @@ def test_a_picked_model_answers_the_whole_turn():
 def test_a_picked_model_that_is_off_hands_over_and_says_so():
     from projectmodel.ai import ModelNotEnabled
     gemini = Scripted(["Done."])
-    claude = Scripted([ModelNotEnabled("Claude Haiku 5.5: HTTP 404: not found"),
-                       ModelNotEnabled("Claude Sonnet 5.5: HTTP 404: not found")])
+    claude = Scripted([ModelNotEnabled("Claude Opus 5.5: HTTP 404: not found")])
     r = Router(READY, providers={"claude": claude, "gemini": gemini})
-    res = Agent(r, tools=FakeTools(), project="p").run([], "Hi", {}, model="haiku")
+    res = Agent(r, tools=FakeTools(), project="p").run([], "Hi", {}, model="opus")
     assert res.model == "argon" and res.error is None and res.text == "Done."
-    assert "Haiku" in res.note and "Argon" in res.note and "haiku" in r.not_enabled
+    assert "Opus" in res.note and "Argon" in res.note and "opus" in r.not_enabled
 
 
 def test_the_router_learns_off_models_from_the_call_log(tmp_path):
     from projectmodel.agent.chat import pick_model
     store = Store(tmp_path / "kg.sqlite")
-    err = "Claude Sonnet 5.5: HTTP 404: Publisher model ... was not found or your project does not have access to it."
+    err = "Claude Opus 5.5: HTTP 404: Publisher model ... was not found or your project does not have access to it."
     store.log_llm_call("p", 0, "vertex-claude", "claude-sonnet-5-5", "{}", None, 0, 1, job="agent_chat", ok=False,
-                       error=err)
+                       error=err.replace("Opus", "Sonnet"))  # a retired model in an old row: ignored
+    store.log_llm_call("p", 0, "vertex-claude", "claude-opus-5-5", "{}", "[]", 0, 1, job="agent_chat")
     store.log_llm_call("p", 0, "vertex-claude", "claude-opus-5-5", "{}", None, 0, 1, job="agent_chat", ok=False,
-                       error=err.replace("Sonnet", "Opus"))
-    store.log_llm_call("p", 0, "vertex-claude", "claude-opus-5-5", "{}", "[]", 0, 1, job="agent_chat")  # on since
+                       error=err)  # off since
     store.log_llm_call("p", 0, "vertex-gemini", "gemini-4-argon", "{}", None, 0, 1, job="agent_chat", ok=False,
                        error="Gemini 4 Argon: HTTP 503: overloaded")  # a passing problem, not "off"
     r = Router(READY, providers={"claude": Scripted([]), "gemini": Scripted([])})
     r.learn(store)
-    assert set(r.not_enabled) == {"sonnet"} and r.learnt
+    assert set(r.not_enabled) == {"opus"} and r.learnt
     assert pick_model(r, "agent_chat") == "argon"
 
 
@@ -206,7 +218,7 @@ def test_no_handover_to_the_same_model():
     from projectmodel.ai import ModelNotEnabled
     walk = [tool_use(("find_nodes", {"query": "x"})) for _ in range(HANDOVER + 1)]
     gemini = Scripted([*walk, "Done."])
-    claude = Scripted([ModelNotEnabled("Claude Sonnet 5.5: HTTP 404")])
+    claude = Scripted([ModelNotEnabled("Claude Opus 5.5: HTTP 404")])
     r = Router(READY, providers={"claude": claude, "gemini": gemini})
     res = Agent(r, tools=FakeTools(), project="p").run([], "Where does this come from?", {})
     assert res.model == "argon" and {req.effort for _, req in gemini.requests} == {"low"}

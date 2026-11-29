@@ -1,5 +1,7 @@
 # Assessment – Will the rules survive a real user? Where AI is needed, and where it isn't
 
+> **Update 2026-11-29:** Claude Opus 5.5 is the only Claude model we use. Where this page names Sonnet 5.5, Haiku 5.5 or Fable 5.2, read Opus 5.5 for Sonnet and Fable, and the job's Gemini model (escalating to Opus) for Haiku. The models each job runs on today are in `src/projectmodel/ai/jobs.py`; the bake-off numbers are in `docs/accuracy.md`.
+
 Status: 2026-11-23. Evidence: `scripts/stress_intake.py`, results in `reports/stress_intake.json`. Feeds
 `plan-workflow-ai.md` (W0 and W6 changed as a result).
 

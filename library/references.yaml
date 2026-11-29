@@ -1,0 +1,100 @@
+# General references: standards, guidelines, ontologies and open implementations every project leans on.
+#
+# access: paid  -> we keep the reference and our own short notes, never the text (ASHRAE documents are sold).
+#         open  -> free to read; we may link it and quote short parts with the page.
+# notes are ours, in plain words: what it is and what the app uses it for.
+
+references:
+  - id: ashrae-g36
+    title: "ASHRAE Guideline 36, High-Performance Sequences of Operation for HVAC Systems"
+    publisher: ASHRAE
+    kind: guideline
+    access: paid
+    url: https://www.ashrae.org/technical-resources/bookstore
+    notes: >
+      Standard, tested sequences for VAV air handlers, terminal units and (in later editions) plants. Our sequence
+      reader and the D6 system tests compare a project's sequence with the matching G36 sequence when one exists.
+  - id: ashrae-135
+    title: "ANSI/ASHRAE Standard 135, BACnet: A Data Communication Protocol for Building Automation and Control Networks"
+    publisher: ASHRAE
+    kind: standard
+    access: paid
+    url: https://www.ashrae.org/technical-resources/bookstore
+    notes: >
+      The BACnet protocol: objects (AI, AO, AV, BI, BO, BV, MSV), properties, services, MS/TP and BACnet/IP. A library
+      point list names each point's BACnet object type and instance in this standard's terms.
+  - id: ashrae-g13
+    title: "ASHRAE Guideline 13, Specifying Building Automation Systems"
+    publisher: ASHRAE
+    kind: guideline
+    access: paid
+    url: https://www.ashrae.org/technical-resources/bookstore
+    notes: >
+      How to write a controls specification (Division 23 09). Explains the points list tables and the submittal
+      content we read in the specification and the controls submittal.
+  - id: ashrae-g0
+    title: "ASHRAE Guideline 0, The Commissioning Process"
+    publisher: ASHRAE
+    kind: guideline
+    access: paid
+    url: https://www.ashrae.org/technical-resources/bookstore
+    notes: Commissioning process for all building systems. Frames the D6 system test reports.
+  - id: ashrae-g1-1
+    title: "ASHRAE Guideline 1.1, HVAC&R Technical Requirements for the Commissioning Process"
+    publisher: ASHRAE
+    kind: guideline
+    access: paid
+    url: https://www.ashrae.org/technical-resources/bookstore
+    notes: The HVAC part of commissioning; functional test content the D6 scenarios follow.
+  - id: ashrae-223p
+    title: "ASHRAE Standard 223P, Semantic Data Model for Analytics and Automation Applications in Buildings"
+    publisher: ASHRAE
+    kind: ontology
+    access: open
+    url: https://open223.info
+    notes: >
+      A semantic model for building systems (connections, connection points, media), aligned with Brick. A later
+      export target beside our Brick export; its connection model is close to our `feeds` edges with a medium.
+  - id: brick
+    title: "Brick Schema"
+    publisher: Brick consortium
+    kind: ontology
+    access: open
+    url: https://brickschema.org
+    notes: >
+      The ontology our knowledge model is a subset of (knowledge_model/brick_subset.yaml). Every library entry and
+      point names a Brick class.
+  - id: haystack
+    title: "Project Haystack"
+    publisher: Project Haystack
+    kind: ontology
+    access: open
+    url: https://project-haystack.org
+    notes: >
+      Tagging standard for building data. Our dev set Alpha comes from its example sites; a Niagara output (D8) can
+      carry Haystack tags.
+  - id: lbnl-g36-modelica
+    title: "Modelica Buildings Library, Guideline 36 sequences (Buildings.Controls.OBC.ASHRAE.G36)"
+    publisher: Lawrence Berkeley National Laboratory
+    kind: implementation
+    access: open
+    url: https://simulationresearch.lbl.gov/modelica/
+    notes: >
+      An open, simulated implementation of the G36 sequences. A reference for what each G36 sequence does step by
+      step, without the paid text: useful for the D6 expected results.
+  - id: bacnet-vendor-ids
+    title: "BACnet assigned vendor identifiers"
+    publisher: BACnet International / ASHRAE
+    kind: registry
+    access: open
+    url: https://bacnet.org/assigned-vendor-ids/
+    notes: >
+      The vendor id a BACnet device reports in its Device object. library/manufacturers.yaml copies the ids we use
+      (read 2026-11-28), so a BMS export's vendor id names the manufacturer (order of evidence, step 4).
+  - id: btl-listings
+    title: "BTL listed products"
+    publisher: BACnet International
+    kind: registry
+    access: open
+    url: https://www.bacnetinternational.net/btl/
+    notes: Tested BACnet products, often with their PICS. A place library_seek may look for a PICS.

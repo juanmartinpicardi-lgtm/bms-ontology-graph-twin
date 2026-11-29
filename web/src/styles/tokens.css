@@ -1,0 +1,120 @@
+/* Design tokens. One accent (the app's blue), neutral greys, quiet borders. Light and dark share every name, so
+   components never ask which theme is on. The 3D viewers get the same theme through ?theme= on their URL. */
+
+@font-face {
+  font-family: "Roobert";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("/fonts/RoobertVF.woff2") format("woff2");
+}
+
+:root {
+  --font: "Roobert", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  --top-h: 48px;
+  --menu-w: 236px;
+  --menu-w-min: 60px;
+  --dock-w: 420px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 120ms;
+  --t: 180ms;
+
+  --fs-xs: 11.5px;
+  --fs-sm: 12.5px;
+  --fs: 13.5px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 24px;
+  --fs-2xl: 30px;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --surface-2: #f9fafb;
+  --surface-3: #f1f3f5;
+  --sunken: #eef0f2;
+  --line: #e4e7eb;
+  --line-strong: #cfd4da;
+  --text: #16191d;
+  --text-2: #49515b;
+  --mute: #737c87;
+  --faint: #a3abb4;
+
+  --accent: #1478d4;
+  --accent-hover: #0f63b0;
+  --accent-soft: #e8f2fc;
+  --accent-line: #b8d8f6;
+  --on-accent: #ffffff;
+  --focus: 0 0 0 3px rgba(20, 120, 212, 0.25);
+
+  --good: #1a7f37;
+  --good-soft: #e6f4ea;
+  --warn: #b26b00;
+  --warn-soft: #fdf3e1;
+  --bad: #c9312b;
+  --bad-soft: #fdecea;
+  --violet: #7a4cc2;
+  --violet-soft: #f2edfb;
+
+  --top-bg: #ffffff;
+  --menu-bg: #fbfbfc;
+  --menu-hover: #eef0f3;
+  --menu-on: #e6ebf1;
+
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.06);
+  --shadow-lg: 0 12px 40px rgba(16, 24, 40, 0.16), 0 2px 6px rgba(16, 24, 40, 0.06);
+  --scrim: rgba(15, 18, 22, 0.32);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1013;
+  --surface: #15181c;
+  --surface-2: #191c21;
+  --surface-3: #1e2228;
+  --sunken: #0b0d10;
+  --line: #262b32;
+  --line-strong: #353b44;
+  --text: #eef0f2;
+  --text-2: #c2c8cf;
+  --mute: #8d96a0;
+  --faint: #5f6873;
+
+  --accent: #6fb6f5;
+  --accent-hover: #9acdfa;
+  --accent-soft: rgba(111, 182, 245, 0.12);
+  --accent-line: rgba(111, 182, 245, 0.35);
+  --on-accent: #0b1520;
+  --focus: 0 0 0 3px rgba(111, 182, 245, 0.3);
+
+  --good: #63c174;
+  --good-soft: rgba(99, 193, 116, 0.13);
+  --warn: #e3a547;
+  --warn-soft: rgba(227, 165, 71, 0.13);
+  --bad: #f07067;
+  --bad-soft: rgba(240, 112, 103, 0.13);
+  --violet: #b593f0;
+  --violet-soft: rgba(181, 147, 240, 0.13);
+
+  --top-bg: #0b0d10;
+  --menu-bg: #0b0d10;
+  --menu-hover: #171a1f;
+  --menu-on: #1f242b;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --scrim: rgba(0, 0, 0, 0.55);
+}

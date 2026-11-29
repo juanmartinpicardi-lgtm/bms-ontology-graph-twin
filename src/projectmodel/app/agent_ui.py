@@ -287,6 +287,8 @@ def _meta(turn: dict) -> str:
         [label_of(turn["model"])] if turn.get("model") else [])
     if turn.get("cost") is not None:  # the steps are counted on their own fold ("Thought in N steps")
         bits.append(f"${turn['cost']:.4f}")
+    if turn.get("calls"):  # model calls behind the answer, each one a row in the call log
+        bits.append(f"{turn['calls']} call{'s' if turn['calls'] != 1 else ''}")
     if turn.get("seconds"):
         bits.append(f"{turn['seconds']:.1f} s")
     return " · ".join(bits)
@@ -347,15 +349,15 @@ def show_packet(store, chips: list[Chip], state) -> None:
 
 
 # Routing and model, the two pills under the input. Route: how hard the agent thinks (auto: by the question, briefly,
-# or the reasoning model when asked to think it through). Model: auto lets the job pick (Sonnet 5.5 where it is
+# or the reasoning model when asked to think it through). Model: auto lets the job pick (Opus 5.5 where it is
 # enabled, else Gemini 4 Argon); a model picked here answers the whole turn.
 ROUTES = {"auto": ("Auto-route", "auto_awesome", "By the question: brief, or deep when you ask to think it through"),
           "quick": ("Quick", "bolt", "Thinks briefly: answers sooner"),
           "thorough": ("Thorough", "psychology", "Thinks longer: slower, for root causes")}
 ROUTE_EFFORT = {"auto": None, "quick": "low", "thorough": "high"}
-PICKS = ["auto", "argon", "hydrogen", "sonnet", "opus", "haiku"]
+PICKS = ["auto", "argon", "hydrogen", "opus"]
 PICK_NOTE = {"argon": "Steady: 4 to 9 s a step", "hydrogen": "Cheaper; speed varies a lot",
-             "sonnet": "Best balance", "opus": "Deepest reasoning", "haiku": "Fastest and cheapest"}
+             "opus": "Deepest reasoning"}
 
 
 def picks() -> list[str]:
@@ -585,7 +587,7 @@ def _voice(audio, chips: list[Chip], state, tools, project, store, live) -> None
             res = voice_turn(_agent(tools, project, store), bytes_of(audio), packet, recent=_recent(log))
     log.append({"role": "user", "text": res.heard, "voice": True, "context": [c.label for c in chips]})
     log.append({"role": "assistant", "text": res.text, "steps": res.steps, "model": res.model, "cost": res.cost_usd,
-                "seconds": res.seconds, "error": res.error, "voice": True})
+                "calls": len(res.calls), "seconds": res.seconds, "error": res.error, "voice": True})
     if res.heard and res.text:  # so a typed follow-up knows what was said
         api += [{"role": "user", "content": f"(spoken) {res.heard}"},
                 {"role": "assistant", "content": [{"type": "text", "text": res.text}]}]
@@ -634,7 +636,7 @@ def _answer(question: str, chips: list[Chip], state, tools, project, store, live
             status.update(label=f"Thought in {n} step{'s' if n != 1 else ''}" if n else "Answered",
                           state="error" if res.error else "complete", expanded=False)
     log.append({"role": "assistant", "text": res.text, "steps": res.steps, "model": res.model, "cost": res.cost_usd,
-                "seconds": res.seconds, "error": res.error, "cited": res.cited, "note": res.note,
+                "calls": len(res.calls), "seconds": res.seconds, "error": res.error, "cited": res.cited, "note": res.note,
                 "bad_cites": res.bad_cites})
     _save(store, project)
     st.rerun()  # redraw the conversation from the log, with the steps folded and the badges final

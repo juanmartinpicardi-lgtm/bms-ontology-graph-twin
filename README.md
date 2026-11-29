@@ -23,6 +23,15 @@ uv sync
 .venv/bin/streamlit run src/projectmodel/app/main.py
 ```
 
+### The new web app (React + API)
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:8080. See [`docs/web-app.md`](docs/web-app.md), and
+[`docs/deploy_gcp.md`](docs/deploy_gcp.md) to put it on Google Cloud.
+
 ## More
 
 - [`CLAUDE.md`](CLAUDE.md): the build brief (goal, vocabulary, architecture, phase 0 tasks)

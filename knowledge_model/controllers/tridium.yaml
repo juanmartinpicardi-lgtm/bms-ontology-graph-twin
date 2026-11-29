@@ -1,0 +1,87 @@
+# Tridium JACE 9000 and its remote I/O modules (IO-R-16, IO-R-34).
+# Every count cites the datasheet and page it is read from. The PDFs are kept in data/library/oem/_controllers/ (not in git).
+#
+# Note: the brief asked for "JACE 9000 with NIO". Tridium's own I/O for the JACE 9000 is the IO-R family below; we found
+# no Tridium product called NIO. If NIO means another module, add its profile here.
+
+documents:
+  - id: tri-jace9000-ds
+    title: JACE 9000 controller data sheet (2023-0004)
+    url: https://pages1.tridium.com/rs/808-SGM-271/images/2023-0004-JACE9000-DataSheet-Tridium.pdf
+    fetched: "2026-11-28"
+    sha256: 9432403318a475ee774f3142a6b829eebf3b2ae8d42575b7810db02c570ed632
+  - id: tri-ior-ds
+    title: JACE IO R data sheet (2023-0026)
+    url: https://www.tridium.com/content/dam/tridium/en/documents/document-lists/jace/2023-0026-JACE-IOR-DataSheet.pdf
+    fetched: "2026-11-28"
+    sha256: 49520bb1473fd4291280fab7242dc1fdf695eeed9dca54ffbb2a18556e94608e
+  - id: tri-jace9000-faq
+    title: JACE 9000 frequently asked questions (2025-0007)
+    url: https://www.tridium.com/content/dam/tridium/en/documents/document-lists/jace/tri-jace9000-faq-en-2025-0007.pdf
+    fetched: "2026-11-28"
+    sha256: 1c2d8fc9078e5d0d1cce0ceb99fa492bdb4b8b3e756858702c1e93ce1306d3ba
+
+controllers:
+  - id: tridium-jace-9000
+    manufacturer: Tridium
+    model: JACE 9000
+    role: supervisory
+    brick_class: Supervisory_Controller
+    bacnet_vendor_id: 36
+    io: {}                                   # no I/O on board: I/O comes from IO-R modules
+    ports: {ethernet: 2, rs485: 2, usb_c: 1}
+    ports_src: {document: tri-jace9000-ds, page: 1}
+    protocols: [bacnet_ip, bacnet_mstp, modbus_rtu, modbus_tcp, lonworks]
+    protocols_src: {document: tri-jace9000-ds, page: 3, note: "Niagara standard drivers; LON needs the NPB-8000-LON card"}
+    expansion:
+      - {module: tridium-io-r-16, max: 16, document: tri-jace9000-ds, page: 3}
+      - {module: tridium-io-r-34, max: 8, document: tri-jace9000-ds, page: 3}
+      - {card: NPB-8000-2X-485, max: 2, adds: {rs485: 2}, document: tri-jace9000-ds, page: 3}
+      - {card: NPB-8000-LON, max: 4, adds: {lon: 1}, document: tri-jace9000-ds, page: 3}
+      - {card: NPB-8000-232, max: 4, adds: {rs232: 1}, document: tri-jace9000-ds, page: 3}
+    expansion_rule: "IO-R-16 and IO-R-34 count together: 16 modules in all; at most 4 option cards"
+    licences:                                # device and point cores (ordering table)
+      - {part: NC-9005, devices: 5, points: 250}
+      - {part: NC-9010, devices: 10, points: 500}
+      - {part: NC-9025, devices: 25, points: 1250}
+      - {part: NC-9100, devices: 100, points: 5000}
+      - {part: NC-9200, devices: 200, points: 10000}
+    licences_src: {document: tri-jace9000-ds, page: 5}
+    power: "24 VAC at 24 VA min, or 24 VDC at 1 A"
+    power_src: {document: tri-jace9000-ds, page: 1}
+    notes: "Runs Niagara 4.13 and later (Wi-Fi model 4.15 and later). Same footprint and expansion cards as the JACE 8000."
+    notes_src: {document: tri-jace9000-faq, page: 1}
+    status: proposed
+
+  - id: tridium-io-r-16
+    manufacturer: Tridium
+    model: IO-R-16
+    role: io_module
+    brick_class: IO_Module
+    io: {ui: 8, do: 4, ao: 4}
+    io_types:
+      ui: "Type 3 10k thermistor, 0-100k ohm, 0-10 VDC, 0-20 mA with external resistor"
+      do: "Form A relay, 24 VAC at 0.5 A"
+      ao: "0-10 VDC"
+    io_src: {document: tri-ior-ds, page: 1}
+    bus: {kind: rs485, max_distance_ft: 4000, powered_by: tridium-io-r-34}
+    bus_src: {document: tri-ior-ds, page: 1}
+    parents: [tridium-jace-9000]
+    status: proposed
+
+  - id: tridium-io-r-34
+    manufacturer: Tridium
+    model: IO-R-34
+    role: io_module
+    brick_class: IO_Module
+    io: {ui: 16, do: 10, ao: 8}
+    io_types:
+      ui: "Type 3 10k thermistor, 0-100k ohm, 0-10 VDC, 0-20 mA with external resistor"
+      do: "Form A relay, 24 VAC at 0.5 A"
+      ao: "0-10 VDC"
+    io_src: {document: tri-ior-ds, page: 1}
+    bus: {kind: rs485, max_distance_ft: 4000, powers: {module: tridium-io-r-16, max: 4}}
+    bus_src: {document: tri-ior-ds, page: 1}
+    power: "24 VAC/DC"
+    parents: [tridium-jace-9000]
+    status: proposed

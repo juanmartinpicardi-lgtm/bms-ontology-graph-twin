@@ -1,0 +1,186 @@
+// Shapes the API returns (see the docstrings in src/projectmodel/api/*.py).
+
+export type Status = "proposed" | "confirmed" | "rejected";
+
+export interface Numbers {
+  points: number;
+  equipment: number;
+  confirmed: number;
+  proposed: number;
+  rejected: number;
+  avg_confidence: number | null;
+  review_queue: number;
+}
+
+export interface Project {
+  id: string;
+  site: string;
+  input: string;
+  label: string;
+  name: string;
+  kind: string;
+  location: string;
+  role: string;
+  source: string;
+  input_label: string;
+  nodes: Record<string, number>;
+  links: Record<string, number>;
+  revision: number | null;
+  mapped_at: string | null;
+  human: number;
+  numbers: Numbers;
+  completeness?: { key: string; title: string; icon: string; share: number; sub: string; tone: string }[];
+  inputs?: string[];
+}
+
+export interface TreeItem {
+  id: string;
+  kind: string;
+  label: string;
+  class: string | null;
+  status: Status | null;
+  confidence: number | null;
+  method: string | null;
+  template?: string;
+  conflict?: boolean;
+  total_points?: number;
+  children?: TreeItem[];
+  points?: TreeItem[];
+}
+
+export interface Prov {
+  source_file: string;
+  source_ref: string;
+  method: string;
+  confidence: number;
+  status: Status;
+  revision: number;
+  source: string;
+  confirmed_by: string | null;
+  sources?: string[];
+  agree?: string[];
+  conflict?: any[];
+  review?: any;
+}
+
+export interface EdgeRow {
+  src: string;
+  rel: string;
+  dst: string;
+  prov: Prov;
+  attrs: Record<string, any>;
+  other: string;
+  other_label: string;
+}
+
+export interface NodeDetail {
+  node: { id: string; kind: string; label: string; class: string | null; status: Status; confidence: number; method: string; source: string; source_file: string; source_ref: string };
+  prov: Prov;
+  attrs: Record<string, any>;
+  review: any;
+  conflict: any[];
+  class_info: { id: string; kind: string; group: string; source: string; parent: string | null } | null;
+  out: EdgeRow[];
+  in: EdgeRow[];
+  claims: any[];
+  aliases: { scheme: string; value: string; source: string }[];
+}
+
+export interface QueueItem {
+  target: "node" | "edge";
+  id: string;
+  kind: string;
+  label: string;
+  class?: string | null;
+  rel?: string;
+  src?: string;
+  dst?: string;
+  confidence: number;
+  method: string;
+  source: string;
+  source_file: string;
+  source_ref: string;
+  conflict: any[];
+  agree: string[];
+  agree_confidence: number | null;
+}
+
+export interface Fact {
+  id: string;
+  kind: string;
+  label: string;
+  data: Record<string, any>;
+  src: { file?: string; page?: number; sheet?: string; bbox?: number[] } | null;
+  method: string;
+  conf: number;
+  step: string;
+  ask: { q: string; field?: string; options: { value: any; label: string }[]; spot?: boolean; said?: string } | null;
+  status: Status;
+  decided?: string | null;
+}
+
+export interface SetupStep {
+  id: string;
+  n: number;
+  title: string;
+  ask: string;
+  types: string[];
+  builds: string;
+  looks_for: string;
+  needs: string[];
+  files: { name: string; size: number; sha256: string; added: number }[];
+  done: boolean;
+  read_at: number | null;
+  stale: string[];
+  log: string[];
+  facts: number;
+  confirmed: number;
+  proposed: number;
+  rejected: number;
+  questions: number;
+  kinds: Record<string, number>;
+  example: null | { name: string; what: string; stand_in: string; ready: boolean } | { missing: string };
+}
+
+export interface Example {
+  slug: string;
+  name: string;
+  place: string;
+  address: string;
+  kind: string;
+  owner: string;
+  blurb: string;
+  notes: string[];
+  docs: Record<string, { name: string; what: string; stand_in: string }>;
+}
+
+export interface Building {
+  slug: string;
+  name: string;
+  address: string;
+  location: any;
+  example: Example | null;
+  test: boolean;
+  created: number;
+  updated: number;
+  steps: SetupStep[];
+  review: { facts: number; confirmed: number; proposed: number; rejected: number; questions: number; open_questions: number; waiting: number; answer_key: string | null };
+  published: { project: string; at: number; revision: number } | null;
+  project: string;
+}
+
+export interface Turn {
+  role: "user" | "assistant";
+  text: string;
+  context?: string[];
+  steps?: { name: string; text?: string; summary?: string; error?: boolean }[];
+  model?: string;
+  model_label?: string;
+  cost?: number;
+  seconds?: number;
+  error?: string | null;
+  note?: string | null;
+  cited?: string[];
+  bad_cites?: string[];
+  streaming?: boolean;
+}

@@ -63,30 +63,12 @@ def capture(store: Store, km: KnowledgeModel, project: str, answers: dict[str, s
                                            f"{asked[qid]}\n\n{answer.strip()}", person, source="interview",
                                            source_ref=f"{iid}:{qid}"))
     graph = curator._graph(store, project)
-    nr = km.name_rules
     with store.conn:
         for s in _sentences(answers.get("abbreviations", "")):
-            m = ABBR.match(s)
-            if not m:
-                out["unread"].append({"answer": s, "why": "not in the shape “X means …”"})
-                continue
-            token, words = m.group(1).lower(), [w.lower() for w in re.split(r"[\s,]+", m.group(2)) if w]
-            words = [w for w in words if w not in ("a", "an", "the")]
-            missing = [w for w in words if w not in nr.vocabulary]
-            if missing or nr.separators.search(token):
-                out["unread"].append({"answer": s, "why": f"not in the vocabulary: {', '.join(missing)}" if missing
-                                      else "the abbreviation has a separator in it"})
-                continue
-            hits = [p["name"] for p in graph.values() if token in nr.tokenize(p["name"])]
-            pid = curator.record(
-                store, project, "abbreviations", {"token": token, "words": words},
-                f"“{token.upper()}” means {' '.join(words)} in this building's names",
-                f"{person} said so in an interview: “{s}”. {len(hits)} point names here have the token.",
-                [{"node": "", "name": s, "before": None, "after": " ".join(words), "by": person, "source": "interview",
-                  "at": iid}],
-                {"knowledge_model": "ok", "would_change": len(hits), "examples": hits[:curator.EXAMPLES],
-                 "phrased_by": "rules"}, extra={"interview": iid})
-            if pid:
+            pid, why = propose_abbreviation(store, km, project, s, person, "interview", iid, graph)
+            if why:
+                out["unread"].append({"answer": s, "why": why})
+            elif pid:
                 out["proposals"].append(pid)
         for s in _sentences(answers.get("classes", "")):
             m = CLASS.match(s)
@@ -119,3 +101,31 @@ def capture(store: Store, km: KnowledgeModel, project: str, answers: dict[str, s
             if pid:
                 out["proposals"].append(pid)
     return out
+
+
+def propose_abbreviation(store: Store, km: KnowledgeModel, project: str, s: str, person: str, source: str, ref: str,
+                         graph: dict | None = None) -> tuple[str | None, str | None]:
+    """One sentence “X means …” as a proposed abbreviation (curator.record): (proposal id, None), or (None, why it
+    was not read). `source`: interview or note. Call inside `with store.conn:`."""
+    nr = km.name_rules
+    m = ABBR.match(s)
+    if not m:
+        return None, "not in the shape “X means …”"
+    token, words = m.group(1).lower(), [w.lower() for w in re.split(r"[\s,]+", m.group(2)) if w]
+    words = [w for w in words if w not in ("a", "an", "the")]
+    missing = [w for w in words if w not in nr.vocabulary]
+    if missing or nr.separators.search(token):
+        return None, (f"not in the vocabulary: {', '.join(missing)}" if missing
+                      else "the abbreviation has a separator in it")
+    graph = curator._graph(store, project) if graph is None else graph
+    hits = [p["name"] for p in graph.values() if token in nr.tokenize(p["name"])]
+    said = "said so in an interview" if source == "interview" else "wrote it in a note"
+    pid = curator.record(
+        store, project, "abbreviations", {"token": token, "words": words},
+        f"“{token.upper()}” means {' '.join(words)} in this building's names",
+        f"{person} {said}: “{s}”. {len(hits)} point names here have the token.",
+        [{"node": "", "name": s, "before": None, "after": " ".join(words), "by": person, "source": source,
+          "at": ref}],
+        {"knowledge_model": "ok", "would_change": len(hits), "examples": hits[:curator.EXAMPLES],
+         "phrased_by": "rules"}, extra={source: ref})
+    return pid, None

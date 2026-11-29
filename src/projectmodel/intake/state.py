@@ -15,6 +15,12 @@ least AUTO_ACCEPT and nothing is asked; else proposed.
 
 Spot checks (`spotcheck.py`): a small, fixed share of the facts that would confirm on their own is asked again,
 blind, so the review also measures the readers. Until answered, such a fact is proposed and carries the spot ask.
+
+Memory (plan-delivery §6.4): `attach(store, person)` names who is answering. Each answer, spot answer and undo is then
+an episode in that person's journal (journal.py, kind setup_answer), only once they agreed to be recorded. A fix of a
+field from one value to another carries a signature, so the same fix given twice asks "Save this as a rule?"
+(curator.after_episode). Saved edit rules for setup answers (memory.edit_rules, area setup_answer) are applied when a
+step is read: the fact's value changes, its method becomes `rule`, and `rules` names the rule ("<scope>:<id>").
 """
 from __future__ import annotations
 
@@ -60,6 +66,10 @@ def clear_test_intakes(root: Path = INTAKE_DIR) -> list[str]:
     return gone
 
 
+def _scalar(v) -> bool:
+    return isinstance(v, (str, int, float)) and not isinstance(v, bool)
+
+
 class Intake:
     def __init__(self, slug: str, root: Path = INTAKE_DIR):
         self.slug = slug
@@ -86,6 +96,30 @@ class Intake:
     @property
     def name(self) -> str:
         return self.s["name"]
+
+    @property
+    def project(self) -> str:
+        """The building's project id once published, also the key its memory and rules use."""
+        return f"{self.slug}/documents"
+
+    def attach(self, store, person: str | None) -> "Intake":
+        """Record this person's answers in their journal (when they agreed; see the module docstring)."""
+        self._journal = (store, person)
+        return self
+
+    def _record(self, fact_id: str, action: str, detail: dict, signature: str = "") -> None:
+        store, person = getattr(self, "_journal", (None, None))
+        if store is None or not person:
+            return
+        from .. import curator, journal
+        f = self.fact(fact_id) or {"label": fact_id, "kind": "", "step": ""}
+        summary = f"{action.capitalize()} “{f['label']}”" + (f" → {detail.get('value')!r}" if "value" in detail
+                                                              and action == "fixed" else "")
+        eid = journal.record(store, "setup_answer", person, summary,
+                             {"fact": fact_id, "kind": f.get("kind"), "step": f.get("step"), **detail},
+                             project=self.project, action=action, signature=signature)
+        if eid and signature:
+            curator.after_episode(store, None, eid)
 
     @property
     def example(self) -> str | None:
@@ -163,6 +197,7 @@ class Intake:
     # ---------------------------------------------------------------- facts and decisions
 
     def set_step(self, step: str, facts: list[dict], log: list[str]) -> None:
+        facts = self._apply_edit_rules(facts)
         self.s["facts"][step] = {f["id"]: f for f in facts}
         self.s["log"][step] = log
         self.s.setdefault("read_at", {})[step] = time.time()
@@ -192,10 +227,55 @@ class Intake:
     def decide(self, fact_id: str, status: str, value=None, field: str | None = None, spot: dict | None = None) -> None:
         """A person's answer: confirmed, rejected or fixed (a new value for `field`). `spot`: the answer to a spot
         check, {"expected", "same"} or {"skipped": True}."""
+        raw = self._raw(fact_id)
         self.s["decisions"][fact_id] = {"status": status, "value": value, "field": field, "at": time.time()}
         if spot is not None:
             self.s["decisions"][fact_id]["spot"] = spot
         self.save()
+        detail, sig = {"status": status}, ""
+        if field:
+            old = (raw or {}).get("data", {}).get(field)
+            detail |= {"field": field, "before": old, "value": value}
+            if status == "fixed" and raw and _scalar(old) and _scalar(value) and value not in ("", "__new__") \
+                    and old != value:
+                rule = {"area": "setup_answer", "when": {"kind": raw["kind"], "field": field, "value": old},
+                        "then": {"value": value}}
+                detail["rule"] = rule
+                sig = "setup_answer|" + json.dumps([raw["kind"], field, old, value], ensure_ascii=False)
+        if spot is not None:
+            detail["spot"] = spot
+        self._record(fact_id, "spot" if spot is not None else status, detail, sig)
+
+    def _raw(self, fact_id: str) -> dict | None:
+        for facts in self.s["facts"].values():
+            if fact_id in facts:
+                return facts[fact_id]
+        return None
+
+    def _apply_edit_rules(self, facts: list[dict]) -> list[dict]:
+        """Saved setup-answer rules (memory.edit_rules) on freshly read facts. A fact a person already answered is
+        left to the person's answer (decisions are applied on top, as always)."""
+        from ..memory import edit_rules
+        try:
+            rules = edit_rules(self.project, "setup_answer")
+        except Exception:  # a broken rules file never stops a step from being read; memory's checks report it
+            return facts
+        if not rules:
+            return facts
+        out = []
+        for f in facts:
+            for r in rules:
+                w, field = r["when"], r["when"].get("field")
+                if field and f.get("kind") == w.get("kind") and f.get("data", {}).get(field) == w.get("value") \
+                        and "value" in r["then"]:
+                    f = dict(f, data=dict(f["data"]))
+                    f["data"][field] = r["then"]["value"]
+                    f["method"] = "rule"
+                    f["rules"] = [*f.get("rules", []), f"{r['scope']}:{r['id']}"]
+                    f["label"] = f"{f['label']} → {r['then']['value']} (rule {r['id']})"
+                    break
+            out.append(f)
+        return out
 
     def spot_asks(self) -> dict[str, dict]:
         """The spot-check questions, by fact id; picked again only when a step is read again."""
@@ -221,8 +301,10 @@ class Intake:
         return ok
 
     def undo(self, fact_id: str) -> None:
-        self.s["decisions"].pop(fact_id, None)
+        gone = self.s["decisions"].pop(fact_id, None)
         self.save()
+        if gone:
+            self._record(fact_id, "undo", {"undone": gone})
 
     def facts(self, step: str | None = None, kind: str | None = None, live: bool = False) -> list[dict]:
         """Facts with their decisions applied. live=True leaves rejected facts out."""

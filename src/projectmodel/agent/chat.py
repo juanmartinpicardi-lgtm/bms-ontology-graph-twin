@@ -16,8 +16,9 @@ Citations (spec-agent §9, plan §6.1 "candidates in, ids out"): every [[id]] in
 in this conversation. After the answer, `check_citations` finds the ones that are not; when there are some, the model
 is asked once to rewrite the answer with tool ids only. What is left unverified is in TurnResult.bad_cites.
 
-Routing: Sonnet 5.5 at low effort by default; Opus 5.5 when the person asks to think it through, or once the turn
-needs more than HANDOVER tool hops (when that is another model). When the GCP project has not enabled a Claude model,
+Routing: Opus 5.5 (our only Claude model) at low effort by default; the reasoning job (high effort) when the person
+asks to think it through, or once the turn needs more than HANDOVER tool hops (when that is another model). When the
+GCP project has not enabled Opus,
 the job's contender (Gemini 4 Argon) takes over, with the same tools and history. A model picked in the dock answers
 the whole turn (when it is enabled). Every model call is logged by the router (job agent_chat or agent_reason).
 """
@@ -32,6 +33,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..agent_tools import TOOLS, GraphTools
+from ..agent_tools import MEMORY_TOOLS, MemoryTools, call_memory
 from ..agent_tools import call as call_tool
 from ..ai.calls import Router
 from ..ai.jobs import get_job
@@ -40,7 +42,7 @@ from ..ai.prompts import load_prompt
 from ..ai.providers import ModelError, ModelNotEnabled, ModelRequest, ModelUnavailable
 
 MAX_STEPS = 14       # model calls in one turn
-HANDOVER = 4         # tool hops on Sonnet before Opus takes over
+HANDOVER = 4         # tool hops on the chat model before the reasoning model takes over (when they differ)
 RESULT_CHARS = 30000  # diagnose on a large unit is ~20k characters
 REPAIRS = 1         # rewrites asked for when the answer cites ids no tool returned
 THINK = re.compile(r"(?i)\b(think (it|this) (through|over)|think about it|reason (it|this) out|step by step|"
@@ -97,6 +99,10 @@ def check_citations(text: str, history: list[dict], tools=None) -> list[str]:
     for c in citations(text):
         if c.startswith(("m-", "skill:")):
             continue  # memory entries and skills come from the system prompt and skill_view
+        if c.startswith(("lc-", "e-")):  # a rule or a journal episode: from memory_search or journal_search
+            if json.dumps(c)[1:-1] not in seen and c not in seen:
+                bad.append(c)
+            continue
         if (json.dumps(c)[1:-1] not in seen and c not in seen) or (resolve is not None and resolve(c) is None):
             bad.append(c)
     return bad
@@ -137,6 +143,8 @@ class Agent:
         coach and answer questions about the app itself on any page."""
         self.router, self.tools, self.kb, self.project, self.person = router, tools, knowledge, project, person
         self.store, self.app_context = store, app_context
+        # memory_search, journal_search, propose_memory (agent_tools.MemoryTools): need the store
+        self.memory = MemoryTools(store, getattr(tools, "km", None), project, person) if store is not None else None
 
     # prompt ------------------------------------------------------------------------------------------------------
 
@@ -167,9 +175,13 @@ class Agent:
         out = list(TOOLS) if self.tools else []
         if self.kb is not None and self.kb.skills:
             out.append(SKILL_TOOL)
+        if self.memory is not None:
+            out += MEMORY_TOOLS
         return out
 
     def _run_tool(self, name: str, args: dict) -> dict:
+        if self.memory is not None and name in {t["name"] for t in MEMORY_TOOLS}:
+            return call_memory(self.memory, name, args)
         if name == "skill_view":
             if self.kb is None:
                 return {"error": "no skills loaded"}
@@ -246,7 +258,7 @@ class Agent:
             if job == "agent_chat" and hops >= HANDOVER and not pinned:
                 # Hand over to the reasoning model. When that is the same model (no Opus in this project: Argon
                 # both), stay on the chat job: thinking harder half way through costs time and adds little.
-                # A family that already answered "not enabled" (Sonnet 404: Claude is off here) is not tried again.
+                # A family that already answered "not enabled" (Opus 404: Claude is off here) is not tried again.
                 off = {get_model(k).family for k in self.router.not_enabled}
                 if (nxt := pick_model(self.router, "agent_reason")) != model and get_model(nxt).family not in off:
                     job, model = "agent_reason", nxt
@@ -295,11 +307,23 @@ class Agent:
         res.seconds = round(time.perf_counter() - t0, 2)
         res.cited = citations(res.text)
         res.bad_cites = check_citations(res.text, history, self.tools) if self.tools is not None else []
+        self._journal(question, res)
         return res
+
+    def _journal(self, question: str, res: "TurnResult") -> None:
+        """The question and the answer as an episode in the person's journal, when they agreed (journal.py)."""
+        if self.store is None or not self.person:
+            return
+        from .. import journal
+        journal.record(self.store, "agent", self.person, f"Asked: {question.strip()[:200]}",
+                       {"question": question, "answer": res.text[:4000], "model": res.model, "steps": [
+                           {"name": s["name"], "input": s["input"], "summary": s["summary"]} for s in res.steps],
+                        "cited": res.cited, "cost_usd": round(res.cost_usd, 5), "error": res.error},
+                       project=self.project or "", action="ask")
 
 
 def pick_model(router: Router, job: str) -> str:
-    """The job's default model, or its contender when this GCP project has not enabled the default (Sonnet 5.5 ->
+    """The job's default model, or its contender when this GCP project has not enabled the default (Opus 5.5 ->
     Gemini 4 Argon for agent_chat)."""
     j = get_job(job)
     return router.first_enabled([m for m in (j.default, *j.contender) if m])
