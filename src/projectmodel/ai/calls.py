@@ -154,6 +154,12 @@ def parse_json(text: str) -> Any:
     try:
         return json.loads(t)
     except json.JSONDecodeError as e:
+        i, j = t.find("{"), t.rfind("}")  # a JSON object with a sentence around it (schema asked in the prompt)
+        if 0 <= i < j:
+            try:
+                return json.loads(t[i:j + 1])
+            except json.JSONDecodeError:
+                pass
         raise ModelError(f"output is not valid JSON: {e}") from e
 
 

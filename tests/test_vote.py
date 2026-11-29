@@ -172,3 +172,34 @@ def test_accuracy_page_picks_the_best_safe_row_and_says_why_below_the_floor(tmp_
     accuracy.print_page(page, lines.append)
     assert any("BLOCKER" in ln for ln in lines) and any("<- below" in ln for ln in lines)
     assert json.loads(accuracy.write(page, tmp_path).read_text())["summary"]["jobs"] == 2
+
+
+# Claude where the organization policy forbids structured outputs -------------------------------------------------
+
+def test_claude_asks_for_the_schema_in_the_prompt_when_structured_outputs_are_refused():
+    from projectmodel.ai.calls import parse_json
+    from projectmodel.ai.models import MODELS
+    from projectmodel.ai.providers import ModelRequest, ModelResponse, VertexClaude, structured_outputs_refused
+
+    refusal = ("Claude Opus 5.5: HTTP 400: Organization Policy constraint constraints/vertexai."
+               "allowedPartnerModelFeatures violated ... disallowed feature structured_outputs for Partner model")
+    assert structured_outputs_refused(refusal) and not structured_outputs_refused("HTTP 400: bad request")
+    p = VertexClaude(READY, client=object())
+    sent = []
+
+    def fake(model, req, on_text=None):
+        sent.append(p.schema_in_prompt)
+        if not p.schema_in_prompt:
+            raise ModelError(refusal)
+        return ModelResponse(text='Here: {"class": "Command"}', content=[], tool_calls=[], stop_reason="end_turn")
+
+    p._complete = fake
+    req = ModelRequest(system="s", messages=[{"role": "user", "content": "x"}], json_schema={"type": "object"})
+    assert p.complete(MODELS["opus"], req).text.endswith("}") and sent == [False, True]
+    p.complete(MODELS["opus"], req)
+    assert sent == [False, True, True]  # learnt once: no second refused call
+    assert parse_json('Here: {"class": "Command"}') == {"class": "Command"}
+    with pytest.raises(ModelError):
+        p.schema_in_prompt = False
+        p._complete = lambda m, r, on_text=None: (_ for _ in ()).throw(ModelError("HTTP 400: other"))
+        p.complete(MODELS["opus"], req)
