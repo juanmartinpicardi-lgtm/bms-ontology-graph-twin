@@ -7,7 +7,8 @@ it again.
     .venv/bin/python scripts/render_check.py --no-model           screenshots, load time and fps only
 
 Writes reports/equipment3d/render_check/: <name>.html (the page), <name>_hero.png and <name>_xray.png, and
-render_check.json / render_check.md (load time, fps, console errors, the model's scores and findings).
+render_check.json / render_check.md (load time, fps, console errors, the model's scores and findings). A partial run
+updates the viewers it checked and keeps the rest.
 
 Sources (dev sets only): Alpha names+paths (AHU, VAV, chiller, boiler, pump, tower, heat exchanger, exhaust fan,
 meter), Troop D (reheat VAV, unit heater, split system, and the plant view), and two small demo exports in
@@ -166,7 +167,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     built = pages(only, not args.no_troop_d)
     store = None if args.no_model else Store(args.db)
-    results = {}
+    # a partial run (--only, --no-model) updates the report: other viewers, and a viewer's last review, are kept
+    old = json.loads((OUT / "render_check.json").read_text()) if (OUT / "render_check.json").exists() else {}
+    results = dict(old)
     with Browser() as b:
         for name, html in built.items():
             page_path = OUT / f"{name}.html"
@@ -186,6 +189,8 @@ def main():
                 r["errors"] = p.errors()[:10]
                 if store is not None:
                     r["review"] = critique(name, [hero, xray], args.model, store)
+                elif "review" in old.get(name, {}):
+                    r["review"] = {**old[name]["review"], "stale": True}  # made on an earlier render
             except Exception as e:  # one broken page does not stop the others
                 r["error"] = f"{type(e).__name__}: {e}"[:500]
                 r["errors"] = p.errors()[:10]

@@ -430,9 +430,11 @@ const Core = (() => {
         adapt.fps = adapt.n / adapt.t;
         adapt.t = 0; adapt.n = 0;
         if (adapt.auto && !document.hidden) {
-          if (adapt.fps < 50) { adapt.lowFor++; adapt.highFor = 0; } else if (adapt.fps > 58) { adapt.highFor++; adapt.lowFor = 0; }
-          if (adapt.lowFor >= 3 && qi < QUALITY.length - 1) { setQuality(qi + 1); adapt.lowFor = 0; }
-          if (adapt.highFor >= 20 && qi > 0) { setQuality(qi - 1); adapt.highFor = 0; adapt.lowFor = -6; }  // try once more, hold if it drops
+          // Below 55 fps for 2 s: one step down, and never back above it (a level that could not hold 60 once will
+          // not later; going back up only to drop again shows as stutter). Above 58 for 10 s: try one step up.
+          if (adapt.fps < 55) { adapt.lowFor++; adapt.highFor = 0; } else if (adapt.fps > 58) { adapt.highFor++; adapt.lowFor = 0; }
+          if (adapt.lowFor >= 4 && qi < QUALITY.length - 1) { setQuality(qi + 1); adapt.lowFor = 0; adapt.cap = qi; }
+          if (adapt.highFor >= 20 && qi > (adapt.cap ?? 0)) { setQuality(qi - 1); adapt.highFor = 0; adapt.lowFor = -6; }
         }
       }
       if (fly) {
