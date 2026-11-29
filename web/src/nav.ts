@@ -2,7 +2,7 @@
 // have moved open here; the others say so and open in the current app until they move (`later`).
 import {
   Bot, BookOpen, Box, Building2, CheckCheck, CircleCheckBig, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
-  Network, Orbit, Plus, Route, Shapes, Sparkles, StickyNote, Table2, Users, Workflow, Zap, type LucideIcon,
+  Network, Orbit, Package, Plus, Route, Shapes, Sparkles, StickyNote, Table2, Users, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
 
 export const STREAMLIT = (import.meta.env.VITE_STREAMLIT_URL as string | undefined) ?? "https://bms-ontology-graph-twin.streamlit.app";
@@ -44,6 +44,7 @@ export const PROJECT_PAGES: Item[] = [
 export const SHARED: Item[] = [
   { key: "km", title: "Knowledge model", icon: BookOpen, later: "Knowledge_model" },
   { key: "tribal", title: "Tribal knowledge", icon: Users, later: "tribal-knowledge" },
+  { key: "equipment-library", title: "Equipment library", icon: Package, later: "equipment-library", hint: "OEM equipment and their point lists, shared by every project" },
 ];
 
 export const ALL_LATER = [...OVERVIEW, ...PROJECT_PAGES, ...SHARED].filter((i) => i.later !== undefined);
