@@ -1,5 +1,7 @@
 # Plan – Workflow, ontology and AI: where we are, what to build v0.1
 
+> **Update 2026-11-29:** Claude Opus 5.5 is the only Claude model we use. Where this page names Sonnet 5.5, Haiku 5.5 or Fable 5.2, read Opus 5.5 for Sonnet and Fable, and the job's Gemini model (escalating to Opus) for Haiku. The models each job runs on today are in `src/projectmodel/ai/jobs.py`; the bake-off numbers are in `docs/accuracy.md`.
+
 Status: draft for agreement, 2026-11-23. Nothing here is built by this document. Once agreed, each work package in §7
 is executed in its own session and branch. Vocabulary as in `CLAUDE.md` §2.
 

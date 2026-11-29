@@ -1,5 +1,7 @@
 # Spec – AI architecture v0.1: rules, models and people
 
+> **Update 2026-11-29:** Claude Opus 5.5 is the only Claude model we use. Where this page names Sonnet 5.5, Haiku 5.5 or Fable 5.2, read Opus 5.5 for Sonnet and Fable, and the job's Gemini model (escalating to Opus) for Haiku. The models each job runs on today are in `src/projectmodel/ai/jobs.py`; the bake-off numbers are in `docs/accuracy.md`.
+
 Status: draft, 2026-11-20. Applies to every stage of the app. Visual version: the "Project Model AI Architecture"
 page (claude.ai artifact, private; ask the owner for the link). Memory and skills: `spec-memory-skills.md`.
 

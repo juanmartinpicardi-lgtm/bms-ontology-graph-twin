@@ -53,6 +53,10 @@ def test_opus_is_the_only_claude_model():
         get_model("sonnet")
     used = {m for j in JOBS.values() for m in (j.default, *j.contender, *j.escalate) if m} | set(VOTE_POOL)
     assert used <= set(MODELS)
+    from projectmodel.api import agent as api_agent
+    from projectmodel.app import agent_ui
+    for picks, notes in ((api_agent.PICKS, api_agent.PICK_NOTE), (agent_ui.PICKS, agent_ui.PICK_NOTE)):
+        assert set(picks) - {"auto"} <= set(MODELS) and set(notes) <= set(MODELS)  # the React app's and Streamlit's
 
 
 def test_model_id_can_be_overridden(monkeypatch):
