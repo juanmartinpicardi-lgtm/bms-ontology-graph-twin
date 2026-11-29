@@ -278,13 +278,22 @@ def before_after(entry: dict, before: dict | None) -> dict | None:
 
 
 def app_default(job: str, not_enabled: dict | None) -> str | None:
-    """The model the app asks first for this job today: the first of its chain and contenders that answers."""
-    from ..ai.jobs import get_job
+    """The model the app asks first for this job today: the first of its chain and contenders that answers. The
+    Troop D setup votes (intake/point_ai.py): the strongest pair of the vote pool, one model per family."""
+    from ..ai.jobs import VOTE_POOL, get_job
+    from ..ai.models import MODELS
+    off = not_enabled or {}
+    if job == "point_class:troop_d":
+        firsts: dict[str, str] = {}
+        for k in (k for k in VOTE_POOL if k not in off):
+            firsts.setdefault(MODELS[k].family, k)
+        if len(firsts) >= 2:
+            return "vote:" + "+".join(list(firsts.values())[:2])
     try:
         j = get_job(APP_JOB[job.split(":")[0]])
     except (KeyError, ValueError):
         return None
-    return next((m for m in [*j.chain, *j.contender] if m not in (not_enabled or {})), None)
+    return next((m for m in [*j.chain, *j.contender] if m not in off), None)
 
 
 def opus_vs_gemini(entry: dict, not_enabled: dict | None = None) -> dict | None:
@@ -306,6 +315,11 @@ def opus_vs_gemini(entry: dict, not_enabled: dict | None = None) -> dict | None:
         says = f"Keep {g}: {o} is only {round(om - gm, 1)} points better ({om} vs {gm}), under the {SWITCH_MARGIN:g}-point bar."
     else:
         says = f"Keep {g}: {o} scores {om}, {g} {gm}."
+    oa, ga = opus[o], gemini[g]
+    if not switch and isinstance(oa, dict) and isinstance(ga, dict) and _row_ok(oa) and abs(om - gm) < SWITCH_MARGIN \
+            and (oa.get("auto_n") or 0) > (ga.get("auto_n") or 0):
+        says += (f" {o} auto-accepts {oa['auto_n'] - ga['auto_n']} more points ({oa['auto_n']} at "
+                 f"{oa['auto_right_pct']}% right vs {ga['auto_n']} at {ga['auto_right_pct']}%).")
     if rules is not None and rules >= max(om, gm):
         says += f" Rules alone ({rules}) beat every model here, so the model choice changes no delivered class."
     return {"opus_best": o, "opus_pct": om, "gemini_best": g, "gemini_pct": gm, "switch": switch,
@@ -378,6 +392,13 @@ def build(reports: Path = REPORTS, not_enabled: dict[str, str] | None = None) ->
             "baseline": (base or {}).get("date")}
 
 
+def _auto_text(a: dict) -> str:
+    if not a.get("n"):
+        return "none"
+    share = f" ({a['share_pct']}% of points)" if a.get("share_pct") is not None else ""
+    return f"{a['n']}{share} at {a['right_pct']}% right"
+
+
 def print_page(page: dict, out=print) -> None:
     s = page["summary"]
     out(f"\n=== accuracy · {s['jobs']} jobs · {s['meet_floor']} at or above {page['floor_pct']:g}% · "
@@ -396,10 +417,8 @@ def print_page(page: dict, out=print) -> None:
         out(f"\n  before Opus ({page['baseline']}) -> now")
         for j in page["jobs"]:
             if b := j.get("before_opus"):
-                a, an = b["auto"], b["auto_now"]
                 out(f"  {j['title'][:58]:58} {b['machine_pct']}% -> {b['machine_now_pct']}%   auto "
-                    f"{a['n']} ({a['share_pct']}%) at {a['right_pct']}% -> {an['n']} ({an['share_pct']}%) at "
-                    f"{an['right_pct']}%")
+                    f"{_auto_text(b['auto'])} -> {_auto_text(b['auto_now'])}")
     if any(j.get("opus") for j in page["jobs"]):
         out("\n  Opus vs Gemini")
         for j in page["jobs"]:

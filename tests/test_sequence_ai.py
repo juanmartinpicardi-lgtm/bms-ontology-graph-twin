@@ -76,7 +76,7 @@ def test_prompt_renders_every_placeholder(qs):
     assert prompt.ref == load_prompt("sequence_read").ref and "$" not in user
     assert "L. Safety Control" in user and "AHU.LT-A" in user and "unit:CWP" in user
     job = jobs.get_job("sequence_read")
-    assert job.status == "built" and job.contender[0] == "hydrogen" and job.schema is sequence_ai.SCHEMA
+    assert job.status == "built" and job.default == "hydrogen" and job.schema is sequence_ai.SCHEMA
 
 
 def test_rules_alone(qs):
@@ -152,7 +152,7 @@ def test_online_reading_publishes_proposed_ba_edges(intake, tmp_path, monkeypatc
     monkeypatch.setattr(sequence_ai, "DB", tmp_path / "calls.sqlite")
     b = model.building(intake)
     answers = [json.dumps(answer_for(q)) for q in sequence_ai.questions(b)]
-    r = Router(READY, providers={"claude": Scripted(answers)})
+    r = Router(READY, providers={"gemini": Scripted(answers)})  # Hydrogen reads the sequences
     calls = Store(":memory:")
     s = sequence_ai.read(intake, router=r, store=calls)
     assert s["asked"] == 5 and s["relations"] >= 5 and s["gaps"] >= 5 and s["conflicts"] == 5
@@ -160,7 +160,7 @@ def test_online_reading_publishes_proposed_ba_edges(intake, tmp_path, monkeypatc
     assert ai_issues and all(f["status"] == "proposed" and f["ask"] for f in ai_issues)
     assert calls.conn.execute("SELECT COUNT(*) FROM llm_calls WHERE job = 'sequence_read'").fetchone()[0] == 5
     # The answers are saved with the building: publishing asks nothing again.
-    set_default_router(Router(READY, providers={"claude": Scripted([])}))
+    set_default_router(Router(READY, providers={"gemini": Scripted([])}))
     try:
         store = Store(tmp_path / "kg.sqlite")
         pid = publish.publish(intake, store)

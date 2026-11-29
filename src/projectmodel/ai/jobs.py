@@ -155,9 +155,9 @@ JOBS: dict[str, Job] = {j.id: j for j in [
         people="Answer asks"),
     Job("schedule_layout", "Schedules: draft a layout per firm", "opus", ("argon",), (),
         people="Approve the layout"),
-    # Contenders stand in when Opus does not answer: Hydrogen (the spec's contender; best Gemini on the Troop D
-    # bake-off), then Argon. Schema and check: intake/sequence_ai.py.
-    Job("sequence_read", "Sequences", "opus", ("hydrogen", "argon"), (), prompt="sequence_read",
+    # Hydrogen: best on the Troop D bake-off (F1 84.9 vs Opus 79.4 and Argon 78.6, 2026-11-29), escalating to Opus
+    # when its answer fails the checks; Argon stands in when neither answers. Schema and check: intake/sequence_ai.py.
+    Job("sequence_read", "Sequences", "hydrogen", ("argon",), ("opus",), prompt="sequence_read",
         schema=_sequence_ai.SCHEMA, check=_sequence_ai.check, max_tokens=32000, effort="low", status="built",
         people="Confirm the logic"),
     Job("submittal_read", "Controls submittal", "hydrogen", (), ("opus",), people="Answer asks"),
