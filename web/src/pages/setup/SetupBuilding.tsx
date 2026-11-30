@@ -8,6 +8,10 @@ import { ApiError, enc, get, send, stream, upload } from "../../api/client";
 import type { Building, Fact, SetupStep } from "../../api/types";
 import { useApp, usePublishScreen } from "../../state";
 import { Confidence, ErrorNote, Loading, Method, Spinner, StatusBadge, fmtBytes, fmtWhen } from "../../ui";
+import { type Ask, useSaveAsRule } from "../../memory/api";
+import { SaveAsRule } from "../../memory/SaveAsRule";
+import { UsedRules } from "../../memory/UsedRules";
+import "../../memory/memory.css";
 
 type Place = { address: string; lat: number; lng: number; provider: string; kind: string; components: Record<string, string> };
 
@@ -243,9 +247,11 @@ function Questions({ slug, step, base, refresh }: { slug: string; step?: string;
   const { data } = useQuery({ queryKey: key, queryFn: () => get<{ questions: Fact[]; answered: Fact[] }>(`${base}/questions${step ? `?step=${step}` : ""}`) });
   const [said, setSaid] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const rule = useSaveAsRule(); // the same answer given twice: "Save this as a rule?" (D5)
   const answer = useMutation({
-    mutationFn: ({ f, body }: { f: Fact; body: Record<string, unknown> }) => send<{ fact: Fact; spot_right: boolean | null }>("POST", `${base}/facts/${enc(f.id)}/answer`, body),
+    mutationFn: ({ f, body }: { f: Fact; body: Record<string, unknown> }) => send<{ fact: Fact; spot_right: boolean | null; asks?: Ask[] }>("POST", `${base}/facts/${enc(f.id)}/answer`, body),
     onSuccess: (r, { f, body }) => {
+      rule.take(r.asks);
       if (f.ask?.spot && !body.skipped && body.status !== "undo") {
         const s = f.ask.said;
         setSaid(r.spot_right ? `${f.label}: the reader said ${s} too.` : r.spot_right === null ? `${f.label}: you rejected it; the reader had ${s}.` : `${f.label}: the reader said ${s}. Your answer is kept and counts as a miss for the reader.`);
@@ -271,6 +277,7 @@ function Questions({ slug, step, base, refresh }: { slug: string; step?: string;
         <h3 className="grow">{qs.length ? `Needs you · ${qs.length}` : "Nothing to answer here"}</h3>
         {qs.length > spots && <button className="btn ghost sm" disabled={all.isPending} onClick={() => all.mutate()} title="Confirm what the reader proposed for every open question here. Spot checks stay."><CheckCheck size={14} /> Accept every suggestion</button>}
       </div>
+      <SaveAsRule asks={rule.asks} onDone={rule.done} />
       {spots > 0 && <div className="xs mute"><Target size={12} /> {spots} are spot checks: facts the reader was sure of, asked blind to measure it. Its answer shows after yours.</div>}
       {said && <div className="note accent"><Target size={15} /><span className="grow">{said}</span><button className="btn icon ghost sm" onClick={() => setSaid(null)}><X size={14} /></button></div>}
       {!qs.length && <div className="note good"><Check size={15} /> {data.answered.length} answered.</div>}
@@ -388,7 +395,7 @@ function Facts({ slug, step, base }: { slug: string; step: string; base: string 
           <tbody>
             {rows.slice(0, 400).map((f) => (
               <tr key={f.id}>
-                <td className="ellipsis" style={{ maxWidth: 320 }}>{f.label}</td>
+                <td style={{ maxWidth: 320 }}><div className="ellipsis">{f.label}</div>{f.rules && <UsedRules refs={f.rules} compact />}</td>
                 <td className="small mute">{f.kind}</td>
                 <td className="small mute">{where(f)}</td>
                 <td><Method m={f.method} /></td>
