@@ -146,6 +146,24 @@ const CoolingTower = (() => {
       }
     }
     add("drift_eliminator", de);
+    // make-up water into the basin through a float valve, and the overflow and drain out of it to the floor drain
+    {
+      const DOM = { color: 0x5aa469, flanges: false };
+      const mk = [V(W / 2 + 1.2, 0.05, Dd / 2 - 0.3), V(W / 2 + 1.2, y0 + 0.28, Dd / 2 - 0.3), V(W / 2 - 0.25, y0 + 0.28, Dd / 2 - 0.3)];
+      K.group.add(Parts.pipeRun(mk, "domestic_water", 0.03, DOM));
+      const fv = new THREE.Group();  // float valve: the ball on its arm on the water surface
+      fv.add(Parts.mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.1, 12), C.brass).rotateZ(Math.PI / 2));
+      fv.add(Parts.mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), MAT.trim).rotateZ(Math.PI / 2).translateY(0.15));
+      fv.add(Parts.mesh(new THREE.SphereGeometry(0.07, 14, 10), MAT.duct).translateX(-0.3).translateY(0.02));
+      fv.position.set(W / 2 - 0.3, y0 + 0.3, Dd / 2 - 0.3);
+      fv.userData.functional = true;
+      K.group.add(fv);
+      label("Make-up water · float valve", V(W / 2 + 1.25, y0 + 0.62, Dd / 2 - 0.2), "note");
+      const DR = { color: 0x7f868e, flanges: false };
+      K.group.add(Parts.pipeRun([V(W / 2 - 0.5, y0 + 0.3, -Dd / 2 + 0.3), V(W / 2 - 0.5, 0.15, -Dd / 2 + 0.3), V(W / 2 + 0.9, 0.15, -Dd / 2 + 0.3), V(W / 2 + 0.9, 0.02, -Dd / 2 + 0.3)], "drain", 0.04, DR));  // overflow standpipe
+      K.group.add(Parts.pipeRun([V(0.2, y0, -Dd / 2 + 0.3), V(0.2, 0.08, -Dd / 2 + 0.3), V(W / 2 + 0.9, 0.08, -Dd / 2 + 0.3)], "drain", 0.035, DR));  // basin drain
+      label("Overflow · drain", V(W / 2 + 1.0, 0.45, -Dd / 2 + 0.3), "note");
+    }
     navLabel("CW from chillers", null, V(W / 2 + 1.4, y1 - 0.05, 0));
     navLabel("CW to chillers", null, V(-W / 2 - 1.4, y0 + 0.55, 0.4));
 
@@ -277,6 +295,14 @@ const HeatExchanger = (() => {
       cv = st;
     }
     add("primary_in_pipe.valve", onPipe("primary_in_pipe", 0.7, cv));
+    // isolation valves on all four connections, out past the control valve and the trap
+    for (const [name, r, at] of [["primary_in_pipe", steam ? 0.1 : 0.07, 0.92], ["primary_out_pipe", steam ? 0.04 : 0.05, 0.88],
+                                 ["hw_leaving_pipe", 0.08, 0.85], ["hw_entering_pipe", 0.08, 0.85]]) {
+      const iv = Parts.isoValve(r);
+      iv.userData.functional = true;
+      K.group.add(onPipe(name, at, iv));
+    }
+    label("Isolation valves on every connection", V(X1 + 1.0, 1.45, 0.3), "note");
     navLabel(steam ? "Steam in" : "Primary in", null, V(X0 - 1.2, 2.95, 0));
     navLabel(steam ? "Condensate" : "Primary out", null, V(X0 - 1.2, 0.65, 0.15));
     navLabel("HW supply", null, V(X1 + 1.5, 2.65, 0));
@@ -309,44 +335,90 @@ const Meter = (() => {
     const kind = v.kind || "electric", yc = 1.2;
     Parts.MEDIUM[`meter_${kind}`] = LINE[kind] ?? 0x888888;
     const elec = kind === "electric", lz = elec ? -0.12 : 0;
-    // electric: the service conduit rises from the floor into the CT cabinet, a nipple joins it to the fused disconnect,
-    // and the load conduit drops out of the disconnect; the cabinets hide the conductors inside them
-    const line = pipe("line", elec ? [V(-1.2, 0, lz), V(-1.2, yc - 0.2, lz), V(1.12, yc - 0.2, lz), V(1.12, 0, lz)]
-                                   : [V(-2.2, yc, lz), V(2.2, yc, lz)], `meter_${kind}`, { r: elec ? 0.04 : 0.08, markers: !elec });
+    // electric (CT-rated metering): the service conduit rises from a ground sleeve into the bottom of the CT cabinet;
+    // the main feeder runs from the cabinet's side to the fused disconnect, through the CTs; a small conduit takes the
+    // CT secondaries over the top into the meter socket (no load current through the meter); the load conduit leaves
+    // the disconnect's bottom through an LB into the wall
+    const line = pipe("line", elec ? [V(-1.2, 0.02, lz), V(-1.2, yc - 0.55, lz)]
+                                   : [V(-2.2, yc, lz), V(2.2, yc, lz)], `meter_${kind}`, { r: elec ? 0.045 : 0.08 });  // arrows: supply -> meter -> load
     const GREY = new THREE.MeshStandardMaterial({ color: 0xb9bdc2, metalness: 0.35, roughness: 0.45 });
     const body = new THREE.Group();
+    let pinAt = null;
     if (elec) {
-      // on a plywood backboard: CT cabinet, meter socket with the round meter, fused disconnect, joined by the conduit
-      K.group.add(Parts.fabric(box(V(-1.85, 0.3, -0.32), V(1.85, 2.6, -0.28), new THREE.MeshStandardMaterial({ color: 0xa8956f, roughness: 0.9 }))));
-      // CT cabinet to the meter socket: a short conduit from the cabinet top into the socket's side, locknut rings
-      const sec = Parts.pipeRun([V(-1.3, yc + 0.55, -0.14), V(-1.3, yc + 0.75, -0.14), V(-0.3, yc + 0.75, -0.14)], `meter_${kind}`, 0.025, { markers: false, flanges: false });
-      K.group.add(sec);
-      // and on from the socket's other side down into the disconnect: the metering circuit runs CT -> meter -> load
-      const sec2 = [V(0.3, yc + 0.75, -0.14), V(1.12, yc + 0.75, -0.14), V(1.12, yc + 0.4, -0.14)];
-      K.group.add(Parts.pipeRun(sec2, `meter_${kind}`, 0.025, { markers: false, flanges: false }));
-      for (const pts of [[V(-1.3, yc + 0.55, -0.14), V(-1.3, yc + 0.75, -0.14), V(-0.3, yc + 0.75, -0.14)], sec2]) {
-        const pr = Parts.particles(pts, 0xf2c230, { size: 0.02, spacing: 0.08 });
+      const plate = (text, w, h, bg = "#f2c230", fg = "#1b1b1b") => Parts.plate(text, w, h, bg, fg);
+      // a block wall down to the floor, a 19 mm plywood backboard fixed to it
+      K.group.add(Parts.fabric(box(V(-2.3, 0, -0.5), V(2.3, 3.0, -0.34), new THREE.MeshStandardMaterial({ color: 0x8f9396, roughness: 0.95 }))));
+      K.group.add(Parts.fabric(box(V(-1.85, 0.35, -0.34), V(1.85, 2.6, -0.32), new THREE.MeshStandardMaterial({ color: 0xa8956f, roughness: 0.9 }))));
+      const C1 = `meter_${kind}`, cr = 0.025;
+      const sec = [V(-1.35, yc + 0.55, -0.14), V(-1.35, yc + 1.38, -0.14), V(-0.12, yc + 1.38, -0.14), V(-0.12, yc + 1.17, -0.14)];
+      const feed = [V(-0.8, yc - 0.25, lz), V(0.85, yc - 0.25, lz)];
+      const load = [V(1.12, yc - 0.6, lz), V(1.12, yc - 0.86, lz), V(1.12, yc - 0.86, -0.36)];
+      K.group.add(Parts.pipeRun(sec, C1, cr, { markers: false, flanges: false }));
+      for (const pts of [feed, load]) {
+        K.group.add(Parts.pipeRun(pts, C1, 0.045, { flanges: false }));  // arrows: the energy's way
+        const pr = Parts.particles(pts, 0xf2c230, { size: 0.025, spacing: 0.09 });
         K.group.add(pr.mesh); K.water.push(pr);
       }
-      for (const [p, rx, rz] of [[V(-1.3, yc + 0.56, -0.14), 0, 0], [V(-0.31, yc + 0.75, -0.14), 0, Math.PI / 2],
-                                 [V(-1.2, yc - 0.54, lz), 0, 0], [V(1.12, yc - 0.39, lz), 0, 0],
-                                 [V(-0.86, yc - 0.2, lz), 0, Math.PI / 2], [V(0.86, yc - 0.2, lz), 0, Math.PI / 2]]) {
-        const ln = Parts.mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.025, 6), MAT.flange);
-        ln.rotation.set(rx, 0, rz); ln.position.copy(p); K.group.add(ln);
+      label("CT secondaries", V(-0.75, yc + 1.5, 0.0), "note");
+      label("Main feeder →", V(0.02, yc - 0.42, 0.1), "note");
+      label("Supply · utility service ↑", V(-1.2, 0.3, 0.25), "note");
+      label("Load · to the building →", V(1.45, yc - 1.05, 0.1), "note");
+      // inside (seen in X-ray): three window CTs on the bus bars in the CT cabinet, three fuses in the disconnect
+      const CU = new THREE.MeshStandardMaterial({ color: 0xc27a43, metalness: 0.6, roughness: 0.4 });
+      const CTM = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.6 });
+      for (let i = 0; i < 3; i++) {
+        const x = -1.42 + i * 0.22;
+        K.group.add(box(V(x - 0.025, yc - 0.45, -0.2), V(x + 0.025, yc + 0.45, -0.17), CU));
+        const ring = Parts.mesh(new THREE.TorusGeometry(0.07, 0.025, 8, 20), CTM);
+        ring.rotation.x = Math.PI / 2; ring.position.set(x, yc + 0.05, -0.185); K.group.add(ring);
+        const fu = Parts.mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.24, 14), new THREE.MeshStandardMaterial({ color: 0xd9d4c4, roughness: 0.6 }));
+        fu.position.set(0.97 + i * 0.15, yc - 0.25, -0.18); K.group.add(fu);
       }
-      // straps holding the risers to the board
-      for (const [x, y] of [[-1.2, 0.35], [1.12, 0.35]]) K.group.add(box(V(x - 0.07, y - 0.02, -0.28), V(x + 0.07, y + 0.02, -0.06), MAT.trim));
-      body.add(box(V(-0.3, -0.42, -0.2), V(0.3, 0.42, 0.1), GREY, 0.02));
-      const ring = Parts.mesh(new THREE.TorusGeometry(0.21, 0.025, 10, 40), MAT.trim);
-      ring.position.set(0, 0.05, 0.11); body.add(ring);
-      body.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 32), new THREE.MeshStandardMaterial({ color: 0xf2f2ef, roughness: 0.4 })).rotateX(Math.PI / 2).translateY(0.05).translateZ(-0.12));
-      const dome = Parts.mesh(new THREE.SphereGeometry(0.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), MAT.glass);
-      dome.rotation.x = Math.PI / 2; dome.scale.set(1, 0.55, 1); dome.position.set(0, 0.05, 0.12); body.add(dome);
-      const ct = box(V(-1.55, yc - 0.55, -0.27), V(-0.85, yc + 0.55, 0.0), GREY, 0.02);
-      const disc = box(V(0.85, yc - 0.4, -0.27), V(1.4, yc + 0.4, 0.0), GREY, 0.02);
-      const handle = box(V(1.41, yc - 0.1, -0.12), V(1.47, yc + 0.18, -0.06), new THREE.MeshStandardMaterial({ color: 0x2b2d31 }));
+      // the LB condulet where the load conduit turns into the wall, a sleeve where the service enters from grade
+      K.group.add(box(V(1.06, yc - 0.93, lz - 0.07), V(1.18, yc - 0.8, lz + 0.07), MAT.flange, 0.015));
+      const sleeve = Parts.mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.12, 20), MAT.flange);
+      sleeve.position.set(-1.2, 0.06, lz); K.group.add(sleeve);
+      // hubs and locknuts where each conduit meets an enclosure
+      for (const [x, y, z, r, side] of [[-1.2, yc - 0.56, lz, 0.065], [-1.35, yc + 0.56, -0.14, 0.04], [-0.12, yc + 1.18, -0.14, 0.04],
+                                        [-0.79, yc - 0.25, lz, 0.065, 1], [0.84, yc - 0.25, lz, 0.065, 1], [1.12, yc - 0.61, lz, 0.065]]) {
+        const ln = Parts.mesh(new THREE.CylinderGeometry(r, r, 0.035, 12), MAT.flange);
+        if (side) ln.rotation.z = Math.PI / 2;
+        ln.position.set(x, y, z); K.group.add(ln);
+      }
+      // straps holding the service riser to the wall
+      for (const y of [0.45, 0.85]) K.group.add(box(V(-1.27, y - 0.02, -0.34), V(-1.13, y + 0.02, -0.06), MAT.trim));
+      // the ring-type socket: a box base, a sealing ring, the meter's base and its glass cover with a faceplate inside
+      body.add(box(V(-0.3, -0.42, -0.27), V(0.3, 0.42, 0.06), GREY, 0.02));
+      const ring = Parts.mesh(new THREE.TorusGeometry(0.205, 0.022, 10, 40), MAT.trim);
+      ring.position.set(0, 0.02, 0.07); body.add(ring);
+      const base = Parts.mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 32), new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.5 }));
+      base.rotateX(Math.PI / 2); base.position.set(0, 0.02, 0.09); body.add(base);
+      const face = plate("kWh  ·  kW demand\n\n\n\nCL20  FORM 9S  120-480 V", 0.34, 0.34, "#eeeeea", "#2a2a2a");
+      face.geometry = new THREE.CircleGeometry(0.17, 32);
+      face.position.set(0, 0.02, 0.13); body.add(face);
+      const cover = Parts.mesh(new THREE.CylinderGeometry(0.185, 0.185, 0.14, 32, 1, true), MAT.glass);
+      cover.rotateX(Math.PI / 2); cover.position.set(0, 0.02, 0.19); body.add(cover);
+      const capm = Parts.mesh(new THREE.SphereGeometry(0.185, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), MAT.glass);
+      capm.rotation.x = Math.PI / 2; capm.scale.set(1, 0.3, 1); capm.position.set(0, 0.02, 0.26); body.add(capm);
+      const led = Parts.mesh(new THREE.CircleGeometry(0.012, 10), new THREE.MeshBasicMaterial({ color: 0xff4a3a }));
+      led.position.set(0.1, -0.07, 0.135); body.add(led);
+      const ct = box(V(-1.6, yc - 0.55, -0.32), V(-0.8, yc + 0.55, 0.0), GREY, 0.02);
+      const disc = box(V(0.85, yc - 0.6, -0.32), V(1.4, yc + 0.1, 0.0), GREY, 0.02);
+      ct.userData.cover = disc.userData.cover = true;  // X-ray shows the CTs and fuses inside
+      const handle = box(V(1.41, yc - 0.32, -0.12), V(1.47, yc - 0.04, -0.06), new THREE.MeshStandardMaterial({ color: 0x2b2d31 }));
       K.group.add(ct, disc, handle);
-      for (const x of [-1.2, 1.12]) K.group.add(box(V(x - 0.08, yc + 0.25, 0.0), V(x + 0.08, yc + 0.33, 0.01), new THREE.MeshBasicMaterial({ color: 0xf2c230 })));  // warning labels
+      // door seams and latches on both cabinets
+      const SEAM = new THREE.MeshStandardMaterial({ color: 0x6d7177, roughness: 0.6 });
+      for (const [x0, x1, y0, y1] of [[-1.6, -0.8, yc - 0.55, yc + 0.55], [0.85, 1.4, yc - 0.6, yc + 0.1]]) {
+        K.group.add(box(V(x0 + 0.03, y1 - 0.035, 0.0), V(x1 - 0.03, y1 - 0.025, 0.006), SEAM));
+        K.group.add(box(V(x1 - 0.09, (y0 + y1) / 2 - 0.05, 0.0), V(x1 - 0.06, (y0 + y1) / 2 + 0.05, 0.02), SEAM));
+      }
+      const names = [["CT CABINET", -1.2, yc + 0.3, 0.5, 0.1], ["DISCONNECT\n400 A FUSED", 1.12, yc - 0.12, 0.4, 0.14]];
+      for (const [t, x, y, w, h] of names) { const p = plate(t, w, h, "#e9ebee", "#1d1f22"); p.position.set(x, y, 0.008); K.group.add(p); }
+      for (const x of [-1.2, 1.12]) {
+        const w = plate("DANGER\nHIGH VOLTAGE", 0.26, 0.12, "#f2c230"); w.position.set(x, x < 0 ? yc + 0.08 : yc - 0.42, 0.008); K.group.add(w);
+      }
+      pinAt = V(0.32, yc + 0.95, 0.05);  // the readings pin on the socket's right edge, clear of the meter face
     } else {
       body.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 28), new THREE.MeshStandardMaterial({ color: 0x2f5d8c, metalness: 0.4, roughness: 0.45 })).rotateZ(Math.PI / 2));
       for (const x of [-0.27, 0.27]) body.add(Parts.mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 24), MAT.flange).rotateZ(Math.PI / 2).translateY(-x));
@@ -375,14 +447,16 @@ const Meter = (() => {
       tex.colorSpace = THREE.SRGBColorSpace;
       lcd = new THREE.MeshStandardMaterial({ map: tex, emissive: 0x30402c, emissiveIntensity: 0.4, roughness: 0.4 });
     }
-    const disp = Parts.mesh(new THREE.PlaneGeometry(0.14, 0.05), lcd);
-    disp.position.set(0, elec ? yc + 0.72 : yc + 0.36, elec ? 0.07 : 0.17);
+    const disp = Parts.mesh(elec ? new THREE.PlaneGeometry(0.2, 0.075) : new THREE.PlaneGeometry(0.14, 0.05), lcd);
+    disp.position.set(0, elec ? yc + 0.78 : yc + 0.36, elec ? 0.087 : 0.17);
     add("display", disp);
     label({ electric: "Electric meter", gas: "Gas meter", water: "Water meter", chilled_water: "Thermal meter (CHW)", hot_water: "Thermal meter (HW)" }[kind] || "Meter", V(0, yc + 1.4, 0.3));
-    return K.finish({
+    const m = K.finish({
       pad: [V(-2.4, 0, 0), V(2.4, yc + 1.6, 0)],
       setState: s => { line.setSpeed(s.plant ? 0.4 + 0.8 * (s.plant.load || 0) : 0.4); },
     });
+    if (pinAt) { const pp = m.pinPoint; m.pinPoint = (part, at) => part === "display" ? K.group.localToWorld(pinAt.clone()) : pp(part, at); }
+    return m;
   }
 
   return { build };

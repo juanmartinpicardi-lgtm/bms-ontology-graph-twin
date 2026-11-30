@@ -66,6 +66,20 @@ const Labels = (() => {
     return n ? on / n : 0;
   }
 
+  // Pixels of a leader (pin -> card corner) that run over the machine, past the first few round its own pin: a
+  // long leader drawn across the unit reads as pointing at whatever it crosses.
+  function leaderOver(o, [x0, y0, x1, y1]) {
+    const len = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(len / (CELL / 2));
+    let on = 0;
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      if (t * len < 16) continue;
+      const c = Math.floor((x0 + (x1 - x0) * t) / CELL), r = Math.floor((y0 + (y1 - y0) * t) / CELL);
+      if (c >= 0 && r >= 0 && c < o.cols && r < o.rows) on += o.g[r * o.cols + c];
+    }
+    return on * CELL / 2;
+  }
+
   function create(viewer, model, data, { onSelect, value = () => null, heroDistance = null, dotFar = 2.4, board = null } = {}) {
     const pins = [], byPoint = new Map();
     // Group placed points by their (possibly sub-equipment-shifted) anchor.
@@ -76,39 +90,29 @@ const Labels = (() => {
       if (!groups.has(key)) groups.set(key, { part: p.part, at: p.at, ids: [] });
       groups.get(key).ids.push(id);
     }
-    // Ghost pins: required slots with nothing in them. At an anchor other points share (a pump's missing command on
-    // the motor that has its status), a muted row in that card instead.
-    const ghostRow = role => `<div class="prow"><span class="pname">${esc(role.replace(/_/g, " "))}</span><span class="pval muted" title="The template expects this point; the export has none">not in the export</span></div>`;
-    for (const s of data.slots || []) {
-      if (s.required && !s.points.length) {
-        const key = `${s.anchor.part}@${s.anchor.at ?? ""}`;
-        if (!groups.has(key)) groups.set(key, { part: s.anchor.part, at: s.anchor.at, ids: [], ghost: s.role });
-        else (groups.get(key).missing ??= []).push(s.role);
-      }
-    }
+    // Required slots with nothing in them: not drawn as cards (every card in the drawing is a source point); the page
+    // lists them in its source note ("expected, not in the source"), see sourceNote.
+    const missing = (data.slots || []).filter(s => s.required && !s.points.length).map(s => s.role);
     for (const [key, g] of groups) {
       const pos = model.pinPoint(g.part, g.at);
       if (!pos) continue;
       g.ids.sort((a, b) => data.points[a].label.localeCompare(data.points[b].label));
       const el = document.createElement("div");
-      el.className = "pin" + (g.ghost ? " ghost" : "");
+      el.className = "pin";
       el.innerHTML = `<span class="dot"></span><svg class="leader"><line x1="0" y1="0" x2="0" y2="0"/></svg><div class="pcard"></div>`;
       const card = el.querySelector(".pcard"), line = el.querySelector("line");
-      card.innerHTML = g.ghost
-        ? ghostRow(g.ghost)
-        : g.ids.map((id, i) => {
+      card.innerHTML = g.ids.map((id, i) => {
             const p = data.points[id];
             return `<div class="prow${i >= FOLD ? " pextra" : ""}" data-id="${esc(id)}"><span class="sdot s-${esc(p.status)}" title="${esc(p.status)}"></span>` +
                    `<span class="pname">${esc(p.label)}</span>${chip(id, value(id))}` +
                    `<span class="pcls">${esc(p.cls)} · ${(p.confidence ?? 0).toFixed(2)}</span></div>`;
-          }).join("") + (g.ids.length > FOLD ? `<div class="prow pmore">+${g.ids.length - FOLD} more</div>` : "")
-          + (g.missing || []).map(ghostRow).join("");
+          }).join("") + (g.ids.length > FOLD ? `<div class="prow pmore">+${g.ids.length - FOLD} more</div>` : "");
       const obj = new CSS2DObject(el);
       const host = model.parts[g.part] || model.parts[g.part.split(".")[0]] || model.group;
       host.updateMatrixWorld(true);
       obj.position.copy(host.worldToLocal(pos.clone()));
       host.add(obj);
-      const pin = { key, el, card, line, obj, pos, ids: g.ids, ghost: !!g.ghost, w: 0, h: 0, mode: "", part: g.part,
+      const pin = { key, el, card, line, obj, pos, ids: g.ids, ghost: false, w: 0, h: 0, mode: "", part: g.part,
                     world: () => obj.getWorldPosition(new THREE.Vector3()) };
       pins.push(pin);
       for (const id of g.ids) byPoint.set(id, pin);
@@ -196,7 +200,7 @@ const Labels = (() => {
           if (!free(sx + dx, sy + dy, w, h)) continue;
           const seg = leaderOf(sx, sy, dx, dy, w, h);
           const cost = overMachine(occ, sx + dx, sy + dy, w, h) + Math.hypot(dx + w / 2, dy + h / 2) / 2500
-            + 0.6 * leaders.filter(l => crosses(l, seg)).length;
+            + leaderOver(occ, seg) / 500 + 0.6 * leaders.filter(l => crosses(l, seg)).length;
           if (cost < best) { best = cost; spot = [dx, dy]; }
           if (cost < 0.02) break;  // off the machine and close: good enough
         }
@@ -231,8 +235,39 @@ const Labels = (() => {
 
     // values changed: cards may change width, so measure again on the next layout
     const remeasure = () => { for (const p of pins) p.w = 0; };
-    return { pins, layout, select, setVisible, flag, remeasure, pinOf: id => byPoint.get(id), visible: () => shown };
+    return { pins, layout, select, setVisible, flag, remeasure, missing, pinOf: id => byPoint.get(id), visible: () => shown };
   }
 
-  return { create, esc, chip };
+  // Parts that are the unit's body or its connections, not components a point could evidence (the same list as
+  // scoring/engineering.py CONTEXT_PARTS).
+  const CONTEXT_PARTS = new Set(["casing", "building_ref", "supply_duct", "return_duct", "discharge_duct", "inlet_duct",
+                                 "exhaust_duct", "duct", "curb", "roof", "zone", "ceiling", "wall", "base", "skid", "pipes",
+                                 "piping"]);
+  const isContext = name => {
+    const h = String(name).split(".")[0];
+    return CONTEXT_PARTS.has(h) || /_(duct|pipe|header|main)$/.test(h) || h.startsWith("unit:");
+  };
+  // The drawn components with no source point on them: drawn as typical of the type, so marked assumed.
+  function assumedParts(parts, points) {
+    const on = new Set();
+    for (const p of Object.values(points)) if (p.part) { on.add(p.part); on.add(p.part.split(".")[0]); }
+    return Object.keys(parts).filter(n => !isContext(n) && !on.has(n)
+                                          && !Object.values(points).some(p => p.part && p.part.startsWith(n + ".")));
+  }
+  const nice = n => n.replace(/[._]/g, " ").replace(/\b(ra|oa|vfd|chw|hw|cw)\b/g, m => m.toUpperCase());
+  // The page's source note: what is drawn without a source point (assumed) and what the template expects but the
+  // source lacks. `rows`: [{who, assumed: [part names], missing: [roles]}]; `keys`: the data-assumed list (checked by
+  // scripts/engineering_check.py).
+  function sourceNote(el, rows, keys) {
+    const parts = [];
+    for (const r of rows) {
+      const who = r.who ? `${esc(r.who)}: ` : "";
+      if (r.assumed.length) parts.push(`${who}<b>assumed</b> (typical, no source point) ${r.assumed.map(n => esc(nice(n))).join(", ")}`);
+      if (r.missing.length) parts.push(`${who}<b>expected, not in the source</b> ${r.missing.map(n => esc(nice(n))).join(", ")}`);
+    }
+    el.innerHTML = parts.length ? "Source · " + parts.join(" · ") : "Source · every drawn component carries a source point";
+    el.dataset.assumed = JSON.stringify(keys);
+  }
+
+  return { create, esc, chip, assumedParts, sourceNote, isContext };
 })();

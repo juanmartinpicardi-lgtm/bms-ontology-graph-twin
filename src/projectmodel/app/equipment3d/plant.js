@@ -93,7 +93,7 @@ const Plant = (() => {
     }
   }
 
-  const RETURN_COLOR = { chilled_water: 0x9f8cff, hot_water: 0xf2b24a };
+  const RETURN_COLOR = Parts.RETURN;
   function kit(data, viewer) {
     const group = new THREE.Group(), parts = {}, paths = {}, water = [], movers = [], ports = {};
     const add = (name, obj) => { obj.name = name; parts[name] = obj; group.add(obj); return obj; };

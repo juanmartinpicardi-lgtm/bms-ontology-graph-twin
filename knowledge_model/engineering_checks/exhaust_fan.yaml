@@ -1,0 +1,33 @@
+viewer: exhaust_fan
+title: Exhaust fan (roof or inline)
+basis: [HB-SE, NEC, TYP]
+items:
+  - id: ef.direction
+    check: Air flows from the building's exhaust duct through the fan and out to outdoors. It is not drawn into the building.
+    basis: HB-SE
+  - id: ef.roof
+    check: The roof fan sits on a curb over a roof opening, and the exhaust duct rises into the curb from below.
+    basis: HB-SE
+    when: roof
+  - id: ef.inline
+    check: The inline fan sits in the duct, with duct connected on both sides.
+    basis: HB-SE
+    when: inline
+  - id: ef.damper
+    check: A backdraft or motorised damper is in the airstream at the fan inlet or in the curb, where it closes against reverse flow.
+    basis: HB-SE
+  - id: ef.disconnect
+    check: A disconnect switch or starter is at the fan, within sight of the motor, and fed by an electrical supply.
+    basis: NEC
+  - id: ef.vfd
+    check: The speed or frequency point sits on a variable frequency drive wired to the fan motor.
+    basis: TYP
+    when: [vfd, has:speed, has:frequency]
+  - id: ef.sensors
+    check: The airflow and static pressure sensors are in the exhaust duct, upstream of the fan.
+    basis: TYP
+    when: [has:flow, has:static_pressure]
+  - id: ef.motor_points
+    check: The command, status, power and alarm points sit on the fan motor, its starter or its drive.
+    basis: TYP
+    when: [has:cmd, has:status, has:power, has:alarm]

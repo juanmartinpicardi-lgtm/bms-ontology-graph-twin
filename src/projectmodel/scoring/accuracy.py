@@ -76,45 +76,85 @@ def point_classes(reports: Path) -> list[dict]:
         rules_row = next((r for r in (rules_report or {}).get("rows", []) if r.get("set") == s), None)
         systems = [r for r in (pc or {}).get("rows", []) if r["kind"] == "system" and r["set"] == s]
         rules_pct = rules_row["exact_pct"] if rules_row else None
+        # A key converted from Haystack tags (Alpha) is scored verified: the key's class, or a narrower class the
+        # point's hidden tags agree with (scoring/verified.py). A hand-built key (Troop D) is scored exact.
+        verified = bool(rules_row and rules_row.get("verified_pct") is not None)
+        score = (lambda r: r.get("verified_pct") if r.get("verified_pct") is not None else r["exact_pct"])
         if systems and rules_row:
             # Rules alone is a setup too (the mapper's default asks no model): it competes with rules + each model.
             a = rules_row.get("auto_accept", {}).get("calibrated", {})
             systems = [*systems, {"label": rules_row["label"] + " alone", "model": "rules alone", "set": s,
                                   "exact_pct": rules_pct, "right_or_broader_pct": rules_row["right_or_broader_pct"],
+                                  "verified_pct": rules_row.get("verified_pct"),
+                                  "top_unverified": rules_row.get("top_unverified") or [],
+                                  "auto_verified_pct": (_pct(a.get("n", 0) - a["unverified"], a.get("n", 0))
+                                                        if "unverified" in a else None),
                                   "auto": {"threshold": rules_row["auto_accept"]["threshold"], "n": a.get("n", 0),
                                            "pct": a.get("pct"), "wrong": a.get("wrong", 0),
-                                           "right_pct": _pct(a.get("n", 0) - a.get("wrong", 0), a.get("n", 0))},
+                                           "right_pct": _pct(a.get("n", 0) - a.get("wrong", 0), a.get("n", 0)),
+                                           **({"unverified": a["unverified"]} if "unverified" in a else {})},
                                   "review": rules_row["n"] - a.get("n", 0), "wrong": None,
                                   "wrong_narrower_than_key": None, "exact_or_narrower_pct": None}]
         if systems:
+            # The auto-accept band is judged by the same notion of right as the machine number: verified where the key
+            # came from Haystack tags (the exact share is kept next to it).
+            def auto_right(r):
+                v = r.get("auto_verified_pct")
+                return v if verified and v is not None else r["auto"]["right_pct"]
+
             # The best row whose auto-accept band meets the target; else the best row.
-            good = [r for r in systems if (r["auto"]["right_pct"] or 100) >= AUTO_TARGET]
-            best = max(good or systems, key=lambda r: (r["exact_pct"] or 0, r["auto"]["n"]))
-            auto = {"threshold": best["auto"]["threshold"], "n": best["auto"]["n"], "share_pct": best["auto"]["pct"],
-                    "right_pct": best["auto"]["right_pct"], "wrong": best["auto"]["wrong"], "review": best["review"]}
-            machine, label = best["exact_pct"], best["label"]
+            good = [r for r in systems if (auto_right(r) or 100) >= AUTO_TARGET]
+            best = max(good or systems, key=lambda r: (score(r) or 0, r["auto"]["n"]))
+            b = best["auto"]
+            auto = {"threshold": b["threshold"], "n": b["n"], "share_pct": b["pct"], "right_pct": auto_right(best),
+                    "wrong": b["wrong"], "review": best["review"]}
+            if verified and best.get("auto_verified_pct") is not None:
+                auto.update({"right_pct": best["auto_verified_pct"], "wrong": b.get("unverified", b["wrong"]),
+                             "exact_right_pct": b["right_pct"], "exact_wrong": b["wrong"]})
+            machine, label = score(best), best["label"]
             # The key-coarseness count comes from the best row that has one (rules alone does not).
             keyed = max((r for r in systems if r.get("wrong_narrower_than_key") is not None),
                         key=lambda r: r["exact_or_narrower_pct"] or 0, default=None)
             narrower, wrong = ((keyed["wrong_narrower_than_key"], keyed["wrong"]) if keyed else (None, None))
             top_wrong = (keyed or {}).get("top_wrong") or []
-            extra = {"right_or_broader_pct": best["right_or_broader_pct"],
+            top_unverified = (best.get("top_unverified") or (keyed or {}).get("top_unverified") or [])
+            extra = {"exact_pct": best["exact_pct"], "right_or_broader_pct": best["right_or_broader_pct"],
                      "exact_or_narrower_pct": (keyed or {}).get("exact_or_narrower_pct"),
-                     "rows": {r["model"]: {"machine_pct": r["exact_pct"], "auto_n": r["auto"]["n"],
-                                           "auto_share_pct": r["auto"]["pct"],
-                                           "auto_right_pct": r["auto"]["right_pct"]} for r in systems}}
+                     "rows": {r["model"]: {"machine_pct": score(r), "exact_pct": r["exact_pct"],
+                                           "auto_n": r["auto"]["n"], "auto_share_pct": r["auto"]["pct"],
+                                           "auto_right_pct": auto_right(r)} for r in systems}}
+            if verified:
+                extra["verified_pct"] = best.get("verified_pct")
         elif rules_row:
             a = rules_row.get("auto_accept", {}).get("calibrated", {})
             right = _pct(a.get("n", 0) - a.get("wrong", 0), a.get("n", 0))
             auto = {"threshold": rules_row.get("auto_accept", {}).get("threshold"), "n": a.get("n", 0),
                     "share_pct": a.get("pct"), "right_pct": right, "wrong": a.get("wrong")}
-            machine, label, narrower, wrong, extra = rules_pct, rules_row["label"], None, None, {}
-            top_wrong = []
+            if verified and "unverified" in a:
+                auto.update({"right_pct": _pct(a.get("n", 0) - a["unverified"], a.get("n", 0)),
+                             "wrong": a["unverified"], "exact_right_pct": right, "exact_wrong": a.get("wrong")})
+            machine, label, narrower, wrong = score(rules_row), rules_row["label"], None, None
+            extra = {"exact_pct": rules_pct, **({"verified_pct": rules_row["verified_pct"]} if verified else {})}
+            top_wrong, top_unverified = [], []
         else:
             continue
         why, closes = [], []
         if machine is not None and machine < FLOOR:
-            if s.startswith("alpha"):
+            if s.startswith("alpha") and verified:
+                why.append(f"Verified {machine}%, exact {extra.get('exact_pct')}%. Verified counts a narrower Brick "
+                           "class as right when the point's hidden Haystack tags agree with every tag of that class.")
+                for name, got, key, n in top_unverified[:3]:
+                    if n >= 10:
+                        why.append(f"{n} points not verified are one name, '{name}': the machine says {got}, "
+                                   f"the key says {key}.")
+                if s.endswith("names_only"):
+                    why.append("With names only, a point does not say which equipment it sits on: a name such as "
+                               "'Current Airflow' cannot tell a box's discharge airflow from any other airflow.")
+                closes += ["A reviewed answer key: real points checked by a person, not classes converted from "
+                           "Haystack tags.",
+                           "One person's fix per pattern: the learning loop turns two fixes into a site convention "
+                           "(learning job)."]
+            elif s.startswith("alpha"):
                 if best.get("model") == "rules alone" and len(systems) > 1:
                     why.append("Every model tried scores lower than the rules alone on this key: the models "
                                "choose the more exact Brick class, the key holds the coarser one.")
@@ -141,8 +181,11 @@ def point_classes(reports: Path) -> list[dict]:
                 closes.append("Real answer keys from past projects.")
         if "opus" in _skipped_claude(pc):
             closes.append("Claude Opus 5.5 enabled on the GCP project (a second model family for the vote).")
-        out.append(_entry("point_class:" + s, title, "exact class, all points of the set", [s], machine, auto,
-                          best=label, models=_models(pc or {}), rules=rules_pct, why=why, closes=closes, extra=extra))
+        metric = ("verified class (the key's class, or a narrower Brick class the point's hidden Haystack tags agree "
+                  "with), all points of the set; exact shown too" if verified else "exact class, all points of the set")
+        out.append(_entry("point_class:" + s, title, metric, [s], machine, auto,
+                          best=label, models=_models(pc or {}), rules=score(rules_row) if rules_row else None,
+                          why=why, closes=closes, extra=extra))
     return out
 
 
@@ -267,6 +310,33 @@ def point_schedule(reports: Path) -> list[dict]:
                           "caveat": r.get("caveat")})]
 
 
+def engineering_3d(reports: Path) -> list[dict]:
+    """D7: the 3D viewers judged on engineering correctness (scoring/engineering.py, scripts/engineering_check.py).
+    Its measure is the lowest share of checklist items passed over the viewers and both judges (each viewer must reach
+    the floor). Nothing is auto-accepted: the drawings are for people to read."""
+    r = _load("engineering_3d", reports)
+    if not r or not r.get("summary"):
+        return []
+    s = r["summary"]
+    lows = {m: v["lowest_pct"] for m, v in s.items() if v["lowest_pct"] is not None}
+    if not lows:
+        return []
+    worst = min(lows, key=lows.get)
+    below = [f"{m}: {n} {r['viewers'][n]['scores'][m]['pct']}%" for m, v in s.items() for n in v["below"]]
+    before = (r.get("before") or {}).get("summary") or {}
+    return [_entry("engineering_3d", "3D viewers, engineering checks (D7)",
+                   "lowest share of checklist items passed, over the viewers and both judges",
+                   ["alpha/names_paths", "troop_d", "demo"], lows[worst], {"n": 0, "right_pct": None},
+                   best=f"lowest with {worst}", models=sorted(lows), why=below,
+                   closes=["fix the failing items each judge names (reports/equipment3d/engineering/engineering_3d.md),"
+                           " or mark an item per source when the source data contradicts it"],
+                   extra={"judges": {m: {"machine_pct": lows[m], "mean_pct": s[m]["mean_pct"],
+                                       "at_floor": f"{s[m]['at_floor']}/{s[m]['viewers']}"} for m in lows},
+                          "before": {m: v.get("lowest_pct") for m, v in before.items()} or None,
+                          "per_viewer": {n: {m: sc["pct"] for m, sc in v["scores"].items()}
+                                         for n, v in r["viewers"].items()}})]
+
+
 def sketch_read(reports: Path) -> list[dict]:
     """D10: units and links read from sketches, single lines and risers, against the drawn key. Its measure is the
     lowest of unit recall, unit precision, link recall and link precision (the done-when asks each to reach the
@@ -323,9 +393,13 @@ def before_after(entry: dict, before: dict | None) -> dict | None:
     if not before:
         return None
     a, b = entry["auto"], before["auto"]
-    return {"machine_pct": before["machine_pct"], "machine_now_pct": entry["machine_pct"],
-            "change_pts": (round(entry["machine_pct"] - before["machine_pct"], 1)
-                           if entry["machine_pct"] is not None and before["machine_pct"] is not None else None),
+    # The baseline page scored every point-class job exact: compare like with like.
+    verified = entry.get("verified_pct") is not None
+    now = entry["exact_pct"] if verified else entry["machine_pct"]
+    return {"machine_pct": before["machine_pct"], "machine_now_pct": now,
+            **({"metric": "exact (the baseline's); today's machine number is verified"} if verified else {}),
+            "change_pts": (round(now - before["machine_pct"], 1)
+                           if now is not None and before["machine_pct"] is not None else None),
             "best": before["best"], "best_now": entry["best"],
             "auto": {"n": b.get("n"), "share_pct": b.get("share_pct"), "right_pct": b.get("right_pct")},
             "auto_now": {"n": a.get("n"), "share_pct": a.get("share_pct"), "right_pct": a.get("right_pct")}}
@@ -361,8 +435,9 @@ def opus_vs_gemini(entry: dict, not_enabled: dict | None = None) -> dict | None:
     o = max(opus, key=lambda k: (_row_ok(opus[k]), _metric(opus[k]) or 0))
     g = max(gemini, key=lambda k: (_row_ok(gemini[k]), _metric(gemini[k]) or 0))
     om, gm = _metric(opus[o]) or 0, _metric(gemini[g]) or 0
-    switch = om - gm >= SWITCH_MARGIN and _row_ok(opus[o])
     rules = _metric(rows.get("rules alone"))
+    # No switch where rules alone beat every model: the model choice changes no delivered class there.
+    switch = om - gm >= SWITCH_MARGIN and _row_ok(opus[o]) and not (rules is not None and rules >= max(om, gm))
     today = app_default(entry["job"], not_enabled)
     best = max(om, gm)
     # Without a clear win, keep what the app runs today when it is within the margin of the best; else the best.
@@ -370,6 +445,8 @@ def opus_vs_gemini(entry: dict, not_enabled: dict | None = None) -> dict | None:
         else (o if om > gm else g)
     if switch:
         says = f"Switch to {o}: {om} vs {gm} for {g} (+{round(om - gm, 1)} points)."
+    elif om - gm >= SWITCH_MARGIN:
+        says = f"Keep {keep}: {o} leads {g} ({om} vs {gm}), but no model is delivered here."
     elif om > gm:
         says = (f"Keep {keep}: {o} is only {round(om - gm, 1)} points better than {g} ({om} vs {gm}), under the "
                 f"{SWITCH_MARGIN:g}-point bar.")
@@ -434,7 +511,8 @@ def _member_cost(job_costs: dict, model: str) -> float:
 def build(reports: Path = REPORTS, not_enabled: dict[str, str] | None = None) -> dict:
     """The accuracy page from the job reports in `reports`. `not_enabled`: models this GCP project cannot call."""
     jobs = [*point_classes(reports), *plan_meaning(reports), *sequence_read(reports), *point_bind(reports),
-            *agent(reports), *learning(reports), *point_schedule(reports), *sketch_read(reports)]
+            *agent(reports), *learning(reports), *point_schedule(reports), *sketch_read(reports),
+            *engineering_3d(reports)]
     base = _load(BASELINE.removesuffix(".json"), reports)
     before = {j["job"]: j for j in (base or {}).get("jobs", [])}
     for j in jobs:
@@ -478,7 +556,8 @@ def print_page(page: dict, out=print) -> None:
         flag = "" if j["status"] == "ok" else "  <- below"
         m = "-" if j["machine_pct"] is None else f"{j['machine_pct']}%"
         r = "-" if j["rules_alone_pct"] is None else f"{j['rules_alone_pct']}%"
-        out(f"  {j['title'][:58]:58} {m:>8} {r:>7}   {auto:>22}{flag}")
+        note = f"  (verified; exact {j['exact_pct']}%)" if j.get("verified_pct") is not None else ""
+        out(f"  {j['title'][:58]:58} {m:>8} {r:>7}   {auto:>22}{flag}{note}")
     if page.get("baseline"):
         out(f"\n  before Opus ({page['baseline']}) -> now")
         for j in page["jobs"]:

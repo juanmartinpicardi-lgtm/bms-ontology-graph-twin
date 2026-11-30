@@ -1,0 +1,46 @@
+viewer: fcu
+title: Fan coil unit (two-pipe or four-pipe)
+basis: [HB-SE, TYP]
+items:
+  - id: fcu.air_path
+    check: Room air enters through a return grille, passes the filter, then the fan and the coil(s) in one air path, and leaves through a supply outlet back to the same room.
+    basis: HB-SE
+  - id: fcu.filter_first
+    check: The filter is upstream of the fan and of every coil.
+    basis: HB-SE
+  - id: fcu.drain_pan
+    check: A drain pan sits under the cooling coil, with a condensate drain line leaving it.
+    basis: HB-SE
+    when: cooling_coil
+  - id: fcu.chw_valve
+    check: The chilled water control valve is on the cooling coil's own piping, which has a chilled water supply and a return.
+    basis: HB-SE
+    when: has:cooling_valve
+  - id: fcu.hw_valve
+    check: The hot water control valve is on the heating coil's own piping, which has a hot water supply and a return.
+    basis: HB-SE
+    when: has:heating_valve
+  - id: fcu.four_pipe
+    check: A four-pipe unit has a chilled water coil and a hot water coil (or two separate circuits), each with its own supply and return pair. Four pipes in all.
+    basis: HB-SE
+    when: four_pipe
+  - id: fcu.two_pipe
+    check: A two-pipe unit has one coil with one supply and one return pipe.
+    basis: HB-SE
+    when: two_pipe
+  - id: fcu.dat
+    check: The discharge air temperature sensor is at the supply outlet, downstream of the fan and of every coil.
+    basis: TYP
+    when: has:discharge_temp
+  - id: fcu.zone_temp
+    check: The zone temperature sensor is in the room on a wall, or in the return air at the unit's inlet. It is not in the supply air.
+    basis: TYP
+    when: has:zone_temp
+  - id: fcu.fan_points
+    check: The fan command and status points sit on the fan or its motor.
+    basis: TYP
+    when: [has:fan_cmd, has:fan_status]
+  - id: fcu.setpoints
+    check: Setpoints and occupancy points sit at the unit's controller or the zone sensor, not on a pipe or coil.
+    basis: TYP
+    when: [has:occ_cooling_sp, has:occ_heating_sp, has:occupancy]

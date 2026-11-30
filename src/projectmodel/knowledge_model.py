@@ -176,6 +176,8 @@ class ClassMatching:
     quantities: set[str]
     command_cues: set[str]
     point_implies: dict[str, list[str]] = field(default_factory=dict)
+    # class -> other names it goes by, as canonical words (Occupancy_Command: the occupied mode command)
+    class_also_named: dict[str, list[list[str]]] = field(default_factory=dict)
 
     def name_words(self, words: list[str]) -> list[str]:
         out = []
@@ -469,7 +471,16 @@ def load_knowledge_model(km_dir: Path = KM_DIR, brick: rdflib.Graph | None = Non
         quantities={str(q) for q in cm["quantities"]},
         command_cues={str(c) for c in cm["command_cues"]},
         point_implies={str(k): [str(w) for w in v] for k, v in (cm.get("point_implies") or {}).items()},
+        class_also_named={str(k): [[str(w) for w in n] for n in v]
+                          for k, v in (cm.get("class_also_named") or {}).items()},
     )
+    for c, names in class_matching.class_also_named.items():
+        if c not in classes:
+            problems.append(f"class_matching: class_also_named {c} is not a class in the model")
+        for w in (w for n in names for w in n):
+            if w not in vocabulary and w not in {x for k in classes for x in class_matching.class_words(k)}:
+                problems.append(f"class_matching: class_also_named {c} word {w!r} is neither a vocabulary word "
+                                "nor a class word")
     for k, ws in class_matching.point_implies.items():
         for w in ws:
             if w not in vocabulary:
