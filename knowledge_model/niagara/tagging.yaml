@@ -1,0 +1,141 @@
+# Tags for a Niagara station, from our classes (src/projectmodel/niagara/tags.py).
+#
+# Haystack: Niagara 4 ships a Haystack tag dictionary (namespace hs). Its tag names are read from a real station
+# (data/raw/niagara/nhaystack/importTestStation.xml, Services/TagDictionaryService/Haystack/tagDefinitions, 152 tags):
+# a tag not in it is never written, so every hs: tag we place is one the station's dictionary knows.
+# A class's Haystack tags are the words of its Brick name and its Brick tags (Brick 1.4.4 hasAssociatedTag), each mapped
+# by `words` below; a word mapped to null says nothing in Haystack. `classes` replaces the result for one class.
+#
+# Brick: Niagara ships no Brick dictionary, so the class goes in an ad hoc tag brick:class (a String), which Workbench
+# shows on the point's Tags view and a tag search finds (brick:class = 'Discharge_Air_Temperature_Sensor').
+
+namespace: hs
+brick_tag: "brick:class"
+
+words:
+  Air: air
+  Water: water
+  Temperature: temp
+  Humidity: humidity
+  Pressure: pressure
+  Flow: flow
+  Discharge: discharge
+  Supply: discharge        # Haystack calls air leaving a unit discharge; water supply is `leaving` (classes below)
+  Return: return
+  Outside: outside
+  Mixed: mixed
+  Exhaust: exhaust
+  Zone: zone
+  Sensor: sensor
+  Setpoint: sp
+  Command: cmd
+  Point: point
+  Fan: fan
+  Damper: damper
+  Valve: valve
+  Occupied: occupied
+  Occupancy: occupied
+  Cool: cooling
+  Cooling: cooling
+  Heat: heating
+  Heating: heating
+  Chilled: chilled
+  Hot: hot
+  Condenser: condenser
+  Entering: entering
+  Leaving: leaving
+  Speed: speed
+  Frequency: freq
+  Enable: enable
+  Run: run
+  Power: power
+  Energy: energy
+  Current: current
+  Voltage: volt
+  CO2: co2
+  Freeze: freezeStat
+  Humidify: humidifier
+  Effective: effective
+  Delta: delta
+  # nothing in the Niagara Haystack dictionary
+  Static: null
+  Position: null
+  Status: null
+  Alarm: null
+  Fault: null
+  Unoccupied: null
+  Target: null
+  Building: null
+  Loss: null
+  Communication: null
+  Lead: null
+  Lag: null
+  Mode: null
+  Start: null
+  Stop: null
+  Smoke: null
+  Detection: null
+  Leak: null
+  Preheat: heating
+  Differential: delta
+  Load: load
+  Shed: null
+  Limit: null
+  Min: null
+  Max: null
+  Equipment: equip
+  Medium: null
+  Parameter: null
+  Value: null
+
+# Equipment: Brick class -> Haystack tags (equip is added to every one).
+equipment:
+  AHU: [ahu]
+  RTU: [ahu, rooftop]
+  VAV: [vav]
+  RVAV: [vav]
+  Terminal_Unit: [vav]
+  FCU: [fan]
+  Chiller: [chiller]
+  Boiler: [boiler]
+  Cooling_Tower: [coolingTower]
+  Heat_Exchanger: [heatExchanger]
+  Pump: [pump]
+  Chilled_Water_Pump: [pump, chilled, water]
+  Hot_Water_Pump: [pump, hot, water]
+  Condenser_Water_Pump: [pump, condenser, water]
+  Fan: [fan]
+  Exhaust_Fan: [fan, exhaust]
+  Supply_Fan: [fan, discharge]
+  Return_Fan: [fan, return]
+  Chilled_Water_System: [chillerPlant]
+  Hot_Water_System: [boilerPlant]
+  Humidifier: [humidifier]
+  Variable_Frequency_Drive: [vfd]
+  Meter: [meter]
+  Electrical_Meter: [elecMeter]
+
+# Classes whose words alone give the wrong Haystack set.
+classes:
+  Supply_Air_Static_Pressure_Sensor: [discharge, air, pressure, sensor, point]
+  Supply_Air_Static_Pressure_Setpoint: [discharge, air, pressure, sp, point]
+  Building_Air_Static_Pressure_Sensor: [zone, air, pressure, sensor, point]
+  Building_Air_Static_Pressure_Setpoint: [zone, air, pressure, sp, point]
+  Exhaust_Air_Static_Pressure_Sensor: [exhaust, air, pressure, sensor, point]
+  Damper_Position_Command: [damper, cmd, point]
+  Start_Stop_Command: [run, cmd, point]
+  Fan_Status: [fan, run, sensor, point]
+  Run_Status: [run, sensor, point]
+  Occupancy_Command: [occupied, cmd, point]
+  Unoccupied_Cooling_Zone_Air_Temperature_Setpoint: [zone, air, temp, cooling, sp, point]
+  Unoccupied_Heating_Zone_Air_Temperature_Setpoint: [zone, air, temp, heating, sp, point]
+  Heating_Enable_Command: [heating, enable, cmd, point]
+  Heating_Command: [heating, cmd, point]
+  Fan_Command: [fan, cmd, point]
+  Fan_Speed_Command: [fan, speed, cmd, point]
+  Communication_Loss_Alarm: [point]
+  Fault_Status: [point]
+  Alarm: [point]
+  Freeze_Status: [freezeStat, sensor, point]
+  Lead_Lag_Command: [cmd, point]
+  Mode_Status: [point]

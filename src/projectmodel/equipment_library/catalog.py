@@ -312,7 +312,7 @@ def _check_entry(e: Entry, eid: str, lib: Library, km) -> list[str]:
     if e.kind == "model":
         if not lib.manufacturer(e.manufacturer):
             out.append(f"manufacturer {e.manufacturer!r} is not in manufacturers.yaml")
-        if not e.model_codes and e.status != "proposed":
+        if not e.model_codes and e.status == "approved":  # a rejected make-only proposal is fine
             out.append("an approved model entry needs model_codes (a proposal may name only the make)")
     elif e.model_codes:
         out.append("a representative entry has no model codes")

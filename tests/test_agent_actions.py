@@ -251,7 +251,7 @@ def test_every_viewer_command_and_control_is_covered():
         assert b in want, f"twin control {b} has no voice mapping"
         assert want[b] is None or want[b] in keys, b
     # every tool named in COVERAGE exists, and every page in the menu is a navigate target
-    names = {t["name"] for t in actions.SCREEN_TOOLS}
+    names = {t["name"] for t in actions.SCREEN_TOOLS} | actions.PROPOSE_NAMES  # D10: a page's propose buttons
     assert {tool for tool, _ in actions.COVERAGE.values()} <= names
     nav = (ROOT / "web/src/nav.ts").read_text()
     for key in re.findall(r'\{ key: "([\w-]+)"', nav):

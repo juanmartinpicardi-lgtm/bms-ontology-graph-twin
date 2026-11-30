@@ -37,7 +37,8 @@ from datetime import datetime, timezone
 from . import journal
 from .db.store import REVIEW, Store
 
-KINDS = ("add", "remove", "swap_model", "move_point", "rename", "add_point")
+KINDS = ("add", "remove", "swap_model", "move_point", "rename", "add_point",
+         "sketch_unit", "sketch_link")  # D10: one unit or one link read from a sketch (sketch/propose.py)
 YES = re.compile(r"(?i)\b(yes|yeah|yep|yup|sure|confirm(ed)?|go ahead|do it|ok(ay)?|please do|correct|approve[d]?|"
                  r"that'?s right|affirmative|sounds good)\b")
 LIBRARY_ROOT = None  # the equipment library's folder (None: library/); tests point it at a copy
@@ -472,6 +473,11 @@ def _apply(store: Store, km, project: str, p: dict, person: str) -> list[str]:
                      REVIEW))
                 done.append(f"added {op['label']}")
             elif kind == "add_edge":
+                for end in (op["src"], op["dst"]):  # both ends in the graph (added above, or confirmed before)
+                    r = store.conn.execute("SELECT status FROM nodes WHERE project = ? AND id = ?",
+                                           (project, end)).fetchone()
+                    if r is None or r["status"] == "rejected":
+                        raise ProposalError(f"{end} is not in the graph: confirm it first")
                 attrs = {**op.get("attrs", {}), **_review_attrs(person, p)}
                 store.conn.execute(
                     "INSERT INTO edges (project, src, rel, dst, source_file, source_ref, method, confidence, status,"

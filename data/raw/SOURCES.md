@@ -85,6 +85,38 @@ This is the held-out test set: see `docs/real-document-sets.md` before using it.
 
 URL: https://www.libertyschools.org/ourpages/auto/2025/12/5/62988481/2026-07%20Drawings.pdf
 
+## Niagara reference stations (D8)
+
+**The Reflow demo station (`CLAUDE.md` §5) could not be downloaded.** Its vendor page
+(https://niagaramodules.com/products/reflow, "Download" → https://niagaramodules.com/reflow/download) asks for a sign-in
+before any file is served, and no public copy exists on GitHub or elsewhere (searched 30 Nov 2026). Creating that account
+is the user's call. Until someone signs in and saves the file here as `niagara/reflow/` (untouched, with its sha256 in this
+table), D8 uses the real stations below as its reference and its "existing station" round trip.
+
+### nhaystack test stations (Project Haystack's Niagara 4 module)
+
+Source: https://github.com/ci-richard-mcelhinney/nhaystack (licence AFL-3.0, the same as Project Haystack), commit
+`01d3d0c6c795336e2d41dae4306fc3687c5dcd81`, files under `nhaystack-rt/srcTest/stations/` and `nhaystack-rt/test/stations/`.
+Downloaded 2026-11-30 from `https://raw.githubusercontent.com/ci-richard-mcelhinney/nhaystack/<commit>/<path>`.
+Real stations saved by Niagara Workbench (N4 4.4, AX 3.8 for the oldest), so they show the exact `.bog` format: a zip
+holding `file.xml` (a `bajaObjectGraph`), slot escaping (`hs$3aequip`), direct tags as `baja:Marker` slots with the `m`
+flag, history extensions, Niagara network proxy points, and the full Niagara 4 Haystack tag dictionary
+(`importTestStation.xml`, `Services/TagDictionaryService/Haystack/tagDefinitions`).
+
+| File | Source path | sha256 |
+|---|---|---|
+| niagara/nhaystack/importTestStation.xml | nhaystack-rt/srcTest/stations/importTestStation.xml (station XML, N4, with the Haystack dictionary) | 56f0e085c95171e068c4a947f0a1af5191759dc152f5ea1ae5e4b2a670d558e5 |
+| niagara/nhaystack/nhaystack_simple__config.bog | nhaystack-rt/srcTest/stations/nhaystack_simple/config.bog | 440223b0b6aa1ba29cae6bd98195af27b1e1ddd237dd0be76364e227abb63942 |
+| niagara/nhaystack/nhaystack_jace1__config.bog | nhaystack-rt/srcTest/stations/nhaystack_jace1/config.bog | 2fc1bc5cc0e8f5cf1281198beddbacb9381df29bca58061cc6b85e08543be56f |
+| niagara/nhaystack/nhaystack_jace2__config.bog | nhaystack-rt/srcTest/stations/nhaystack_jace2/config.bog | 47a05b76c9669f118ad692fd6eec152961244097a95b37f29f7e5f05916bea19 |
+| niagara/nhaystack/nhaystack_sup__config.bog | nhaystack-rt/srcTest/stations/nhaystack_sup/config.bog | cc601c16f6c4e2f77d001cdc25c97b300792a0c585871f64ad25e6e51a5dd383 |
+| niagara/nhaystack/templates/nhaystack_simple.ntpl | nhaystack-rt/test/stations/nhaystack_simple.ntpl (station template: template.bog inside) | 0d2376d59375d68d02313a1e604213c6af4e6535e365d8c2983bbaf4837f0490 |
+| niagara/nhaystack/templates/nhaystack_sup.ntpl | nhaystack-rt/test/stations/nhaystack_sup.ntpl | ec37ed1345c238e9d51c751a0e5baf24dd061de6cf9086e972c5f3fa5835ad85 |
+| niagara/nhaystack/templates/nhaystack_j1.ntpl | nhaystack-rt/test/stations/nhaystack_j1.ntpl | da4902ad9f3f53c08f4be3d638d90f21934557f729f6864557b8dd0cdb549525 |
+
+Component type and property names for BACnet proxy points, alarm and history extensions (not present in these stations)
+come from Niagara's public documentation and open station tools; `knowledge_model/niagara/types.yaml` cites each one.
+
 ## Notes
 
 Note for Task 2: the original BMS point name lives in `custom.description` (e.g. `Clg_Valve_Cmd`).

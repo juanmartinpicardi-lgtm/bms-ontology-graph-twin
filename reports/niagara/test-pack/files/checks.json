@@ -1,0 +1,43 @@
+{
+ "ok": true,
+ "checks": [
+  {
+   "id": "parse",
+   "title": "The file unzips and the XML parses",
+   "ok": true,
+   "problems": [],
+   "count": 0
+  },
+  {
+   "id": "types",
+   "title": "Every component type is one Niagara ships",
+   "ok": true,
+   "problems": [],
+   "count": 0
+  },
+  {
+   "id": "present",
+   "title": "Every confirmed point and tag is present",
+   "ok": true,
+   "problems": [],
+   "count": 0
+  },
+  {
+   "id": "roundtrip",
+   "title": "Reading the file back gives the same graph",
+   "ok": true,
+   "problems": [],
+   "count": 0
+  }
+ ],
+ "points": 722,
+ "equipment": 68,
+ "devices": 67,
+ "tags": 5194,
+ "bytes": 33346,
+ "meta": {
+  "version": "4.0",
+  "reversibleEncodingKeySource": "none",
+  "reversibleEncodingValidator": "[null.1]="
+ }
+}

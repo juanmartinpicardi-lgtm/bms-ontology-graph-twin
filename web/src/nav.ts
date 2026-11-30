@@ -2,7 +2,7 @@
 // have moved open here; the others say so and open in the current app until they move (`later`).
 import {
   Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, CircleCheckBig, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
-  Network, Orbit, Package, Plus, Route, Shapes, Sparkles, StickyNote, Table2, Users, Workflow, Zap, type LucideIcon,
+  Network, Orbit, Package, PenTool, Plus, Route, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
 
 export const STREAMLIT = (import.meta.env.VITE_STREAMLIT_URL as string | undefined) ?? "https://bms-ontology-graph-twin.streamlit.app";
@@ -10,14 +10,15 @@ export const STREAMLIT = (import.meta.env.VITE_STREAMLIT_URL as string | undefin
 export type Item = { key: string; title: string; icon: LucideIcon; later?: string; hint?: string };
 
 export const OVERVIEW: Item[] = [
-  { key: "idea", title: "The idea", icon: Sparkles, later: "" },
-  { key: "why", title: "Why it matters", icon: Zap, later: "why-it-matters" },
-  { key: "how", title: "How it works", icon: Workflow, later: "how-it-works" },
-  { key: "architecture", title: "Architecture", icon: Network, later: "architecture" },
-  { key: "ontology", title: "Ontology", icon: Shapes, later: "ontology" },
-  { key: "roadmap", title: "Roadmap", icon: Route, later: "roadmap" },
-  { key: "complete", title: "Complete graph", icon: CircleCheckBig, later: "complete-graph" },
-  { key: "tour", title: "Agent tour", icon: Bot, later: "agent-tour" },
+  { key: "idea", title: "The idea", icon: Sparkles, hint: "First the graph, then the agents" },
+  { key: "why", title: "Why it matters", icon: Zap },
+  { key: "how", title: "How it works", icon: Workflow },
+  { key: "architecture", title: "Architecture", icon: Network },
+  { key: "ontology", title: "Ontology", icon: Shapes },
+  { key: "roadmap", title: "Roadmap", icon: Route },
+  { key: "complete", title: "Complete graph", icon: CircleCheckBig },
+  { key: "accuracy", title: "Accuracy", icon: Target, hint: "Per AI job: right on its own against the 85% floor, the auto-accept band, model and cost" },
+  { key: "tour", title: "Agent tour", icon: Bot },
 ];
 
 export const PROJECTS: Item[] = [
@@ -33,6 +34,7 @@ export const PROJECT_PAGES: Item[] = [
   { key: "graph", title: "Graph 3D", icon: Orbit, hint: "The knowledge graph in 3D" },
   { key: "equipment", title: "Equipments", icon: Box, hint: "One unit at a time, its points pinned" },
   { key: "plant", title: "Plant view", icon: Factory, hint: "The water plant and the air side it serves, every point pinned" },
+  { key: "sketches", title: "Sketches", icon: PenTool, hint: "A hand sketch, single line or riser, read as units and links" },
   { key: "review", title: "Review", icon: CheckCheck, hint: "Accept, fix or reject what the machine proposed" },
   { key: "points", title: "Point schedule", icon: Cpu, hint: "Points, controllers and what to order (I/O plan)" },
   { key: "graphics", title: "Graphics", icon: Gauge, later: "graphics" },
@@ -41,16 +43,17 @@ export const PROJECT_PAGES: Item[] = [
   { key: "documents", title: "Documentation", icon: FolderOpen, hint: "Every document of the project" },
   { key: "changes", title: "Changes", icon: GitCompare, hint: "A revised document: what it changes and what it touches" },
   { key: "outputs", title: "Outputs", icon: FileOutput, hint: "Every file to ship, in the contractor's format, with what is still unconfirmed" },
+  { key: "niagara", title: "Niagara", icon: Server, hint: "A new station from the I/O plan; tags written into a copy of an existing one, only when you confirm" },
   { key: "notes", title: "Notes", icon: StickyNote, later: "Notes" },
-  { key: "project-tribal", title: "Tribal knowledge", icon: Users, later: "project-tribal-knowledge" },
+  { key: "project-tribal", title: "Tribal knowledge", icon: Users, hint: "Notes, rules and an interview for this building" },
   { key: "memory", title: "Memory", icon: Brain, hint: "What applies here and what this project taught" },
 ];
 
 export const SHARED: Item[] = [
   { key: "memory", title: "Memory", icon: Brain, hint: "What the app learned from your work, for every project" },
-  { key: "km", title: "Knowledge model", icon: BookOpen, later: "Knowledge_model" },
-  { key: "tribal", title: "Tribal knowledge", icon: Users, later: "tribal-knowledge" },
-  { key: "equipment-library", title: "Equipment library", icon: Package, later: "equipment-library", hint: "OEM equipment and their point lists, shared by every project" },
+  { key: "km", title: "Knowledge model", icon: BookOpen, hint: "The shared model, measured on a project" },
+  { key: "tribal", title: "Tribal knowledge", icon: Users, hint: "Conventions proposed from review fixes, to approve or reject" },
+  { key: "equipment-library", title: "Equipment library", icon: Package, hint: "OEM equipment and their point lists, shared by every project" },
 ];
 
 export const ALL_LATER = [...OVERVIEW, ...PROJECT_PAGES, ...SHARED].filter((i) => i.later !== undefined);

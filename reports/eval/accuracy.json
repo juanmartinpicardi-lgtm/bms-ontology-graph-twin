@@ -3,9 +3,9 @@
  "floor_pct": 85.0,
  "auto_target_pct": 98.0,
  "summary": {
-  "jobs": 9,
-  "meet_floor": 6,
-  "auto_meets_target": 9,
+  "jobs": 10,
+  "meet_floor": 7,
+  "auto_meets_target": 10,
   "below": [
    "point_class:alpha/names_paths",
    "point_class:alpha/names_only",
@@ -414,9 +414,9 @@
     "gemini_best": "argon",
     "gemini_pct": 89.1,
     "switch": false,
-    "default_today": "hydrogen",
+    "default_today": "argon",
     "keep": "argon",
-    "says": "Keep argon: opus scores 87.7, argon 89.1. The app runs hydrogen today (82.6): argon is better.",
+    "says": "Keep argon: opus scores 87.7, argon 89.1.",
     "rows": {
      "opus": 87.7,
      "argon": 89.1,
@@ -800,6 +800,75 @@
     ]
    },
    "caveat": "Troop D is a dev set and its submittal is synthetic (troop_d.py); the point rules were written with its key in view, so these numbers are optimistic for a new building."
+  },
+  {
+   "job": "sketch_read",
+   "title": "Sketches, single lines and risers (D10)",
+   "metric": "lowest of unit and link recall and precision, against the drawn key",
+   "sets": [
+    "tests/fixtures/sketches"
+   ],
+   "best": "opus + rules",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "every unit and link waits in Review for a person"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "units": {
+    "recall_pct": 100.0,
+    "precision_pct": 100.0
+   },
+   "links": {
+    "recall_pct": 100.0,
+    "precision_pct": 100.0
+   },
+   "region_pct": 100.0,
+   "not_working_caught": "3/3",
+   "false_alarms": "0/11",
+   "fixed_by_interpret": "3/3",
+   "cost_per_sketch_usd": 0.0319,
+   "sketches": 14,
+   "caveat": "Drawn for this test; the photos are simulated (perspective, light, blur, JPEG).",
+   "rows": {
+    "opus": 100.0,
+    "argon": 100.0,
+    "hydrogen": 100.0,
+    "opus alone": 100.0,
+    "argon alone": 100.0,
+    "hydrogen alone": 100.0
+   },
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "opus",
+    "keep": "opus",
+    "says": "Keep opus: opus scores 100.0, argon 100.0.",
+    "rows": {
+     "opus": 100.0,
+     "opus alone": 100.0,
+     "argon": 100.0,
+     "hydrogen": 100.0,
+     "argon alone": 100.0,
+     "hydrogen alone": 100.0
+    }
+   }
   }
  ],
  "cost_per_building": {
@@ -842,6 +911,11 @@
    "agent (10 questions)": {
     "opus": 0.835,
     "argon": 0.575
+   },
+   "sketch_read (per sketch)": {
+    "opus": 0.0319,
+    "argon": 0.025,
+    "hydrogen": 0.0203
    }
   },
   "setup_per_building": {

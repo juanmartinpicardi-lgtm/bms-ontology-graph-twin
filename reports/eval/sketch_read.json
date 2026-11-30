@@ -1,0 +1,3155 @@
+{
+ "job": "sketch_read",
+ "date": "2026-11-30",
+ "set": "tests/fixtures/sketches",
+ "sketches": 14,
+ "not_working": 3,
+ "floor_pct": 85.0,
+ "best": "opus + rules",
+ "best_model": "opus",
+ "best_by_style": {
+  "clean": {
+   "unit_recall_pct": 100.0,
+   "unit_precision_pct": 100.0,
+   "link_recall_pct": 100.0,
+   "link_precision_pct": 100.0,
+   "region_pct": 100.0,
+   "units": {
+    "key": 45,
+    "found": 45,
+    "right": 45
+   },
+   "links": {
+    "key": 54,
+    "found": 54,
+    "right": 54
+   },
+   "not_working_caught": "1/1",
+   "not_working_caught_pct": 100.0,
+   "false_alarms": "0/4",
+   "fixed_by_interpret": "1/1",
+   "lowest_pct": 100.0
+  },
+  "hand": {
+   "unit_recall_pct": 100.0,
+   "unit_precision_pct": 100.0,
+   "link_recall_pct": 100.0,
+   "link_precision_pct": 100.0,
+   "region_pct": 100.0,
+   "units": {
+    "key": 27,
+    "found": 27,
+    "right": 27
+   },
+   "links": {
+    "key": 25,
+    "found": 25,
+    "right": 25
+   },
+   "not_working_caught": "2/2",
+   "not_working_caught_pct": 100.0,
+   "false_alarms": "0/4",
+   "fixed_by_interpret": "2/2",
+   "lowest_pct": 100.0
+  },
+  "photo": {
+   "unit_recall_pct": 100.0,
+   "unit_precision_pct": 100.0,
+   "link_recall_pct": 100.0,
+   "link_precision_pct": 100.0,
+   "region_pct": 100.0,
+   "units": {
+    "key": 16,
+    "found": 16,
+    "right": 16
+   },
+   "links": {
+    "key": 14,
+    "found": 14,
+    "right": 14
+   },
+   "not_working_caught": "0/0",
+   "not_working_caught_pct": null,
+   "false_alarms": "0/3",
+   "fixed_by_interpret": "0/0",
+   "lowest_pct": 100.0
+  }
+ },
+ "rows": [
+  {
+   "model": "opus",
+   "mode": "rules",
+   "label": "opus + rules",
+   "unit_recall_pct": 100.0,
+   "unit_precision_pct": 100.0,
+   "link_recall_pct": 100.0,
+   "link_precision_pct": 100.0,
+   "region_pct": 100.0,
+   "units": {
+    "key": 88,
+    "found": 88,
+    "right": 88
+   },
+   "links": {
+    "key": 93,
+    "found": 93,
+    "right": 93
+   },
+   "not_working_caught": "3/3",
+   "not_working_caught_pct": 100.0,
+   "false_alarms": "0/11",
+   "fixed_by_interpret": "3/3",
+   "lowest_pct": 100.0,
+   "cost_usd": 0.4461,
+   "cost_per_sketch_usd": 0.0319,
+   "latency_s_mean": 8.3,
+   "failed": []
+  },
+  {
+   "model": "opus",
+   "mode": "model_alone",
+   "label": "opus alone",
+   "unit_recall_pct": 100.0,
+   "unit_precision_pct": 100.0,
+   "link_recall_pct": 100.0,
+   "link_precision_pct": 100.0,
+   "region_pct": 100.0,
+   "units": {
+    "key": 88,
+    "found": 88,
+    "right": 88
+   },
+   "links": {
+    "key": 93,
+    "found": 93,
+    "right": 93
+   },
+   "not_working_caught": "0/3",
+   "not_working_caught_pct": 0.0,
+   "false_alarms": "0/11",
+   "fixed_by_interpret": "0/3",
+   "lowest_pct": 100.0,
+   "cost_usd": 0.4461,
+   "cost_per_sketch_usd": 0.0319,
+   "latency_s_mean": 8.3,
+   "failed": []
+  },
+  {
+   "model": "argon",
+   "mode": "rules",
+   "label": "argon + rules",
+   "unit_recall_pct": 100.0,
+   "unit_precision_pct": 100.0,
+   "link_recall_pct": 100.0,
+   "link_precision_pct": 100.0,
+   "region_pct": 90.9,
+   "units": {
+    "key": 88,
+    "found": 88,
+    "right": 88
+   },
+   "links": {
+    "key": 93,
+    "found": 93,
+    "right": 93
+   },
+   "not_working_caught": "3/3",
+   "not_working_caught_pct": 100.0,
+   "false_alarms": "0/11",
+   "fixed_by_interpret": "3/3",
+   "lowest_pct": 100.0,
+   "cost_usd": 0.35,
+   "cost_per_sketch_usd": 0.025,
+   "latency_s_mean": 34.5,
+   "failed": []
+  },
+  {
+   "model": "argon",
+   "mode": "model_alone",
+   "label": "argon alone",
+   "unit_recall_pct": 100.0,
+   "unit_precision_pct": 100.0,
+   "link_recall_pct": 100.0,
+   "link_precision_pct": 100.0,
+   "region_pct": 90.9,
+   "units": {
+    "key": 88,
+    "found": 88,
+    "right": 88
+   },
+   "links": {
+    "key": 93,
+    "found": 93,
+    "right": 93
+   },
+   "not_working_caught": "0/3",
+   "not_working_caught_pct": 0.0,
+   "false_alarms": "0/11",
+   "fixed_by_interpret": "0/3",
+   "lowest_pct": 100.0,
+   "cost_usd": 0.35,
+   "cost_per_sketch_usd": 0.025,
+   "latency_s_mean": 34.5,
+   "failed": []
+  },
+  {
+   "model": "hydrogen",
+   "mode": "rules",
+   "label": "hydrogen + rules",
+   "unit_recall_pct": 100.0,
+   "unit_precision_pct": 100.0,
+   "link_recall_pct": 100.0,
+   "link_precision_pct": 100.0,
+   "region_pct": 100.0,
+   "units": {
+    "key": 88,
+    "found": 88,
+    "right": 88
+   },
+   "links": {
+    "key": 93,
+    "found": 93,
+    "right": 93
+   },
+   "not_working_caught": "3/3",
+   "not_working_caught_pct": 100.0,
+   "false_alarms": "0/11",
+   "fixed_by_interpret": "3/3",
+   "lowest_pct": 100.0,
+   "cost_usd": 0.2836,
+   "cost_per_sketch_usd": 0.0203,
+   "latency_s_mean": 13.3,
+   "failed": []
+  },
+  {
+   "model": "hydrogen",
+   "mode": "model_alone",
+   "label": "hydrogen alone",
+   "unit_recall_pct": 100.0,
+   "unit_precision_pct": 100.0,
+   "link_recall_pct": 100.0,
+   "link_precision_pct": 100.0,
+   "region_pct": 100.0,
+   "units": {
+    "key": 88,
+    "found": 88,
+    "right": 88
+   },
+   "links": {
+    "key": 93,
+    "found": 93,
+    "right": 93
+   },
+   "not_working_caught": "0/3",
+   "not_working_caught_pct": 0.0,
+   "false_alarms": "0/11",
+   "fixed_by_interpret": "0/3",
+   "lowest_pct": 100.0,
+   "cost_usd": 0.2836,
+   "cost_per_sketch_usd": 0.0203,
+   "latency_s_mean": 13.3,
+   "failed": []
+  }
+ ],
+ "detail": {
+  "opus + rules": [
+   {
+    "name": "hand_ahu_vav",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "tags_found": 6,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 6,
+     "landed": 6
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_chw_plant",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_cw_legend",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_hw_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_pump_no_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "pump_no_loop",
+       [
+        "HWP-1"
+       ]
+      ]
+     ],
+     "raised": [
+      [
+       "pump_no_loop",
+       [
+        "HWP-1"
+       ]
+      ]
+     ],
+     "caught": true,
+     "false_alarms": [],
+     "left_after_interpret": []
+    }
+   },
+   {
+    "name": "hand_vav_no_source",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "vav_no_air_source",
+       [
+        "VAV-3"
+       ]
+      ]
+     ],
+     "raised": [
+      [
+       "vav_no_air_source",
+       [
+        "VAV-3"
+       ]
+      ]
+     ],
+     "caught": true,
+     "false_alarms": [],
+     "left_after_interpret": []
+    }
+   },
+   {
+    "name": "photo_chw_aircooled",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_riser",
+    "style": "photo",
+    "kind": "riser",
+    "units": {
+     "key": 8,
+     "found": 8,
+     "right": 8,
+     "tags_found": 8,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 8,
+     "landed": 8
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_rtu_vav",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "riser_bacnet",
+    "style": "clean",
+    "kind": "riser",
+    "units": {
+     "key": 13,
+     "found": 13,
+     "right": 13,
+     "tags_found": 13,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 13,
+     "landed": 13
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_air_side",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "tags_found": 12,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 9,
+     "found": 9,
+     "right": 9,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 12,
+     "landed": 12
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_chiller_no_condenser",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "chiller_no_condenser",
+       [
+        "CH-1"
+       ]
+      ]
+     ],
+     "raised": [
+      [
+       "chiller_no_condenser",
+       [
+        "CH-1"
+       ]
+      ]
+     ],
+     "caught": true,
+     "false_alarms": [],
+     "left_after_interpret": []
+    }
+   },
+   {
+    "name": "sl_chw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 10,
+     "found": 10,
+     "right": 10,
+     "tags_found": 10,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 16,
+     "found": 16,
+     "right": 16,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 10,
+     "landed": 10
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_hw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "tags_found": 7,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 14,
+     "found": 14,
+     "right": 14,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 7,
+     "landed": 7
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   }
+  ],
+  "opus alone": [
+   {
+    "name": "hand_ahu_vav",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "tags_found": 6,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 6,
+     "landed": 6
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_chw_plant",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_cw_legend",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_hw_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_pump_no_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "pump_no_loop",
+       [
+        "HWP-1"
+       ]
+      ]
+     ],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_vav_no_source",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "vav_no_air_source",
+       [
+        "VAV-3"
+       ]
+      ]
+     ],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_chw_aircooled",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_riser",
+    "style": "photo",
+    "kind": "riser",
+    "units": {
+     "key": 8,
+     "found": 8,
+     "right": 8,
+     "tags_found": 8,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 8,
+     "landed": 8
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_rtu_vav",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "riser_bacnet",
+    "style": "clean",
+    "kind": "riser",
+    "units": {
+     "key": 13,
+     "found": 13,
+     "right": 13,
+     "tags_found": 13,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 13,
+     "landed": 13
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_air_side",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "tags_found": 12,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 9,
+     "found": 9,
+     "right": 9,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 12,
+     "landed": 12
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_chiller_no_condenser",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "chiller_no_condenser",
+       [
+        "CH-1"
+       ]
+      ]
+     ],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_chw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 10,
+     "found": 10,
+     "right": 10,
+     "tags_found": 10,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 16,
+     "found": 16,
+     "right": 16,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 10,
+     "landed": 10
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_hw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "tags_found": 7,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 14,
+     "found": 14,
+     "right": 14,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 7,
+     "landed": 7
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   }
+  ],
+  "argon + rules": [
+   {
+    "name": "hand_ahu_vav",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "tags_found": 6,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 6,
+     "landed": 6
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_chw_plant",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_cw_legend",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_hw_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_pump_no_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "pump_no_loop",
+       [
+        "HWP-1"
+       ]
+      ]
+     ],
+     "raised": [
+      [
+       "pump_no_loop",
+       [
+        "HWP-1"
+       ]
+      ]
+     ],
+     "caught": true,
+     "false_alarms": [],
+     "left_after_interpret": []
+    }
+   },
+   {
+    "name": "hand_vav_no_source",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "vav_no_air_source",
+       [
+        "VAV-3"
+       ]
+      ]
+     ],
+     "raised": [
+      [
+       "vav_no_air_source",
+       [
+        "VAV-3"
+       ]
+      ]
+     ],
+     "caught": true,
+     "false_alarms": [],
+     "left_after_interpret": []
+    }
+   },
+   {
+    "name": "photo_chw_aircooled",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_riser",
+    "style": "photo",
+    "kind": "riser",
+    "units": {
+     "key": 8,
+     "found": 8,
+     "right": 8,
+     "tags_found": 8,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 8,
+     "landed": 2
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_rtu_vav",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "riser_bacnet",
+    "style": "clean",
+    "kind": "riser",
+    "units": {
+     "key": 13,
+     "found": 13,
+     "right": 13,
+     "tags_found": 13,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 13,
+     "landed": 13
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_air_side",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "tags_found": 12,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 9,
+     "found": 9,
+     "right": 9,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 12,
+     "landed": 12
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_chiller_no_condenser",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "chiller_no_condenser",
+       [
+        "CH-1"
+       ]
+      ]
+     ],
+     "raised": [
+      [
+       "chiller_no_condenser",
+       [
+        "CH-1"
+       ]
+      ]
+     ],
+     "caught": true,
+     "false_alarms": [],
+     "left_after_interpret": []
+    }
+   },
+   {
+    "name": "sl_chw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 10,
+     "found": 10,
+     "right": 10,
+     "tags_found": 10,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 16,
+     "found": 16,
+     "right": 16,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 10,
+     "landed": 10
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_hw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "tags_found": 7,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 14,
+     "found": 14,
+     "right": 14,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 7,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   }
+  ],
+  "argon alone": [
+   {
+    "name": "hand_ahu_vav",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "tags_found": 6,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 6,
+     "landed": 6
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_chw_plant",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_cw_legend",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_hw_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_pump_no_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "pump_no_loop",
+       [
+        "HWP-1"
+       ]
+      ]
+     ],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_vav_no_source",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "vav_no_air_source",
+       [
+        "VAV-3"
+       ]
+      ]
+     ],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_chw_aircooled",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_riser",
+    "style": "photo",
+    "kind": "riser",
+    "units": {
+     "key": 8,
+     "found": 8,
+     "right": 8,
+     "tags_found": 8,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 8,
+     "landed": 2
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_rtu_vav",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "riser_bacnet",
+    "style": "clean",
+    "kind": "riser",
+    "units": {
+     "key": 13,
+     "found": 13,
+     "right": 13,
+     "tags_found": 13,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 13,
+     "landed": 13
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_air_side",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "tags_found": 12,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 9,
+     "found": 9,
+     "right": 9,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 12,
+     "landed": 12
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_chiller_no_condenser",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "chiller_no_condenser",
+       [
+        "CH-1"
+       ]
+      ]
+     ],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_chw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 10,
+     "found": 10,
+     "right": 10,
+     "tags_found": 10,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 16,
+     "found": 16,
+     "right": 16,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 10,
+     "landed": 10
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_hw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "tags_found": 7,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 14,
+     "found": 14,
+     "right": 14,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 7,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   }
+  ],
+  "hydrogen + rules": [
+   {
+    "name": "hand_ahu_vav",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "tags_found": 6,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 6,
+     "landed": 6
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_chw_plant",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_cw_legend",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_hw_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_pump_no_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "pump_no_loop",
+       [
+        "HWP-1"
+       ]
+      ]
+     ],
+     "raised": [
+      [
+       "pump_no_loop",
+       [
+        "HWP-1"
+       ]
+      ]
+     ],
+     "caught": true,
+     "false_alarms": [],
+     "left_after_interpret": []
+    }
+   },
+   {
+    "name": "hand_vav_no_source",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "vav_no_air_source",
+       [
+        "VAV-3"
+       ]
+      ]
+     ],
+     "raised": [
+      [
+       "vav_no_air_source",
+       [
+        "VAV-3"
+       ]
+      ]
+     ],
+     "caught": true,
+     "false_alarms": [],
+     "left_after_interpret": []
+    }
+   },
+   {
+    "name": "photo_chw_aircooled",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_riser",
+    "style": "photo",
+    "kind": "riser",
+    "units": {
+     "key": 8,
+     "found": 8,
+     "right": 8,
+     "tags_found": 8,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 8,
+     "landed": 8
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_rtu_vav",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "riser_bacnet",
+    "style": "clean",
+    "kind": "riser",
+    "units": {
+     "key": 13,
+     "found": 13,
+     "right": 13,
+     "tags_found": 13,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 13,
+     "landed": 13
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_air_side",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "tags_found": 12,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 9,
+     "found": 9,
+     "right": 9,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 12,
+     "landed": 12
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_chiller_no_condenser",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "chiller_no_condenser",
+       [
+        "CH-1"
+       ]
+      ]
+     ],
+     "raised": [
+      [
+       "chiller_no_condenser",
+       [
+        "CH-1"
+       ]
+      ]
+     ],
+     "caught": true,
+     "false_alarms": [],
+     "left_after_interpret": []
+    }
+   },
+   {
+    "name": "sl_chw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 10,
+     "found": 10,
+     "right": 10,
+     "tags_found": 10,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 16,
+     "found": 16,
+     "right": 16,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 10,
+     "landed": 10
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_hw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "tags_found": 7,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 14,
+     "found": 14,
+     "right": 14,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 7,
+     "landed": 7
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   }
+  ],
+  "hydrogen alone": [
+   {
+    "name": "hand_ahu_vav",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "tags_found": 6,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 6,
+     "landed": 6
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_chw_plant",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_cw_legend",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "tags_found": 5,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 6,
+     "found": 6,
+     "right": 6,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 5,
+     "landed": 5
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_hw_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_pump_no_loop",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "pump_no_loop",
+       [
+        "HWP-1"
+       ]
+      ]
+     ],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "hand_vav_no_source",
+    "style": "hand",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "vav_no_air_source",
+       [
+        "VAV-3"
+       ]
+      ]
+     ],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_chw_aircooled",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 5,
+     "found": 5,
+     "right": 5,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_riser",
+    "style": "photo",
+    "kind": "riser",
+    "units": {
+     "key": 8,
+     "found": 8,
+     "right": 8,
+     "tags_found": 8,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 8,
+     "landed": 8
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "photo_rtu_vav",
+    "style": "photo",
+    "kind": "hand_sketch",
+    "units": {
+     "key": 4,
+     "found": 4,
+     "right": 4,
+     "tags_found": 4,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 2,
+     "found": 2,
+     "right": 2,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 4,
+     "landed": 4
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "riser_bacnet",
+    "style": "clean",
+    "kind": "riser",
+    "units": {
+     "key": 13,
+     "found": 13,
+     "right": 13,
+     "tags_found": 13,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 13,
+     "landed": 13
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_air_side",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 12,
+     "found": 12,
+     "right": 12,
+     "tags_found": 12,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 9,
+     "found": 9,
+     "right": 9,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 12,
+     "landed": 12
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_chiller_no_condenser",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "tags_found": 3,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 3,
+     "found": 3,
+     "right": 3,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 3,
+     "landed": 3
+    },
+    "works": {
+     "key_works": false,
+     "expected": [
+      [
+       "chiller_no_condenser",
+       [
+        "CH-1"
+       ]
+      ]
+     ],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_chw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 10,
+     "found": 10,
+     "right": 10,
+     "tags_found": 10,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 16,
+     "found": 16,
+     "right": 16,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 10,
+     "landed": 10
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   },
+   {
+    "name": "sl_hw_plant",
+    "style": "clean",
+    "kind": "single_line",
+    "units": {
+     "key": 7,
+     "found": 7,
+     "right": 7,
+     "tags_found": 7,
+     "missed": [],
+     "extra": [],
+     "wrong_class": {}
+    },
+    "links": {
+     "key": 14,
+     "found": 14,
+     "right": 14,
+     "missed": [],
+     "extra": []
+    },
+    "regions": {
+     "right_units": 7,
+     "landed": 7
+    },
+    "works": {
+     "key_works": true,
+     "expected": [],
+     "raised": [],
+     "caught": false,
+     "false_alarms": []
+    }
+   }
+  ]
+ },
+ "skipped": []
+}

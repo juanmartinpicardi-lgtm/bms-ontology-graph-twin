@@ -12,7 +12,11 @@ Routes, by area (each module's docstring lists its own):
                                                  (actions.py)
     /api/memory/...                              memory, the person's journal, "save as a rule?" (memory.py)
     /api/projects/.../outputs, /api/outputs/...  the Outputs hub: build, staleness, download, profiles (outputs.py)
+    /api/projects/.../niagara                    the Niagara package, tag write-back into a station copy (niagara.py)
     /api/projects/.../changes                    a revised document: its diff, impact, accept/reject, change list
+    /api/overview/..., /api/accuracy             the Overview pages (overview.py), the accuracy page (accuracy.py)
+    /api/km/..., /api/library/..., /api/tribal   the knowledge model, the equipment library, tribal knowledge (shared;
+                                                 a project's own: /api/projects/.../tribal)
     everything else                              the React app (web/dist), so a deep link like /p/alpha/names_paths/tree
                                                  opens the app on that page
 
@@ -35,7 +39,9 @@ from ..db import backend
 from ..db.blobs import get_blobs, restore_all
 from ..db.store import Store
 from ..projects import list_projects
-from . import actions, agent, changes, documents, graph, iolist, memory, outputs, review, setup, viewer3d
+from . import actions, agent, changes, documents, graph, iolist, memory, niagara, outputs, review, setup, viewer3d
+from . import sketches
+from . import accuracy, km, library, overview, tribal  # F1 part 2: Overview, shared knowledge, accuracy (Q1)
 from .auth import User, current_user, mode
 from .deps import DB
 
@@ -98,7 +104,10 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
         return user.to_dict()
 
     for r in (graph.router, review.router, documents.router, setup.router, agent.router, actions.router,
-              memory.router, outputs.router, outputs.shared, viewer3d.router, iolist.router, changes.router):
+              memory.router, outputs.router, outputs.shared, viewer3d.router, iolist.router, changes.router,
+              niagara.router,
+              sketches.router,
+              accuracy.router, km.router, library.router, overview.router, tribal.router):
         app.include_router(r, dependencies=[Depends(current_user)])
 
     @app.exception_handler(HTTPException)

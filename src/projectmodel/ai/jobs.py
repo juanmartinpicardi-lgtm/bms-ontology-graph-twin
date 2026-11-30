@@ -23,6 +23,7 @@ from ..intake import sequence_ai as _sequence_ai
 from ..equipment_library import seek as _library_seek
 from ..systest import author as _systest_author
 from ..iolist import ai as _point_schedule
+from ..sketch import read as _sketch_read
 from .calls import Router, default_router
 from .providers import ModelError, ModelRequest, ModelUnavailable
 from .prompts import load_prompt
@@ -205,6 +206,11 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("point_schedule", "Point schedule: what the rules leave", "opus", ("hydrogen",), ("argon",),
         prompt="point_schedule", schema=_point_schedule.SCHEMA, check=_point_schedule.check, max_tokens=8000,
         effort="low", status="built", people="Confirm each proposed point"),
+    # D10: a sketch, single line or riser read as a topology (sketch/read.py): the image with a short candidate list;
+    # the rules then settle tags, media and relations. Default from the bake-off on tests/fixtures/sketches.
+    Job("sketch_read", "Sketches, single lines and risers", "opus", ("argon", "hydrogen"), ("argon",),
+        prompt="sketch_read", schema=_sketch_read.SCHEMA, check=_sketch_read.check, max_tokens=16000, effort="low",
+        status="built", people="Confirm each proposed unit and link"),
     Job("systest_scenario", "System test: scenario from a sentence", "opus", ("hydrogen", "argon"), (),
         prompt="systest_scenario", schema=_systest_author.SCHEMA, check=_systest_author.check, max_tokens=6000,
         effort="low", status="built", people="Confirm the proposed scenario"),
