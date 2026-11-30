@@ -183,4 +183,26 @@ export interface Turn {
   cited?: string[];
   bad_cites?: string[];
   streaming?: boolean;
+  // D4: screen actions with their receipts, edit proposals, and voice
+  receipts?: import("../dock/actions").ActionReceipt[];
+  proposals?: ProposalCard[];
+  via?: "text" | "voice";
+  latency_ms?: number;
+}
+
+export interface ProposalCard {
+  id: string;
+  kind: "add" | "remove" | "swap_model" | "move_point" | "rename" | "add_point";
+  summary: string;
+  status: "proposed" | "confirmed" | "rejected";
+  ops: { op: string; [k: string]: any }[];
+  notes: string[];
+  confidence: number;
+  method: string;
+  source: string;
+  project: string;
+  created_at: string;
+  decided_by?: string | null;
+  decided_via?: string | null;
+  heard?: string | null;
 }

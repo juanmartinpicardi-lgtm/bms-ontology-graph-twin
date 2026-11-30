@@ -86,6 +86,8 @@ SCREEN_TOOLS = [
                     "ultra|high|medium|low|auto; play: true to run the simulation, false to pause; speed 0.1-64; "
                     "scenario: normal|hot|stuck|chw_warm; hour 0-24; theme: light|dark|system; dock: open|closed.",
      "input_schema": {"type": "object", "properties": {
+         "target": {"type": "string", "description": "A unit to open first, when the person names one (explode the "
+                                                     "AHU, X-ray chiller 2)"},
          "mode": {"type": "string", "enum": ["3d", "2d"]}, "style": {"type": "string", "enum": ["analysis", "realistic"]},
          "preset": {"type": "string", "enum": PRESETS}, "explode": {"type": "number"}, "xray": _B, "section": _B,
          "section_axis": {"type": "string", "enum": ["x", "y", "z"]}, "section_at": {"type": "number"},
@@ -171,6 +173,7 @@ COVERAGE = {
     "viewer: set_view quality": ("set_view", {"quality": "high"}),
     "viewer: set_view rotate": ("set_view", {"rotate": True}),
     "viewer: explode": ("set_view", {"explode": 0.6}),
+    "viewer: explode a named unit": ("set_view", {"target": "AHU-2", "explode": 0.6}),
     "viewer: xray": ("set_view", {"xray": True}),
     "viewer: section": ("set_view", {"section": True, "section_axis": "x", "section_at": 0.5}),
     "viewer: focus": ("focus", {"target": "Supply Fan"}),

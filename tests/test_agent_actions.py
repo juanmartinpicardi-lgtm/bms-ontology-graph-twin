@@ -298,6 +298,10 @@ def test_live_session_is_logged_with_cost(client, db):
     st.conn.close()
     assert row["job"] == "agent_voice_live" and row["model"] == "gemini-3.8-live" and "not stored" in row["input"]
     assert "900" in row["output"]
+    st = Store(db)
+    eps = journal.episodes(st, person=ME, kind="agent")
+    st.conn.close()
+    assert any(e["action"] == "voice" and "floor 2" in e["summary"] for e in eps)
 
 
 def test_twin_takes_viewer_commands():

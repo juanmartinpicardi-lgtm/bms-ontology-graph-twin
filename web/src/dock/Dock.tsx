@@ -1,16 +1,24 @@
 // The agent dock: always there on the right, on every page. Text streams in as the agent works; each tool step shows
-// in plain words; every fact it states carries a citation you can click. Voice joins in D4.
+// in plain words; every fact it states carries a citation you can click.
+// D4: the agent drives the screen (a receipt with Undo per action, actions.ts), proposes edits (a Confirm card each,
+// waiting in Review), and talks: push-to-talk or a hands-free call with Gemini Live (live.ts), reasoning handed to
+// Claude Opus 5.5 (ask_expert). A spoken "yes" confirms a proposal and shows in the transcript.
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowUp, Bot, Check, ChevronRight, History, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
+import { ArrowUp, Bot, Check, ChevronRight, History, Mic, Phone, PhoneOff, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
 import { get, send, stream } from "../api/client";
-import type { Turn } from "../api/types";
+import type { ProposalCard, Turn } from "../api/types";
 import { prefs, useApp } from "../state";
 import { Popover, Spinner, fmtWhen } from "../ui";
+import { runAction, undoLast, type ActionReceipt, type Ctx } from "./actions";
+import { DocOverlay, ProposalView, ReceiptLine } from "./Cards";
+import { LiveSession, type LiveMode, type LiveState } from "./live";
 import "./dock.css";
+
+const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_document", "undo"]);
 
 type Status = { ready: boolean; line: string; why: string; models: { key: string; label: string; note: string }[]; routes?: { key: string; label: string }[] };
 
@@ -107,8 +115,18 @@ function suggestions(focus: { kind: string; label: string } | null | undefined, 
 }
 
 export function Dock({ project }: { project: string | null }) {
-  const { dockOpen, setDockOpen, screen, onAsk, toast } = useApp();
+  const { dockOpen, setDockOpen, screen, onAsk, toast, themePref, setThemePref } = useApp();
   const qc = useQueryClient();
+  const nav = useNavigate();
+  const [doc, setDoc] = useState<{ url: string; name: string; page?: number } | null>(null);
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  const ctx = useRef<() => Ctx>(() => ({}) as Ctx);
+  ctx.current = () => ({
+    navigate: (to) => nav(to), path: () => location.pathname + location.search,
+    project: screenRef.current.project ?? project, screen: () => screenRef.current,
+    theme: themePref, setTheme: setThemePref, dockOpen, setDock: setDockOpen, showDocument: setDoc,
+  });
   const { data: status } = useQuery({ queryKey: ["agent-status"], queryFn: () => get<Status>("/api/agent/status"), staleTime: 5 * 60_000, enabled: dockOpen });
   const [chatId, setChatId] = useState<string | null>(() => prefs.get("pm.chat", "") || null);
   const [log, setLog] = useState<Turn[]>([]);
@@ -141,20 +159,44 @@ export function Dock({ project }: { project: string | null }) {
     return out;
   }, [screen]);
 
-  const ask = useCallback(async (q: string) => {
+  // a turn of the log, found by a marker we keep on it (the log grows while actions and voice run)
+  const patchTurn = useCallback((mark: object, f: (t: Turn) => Turn) => setLog((l) => l.map((t) => (t as any)._m === mark ? f(t) : t)), []);
+  const addReceipt = (mark: object, r: ActionReceipt) => patchTurn(mark, (t) => ({ ...t, receipts: [...(t.receipts ?? []), r] }));
+  const setCard = useCallback((p: ProposalCard) => setLog((l) => l.map((t) => {
+    const has = (t.proposals ?? []).some((x) => x.id === p.id);
+    return has ? { ...t, proposals: t.proposals!.map((x) => (x.id === p.id ? p : x)) } : t;
+  })), []);
+  const addCard = (mark: object, p: ProposalCard) => patchTurn(mark, (t) => ({ ...t, proposals: [...(t.proposals ?? []).filter((x) => x.id !== p.id), p] }));
+  const undo = useCallback(async (r: ActionReceipt) => {
+    if (await undoLast(ctx.current(), r.id))
+      setLog((l) => l.map((t) => ({ ...t, receipts: t.receipts?.map((x) => (x.id === r.id ? { ...x, undone: true } : x)) })));
+    else toast("That step can no longer be undone");
+  }, [toast]);
+
+  const ask = useCallback(async (q: string, opts: { model?: string; via?: "text" | "voice" } = {}): Promise<string> => {
     q = q.trim();
-    if (!q || busy) return;
-    setText("");
+    if (!q || (busy && opts.via !== "voice")) return "";
+    if (opts.via !== "voice") setText("");
     setBusy(true);
-    const live: Turn = { role: "assistant", text: "", steps: [], streaming: true };
-    setLog((l) => [...l, { role: "user", text: q, context: chips.map((c) => c.label) }, live]);
-    const patch = (f: (t: Turn) => Turn) => setLog((l) => [...l.slice(0, -1), f(l[l.length - 1])]);
+    const mark = {};
+    const live: Turn = { role: "assistant", text: "", steps: [], streaming: true, via: opts.via, _m: mark } as Turn;
+    setLog((l) => [...l, { role: "user", text: opts.via === "voice" ? `Asked the expert: ${q}` : q, context: chips.map((c) => c.label), via: opts.via }, live]);
+    const patch = (f: (t: Turn) => Turn) => patchTurn(mark, f);
     abort.current = new AbortController();
     try {
       const res = await stream<{ chat_id: string; turn: Turn }>("/api/agent/ask", {
-        question: q, chat_id: chatId, model, route,
-        screen: { ...screen, project: screen.project ?? project },
+        question: q, chat_id: chatId, model: opts.model ?? model, route, via: opts.via ?? "text",
+        screen: { ...screenRef.current, project: screenRef.current.project ?? project },
       }, (ev, d) => {
+        if (ev === "ui") {
+          runAction(d.tool, d.args ?? {}, ctx.current(), d.resolved).then((r) => addReceipt(mark, r));
+          return;
+        }
+        if (ev === "proposal") {
+          if (d.status === "proposed") addCard(mark, d);
+          else setCard(d);
+          return;
+        }
         if (ev === "chat") { setChatId(d.id); prefs.set("pm.chat", d.id); }
         else if (ev === "text") patch((t) => ({ ...t, text: t.text + d.delta }));
         else if (ev === "reset") patch((t) => ({ ...t, text: "" }));
@@ -167,16 +209,111 @@ export function Dock({ project }: { project: string | null }) {
           return { ...t, steps };
         });
       }, abort.current.signal);
-      if (res?.turn) patch(() => res.turn);
+      if (res?.turn) patch((t) => ({ ...res.turn, receipts: t.receipts, proposals: t.proposals, via: opts.via, _m: mark } as Turn));
       qc.invalidateQueries({ queryKey: ["chats"] });
+      qc.invalidateQueries({ queryKey: ["proposals"] });
+      return res?.turn?.text ?? "";
     } catch (e) {
       if ((e as Error).name === "AbortError") patch((t) => ({ ...t, streaming: false, note: "Stopped." }));
       else patch((t) => ({ ...t, streaming: false, error: (e as Error).message }));
+      return `error: ${(e as Error).message}`;
     } finally {
       setBusy(false);
       abort.current = null;
     }
-  }, [busy, chatId, chips, model, project, qc, route, screen]);
+  }, [busy, chatId, chips, model, project, qc, route, patchTurn, setCard]);
+
+  // voice ----------------------------------------------------------------------------------------------------------
+  const liveRef = useRef<LiveSession | null>(null);
+  const [voice, setVoice] = useState<{ mode: LiveMode; state: LiveState; why?: string } | null>(null);
+  const vTurn = useRef<{ user: object; agent: object } | null>(null);
+  const askRef = useRef(ask);
+  askRef.current = ask;
+  const voiceTurn = () => {
+    if (!vTurn.current) {
+      const user = {}, agent = {};
+      vTurn.current = { user, agent };
+      setLog((l) => [...l, { role: "user", text: "", via: "voice", streaming: true, _m: user } as Turn,
+        { role: "assistant", text: "", via: "voice", streaming: true, steps: [], _m: agent } as Turn]);
+    }
+    return vTurn.current;
+  };
+  const stopVoice = useCallback(async () => {
+    const s = liveRef.current;
+    liveRef.current = null;
+    await s?.stop();
+    setVoice(null);
+  }, []);
+  const startVoice = useCallback(async (mode: LiveMode, opts: { mic?: boolean } = {}) => {
+    if (liveRef.current && liveRef.current.mode === mode) return liveRef.current;
+    await liveRef.current?.stop();
+    const proj = screenRef.current.project ?? project;
+    const s = new LiveSession(mode, proj, () => ({ ...screenRef.current, project: proj }), {
+      state: (st, why) => setVoice((v) => (liveRef.current === s ? { mode, state: st, why } : v)),
+      heard: (t) => { const m = voiceTurn(); patchTurn(m.user, (x) => ({ ...x, text: t })); },
+      said: (t) => { const m = voiceTurn(); patchTurn(m.agent, (x) => ({ ...x, text: t })); },
+      turn: (t) => {
+        const m = voiceTurn();
+        patchTurn(m.user, (x) => ({ ...x, text: t.heard || x.text || "(no words)", streaming: false }));
+        patchTurn(m.agent, (x) => ({ ...x, text: t.said, streaming: false, latency_ms: t.latency_ms, model_label: "Gemini 3.8 Live" }));
+        vTurn.current = null;
+      },
+      tool: async (name, args, turn) => {
+        const m = voiceTurn();
+        if (SCREEN_TOOLS.has(name)) {
+          const r = await runAction(name, args, ctx.current());
+          const at = performance.now();
+          const end = s.speechEndedAt();
+          const rr = { ...r, latency_ms: end ? Math.round(at - end) : undefined };
+          addReceipt(m.agent, rr);
+          return { result: r.ok ? { ok: true, on_screen: r.text } : { error: r.error }, screenAt: r.ok ? at : undefined };
+        }
+        if (name === "ask_expert") {
+          const answer = await askRef.current(String(args.question ?? turn.heard), { model: "opus", via: "voice" });
+          return { result: { answer: answer.slice(0, 2000), shown_on_screen: true } };
+        }
+        patchTurn(m.agent, (x) => ({ ...x, steps: [...(x.steps ?? []), { name, text: name.replace(/_/g, " ") }] }));
+        const r = await send<{ result: any }>("POST", "/api/agent/tool", { name, args, project: proj, heard: turn.heard, via: "voice", chat_id: chatId ?? "" });
+        const out = r.result;
+        patchTurn(m.agent, (x) => ({ ...x, steps: (x.steps ?? []).map((st, i, a) => (i === a.length - 1 ? { ...st, summary: out.error ? `error: ${out.error}` : "done", error: !!out.error } : st)) }));
+        if (out.proposal) addCard(m.agent, out.proposal);
+        if (out.decided) { setCard(out.decided); qc.invalidateQueries({ queryKey: ["proposals"] }); }
+        return { result: out };
+      },
+    });
+    liveRef.current = s;
+    setVoice({ mode, state: "connecting" });
+    try {
+      await s.start(opts);
+    } catch (e) {
+      liveRef.current = null;
+      setVoice(null);
+      toast(`Voice: ${(e as Error).message}`);
+      throw e;
+    }
+    return s;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project, chatId, patchTurn, setCard, toast]);
+  useEffect(() => () => { liveRef.current?.stop(); }, []);
+  useEffect(() => {
+    if (voice?.state === "listening") liveRef.current?.updateContext();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen.page, screen.focus?.id, screen.floor?.id]);
+  // The test harness (scripts/voice_harness.py) drives the same session: recorded speech or typed words, no microphone.
+  useEffect(() => {
+    (window as any).pmVoice = {
+      start: async (mode: LiveMode = "call") => { const s = await startVoice(mode, { mic: false }); s.testMode = true; return { region: s.region, model: s.cfg?.model }; },
+      feed: async (b64pcm: string, silenceMs = 1500) => {
+        const bin = atob(b64pcm), u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        await liveRef.current?.feed(new Int16Array(u.buffer), silenceMs);
+      },
+      text: (t: string) => liveRef.current?.sendText(t),
+      stop: () => stopVoice(),
+      turns: () => liveRef.current?.turns ?? [],
+      state: () => voice?.state ?? "closed",
+    };
+  }, [startVoice, stopVoice, voice]);
 
   useEffect(() => {
     onAsk.current = (q) => ask(q);
@@ -192,14 +329,18 @@ export function Dock({ project }: { project: string | null }) {
 
   if (!dockOpen) {
     return (
-      <button className="dock-fab" onClick={() => setDockOpen(true)} title="Agent (⌘J)" aria-label="Open the agent">
-        <Bot size={20} />
-      </button>
+      <>
+        {doc && <DocOverlay doc={doc} onClose={() => setDoc(null)} />}
+        <button className={`dock-fab${voice ? " live" : ""}`} onClick={() => setDockOpen(true)} title="Agent (⌘J)" aria-label="Open the agent">
+          {voice ? <Phone size={20} /> : <Bot size={20} />}
+        </button>
+      </>
     );
   }
   const sugg = suggestions(screen.focus, screen.project ?? project);
   return (
     <aside className="dock" aria-label="Agent">
+      {doc && <DocOverlay doc={doc} onClose={() => setDoc(null)} />}
       <div className="dock-head">
         <div className={`dock-avatar${status?.ready ? " on" : ""}${busy ? " busy" : ""}`}><Bot size={16} /></div>
         <div className="grow">
@@ -234,17 +375,20 @@ export function Dock({ project }: { project: string | null }) {
         )}
         {log.map((t, i) => t.role === "user" ? (
           <div key={i} className="turn user">
-            <div className="bubble">{t.text}</div>
+            <div className="bubble">{t.via === "voice" && <Mic size={12} style={{ marginRight: 5, verticalAlign: -1 }} />}{t.text || (t.streaming ? "…" : "")}</div>
             {t.context && t.context.length > 0 && <div className="about">About {t.context.join(" › ")}</div>}
           </div>
         ) : (
           <div key={i} className="turn agent">
             <Steps steps={t.steps ?? []} live={!!t.streaming && !t.text} />
             {t.text ? <Answer text={t.text + (t.streaming ? " ▍" : "")} project={screen.project ?? project} bad={t.bad_cites} /> : t.streaming && !(t.steps ?? []).length ? <div className="thinking"><Spinner size={14} /> Thinking…</div> : null}
+            {(t.receipts ?? []).map((r) => <ReceiptLine key={r.id} r={r} onUndo={undo} />)}
+            {(t.proposals ?? []).map((p) => <ProposalView key={p.id} p={p} onDecided={(x) => { setCard(x); qc.invalidateQueries({ queryKey: ["proposals"] }); }} />)}
             {t.note && <div className="meta">{t.note}</div>}
             {t.error && <div className="note bad small"><CircleAlert size={14} /> {t.error}</div>}
             {!t.streaming && (t.model_label || t.cost != null) && (
-              <div className="meta">{[t.model_label, t.cost != null ? `$${t.cost.toFixed(4)}` : null, t.seconds ? `${t.seconds.toFixed(1)} s` : null].filter(Boolean).join(" · ")}</div>
+              <div className="meta">{[t.model_label, t.cost != null ? `$${t.cost.toFixed(4)}` : null, t.seconds ? `${t.seconds.toFixed(1)} s` : null,
+                t.latency_ms != null ? `screen ${(t.latency_ms / 1000).toFixed(1)} s after you spoke` : null].filter(Boolean).join(" · ")}</div>
             )}
           </div>
         ))}
@@ -268,12 +412,39 @@ export function Dock({ project }: { project: string | null }) {
               if (e.key === "Escape") (e.target as HTMLTextAreaElement).blur();
             }}
           />
+          <button
+            className={`voice-btn${voice?.mode === "push" ? ` on ${voice.state}` : ""}`}
+            title="Push to talk: hold while you speak"
+            aria-label="Push to talk"
+            onPointerDown={async (e) => {
+              e.preventDefault();
+              const s = await startVoice("push").catch(() => null);
+              s?.pushStart();
+            }}
+            onPointerUp={() => liveRef.current?.pushEnd()}
+            onPointerLeave={() => voice?.mode === "push" && liveRef.current?.pushEnd()}
+          ><Mic size={15} /></button>
+          <button
+            className={`voice-btn${voice?.mode === "call" ? ` on ${voice.state}` : ""}`}
+            title={voice?.mode === "call" ? "End the call" : "Start a hands-free call"}
+            aria-label={voice?.mode === "call" ? "End the call" : "Start a call"}
+            onClick={() => (voice?.mode === "call" ? stopVoice() : startVoice("call").catch(() => null))}
+          >{voice?.mode === "call" ? <PhoneOff size={15} /> : <Phone size={15} />}</button>
           {busy ? (
             <button className="send stop" onClick={() => abort.current?.abort()} title="Stop"><Square size={12} fill="currentColor" /></button>
           ) : (
             <button className="send" onClick={() => ask(text)} disabled={!text.trim()} title="Send (Enter)"><ArrowUp size={16} /></button>
           )}
         </div>
+        {voice && (
+          <div className={`voice-bar ${voice.state}`}>
+            <i className="dot" />
+            {voice.mode === "call" ? "Call" : "Push to talk"} · {({ connecting: "connecting to Gemini Live", listening: voice.mode === "call" ? "listening" : "hold the mic to speak", thinking: "working", speaking: "speaking", closed: "ended", error: `stopped: ${voice.why ?? ""}` } as Record<string, string>)[voice.state]}
+            {liveRef.current?.region && <span className="mute"> · {liveRef.current.region}</span>}
+            <span className="grow" />
+            <button className="btn ghost sm" onClick={stopVoice}>End</button>
+          </div>
+        )}
         <div className="row xs mute" style={{ gap: 6 }}>
           <select className="pick" value={route} onChange={(e) => { setRoute(e.target.value); prefs.set("pm.route", e.target.value); }} title="How hard the agent thinks">
             {(status?.routes ?? [{ key: "auto", label: "Auto-route" }]).map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}

@@ -146,6 +146,12 @@ def live_log(log: LiveLog, request: Request, user: User = Depends(current_user))
                         "tools": [x for t in log.turns for x in t.get("tools", [])], "latency_ms": lat}, default=str),
             cost, round(log.seconds, 2), job="agent_voice_live", prompt=log.prompt or None,
             input_tokens=log.input_tokens, output_tokens=log.output_tokens, ok=log.error is None, error=log.error)
+        heard = [t.get("heard", "") for t in log.turns if t.get("heard")]
+        if heard:  # the transcript (not the audio) in the person's journal, when they agreed (journal.py)
+            from .. import journal
+            journal.record(s, "agent", user.email, f"Voice: {heard[0][:160]}",
+                           {"mode": log.mode, "turns": log.turns[:100], "cost_usd": cost, "latency_ms": lat},
+                           project=log.project, action="voice")
     finally:
         s.conn.close()
     return {"call_id": call_id, "cost_usd": cost}
