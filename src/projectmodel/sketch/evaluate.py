@@ -173,7 +173,10 @@ def run(models: list[str] | None = None, *, fresh: bool = False, router=None, st
                          "failed": [k["name"] for k in keys if not (answers[k["name"]] or {}).get("answer")],
                          "sketches": scores})
     ranked = sorted([r for r in rows if r["mode"] == "rules"],
-                    key=lambda r: (-(r["lowest_pct"] or 0), -(r["not_working_caught_pct"] or 0), r["cost_usd"]))
+                    # Ties go to where on the image it was read, then speed: cost is not a limit for the app's AI
+                    # (it is billed to the GCP project), and a person waits for each reading.
+                    key=lambda r: (-(r["lowest_pct"] or 0), -(r["not_working_caught_pct"] or 0),
+                                   -(r["region_pct"] or 0), r["latency_s_mean"], r["cost_usd"]))
     best = ranked[0] if ranked else None
     by_style = {}
     if best:

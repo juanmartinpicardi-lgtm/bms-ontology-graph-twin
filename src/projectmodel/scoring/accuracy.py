@@ -296,7 +296,9 @@ def sketch_read(reports: Path) -> list[dict]:
                           "false_alarms": best["false_alarms"], "fixed_by_interpret": best["fixed_by_interpret"],
                           "cost_per_sketch_usd": best["cost_per_sketch_usd"], "sketches": r["sketches"],
                           "caveat": "Drawn for this test; the photos are simulated (perspective, light, blur, JPEG).",
-                          "rows": {x["label"]: x["lowest_pct"] for x in r["rows"]}})]
+                          # by model key (with rules), so the Opus-or-Gemini line can name what the app runs
+                          "rows": {**{x["model"]: x["lowest_pct"] for x in rows},
+                                   **{x["label"]: x["lowest_pct"] for x in r["rows"] if x["mode"] != "rules"}}})]
 
 
 # Before and after Opus ---------------------------------------------------------------------------------------------
