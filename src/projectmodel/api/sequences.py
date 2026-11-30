@@ -7,7 +7,7 @@ A site with a sequences document (data/documents/<site>/sequences.yaml, sequence
 resolved against the graph: ok, conflict (the graph classes it differently from what the sequence implies) or gap
 (the sequence needs it, the graph does not have it). Each resolved node keeps its provenance. A building added from
 its documents with no such file shows the sequences its setup reader found, each with the file and page it came from,
-the method and the confidence. Nothing here writes; the document is never written back.
+the method and the confidence. Nothing here writes: these routes only read the document and the graph.
 """
 from __future__ import annotations
 
