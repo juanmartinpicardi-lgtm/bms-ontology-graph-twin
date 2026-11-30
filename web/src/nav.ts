@@ -2,7 +2,7 @@
 // have moved open here; the others say so and open in the current app until they move (`later`).
 import {
   Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, CircleCheckBig, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
-  Network, Orbit, Package, Plus, Route, Shapes, Sparkles, StickyNote, Table2, Users, Workflow, Zap, type LucideIcon,
+  Network, Orbit, Package, PenTool, Plus, Route, Shapes, Sparkles, StickyNote, Table2, Users, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
 
 export const STREAMLIT = (import.meta.env.VITE_STREAMLIT_URL as string | undefined) ?? "https://bms-ontology-graph-twin.streamlit.app";
@@ -33,6 +33,7 @@ export const PROJECT_PAGES: Item[] = [
   { key: "graph", title: "Graph 3D", icon: Orbit, hint: "The knowledge graph in 3D" },
   { key: "equipment", title: "Equipments", icon: Box, hint: "One unit at a time, its points pinned" },
   { key: "plant", title: "Plant view", icon: Factory, hint: "The water plant and the air side it serves, every point pinned" },
+  { key: "sketches", title: "Sketches", icon: PenTool, hint: "A hand sketch, single line or riser, read as units and links" },
   { key: "review", title: "Review", icon: CheckCheck, hint: "Accept, fix or reject what the machine proposed" },
   { key: "points", title: "Point schedule", icon: Cpu, hint: "Points, controllers and what to order (I/O plan)" },
   { key: "graphics", title: "Graphics", icon: Gauge, later: "graphics" },

@@ -28,3 +28,4 @@ reports/systest/*.json
 reports/systest/*.csv
 # system test: scenarios a project added for itself (systest.author)
 data/systest/
+data/sketches/

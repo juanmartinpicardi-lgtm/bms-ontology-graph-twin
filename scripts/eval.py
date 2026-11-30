@@ -15,6 +15,8 @@ and the bake-off verdict (§6.4). Results go to reports/eval/<job>.json.
     .venv/bin/python scripts/eval.py accuracy                # the accuracy page from the reports, no new runs
     .venv/bin/python scripts/eval.py point_schedule          # D3: Troop D estimate vs the submittal (saved answers)
     .venv/bin/python scripts/eval.py point_schedule --fresh  # D3: ask Opus and Argon again (Vertex AI)
+    .venv/bin/python scripts/eval.py sketch_read             # D10: sketches vs their keys (saved answers, else asks)
+    .venv/bin/python scripts/eval.py sketch_read --fresh --models opus argon   # D10: ask again (Vertex AI)
 
 `all` ends with the accuracy page (scoring/accuracy.py): per job, what the machine gets right on its own and how
 right its auto-accept band is, written to reports/eval/accuracy.json.
@@ -46,17 +48,19 @@ from projectmodel.scoring import eval as ev  # noqa: E402
 ORDER = ["mapper", "intake", "point_class", "plan_meaning", "sequence_read", "point_bind"]
 EXTRA = ["learning", "agent"]  # not in `all`, not calibrated jobs: the learning loop (W10), the agent (W11)
 D3 = "point_schedule"          # the point schedule (iolist/evaluate.py): in `all`, offline unless --fresh
+D10 = "sketch_read"            # sketches, single lines and risers (sketch/evaluate.py): in `all`, saved answers
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("job", choices=[*ORDER, *EXTRA, D3, "all", "accuracy"])
+    ap.add_argument("job", choices=[*ORDER, *EXTRA, D3, D10, "all", "accuracy"])
     ap.add_argument("--set", nargs="+", dest="sets", help="dev sets (default: the job's own)")
     ap.add_argument("--models", nargs="+",
                     help="point_class, plan_meaning, sequence_read: models to run (default: the job's chain and "
                          "contender)")
     ap.add_argument("--fit", action="store_true", help="store the calibration fitted on all dev items")
-    ap.add_argument("--fresh", action="store_true", help="point_schedule: ask the models again, not the saved answers")
+    ap.add_argument("--fresh", action="store_true",
+                    help="point_schedule, sketch_read: ask the models again, not the saved answers")
     ap.add_argument("--budget", type=float, default=None,
                     help="bake-off budget, USD per 1,000 items (default: PM_BUDGET_USD_PER_1000, else no limit; "
                          "cost is always reported)")
@@ -66,10 +70,10 @@ def main() -> int:
 
     budget = args.budget if args.budget is not None else cal.budget_usd_per_1000()
     store = None
-    if args.job in ("point_class", "plan_meaning", "sequence_read", "point_bind", "agent", "all", "accuracy", D3):
+    if args.job in ("point_class", "plan_meaning", "sequence_read", "point_bind", "agent", "all", "accuracy", D3, D10):
         from projectmodel.db.store import Store
         store = Store(args.db)
-    for job in ORDER if args.job == "all" else [] if args.job in ("accuracy", D3) else [args.job]:
+    for job in ORDER if args.job == "all" else [] if args.job in ("accuracy", D3, D10) else [args.job]:
         r = ev.evaluate(job, args.sets if args.job != "all" else None, args.models, store=store, fit=args.fit,
                         budget=budget, max_questions=args.max_questions)
         ev.print_report(r)
@@ -79,7 +83,12 @@ def main() -> int:
         r = d3.run(fresh=args.fresh, store=store)
         d3.print_report(r)
         print(f"\n  -> {d3.write(r).relative_to(ROOT)}")
-    if args.job in ("all", "accuracy", D3):
+    if args.job in ("all", D10):
+        from projectmodel.sketch import evaluate as d10
+        r = d10.run(args.models if args.job == D10 else None, fresh=args.fresh, store=store)
+        d10.print_report(r)
+        print(f"\n  -> {d10.write(r).relative_to(ROOT)}")
+    if args.job in ("all", "accuracy", D3, D10):
         from projectmodel.ai.calls import Router
         router = Router()
         if store is not None:

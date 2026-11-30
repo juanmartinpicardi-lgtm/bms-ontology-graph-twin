@@ -20,6 +20,7 @@ import { Equipment } from "./pages/project/Equipment";
 import { Documents } from "./pages/project/Documents";
 import { Plant } from "./pages/project/Plant";
 import { Outputs } from "./pages/project/Outputs";
+import { Sketches } from "./pages/project/Sketches";
 import { MemoryPage } from "./memory/MemoryPage";
 import { ProjectMemory } from "./memory/ProjectMemory";
 import { ConsentAsk } from "./memory/Consent";
@@ -79,6 +80,7 @@ const router = createBrowserRouter([
           { path: "points", element: <Suspense fallback={<Loading what="Opening the point schedule" />}><PointSchedule /></Suspense> },
           { path: "documents", element: <Documents /> },
           { path: "outputs", element: <Outputs /> },
+          { path: "sketches", element: <Sketches /> },
           { path: "memory", element: <ProjectMemory /> },
           { path: "later/:page", element: <Later /> },
         ],

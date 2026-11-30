@@ -1,0 +1,100 @@
+# Sketch, single-line and riser rules (plan-delivery D10, src/projectmodel/sketch/rules.py).
+#
+# A vision model reads the drawing; these rules check and complete what it read. They are part of the knowledge model:
+# the same for every project, improved across projects.
+#
+#   prefixes   a tag's prefix -> the class it means on a sketch. Longer prefixes are tried first. `by_medium` settles a
+#              prefix that means different things on different jobs (CWP is a chilled water pump in some offices and a
+#              condenser water pump in others): the medium of the lines it sits on decides.
+#   words      words written with a unit that settle or refine its class (a chiller marked AIR-COOLED needs no tower).
+#   media      words in a legend, a line label or a trunk name -> the medium of the lines drawn in that style.
+#   pumps      a pump's class from the medium it moves.
+#   candidates the classes the model may answer with (a short list, never the whole Brick list).
+
+prefixes:
+  CHWP: Chilled_Water_Pump
+  PCHWP: Chilled_Water_Pump
+  SCHWP: Chilled_Water_Pump
+  CDWP: Condenser_Water_Pump
+  CNWP: Condenser_Water_Pump
+  HHWP: Hot_Water_Pump
+  HWP: Hot_Water_Pump
+  CWP: {class: Pump, by_medium: {chw: Chilled_Water_Pump, cw: Condenser_Water_Pump, hw: Hot_Water_Pump}}
+  P: {class: Pump, by_medium: {chw: Chilled_Water_Pump, cw: Condenser_Water_Pump, hw: Hot_Water_Pump}}
+  CH: Chiller
+  CT: Cooling_Tower
+  CDT: Cooling_Tower
+  B: Boiler
+  BLR: Boiler
+  HX: Heat_Exchanger
+  AHU: AHU
+  RTU: RTU
+  MAU: AHU
+  DOAS: AHU
+  FCU: FCU
+  VAV: VAV
+  RVAV: RVAV
+  FPB: RVAV
+  UH: Unit_Heater
+  SF: Supply_Fan
+  RF: Return_Fan
+  EF: Exhaust_Fan
+  JACE: Supervisory_Controller
+  NAE: Supervisory_Controller
+  SNC: Supervisory_Controller
+  BAS: Supervisory_Controller
+  DDC: Field_Controller
+  VMA: Field_Controller
+  FEC: Field_Controller
+  CTRL: Field_Controller
+  MSTP: Field_Network
+  MS/TP: Field_Network
+  TRUNK: Field_Network
+  CHWS: Chilled_Water_System
+  CWS: Condenser_Water_System
+  HWS: Hot_Water_System
+  HHWS: Hot_Water_System
+
+words:
+  air_cooled: ["AIR-COOLED", "AIR COOLED", "AIRCOOLED", "ACC", "AIR COOLED CHILLER"]
+  water_cooled: ["WATER-COOLED", "WATER COOLED"]
+
+media:
+  chw: ["CHWS", "CHWR", "CHW", "CHILLED WATER", "CHILLED"]
+  cw: ["CWS", "CWR", "CW", "CDW", "CDWS", "CDWR", "CONDENSER", "COND"]
+  hw: ["HWS", "HWR", "HHWS", "HHWR", "HW", "HHW", "HOT WATER", "HEATING"]
+  air: ["SA", "RA", "OA", "EA", "SUPPLY AIR", "RETURN AIR", "DUCT", "AIR"]
+  net: ["MS/TP", "MSTP", "BACNET", "TRUNK", "IP", "ETHERNET", "LON", "MODBUS", "NETWORK"]
+  ctl: ["CONTROLS", "CONTROL", "WIRING", "CTRL"]
+
+pumps:
+  chw: Chilled_Water_Pump
+  cw: Condenser_Water_Pump
+  hw: Hot_Water_Pump
+
+candidates:
+  - Chiller
+  - Cooling_Tower
+  - Boiler
+  - Heat_Exchanger
+  - Pump
+  - Chilled_Water_Pump
+  - Condenser_Water_Pump
+  - Hot_Water_Pump
+  - AHU
+  - RTU
+  - FCU
+  - VAV
+  - RVAV
+  - Unit_Heater
+  - Supply_Fan
+  - Return_Fan
+  - Exhaust_Fan
+  - Fan
+  - Chilled_Water_System
+  - Condenser_Water_System
+  - Hot_Water_System
+  - Supervisory_Controller
+  - Field_Controller
+  - Field_Network
+  - Equipment
