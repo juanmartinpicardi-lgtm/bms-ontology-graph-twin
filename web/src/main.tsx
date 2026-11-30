@@ -25,6 +25,14 @@ import { Niagara } from "./pages/project/Niagara";
 import { MemoryPage } from "./memory/MemoryPage";
 import { ProjectMemory } from "./memory/ProjectMemory";
 import { ConsentAsk } from "./memory/Consent";
+import { OverviewPage } from "./pages/overview/Overview";
+import { Complete } from "./pages/overview/Complete";
+import { Tour } from "./pages/overview/Tour";
+import { Accuracy } from "./pages/Accuracy";
+import { KnowledgeModel } from "./pages/shared/KnowledgeModel";
+import { Tribal } from "./pages/shared/Tribal";
+import { EquipmentLibrary } from "./pages/shared/EquipmentLibrary";
+import { ProjectTribal } from "./pages/project/ProjectTribal";
 
 // The data grid is large: it loads with the review page, not before.
 const Review = lazy(() => import("./pages/project/Review").then((m) => ({ default: m.Review })));
@@ -68,6 +76,19 @@ const router = createBrowserRouter([
       { path: "later/:page", element: <Later /> },
       { path: "memory", element: <MemoryPage /> },
       { path: "memory/journal/:eid", element: <MemoryPage /> },
+      // F1 part 2: the Overview pages, shared knowledge and the accuracy page (Q1)
+      { path: "idea", element: <OverviewPage which="idea" /> },
+      { path: "why", element: <OverviewPage which="why" /> },
+      { path: "how", element: <OverviewPage which="how" /> },
+      { path: "architecture", element: <OverviewPage which="architecture" /> },
+      { path: "ontology", element: <OverviewPage which="ontology" /> },
+      { path: "roadmap", element: <OverviewPage which="roadmap" /> },
+      { path: "complete", element: <Complete /> },
+      { path: "tour", element: <Tour /> },
+      { path: "accuracy", element: <Accuracy /> },
+      { path: "km", element: <KnowledgeModel /> },
+      { path: "tribal", element: <Tribal /> },
+      { path: "equipment-library", element: <EquipmentLibrary /> },
       {
         path: "p/:site/:input",
         element: <ProjectLayout />,
@@ -86,6 +107,7 @@ const router = createBrowserRouter([
           { path: "niagara", element: <Niagara /> },
           { path: "changes", element: <Suspense fallback={<Loading what="Opening the changes" />}><Changes /></Suspense> },
           { path: "memory", element: <ProjectMemory /> },
+          { path: "project-tribal", element: <ProjectTribal /> },
           { path: "later/:page", element: <Later /> },
         ],
       },
