@@ -47,9 +47,21 @@ const CoolingTower = (() => {
     // ladder up the right side, handrail round the fan deck
     const lx = W / 2 + 0.18;
     for (const z of [0.35, 0.75]) cs.add(box(V(lx - 0.02, 0, z - 0.02), V(lx + 0.02, y1 + 1.0, z + 0.02), MAT.trim));
-    for (let y = 0.3; y < y1 + 0.9; y += 0.3) cs.add(box(V(lx - 0.015, y - 0.015, 0.35), V(lx + 0.015, y + 0.015, 0.75), MAT.trim));
-    for (const [a, b] of [[V(-W / 2, y1 + 1.0, -Dd / 2), V(W / 2, y1 + 1.03, -Dd / 2 + 0.03)], [V(-W / 2, y1 + 1.0, Dd / 2 - 0.03), V(W / 2, y1 + 1.03, Dd / 2)],
-                          [V(-W / 2, y1 + 1.0, -Dd / 2), V(-W / 2 + 0.03, y1 + 1.03, Dd / 2)], [V(W / 2 - 0.03, y1 + 1.0, -Dd / 2), V(W / 2, y1 + 1.03, Dd / 2)]]) cs.add(box(a, b, MAT.trim));
+    for (let y = 0.3; y < y1 + 0.05; y += 0.3) cs.add(box(V(lx - 0.015, y - 0.015, 0.35), V(lx + 0.015, y + 0.015, 0.75), MAT.trim));  // rungs to the deck; the rails go on up as grab bars
+    // handrail round the fan deck (top and mid rails), open on the right where the ladder arrives, closed by a gate
+    for (const yr of [y1 + 1.0, y1 + 0.5]) {
+      for (const [a, b] of [[V(-W / 2, yr, -Dd / 2), V(W / 2, yr + 0.03, -Dd / 2 + 0.03)], [V(-W / 2, yr, Dd / 2 - 0.03), V(W / 2, yr + 0.03, Dd / 2)],
+                            [V(-W / 2, yr, -Dd / 2), V(-W / 2 + 0.03, yr + 0.03, Dd / 2)],
+                            [V(W / 2 - 0.03, yr, -Dd / 2), V(W / 2, yr + 0.03, 0.3)], [V(W / 2 - 0.03, yr, 0.8), V(W / 2, yr + 0.03, Dd / 2)]]) cs.add(box(a, b, MAT.trim));
+    }
+    for (const z of [0.3, 0.8]) cs.add(box(V(W / 2 - 0.03, y1, z - 0.015), V(W / 2, y1 + 1.03, z + 0.015), MAT.trim));  // posts either side of the opening
+    {  // self-closing safety gate across the opening, swung a little open
+      const gate = new THREE.Group(), YEL = new THREE.MeshStandardMaterial({ color: 0xe8c22a, roughness: 0.5 });
+      for (const yy of [0.5, 1.0]) gate.add(box(V(0, yy - 0.015, 0), V(0.02, yy + 0.015, 0.48), YEL));
+      gate.add(box(V(0, 0.5, 0.45), V(0.02, 1.0, 0.48), YEL));
+      gate.position.set(W / 2 - 0.02, y1, 0.31); gate.rotation.y = -0.35;
+      cs.add(gate);
+    }
     for (const x of [-W / 2, 0, W / 2]) for (const z of [-Dd / 2, Dd / 2]) cs.add(box(V(x - 0.015, y1, z - 0.015), V(x + 0.015, y1 + 1.0, z + 0.015), MAT.trim));
     add("casing", cs);
     const basin = box(V(-W / 2, y0, -Dd / 2), V(W / 2, y0 + 0.35, Dd / 2), MAT.skin, 0.02);
@@ -81,15 +93,32 @@ const CoolingTower = (() => {
     for (let i = 0; i < 8; i++) { const bar = new THREE.Group(); bar.add(box(V(-0.008, y1 + 0.71, 0), V(0.008, y1 + 0.73, 0.85), MAT.frame)); bar.rotation.y = i * Math.PI / 4; stack.add(bar); }
     fan.position.set(0, y1 + 0.3, 0);
     add("fan", fan);
-    const mot = Parts.motor(0.4, 0.15);
-    mot.rotation.x = Math.PI / 2;
-    mot.position.set(0, y1 + 0.05, 0);
-    K.group.add(mot);
+    // drive: the fan on a right-angle gear reducer at the centre, carried on two steel beams across the cell; the motor
+    // sits outside the fan stack and turns the reducer through a drive shaft with a coupling at each end
+    const drive = new THREE.Group(), STL = new THREE.MeshStandardMaterial({ color: 0x5d646b, metalness: 0.5, roughness: 0.5 });
+    for (const z of [-0.32, 0.32]) drive.add(box(V(-W / 2 + 0.05, y1 - 0.02, z - 0.06), V(W / 2 - 0.05, y1 + 0.1, z + 0.06), STL));
+    drive.add(box(V(-0.2, y1 + 0.1, -0.22), V(0.2, y1 + 0.24, 0.22), new THREE.MeshStandardMaterial({ color: 0x2f5d8c, metalness: 0.45, roughness: 0.45 }), 0.03));  // gear reducer
+    drive.add(Parts.mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 16), MAT.trim).translateY(y1 + 0.27));  // output shaft to the hub
+    const mot = Parts.motor(0.32, 0.1);
+    mot.rotation.y = Math.PI / 2;  // its shaft along x, towards the reducer
+    mot.position.set(1.06, y1 + 0.17, 0);
+    drive.add(box(V(0.9, y1 + 0.06, -0.38), V(1.2, y1 + 0.08, 0.38), STL));  // motor base plate across the beams' ends
+    drive.add(mot);
+    drive.add(Parts.mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.7, 12), MAT.trim).rotateZ(Math.PI / 2).translateY(-0.55).translateX(y1 + 0.17));
+    for (const x of [0.22, 0.88]) drive.add(Parts.mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 16), MAT.flange).rotateZ(Math.PI / 2).translateY(-x).translateX(y1 + 0.17));
+    drive.name = "fan_drive";
+    K.group.add(drive);
     label("Fan", V(0, y1 + 1.2, 0.5));
     const out = flow([V(0, y1 + 0.8, 0.3), V(0, y1 + 2.2, 0.3)], viewer.theme().air.return, { size: 0.65, spacing: 0.32, groups: 2, gap: 0.12 });
     out.key = "return"; streams.push(out); K.group.add(out.mesh);
-    const inn = flow([V(0, (yl + yu) / 2, Dd / 2 + 1.2), V(0, (yl + yu) / 2, Dd / 2 + 0.1)], viewer.theme().air.outside, { size: 0.55, spacing: 0.3, groups: 2, gap: 0.11, normal: V(1, 0, 0) });
-    inn.key = "outside"; streams.push(inn); K.group.add(inn.mesh);
+    // outside air drawn in sideways through the louvers on both ends (seen face-on from the front) and the front
+    const ym = (yl + yu) / 2;
+    for (const [pts, normal] of [[[V(-W / 2 - 1.3, ym, 0.65), V(-W / 2 - 0.05, ym, 0.65)], V(0, 0, 1)],
+                                 [[V(W / 2 + 1.3, ym, -0.35), V(W / 2 + 0.05, ym, -0.35)], V(0, 0, 1)],
+                                 [[V(0.5, ym, Dd / 2 + 1.1), V(0.5, ym, Dd / 2 + 0.1)], V(0, 1, 0)]]) {
+      const inn = flow(pts, viewer.theme().air.outside, { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11, normal });
+      inn.key = "outside"; streams.push(inn); K.group.add(inn.mesh);
+    }
 
     // condenser water: entering (hot, from the chillers) at the top header, leaving from the basin
     const flows = [pipe("cw_entering_pipe", [V(W / 2 + 1.6, y1 - 0.4, 0), V(W / 2 - 0.1, y1 - 0.4, 0), V(-W / 2 + 0.2, y1 - 0.4, 0)], "condenser_water", { r: 0.09 }),
@@ -129,7 +158,7 @@ const CoolingTower = (() => {
     const pn = Plant.panel(0.5, 0.6, 0.2);
     pn.position.set(xd, 1.05, 0.05);
     add("control_panel", pn);
-    K.group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(xd, 1.35, -0.55), V(xd, 1.6, -0.6), V(-W / 2 + 0.2, y1 + 0.2, -0.6), V(-0.1, y1 + 0.05, -0.2)]), 30, 0.025, 8), MAT.trim));
+    K.group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(xd, 1.35, -0.55), V(xd, 1.6, -0.6), V(-W / 2 + 0.2, y1 + 0.2, -0.6), V(0.9, y1 + 0.2, -0.75), V(1.1, y1 + 0.25, -0.2), V(1.1, y1 + 0.26, -0.05)]), 40, 0.025, 8), MAT.trim));  // power to the fan motor outside the stack
 
     return K.finish({
       pad: [V(-W / 2 - 1.9, 0, 0), V(W / 2 + 1.8, y1 + 2.4, 0)],
@@ -208,13 +237,14 @@ const HeatExchanger = (() => {
     Parts.MEDIUM.steam = 0xd9dde2;
     const xn = (X1 + XH) / 2;
     const flows = [
-      pipe("primary_in_pipe", [V(X0 + 0.4, yc + R - 0.02, 0), V(X0 + 0.4, 2.6, 0), V(X0 - 1.4, 2.6, 0)], prim, { r: 0.07, into: true }),
-      pipe("primary_out_pipe", [V(X0 + 0.3, yc - R + 0.02, 0.15), V(X0 + 0.3, 0.3, 0.15), V(X0 - 1.4, 0.3, 0.15)], prim, { r: 0.05 }),
+      // steam enters large and leaves as condensate in a much smaller line
+      pipe("primary_in_pipe", [V(X0 + 0.4, yc + R - 0.02, 0), V(X0 + 0.4, 2.6, 0), V(X0 - 1.4, 2.6, 0)], prim, { r: steam ? 0.1 : 0.07, into: true }),
+      pipe("primary_out_pipe", [V(X0 + 0.3, yc - R + 0.02, 0.15), V(X0 + 0.3, 0.3, 0.15), V(X0 - 1.4, 0.3, 0.15)], prim, { r: steam ? 0.04 : 0.05 }),
       pipe("hw_leaving_pipe", [V(xn, yc + R - 0.02, 0), V(xn, 2.3, 0), V(X1 + 1.7, 2.3, 0)], "hot_water", { r: 0.08 }),
       pipe("hw_entering_pipe", [V(xn, yc - R + 0.02, 0), V(xn, 0.35, 0), V(X1 + 1.7, 0.35, 0)], "hot_water", { r: 0.08, into: true }),
     ];
     // nozzles: a welded neck on a reinforcing pad where each pipe leaves the shell or the channel head
-    for (const [x, y, z, r, d] of [[X0 + 0.4, yc + R, 0, 0.07, 1], [X0 + 0.3, yc - R, 0.15, 0.05, -1], [xn, yc + R, 0, 0.08, 1], [xn, yc - R, 0, 0.08, -1]]) {
+    for (const [x, y, z, r, d] of [[X0 + 0.4, yc + R, 0, steam ? 0.1 : 0.07, 1], [X0 + 0.3, yc - R, 0.15, steam ? 0.04 : 0.05, -1], [xn, yc + R, 0, 0.08, 1], [xn, yc - R, 0, 0.08, -1]]) {
       K.group.add(Parts.mesh(new THREE.CylinderGeometry(r * 1.2, r * 1.2, 0.16, 20), MAT.duct).translateX(x).translateY(y + d * 0.06).translateZ(z));
       K.group.add(Parts.mesh(new THREE.CylinderGeometry(r * 2.1, r * 2.1, 0.03, 24), MAT.skin).translateX(x).translateY(y - d * 0.03).translateZ(z));
       K.group.add(Parts.mesh(new THREE.CylinderGeometry(r * 1.7, r * 1.7, 0.04, 24), MAT.flange).translateX(x).translateY(y + d * 0.15).translateZ(z));
@@ -226,7 +256,26 @@ const HeatExchanger = (() => {
       tr.rotation.z = Math.PI / 2;
       K.group.add(onPipe("primary_out_pipe", 0.6, tr));
     }
-    const cv = Parts.valve(0.5, new THREE.MeshStandardMaterial({ color: pm }));
+    let cv = Parts.valve(0.5, new THREE.MeshStandardMaterial({ color: pm }));
+    if (steam) {
+      // a 1/3 - 2/3 steam station: the large (2/3) valve in the line, the small (1/3) one on a parallel branch behind
+      // it; the small valve opens first, the large one takes over above a third of the load
+      const st = new THREE.Group(), big = cv, small = Parts.valve(0.5, new THREE.MeshStandardMaterial({ color: pm }));
+      big.scale.setScalar(1.5);
+      small.scale.setScalar(1.0);
+      small.position.set(0, 0, 0.45);
+      st.add(big, small);
+      const sm = new THREE.MeshStandardMaterial({ color: 0xb9bec4, metalness: 0.5, roughness: 0.45 });
+      for (const [a, b] of [[V(-0.42, 0, 0), V(-0.42, 0, 0.45)], [V(0.42, 0, 0), V(0.42, 0, 0.45)], [V(-0.42, 0, 0.45), V(-0.16, 0, 0.45)], [V(0.16, 0, 0.45), V(0.42, 0, 0.45)]]) {
+        const c = Parts.mesh(new THREE.CylinderGeometry(0.045, 0.045, a.distanceTo(b), 14), sm);
+        c.position.copy(a).add(b).multiplyScalar(0.5);
+        c.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
+        st.add(c);
+      }
+      for (const x of [-0.42, 0.42]) st.add(Parts.mesh(new THREE.SphereGeometry(0.06, 14, 10), sm).translateX(x));  // tees
+      st.userData.setCommand = c => { small.userData.setCommand(Math.min(1, c * 3)); big.userData.setCommand(Math.max(0, (c - 1 / 3) * 1.5)); };
+      cv = st;
+    }
     add("primary_in_pipe.valve", onPipe("primary_in_pipe", 0.7, cv));
     navLabel(steam ? "Steam in" : "Primary in", null, V(X0 - 1.2, 2.95, 0));
     navLabel(steam ? "Condensate" : "Primary out", null, V(X0 - 1.2, 0.65, 0.15));
@@ -268,10 +317,17 @@ const Meter = (() => {
     const body = new THREE.Group();
     if (elec) {
       // on a plywood backboard: CT cabinet, meter socket with the round meter, fused disconnect, joined by the conduit
-      K.group.add(Parts.fabric(box(V(-1.85, 0.3, -0.32), V(1.85, 2.35, -0.28), new THREE.MeshStandardMaterial({ color: 0xa8956f, roughness: 0.9 }))));
+      K.group.add(Parts.fabric(box(V(-1.85, 0.3, -0.32), V(1.85, 2.6, -0.28), new THREE.MeshStandardMaterial({ color: 0xa8956f, roughness: 0.9 }))));
       // CT cabinet to the meter socket: a short conduit from the cabinet top into the socket's side, locknut rings
       const sec = Parts.pipeRun([V(-1.3, yc + 0.55, -0.14), V(-1.3, yc + 0.75, -0.14), V(-0.3, yc + 0.75, -0.14)], `meter_${kind}`, 0.025, { markers: false, flanges: false });
       K.group.add(sec);
+      // and on from the socket's other side down into the disconnect: the metering circuit runs CT -> meter -> load
+      const sec2 = [V(0.3, yc + 0.75, -0.14), V(1.12, yc + 0.75, -0.14), V(1.12, yc + 0.4, -0.14)];
+      K.group.add(Parts.pipeRun(sec2, `meter_${kind}`, 0.025, { markers: false, flanges: false }));
+      for (const pts of [[V(-1.3, yc + 0.55, -0.14), V(-1.3, yc + 0.75, -0.14), V(-0.3, yc + 0.75, -0.14)], sec2]) {
+        const pr = Parts.particles(pts, 0xf2c230, { size: 0.02, spacing: 0.08 });
+        K.group.add(pr.mesh); K.water.push(pr);
+      }
       for (const [p, rx, rz] of [[V(-1.3, yc + 0.56, -0.14), 0, 0], [V(-0.31, yc + 0.75, -0.14), 0, Math.PI / 2],
                                  [V(-1.2, yc - 0.54, lz), 0, 0], [V(1.12, yc - 0.39, lz), 0, 0],
                                  [V(-0.86, yc - 0.2, lz), 0, Math.PI / 2], [V(0.86, yc - 0.2, lz), 0, Math.PI / 2]]) {

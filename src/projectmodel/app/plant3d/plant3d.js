@@ -12,7 +12,7 @@ const PlantView = (() => {
                          boiler: Boiler.build, pump: Pump.build, rtu: RTU.build, cooling_tower: CoolingTower.build,
                          heat_exchanger: HeatExchanger.build });
   // Supply and return of the same medium: supply in the medium's colour, return lighter ("cold / warm").
-  const RETURN = { chilled_water: 0x9f8cff, hot_water: 0xff9a7a, condenser_water: 0x8fe0cf, water: 0xb8c2cc };
+  const RETURN = { chilled_water: 0x9f8cff, hot_water: 0xf2b24a, condenser_water: 0x8fe0cf, water: 0xb8c2cc };
   const ROW_GAP = 5.5, UNIT_GAP = 1.4, SOURCE = /chiller|boiler|heat_exchanger/;
 
   function build(data, viewer) {
@@ -256,6 +256,11 @@ const PlantView = (() => {
         slab.castShadow = false;
         slab.userData.keep = true;  // already faint: X-ray leaves it as it is
         g.add(slab);
+        // the floor's edge beams (a steel frame round the faint slab)
+        const xa = X - 3.4, xb = X + 3.4, za = z0 - trunkLen - 0.6, zb = top.z + 1.0, yb = y - 1.15;
+        for (const [p0, p1] of [[V(xa, yb - 0.25, za), V(xb, yb, za + 0.15)], [V(xa, yb - 0.25, zb - 0.15), V(xb, yb, zb)],
+                                [V(xa, yb - 0.25, za), V(xa + 0.15, yb, zb)], [V(xb - 0.15, yb - 0.25, za), V(xb, yb, zb)]])
+          g.add(box(p0, p1, MAT.frame));
         g.add(Parts.duct(V(X, y, top.z - 0.6), V(X, y, z0 - trunkLen), 0.9, 0.7, { capB: true }));
         const tf = Parts.flow([V(X, y + 0.42, top.z - 0.7), V(X, y + 0.42, z0 - trunkLen + 0.2)], viewer.theme().air.supply,
                               { normal: V(0, 1, 0), spacing: 0.7, groups: 2, size: 0.8 });
@@ -268,6 +273,14 @@ const PlantView = (() => {
           boxes.push({ t, p: V(X + side * 2.2, y, z), side, branchFrom: V(X + side * 0.45, y, z) });
         });
       });
+      // steel columns at the floors' corners, from the plant room floor up to the top floor's edge beam
+      {
+        const xa = X - 3.4, xb = X + 3.4, za = z0 - trunkLen - 0.6, zb = top.z + 1.0, yTop = base + H * (floors.length - 1) - 1.15;
+        for (const [x, z] of [[xa, za], [xb, za], [xa, zb], [xb, zb], [xa, (za + zb) / 2], [xb, (za + zb) / 2]]) {
+          g.add(box(V(x - 0.1, 0, z - 0.1), V(x + 0.1, yTop, z + 0.1), MAT.frame));
+          g.add(box(V(x - 0.2, 0, z - 0.2), V(x + 0.2, 0.03, z + 0.2), MAT.frame));  // base plate
+        }
+      }
       // instanced terminals: box, inlet collar, branch duct, status strip (damper %)
       const n = boxes.length, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = V(1, 1, 1);
       const body = new THREE.InstancedMesh(new RoundedBoxGeometry(1.0, 0.5, 0.75, 2, 0.04), MAT.duct, n);  // long side along x
@@ -306,13 +319,49 @@ const PlantView = (() => {
     for (const u of units) room.expandByObject(u.model.group);
     for (const n of ["supply_header", "return_header"]) if (parts[n]) room.expandByObject(parts[n]);
     if (!room.isEmpty()) {
-      const slab = box(V(room.min.x - 1.5, -0.06, room.min.z - 1.5), V(room.max.x + 1.5, 0.0, room.max.z + 1.5),
-                       new THREE.MeshStandardMaterial({ color: 0x5b5d61, roughness: 0.95, metalness: 0 }));
+      // a thick slab with a lighter chamfered edge, so it reads as a floor with depth, not a sheet in the void
+      const slab = box(V(room.min.x - 1.5, -0.3, room.min.z - 1.5), V(room.max.x + 1.5, 0.0, room.max.z + 1.5),
+                       new THREE.MeshStandardMaterial({ color: 0x5b5d61, roughness: 0.95, metalness: 0 }), 0.04);
       slab.castShadow = false;
       slab.name = "floor_slab";
       slab.userData.noExplode = true;
       slab.userData.keep = true;
       group.add(slab);
+      // air-cooled chillers stand outdoors: a gravel equipment yard behind the building's exterior wall (cut low,
+      // as in a section), with a louvered screen round its other three sides
+      const yardUnits = plantUnits.filter(u => u.template === "chiller" && u.payload.variant?.air_cooled);
+      if (yardUnits.length) {
+        const yard = new THREE.Box3();
+        for (const u of yardUnits) yard.expandByObject(u.model.group);
+        const x0 = Math.max(room.min.x - 1.5, yard.min.x - 1.2), x1 = Math.min(room.max.x + 1.5, yard.max.x + 1.2), z0 = room.min.z - 1.5, zw = yard.max.z + 0.9;
+        const yg = new THREE.Group();
+        yg.name = "equipment_yard";
+        yg.userData.noExplode = true;
+        const gravel = box(V(x0, 0, z0), V(x1, 0.03, zw), new THREE.MeshStandardMaterial({ color: 0x77756e, roughness: 1, metalness: 0 }));
+        gravel.castShadow = false; gravel.receiveShadow = true;
+        yg.add(gravel);
+        const WALLM = new THREE.MeshStandardMaterial({ color: 0xb9b2a5, roughness: 0.9 }), CUT = new THREE.MeshStandardMaterial({ color: 0x3b3d41, roughness: 0.9 });
+        yg.add(box(V(x0, 0, zw), V(x1, 1.1, zw + 0.3), WALLM, 0.01));           // exterior wall, cut at 1.1 m
+        yg.add(box(V(x0, 1.1, zw - 0.002), V(x1, 1.12, zw + 0.302), CUT));       // the cut face
+        const SCREEN = new THREE.MeshStandardMaterial({ color: 0x8c9399, metalness: 0.4, roughness: 0.5 });
+        const H = Math.min(3.2, yard.max.y + 0.4);
+        const screen = (a, b) => {  // posts every 2.5 m, horizontal louvre slats
+          const len = a.distanceTo(b), dir = b.clone().sub(a).normalize(), n = Math.max(1, Math.round(len / 2.5));
+          for (let i = 0; i <= n; i++) { const p = a.clone().addScaledVector(dir, len * i / n); yg.add(box(V(p.x - 0.06, 0, p.z - 0.06), V(p.x + 0.06, H, p.z + 0.06), SCREEN)); }
+          for (let y = 0.4; y < H; y += 0.28) {
+            const sl = box(V(-len / 2, -0.012, -0.08), V(len / 2, 0.012, 0.08), SCREEN);
+            sl.position.copy(a).lerp(b, 0.5).setY(y); sl.rotation.y = -Math.atan2(dir.z, dir.x); sl.rotateX(0.5);
+            yg.add(sl);
+          }
+        };
+        screen(V(x0, 0, z0), V(x1, 0, z0));
+        screen(V(x0, 0, z0), V(x0, 0, zw));
+        screen(V(x1, 0, z0), V(x1, 0, zw));
+        const tag = viewer.label("Outdoor equipment yard", "stream");
+        tag.position.set(x0 + 2.2, 0.5, zw - 0.6);
+        yg.add(tag);
+        group.add(yg);
+      }
     }
 
     // ---- bounds and the model API -----------------------------------------------------------------------------

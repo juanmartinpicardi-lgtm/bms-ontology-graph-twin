@@ -346,7 +346,7 @@ const Parts = (() => {
 
   // Housed centrifugal fan, shaft along z (across the unit, as in a DWDI AHU fan). The inlet ring glows with the
   // fan status: green running, red tripped, grey off. Returns {group, wheel, setStatus}.
-  function fan({ r = 0.62, width = 0.8, housing = [1.7, 1.7, 1.3] } = {}) {
+  function fan({ r = 0.62, width = 0.8, housing = [1.7, 1.7, 1.3], access = false } = {}) {
     const g = new THREE.Group(), [hw, hh, hd] = housing || [0, 0, width + 0.04];
     // housing: front panel with a round inlet, back, sides (none for a wheel that turns in a windband: housing false)
     if (housing) {
@@ -386,6 +386,21 @@ const Parts = (() => {
     wheel.add(blades);
     wheel.traverse(o => { if (o.isMesh) o.castShadow = true; });
     g.add(wheel);
+    if (housing && access) {
+      // a fan section inside a duct run: its open face is closed by a hinged access door (a cover: X-ray and the
+      // cut-away show the wheel), with a small window over the wheel, two hinges and a latch handle
+      const door = new THREE.Group();
+      door.name = "door";
+      door.add(box(V(-hw / 2 + 0.02, -hh / 2 + 0.02, hd / 2 + 0.04), V(hw / 2 - 0.02, hh / 2 - 0.02, hd / 2 + 0.08), MAT.skin, 0.02));
+      door.add(box(V(-hw / 2 + 0.1, -hh / 2 + 0.1, hd / 2 + 0.08), V(hw / 2 - 0.1, hh / 2 - 0.1, hd / 2 + 0.09), MAT.seam));
+      door.add(box(V(-hw / 2 + 0.12, -hh / 2 + 0.12, hd / 2 + 0.085), V(hw / 2 - 0.12, hh / 2 - 0.12, hd / 2 + 0.095), MAT.skin));
+      for (const y of [-hh / 3, hh / 3]) door.add(box(V(-hw / 2 + 0.03, y - 0.06, hd / 2 + 0.08), V(-hw / 2 + 0.07, y + 0.06, hd / 2 + 0.11), MAT.frame));
+      door.add(box(V(hw / 2 - 0.16, -0.12, hd / 2 + 0.095), V(hw / 2 - 0.11, 0.12, hd / 2 + 0.14), MAT.frame));
+      const win = new THREE.Mesh(new THREE.CircleGeometry(0.11, 32), MAT.glass);
+      win.position.set(0, hh / 2 - 0.3, hd / 2 + 0.1);
+      door.add(win);
+      g.add(cover(door));
+    }
     const STATUS = { on: 0x2fd36b, tripped: 0xf04438, off: 0x6b7178 };
     const setStatus = s => {
       const c = STATUS[s] ?? STATUS.off;
@@ -601,14 +616,19 @@ const Parts = (() => {
   }
 
   // Pipe stand: a post from the floor (y = 0) to a saddle under a pipe at p, on a base plate.
-  const STAND_GEO = { post: new THREE.CylinderGeometry(0.035, 0.035, 1, 10), plate: new THREE.BoxGeometry(0.22, 0.02, 0.22) };
+  // A pipe support: a galvanised steel post on an anchored base plate, a saddle and U-bolt under the pipe.
+  const STAND_GEO = { post: new THREE.BoxGeometry(0.1, 1, 0.1), plate: new THREE.BoxGeometry(0.28, 0.025, 0.28) };
+  const GALV = new THREE.MeshStandardMaterial({ color: 0x9ea4ab, metalness: 0.55, roughness: 0.45 });
   function pipeStand(p, r) {
     const g = new THREE.Group(), h = p.y - r - 0.02;
     if (h < 0.15) return g;
-    const post = mesh(STAND_GEO.post, MAT.frame);
+    const post = mesh(STAND_GEO.post, GALV);
     post.scale.y = h; post.position.set(p.x, h / 2, p.z);
-    g.add(post, mesh(STAND_GEO.plate, MAT.frame).translateX(p.x).translateY(0.01).translateZ(p.z));
-    g.add(box(V(p.x - r * 0.9, h - 0.02, p.z - 0.05), V(p.x + r * 0.9, h + 0.03, p.z + 0.05), MAT.trim));
+    g.add(post, mesh(STAND_GEO.plate, GALV).translateX(p.x).translateY(0.0125).translateZ(p.z));
+    g.add(box(V(p.x - r - 0.06, h - 0.03, p.z - 0.06), V(p.x + r + 0.06, h + 0.02, p.z + 0.06), GALV));  // saddle
+    const ub = mesh(new THREE.TorusGeometry(r + 0.012, 0.01, 6, 20, Math.PI), MAT.trim);
+    ub.position.set(p.x, h + r + 0.02, p.z);
+    g.add(ub);
     return g;
   }
 

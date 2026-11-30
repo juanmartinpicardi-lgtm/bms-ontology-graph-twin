@@ -62,7 +62,7 @@ const FCU = (() => {
     const nip = Parts.mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 12), SS);
     nip.rotation.x = Math.PI / 2; nip.position.set(xdr, py + 0.03, D / 2 - 0.08);
     K.group.add(nip);
-    K.group.add(Parts.pipeRun([V(xdr, py + 0.03, D / 2 - 0.1), V(xdr, py + 0.03, D / 2 + 0.25), V(xdr, ya - 0.25, D / 2 + 0.25), V(xdr, ya - 0.25, D / 2 + 0.42), V(xdr, ya - 0.1, D / 2 + 0.42), V(xdr, ya - 0.1, D / 2 + 0.8)],
+    K.group.add(Parts.pipeRun([V(xdr, py + 0.03, D / 2 - 0.1), V(xdr, py + 0.03, D / 2 + 0.25), V(xdr, ya - 0.25, D / 2 + 0.25), V(xdr, ya - 0.25, D / 2 + 0.42), V(xdr, ya - 0.1, D / 2 + 0.42), V(xdr, ya - 0.1, D / 2 + 0.8), V(xdr, 0, D / 2 + 0.8)],  // down the drain riser to the floor
                               "condensate", 0.022, { color: 0xe8e9eb, markers: false, flanges: false }));
 
     // coil(s), each with its valve and pipes down and out towards the viewer
@@ -80,7 +80,8 @@ const FCU = (() => {
       const ends = { supply: st, return: k.userData.stubs.return.clone().add(kp) }, zOut = 1.5 + 0.25 * i;
       for (const [side, e] of Object.entries(ends)) {
         const y = ya - 0.3 - (side === "return" ? 0.1 : 0) - 0.22 * i;
-        const run = [e.clone(), V(e.x, y, e.z), V(e.x, y, zOut)];
+        // out in front of the unit, then down the risers to the floor below (they carry on through it)
+        const run = [e.clone(), V(e.x, y, e.z), V(e.x, y, zOut), V(e.x, 0, zOut)];
         K.group.add(Parts.pipeRun(run, medium, 0.03));
         const iv = Parts.isoValve(0.03);  // isolation (and balancing on the return) on each line
         iv.rotation.y = Math.PI / 2; iv.position.set(e.x, y, zOut - 0.3);

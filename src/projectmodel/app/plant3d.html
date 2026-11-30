@@ -149,6 +149,7 @@
     #panel { top: auto; left: 12px; right: 12px; width: auto; height: 45%; bottom: 84px; }
     .kpi { flex-basis: 120px; }
   }
+.tag .kind, .ucard .kind { font-weight: 500; opacity: 0.7; font-size: 0.85em; }
 </style>
 </head>
 <body>
@@ -229,7 +230,7 @@ $("plSub").innerHTML = [
   esc(DATA.project),
 ].filter(Boolean).join(" · ");
 const legend = [[Parts.MEDIUM[sys.medium] ?? 0x2f80d8, `${MED[sys.medium] || "Water"} supply`],
-                [{ chilled_water: 0x9f8cff, hot_water: 0xff9a7a }[sys.medium] ?? 0xb8c2cc, `${MED[sys.medium] || "Water"} return`]];
+                [{ chilled_water: 0x9f8cff, hot_water: 0xf2b24a }[sys.medium] ?? 0xb8c2cc, `${MED[sys.medium] || "Water"} return`]];
 $("legend").innerHTML = legend.map(([c, l]) => `<div><i style="background:#${new THREE.Color(c).getHexString()}"></i>${l}</div>`).join("")
   + (terms ? `<div><i style="background:var(--air-supply)"></i>Supply air</div>` : "")
   + `<div><span class="dotst" style="background:var(--accent);margin:0 9px 0 7px"></span>Point (dot far, card near)</div>`;
@@ -263,10 +264,14 @@ const pinned = [...owner.values()].filter(o => o.labels.pinOf(Object.keys(o.unit
 
 // --- unit tags in the scene and cards in the strip ------------------------------------------------------------------
 const tags = new Map();
+// what a unit does, beside the source's own name (a pump the source calls CWP01 may move chilled water)
+const SHORT_MEDIUM = { chilled_water: "CHW", hot_water: "HW", condenser_water: "CW" };
+const kindOf = u => u.template !== "pump" ? null
+  : `${SHORT_MEDIUM[u.payload?.variant?.medium || DATA.system?.medium] || ""} pump`.trim();
 for (const u of plant.units) {
   const el = document.createElement("div");
   el.className = "tag";
-  el.innerHTML = `<span class="n"><span class="dotst"></span>${esc(u.label)}</span><span class="s">—</span>`;
+  el.innerHTML = `<span class="n"><span class="dotst"></span>${esc(u.label)}${kindOf(u) ? ` <span class="kind">${esc(kindOf(u))}</span>` : ""}</span><span class="s">—</span>`;
   el.onclick = () => focusUnit(u.id);
   const o = new CSS2DObject(el);
   const b = new THREE.Box3().setFromObject(u.model.group);
@@ -278,7 +283,7 @@ for (const u of plant.units) {
 }
 for (const a of plant.air) for (const b of a.boxes) b.tag.element.onclick = () => showTerminal(a, b);
 const strip = $("strip");
-strip.innerHTML = plant.units.map(u => `<div class="ucard" data-u="${esc(u.id)}"><div class="n"><span class="dotst"></span>${esc(u.label)}</div><div class="s">—</div></div>`).join("")
+strip.innerHTML = plant.units.map(u => `<div class="ucard" data-u="${esc(u.id)}"><div class="n"><span class="dotst"></span>${esc(u.label)}${kindOf(u) ? ` <span class="kind">${esc(kindOf(u))}</span>` : ""}</div><div class="s">—</div></div>`).join("")
   + `<div class="kpi"><span class="eyebrow">Supply / return</span><b id="kSR">—</b></div>`
   + `<div class="kpi"><span class="eyebrow">Plant load</span><b id="kLoad">—</b></div>`
   + `<div class="kpi"><span class="eyebrow">Points pinned</span><b id="kPins">—</b></div>`;
@@ -473,8 +478,10 @@ let cutawayOn = false;
 function setCutaway(on) {
   cutawayOn = !!on;
   for (const u of plant.units) u.model.group.traverse(o => { if (o.userData.cover && !o.parent?.userData.cover) o.visible = !cutawayOn; });
+  viewer.shadowDirty();
 }
 Commands.create({
+  onChange: () => viewer.shadowDirty(45),  // a command may move the scene (explode, cut-away, a scenario)
   viewer: "plant3d",
   state,
   restore: s => {
@@ -551,6 +558,7 @@ new MutationObserver(() => viewer.applyTheme()).observe(document.documentElement
 window.__plant = viewer;
 window.__plantModel = plant;
 window.__ready = true;
+window.__readyAt = performance.now();  // when the scene was built, on this page's clock (load-time measurements)
 </script>
 </body>
 </html>

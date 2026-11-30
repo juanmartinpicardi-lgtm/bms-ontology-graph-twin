@@ -119,13 +119,18 @@ const ExhaustFan = (() => {
       curb.add(box(V(-0.66, yDeck, -0.66), V(0.66, yDeck + 0.2, 0.66), new THREE.MeshStandardMaterial({ color: 0x2e3135, roughness: 0.95 }), 0.01));  // membrane flashing up the curb
       curb.add(box(V(-0.7, yCurb - 0.04, -0.7), V(0.7, yCurb, 0.7), MAT.trim, 0.01));
       add("curb", curb);
+      // backdraft / motorised damper in the curb, its actuator on the curb's side with the linkage through the wall
       const dm = Parts.damper(dw - 0.08, dw - 0.08, { stack: "x", open: 0.8 });
-      dm.position.set(0, 0.85, 0);
+      dm.position.set(0, yDeck + 0.3, 0);
+      dm.add(box(V(0.63, -0.09, -0.12), V(0.75, 0.09, 0.12), C.actuator, 0.015));
+      dm.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 8), MAT.trim).rotateZ(Math.PI / 2).translateY(-0.5));
       add("damper", dm);
       damper = dm;
       // fan: shaft vertical, inlet facing down into the curb
       // backward-inclined wheel turning in the windband over a spun inlet cone, its shaft up to the drive
       const f = Parts.fan({ r: 0.42, width: 0.32, housing: false });
+      // spun-aluminium wheel: its blades light, so they read against the dark back plate (and in X-ray)
+      f.wheel.traverse(o => { if (o.isInstancedMesh) { o.material.color.set(0xc9ced4); o.material.emissiveIntensity = 0.6; } });
       f.group.rotation.x = Math.PI / 2;
       f.group.position.set(0, yCurb + 0.42, 0);
       const cone = Parts.mesh(new THREE.LatheGeometry([new THREE.Vector2(0.5, 0), new THREE.Vector2(0.44, 0.06), new THREE.Vector2(0.37, 0.16), new THREE.Vector2(0.35, 0.24)], 40), BAND);
@@ -175,6 +180,19 @@ const ExhaustFan = (() => {
         const d = Parts.vfd();
         d.position.set(1.7, 2.2, -0.82);
         add("fan.vfd", d);
+      }
+      // power: liquid-tight conduit from the starter down its stand, across the deck on pipe supports, up into the
+      // motor's junction box under the hood (and through the drive when there is one)
+      const lt = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.6 });
+      const jb = box(V(1.04, yCurb + 0.38, 0.12), V(1.2, yCurb + 0.52, 0.24), MAT.skin, 0.01);
+      K.group.add(jb);
+      const runs = v.vfd ? [[V(-1.7, 1.86, -0.82), V(-1.7, yDeck + 0.12, -0.82), V(1.7, yDeck + 0.12, -0.82), V(1.7, 1.96, -0.82)],
+                            [V(1.7, 1.96, -0.7), V(1.7, yDeck + 0.12, -0.6), V(1.12, yDeck + 0.12, 0.18), V(1.12, yCurb + 0.38, 0.18)]]
+                         : [[V(-1.7, 1.86, -0.82), V(-1.7, yDeck + 0.12, -0.82), V(0.9, yDeck + 0.12, -0.82), V(1.12, yDeck + 0.12, 0.18), V(1.12, yCurb + 0.38, 0.18)]];
+      for (const pts of runs) {
+        K.group.add(Parts.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.05), 48, 0.022, 8), lt));
+        for (let i = 1; i < pts.length - 1; i++) if (Math.abs(pts[i].y - (yDeck + 0.12)) < 0.01)  // supports on the deck
+          K.group.add(box(V(pts[i].x - 0.06, yDeck, pts[i].z - 0.05), V(pts[i].x + 0.06, yDeck + 0.1, pts[i].z + 0.05), MAT.frame, 0.01));
       }
       label("Exhaust fan (roof)", V(-0.9, yCurb + 1.45, 0.4));
       extra.pad = [V(-2.6, 0, 0), V(2.6, yCurb + 2.6, 0)];

@@ -93,7 +93,7 @@ const Plant = (() => {
     }
   }
 
-  const RETURN_COLOR = { chilled_water: 0x9f8cff, hot_water: 0xff9a7a };
+  const RETURN_COLOR = { chilled_water: 0x9f8cff, hot_water: 0xf2b24a };
   function kit(data, viewer) {
     const group = new THREE.Group(), parts = {}, paths = {}, water = [], movers = [], ports = {};
     const add = (name, obj) => { obj.name = name; parts[name] = obj; group.add(obj); return obj; };
@@ -158,7 +158,7 @@ const Plant = (() => {
         sg.quaternion.setFromUnitVectors(V(0, 1, 0), an.n);
         sg.position.copy(an.p);
         sg.name = `sensor:${slot.role}`;
-        group.add(sg);
+        (parts[a.part] || group).add(sg);  // on its pipe (drawn in the unit's frame): it rides with it when the view explodes
       }
       // ghosts: required parts (not pipes) with no point in the source. A part other points sit on (a pump motor
       // with a status but no command) stays solid; the missing slot still gets its ghost card.
@@ -170,7 +170,9 @@ const Plant = (() => {
       }
       group.updateMatrixWorld(true);
       function pinPoint(part, at) {
-        if (paths[part] && at != null) { const an = anchor(part, at); return an.p.addScaledVector(an.n, 0.36); }
+        // world coordinates: path anchors are in the unit's own frame (the plant view moves the unit into its row)
+        group.updateWorldMatrix(true, false);
+        if (paths[part] && at != null) { const an = anchor(part, at); return group.localToWorld(an.p.addScaledVector(an.n, 0.36)); }
         const o = parts[part];
         if (!o) return null;
         const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V(0, 0, 0));
