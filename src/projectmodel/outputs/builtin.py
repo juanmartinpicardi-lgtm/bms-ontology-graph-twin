@@ -139,7 +139,8 @@ def _equipment_rows(ctx: BuildContext, entries: dict) -> tuple[list[dict], int, 
             e = entries.get(c["entry"]) if c.get("entry") else None
             mm = {"manufacturer": c["manufacturer"] or "", "model": c["model"] or "", "entry": c["entry"] or "",
                   "entry_status": getattr(e, "status", "") if e else "",
-                  "representative": "yes" if c["representative"] else "no", "make_model_status": c["status"],
+                  "representative": ("yes" if not e or e.approved else "yes (unconfirmed)")
+                  if c["representative"] else "no", "make_model_status": c["status"],
                   "make_model_source": ", ".join(x for x in (c["evidence"], rel_source(c["source_file"] or ""),
                                                              c["source_ref"]) if x),
                   "make_model_confidence": c["confidence"]}
