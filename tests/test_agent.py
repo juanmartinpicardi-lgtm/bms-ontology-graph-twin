@@ -249,9 +249,16 @@ def test_memory_and_skills_in_the_prompt(kb):
     assert "#" in a._run_tool("skill_view", {"name": "troubleshoot-warm-zone"})["text"]
 
 
+from projectmodel.agent.actions import SCREEN_TOOLS  # noqa: E402
+
+SCREEN_NAMES_ORDER = [t["name"] for t in SCREEN_TOOLS]
+
+
 def test_no_project_means_no_graph_tools(kb):
     a = Agent(Router(READY, providers={"claude": Scripted(["ok"])}), tools=None, knowledge=kb)
-    assert [t["name"] for t in a.tool_defs()] == ["skill_view"]
+    # no graph or proposals without a project; the screen tools stay (open a project, a page)
+    assert [t["name"] for t in a.tool_defs()] == ["skill_view", *[t for t in SCREEN_NAMES_ORDER]]
+    assert not {t["name"] for t in a.tool_defs()} & {"propose_add", "describe"}
     assert "# No project" in a.system()[0]
     assert a._run_tool("describe", {"node_id": "x"}) == {"error": "no project is open"}
 

@@ -58,4 +58,8 @@ def get_model(key: str) -> Model:
 # The voice model runs on the Live API (a WebSocket session, not generate_content), in one region: it is not in MODELS,
 # so the text pickers and ai_check leave it out. Priced per million audio tokens (about 25 a second), unconfirmed.
 LIVE = Model("live", "gemini-live", "gemini-3.8-live", "Gemini 3.8 Live (price unconfirmed)", 3.00, 12.00)
-LIVE_REGION_DEFAULT = "us-central1"  # Live models answer there on our project (not on global, 2026-11-20)
+# Live answers on the `us` multi-region (endpoint aiplatform.us.rep.googleapis.com; fails over by itself) and on
+# us-central1, not on global (checked on our project 2026-11-30: setup 1.4-2.8 s, first tool call 0.4-0.6 s after the
+# words on both). `us` first (plan-delivery §2.8), us-central1 when it does not answer.
+LIVE_REGION_DEFAULT = "us"
+LIVE_REGION_FALLBACK = "us-central1"
