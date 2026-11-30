@@ -179,9 +179,15 @@ PACKAGES = [
               "citations."},
     {"id": "D3", "name": "Point schedule and I/O plan", "wave": 4, "status": "next",
      "plain": "Every point each unit needs, the controllers to order, estimated from the design or read as built."},
-    {"id": "D4", "name": "Agent actions and voice commands", "wave": 4, "status": "next",
+    {"id": "D4", "name": "Agent actions and voice commands", "wave": 4, "status": "doing",
      "plain": "Say \"show me the 3D twin\" or \"swap the chillers\" and the screen changes; edits wait for your "
-              "confirm."},
+              "confirm.",
+     "parts": [("Screen actions with a receipt and Undo, every control covered", True),
+               ("Edit proposals with a Confirm card, waiting in Review", True),
+               ("Push-to-talk and a hands-free call, browser straight to Gemini Live", True),
+               ("The six done-when commands and a spoken yes, on the real Live API", True),
+               ("Within 2 s of the end of speech: median yes; not yet when a 3D view loads from cold", False),
+               ("Plant view and the 3D views in the React shell (after D7 wave 5)", False)]},
     {"id": "D5", "name": "Memory layer", "wave": 4, "status": "doing",
      "plain": "Every action is remembered once you agree; a fix made twice can be saved as a rule for the next "
               "building. (Engine first.)"},

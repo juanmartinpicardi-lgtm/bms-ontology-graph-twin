@@ -311,6 +311,7 @@ export function Dock({ project }: { project: string | null }) {
       stop: () => stopVoice(),
       turns: () => liveRef.current?.turns ?? [],
       state: () => voice?.state ?? "closed",
+      why: () => voice?.why ?? "",
     };
   }, [startVoice, stopVoice, voice]);
 

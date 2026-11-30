@@ -136,16 +136,28 @@ def wait_turn(page, before: int, timeout: float = 30) -> dict | None:
 def run_pass(page, port: int, mode: str, script, cache: Path, log: list[dict]) -> None:
     site, inp = PROJECT
     for words, want in script:
+        dropped = ""
+        if page.eval("window.pmVoice.state()") == "closed":  # the call dropped: say why, open a new one
+            dropped = page.eval("window.pmVoice.why()") or "closed"
+            print(f"  call dropped ({dropped}); starting a new one", flush=True)
+            page.eval("window.pmVoice.start('call')", timeout=40)
         before = len(turns(page))
         t0 = time.time()
-        if mode == "audio":
-            page.eval(f"window.pmVoice.feed({json.dumps(speech(words, cache))}, 1200)", timeout=60)
-        else:
-            page.eval(f"window.pmVoice.text({json.dumps(words)})")
+        try:
+            if mode == "audio":
+                page.eval(f"window.pmVoice.feed({json.dumps(speech(words, cache))}, 1200)", timeout=60)
+            else:
+                page.eval(f"window.pmVoice.text({json.dumps(words)})")
+        except PageError as e:
+            log.append({"mode": mode, "words": words, "want": want, "ok": False, "why": f"call dropped: {e}",
+                        "heard": "", "said": "", "tools": [], "latency_ms": None})
+            print(f"  BAD [{mode}] {words!r:52} call dropped: {page.eval('window.pmVoice.why()')}", flush=True)
+            continue
         t = wait_turn(page, before)
         time.sleep(0.4)  # let the dock publish what is on screen
         path = page.eval("location.pathname + location.search")
         row = {"mode": mode, "words": words, "want": want, "path": path, "wall_s": round(time.time() - t0, 2),
+               "dropped_before": dropped,
                **(t or {"heard": "", "said": "", "tools": [], "latency_ms": None})}
         ok, why = True, []
         tools = row["tools"]
@@ -174,7 +186,8 @@ def run_pass(page, port: int, mode: str, script, cache: Path, log: list[dict]) -
             if not ok:
                 why.append(f"proposal {last and last['id']} is {now and now['status']}")
         if t is None:
-            ok, why = False, ["no answer in 30 s"]
+            ok, why = False, [f"no answer in 30 s (call {page.eval('window.pmVoice.state()')}: "
+                              f"{page.eval('window.pmVoice.why()')})"]
         row.update(ok=ok, why="; ".join(why))
         log.append(row)
         lat = f"{row['latency_ms']} ms" if row["latency_ms"] is not None else "-"
