@@ -38,7 +38,7 @@ if TYPE_CHECKING:
     from .context import BuildContext
 
 # The modules that register outputs, imported once by `outputs()`. A new package adds its module here.
-MODULES = ["projectmodel.outputs.builtin"]
+MODULES = ["projectmodel.outputs.builtin", "projectmodel.iolist.d12"]   # D3: point schedule, I/O plan, order
 
 # Facets a builder can depend on (state.fingerprint computes each one):
 #   nodes:<kind>   the project's nodes of a kind (point, equipment, location, controller, network)

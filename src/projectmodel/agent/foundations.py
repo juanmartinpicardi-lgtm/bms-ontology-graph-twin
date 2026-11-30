@@ -76,6 +76,7 @@ PAGES = [
     ("Project", "Tree", "Equipment, parts and points, with the provenance of every node."),
     ("Project", "Graph 3D", "The whole graph in space."),
     ("Project", "Equipments", "One unit at a time as its 3D model, points pinned on it, simulated values."),
+    ("Project", "Point schedule", "Every point each unit needs, the controllers and modules to order, edits and outputs."),
     ("Project", "Plant view", "The water plant built from the graph's feeds edges and the air side it serves, every "
                               "point pinned; system tests play on it."),
     ("Project", "Graphics", "Coverage per equipment type (3D model, points on anchors), floor graphics and system "

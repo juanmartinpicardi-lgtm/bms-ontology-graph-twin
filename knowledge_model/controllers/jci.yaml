@@ -1,0 +1,103 @@
+# Johnson Controls Metasys field controllers and I/O modules (FAC, IOM, VMA), for the I/O plan (D3).
+# Every count cites the catalog page and page it is read from. Read 2026-11-30 from the distributors' copies of the
+# Johnson Controls catalog pages (the QuickLIT originals need a login).
+#
+# Kinds: ui universal input, di binary input, triac 24 VAC triac binary output (JCI "BO"), ao analog output,
+# co configurable output (analog or binary, JCI "CO"), uio universal in or out.
+
+documents:
+  - id: jci-fac-cat
+    title: Advanced Application Field Equipment Controller (FAC) Catalog Page (LIT-1900759)
+    url: https://www.industrialstores.com/media/industrialstores/product/attachments/Advanced-Application-Field-Equipment-Controller-%28FAC%29-Catalog-Page.pdf
+    fetched: "2026-11-30"
+  - id: jci-iom-cat
+    title: Input/Output Module (IOM) Series Controllers Catalog Page (LIT-1900349)
+    url: https://www.apexcontrols.com/wp-content/uploads/2020/07/IOM-Catalog-page.pdf
+    fetched: "2026-11-30"
+  - id: jci-config-guide
+    title: Metasys System Configuration Guide, VMA VAV Modular Assembly Series (LIT-12011832, 12.0)
+    url: https://docs.johnsoncontrols.com/bas/r/Metasys/en-US/Metasys-System-Configuration-Guide/12.0/Metasys-system/Equipment-Controllers/VMA-VAV-Modular-Assembly-Series
+    fetched: "2026-11-30"
+
+controllers:
+  - id: jci-fac4911
+    manufacturer: Johnson Controls
+    model: MS-FAC4911-0
+    role: field
+    brick_class: Field_Controller
+    bacnet_vendor_id: 5
+    io: {ui: 10, di: 6, triac: 4, ao: 4, co: 4}
+    io_src: {document: jci-fac-cat, page: 3}
+    protocols: [bacnet_ip]
+    protocols_src: {document: jci-fac-cat, page: 1}
+    expansion:
+      - {bus: sa_bus, modules: [jci-iom4711, jci-iom2721, jci-iom3711, jci-iom3731, jci-iom1711],
+         document: jci-iom-cat, page: 1}
+    notes: "28 points, real-time clock; IOMs on its SA bus expand its I/O."
+    status: proposed
+
+  - id: jci-fac2611
+    manufacturer: Johnson Controls
+    model: MS-FAC2611-0
+    role: field
+    brick_class: Field_Controller
+    bacnet_vendor_id: 5
+    io: {ui: 6, di: 2, triac: 3, ao: 2, co: 4}
+    io_src: {document: jci-fac-cat, page: 2}
+    protocols: [bacnet_mstp, n2]
+    protocols_src: {document: jci-fac-cat, page: 1}
+    expansion:
+      - {bus: sa_bus, modules: [jci-iom4711, jci-iom2721, jci-iom3711, jci-iom3731, jci-iom1711],
+         document: jci-iom-cat, page: 1}
+    notes: "17 points, real-time clock."
+    status: proposed
+
+  - id: jci-fac3611
+    manufacturer: Johnson Controls
+    model: MS-FAC3611-0
+    role: field
+    brick_class: Field_Controller
+    bacnet_vendor_id: 5
+    io: {ui: 8, di: 6, triac: 6, ao: 6}
+    io_src: {document: jci-fac-cat, page: 2}
+    protocols: [bacnet_mstp, n2]
+    protocols_src: {document: jci-fac-cat, page: 1}
+    expansion:
+      - {bus: sa_bus, modules: [jci-iom4711, jci-iom2721, jci-iom3711, jci-iom3731, jci-iom1711],
+         document: jci-iom-cat, page: 1}
+    notes: "26 points, real-time clock."
+    status: proposed
+
+  - {id: jci-iom4711, manufacturer: Johnson Controls, model: MS-IOM4711-0, role: io_module, brick_class: IO_Module,
+     io: {ui: 6, di: 2, triac: 3, ao: 2, co: 4}, io_src: {document: jci-iom-cat, page: 2},
+     parents: [jci-fac4911, jci-fac2611, jci-fac3611], status: proposed,
+     notes: "17 points; on the FC bus (own address) or a controller's SA bus"}
+  - {id: jci-iom2721, manufacturer: Johnson Controls, model: MS-IOM2721-0, role: io_module, brick_class: IO_Module,
+     io: {ui: 8, ao: 2}, io_src: {document: jci-iom-cat, page: 2}, parents: [jci-fac4911, jci-fac2611, jci-fac3611],
+     status: proposed, notes: "10 points"}
+  - {id: jci-iom3711, manufacturer: Johnson Controls, model: MS-IOM3711-0, role: io_module, brick_class: IO_Module,
+     io: {ui: 4, co: 4, do: 4}, io_src: {document: jci-iom-cat, page: 2}, parents: [jci-fac4911, jci-fac2611, jci-fac3611],
+     status: proposed, notes: "12 points: 4 UI, 4 UO, 4 relay BO (120/240 VAC)"}
+  - {id: jci-iom3731, manufacturer: Johnson Controls, model: MS-IOM3731-0, role: io_module, brick_class: IO_Module,
+     io: {di: 8, do: 8}, io_src: {document: jci-iom-cat, page: 2}, parents: [jci-fac4911, jci-fac2611, jci-fac3611],
+     status: proposed, notes: "16 points"}
+  - {id: jci-iom1711, manufacturer: Johnson Controls, model: MS-IOM1711-0, role: io_module, brick_class: IO_Module,
+     io: {di: 4}, io_src: {document: jci-iom-cat, page: 2}, parents: [jci-fac4911, jci-fac2611, jci-fac3611],
+     status: proposed, notes: "4 points"}
+
+  - id: jci-vma1930
+    manufacturer: Johnson Controls
+    model: MS-VMA1930-0
+    role: field
+    brick_class: Field_Controller
+    bacnet_vendor_id: 5
+    io: {uio: 8}
+    io_src: {document: jci-config-guide, page: 1, confidence: 0.6}
+    io_open: "The configuration guide gives eight I/O points in all, not their split by type: counted here as eight
+      universal points. Confirm from the VMA1930 installation guide before field wiring."
+    integral: [Damper_Position_Command, Discharge_Air_Flow_Sensor]   # integral actuator and differential pressure sensor
+    integral_src: {document: jci-config-guide, page: 1}
+    protocols: [bacnet_ip]
+    protocols_src: {document: jci-config-guide, page: 1}
+    notes: "VAV controller with integral actuator and integral DPT; the NS network sensor connects on its sensor bus."
+    status: proposed

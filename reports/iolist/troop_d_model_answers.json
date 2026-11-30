@@ -1,0 +1,440 @@
+{
+ "11c5d3a86a6ee217": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "argon",
+  "cost_usd": 0.038445,
+  "latency_s": 5.738,
+  "unit_type": "vav (VAV)"
+ },
+ "bb91190b1171289a": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "opus",
+  "cost_usd": 0.100455,
+  "latency_s": 4.462,
+  "unit_type": "vav (RVAV), heat_kw=3"
+ },
+ "c369ea958ef60f6a": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "opus",
+  "cost_usd": 0.101123,
+  "latency_s": 4.798,
+  "unit_type": "fvav (RVAV), heat_kw=10.5, fan_type=PARALLEL"
+ },
+ "730a45f1c3ba4ad7": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "argon",
+  "cost_usd": 0.038895,
+  "latency_s": 8.523,
+  "unit_type": "fvav (RVAV), heat_kw=10.5, fan_type=PARALLEL"
+ },
+ "3cfaaea43c2a1db7": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "opus",
+  "cost_usd": 0.103239,
+  "latency_s": 6.06,
+  "unit_type": "vav (VAV)"
+ },
+ "d4ab26efed24249f": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "opus",
+  "cost_usd": 0.093947,
+  "latency_s": 1.925,
+  "unit_type": "split (HVAC_Equipment)"
+ },
+ "59c0d702b0a55680": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "opus",
+  "cost_usd": 0.096519,
+  "latency_s": 1.539,
+  "unit_type": "pump (Chilled_Water_Pump)"
+ },
+ "689157c8e7e2a050": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "argon",
+  "cost_usd": 0.008804,
+  "latency_s": 13.604,
+  "unit_type": "vav (RVAV), heat_kw=3"
+ },
+ "9e9f62a22156c13e": {
+  "output": {
+   "counts": [
+    {
+     "row": "R2",
+     "count": 9,
+     "why": "AHU diagram: \"(9) STATUS\" for supply fan wall with \"(3) ROWS OF (3) SUPPLY FANS\".",
+     "confidence": 0.85
+    },
+    {
+     "row": "R6",
+     "count": 2,
+     "why": "AHU diagram exhaust fan VFDs: \"(2) START/STOP\".",
+     "confidence": 0.85
+    },
+    {
+     "row": "R7",
+     "count": 2,
+     "why": "AHU diagram exhaust fan VFDs: \"(2) SPEED\".",
+     "confidence": 0.85
+    },
+    {
+     "row": "R8",
+     "count": 2,
+     "why": "AHU diagram exhaust fan VFDs: \"(2) STATUS\".",
+     "confidence": 0.8
+    },
+    {
+     "row": "R11",
+     "count": 2,
+     "why": "Note 9: \"PROVIDE (2) MOTORIZED EXHAUST AIR DAMPERS\"; diagram \"EXHAUST AIR M (2) OPEN/CLOSE\".",
+     "confidence": 0.85
+    }
+   ],
+   "add": [
+    {
+     "class": "Supply_Air_Flow_Sensor",
+     "io": "AI",
+     "count": 1,
+     "label": "Supply airflow station",
+     "why": "AHU diagram: \"A AIR FLOW SUPPLY AIR\" with AIP.",
+     "confidence": 0.5
+    },
+    {
+     "class": "Air_Temperature_Sensor",
+     "io": "AI",
+     "count": 1,
+     "label": "Mixed air temperature (second sensor)",
+     "why": "AHU diagram shows a second \"AIP MIXED AIR TEMP\" sensor near the economizer.",
+     "confidence": 0.3
+    }
+   ]
+  },
+  "model": "opus",
+  "cost_usd": 0.129075,
+  "latency_s": 5.138,
+  "unit_type": "ahu (AHU)"
+ },
+ "49a4b344b9fe7b07": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "opus",
+  "cost_usd": 0.099828,
+  "latency_s": 1.591,
+  "unit_type": "ef (Exhaust_Fan)"
+ },
+ "cc9db81301ea85c5": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "argon",
+  "cost_usd": 0.036338,
+  "latency_s": 3.091,
+  "unit_type": "ef (Exhaust_Fan)"
+ },
+ "203e1e59e7c6683d": {
+  "output": {
+   "counts": [],
+   "add": [
+    {
+     "class": "Chilled_Water_Differential_Pressure_Sensor",
+     "io": "AI",
+     "count": 1,
+     "label": "Pump differential pressure sensor",
+     "why": "Piping diagram M-301 shows a 'P DIFFERENTIAL PRESSURE SENSOR' across each chilled water pump (CWPO1 and CWPO2).",
+     "confidence": 0.75
+    }
+   ]
+  },
+  "model": "argon",
+  "cost_usd": 0.038995,
+  "latency_s": 7.155,
+  "unit_type": "pump (Chilled_Water_Pump)"
+ },
+ "db95502ae2472579": {
+  "output": {
+   "counts": [],
+   "add": [
+    {
+     "class": "Run_Status",
+     "io": "BI",
+     "count": 1,
+     "label": "Chiller status",
+     "why": "Controls diagram 2 BAS - CHILLER WATER SYSTEM shows wired point \"BIP STATUS\" alongside \"BOP START/STOP\" at each CHILLER CONTROL PANEL.",
+     "confidence": 0.95
+    },
+    {
+     "class": "Entering_Chilled_Water_Temperature_Sensor",
+     "io": "AI",
+     "count": 1,
+     "label": "Chilled water return temperature",
+     "why": "Controls diagram 2 BAS - CHILLER WATER SYSTEM shows wired sensor \"T AIP CW RETURN TEMP\" on the CWR branch to each chiller CH01a and CH01b.",
+     "confidence": 0.9
+    },
+    {
+     "class": "Leaving_Chilled_Water_Temperature_Sensor",
+     "io": "AI",
+     "count": 1,
+     "label": "Chilled water supply temperature",
+     "why": "Controls diagram 2 BAS - CHILLER WATER SYSTEM shows wired sensor \"T AIP CW SUPPLY TEMP\" on the CWS branch from each chiller CH01a and CH01b.",
+     "confidence": 0.9
+    }
+   ]
+  },
+  "model": "argon",
+  "cost_usd": 0.013498,
+  "latency_s": 13.292,
+  "unit_type": "chiller (Chiller)"
+ },
+ "52b8f53723f8eb25": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "opus",
+  "cost_usd": 0.094099,
+  "latency_s": 1.847,
+  "unit_type": "ef (Exhaust_Fan)"
+ },
+ "d51992fd91caaf8c": {
+  "output": {
+   "counts": [],
+   "add": [
+    {
+     "class": "Exhaust_Air_Flow_Sensor",
+     "io": "AI",
+     "count": 1,
+     "label": "Lab exhaust air flow station",
+     "why": "BAS - EF LAB diagram: \"LAB EXHAUST EXHAUST AIR A AIR FLOW STATION - REPLACE EXISTING EQUIPMENT ... AIP\".",
+     "confidence": 0.8
+    },
+    {
+     "class": "Fan_Speed_Command",
+     "io": "BO",
+     "count": 1,
+     "label": "Exhaust fan speed",
+     "why": "BAS - EF LAB diagram: \"EXHAUST FAN BOP ENABLE BIP STATUS BOP SPEED\".",
+     "confidence": 0.7
+    }
+   ]
+  },
+  "model": "opus",
+  "cost_usd": 0.105743,
+  "latency_s": 6.79,
+  "unit_type": "ef (Exhaust_Fan)"
+ },
+ "cd89eb6f74c844f8": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "argon",
+  "cost_usd": 0.036325,
+  "latency_s": 3.476,
+  "unit_type": "ef (Exhaust_Fan)"
+ },
+ "84576bf7a5527e7a": {
+  "output": {
+   "counts": [],
+   "add": [
+    {
+     "class": "Setpoint",
+     "io": "AV",
+     "count": 1,
+     "label": "Chilled water leaving temperature setpoint",
+     "why": "\"the lead chiller should modulate to maintain a leaving water temperature of 42 degrees (adj)\"",
+     "confidence": 0.6
+    },
+    {
+     "class": "Setpoint",
+     "io": "AV",
+     "count": 1,
+     "label": "Lag chiller disable flow setpoint",
+     "why": "\"As the flow rate in the chilled water loop falls below 130 gpm (adj), the lag chiller shall disable\"",
+     "confidence": 0.5
+    },
+    {
+     "class": "Setpoint",
+     "io": "AV",
+     "count": 1,
+     "label": "Return water temperature setpoint for pump speed",
+     "why": "\"As the chilled water temperature rises above 55 degrees F, the pumps should speed up\"",
+     "confidence": 0.45
+    }
+   ]
+  },
+  "model": "opus",
+  "cost_usd": 0.103367,
+  "latency_s": 3.23,
+  "unit_type": "system (Chilled_Water_System)"
+ },
+ "7684715668f51bee": {
+  "output": {
+   "counts": [],
+   "add": [
+    {
+     "class": "Exhaust_Air_Flow_Sensor",
+     "io": "AI",
+     "count": 1,
+     "label": "Exhaust air flow station",
+     "why": "Detail 7 'BAS - EF LAB' shows 'AIP' for 'AIR FLOW STATION - REPLACE EXISTING EQUIPMENT. FIELD VERIFY LOCATION.'",
+     "confidence": 0.95
+    },
+    {
+     "class": "Fan_Speed_Command",
+     "io": "BO",
+     "count": 1,
+     "label": "Exhaust fan speed",
+     "why": "Detail 7 'BAS - EF LAB' shows 'EXHAUST FAN' with 'BOP SPEED' alongside 'BOP ENABLE' and 'BIP STATUS'.",
+     "confidence": 0.85
+    }
+   ]
+  },
+  "model": "argon",
+  "cost_usd": 0.03893,
+  "latency_s": 9.493,
+  "unit_type": "ef (Exhaust_Fan)"
+ },
+ "d595e191e01038a2": {
+  "output": {
+   "counts": [
+    {
+     "row": "R2",
+     "count": 9,
+     "why": "Diagram 1 BAS - AIR HANDLING UNIT shows \"(9) STATUS\" for SUPPLY FAN VFD, matching Note 1 \"SUPPLY FAN WALL WITH (3) ROWS OF (3) SUPPLY FANS\".",
+     "confidence": 0.98
+    },
+    {
+     "row": "R6",
+     "count": 2,
+     "why": "Diagram 1 BAS - AIR HANDLING UNIT shows \"(2) START/STOP BOP\" for EXHAUST FAN VFDS.",
+     "confidence": 0.98
+    },
+    {
+     "row": "R7",
+     "count": 2,
+     "why": "Diagram 1 BAS - AIR HANDLING UNIT shows \"(2) SPEED\" AOP for EXHAUST FAN VFDS.",
+     "confidence": 0.98
+    },
+    {
+     "row": "R8",
+     "count": 2,
+     "why": "Diagram 1 BAS - AIR HANDLING UNIT shows \"(2) STATUS\" BIP for EXHAUST FAN VFDS.",
+     "confidence": 0.98
+    },
+    {
+     "row": "R11",
+     "count": 2,
+     "why": "Schedule Note 9 states \"PROVIDE (2) MOTORIZED EXHAUST AIR DAMPERS FOR BUILDING PRESSURE CONTROL\" and diagram shows \"EXHAUST AIR M (2) OPEN/CLOSE (2) POWER +24 V AOP\".",
+     "confidence": 0.98
+    },
+    {
+     "row": "R18",
+     "count": 2,
+     "why": "Diagram 1 BAS - AIR HANDLING UNIT shows two mixed air temperature sensors: \"T MIXED AIR TEMP AIP\" before the preheat coil and \"AIP MIXED AIR TEMP\" after the preheat coil.",
+     "confidence": 0.9
+    },
+    {
+     "row": "R19",
+     "count": 2,
+     "why": "Sequence has two separate mixed air temperature setpoints: Economizer Control \"maximum mixed air temperature of 60 deg F (adj.)\" and Electric Pre-Heating Coil Control \"mixed air temperature of 55 degrees (adj)\".",
+     "confidence": 0.85
+    }
+   ],
+   "add": [
+    {
+     "class": "Supply_Air_Flow_Sensor",
+     "io": "AI",
+     "count": 1,
+     "label": "Supply airflow",
+     "why": "Diagram 1 BAS - AIR HANDLING UNIT shows \"A AIR FLOW SUPPLY AIR\" with \"AIP\".",
+     "confidence": 0.95
+    }
+   ]
+  },
+  "model": "argon",
+  "cost_usd": 0.054965,
+  "latency_s": 18.165,
+  "unit_type": "ahu (AHU)"
+ },
+ "a830b326c76628d7": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "argon",
+  "cost_usd": 0.037875,
+  "latency_s": 7.026,
+  "unit_type": "system (Chilled_Water_System)"
+ },
+ "83d960190c993278": {
+  "output": {
+   "counts": [],
+   "add": []
+  },
+  "model": "argon",
+  "cost_usd": 0.0087,
+  "latency_s": 24.485,
+  "unit_type": "split (HVAC_Equipment)"
+ },
+ "8aa2bd818b30ae3a": {
+  "output": {
+   "counts": [],
+   "add": [
+    {
+     "class": "Run_Status",
+     "io": "BI",
+     "count": 1,
+     "label": "Chiller run status (hardwired)",
+     "why": "Chiller controls diagram shows 'CHILLER CONTROL PANEL BOP STATUS START/STOP' with a BIP for each chiller.",
+     "confidence": 0.8
+    },
+    {
+     "class": "Entering_Chilled_Water_Temperature_Sensor",
+     "io": "AI",
+     "count": 1,
+     "label": "Chiller entering (CW return) water temperature, hardwired",
+     "why": "Diagram shows 'AIP T CW RETURN TEMP' at each chiller branch (CH01a, CH01b).",
+     "confidence": 0.5
+    },
+    {
+     "class": "Leaving_Chilled_Water_Temperature_Sensor",
+     "io": "AI",
+     "count": 1,
+     "label": "Chiller leaving (CW supply) water temperature, hardwired",
+     "why": "Diagram shows 'T AIP CW SUPPLY TEMP' at each chiller branch (CH01a, CH01b).",
+     "confidence": 0.5
+    }
+   ]
+  },
+  "model": "opus",
+  "cost_usd": 0.120056,
+  "latency_s": 9.014,
+  "unit_type": "chiller (Chiller)"
+ }
+}
