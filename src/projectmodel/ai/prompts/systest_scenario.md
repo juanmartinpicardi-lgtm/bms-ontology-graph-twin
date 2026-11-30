@@ -1,6 +1,6 @@
 ---
 id: systest_scenario
-version: 1
+version: 2
 description: Turn one sentence into a system test scenario (setup, events, steps) using only the system's signal, value and behaviour ids.
 ---
 # System
@@ -12,7 +12,8 @@ You get one sentence saying what to test, and the system's ids:
 - inputs: what a scenario may set (in `setup` and in events);
 - signals: what a step's condition may read (states are numbers: 0 = the first state, 1 = the second);
 - values: the system's setpoints and timers, read from the building's sequence (use their ids in conditions and
-  timings, never a number the sentence does not give);
+  timings, never a number the sentence does not give). The default shown is the library's; the building's own
+  sequence may set another value, and the sentence's numbers are the building's;
 - behaviours: what the sequence says the controls do;
 - requirements: what a unit must have for the scenario to apply.
 
@@ -30,6 +31,10 @@ How to write it:
 - uses: the value and behaviour ids the step rests on. Every step needs at least one (its citation), unless its
   condition or text already names a value.
 - name: a short new id (lowercase, words joined by _), not one of the existing scenarios.
+- Drive the system clearly past every threshold a step tests: an outdoor or zone temperature 5 °F or more beyond its
+  limit (not at it), a fault or load set fully. The scenario must pass on a building that does what its sequence
+  says, so leave the controls the time the existing scenarios leave them for the same kind of check, and copy the
+  inputs and magnitudes they use to cause it (a load, a fault, a blocked duct).
 - Only ids from the lists. If the sentence asks for something the lists cannot express, write the closest scenario
   they can and say what is missing in `why`.
 
@@ -58,5 +63,6 @@ $requirements
 Scenario kinds: $kinds
 Existing scenarios: $existing
 
-An existing scenario, as the library writes it (yours is returned in the typed form, "" for what is not given):
-$example
+The system's existing scenarios, as the library writes them (yours is returned in the typed form, "" for what is not
+given):
+$examples

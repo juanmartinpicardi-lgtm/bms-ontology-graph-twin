@@ -16,6 +16,8 @@ import json
 from datetime import date
 from pathlib import Path
 
+from . import model_jobs
+
 ROOT = Path(__file__).resolve().parents[3]
 REPORTS = ROOT / "reports/eval"
 FLOOR = 85.0
@@ -418,7 +420,7 @@ def app_default(job: str, not_enabled: dict | None) -> str | None:
         if len(firsts) >= 2:
             return "vote:" + "+".join(list(firsts.values())[:2])
     try:
-        j = get_job(APP_JOB[job.split(":")[0]])
+        j = get_job(APP_JOB.get(job.split(":")[0], job.split(":")[0]))  # a model job's entry is its jobs.py id
     except (KeyError, ValueError):
         return None
     return next((m for m in [*j.chain, *j.contender] if m not in off), None)
@@ -512,7 +514,8 @@ def build(reports: Path = REPORTS, not_enabled: dict[str, str] | None = None) ->
     """The accuracy page from the job reports in `reports`. `not_enabled`: models this GCP project cannot call."""
     jobs = [*point_classes(reports), *plan_meaning(reports), *sequence_read(reports), *point_bind(reports),
             *agent(reports), *learning(reports), *point_schedule(reports), *sketch_read(reports),
-            *engineering_3d(reports)]
+            *engineering_3d(reports),
+            *model_jobs.accuracy_entries(reports, _entry)]  # Q1: every other model job (scoring/model_jobs.py)
     base = _load(BASELINE.removesuffix(".json"), reports)
     before = {j["job"]: j for j in (base or {}).get("jobs", [])}
     for j in jobs:

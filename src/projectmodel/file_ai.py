@@ -44,8 +44,32 @@ def _norm(s: str) -> str:
 
 
 def _quoted(quote: str, text: str) -> bool:
-    """The quote is in the text, ignoring spacing and case; an empty text (an image) cannot be checked."""
-    return not text.strip() or _norm(quote)[:120] in _norm(text)
+    """The quote is in the text, ignoring spacing and case; an empty text (an image) cannot be checked.
+    A drawing's text layer often splits a title across columns ("BAS SEQUENCE OF" ... "OPERATIONS"), so a quote
+    whose words are all in the text, in order, within a short stretch, counts too."""
+    if not text.strip() or _norm(quote)[:120] in _norm(text):
+        return True
+    return _words_in_order(_norm(quote)[:120], _norm(text))
+
+
+def _words_in_order(quote: str, text: str, slack: int = 3, extra: int = 400) -> bool:
+    """Every word of the quote in the text, in order, the span at most `slack` times the quote's length + `extra`."""
+    want = re.findall(r"[a-z0-9]+", quote)
+    if not want:
+        return False
+    toks = [(m.group(), m.start()) for m in re.finditer(r"[a-z0-9]+", text)]
+    limit = slack * len(quote) + extra
+    for i, (w, start) in enumerate(toks):
+        if w != want[0]:
+            continue
+        k, j = 1, i + 1
+        while k < len(want) and j < len(toks) and toks[j][1] - start <= limit:
+            if toks[j][0] == want[k]:
+                k += 1
+            j += 1
+        if k == len(want):
+            return True
+    return False
 
 
 def check_knowledge(out: Any, values: dict) -> str | None:
@@ -91,28 +115,39 @@ def _text(content: Content) -> str:
     return t or "(no text: see the image)"
 
 
+def knowledge_values(content: Content, file_name: str, building: str, equipment_classes: list[str],
+                     point_classes: list[str]) -> dict:
+    """The knowledge_extract prompt's values (the app and the bake-off, scoring/job_cases.py, send the same)."""
+    from .intake.knowledge import FAMILIES
+    from .notes import TOPICS
+    return {"building": building, "file_name": file_name, "kind": content.kind, "text": _text(content),
+            "families": ", ".join(FAMILIES), "topics": ", ".join(TOPICS),
+            "equipment_classes": ", ".join(equipment_classes), "point_classes": ", ".join(point_classes),
+            "_equipment": equipment_classes, "_point": point_classes, "_families": FAMILIES, "_topics": TOPICS,
+            "_text": content.text}
+
+
 def propose_knowledge(content: Content, file_name: str, building: str, equipment_classes: list[str],
                       point_classes: list[str], *, store=None, project: str = "", router=None) -> dict:
     """{"tags", "terms", "notes", "model", "cost_usd"}: what the file teaches, unconfirmed. Raises ModelUnavailable
     when AI is off and ModelError when no model produced a valid answer."""
     from .ai.jobs import run_job
-    from .intake.knowledge import FAMILIES
-    from .notes import TOPICS
-    values = {"building": building, "file_name": file_name, "kind": content.kind, "text": _text(content),
-              "families": ", ".join(FAMILIES), "topics": ", ".join(TOPICS),
-              "equipment_classes": ", ".join(equipment_classes), "point_classes": ", ".join(point_classes),
-              "_equipment": equipment_classes, "_point": point_classes, "_families": FAMILIES, "_topics": TOPICS,
-              "_text": content.text}
+    values = knowledge_values(content, file_name, building, equipment_classes, point_classes)
     res = run_job("knowledge_extract", values, router=router, store=store, project=project,
                   user_content=_images(content) or None)
     return {**res.output, "model": res.model, "cost_usd": res.cost_usd}
 
 
+def digest_values(content: Content, file_name: str, project: str, categories: list[str]) -> dict:
+    """The document_digest prompt's values (the app and the bake-off send the same)."""
+    return {"project": project, "file_name": file_name, "kind": content.kind, "text": _text(content),
+            "categories": ", ".join(categories), "_categories": categories, "_text": content.text}
+
+
 def digest(content: Content, file_name: str, project: str, categories: list[str], *, store=None,
            router=None) -> dict:
     from .ai.jobs import run_job
-    values = {"project": project, "file_name": file_name, "kind": content.kind, "text": _text(content),
-              "categories": ", ".join(categories), "_categories": categories, "_text": content.text}
+    values = digest_values(content, file_name, project, categories)
     res = run_job("document_digest", values, router=router, store=store, project=project,
                   user_content=_images(content) or None)
     return {**res.output, "model": res.model, "cost_usd": res.cost_usd}

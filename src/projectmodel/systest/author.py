@@ -93,7 +93,8 @@ def check(out: Any, values: dict) -> str | None:
     """The job's check: the answer as a scenario must pass the library's checks for its system."""
     system = library.load_system(values["system"])
     problems = library.check_scenario(to_scenario(out, system), system)
-    if any(s["id"] == f"{system['system']}.{out.get('name')}" for s in system["scenarios"]):
+    left_out = values.get("_left_out")  # the bake-off's leave-one-out: that scenario is not in the model's library
+    if any(s["id"] == f"{system['system']}.{out.get('name')}" and s["id"] != left_out for s in system["scenarios"]):
         problems.append(f"the library already has a scenario named {out.get('name')!r}: pick another name")
     return "; ".join(problems[:6]) or None
 
@@ -118,16 +119,21 @@ def values_for(sentence: str, system: dict) -> dict:
         return s["text"] + (f" ({' / '.join(f'{i} = {x}' for i, x in enumerate(s['states']))})" if s.get("states")
                             else f" [{s.get('unit', '')}]")
 
-    example = system["scenarios"][0]
+    def param(p):
+        d = (p.get("default") or {}).get("value")
+        return f"{p['text']} [{p['unit']}]" + (f" (library default {d:g})" if isinstance(d, (int, float)) and
+                                                not (p.get("default") or {}).get("shown") else "")
+
     import yaml
     return {"sentence": sentence, "system": system["system"], "title": system["title"], "about": system["about"],
             "signals": _lines(system["signals"], sig),
-            "params": _lines(system["params"], lambda p: f"{p['text']} [{p['unit']}]"),
+            "params": _lines(system["params"], param),
             "behaviours": _lines(system["behaviours"], lambda b: b["text"]),
             "inputs": _lines(system["inputs"], str),
             "requirements": _lines(system.get("requirements") or {}, str) or "- none",
             "kinds": ", ".join(library.KINDS), "existing": ", ".join(s["id"] for s in system["scenarios"]),
-            "example": yaml.safe_dump(example, sort_keys=False, allow_unicode=True, width=110)}
+            # every scenario the system has, so the model copies the inputs, magnitudes and windows that work
+            "examples": yaml.safe_dump(system["scenarios"], sort_keys=False, allow_unicode=True, width=110)}
 
 
 def add_scenario(sentence: str, *, project: str, system: str | None = None, router=None, store=None,

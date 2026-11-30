@@ -3,9 +3,9 @@
  "floor_pct": 85.0,
  "auto_target_pct": 98.0,
  "summary": {
-  "jobs": 11,
-  "meet_floor": 11,
-  "auto_meets_target": 11,
+  "jobs": 23,
+  "meet_floor": 23,
+  "auto_meets_target": 23,
   "below": []
  },
  "blockers": [],
@@ -989,6 +989,830 @@
      "opus": 100.0
     }
    }
+  },
+  {
+   "job": "bms_headers",
+   "title": "BMS export: unknown headers",
+   "metric": "fields mapped to the right header (or rightly none), 9 per export variant",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": 33.3,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "threshold": 0.9,
+    "n": 72,
+    "share_pct": 100.0,
+    "right_pct": 100.0,
+    "wrong": 0
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 100.0,
+     "auto_n": 72,
+     "auto_right_pct": 100.0
+    },
+    "argon": {
+     "machine_pct": 100.0,
+     "auto_n": 72,
+     "auto_right_pct": 100.0
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 72,
+     "auto_right_pct": 100.0
+    },
+    "rules alone": {
+     "machine_pct": 33.3,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "We wrote this key ourselves from the dev sets, and the prompt was written with the same documents in view, so the number is optimistic for a new building.",
+   "cases": 8,
+   "items": 72,
+   "key": "tests/fixtures/model_jobs/bms_headers.json",
+   "cost_per_case_usd": 0.00614,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "hydrogen",
+    "keep": "hydrogen",
+    "says": "Keep hydrogen: opus scores 100.0, argon 100.0.",
+    "rows": {
+     "opus": 100.0,
+     "argon": 100.0,
+     "hydrogen": 100.0
+    }
+   }
+  },
+  {
+   "job": "document_digest",
+   "title": "Documents: what a file is",
+   "metric": "files put in an accepted category",
+   "sets": [
+    "alpha",
+    "itd_d1_lab",
+    "msu_mbb",
+    "troop_d"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "a person moves a document to the proposed category: nothing moves on its own"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 94.7,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "We wrote this key ourselves from the dev sets, and the prompt was written with the same documents in view, so the number is optimistic for a new building.",
+   "cases": 19,
+   "items": 19,
+   "key": "tests/fixtures/model_jobs/document_digest.json",
+   "cost_per_case_usd": 0.02806,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "hydrogen",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "hydrogen",
+    "keep": "hydrogen",
+    "says": "Keep hydrogen: opus scores 100.0, hydrogen 100.0.",
+    "rows": {
+     "opus": 100.0,
+     "argon": 94.7,
+     "hydrogen": 100.0
+    }
+   }
+  },
+  {
+   "job": "equipment_variant",
+   "title": "Equipment 3D: pick the variant",
+   "metric": "options right per unit (heating coil, mixing box, relief, return fan; reheat, fan-powered, dual duct; water cooled; VFD)",
+   "sets": [
+    "alpha",
+    "troop_d"
+   ],
+   "best": "argon",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 99.6,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "threshold": 0.9,
+    "n": 444,
+    "share_pct": 99.8,
+    "right_pct": 99.5,
+    "wrong": 2
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 99.3,
+     "auto_n": 442,
+     "auto_right_pct": 99.3
+    },
+    "argon": {
+     "machine_pct": 99.6,
+     "auto_n": 444,
+     "auto_right_pct": 99.5
+    },
+    "hydrogen": {
+     "machine_pct": 99.3,
+     "auto_n": 441,
+     "auto_right_pct": 99.8
+    }
+   },
+   "caveat": "Alpha's key comes from Haystack tags the model never sees; a part counts only when a point shows it (65 Alpha boxes tagged fanPowered have no fan point). The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+   "cases": 151,
+   "items": 445,
+   "key": "tests/fixtures/model_jobs/equipment_variant.json",
+   "cost_per_case_usd": 0.00303,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 99.3,
+    "gemini_best": "argon",
+    "gemini_pct": 99.6,
+    "switch": false,
+    "default_today": "argon",
+    "keep": "argon",
+    "says": "Keep argon: opus scores 99.3, argon 99.6.",
+    "rows": {
+     "opus": 99.3,
+     "argon": 99.6,
+     "hydrogen": 99.3
+    }
+   }
+  },
+  {
+   "job": "knowledge_extract",
+   "title": "Knowledge from any file",
+   "metric": "key tags and point terms proposed with the right class (each proposal matching nothing in the key counts wrong)",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "argon",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 91.5,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "a person ticks each proposed rule and note to keep it"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 83.3,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 91.5,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 89.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "The files are pages of Troop D's synthetic submittal; the key is their rows' answer-key classes. The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+   "cases": 5,
+   "items": 98,
+   "key": "tests/fixtures/model_jobs/knowledge_extract.json",
+   "cost_per_case_usd": 0.03442,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 83.3,
+    "gemini_best": "argon",
+    "gemini_pct": 91.5,
+    "switch": false,
+    "default_today": "argon",
+    "keep": "argon",
+    "says": "Keep argon: opus scores 83.3, argon 91.5.",
+    "rows": {
+     "opus": 83.3,
+     "argon": 91.5,
+     "hydrogen": 89.0
+    }
+   }
+  },
+  {
+   "job": "library_seek",
+   "title": "Equipment library: point tables read",
+   "metric": "objects of the unit's point table found with the right class (an invented object counts wrong)",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "opus",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "a person approves every library entry once"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 86.8,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 86.8,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "No manufacturer PDF is kept in the repo, so the point tables of Troop D's synthetic submittal stand in for an OEM's. The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+   "cases": 3,
+   "items": 68,
+   "key": "tests/fixtures/model_jobs/library_seek.json",
+   "cost_per_case_usd": 0.05866,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "argon",
+    "gemini_pct": 86.8,
+    "switch": true,
+    "default_today": "opus",
+    "keep": "opus",
+    "says": "Switch to opus: 100.0 vs 86.8 for argon (+13.2 points).",
+    "rows": {
+     "opus": 100.0,
+     "argon": 86.8,
+     "hydrogen": 86.8
+    }
+   }
+  },
+  {
+   "job": "memory_curator",
+   "title": "Memory curator",
+   "metric": "candidates given the option that makes the most points right (Alpha's ground truth)",
+   "sets": [
+    "alpha"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 98.5,
+   "rules_alone_pct": 93.9,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "a person approves every proposed rule (curator.approve)"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 97.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 98.5,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 98.5,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "rules alone": {
+     "machine_pct": 93.9,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "One learning-loop run on Alpha with a simulated reviewer: few candidates, and the key is the ground truth the loop is scored on. The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+   "cases": 2,
+   "items": 66,
+   "key": "tests/fixtures/model_jobs/memory_curator.json",
+   "cost_per_case_usd": 0.02101,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 97.0,
+    "gemini_best": "argon",
+    "gemini_pct": 98.5,
+    "switch": false,
+    "default_today": "hydrogen",
+    "keep": "hydrogen",
+    "says": "Keep hydrogen: opus scores 97.0, argon 98.5.",
+    "rows": {
+     "opus": 97.0,
+     "argon": 98.5,
+     "hydrogen": 98.5
+    }
+   }
+  },
+  {
+   "job": "name_resolve",
+   "title": "Name to entity",
+   "metric": "phrases resolved to the right unit (or rightly to none: ask)",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": 30.0,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "the agent names the unit it took in its answer, and every write waits for the person"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "rules alone": {
+     "machine_pct": 30.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "We wrote this key ourselves from the dev sets, and the prompt was written with the same documents in view, so the number is optimistic for a new building.",
+   "cases": 30,
+   "items": 30,
+   "key": "tests/fixtures/model_jobs/name_resolve.json",
+   "cost_per_case_usd": 0.00539,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "hydrogen",
+    "keep": "hydrogen",
+    "says": "Keep hydrogen: opus scores 100.0, argon 100.0.",
+    "rows": {
+     "opus": 100.0,
+     "argon": 100.0,
+     "hydrogen": 100.0
+    }
+   }
+  },
+  {
+   "job": "same_unit",
+   "title": "Same unit across documents",
+   "metric": "units matched to the right BMS device (or rightly none)",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "opus",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": 98.8,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "threshold": 0.9,
+    "n": 83,
+    "share_pct": 100.0,
+    "right_pct": 100.0,
+    "wrong": 0
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 100.0,
+     "auto_n": 83,
+     "auto_right_pct": 100.0
+    },
+    "argon": {
+     "machine_pct": 100.0,
+     "auto_n": 83,
+     "auto_right_pct": 100.0
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 83,
+     "auto_right_pct": 100.0
+    },
+    "rules alone": {
+     "machine_pct": 98.8,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "Troop D's BMS names were generated from its drawing tags by our own code (VAVE07 -> VAVE-07), so the key is exact but easy; a real integrator's names are harder. The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+   "cases": 83,
+   "items": 83,
+   "key": "tests/fixtures/model_jobs/same_unit.json",
+   "cost_per_case_usd": 0.00253,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "opus",
+    "keep": "opus",
+    "says": "Keep opus: opus scores 100.0, argon 100.0.",
+    "rows": {
+     "opus": 100.0,
+     "argon": 100.0,
+     "hydrogen": 100.0
+    }
+   }
+  },
+  {
+   "job": "schedule_layout",
+   "title": "Schedules: a layout per engineer",
+   "metric": "schedule values read right once the layout is applied to every row (Troop D M-401)",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": 100.0,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "a person approves the layout once per engineer before the rules use it"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 98.7,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 90.4,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "rules alone": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "The rules' LAYOUTS were written by reading these very schedules, so the rules row is an upper bound, not a fair rival. The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+   "cases": 7,
+   "items": 397,
+   "key": "tests/fixtures/model_jobs/schedule_layout.json",
+   "cost_per_case_usd": 0.00882,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 98.7,
+    "gemini_best": "hydrogen",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "hydrogen",
+    "keep": "hydrogen",
+    "says": "Keep hydrogen: opus scores 98.7, hydrogen 100.0. Rules alone (100.0) beat every model here, so the model choice changes no delivered class.",
+    "rows": {
+     "opus": 98.7,
+     "argon": 90.4,
+     "hydrogen": 100.0
+    }
+   }
+  },
+  {
+   "job": "snapshot_question",
+   "title": "Snapshot and photo questions",
+   "metric": "questions answered right (numbers within 1%)",
+   "sets": [
+    "itd_d1_lab",
+    "msu_mbb",
+    "troop_d"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "answers are shown to the person who asked: nothing is written to the graph"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "We wrote this key ourselves from the dev sets, and the prompt was written with the same documents in view, so the number is optimistic for a new building.",
+   "cases": 21,
+   "items": 21,
+   "key": "tests/fixtures/model_jobs/snapshot_question.json",
+   "cost_per_case_usd": 0.00455,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "hydrogen",
+    "keep": "hydrogen",
+    "says": "Keep hydrogen: opus scores 100.0, argon 100.0.",
+    "rows": {
+     "opus": 100.0,
+     "argon": 100.0,
+     "hydrogen": 100.0
+    }
+   }
+  },
+  {
+   "job": "submittal_read",
+   "title": "Controls submittal: riser from the page image",
+   "metric": "riser devices read with the right trunk, address and instance (an invented device counts wrong)",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": 100.0,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "threshold": 0.9,
+    "n": 138,
+    "share_pct": 100.0,
+    "right_pct": 100.0,
+    "wrong": 0
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 100.0,
+     "auto_n": 138,
+     "auto_right_pct": 100.0
+    },
+    "argon": {
+     "machine_pct": 100.0,
+     "auto_n": 138,
+     "auto_right_pct": 100.0
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 138,
+     "auto_right_pct": 100.0
+    },
+    "rules alone": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "Troop D's submittal is synthetic: written by our code from the answer key, in a clean table layout. The rules read its text layer; the model reads the page images only (110 dpi, and 72 dpi grey). The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+   "cases": 2,
+   "items": 138,
+   "key": "tests/fixtures/model_jobs/submittal_read.json",
+   "cost_per_case_usd": 0.05789,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "hydrogen",
+    "keep": "hydrogen",
+    "says": "Keep hydrogen: opus scores 100.0, argon 100.0. Rules alone (100.0) beat every model here, so the model choice changes no delivered class.",
+    "rows": {
+     "opus": 100.0,
+     "argon": 100.0,
+     "hydrogen": 100.0
+    }
+   }
+  },
+  {
+   "job": "systest_scenario",
+   "title": "System test: scenario from a sentence",
+   "metric": "scenario checks, verdicts as the library's own scenario on Troop D's simulation (passes as built, fails with each behaviour it rests on switched off)",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "argon",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 98.6,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "a person confirms each proposed scenario before it counts"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 74.3,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 98.6,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 90.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "Leave one out over our own scenario library: the request repeats the left-out scenario's step sentences, and the library's other scenarios sit in the prompt, so it is optimistic. The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+   "cases": 25,
+   "items": 70,
+   "key": "tests/fixtures/model_jobs/systest_scenario.json",
+   "cost_per_case_usd": 0.02366,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 74.3,
+    "gemini_best": "argon",
+    "gemini_pct": 98.6,
+    "switch": false,
+    "default_today": "argon",
+    "keep": "argon",
+    "says": "Keep argon: opus scores 74.3, argon 98.6.",
+    "rows": {
+     "opus": 74.3,
+     "argon": 98.6,
+     "hydrogen": 90.0
+    }
+   }
   }
  ],
  "cost_per_building": {
@@ -1053,6 +1877,8 @@
   },
   "note": "Troop D's setup: point classes, sequences, and one building's floor plans. A vote costs both of its models; for the floor plans (no vote) it counts the dearer member."
  },
- "switch_to_opus": [],
+ "switch_to_opus": [
+  "library_seek"
+ ],
  "baseline": "2026-11-28"
 }

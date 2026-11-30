@@ -1,0 +1,639 @@
+{
+ "shape": "model_job",
+ "job": "library_seek",
+ "title": "Equipment library: point tables read",
+ "metric": "objects of the unit's point table found with the right class (an invented object counts wrong)",
+ "date": "2026-11-30",
+ "sets": [
+  "troop_d"
+ ],
+ "cases": 3,
+ "items": 68,
+ "key": "tests/fixtures/model_jobs/library_seek.json",
+ "caveat": "No manufacturer PDF is kept in the repo, so the point tables of Troop D's synthetic submittal stand in for an OEM's. The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+ "person": "a person approves every library entry once",
+ "rows": [
+  {
+   "label": "opus",
+   "model": "opus",
+   "kind": "model",
+   "machine_pct": 100.0,
+   "right": 68,
+   "n": 68,
+   "cases": 3,
+   "cases_all_right": 3,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.176,
+   "usd_per_case": 0.05866,
+   "latency_s_per_case": 16.47,
+   "by_set": {
+    "troop_d": 100.0
+   },
+   "wrong": [],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 2,
+      "mean_conf_pct": 50.0,
+      "accuracy_pct": 100.0,
+      "gap": 50.0
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 3,
+      "mean_conf_pct": 60.0,
+      "accuracy_pct": 100.0,
+      "gap": 40.0
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 8,
+      "mean_conf_pct": 73.8,
+      "accuracy_pct": 100.0,
+      "gap": 26.2
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 23,
+      "mean_conf_pct": 83.3,
+      "accuracy_pct": 100.0,
+      "gap": 16.7
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 32,
+      "mean_conf_pct": 91.6,
+      "accuracy_pct": 100.0,
+      "gap": 8.4
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 2,
+      "mean_conf_pct": 87.5,
+      "accuracy_pct": 100.0,
+      "gap": 12.5
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 66,
+      "mean_conf_pct": 96.5,
+      "accuracy_pct": 100.0,
+      "gap": 3.5
+     }
+    ],
+    "worst_gap": 3.5
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 66,
+    "share_pct": 97.1,
+    "wrong": 0,
+    "right_pct": 100.0
+   }
+  },
+  {
+   "label": "argon",
+   "model": "argon",
+   "kind": "model",
+   "machine_pct": 86.8,
+   "right": 59,
+   "n": 68,
+   "cases": 3,
+   "cases_all_right": 2,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.1288,
+   "usd_per_case": 0.04292,
+   "latency_s_per_case": 40.15,
+   "by_set": {
+    "troop_d": 86.8
+   },
+   "wrong": [
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "BO:1 SF-C",
+     "got": [
+      "SF-C",
+      "Fan_Command"
+     ],
+     "want": [
+      "SF-C",
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "BO:2 EF1-C",
+     "got": [
+      "EF1-C",
+      "Fan_Command"
+     ],
+     "want": [
+      "EF1-C",
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "BO:3 EF2-C",
+     "got": [
+      "EF2-C",
+      "Fan_Command"
+     ],
+     "want": [
+      "EF2-C",
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "AO:4 CHWV-O",
+     "got": [
+      "CHWV-O",
+      "Valve_Command"
+     ],
+     "want": [
+      "CHWV-O",
+      "Valve_Position_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "AO:7 ECON-O",
+     "got": [
+      "ECON-O",
+      "Damper_Command"
+     ],
+     "want": [
+      "ECON-O",
+      "Damper_Position_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "AO:8 MOA-O",
+     "got": [
+      "MOA-O",
+      "Damper_Command"
+     ],
+     "want": [
+      "MOA-O",
+      "Damper_Position_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "AO:9 RAD-O",
+     "got": [
+      "RAD-O",
+      "Damper_Command"
+     ],
+     "want": [
+      "RAD-O",
+      "Damper_Position_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "AO:10 EAD1-O",
+     "got": [
+      "EAD1-O",
+      "Damper_Command"
+     ],
+     "want": [
+      "EAD1-O",
+      "Damper_Position_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "AO:11 EAD2-O",
+     "got": [
+      "EAD2-O",
+      "Damper_Command"
+     ],
+     "want": [
+      "EAD2-O",
+      "Damper_Position_Command"
+     ]
+    }
+   ],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 1,
+      "mean_conf_pct": 60.0,
+      "accuracy_pct": 100.0,
+      "gap": 40.0
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 1,
+      "mean_conf_pct": 70.0,
+      "accuracy_pct": 100.0,
+      "gap": 30.0
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 9,
+      "mean_conf_pct": 83.3,
+      "accuracy_pct": 100.0,
+      "gap": 16.7
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 57,
+      "mean_conf_pct": 94.5,
+      "accuracy_pct": 84.2,
+      "gap": 10.3
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 14,
+      "mean_conf_pct": 83.3,
+      "accuracy_pct": 100.0,
+      "gap": 16.7
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 54,
+      "mean_conf_pct": 98.7,
+      "accuracy_pct": 83.3,
+      "gap": 15.4
+     }
+    ],
+    "worst_gap": 16.7
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 54,
+    "share_pct": 79.4,
+    "wrong": 9,
+    "right_pct": 83.3
+   }
+  },
+  {
+   "label": "hydrogen",
+   "model": "hydrogen",
+   "kind": "model",
+   "machine_pct": 86.8,
+   "right": 59,
+   "n": 68,
+   "cases": 3,
+   "cases_all_right": 1,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.1006,
+   "usd_per_case": 0.03352,
+   "latency_s_per_case": 24.51,
+   "by_set": {
+    "troop_d": 86.8
+   },
+   "wrong": [
+    {
+     "case": "york_chiller",
+     "what": "AV:1 COMM",
+     "got": [
+      "COMM",
+      "Status"
+     ],
+     "want": [
+      "COMM",
+      "Communication_Loss_Alarm"
+     ]
+    },
+    {
+     "case": "york_chiller",
+     "what": "AV:6 EVAP-FS",
+     "got": [
+      "EVAP-FS",
+      "Chilled_Water_Flow_Sensor"
+     ],
+     "want": [
+      "EVAP-FS",
+      "Status"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "BO:1 SF-C",
+     "got": [
+      "SF-C",
+      "Fan_Command"
+     ],
+     "want": [
+      "SF-C",
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "BO:2 EF1-C",
+     "got": [
+      "EF1-C",
+      "Fan_Command"
+     ],
+     "want": [
+      "EF1-C",
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "BO:3 EF2-C",
+     "got": [
+      "EF2-C",
+      "Fan_Command"
+     ],
+     "want": [
+      "EF2-C",
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "AI:13 HUM-H",
+     "got": [
+      "HUM-H",
+      "Humidity_Sensor"
+     ],
+     "want": [
+      "HUM-H",
+      "Discharge_Air_Humidity_Sensor"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "BO:4 PH-E",
+     "got": [
+      "PH-E",
+      "Preheat_Command"
+     ],
+     "want": [
+      "PH-E",
+      "Heating_Enable_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "AO:5 PH-O",
+     "got": [
+      "PH-O",
+      "Heating_Command"
+     ],
+     "want": [
+      "PH-O",
+      "Preheat_Command"
+     ]
+    },
+    {
+     "case": "jci_fac4911_ahu",
+     "what": "BO:5 HUM-E",
+     "got": [
+      "HUM-E",
+      "Humidify_Command"
+     ],
+     "want": [
+      "HUM-E",
+      "Enable_Command"
+     ]
+    }
+   ],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 1,
+      "mean_conf_pct": 70.0,
+      "accuracy_pct": 0.0,
+      "gap": 70.0
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 7,
+      "mean_conf_pct": 84.3,
+      "accuracy_pct": 71.4,
+      "gap": 12.9
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 60,
+      "mean_conf_pct": 93.9,
+      "accuracy_pct": 90.0,
+      "gap": 3.9
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 8,
+      "mean_conf_pct": 69.2,
+      "accuracy_pct": 75.0,
+      "gap": 5.8
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 60,
+      "mean_conf_pct": 98.4,
+      "accuracy_pct": 88.3,
+      "gap": 10.1
+     }
+    ],
+    "worst_gap": 10.1
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 60,
+    "share_pct": 88.2,
+    "wrong": 7,
+    "right_pct": 88.3
+   }
+  }
+ ],
+ "best": "opus",
+ "calibration": {
+  "items": 204,
+  "fitted": {
+   "path": "knowledge_model/calibration/library_seek.json",
+   "version": 2
+  }
+ },
+ "seconds": 222.5,
+ "why": [],
+ "closes": []
+}

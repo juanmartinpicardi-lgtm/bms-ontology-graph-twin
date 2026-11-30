@@ -1,0 +1,242 @@
+{
+ "shape": "model_job",
+ "job": "systest_scenario",
+ "title": "System test: scenario from a sentence",
+ "metric": "scenario checks, verdicts as the library's own scenario on Troop D's simulation (passes as built, fails with each behaviour it rests on switched off)",
+ "date": "2026-11-30",
+ "sets": [
+  "troop_d"
+ ],
+ "cases": 25,
+ "items": 70,
+ "key": "tests/fixtures/model_jobs/systest_scenario.json",
+ "caveat": "Leave one out over our own scenario library: the request repeats the left-out scenario's step sentences, and the library's other scenarios sit in the prompt, so it is optimistic. The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+ "person": "a person confirms each proposed scenario before it counts",
+ "rows": [
+  {
+   "label": "opus",
+   "model": "opus",
+   "kind": "model",
+   "machine_pct": 74.3,
+   "right": 52,
+   "n": 70,
+   "cases": 25,
+   "cases_all_right": 18,
+   "failed": 7,
+   "errors": [
+    "System test: scenario from a sentence: every model failed: opus: schema: 'days' is a required property"
+   ],
+   "cost_usd": 0.8455,
+   "usd_per_case": 0.03382,
+   "latency_s_per_case": 10.64,
+   "by_set": {
+    "troop_d": 74.3
+   },
+   "wrong": [
+    {
+     "case": "ahu.high_static",
+     "what": "ahu.high_static.checks",
+     "got": null,
+     "want": true
+    },
+    {
+     "case": "ahu.high_static",
+     "what": "ahu.high_static.healthy",
+     "got": null,
+     "want": "pass"
+    },
+    {
+     "case": "ahu.high_static",
+     "what": "ahu.high_static.catches high_static_stops_fans off",
+     "got": null,
+     "want": "fail"
+    },
+    {
+     "case": "chw_plant.shutdown",
+     "what": "chw_plant.shutdown.checks",
+     "got": null,
+     "want": true
+    },
+    {
+     "case": "chw_plant.shutdown",
+     "what": "chw_plant.shutdown.healthy",
+     "got": null,
+     "want": "pass"
+    },
+    {
+     "case": "chw_plant.shutdown",
+     "what": "chw_plant.shutdown.catches pumps_run_on off",
+     "got": null,
+     "want": "fail"
+    },
+    {
+     "case": "vav.cooling",
+     "what": "vav.cooling.checks",
+     "got": null,
+     "want": true
+    },
+    {
+     "case": "vav.cooling",
+     "what": "vav.cooling.healthy",
+     "got": null,
+     "want": "pass"
+    },
+    {
+     "case": "vav.heating",
+     "what": "vav.heating.checks",
+     "got": null,
+     "want": true
+    },
+    {
+     "case": "vav.heating",
+     "what": "vav.heating.healthy",
+     "got": null,
+     "want": "pass"
+    },
+    {
+     "case": "vav.heating",
+     "what": "vav.heating.catches fan_in_heating off",
+     "got": null,
+     "want": "fail"
+    },
+    {
+     "case": "vav.changeover",
+     "what": "vav.changeover.checks",
+     "got": null,
+     "want": true
+    },
+    {
+     "case": "vav.changeover",
+     "what": "vav.changeover.healthy",
+     "got": null,
+     "want": "pass"
+    },
+    {
+     "case": "vav.unoccupied",
+     "what": "vav.unoccupied.checks",
+     "got": null,
+     "want": true
+    },
+    {
+     "case": "vav.unoccupied",
+     "what": "vav.unoccupied.healthy",
+     "got": null,
+     "want": "pass"
+    },
+    {
+     "case": "vav.unoccupied",
+     "what": "vav.unoccupied.catches unocc_min_zero off",
+     "got": null,
+     "want": "fail"
+    },
+    {
+     "case": "vav.sensor_fault",
+     "what": "vav.sensor_fault.checks",
+     "got": null,
+     "want": true
+    },
+    {
+     "case": "vav.sensor_fault",
+     "what": "vav.sensor_fault.healthy",
+     "got": null,
+     "want": "pass"
+    }
+   ]
+  },
+  {
+   "label": "argon",
+   "model": "argon",
+   "kind": "model",
+   "machine_pct": 98.6,
+   "right": 69,
+   "n": 70,
+   "cases": 25,
+   "cases_all_right": 24,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.5915,
+   "usd_per_case": 0.02366,
+   "latency_s_per_case": 15.34,
+   "by_set": {
+    "troop_d": 98.6
+   },
+   "wrong": [
+    {
+     "case": "vav.heating",
+     "what": "vav.heating.healthy",
+     "got": "fail",
+     "want": "pass"
+    }
+   ]
+  },
+  {
+   "label": "hydrogen",
+   "model": "hydrogen",
+   "kind": "model",
+   "machine_pct": 90.0,
+   "right": 63,
+   "n": 70,
+   "cases": 25,
+   "cases_all_right": 20,
+   "failed": 1,
+   "errors": [
+    "System test: scenario from a sentence: every model failed: hydrogen: schema at steps/1/text: 'at 25 %' is too short"
+   ],
+   "cost_usd": 0.5172,
+   "usd_per_case": 0.02069,
+   "latency_s_per_case": 11.29,
+   "by_set": {
+    "troop_d": 90.0
+   },
+   "wrong": [
+    {
+     "case": "ahu.changeover",
+     "what": "ahu.changeover.healthy",
+     "got": "fail",
+     "want": "pass"
+    },
+    {
+     "case": "ahu.high_static",
+     "what": "ahu.high_static.healthy",
+     "got": "fail",
+     "want": "pass"
+    },
+    {
+     "case": "chw_plant.freeze",
+     "what": "chw_plant.freeze.checks",
+     "got": null,
+     "want": true
+    },
+    {
+     "case": "chw_plant.freeze",
+     "what": "chw_plant.freeze.healthy",
+     "got": null,
+     "want": "pass"
+    },
+    {
+     "case": "chw_plant.freeze",
+     "what": "chw_plant.freeze.catches freeze_pump off",
+     "got": null,
+     "want": "fail"
+    },
+    {
+     "case": "vav.cooling",
+     "what": "vav.cooling.healthy",
+     "got": "fail",
+     "want": "pass"
+    },
+    {
+     "case": "vav.heating",
+     "what": "vav.heating.healthy",
+     "got": "fail",
+     "want": "pass"
+    }
+   ]
+  }
+ ],
+ "best": "argon",
+ "calibration": null,
+ "seconds": 357.6,
+ "why": [],
+ "closes": []
+}

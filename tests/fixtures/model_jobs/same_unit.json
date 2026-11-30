@@ -1,0 +1,1338 @@
+{
+ "job": "same_unit",
+ "sets": [
+  "troop_d"
+ ],
+ "built_by": "scoring/job_cases.py build_same_unit",
+ "about": "Each Troop D unit's drawing tag against the BMS export's devices (six closest by spelling, the true one always among them); the key is the unit's bms_name from the answer key, or none.",
+ "cases": [
+  {
+   "id": "AHU01",
+   "tag": "AHU01",
+   "document": "drawing sheet M-401",
+   "context": "AHU on L1, make Temtrol, supply_cfm 34000, outside_cfm 8500",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1B (York chiller BACnet card)",
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)",
+    "VAV-11 (VMA1930)"
+   ],
+   "key": "AHU-1 (FAC4911 + IOM4711)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-AHU01 (bms_name AHU-1)"
+  },
+  {
+   "id": "AHU01-SF",
+   "tag": "AHU01-SF",
+   "document": "drawing sheet M-303",
+   "context": "Supply_Fan on L1, part of AHU01, description Supply fan wall (9 fans, 2 VFDs)",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1B (York chiller BACnet card)",
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)",
+    "VAV-11 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-AHU01-SF (bms_name empty)"
+  },
+  {
+   "id": "AHU01-EF",
+   "tag": "AHU01-EF",
+   "document": "drawing sheet M-303",
+   "context": "Exhaust_Fan on L1, part of AHU01, description Exhaust fan walls (2 x 2 fans, 2 VFDs)",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1B (York chiller BACnet card)",
+    "EF-RR (IOM2721)",
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-AHU01-EF (bms_name empty)"
+  },
+  {
+   "id": "AHU01-CHWV",
+   "tag": "AHU01-CHWV",
+   "document": "drawing sheet M-303",
+   "context": "Chilled_Water_Valve on L1, part of AHU01, description Chilled water 3-way valve",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CHW-PLANT (FAC2611)",
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)",
+    "CWP-2 (IOM2721)",
+    "VAV-01 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-AHU01-CHWV (bms_name empty)"
+  },
+  {
+   "id": "AHU01-HUM",
+   "tag": "AHU01-HUM",
+   "document": "drawing sheet M-303",
+   "context": "Humidifier on L1, part of AHU01, description Steam generator, Neptronic SKE4",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1B (York chiller BACnet card)",
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)",
+    "VAV-11 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-AHU01-HUM (bms_name empty)"
+  },
+  {
+   "id": "AHU01-ECON",
+   "tag": "AHU01-ECON",
+   "document": "drawing sheet M-303",
+   "context": "Economizer_Damper on L1, part of AHU01, description Economizer damper",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "EF-CONT (IOM2721)",
+    "CH-1B (York chiller BACnet card)",
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-AHU01-ECON (bms_name empty)"
+  },
+  {
+   "id": "AHU01-OAD",
+   "tag": "AHU01-OAD",
+   "document": "drawing sheet M-303",
+   "context": "Outside_Damper on L1, part of AHU01, description Minimum outdoor air damper",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1B (York chiller BACnet card)",
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)",
+    "VAV-11 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-AHU01-OAD (bms_name empty)"
+  },
+  {
+   "id": "AHU01-RAD",
+   "tag": "AHU01-RAD",
+   "document": "drawing sheet M-303",
+   "context": "Return_Damper on L1, part of AHU01, description Return air damper",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1B (York chiller BACnet card)",
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)",
+    "VAV-11 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-AHU01-RAD (bms_name empty)"
+  },
+  {
+   "id": "AHU01-EAD",
+   "tag": "AHU01-EAD",
+   "document": "drawing sheet M-303",
+   "context": "Exhaust_Damper on L1, part of AHU01, description Exhaust air dampers (2)",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1B (York chiller BACnet card)",
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)",
+    "VAV-11 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-AHU01-EAD (bms_name empty)"
+  },
+  {
+   "id": "CHW SYSTEM",
+   "tag": "CHW SYSTEM",
+   "document": "drawing sheet M-303",
+   "context": "Chilled_Water_System on L1",
+   "candidates": [
+    "CHW-PLANT (FAC2611)",
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)",
+    "CWP-1 (IOM2721)",
+    "CWP-2 (IOM2721)",
+    "EF-CONT (IOM2721)"
+   ],
+   "key": "CHW-PLANT (FAC2611)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-CHWS (bms_name CHW-PLANT)"
+  },
+  {
+   "id": "CH01a",
+   "tag": "CH01a",
+   "document": "drawing sheet M-401",
+   "context": "Chiller on L1, part of CHWS, make York, model YLAA0070SJ46XFB, tons 70",
+   "candidates": [
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)",
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CHW-PLANT (FAC2611)",
+    "CWP-1 (IOM2721)",
+    "MS-1 (LG PI485 BACnet gateway)"
+   ],
+   "key": "CH-1A (York chiller BACnet card)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-CH01a (bms_name CH-1A)"
+  },
+  {
+   "id": "CH01b",
+   "tag": "CH01b",
+   "document": "drawing sheet M-401",
+   "context": "Chiller on L1, part of CHWS, make York, model YLAA0070SJ46XFB, tons 70",
+   "candidates": [
+    "CH-1B (York chiller BACnet card)",
+    "CH-1A (York chiller BACnet card)",
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CWP-1 (IOM2721)",
+    "CHW-PLANT (FAC2611)",
+    "MS-1 (LG PI485 BACnet gateway)"
+   ],
+   "key": "CH-1B (York chiller BACnet card)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-CH01b (bms_name CH-1B)"
+  },
+  {
+   "id": "CWP01",
+   "tag": "CWP01",
+   "document": "drawing sheet M-401",
+   "context": "Chilled_Water_Pump on L1, part of CHWS, make Bell & Gossett, model 1510-2BD, gpm 183",
+   "candidates": [
+    "CWP-1 (IOM2721)",
+    "CWP-2 (IOM2721)",
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)",
+    "CHW-PLANT (FAC2611)",
+    "MS-1 (LG PI485 BACnet gateway)"
+   ],
+   "key": "CWP-1 (IOM2721)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-CWP01 (bms_name CWP-1)"
+  },
+  {
+   "id": "CWP02",
+   "tag": "CWP02",
+   "document": "drawing sheet M-401",
+   "context": "Chilled_Water_Pump on L1, part of CHWS, make Bell & Gossett, model 1510-2BD, gpm 183",
+   "candidates": [
+    "CWP-2 (IOM2721)",
+    "CWP-1 (IOM2721)",
+    "CHW-PLANT (FAC2611)",
+    "MS-2 (LG PI485 BACnet gateway)",
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)"
+   ],
+   "key": "CWP-2 (IOM2721)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-CWP02 (bms_name CWP-2)"
+  },
+  {
+   "id": "VAV01",
+   "tag": "VAV01",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)",
+    "VAV-11 (VMA1930)",
+    "VAV-12 (VMA1930)",
+    "VAV-13 (VMA1930)"
+   ],
+   "key": "VAV-01 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV01 (bms_name VAV-01)"
+  },
+  {
+   "id": "VAV02",
+   "tag": "VAV02",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-02 (VMA1930)",
+    "FVAV-02 (VMA1930)",
+    "VAV-12 (VMA1930)",
+    "VAVE-02 (VMA1930)",
+    "FVAV-12 (VMA1930)",
+    "VAVE-12 (VMA1930)"
+   ],
+   "key": "VAV-02 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV02 (bms_name VAV-02)"
+  },
+  {
+   "id": "VAV03",
+   "tag": "VAV03",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-03 (VMA1930)",
+    "FVAV-03 (VMA1930)",
+    "VAV-13 (VMA1930)",
+    "VAVE-03 (VMA1930)",
+    "FVAV-13 (VMA1930)",
+    "VAVE-13 (VMA1930)"
+   ],
+   "key": "VAV-03 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV03 (bms_name VAV-03)"
+  },
+  {
+   "id": "VAV04",
+   "tag": "VAV04",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-04 (VMA1930)",
+    "FVAV-04 (VMA1930)",
+    "VAV-14 (VMA1930)",
+    "VAVE-04 (VMA1930)",
+    "FVAV-14 (VMA1930)",
+    "VAVE-14 (VMA1930)"
+   ],
+   "key": "VAV-04 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV04 (bms_name VAV-04)"
+  },
+  {
+   "id": "VAV05",
+   "tag": "VAV05",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-05 (VMA1930)",
+    "FVAV-05 (VMA1930)",
+    "VAV-15 (VMA1930)",
+    "VAVE-05 (VMA1930)",
+    "FVAV-15 (VMA1930)",
+    "VAVE-15 (VMA1930)"
+   ],
+   "key": "VAV-05 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV05 (bms_name VAV-05)"
+  },
+  {
+   "id": "VAV06",
+   "tag": "VAV06",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-06 (VMA1930)",
+    "FVAV-06 (VMA1930)",
+    "VAV-16 (VMA1930)",
+    "VAVE-06 (VMA1930)",
+    "FVAV-16 (VMA1930)",
+    "VAVE-16 (VMA1930)"
+   ],
+   "key": "VAV-06 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV06 (bms_name VAV-06)"
+  },
+  {
+   "id": "VAV07",
+   "tag": "VAV07",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-07 (VMA1930)",
+    "FVAV-07 (VMA1930)",
+    "VAV-17 (VMA1930)",
+    "VAVE-07 (VMA1930)",
+    "FVAV-17 (VMA1930)",
+    "VAVE-17 (VMA1930)"
+   ],
+   "key": "VAV-07 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV07 (bms_name VAV-07)"
+  },
+  {
+   "id": "VAV08",
+   "tag": "VAV08",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-08 (VMA1930)",
+    "FVAV-08 (VMA1930)",
+    "VAV-18 (VMA1930)",
+    "VAVE-08 (VMA1930)",
+    "FVAV-18 (VMA1930)",
+    "VAVE-18 (VMA1930)"
+   ],
+   "key": "VAV-08 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV08 (bms_name VAV-08)"
+  },
+  {
+   "id": "VAV09",
+   "tag": "VAV09",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L2, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-09 (VMA1930)",
+    "FVAV-09 (VMA1930)",
+    "VAV-19 (VMA1930)",
+    "VAVE-09 (VMA1930)",
+    "VAVE-19 (VMA1930)",
+    "VAV-01 (VMA1930)"
+   ],
+   "key": "VAV-09 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV09 (bms_name VAV-09)"
+  },
+  {
+   "id": "VAV10",
+   "tag": "VAV10",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L2, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-10 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "VAVE-10 (VMA1930)",
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-11 (VMA1930)"
+   ],
+   "key": "VAV-10 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV10 (bms_name VAV-10)"
+  },
+  {
+   "id": "VAV11",
+   "tag": "VAV11",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L2, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-11 (VMA1930)",
+    "FVAV-11 (VMA1930)",
+    "VAVE-11 (VMA1930)",
+    "VAV-01 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)"
+   ],
+   "key": "VAV-11 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV11 (bms_name VAV-11)"
+  },
+  {
+   "id": "VAV12",
+   "tag": "VAV12",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L2, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-12 (VMA1930)",
+    "FVAV-12 (VMA1930)",
+    "VAVE-12 (VMA1930)",
+    "VAV-01 (VMA1930)",
+    "VAV-02 (VMA1930)",
+    "FVAV-01 (VMA1930)"
+   ],
+   "key": "VAV-12 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV12 (bms_name VAV-12)"
+  },
+  {
+   "id": "VAV13",
+   "tag": "VAV13",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L2, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-13 (VMA1930)",
+    "FVAV-13 (VMA1930)",
+    "VAVE-13 (VMA1930)",
+    "VAV-01 (VMA1930)",
+    "VAV-03 (VMA1930)",
+    "FVAV-01 (VMA1930)"
+   ],
+   "key": "VAV-13 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV13 (bms_name VAV-13)"
+  },
+  {
+   "id": "VAV14",
+   "tag": "VAV14",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L3, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-14 (VMA1930)",
+    "FVAV-14 (VMA1930)",
+    "VAVE-14 (VMA1930)",
+    "VAV-01 (VMA1930)",
+    "VAV-04 (VMA1930)",
+    "FVAV-01 (VMA1930)"
+   ],
+   "key": "VAV-14 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV14 (bms_name VAV-14)"
+  },
+  {
+   "id": "VAV15",
+   "tag": "VAV15",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L3, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-15 (VMA1930)",
+    "FVAV-15 (VMA1930)",
+    "VAVE-15 (VMA1930)",
+    "VAV-01 (VMA1930)",
+    "VAV-05 (VMA1930)",
+    "FVAV-01 (VMA1930)"
+   ],
+   "key": "VAV-15 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV15 (bms_name VAV-15)"
+  },
+  {
+   "id": "VAV16",
+   "tag": "VAV16",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L3, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-16 (VMA1930)",
+    "FVAV-16 (VMA1930)",
+    "VAVE-16 (VMA1930)",
+    "VAV-01 (VMA1930)",
+    "VAV-06 (VMA1930)",
+    "FVAV-01 (VMA1930)"
+   ],
+   "key": "VAV-16 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV16 (bms_name VAV-16)"
+  },
+  {
+   "id": "VAV17",
+   "tag": "VAV17",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L3, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-17 (VMA1930)",
+    "FVAV-17 (VMA1930)",
+    "VAVE-17 (VMA1930)",
+    "VAV-01 (VMA1930)",
+    "VAV-07 (VMA1930)",
+    "FVAV-01 (VMA1930)"
+   ],
+   "key": "VAV-17 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV17 (bms_name VAV-17)"
+  },
+  {
+   "id": "VAV18",
+   "tag": "VAV18",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L3, make Krueger, model LMHS, inlet_in 13",
+   "candidates": [
+    "VAV-18 (VMA1930)",
+    "FVAV-18 (VMA1930)",
+    "VAVE-18 (VMA1930)",
+    "VAV-01 (VMA1930)",
+    "VAV-08 (VMA1930)",
+    "FVAV-01 (VMA1930)"
+   ],
+   "key": "VAV-18 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV18 (bms_name VAV-18)"
+  },
+  {
+   "id": "VAV19",
+   "tag": "VAV19",
+   "document": "drawing sheet M-401",
+   "context": "VAV on L3, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAV-19 (VMA1930)",
+    "VAVE-19 (VMA1930)",
+    "VAV-01 (VMA1930)",
+    "VAV-09 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-09 (VMA1930)"
+   ],
+   "key": "VAV-19 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAV19 (bms_name VAV-19)"
+  },
+  {
+   "id": "VAVE01",
+   "tag": "VAVE01",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAVE-01 (VMA1930)",
+    "VAVE-10 (VMA1930)",
+    "VAVE-11 (VMA1930)",
+    "VAVE-12 (VMA1930)",
+    "VAVE-13 (VMA1930)",
+    "VAVE-14 (VMA1930)"
+   ],
+   "key": "VAVE-01 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE01 (bms_name VAVE-01)"
+  },
+  {
+   "id": "VAVE02",
+   "tag": "VAVE02",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAVE-02 (VMA1930)",
+    "VAVE-12 (VMA1930)",
+    "VAV-02 (VMA1930)",
+    "FVAV-02 (VMA1930)",
+    "VAV-12 (VMA1930)",
+    "VAVE-01 (VMA1930)"
+   ],
+   "key": "VAVE-02 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE02 (bms_name VAVE-02)"
+  },
+  {
+   "id": "VAVE03",
+   "tag": "VAVE03",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAVE-03 (VMA1930)",
+    "VAVE-13 (VMA1930)",
+    "VAV-03 (VMA1930)",
+    "FVAV-03 (VMA1930)",
+    "VAV-13 (VMA1930)",
+    "VAVE-01 (VMA1930)"
+   ],
+   "key": "VAVE-03 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE03 (bms_name VAVE-03)"
+  },
+  {
+   "id": "VAVE04",
+   "tag": "VAVE04",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAVE-04 (VMA1930)",
+    "VAVE-14 (VMA1930)",
+    "VAV-04 (VMA1930)",
+    "FVAV-04 (VMA1930)",
+    "VAV-14 (VMA1930)",
+    "VAVE-01 (VMA1930)"
+   ],
+   "key": "VAVE-04 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE04 (bms_name VAVE-04)"
+  },
+  {
+   "id": "VAVE05",
+   "tag": "VAVE05",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAVE-05 (VMA1930)",
+    "VAVE-15 (VMA1930)",
+    "VAV-05 (VMA1930)",
+    "FVAV-05 (VMA1930)",
+    "VAV-15 (VMA1930)",
+    "VAVE-01 (VMA1930)"
+   ],
+   "key": "VAVE-05 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE05 (bms_name VAVE-05)"
+  },
+  {
+   "id": "VAVE06",
+   "tag": "VAVE06",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L1, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAVE-06 (VMA1930)",
+    "VAVE-16 (VMA1930)",
+    "VAV-06 (VMA1930)",
+    "FVAV-06 (VMA1930)",
+    "VAV-16 (VMA1930)",
+    "VAVE-01 (VMA1930)"
+   ],
+   "key": "VAVE-06 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE06 (bms_name VAVE-06)"
+  },
+  {
+   "id": "VAVE07",
+   "tag": "VAVE07",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L1, make Krueger, model LMHS, inlet_in 15",
+   "candidates": [
+    "VAVE-07 (VMA1930)",
+    "VAVE-17 (VMA1930)",
+    "VAV-07 (VMA1930)",
+    "FVAV-07 (VMA1930)",
+    "VAV-17 (VMA1930)",
+    "VAVE-01 (VMA1930)"
+   ],
+   "key": "VAVE-07 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE07 (bms_name VAVE-07)"
+  },
+  {
+   "id": "VAVE08",
+   "tag": "VAVE08",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAVE-08 (VMA1930)",
+    "VAVE-18 (VMA1930)",
+    "VAV-08 (VMA1930)",
+    "FVAV-08 (VMA1930)",
+    "VAV-18 (VMA1930)",
+    "VAVE-01 (VMA1930)"
+   ],
+   "key": "VAVE-08 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE08 (bms_name VAVE-08)"
+  },
+  {
+   "id": "VAVE09",
+   "tag": "VAVE09",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model LMHS, inlet_in 15",
+   "candidates": [
+    "VAVE-09 (VMA1930)",
+    "VAVE-19 (VMA1930)",
+    "VAV-09 (VMA1930)",
+    "FVAV-09 (VMA1930)",
+    "VAV-19 (VMA1930)",
+    "VAVE-01 (VMA1930)"
+   ],
+   "key": "VAVE-09 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE09 (bms_name VAVE-09)"
+  },
+  {
+   "id": "VAVE10",
+   "tag": "VAVE10",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model LMHS, inlet_in 15",
+   "candidates": [
+    "VAVE-10 (VMA1930)",
+    "VAV-10 (VMA1930)",
+    "VAVE-01 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "VAVE-11 (VMA1930)",
+    "VAVE-12 (VMA1930)"
+   ],
+   "key": "VAVE-10 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE10 (bms_name VAVE-10)"
+  },
+  {
+   "id": "VAVE11",
+   "tag": "VAVE11",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAVE-11 (VMA1930)",
+    "VAV-11 (VMA1930)",
+    "VAVE-01 (VMA1930)",
+    "FVAV-11 (VMA1930)",
+    "VAVE-10 (VMA1930)",
+    "VAVE-12 (VMA1930)"
+   ],
+   "key": "VAVE-11 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE11 (bms_name VAVE-11)"
+  },
+  {
+   "id": "VAVE12",
+   "tag": "VAVE12",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model LMHS, inlet_in 15",
+   "candidates": [
+    "VAVE-12 (VMA1930)",
+    "VAV-12 (VMA1930)",
+    "VAVE-01 (VMA1930)",
+    "VAVE-02 (VMA1930)",
+    "FVAV-12 (VMA1930)",
+    "VAVE-10 (VMA1930)"
+   ],
+   "key": "VAVE-12 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE12 (bms_name VAVE-12)"
+  },
+  {
+   "id": "VAVE13",
+   "tag": "VAVE13",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAVE-13 (VMA1930)",
+    "VAV-13 (VMA1930)",
+    "VAVE-01 (VMA1930)",
+    "VAVE-03 (VMA1930)",
+    "FVAV-13 (VMA1930)",
+    "VAVE-10 (VMA1930)"
+   ],
+   "key": "VAVE-13 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE13 (bms_name VAVE-13)"
+  },
+  {
+   "id": "VAVE14",
+   "tag": "VAVE14",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model LMHS, inlet_in 10",
+   "candidates": [
+    "VAVE-14 (VMA1930)",
+    "VAV-14 (VMA1930)",
+    "VAVE-01 (VMA1930)",
+    "VAVE-04 (VMA1930)",
+    "FVAV-14 (VMA1930)",
+    "VAVE-10 (VMA1930)"
+   ],
+   "key": "VAVE-14 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE14 (bms_name VAVE-14)"
+  },
+  {
+   "id": "VAVE15",
+   "tag": "VAVE15",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model LMHS, inlet_in 15",
+   "candidates": [
+    "VAVE-15 (VMA1930)",
+    "VAV-15 (VMA1930)",
+    "VAVE-01 (VMA1930)",
+    "VAVE-05 (VMA1930)",
+    "FVAV-15 (VMA1930)",
+    "VAVE-10 (VMA1930)"
+   ],
+   "key": "VAVE-15 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE15 (bms_name VAVE-15)"
+  },
+  {
+   "id": "VAVE16",
+   "tag": "VAVE16",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model LMHS, inlet_in 15",
+   "candidates": [
+    "VAVE-16 (VMA1930)",
+    "VAV-16 (VMA1930)",
+    "VAVE-01 (VMA1930)",
+    "VAVE-06 (VMA1930)",
+    "FVAV-16 (VMA1930)",
+    "VAVE-10 (VMA1930)"
+   ],
+   "key": "VAVE-16 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE16 (bms_name VAVE-16)"
+  },
+  {
+   "id": "VAVE17",
+   "tag": "VAVE17",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model LMHS, inlet_in 15",
+   "candidates": [
+    "VAVE-17 (VMA1930)",
+    "VAV-17 (VMA1930)",
+    "VAVE-01 (VMA1930)",
+    "VAVE-07 (VMA1930)",
+    "FVAV-17 (VMA1930)",
+    "VAVE-10 (VMA1930)"
+   ],
+   "key": "VAVE-17 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE17 (bms_name VAVE-17)"
+  },
+  {
+   "id": "VAVE18",
+   "tag": "VAVE18",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model LMHS, inlet_in 15",
+   "candidates": [
+    "VAVE-18 (VMA1930)",
+    "VAV-18 (VMA1930)",
+    "VAVE-01 (VMA1930)",
+    "VAVE-08 (VMA1930)",
+    "FVAV-18 (VMA1930)",
+    "VAVE-10 (VMA1930)"
+   ],
+   "key": "VAVE-18 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE18 (bms_name VAVE-18)"
+  },
+  {
+   "id": "VAVE19",
+   "tag": "VAVE19",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model LMHS, inlet_in 15",
+   "candidates": [
+    "VAVE-19 (VMA1930)",
+    "VAV-19 (VMA1930)",
+    "VAVE-01 (VMA1930)",
+    "VAVE-09 (VMA1930)",
+    "VAVE-10 (VMA1930)",
+    "VAVE-11 (VMA1930)"
+   ],
+   "key": "VAVE-19 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-VAVE19 (bms_name VAVE-19)"
+  },
+  {
+   "id": "FVAV01",
+   "tag": "FVAV01",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L1, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-01 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "FVAV-11 (VMA1930)",
+    "FVAV-12 (VMA1930)",
+    "FVAV-13 (VMA1930)",
+    "FVAV-14 (VMA1930)"
+   ],
+   "key": "FVAV-01 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV01 (bms_name FVAV-01)"
+  },
+  {
+   "id": "FVAV02",
+   "tag": "FVAV02",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L1, make Krueger, model KQFP, unit_size 7",
+   "candidates": [
+    "FVAV-02 (VMA1930)",
+    "FVAV-12 (VMA1930)",
+    "VAV-02 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-03 (VMA1930)",
+    "FVAV-04 (VMA1930)"
+   ],
+   "key": "FVAV-02 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV02 (bms_name FVAV-02)"
+  },
+  {
+   "id": "FVAV03",
+   "tag": "FVAV03",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L1, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-03 (VMA1930)",
+    "FVAV-13 (VMA1930)",
+    "VAV-03 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-02 (VMA1930)",
+    "FVAV-04 (VMA1930)"
+   ],
+   "key": "FVAV-03 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV03 (bms_name FVAV-03)"
+  },
+  {
+   "id": "FVAV04",
+   "tag": "FVAV04",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-04 (VMA1930)",
+    "FVAV-14 (VMA1930)",
+    "VAV-04 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-02 (VMA1930)",
+    "FVAV-03 (VMA1930)"
+   ],
+   "key": "FVAV-04 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV04 (bms_name FVAV-04)"
+  },
+  {
+   "id": "FVAV05",
+   "tag": "FVAV05",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model KQFP, unit_size 7",
+   "candidates": [
+    "FVAV-05 (VMA1930)",
+    "FVAV-15 (VMA1930)",
+    "VAV-05 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-02 (VMA1930)",
+    "FVAV-03 (VMA1930)"
+   ],
+   "key": "FVAV-05 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV05 (bms_name FVAV-05)"
+  },
+  {
+   "id": "FVAV06",
+   "tag": "FVAV06",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model KQFP, unit_size 7",
+   "candidates": [
+    "FVAV-06 (VMA1930)",
+    "FVAV-16 (VMA1930)",
+    "VAV-06 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-02 (VMA1930)",
+    "FVAV-03 (VMA1930)"
+   ],
+   "key": "FVAV-06 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV06 (bms_name FVAV-06)"
+  },
+  {
+   "id": "FVAV07",
+   "tag": "FVAV07",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-07 (VMA1930)",
+    "FVAV-17 (VMA1930)",
+    "VAV-07 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-02 (VMA1930)",
+    "FVAV-03 (VMA1930)"
+   ],
+   "key": "FVAV-07 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV07 (bms_name FVAV-07)"
+  },
+  {
+   "id": "FVAV08",
+   "tag": "FVAV08",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-08 (VMA1930)",
+    "FVAV-18 (VMA1930)",
+    "VAV-08 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-02 (VMA1930)",
+    "FVAV-03 (VMA1930)"
+   ],
+   "key": "FVAV-08 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV08 (bms_name FVAV-08)"
+  },
+  {
+   "id": "FVAV09",
+   "tag": "FVAV09",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-09 (VMA1930)",
+    "VAV-09 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-02 (VMA1930)",
+    "FVAV-03 (VMA1930)",
+    "FVAV-04 (VMA1930)"
+   ],
+   "key": "FVAV-09 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV09 (bms_name FVAV-09)"
+  },
+  {
+   "id": "FVAV10",
+   "tag": "FVAV10",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L2, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-10 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-10 (VMA1930)",
+    "FVAV-11 (VMA1930)",
+    "FVAV-12 (VMA1930)",
+    "FVAV-13 (VMA1930)"
+   ],
+   "key": "FVAV-10 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV10 (bms_name FVAV-10)"
+  },
+  {
+   "id": "FVAV11",
+   "tag": "FVAV11",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-11 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "VAV-11 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "FVAV-12 (VMA1930)",
+    "FVAV-13 (VMA1930)"
+   ],
+   "key": "FVAV-11 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV11 (bms_name FVAV-11)"
+  },
+  {
+   "id": "FVAV12",
+   "tag": "FVAV12",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-12 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-02 (VMA1930)",
+    "VAV-12 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "FVAV-11 (VMA1930)"
+   ],
+   "key": "FVAV-12 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV12 (bms_name FVAV-12)"
+  },
+  {
+   "id": "FVAV13",
+   "tag": "FVAV13",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-13 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-03 (VMA1930)",
+    "VAV-13 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "FVAV-11 (VMA1930)"
+   ],
+   "key": "FVAV-13 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV13 (bms_name FVAV-13)"
+  },
+  {
+   "id": "FVAV14",
+   "tag": "FVAV14",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model KQFP, unit_size 7",
+   "candidates": [
+    "FVAV-14 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-04 (VMA1930)",
+    "VAV-14 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "FVAV-11 (VMA1930)"
+   ],
+   "key": "FVAV-14 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV14 (bms_name FVAV-14)"
+  },
+  {
+   "id": "FVAV15",
+   "tag": "FVAV15",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model KQFP, unit_size 7",
+   "candidates": [
+    "FVAV-15 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-05 (VMA1930)",
+    "VAV-15 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "FVAV-11 (VMA1930)"
+   ],
+   "key": "FVAV-15 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV15 (bms_name FVAV-15)"
+  },
+  {
+   "id": "FVAV16",
+   "tag": "FVAV16",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-16 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-06 (VMA1930)",
+    "VAV-16 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "FVAV-11 (VMA1930)"
+   ],
+   "key": "FVAV-16 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV16 (bms_name FVAV-16)"
+  },
+  {
+   "id": "FVAV17",
+   "tag": "FVAV17",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-17 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-07 (VMA1930)",
+    "VAV-17 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "FVAV-11 (VMA1930)"
+   ],
+   "key": "FVAV-17 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV17 (bms_name FVAV-17)"
+  },
+  {
+   "id": "FVAV18",
+   "tag": "FVAV18",
+   "document": "drawing sheet M-401",
+   "context": "RVAV on L3, make Krueger, model KQFP, unit_size 4",
+   "candidates": [
+    "FVAV-18 (VMA1930)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-08 (VMA1930)",
+    "VAV-18 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "FVAV-11 (VMA1930)"
+   ],
+   "key": "FVAV-18 (VMA1930)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-FVAV18 (bms_name FVAV-18)"
+  },
+  {
+   "id": "EF-LAB1",
+   "tag": "EF-LAB1",
+   "document": "drawing sheet M-104",
+   "context": "Exhaust_Fan on RF, control lab",
+   "candidates": [
+    "EF-LAB-1 (IOM2721)",
+    "EF-LAB-2 (IOM2721)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-10 (VMA1930)",
+    "FVAV-11 (VMA1930)",
+    "FVAV-12 (VMA1930)"
+   ],
+   "key": "EF-LAB-1 (IOM2721)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-EF-LAB1 (bms_name EF-LAB-1)"
+  },
+  {
+   "id": "EF-LAB2",
+   "tag": "EF-LAB2",
+   "document": "drawing sheet M-104",
+   "context": "Exhaust_Fan on RF, control lab",
+   "candidates": [
+    "EF-LAB-2 (IOM2721)",
+    "EF-LAB-1 (IOM2721)",
+    "FVAV-02 (VMA1930)",
+    "FVAV-12 (VMA1930)",
+    "EF-RR (IOM2721)",
+    "VAV-02 (VMA1930)"
+   ],
+   "key": "EF-LAB-2 (IOM2721)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-EF-LAB2 (bms_name EF-LAB-2)"
+  },
+  {
+   "id": "EF-RR",
+   "tag": "EF-RR",
+   "document": "drawing sheet M-104",
+   "context": "Exhaust_Fan on RF, control restroom",
+   "candidates": [
+    "EF-RR (IOM2721)",
+    "EF-CONT (IOM2721)",
+    "EF-LAB-1 (IOM2721)",
+    "EF-LAB-2 (IOM2721)",
+    "FVAV-01 (VMA1930)",
+    "FVAV-02 (VMA1930)"
+   ],
+   "key": "EF-RR (IOM2721)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-EF-RR (bms_name EF-RR)"
+  },
+  {
+   "id": "EF-CONT",
+   "tag": "EF-CONT",
+   "document": "drawing sheet M-104",
+   "context": "Exhaust_Fan on L1, control continuous",
+   "candidates": [
+    "EF-CONT (IOM2721)",
+    "CHW-PLANT (FAC2611)",
+    "EF-RR (IOM2721)",
+    "EF-LAB-1 (IOM2721)",
+    "EF-LAB-2 (IOM2721)",
+    "CH-1A (York chiller BACnet card)"
+   ],
+   "key": "EF-CONT (IOM2721)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-EF-CONT (bms_name EF-CONT)"
+  },
+  {
+   "id": "EF-LOCAL",
+   "tag": "EF-LOCAL",
+   "document": "drawing sheet M-104",
+   "context": "Exhaust_Fan on RF, control local",
+   "candidates": [
+    "EF-LAB-1 (IOM2721)",
+    "EF-LAB-2 (IOM2721)",
+    "EF-CONT (IOM2721)",
+    "CH-1A (York chiller BACnet card)",
+    "EF-RR (IOM2721)",
+    "FVAV-01 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-EF-LOCAL (bms_name empty)"
+  },
+  {
+   "id": "MS01",
+   "tag": "MS01",
+   "document": "drawing sheet M-401",
+   "context": "HVAC_Equipment on L1, make LG, outdoor KUSXB181A, indoor KNUDB181A",
+   "candidates": [
+    "MS-1 (LG PI485 BACnet gateway)",
+    "MS-2 (LG PI485 BACnet gateway)",
+    "MS-3 (LG PI485 BACnet gateway)",
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)"
+   ],
+   "key": "MS-1 (LG PI485 BACnet gateway)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-MS01 (bms_name MS-1)"
+  },
+  {
+   "id": "MS02",
+   "tag": "MS02",
+   "document": "drawing sheet M-401",
+   "context": "HVAC_Equipment on L1, make LG, outdoor KUSXB181A, indoor KNUDB181A",
+   "candidates": [
+    "MS-2 (LG PI485 BACnet gateway)",
+    "MS-1 (LG PI485 BACnet gateway)",
+    "MS-3 (LG PI485 BACnet gateway)",
+    "CWP-2 (IOM2721)",
+    "VAV-02 (VMA1930)",
+    "FVAV-02 (VMA1930)"
+   ],
+   "key": "MS-2 (LG PI485 BACnet gateway)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-MS02 (bms_name MS-2)"
+  },
+  {
+   "id": "MS03",
+   "tag": "MS03",
+   "document": "drawing sheet M-401",
+   "context": "HVAC_Equipment on L1, make LG, outdoor KSUXA421A, indoor KNSCB421A",
+   "candidates": [
+    "MS-3 (LG PI485 BACnet gateway)",
+    "MS-1 (LG PI485 BACnet gateway)",
+    "MS-2 (LG PI485 BACnet gateway)",
+    "VAV-03 (VMA1930)",
+    "FVAV-03 (VMA1930)",
+    "VAV-13 (VMA1930)"
+   ],
+   "key": "MS-3 (LG PI485 BACnet gateway)",
+   "source": "data/ground_truth/troop_d/equipment.csv td-MS03 (bms_name MS-3)"
+  },
+  {
+   "id": "UH01",
+   "tag": "UH01",
+   "document": "drawing sheet M-401",
+   "context": "Unit_Heater on L1, kw 6.0",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)",
+    "MS-1 (LG PI485 BACnet gateway)",
+    "CWP-1 (IOM2721)",
+    "VAV-01 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-UH01 (bms_name empty)"
+  },
+  {
+   "id": "UH02",
+   "tag": "UH02",
+   "document": "drawing sheet M-401",
+   "context": "Unit_Heater on L2, kw 6.0",
+   "candidates": [
+    "MS-2 (LG PI485 BACnet gateway)",
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)",
+    "CWP-2 (IOM2721)",
+    "VAV-02 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-UH02 (bms_name empty)"
+  },
+  {
+   "id": "UH03",
+   "tag": "UH03",
+   "document": "drawing sheet M-401",
+   "context": "Unit_Heater on L1, kw 6.0",
+   "candidates": [
+    "MS-3 (LG PI485 BACnet gateway)",
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)",
+    "VAV-03 (VMA1930)",
+    "FVAV-03 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-UH03 (bms_name empty)"
+  },
+  {
+   "id": "UH04",
+   "tag": "UH04",
+   "document": "drawing sheet M-401",
+   "context": "Unit_Heater on L1, kw 10.0",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)",
+    "VAV-04 (VMA1930)",
+    "FVAV-04 (VMA1930)",
+    "VAV-14 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-UH04 (bms_name empty)"
+  },
+  {
+   "id": "UH05",
+   "tag": "UH05",
+   "document": "drawing sheet M-401",
+   "context": "Unit_Heater on L1, kw 10.0",
+   "candidates": [
+    "AHU-1 (FAC4911 + IOM4711)",
+    "CH-1A (York chiller BACnet card)",
+    "CH-1B (York chiller BACnet card)",
+    "VAV-05 (VMA1930)",
+    "FVAV-05 (VMA1930)",
+    "VAV-15 (VMA1930)"
+   ],
+   "key": null,
+   "source": "data/ground_truth/troop_d/equipment.csv td-UH05 (bms_name empty)"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "job": "document_digest",
+ "sets": ["alpha", "troop_d", "msu_mbb", "itd_d1_lab"],
+ "built_by": "hand, 2026-11-30",
+ "about": "Dev-set files and the Documentation page category each belongs to (library.CATEGORIES), checked by opening each file: its sheet titles and what its pages hold. Where a file holds two kinds of pages (a drawing sheet with a points list and a sequence), both categories are accepted. Files under data/raw/ and data/examples/ are git-ignored: a checkout without them scores the cases it has. Written by us: optimistic.",
+ "cases": [
+  {"id": "td_plans", "set": "troop_d", "project": "Troop D Crime Lab", "path": "test_packages/troop_d/1_floor_plans.pdf", "accept": ["Floor plans"], "source": "sheets M-101 to M-104, mechanical floor plans (test_packages/troop_d/README.md)"},
+  {"id": "td_schedules", "set": "troop_d", "project": "Troop D Crime Lab", "path": "test_packages/troop_d/2_equipment_schedules.pdf", "accept": ["Equipment schedules"], "source": "sheet M-401 schedules, M-301 to M-303 diagrams (README.md)"},
+  {"id": "td_sequences", "set": "troop_d", "project": "Troop D Crime Lab", "path": "test_packages/troop_d/3_sequences.pdf", "accept": ["Sequences of operation"], "source": "sheet M-304, sequences of operation (README.md)"},
+  {"id": "td_submittal", "set": "troop_d", "project": "Troop D Crime Lab", "path": "test_packages/troop_d/4_controls_submittal.pdf", "accept": ["Controls submittal"], "source": "page 1: Section 23 09 00 controls submittal"},
+  {"id": "td_bms_export", "set": "troop_d", "project": "Troop D Crime Lab", "path": "test_packages/troop_d/5_bms_export.csv", "accept": ["BMS export"], "source": "a Metasys-style object export, one row per BACnet object"},
+  {"id": "td_specs", "set": "troop_d", "project": "Troop D Crime Lab", "path": "data/raw/troop_d/R2517-01_Final_Bid_Specs.pdf", "accept": ["Specifications"], "source": "the bid set's project manual (data/raw/SOURCES.md)"},
+  {"id": "td_systest_report", "set": "troop_d", "project": "Troop D Crime Lab", "path": "reports/systest/troop_d.pdf", "accept": ["Reports"], "source": "the simulated system test report scripts/systest.py writes"},
+  {"id": "alpha_haystack", "set": "alpha", "project": "Alpha", "path": "data/raw/haystack/alpha.zinc", "accept": ["Source data", "BMS export"], "source": "the Project Haystack export of site Alpha (data/raw/SOURCES.md); the app files it as Source data, a BMS point export is also right"},
+  {"id": "alpha_sequences", "set": "alpha", "project": "Alpha", "path": "data/documents/alpha/sequences.yaml", "accept": ["Sequences of operation"], "source": "its header: sequences of operation for site Alpha"},
+  {"id": "msu_plans", "set": "msu_mbb", "project": "MSU Molecular Bioscience Building", "path": "data/examples/msu_mbb/MSU_floor_plans_M201-M203.pdf", "accept": ["Floor plans"], "source": "sheets M201 to M203, mechanical floor plans (data/ground_truth/msu_mbb/plans.yaml)"},
+  {"id": "msu_schedules", "set": "msu_mbb", "project": "MSU Molecular Bioscience Building", "path": "data/examples/msu_mbb/MSU_schedules_M101-M102_M401.pdf", "accept": ["Equipment schedules"], "source": "pump, boiler, fan coil, split system and expansion tank schedules"},
+  {"id": "msu_points", "set": "msu_mbb", "project": "MSU Molecular Bioscience Building", "path": "data/examples/msu_mbb/MSU_points_list_M501-M502.pdf", "accept": ["Points lists", "Sequences of operation"], "source": "sheets M501-M502: control diagrams, a minimum points list and sequences"},
+  {"id": "msu_sequences", "set": "msu_mbb", "project": "MSU Molecular Bioscience Building", "path": "data/examples/msu_mbb/MSU_sequences_M502.pdf", "accept": ["Sequences of operation"], "source": "sheet M502: sequence of operation"},
+  {"id": "msu_manual", "set": "msu_mbb", "project": "MSU Molecular Bioscience Building", "path": "data/raw/msu_mbb/22-0045 Molecular Bioscience Building Renovations and Maintenance Project Manual Final.pdf", "accept": ["Specifications"], "source": "the project manual"},
+  {"id": "msu_addendum", "set": "msu_mbb", "project": "MSU Molecular Bioscience Building", "path": "data/raw/msu_mbb/22-0045 Addendum 1.pdf", "accept": ["Contracts and correspondence", "Specifications"], "source": "a bid addendum: changes to the bid documents (a contract document; specification changes)"},
+  {"id": "itd_plans", "set": "itd_d1_lab", "project": "ITD D1 Laboratory", "path": "data/examples/itd_d1_lab/ITD_floor_plans_M1.0-M2.0.pdf", "accept": ["Floor plans"], "source": "sheets M1.0 to M2.0, mechanical floor plans (data/ground_truth/itd_d1_lab/plans.yaml)"},
+  {"id": "itd_schedules", "set": "itd_d1_lab", "project": "ITD D1 Laboratory", "path": "data/examples/itd_d1_lab/ITD_schedules_M5.0-M5.3.pdf", "accept": ["Equipment schedules", "Sequences of operation"], "source": "sheets M5.0-M5.3: pump, split system, valve and hood schedules, with sequences printed beside them"},
+  {"id": "itd_points", "set": "itd_d1_lab", "project": "ITD D1 Laboratory", "path": "data/examples/itd_d1_lab/ITD_points_list_M6.2-M6.3.pdf", "accept": ["Points lists", "Sequences of operation"], "source": "sheets M6.2-M6.3: sequences of operation and a VFD points list"},
+  {"id": "itd_sequences", "set": "itd_d1_lab", "project": "ITD D1 Laboratory", "path": "data/examples/itd_d1_lab/ITD_sequences_M6.0-M6.5.pdf", "accept": ["Sequences of operation", "Points lists"], "source": "sheets M6.0-M6.5: sequences of operation (M6.2-M6.3 also hold a VFD points list)"}
+ ]
+}

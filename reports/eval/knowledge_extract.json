@@ -1,0 +1,415 @@
+{
+ "shape": "model_job",
+ "job": "knowledge_extract",
+ "title": "Knowledge from any file",
+ "metric": "key tags and point terms proposed with the right class (each proposal matching nothing in the key counts wrong)",
+ "date": "2026-11-30",
+ "sets": [
+  "troop_d"
+ ],
+ "cases": 5,
+ "items": 98,
+ "key": "tests/fixtures/model_jobs/knowledge_extract.json",
+ "caveat": "The files are pages of Troop D's synthetic submittal; the key is their rows' answer-key classes. The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+ "person": "a person ticks each proposed rule and note to keep it",
+ "rows": [
+  {
+   "label": "opus",
+   "model": "opus",
+   "kind": "model",
+   "machine_pct": 83.3,
+   "right": 90,
+   "n": 108,
+   "cases": 5,
+   "cases_all_right": 2,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.2479,
+   "usd_per_case": 0.04959,
+   "latency_s_per_case": 11.97,
+   "by_set": {
+    "troop_d": 83.3
+   },
+   "wrong": [
+    {
+     "case": "ahu_points",
+     "what": "term CCLA-T",
+     "got": null,
+     "want": [
+      "Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "case": "ahu_points",
+     "what": "term HUM-H",
+     "got": null,
+     "want": [
+      "Discharge_Air_Humidity_Sensor"
+     ]
+    },
+    {
+     "case": "ahu_points",
+     "what": "term HSP-A",
+     "got": null,
+     "want": [
+      "Alarm"
+     ]
+    },
+    {
+     "case": "ahu_points",
+     "what": "term LSP-A",
+     "got": null,
+     "want": [
+      "Alarm"
+     ]
+    },
+    {
+     "case": "ahu_points",
+     "what": "term HUM-E",
+     "got": null,
+     "want": [
+      "Enable_Command"
+     ]
+    },
+    {
+     "case": "ahu_points",
+     "what": "term SYS-RESET",
+     "got": null,
+     "want": [
+      "Command"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "other term -A",
+     "got": "Fault_Status",
+     "want": [
+      "Alarm"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term LAG-ON-SP",
+     "got": null,
+     "want": [
+      "Setpoint"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term LAG-OFF-SP",
+     "got": null,
+     "want": [
+      "Setpoint"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term EVAP-FS",
+     "got": null,
+     "want": [
+      "Status"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term SUCT-T",
+     "got": null,
+     "want": [
+      "Temperature_Sensor"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term COND-P",
+     "got": null,
+     "want": [
+      "Pressure_Sensor"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term EVAP-P",
+     "got": null,
+     "want": [
+      "Pressure_Sensor"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term C (+2 alike)",
+     "got": null,
+     "want": [
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term S (+2 alike)",
+     "got": null,
+     "want": [
+      "Run_Status"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term O (+2 alike)",
+     "got": null,
+     "want": [
+      "Speed_Command"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term A (+2 alike)",
+     "got": null,
+     "want": [
+      "Fault_Status"
+     ]
+    },
+    {
+     "case": "vave_typical",
+     "what": "term SAFLOW-SP",
+     "got": [
+      "Air_Flow_Setpoint"
+     ],
+     "want": [
+      "Discharge_Air_Flow_Setpoint"
+     ]
+    }
+   ]
+  },
+  {
+   "label": "argon",
+   "model": "argon",
+   "kind": "model",
+   "machine_pct": 91.5,
+   "right": 97,
+   "n": 106,
+   "cases": 5,
+   "cases_all_right": 3,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.1721,
+   "usd_per_case": 0.03442,
+   "latency_s_per_case": 26.01,
+   "by_set": {
+    "troop_d": 91.5
+   },
+   "wrong": [
+    {
+     "case": "legend",
+     "what": "term -T",
+     "got": null,
+     "want": [
+      "Temperature_Sensor"
+     ]
+    },
+    {
+     "case": "legend",
+     "what": "term -H",
+     "got": null,
+     "want": [
+      "Humidity_Sensor"
+     ]
+    },
+    {
+     "case": "legend",
+     "what": "term -P",
+     "got": null,
+     "want": [
+      "Pressure_Sensor"
+     ]
+    },
+    {
+     "case": "legend",
+     "what": "term -F",
+     "got": null,
+     "want": [
+      "Flow_Sensor",
+      "Air_Flow_Sensor"
+     ]
+    },
+    {
+     "case": "legend",
+     "what": "term -S",
+     "got": null,
+     "want": [
+      "Status"
+     ]
+    },
+    {
+     "case": "legend",
+     "what": "term -E",
+     "got": null,
+     "want": [
+      "Enable_Command"
+     ]
+    },
+    {
+     "case": "legend",
+     "what": "term -A",
+     "got": null,
+     "want": [
+      "Alarm"
+     ]
+    },
+    {
+     "case": "legend",
+     "what": "term -SP",
+     "got": null,
+     "want": [
+      "Setpoint"
+     ]
+    },
+    {
+     "case": "vave_typical",
+     "what": "term SAFLOW-SP",
+     "got": [
+      "Air_Flow_Setpoint"
+     ],
+     "want": [
+      "Discharge_Air_Flow_Setpoint"
+     ]
+    }
+   ]
+  },
+  {
+   "label": "hydrogen",
+   "model": "hydrogen",
+   "kind": "model",
+   "machine_pct": 89.0,
+   "right": 97,
+   "n": 109,
+   "cases": 5,
+   "cases_all_right": 1,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.1208,
+   "usd_per_case": 0.02416,
+   "latency_s_per_case": 16.56,
+   "by_set": {
+    "troop_d": 89.0
+   },
+   "wrong": [
+    {
+     "case": "legend",
+     "what": "term EEWT",
+     "got": null,
+     "want": [
+      "Entering_Chilled_Water_Temperature_Sensor"
+     ]
+    },
+    {
+     "case": "legend",
+     "what": "term LEWT",
+     "got": null,
+     "want": [
+      "Leaving_Chilled_Water_Temperature_Sensor"
+     ]
+    },
+    {
+     "case": "ahu_points",
+     "what": "term SF-C",
+     "got": [
+      "Fan_Command"
+     ],
+     "want": [
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "case": "ahu_points",
+     "what": "term EF1-C (+1 alike)",
+     "got": [
+      "Fan_Command"
+     ],
+     "want": [
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "case": "ahu_points",
+     "what": "term PH-E",
+     "got": [
+      "Enable_Command"
+     ],
+     "want": [
+      "Heating_Enable_Command"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term LAG-ON-SP",
+     "got": null,
+     "want": [
+      "Setpoint"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term LAG-OFF-SP",
+     "got": null,
+     "want": [
+      "Setpoint"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term COMM",
+     "got": [
+      "Status"
+     ],
+     "want": [
+      "Communication_Loss_Alarm"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term AMB-T",
+     "got": [
+      "Temperature_Sensor"
+     ],
+     "want": [
+      "Outside_Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term EVAP-FS",
+     "got": [
+      "Flow_Sensor"
+     ],
+     "want": [
+      "Status"
+     ]
+    },
+    {
+     "case": "plant_points",
+     "what": "term C (+2 alike)",
+     "got": [
+      "Pump_Command"
+     ],
+     "want": [
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "case": "vave_typical",
+     "what": "term SAFLOW-SP",
+     "got": [
+      "Air_Flow_Setpoint"
+     ],
+     "want": [
+      "Discharge_Air_Flow_Setpoint"
+     ]
+    }
+   ]
+  }
+ ],
+ "best": "argon",
+ "calibration": null,
+ "seconds": 2.4,
+ "why": [],
+ "closes": []
+}

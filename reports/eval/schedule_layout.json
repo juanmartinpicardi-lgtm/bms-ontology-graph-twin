@@ -1,0 +1,622 @@
+{
+ "shape": "model_job",
+ "job": "schedule_layout",
+ "title": "Schedules: a layout per engineer",
+ "metric": "schedule values read right once the layout is applied to every row (Troop D M-401)",
+ "date": "2026-11-30",
+ "sets": [
+  "troop_d"
+ ],
+ "cases": 7,
+ "items": 397,
+ "key": "tests/fixtures/model_jobs/schedule_layout.json",
+ "caveat": "The rules' LAYOUTS were written by reading these very schedules, so the rules row is an upper bound, not a fair rival. The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+ "person": "a person approves the layout once per engineer before the rules use it",
+ "rows": [
+  {
+   "label": "rules (LAYOUTS)",
+   "model": "rules alone",
+   "kind": "rules",
+   "machine_pct": 100.0,
+   "right": 397,
+   "n": 397,
+   "cases": 7,
+   "cases_all_right": 7,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0,
+   "usd_per_case": null,
+   "latency_s_per_case": null,
+   "by_set": {
+    "troop_d": 100.0
+   },
+   "wrong": []
+  },
+  {
+   "label": "opus",
+   "model": "opus",
+   "kind": "model",
+   "machine_pct": 98.7,
+   "right": 392,
+   "n": 397,
+   "cases": 7,
+   "cases_all_right": 6,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.1286,
+   "usd_per_case": 0.01837,
+   "latency_s_per_case": 6.16,
+   "by_set": {
+    "troop_d": 98.7
+   },
+   "wrong": [
+    {
+     "case": "unit_heater_schedule",
+     "what": "UH01.kw",
+     "got": null,
+     "want": 6.0
+    },
+    {
+     "case": "unit_heater_schedule",
+     "what": "UH02.kw",
+     "got": null,
+     "want": 6.0
+    },
+    {
+     "case": "unit_heater_schedule",
+     "what": "UH03.kw",
+     "got": null,
+     "want": 6.0
+    },
+    {
+     "case": "unit_heater_schedule",
+     "what": "UH04.kw",
+     "got": null,
+     "want": 10.0
+    },
+    {
+     "case": "unit_heater_schedule",
+     "what": "UH05.kw",
+     "got": null,
+     "want": 10.0
+    }
+   ],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 238,
+      "mean_conf_pct": 50.2,
+      "accuracy_pct": 100.0,
+      "gap": 49.8
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 7,
+      "mean_conf_pct": 60.0,
+      "accuracy_pct": 100.0,
+      "gap": 40.0
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 143,
+      "mean_conf_pct": 72.3,
+      "accuracy_pct": 96.5,
+      "gap": 24.3
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 9,
+      "mean_conf_pct": 80.0,
+      "accuracy_pct": 100.0,
+      "gap": 20.0
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 397,
+      "mean_conf_pct": 99.3,
+      "accuracy_pct": 98.7,
+      "gap": 0.6
+     }
+    ],
+    "worst_gap": 0.6
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 397,
+    "share_pct": 100.0,
+    "wrong": 5,
+    "right_pct": 98.7
+   }
+  },
+  {
+   "label": "argon",
+   "model": "argon",
+   "kind": "model",
+   "machine_pct": 90.4,
+   "right": 359,
+   "n": 397,
+   "cases": 7,
+   "cases_all_right": 6,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.0405,
+   "usd_per_case": 0.00579,
+   "latency_s_per_case": 6.55,
+   "by_set": {
+    "troop_d": 90.4
+   },
+   "wrong": [
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV01.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV02.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV03.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV04.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV05.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV06.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV07.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV08.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV09.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV10.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV11.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV12.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV13.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV14.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV15.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV16.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV17.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV18.inlet",
+     "got": null,
+     "want": 13
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAV19.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAVE01.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAVE02.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAVE03.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAVE04.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAVE05.inlet",
+     "got": null,
+     "want": 10
+    },
+    {
+     "case": "vav_terminal_unit_schedule",
+     "what": "VAVE06.inlet",
+     "got": null,
+     "want": 10
+    }
+   ],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 397,
+      "mean_conf_pct": 91.2,
+      "accuracy_pct": 90.4,
+      "gap": 0.8
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 397,
+      "mean_conf_pct": 96.9,
+      "accuracy_pct": 90.4,
+      "gap": 6.5
+     }
+    ],
+    "worst_gap": 6.5
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 397,
+    "share_pct": 100.0,
+    "wrong": 38,
+    "right_pct": 90.4
+   }
+  },
+  {
+   "label": "hydrogen",
+   "model": "hydrogen",
+   "kind": "model",
+   "machine_pct": 100.0,
+   "right": 397,
+   "n": 397,
+   "cases": 7,
+   "cases_all_right": 7,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.0617,
+   "usd_per_case": 0.00882,
+   "latency_s_per_case": 6.13,
+   "by_set": {
+    "troop_d": 100.0
+   },
+   "wrong": [],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 397,
+      "mean_conf_pct": 95.1,
+      "accuracy_pct": 100.0,
+      "gap": 4.9
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 397,
+      "mean_conf_pct": 100.0,
+      "accuracy_pct": 100.0,
+      "gap": 0.0
+     }
+    ],
+    "worst_gap": 0.0
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 397,
+    "share_pct": 100.0,
+    "wrong": 0,
+    "right_pct": 100.0
+   }
+  }
+ ],
+ "best": "hydrogen",
+ "calibration": {
+  "items": 1191,
+  "fitted": {
+   "path": "knowledge_model/calibration/schedule_layout.json",
+   "version": 1
+  }
+ },
+ "seconds": 53.2,
+ "why": [],
+ "closes": []
+}

@@ -1,0 +1,146 @@
+{
+ "job": "same_unit",
+ "version": 1,
+ "fitted": "2026-11-30",
+ "sets": [
+  "AHU01",
+  "AHU01-CHWV",
+  "AHU01-EAD",
+  "AHU01-ECON",
+  "AHU01-EF",
+  "AHU01-HUM",
+  "AHU01-OAD",
+  "AHU01-RAD",
+  "AHU01-SF",
+  "CH01a",
+  "CH01b",
+  "CHW SYSTEM",
+  "CWP01",
+  "CWP02",
+  "EF-CONT",
+  "EF-LAB1",
+  "EF-LAB2",
+  "EF-LOCAL",
+  "EF-RR",
+  "FVAV01",
+  "FVAV02",
+  "FVAV03",
+  "FVAV04",
+  "FVAV05",
+  "FVAV06",
+  "FVAV07",
+  "FVAV08",
+  "FVAV09",
+  "FVAV10",
+  "FVAV11",
+  "FVAV12",
+  "FVAV13",
+  "FVAV14",
+  "FVAV15",
+  "FVAV16",
+  "FVAV17",
+  "FVAV18",
+  "MS01",
+  "MS02",
+  "MS03",
+  "UH01",
+  "UH02",
+  "UH03",
+  "UH04",
+  "UH05",
+  "VAV01",
+  "VAV02",
+  "VAV03",
+  "VAV04",
+  "VAV05",
+  "VAV06",
+  "VAV07",
+  "VAV08",
+  "VAV09",
+  "VAV10",
+  "VAV11",
+  "VAV12",
+  "VAV13",
+  "VAV14",
+  "VAV15",
+  "VAV16",
+  "VAV17",
+  "VAV18",
+  "VAV19",
+  "VAVE01",
+  "VAVE02",
+  "VAVE03",
+  "VAVE04",
+  "VAVE05",
+  "VAVE06",
+  "VAVE07",
+  "VAVE08",
+  "VAVE09",
+  "VAVE10",
+  "VAVE11",
+  "VAVE12",
+  "VAVE13",
+  "VAVE14",
+  "VAVE15",
+  "VAVE16",
+  "VAVE17",
+  "VAVE18",
+  "VAVE19"
+ ],
+ "n": 249,
+ "k_folds": 5,
+ "min_n": 20,
+ "strata": [
+  "*",
+  "argon",
+  "hydrogen",
+  "opus"
+ ],
+ "source": "scripts/eval.py same_unit --fit (scoring/model_jobs.py)",
+ "curves": {
+  "*": {
+   "x": [
+    0.8,
+    1.0
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 249
+  },
+  "argon": {
+   "x": [
+    0.95,
+    1.0
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 83
+  },
+  "hydrogen": {
+   "x": [
+    0.95,
+    1.0
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 83
+  },
+  "opus": {
+   "x": [
+    0.8,
+    0.97
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 83
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "job": "bms_headers",
+ "sets": ["troop_d"],
+ "built_by": "hand, 2026-11-30",
+ "about": "Header variants we wrote by renaming the columns of Troop D's BMS export (data/documents/troop_d/bms_export.csv: Item Reference, Name, Description, Object Type, Instance, Units, Device, Device Instance, Trunk, Address) in the styles of other front ends. The rows under each variant are Troop D's own first four rows. The key says which new header holds each field; null where the variant drops it. Written by us, not read from a real export of another front end: optimistic.",
+ "cases": [
+  {"id": "metasys_as_is", "source": "Troop D export headers unchanged",
+   "rename": {},
+   "key": {"ref": "Item Reference", "device": "Device", "description": "Description", "units": "Units", "object": "Object Type", "instance": "Instance", "device_instance": "Device Instance", "trunk": "Trunk", "address": "Address"}},
+  {"id": "abbreviated", "source": "Troop D headers renamed to short forms",
+   "rename": {"Item Reference": "Full Path", "Name": "Pt Name", "Description": "Point Description", "Object Type": "Obj Type", "Instance": "Obj Inst", "Units": "Eng Units", "Device": "Controller Name", "Device Instance": "Dev Inst", "Trunk": "Network", "Address": "MAC"},
+   "key": {"ref": "Full Path", "device": "Controller Name", "description": "Point Description", "units": "Eng Units", "object": "Obj Type", "instance": "Obj Inst", "device_instance": "Dev Inst", "trunk": "Network", "address": "MAC"}},
+  {"id": "snake_case", "source": "Troop D headers renamed to database column names",
+   "rename": {"Item Reference": "item_ref", "Name": "pt_name", "Description": "desc_text", "Object Type": "bacnet_obj_type", "Instance": "obj_inst", "Units": "eu", "Device": "parent_dev", "Device Instance": "dev_instance", "Trunk": "field_bus", "Address": "mstp_mac"},
+   "key": {"ref": "item_ref", "device": "parent_dev", "description": "desc_text", "units": "eu", "object": "bacnet_obj_type", "instance": "obj_inst", "device_instance": "dev_instance", "trunk": "field_bus", "address": "mstp_mac"}},
+  {"id": "alc_style", "source": "Troop D headers renamed in an ALC-like style",
+   "rename": {"Item Reference": "Reference Name", "Name": "Short Name", "Description": "Label", "Object Type": "BACnet Type", "Instance": "Object #", "Units": "Units of Measure", "Device": "Equipment Controller", "Device Instance": "Device ID", "Trunk": "Bus", "Address": "MAC Addr"},
+   "key": {"ref": "Reference Name", "device": "Equipment Controller", "description": "Label", "units": "Units of Measure", "object": "BACnet Type", "instance": "Object #", "device_instance": "Device ID", "trunk": "Bus", "address": "MAC Addr"}},
+  {"id": "desigo_style", "source": "Troop D headers renamed in a Desigo-like style",
+   "rename": {"Item Reference": "Technical Designation", "Name": "Object Name", "Description": "Descriptor", "Object Type": "Object Type", "Instance": "Instance No.", "Units": "Unit Text", "Device": "Automation Station", "Device Instance": "Device Number", "Trunk": "FLN", "Address": "Node"},
+   "key": {"ref": "Technical Designation", "device": "Automation Station", "description": "Descriptor", "units": "Unit Text", "object": "Object Type", "instance": "Instance No.", "device_instance": "Device Number", "trunk": "FLN", "address": "Node"}},
+  {"id": "no_units_no_trunk", "source": "Troop D headers, units and trunk columns dropped, others renamed",
+   "rename": {"Item Reference": "Object Path", "Name": "Point", "Description": "Comment", "Object Type": "Kind", "Instance": "Number", "Units": null, "Device": "Station Device", "Device Instance": "BACnet Device", "Trunk": null, "Address": "Station Address"},
+   "key": {"ref": "Object Path", "device": "Station Device", "description": "Comment", "units": null, "object": "Kind", "instance": "Number", "device_instance": "BACnet Device", "trunk": null, "address": "Station Address"}},
+  {"id": "no_device_column", "source": "Troop D headers, device and device instance dropped (the device is only inside the reference)",
+   "rename": {"Item Reference": "Object Reference", "Name": "Point Name", "Description": "Desc", "Object Type": "Type", "Instance": "Inst", "Units": "Unit", "Device": null, "Device Instance": null, "Trunk": "Trunk Name", "Address": "Addr"},
+   "key": {"ref": "Object Reference", "device": null, "description": "Desc", "units": "Unit", "object": "Type", "instance": "Inst", "device_instance": null, "trunk": "Trunk Name", "address": "Addr"}},
+  {"id": "reordered_vendor", "source": "Troop D headers renamed and reordered, device first",
+   "rename": {"Item Reference": "Point Reference", "Name": "Tag", "Description": "Point Label", "Object Type": "Object", "Instance": "Object Instance", "Units": "UOM", "Device": "Device Label", "Device Instance": "Instance Number", "Trunk": "Comm Port", "Address": "Station ID"},
+   "order": ["Device Label", "Instance Number", "Comm Port", "Station ID", "Tag", "Point Reference", "Object", "Object Instance", "Point Label", "UOM"],
+   "key": {"ref": "Point Reference", "device": "Device Label", "description": "Point Label", "units": "UOM", "object": "Object", "instance": "Object Instance", "device_instance": "Instance Number", "trunk": "Comm Port", "address": "Station ID"}}
+ ]
+}

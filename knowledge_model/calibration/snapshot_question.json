@@ -1,0 +1,66 @@
+{
+ "job": "snapshot_question",
+ "version": 1,
+ "fitted": "2026-11-30",
+ "sets": [
+  "itd_d1_lab",
+  "msu_mbb",
+  "troop_d"
+ ],
+ "n": 63,
+ "k_folds": 5,
+ "min_n": 20,
+ "strata": [
+  "*",
+  "argon",
+  "hydrogen",
+  "opus"
+ ],
+ "source": "scripts/eval.py snapshot_question --fit (scoring/model_jobs.py)",
+ "curves": {
+  "*": {
+   "x": [
+    0.7,
+    1.0
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 63
+  },
+  "argon": {
+   "x": [
+    0.95,
+    1.0
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 21
+  },
+  "hydrogen": {
+   "x": [
+    0.95,
+    1.0
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 21
+  },
+  "opus": {
+   "x": [
+    0.7,
+    0.97
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 21
+  }
+ }
+}
