@@ -371,3 +371,88 @@
     box-shadow: var(--shadow-lg);
   }
 }
+
+/* D4: screen action receipts, proposal cards, voice, documents ------------------------------------------------- */
+.receipt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.receipt > svg { color: var(--good); flex: none; }
+.receipt.bad > svg { color: var(--bad); }
+.receipt.undone { opacity: 0.55; text-decoration: line-through; }
+.receipt em { font-style: normal; color: var(--mute); white-space: nowrap; }
+.receipt .btn { height: 22px; padding: 0 6px; }
+.proposal {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  background: var(--accent-soft);
+  font-size: var(--fs-sm);
+}
+.proposal.confirmed { border-color: var(--good); background: var(--good-soft); }
+.proposal.rejected { border-color: var(--line); background: var(--surface-2); opacity: 0.8; }
+.proposal ul { margin: 6px 0 4px; padding-left: 18px; color: var(--text-2); }
+.proposal .good { color: var(--good); }
+.voice-btn {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  touch-action: none;
+}
+.voice-btn:hover { border-color: var(--accent); color: var(--accent); }
+.voice-btn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.voice-btn.on.listening { animation: pm-pulse 1.4s ease-in-out infinite; }
+.voice-btn.on.connecting { opacity: 0.7; }
+/* listening: an accent outline that breathes (an outline, not a shadow: docs/design-language.md) */
+@keyframes pm-pulse {
+  0%, 100% { outline: 2px solid var(--accent-line); outline-offset: 0; }
+  50% { outline: 2px solid transparent; outline-offset: 5px; }
+}
+.voice-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.voice-bar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mute); }
+.voice-bar.listening .dot { background: var(--good); }
+.voice-bar.thinking .dot, .voice-bar.connecting .dot { background: var(--warn); }
+.voice-bar.speaking .dot { background: var(--accent); }
+.voice-bar.error .dot { background: var(--bad); }
+.voice-bar .btn { height: 22px; }
+.dock-fab.live { background: var(--good); }
+.doc-overlay {
+  position: fixed;
+  z-index: 60;
+  top: calc(var(--top-h) + 16px);
+  left: calc(var(--menu-w) + 24px);
+  right: calc(var(--dock-w) + 24px);
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg); /* a floating layer */
+  overflow: hidden;
+}
+.doc-overlay iframe { flex: 1; border: 0; width: 100%; background: var(--surface-2); }
+@media (max-width: 900px) { .doc-overlay { left: 12px; right: 12px; } }

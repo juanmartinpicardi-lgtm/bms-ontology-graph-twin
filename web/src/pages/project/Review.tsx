@@ -13,6 +13,7 @@ import type { QueueItem } from "../../api/types";
 import { useApp, useKeys, usePublishScreen } from "../../state";
 import { Confidence, Empty, ErrorNote, Loading, Method, Popover } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { ProposalsPanel } from "../../dock/ProposalsPanel";
 import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import "../../memory/memory.css";
@@ -90,6 +91,7 @@ export function Review() {
 
   return (
     <div className="page full">
+      <ProposalsPanel project={project} />
       <div className="kpis" style={{ marginBottom: 12 }}>
         <div className="kpi"><small>Waiting</small><b className="num">{data.total.toLocaleString()}</b></div>
         <div className="kpi"><small>Sources disagree</small><b className="num" style={{ color: data.conflicts ? "var(--warn)" : undefined }}>{data.conflicts.toLocaleString()}</b></div>

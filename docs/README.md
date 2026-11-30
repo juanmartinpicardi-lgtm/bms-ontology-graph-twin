@@ -12,6 +12,7 @@ Feature specs (post Phase 0):
 - [`spec-submittals-workflow.md`](spec-submittals-workflow.md) — step 2: from submittals and floor plans to graph, sequences and graphics; architecture readiness per step
 - [`spec-ai-architecture.md`](spec-ai-architecture.md) — rules vs models vs people for every stage, models on our GCP (Vertex AI), provider layer, bake-off
 - [`spec-agent.md`](spec-agent.md) — the always-on agent: screen context, text and voice (Gemini Live), screen actions, simulations, charts and previews in the chat
+- [`voice-and-actions.md`](voice-and-actions.md) — D4 as built: screen actions with receipts and Undo, edit proposals with a Confirm card, push-to-talk and call mode on Gemini Live, the voice harness and its latency results
 - [`spec-memory-skills.md`](spec-memory-skills.md) — memory and skills: how engineers work, kept per scope, updated by a curator, approved by people (replaces tribal knowledge T3)
 
 Plans:

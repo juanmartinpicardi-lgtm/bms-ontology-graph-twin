@@ -11,6 +11,8 @@ so thinking blocks stay valid). `emit` receives events as they happen, in the AG
     Event("tool_result", {"name", "summary"})
     Event("model", {"model"})                the model changed (handover to Opus 5.5)
     Event("reset", {"why"})                  the answer so far is replaced (the citation check asked for a rewrite)
+    Event("ui", {"tool", "args", "resolved"}) a screen action for the dock to run (agent/actions.py)
+    Event("proposal", card)                  an edit proposal waits for a person to confirm (proposals.py)
 
 Citations (spec-agent §9, plan §6.1 "candidates in, ids out"): every [[id]] in the answer must be an id a tool returned
 in this conversation. After the answer, `check_citations` finds the ones that are not; when there are some, the model
@@ -33,6 +35,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..agent_tools import TOOLS, GraphTools
+from . import actions
 from ..agent_tools import MEMORY_TOOLS, MemoryTools, call_memory
 from ..agent_tools import call as call_tool
 from ..ai.calls import Router
@@ -133,6 +136,12 @@ def _summary(name: str, result: dict) -> str:
         return f"{result.get('name')} · {result.get('class')} · {result.get('trust')}"
     if name == "skill_view":
         return "read"
+    if "action" in result:
+        return "on screen"
+    if "proposal" in result:
+        return f"proposed: {result['proposal']['summary']}"
+    if "decided" in result:
+        return f"{result['decided']['status']}: {result['decided']['summary']}"
     return "done"
 
 
@@ -145,6 +154,9 @@ class Agent:
         self.store, self.app_context = store, app_context
         # memory_search, journal_search, propose_memory (agent_tools.MemoryTools): need the store
         self.memory = MemoryTools(store, getattr(tools, "km", None), project, person) if store is not None else None
+        self._emit: Callable[[Event], None] = lambda e: None
+        self._question = ""
+        self.source, self.source_ref = "agent", ""  # where proposals come from: agent (text) or voice; the chat id
 
     # prompt ------------------------------------------------------------------------------------------------------
 
@@ -177,9 +189,24 @@ class Agent:
             out.append(SKILL_TOOL)
         if self.memory is not None:
             out += MEMORY_TOOLS
+        out += actions.SCREEN_TOOLS  # drive the screen: the dock runs them (agent/actions.py)
+        if self.tools is not None and self.store is not None:
+            out += actions.PROPOSE_TOOLS  # edits, as proposals a person confirms
         return out
 
     def _run_tool(self, name: str, args: dict) -> dict:
+        if name in actions.SCREEN_NAMES:
+            out = actions.screen_action(name, args, self.tools, getattr(self.tools, "km", None))
+            if "action" in out:
+                self._emit(Event("ui", out["action"]))
+            return out
+        if name in actions.PROPOSE_NAMES:
+            out = actions.propose(self.store, getattr(self.tools, "km", None), self.tools, self.project or "", name,
+                                  args, person=self.person or "", source=self.source, source_ref=self.source_ref,
+                                  heard=self._question)
+            if card := out.get("proposal") or out.get("decided"):
+                self._emit(Event("proposal", card))
+            return out
         if self.memory is not None and name in {t["name"] for t in MEMORY_TOOLS}:
             return call_memory(self.memory, name, args)
         if name == "skill_view":
@@ -202,6 +229,7 @@ class Agent:
         cannot call it, the job's model answers and `note` says so.
         `effort` overrides the job's (low | medium | high)."""
         t0 = time.perf_counter()
+        self._emit, self._question = emit, question
         system, prompt_ref = self.system()
         tools = self.tool_defs()
         user = f"<context>\n{json.dumps(packet, ensure_ascii=False)}\n</context>\n\n{question}"
