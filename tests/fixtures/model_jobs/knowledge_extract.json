@@ -1,0 +1,1338 @@
+{
+ "job": "knowledge_extract",
+ "sets": [
+  "troop_d"
+ ],
+ "built_by": "scoring/job_cases.py build_knowledge_extract",
+ "about": "Pages of Troop D's synthetic controls submittal given as a knowledge file. Required: each kind of point row with its answer-key class, and on the legend its tag prefixes and the abbreviations that fix a class. Allowed besides: Troop D's equipment tag prefixes and the legend's abbreviations with an accepted class (allowed_tags, allowed_terms, read on page 3). Every other proposal counts wrong.",
+ "allowed_tags": {
+  "AHU": [
+   "AHU"
+  ],
+  "CH": [
+   "Chiller"
+  ],
+  "CWP": [
+   "Chilled_Water_Pump",
+   "Pump"
+  ],
+  "VAVE": [
+   "RVAV",
+   "VAV"
+  ],
+  "VAV": [
+   "VAV"
+  ],
+  "FVAV": [
+   "RVAV",
+   "VAV"
+  ],
+  "EF": [
+   "Exhaust_Fan",
+   "Fan"
+  ],
+  "MS": [
+   "Split_System",
+   "HVAC_Equipment"
+  ],
+  "UH": [
+   "Unit_Heater"
+  ],
+  "SF": [
+   "Supply_Fan",
+   "Fan"
+  ],
+  "CHWV": [
+   "Chilled_Water_Valve",
+   "Valve"
+  ],
+  "ISOV": [
+   "Valve"
+  ],
+  "HUM": [
+   "Humidifier"
+  ],
+  "DPR": [
+   "Damper"
+  ],
+  "EAD": [
+   "Exhaust_Damper",
+   "Damper"
+  ],
+  "MOA": [
+   "Outside_Damper",
+   "Damper"
+  ],
+  "OAD": [
+   "Outside_Damper",
+   "Damper"
+  ],
+  "RAD": [
+   "Return_Damper",
+   "Damper"
+  ],
+  "ECON": [
+   "Economizer_Damper",
+   "Damper"
+  ],
+  "NAE": [
+   "Supervisory_Controller"
+  ],
+  "FC": [
+   "Field_Controller"
+  ]
+ },
+ "allowed_terms": {
+  "-T": [
+   "Temperature_Sensor"
+  ],
+  "-H": [
+   "Humidity_Sensor"
+  ],
+  "-P": [
+   "Pressure_Sensor"
+  ],
+  "-F": [
+   "Flow_Sensor",
+   "Air_Flow_Sensor"
+  ],
+  "-S": [
+   "Status"
+  ],
+  "-E": [
+   "Enable_Command"
+  ],
+  "-A": [
+   "Alarm"
+  ],
+  "-SP": [
+   "Setpoint"
+  ],
+  "LT": [
+   "Freeze_Status"
+  ],
+  "EEWT": [
+   "Entering_Chilled_Water_Temperature_Sensor"
+  ],
+  "LEWT": [
+   "Leaving_Chilled_Water_Temperature_Sensor"
+  ],
+  "-C": [
+   "Command",
+   "Start_Stop_Command",
+   "Enable_Command"
+  ],
+  "-O": [
+   "Command"
+  ],
+  "-DP": [
+   "Chilled_Water_Differential_Pressure_Sensor",
+   "Filter_Differential_Pressure_Sensor"
+  ],
+  "OCC": [
+   "Occupancy_Command",
+   "Occupancy_Status",
+   "Occupancy_Sensor"
+  ]
+ },
+ "cases": [
+  {
+   "id": "legend",
+   "pages": [
+    2
+   ],
+   "tags": {
+    "VAVE": [
+     "RVAV",
+     "VAV"
+    ],
+    "CH": [
+     "Chiller"
+    ],
+    "AHU": [
+     "AHU"
+    ],
+    "CWP": [
+     "Chilled_Water_Pump",
+     "Pump"
+    ],
+    "EF": [
+     "Exhaust_Fan",
+     "Fan"
+    ]
+   },
+   "terms": [
+    {
+     "shape": "-T",
+     "names": [
+      "-T"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "-H",
+     "names": [
+      "-H"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Humidity_Sensor"
+     ]
+    },
+    {
+     "shape": "-P",
+     "names": [
+      "-P"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Pressure_Sensor"
+     ]
+    },
+    {
+     "shape": "-F",
+     "names": [
+      "-F"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Flow_Sensor",
+      "Air_Flow_Sensor"
+     ]
+    },
+    {
+     "shape": "-S",
+     "names": [
+      "-S"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Status"
+     ]
+    },
+    {
+     "shape": "-E",
+     "names": [
+      "-E"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Enable_Command"
+     ]
+    },
+    {
+     "shape": "-A",
+     "names": [
+      "-A"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Alarm"
+     ]
+    },
+    {
+     "shape": "-SP",
+     "names": [
+      "-SP"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Setpoint"
+     ]
+    },
+    {
+     "shape": "LT",
+     "names": [
+      "LT"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Freeze_Status"
+     ]
+    },
+    {
+     "shape": "EEWT",
+     "names": [
+      "EEWT"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Entering_Chilled_Water_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "LEWT",
+     "names": [
+      "LEWT"
+     ],
+     "descriptions": [],
+     "classes": [
+      "Leaving_Chilled_Water_Temperature_Sensor"
+     ]
+    }
+   ],
+   "source": "test_packages/troop_d/4_controls_submittal.pdf pages [3]; the legend's tags and abbreviations (page 3), classes from equipment.csv and the knowledge model"
+  },
+  {
+   "id": "ahu_points",
+   "pages": [
+    6,
+    7
+   ],
+   "tags": {},
+   "terms": [
+    {
+     "shape": "SF-C",
+     "names": [
+      "SF-C"
+     ],
+     "descriptions": [
+      "Supply Fan Wall Start/Stop"
+     ],
+     "classes": [
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "shape": "SF-O",
+     "names": [
+      "SF-O"
+     ],
+     "descriptions": [
+      "Supply Fan Wall Speed (VFD)"
+     ],
+     "classes": [
+      "Fan_Speed_Command"
+     ]
+    },
+    {
+     "shape": "SF-S",
+     "names": [
+      "SF1-S",
+      "SF2-S",
+      "SF3-S",
+      "SF4-S",
+      "SF5-S",
+      "SF6-S",
+      "SF7-S",
+      "SF8-S",
+      "SF9-S"
+     ],
+     "descriptions": [
+      "Supply Fan 1 Status",
+      "Supply Fan 2 Status",
+      "Supply Fan 3 Status",
+      "Supply Fan 4 Status",
+      "Supply Fan 5 Status",
+      "Supply Fan 6 Status",
+      "Supply Fan 7 Status",
+      "Supply Fan 8 Status",
+      "Supply Fan 9 Status"
+     ],
+     "classes": [
+      "Fan_Status"
+     ]
+    },
+    {
+     "shape": "EF-C",
+     "names": [
+      "EF1-C",
+      "EF2-C"
+     ],
+     "descriptions": [
+      "Exhaust Fan Wall 1 Start/Stop",
+      "Exhaust Fan Wall 2 Start/Stop"
+     ],
+     "classes": [
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "shape": "EF-O",
+     "names": [
+      "EF1-O",
+      "EF2-O"
+     ],
+     "descriptions": [
+      "Exhaust Fan Wall 1 Speed (VFD)",
+      "Exhaust Fan Wall 2 Speed (VFD)"
+     ],
+     "classes": [
+      "Fan_Speed_Command"
+     ]
+    },
+    {
+     "shape": "EF-S",
+     "names": [
+      "EF1-S",
+      "EF2-S"
+     ],
+     "descriptions": [
+      "Exhaust Fan Wall 1 Status",
+      "Exhaust Fan Wall 2 Status"
+     ],
+     "classes": [
+      "Fan_Status"
+     ]
+    },
+    {
+     "shape": "DA-T",
+     "names": [
+      "DA-T"
+     ],
+     "descriptions": [
+      "Supply Air Temperature"
+     ],
+     "classes": [
+      "Discharge_Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "CCLA-T",
+     "names": [
+      "CCLA-T"
+     ],
+     "descriptions": [
+      "Cooling Coil Leaving Air Temperature"
+     ],
+     "classes": [
+      "Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "MA-T",
+     "names": [
+      "MA-T"
+     ],
+     "descriptions": [
+      "Mixed Air Temperature"
+     ],
+     "classes": [
+      "Mixed_Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "RA-T",
+     "names": [
+      "RA-T"
+     ],
+     "descriptions": [
+      "Return Air Temperature"
+     ],
+     "classes": [
+      "Return_Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "RA-H",
+     "names": [
+      "RA-H"
+     ],
+     "descriptions": [
+      "Return Air Humidity"
+     ],
+     "classes": [
+      "Return_Air_Humidity_Sensor"
+     ]
+    },
+    {
+     "shape": "OA-T",
+     "names": [
+      "OA-T"
+     ],
+     "descriptions": [
+      "Outdoor Air Temperature"
+     ],
+     "classes": [
+      "Outside_Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "OA-H",
+     "names": [
+      "OA-H"
+     ],
+     "descriptions": [
+      "Outdoor Air Humidity"
+     ],
+     "classes": [
+      "Outside_Air_Humidity_Sensor"
+     ]
+    },
+    {
+     "shape": "OA-F",
+     "names": [
+      "OA-F"
+     ],
+     "descriptions": [
+      "Minimum Outdoor Airflow (flow station)"
+     ],
+     "classes": [
+      "Outside_Air_Flow_Sensor"
+     ]
+    },
+    {
+     "shape": "SA-F",
+     "names": [
+      "SA-F"
+     ],
+     "descriptions": [
+      "Supply Airflow (flow station)"
+     ],
+     "classes": [
+      "Supply_Air_Flow_Sensor"
+     ]
+    },
+    {
+     "shape": "DA-P",
+     "names": [
+      "DA-P"
+     ],
+     "descriptions": [
+      "Supply Duct Static Pressure"
+     ],
+     "classes": [
+      "Supply_Air_Static_Pressure_Sensor"
+     ]
+    },
+    {
+     "shape": "BLDG-P",
+     "names": [
+      "BLDG-P"
+     ],
+     "descriptions": [
+      "Building Static Pressure"
+     ],
+     "classes": [
+      "Building_Air_Static_Pressure_Sensor"
+     ]
+    },
+    {
+     "shape": "FLT-DP",
+     "names": [
+      "FLT-DP"
+     ],
+     "descriptions": [
+      "Filter Differential Pressure"
+     ],
+     "classes": [
+      "Filter_Differential_Pressure_Sensor"
+     ]
+    },
+    {
+     "shape": "HUM-H",
+     "names": [
+      "HUM-H"
+     ],
+     "descriptions": [
+      "Steam Generator Leaving Air Humidity"
+     ],
+     "classes": [
+      "Discharge_Air_Humidity_Sensor"
+     ]
+    },
+    {
+     "shape": "CHWS-T",
+     "names": [
+      "CHWS-T"
+     ],
+     "descriptions": [
+      "Coil Chilled Water Supply Temperature"
+     ],
+     "classes": [
+      "Entering_Chilled_Water_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "CHWR-T",
+     "names": [
+      "CHWR-T"
+     ],
+     "descriptions": [
+      "Coil Chilled Water Return Temperature"
+     ],
+     "classes": [
+      "Leaving_Chilled_Water_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "LT-A",
+     "names": [
+      "LT-A"
+     ],
+     "descriptions": [
+      "Low Temperature Detector (Freezestat)"
+     ],
+     "classes": [
+      "Freeze_Status"
+     ]
+    },
+    {
+     "shape": "HSP-A",
+     "names": [
+      "HSP-A"
+     ],
+     "descriptions": [
+      "High Static Pressure Switch"
+     ],
+     "classes": [
+      "Alarm"
+     ]
+    },
+    {
+     "shape": "LSP-A",
+     "names": [
+      "LSP-A"
+     ],
+     "descriptions": [
+      "Low Static Pressure Switch"
+     ],
+     "classes": [
+      "Alarm"
+     ]
+    },
+    {
+     "shape": "SMK-A",
+     "names": [
+      "SMK-A"
+     ],
+     "descriptions": [
+      "Duct Smoke Detector"
+     ],
+     "classes": [
+      "Smoke_Detection_Alarm"
+     ]
+    },
+    {
+     "shape": "LEAK-A",
+     "names": [
+      "LEAK-A"
+     ],
+     "descriptions": [
+      "Drain Pan Water Sensor"
+     ],
+     "classes": [
+      "Leak_Alarm"
+     ]
+    },
+    {
+     "shape": "CHWV-O",
+     "names": [
+      "CHWV-O"
+     ],
+     "descriptions": [
+      "Chilled Water 3-Way Valve"
+     ],
+     "classes": [
+      "Valve_Position_Command"
+     ]
+    },
+    {
+     "shape": "PH-E",
+     "names": [
+      "PH-E"
+     ],
+     "descriptions": [
+      "Electric Preheat Enable"
+     ],
+     "classes": [
+      "Heating_Enable_Command"
+     ]
+    },
+    {
+     "shape": "PH-O",
+     "names": [
+      "PH-O"
+     ],
+     "descriptions": [
+      "Electric Preheat Output"
+     ],
+     "classes": [
+      "Preheat_Command"
+     ]
+    },
+    {
+     "shape": "HUM-E",
+     "names": [
+      "HUM-E"
+     ],
+     "descriptions": [
+      "Steam Humidifier Enable"
+     ],
+     "classes": [
+      "Enable_Command"
+     ]
+    },
+    {
+     "shape": "HUM-O",
+     "names": [
+      "HUM-O"
+     ],
+     "descriptions": [
+      "Steam Humidifier Output"
+     ],
+     "classes": [
+      "Humidify_Command"
+     ]
+    },
+    {
+     "shape": "ECON-O",
+     "names": [
+      "ECON-O"
+     ],
+     "descriptions": [
+      "Economizer Damper"
+     ],
+     "classes": [
+      "Damper_Position_Command"
+     ]
+    },
+    {
+     "shape": "MOA-O",
+     "names": [
+      "MOA-O"
+     ],
+     "descriptions": [
+      "Minimum Outdoor Air Damper"
+     ],
+     "classes": [
+      "Damper_Position_Command"
+     ]
+    },
+    {
+     "shape": "RAD-O",
+     "names": [
+      "RAD-O"
+     ],
+     "descriptions": [
+      "Return Air Damper"
+     ],
+     "classes": [
+      "Damper_Position_Command"
+     ]
+    },
+    {
+     "shape": "EAD-O",
+     "names": [
+      "EAD1-O",
+      "EAD2-O"
+     ],
+     "descriptions": [
+      "Exhaust Air Damper 1",
+      "Exhaust Air Damper 2"
+     ],
+     "classes": [
+      "Damper_Position_Command"
+     ]
+    },
+    {
+     "shape": "OCC-SCHEDULE",
+     "names": [
+      "OCC-SCHEDULE"
+     ],
+     "descriptions": [
+      "Occupancy Schedule"
+     ],
+     "classes": [
+      "Occupancy_Command"
+     ]
+    },
+    {
+     "shape": "DA-SP",
+     "names": [
+      "DA-SP"
+     ],
+     "descriptions": [
+      "Supply Air Temperature Setpoint (53 °F)"
+     ],
+     "classes": [
+      "Discharge_Air_Temperature_Setpoint"
+     ]
+    },
+    {
+     "shape": "DAP-SP",
+     "names": [
+      "DAP-SP"
+     ],
+     "descriptions": [
+      "Duct Static Pressure Setpoint (set by TAB)"
+     ],
+     "classes": [
+      "Supply_Air_Static_Pressure_Setpoint"
+     ]
+    },
+    {
+     "shape": "BLDGP-SP",
+     "names": [
+      "BLDGP-SP"
+     ],
+     "descriptions": [
+      "Building Pressure Setpoint (+0.02 in.wc)"
+     ],
+     "classes": [
+      "Building_Air_Static_Pressure_Setpoint"
+     ]
+    },
+    {
+     "shape": "MA-SP",
+     "names": [
+      "MA-SP"
+     ],
+     "descriptions": [
+      "Mixed Air Temperature Setpoint (55 °F)"
+     ],
+     "classes": [
+      "Mixed_Air_Temperature_Setpoint"
+     ]
+    },
+    {
+     "shape": "HUM-SP",
+     "names": [
+      "HUM-SP"
+     ],
+     "descriptions": [
+      "Supply Humidity Setpoint (45 %RH)"
+     ],
+     "classes": [
+      "Discharge_Air_Humidity_Setpoint"
+     ]
+    },
+    {
+     "shape": "SYS-RESET",
+     "names": [
+      "SYS-RESET"
+     ],
+     "descriptions": [
+      "Safety Reset (freezestat, static switches)"
+     ],
+     "classes": [
+      "Command"
+     ]
+    }
+   ],
+   "source": "test_packages/troop_d/4_controls_submittal.pdf pages [7, 8]; classes: data/ground_truth/troop_d/points.csv td-AHU01"
+  },
+  {
+   "id": "plant_points",
+   "pages": [
+    10,
+    11
+   ],
+   "tags": {},
+   "terms": [
+    {
+     "shape": "CWS-T",
+     "names": [
+      "CWS-T"
+     ],
+     "descriptions": [
+      "Chilled Water Supply Temperature"
+     ],
+     "classes": [
+      "Leaving_Chilled_Water_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "CWR-T",
+     "names": [
+      "CWR-T"
+     ],
+     "descriptions": [
+      "Chilled Water Return Temperature"
+     ],
+     "classes": [
+      "Entering_Chilled_Water_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "CW-F",
+     "names": [
+      "CW-F"
+     ],
+     "descriptions": [
+      "Chilled Water Flow"
+     ],
+     "classes": [
+      "Chilled_Water_Flow_Sensor"
+     ]
+    },
+    {
+     "shape": "CH-LEAD",
+     "names": [
+      "CH-LEAD"
+     ],
+     "descriptions": [
+      "Lead Chiller Select (rotates weekly)"
+     ],
+     "classes": [
+      "Lead_Lag_Command"
+     ]
+    },
+    {
+     "shape": "CWP-LEAD",
+     "names": [
+      "CWP-LEAD"
+     ],
+     "descriptions": [
+      "Duty Pump Select (rotates weekly)"
+     ],
+     "classes": [
+      "Lead_Lag_Command"
+     ]
+    },
+    {
+     "shape": "LAG-ON-SP",
+     "names": [
+      "LAG-ON-SP"
+     ],
+     "descriptions": [
+      "Lag Chiller Enable Flow (140 gpm)"
+     ],
+     "classes": [
+      "Setpoint"
+     ]
+    },
+    {
+     "shape": "LAG-OFF-SP",
+     "names": [
+      "LAG-OFF-SP"
+     ],
+     "descriptions": [
+      "Lag Chiller Disable Flow (130 gpm)"
+     ],
+     "classes": [
+      "Setpoint"
+     ]
+    },
+    {
+     "shape": "CH-E",
+     "names": [
+      "CH-E"
+     ],
+     "descriptions": [
+      "Chiller Enable"
+     ],
+     "classes": [
+      "Enable_Command"
+     ]
+    },
+    {
+     "shape": "ISOV-C",
+     "names": [
+      "ISOV-C"
+     ],
+     "descriptions": [
+      "Chiller Isolation Valve Open/Close"
+     ],
+     "classes": [
+      "Valve_Command"
+     ]
+    },
+    {
+     "shape": "COMM",
+     "names": [
+      "COMM"
+     ],
+     "descriptions": [
+      "BACnet Communication Status"
+     ],
+     "classes": [
+      "Communication_Loss_Alarm"
+     ]
+    },
+    {
+     "shape": "MODE",
+     "names": [
+      "MODE"
+     ],
+     "descriptions": [
+      "Operation Mode"
+     ],
+     "classes": [
+      "Mode_Status"
+     ]
+    },
+    {
+     "shape": "EEWT",
+     "names": [
+      "EEWT"
+     ],
+     "descriptions": [
+      "Entering Evaporator Water Temperature"
+     ],
+     "classes": [
+      "Entering_Chilled_Water_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "LEWT",
+     "names": [
+      "LEWT"
+     ],
+     "descriptions": [
+      "Leaving Evaporator Water Temperature"
+     ],
+     "classes": [
+      "Leaving_Chilled_Water_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "AMB-T",
+     "names": [
+      "AMB-T"
+     ],
+     "descriptions": [
+      "Ambient Temperature"
+     ],
+     "classes": [
+      "Outside_Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "EVAP-FS",
+     "names": [
+      "EVAP-FS"
+     ],
+     "descriptions": [
+      "Evaporator Flow Switch"
+     ],
+     "classes": [
+      "Status"
+     ]
+    },
+    {
+     "shape": "SUCT-T",
+     "names": [
+      "SUCT-T"
+     ],
+     "descriptions": [
+      "Suction Temperature"
+     ],
+     "classes": [
+      "Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "COND-P",
+     "names": [
+      "COND-P"
+     ],
+     "descriptions": [
+      "Condensing Pressure"
+     ],
+     "classes": [
+      "Pressure_Sensor"
+     ]
+    },
+    {
+     "shape": "EVAP-P",
+     "names": [
+      "EVAP-P"
+     ],
+     "descriptions": [
+      "Evaporating Pressure"
+     ],
+     "classes": [
+      "Pressure_Sensor"
+     ]
+    },
+    {
+     "shape": "LCHWT-SP",
+     "names": [
+      "LCHWT-SP"
+     ],
+     "descriptions": [
+      "Leaving Chilled Water Setpoint (42 °F)"
+     ],
+     "classes": [
+      "Leaving_Chilled_Water_Temperature_Setpoint"
+     ]
+    },
+    {
+     "shape": "C",
+     "names": [
+      "C",
+      "CWP-1-C",
+      "CWP-2-C"
+     ],
+     "descriptions": [
+      "Pump Start/Stop"
+     ],
+     "classes": [
+      "Start_Stop_Command"
+     ]
+    },
+    {
+     "shape": "S",
+     "names": [
+      "S",
+      "CWP-1-S",
+      "CWP-2-S"
+     ],
+     "descriptions": [
+      "Pump Status"
+     ],
+     "classes": [
+      "Run_Status"
+     ]
+    },
+    {
+     "shape": "O",
+     "names": [
+      "O",
+      "CWP-1-O",
+      "CWP-2-O"
+     ],
+     "descriptions": [
+      "Pump Speed (VFD)"
+     ],
+     "classes": [
+      "Speed_Command"
+     ]
+    },
+    {
+     "shape": "A",
+     "names": [
+      "A",
+      "CWP-1-A",
+      "CWP-2-A"
+     ],
+     "descriptions": [
+      "VFD Fault"
+     ],
+     "classes": [
+      "Fault_Status"
+     ]
+    }
+   ],
+   "source": "test_packages/troop_d/4_controls_submittal.pdf pages [11, 12]; classes: data/ground_truth/troop_d/points.csv td-CHWS, td-CH01a, td-CWP01, td-CWP02"
+  },
+  {
+   "id": "vave_typical",
+   "pages": [
+    14
+   ],
+   "tags": {},
+   "terms": [
+    {
+     "shape": "ZN-T",
+     "names": [
+      "ZN-T"
+     ],
+     "descriptions": [
+      "Zone Temperature"
+     ],
+     "classes": [
+      "Zone_Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "ZN-SP",
+     "names": [
+      "ZN-SP"
+     ],
+     "descriptions": [
+      "Zone Setpoint Adjust (NSB8 warmer/cooler)"
+     ],
+     "classes": [
+      "Temperature_Adjust_Sensor"
+     ]
+    },
+    {
+     "shape": "DA-T",
+     "names": [
+      "DA-T"
+     ],
+     "descriptions": [
+      "Discharge Air Temperature"
+     ],
+     "classes": [
+      "Discharge_Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "SA-F",
+     "names": [
+      "SA-F"
+     ],
+     "descriptions": [
+      "Supply Airflow"
+     ],
+     "classes": [
+      "Discharge_Air_Flow_Sensor"
+     ]
+    },
+    {
+     "shape": "DPR-O",
+     "names": [
+      "DPR-O"
+     ],
+     "descriptions": [
+      "Damper Output"
+     ],
+     "classes": [
+      "Damper_Position_Command"
+     ]
+    },
+    {
+     "shape": "SAFLOW-SP",
+     "names": [
+      "SAFLOW-SP"
+     ],
+     "descriptions": [
+      "Airflow Setpoint"
+     ],
+     "classes": [
+      "Discharge_Air_Flow_Setpoint"
+     ]
+    },
+    {
+     "shape": "OCC-SCHEDULE",
+     "names": [
+      "OCC-SCHEDULE"
+     ],
+     "descriptions": [
+      "Occupancy Command (from AHU01 schedule)"
+     ],
+     "classes": [
+      "Occupancy_Command"
+     ]
+    },
+    {
+     "shape": "OCC-CLG-SP",
+     "names": [
+      "OCC-CLG-SP"
+     ],
+     "descriptions": [
+      "Occupied Cooling Setpoint"
+     ],
+     "classes": [
+      "Occupied_Cooling_Zone_Air_Temperature_Setpoint"
+     ]
+    },
+    {
+     "shape": "OCC-HTG-SP",
+     "names": [
+      "OCC-HTG-SP"
+     ],
+     "descriptions": [
+      "Occupied Heating Setpoint"
+     ],
+     "classes": [
+      "Occupied_Heating_Zone_Air_Temperature_Setpoint"
+     ]
+    },
+    {
+     "shape": "UNOCC-CLG-SP",
+     "names": [
+      "UNOCC-CLG-SP"
+     ],
+     "descriptions": [
+      "Unoccupied Cooling Setpoint"
+     ],
+     "classes": [
+      "Unoccupied_Cooling_Zone_Air_Temperature_Setpoint"
+     ]
+    },
+    {
+     "shape": "UNOCC-HTG-SP",
+     "names": [
+      "UNOCC-HTG-SP"
+     ],
+     "descriptions": [
+      "Unoccupied Heating Setpoint"
+     ],
+     "classes": [
+      "Unoccupied_Heating_Zone_Air_Temperature_Setpoint"
+     ]
+    },
+    {
+     "shape": "HTG-E",
+     "names": [
+      "HTG-E"
+     ],
+     "descriptions": [
+      "Electric Heat Enable"
+     ],
+     "classes": [
+      "Heating_Enable_Command"
+     ]
+    },
+    {
+     "shape": "HTG-O",
+     "names": [
+      "HTG-O"
+     ],
+     "descriptions": [
+      "Electric Heat Output (SCR)"
+     ],
+     "classes": [
+      "Heating_Command"
+     ]
+    }
+   ],
+   "source": "test_packages/troop_d/4_controls_submittal.pdf pages [15]; classes: data/ground_truth/troop_d/points.csv td-VAVE01"
+  },
+  {
+   "id": "minisplit_points",
+   "pages": [
+    19
+   ],
+   "tags": {},
+   "terms": [
+    {
+     "shape": "RUN-S",
+     "names": [
+      "RUN-S"
+     ],
+     "descriptions": [
+      "Unit Run Status"
+     ],
+     "classes": [
+      "Run_Status"
+     ]
+    },
+    {
+     "shape": "ZN-T",
+     "names": [
+      "ZN-T"
+     ],
+     "descriptions": [
+      "Room Temperature"
+     ],
+     "classes": [
+      "Zone_Air_Temperature_Sensor"
+     ]
+    },
+    {
+     "shape": "MODE",
+     "names": [
+      "MODE"
+     ],
+     "descriptions": [
+      "Operating Mode"
+     ],
+     "classes": [
+      "Mode_Status"
+     ]
+    },
+    {
+     "shape": "FLT-A",
+     "names": [
+      "FLT-A"
+     ],
+     "descriptions": [
+      "Unit Fault"
+     ],
+     "classes": [
+      "Fault_Status"
+     ]
+    }
+   ],
+   "source": "test_packages/troop_d/4_controls_submittal.pdf pages [20]; classes: data/ground_truth/troop_d/points.csv td-MS01"
+  }
+ ]
+}

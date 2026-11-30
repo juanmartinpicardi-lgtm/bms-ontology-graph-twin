@@ -1,0 +1,877 @@
+{
+ "job": "schedule_layout",
+ "sets": [
+  "troop_d"
+ ],
+ "built_by": "scoring/job_cases.py build_schedule_layout",
+ "about": "Each Troop D schedule on M-401 holding units of the answer key: the values each row must give (equipment.csv attrs, the generator's record of M-401) once a layout is applied to it.",
+ "cases": [
+  {
+   "id": "vav_terminal_unit_schedule",
+   "title": "VAV TERMINAL UNIT SCHEDULE",
+   "page": 0,
+   "rows": [
+    {
+     "tag": "VAV01",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 685,
+      "min_cfm": 125
+     },
+     "unit": "td-VAV01"
+    },
+    {
+     "tag": "VAV02",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 140,
+      "min_cfm": 40
+     },
+     "unit": "td-VAV02"
+    },
+    {
+     "tag": "VAV03",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 635,
+      "min_cfm": 125
+     },
+     "unit": "td-VAV03"
+    },
+    {
+     "tag": "VAV04",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 310,
+      "min_cfm": 65
+     },
+     "unit": "td-VAV04"
+    },
+    {
+     "tag": "VAV05",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 300,
+      "min_cfm": 65
+     },
+     "unit": "td-VAV05"
+    },
+    {
+     "tag": "VAV06",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 85,
+      "min_cfm": 40
+     },
+     "unit": "td-VAV06"
+    },
+    {
+     "tag": "VAV07",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 375,
+      "min_cfm": 90
+     },
+     "unit": "td-VAV07"
+    },
+    {
+     "tag": "VAV08",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 290,
+      "min_cfm": 65
+     },
+     "unit": "td-VAV08"
+    },
+    {
+     "tag": "VAV09",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 130,
+      "min_cfm": 40
+     },
+     "unit": "td-VAV09"
+    },
+    {
+     "tag": "VAV10",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 325,
+      "min_cfm": 65
+     },
+     "unit": "td-VAV10"
+    },
+    {
+     "tag": "VAV11",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 280,
+      "min_cfm": 65
+     },
+     "unit": "td-VAV11"
+    },
+    {
+     "tag": "VAV12",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 335,
+      "min_cfm": 65
+     },
+     "unit": "td-VAV12"
+    },
+    {
+     "tag": "VAV13",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 210,
+      "min_cfm": 40
+     },
+     "unit": "td-VAV13"
+    },
+    {
+     "tag": "VAV14",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 410,
+      "min_cfm": 90
+     },
+     "unit": "td-VAV14"
+    },
+    {
+     "tag": "VAV15",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 310,
+      "min_cfm": 65
+     },
+     "unit": "td-VAV15"
+    },
+    {
+     "tag": "VAV16",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 185,
+      "min_cfm": 40
+     },
+     "unit": "td-VAV16"
+    },
+    {
+     "tag": "VAV17",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 540,
+      "min_cfm": 125
+     },
+     "unit": "td-VAV17"
+    },
+    {
+     "tag": "VAV18",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 13,
+      "cooling_cfm": 945,
+      "min_cfm": 200
+     },
+     "unit": "td-VAV18"
+    },
+    {
+     "tag": "VAV19",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 520,
+      "min_cfm": 125
+     },
+     "unit": "td-VAV19"
+    },
+    {
+     "tag": "VAVE01",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 305,
+      "min_cfm": 85,
+      "heating_cfm": 85,
+      "heat_kw": 3
+     },
+     "unit": "td-VAVE01"
+    },
+    {
+     "tag": "VAVE02",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 540,
+      "min_cfm": 140,
+      "heating_cfm": 140,
+      "heat_kw": 4
+     },
+     "unit": "td-VAVE02"
+    },
+    {
+     "tag": "VAVE03",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 330,
+      "min_cfm": 85,
+      "heating_cfm": 85,
+      "heat_kw": 4
+     },
+     "unit": "td-VAVE03"
+    },
+    {
+     "tag": "VAVE04",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 210,
+      "min_cfm": 55,
+      "heating_cfm": 55,
+      "heat_kw": 2.5
+     },
+     "unit": "td-VAVE04"
+    },
+    {
+     "tag": "VAVE05",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 270,
+      "min_cfm": 85,
+      "heating_cfm": 85,
+      "heat_kw": 3
+     },
+     "unit": "td-VAVE05"
+    },
+    {
+     "tag": "VAVE06",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 345,
+      "min_cfm": 85,
+      "heating_cfm": 85,
+      "heat_kw": 4
+     },
+     "unit": "td-VAVE06"
+    },
+    {
+     "tag": "VAVE07",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 15,
+      "cooling_cfm": 1170,
+      "min_cfm": 300,
+      "heating_cfm": 300,
+      "heat_kw": 15
+     },
+     "unit": "td-VAVE07"
+    },
+    {
+     "tag": "VAVE08",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 705,
+      "min_cfm": 215,
+      "heating_cfm": 215,
+      "heat_kw": 10
+     },
+     "unit": "td-VAVE08"
+    },
+    {
+     "tag": "VAVE09",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 15,
+      "cooling_cfm": 1140,
+      "min_cfm": 300,
+      "heating_cfm": 300,
+      "heat_kw": 11
+     },
+     "unit": "td-VAVE09"
+    },
+    {
+     "tag": "VAVE10",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 15,
+      "cooling_cfm": 945,
+      "min_cfm": 225,
+      "heating_cfm": 225,
+      "heat_kw": 11
+     },
+     "unit": "td-VAVE10"
+    },
+    {
+     "tag": "VAVE11",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 420,
+      "min_cfm": 125,
+      "heating_cfm": 125,
+      "heat_kw": 6
+     },
+     "unit": "td-VAVE11"
+    },
+    {
+     "tag": "VAVE12",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 15,
+      "cooling_cfm": 510,
+      "min_cfm": 155,
+      "heating_cfm": 155,
+      "heat_kw": 8
+     },
+     "unit": "td-VAVE12"
+    },
+    {
+     "tag": "VAVE13",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 900,
+      "min_cfm": 225,
+      "heating_cfm": 225,
+      "heat_kw": 11
+     },
+     "unit": "td-VAVE13"
+    },
+    {
+     "tag": "VAVE14",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 10,
+      "cooling_cfm": 665,
+      "min_cfm": 190,
+      "heating_cfm": 190,
+      "heat_kw": 8.5
+     },
+     "unit": "td-VAVE14"
+    },
+    {
+     "tag": "VAVE15",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 15,
+      "cooling_cfm": 550,
+      "min_cfm": 165,
+      "heating_cfm": 165,
+      "heat_kw": 8
+     },
+     "unit": "td-VAVE15"
+    },
+    {
+     "tag": "VAVE16",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 15,
+      "cooling_cfm": 2145,
+      "min_cfm": 575,
+      "heating_cfm": 575,
+      "heat_kw": 24
+     },
+     "unit": "td-VAVE16"
+    },
+    {
+     "tag": "VAVE17",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 15,
+      "cooling_cfm": 1620,
+      "min_cfm": 425,
+      "heating_cfm": 425,
+      "heat_kw": 17
+     },
+     "unit": "td-VAVE17"
+    },
+    {
+     "tag": "VAVE18",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 15,
+      "cooling_cfm": 1620,
+      "min_cfm": 425,
+      "heating_cfm": 425,
+      "heat_kw": 17
+     },
+     "unit": "td-VAVE18"
+    },
+    {
+     "tag": "VAVE19",
+     "want": {
+      "make": "Krueger",
+      "model": "LMHS",
+      "inlet": 15,
+      "cooling_cfm": 2060,
+      "min_cfm": 2060,
+      "heating_cfm": 2060,
+      "heat_kw": 24
+     },
+     "unit": "td-VAVE19"
+    }
+   ],
+   "source": "test_packages/troop_d/2_equipment_schedules.pdf sheet M-401, 'VAV TERMINAL UNIT SCHEDULE'; values: data/ground_truth/troop_d/equipment.csv attrs"
+  },
+  {
+   "id": "fan_powered_vav_terminal_unit_schedule",
+   "title": "FAN POWERED VAV TERMINAL UNIT SCHEDULE",
+   "page": 0,
+   "rows": [
+    {
+     "tag": "FVAV01",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 1255,
+      "min_cfm": 380,
+      "heating_cfm": 620,
+      "heat_kw": 10.5
+     },
+     "unit": "td-FVAV01"
+    },
+    {
+     "tag": "FVAV02",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 7,
+      "cooling_cfm": 1815,
+      "min_cfm": 550,
+      "heating_cfm": 900,
+      "heat_kw": 14
+     },
+     "unit": "td-FVAV02"
+    },
+    {
+     "tag": "FVAV03",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 755,
+      "min_cfm": 230,
+      "heating_cfm": 390,
+      "heat_kw": 9
+     },
+     "unit": "td-FVAV03"
+    },
+    {
+     "tag": "FVAV04",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 890,
+      "min_cfm": 270,
+      "heating_cfm": 445,
+      "heat_kw": 10
+     },
+     "unit": "td-FVAV04"
+    },
+    {
+     "tag": "FVAV05",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 7,
+      "cooling_cfm": 1530,
+      "min_cfm": 460,
+      "heating_cfm": 765,
+      "heat_kw": 17
+     },
+     "unit": "td-FVAV05"
+    },
+    {
+     "tag": "FVAV06",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 7,
+      "cooling_cfm": 2240,
+      "min_cfm": 680,
+      "heating_cfm": 1110,
+      "heat_kw": 17
+     },
+     "unit": "td-FVAV06"
+    },
+    {
+     "tag": "FVAV07",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 665,
+      "min_cfm": 200,
+      "heating_cfm": 330,
+      "heat_kw": 8
+     },
+     "unit": "td-FVAV07"
+    },
+    {
+     "tag": "FVAV08",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 1085,
+      "min_cfm": 330,
+      "heating_cfm": 540,
+      "heat_kw": 10
+     },
+     "unit": "td-FVAV08"
+    },
+    {
+     "tag": "FVAV09",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 810,
+      "min_cfm": 250,
+      "heating_cfm": 400,
+      "heat_kw": 9
+     },
+     "unit": "td-FVAV09"
+    },
+    {
+     "tag": "FVAV10",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 1360,
+      "min_cfm": 410,
+      "heating_cfm": 680,
+      "heat_kw": 10
+     },
+     "unit": "td-FVAV10"
+    },
+    {
+     "tag": "FVAV11",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 950,
+      "min_cfm": 285,
+      "heating_cfm": 475,
+      "heat_kw": 10
+     },
+     "unit": "td-FVAV11"
+    },
+    {
+     "tag": "FVAV12",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 1240,
+      "min_cfm": 380,
+      "heating_cfm": 610,
+      "heat_kw": 10
+     },
+     "unit": "td-FVAV12"
+    },
+    {
+     "tag": "FVAV13",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 1240,
+      "min_cfm": 380,
+      "heating_cfm": 610,
+      "heat_kw": 10
+     },
+     "unit": "td-FVAV13"
+    },
+    {
+     "tag": "FVAV14",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 7,
+      "cooling_cfm": 2520,
+      "min_cfm": 760,
+      "heating_cfm": 1255,
+      "heat_kw": 19
+     },
+     "unit": "td-FVAV14"
+    },
+    {
+     "tag": "FVAV15",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 7,
+      "cooling_cfm": 2800,
+      "min_cfm": 840,
+      "heating_cfm": 360,
+      "heat_kw": 14
+     },
+     "unit": "td-FVAV15"
+    },
+    {
+     "tag": "FVAV16",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 825,
+      "min_cfm": 250,
+      "heating_cfm": 410,
+      "heat_kw": 9
+     },
+     "unit": "td-FVAV16"
+    },
+    {
+     "tag": "FVAV17",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 1190,
+      "min_cfm": 360,
+      "heating_cfm": 590,
+      "heat_kw": 10
+     },
+     "unit": "td-FVAV17"
+    },
+    {
+     "tag": "FVAV18",
+     "want": {
+      "make": "Krueger",
+      "model": "KQFP",
+      "unit_size": 4,
+      "cooling_cfm": 1190,
+      "min_cfm": 360,
+      "heating_cfm": 590,
+      "heat_kw": 10
+     },
+     "unit": "td-FVAV18"
+    }
+   ],
+   "source": "test_packages/troop_d/2_equipment_schedules.pdf sheet M-401, 'FAN POWERED VAV TERMINAL UNIT SCHEDULE'; values: data/ground_truth/troop_d/equipment.csv attrs"
+  },
+  {
+   "id": "air_cooled_chiller_schedule",
+   "title": "AIR COOLED CHILLER SCHEDULE",
+   "page": 0,
+   "rows": [
+    {
+     "tag": "CH01a",
+     "want": {
+      "make": "York",
+      "model": "YLAA0070SJ46XFB",
+      "tons": 70,
+      "gpm": 105.9,
+      "ewt_f": 58,
+      "lwt_f": 42
+     },
+     "unit": "td-CH01a"
+    },
+    {
+     "tag": "CH01b",
+     "want": {
+      "make": "York",
+      "model": "YLAA0070SJ46XFB",
+      "tons": 70,
+      "gpm": 105.9,
+      "ewt_f": 58,
+      "lwt_f": 42
+     },
+     "unit": "td-CH01b"
+    }
+   ],
+   "source": "test_packages/troop_d/2_equipment_schedules.pdf sheet M-401, 'AIR COOLED CHILLER SCHEDULE'; values: data/ground_truth/troop_d/equipment.csv attrs"
+  },
+  {
+   "id": "vrf_mini_split_system_schedule",
+   "title": "VRF - MINI-SPLIT SYSTEM SCHEDULE",
+   "page": 0,
+   "rows": [
+    {
+     "tag": "MS01",
+     "want": {
+      "make": "LG",
+      "outdoor_model": "KUSXB181A",
+      "indoor_model": "KNUDB181A"
+     },
+     "unit": "td-MS01"
+    },
+    {
+     "tag": "MS02",
+     "want": {
+      "make": "LG",
+      "outdoor_model": "KUSXB181A",
+      "indoor_model": "KNUDB181A"
+     },
+     "unit": "td-MS02"
+    },
+    {
+     "tag": "MS03",
+     "want": {
+      "make": "LG",
+      "outdoor_model": "KSUXA421A",
+      "indoor_model": "KNSCB421A"
+     },
+     "unit": "td-MS03"
+    }
+   ],
+   "source": "test_packages/troop_d/2_equipment_schedules.pdf sheet M-401, 'VRF - MINI-SPLIT SYSTEM SCHEDULE'; values: data/ground_truth/troop_d/equipment.csv attrs"
+  },
+  {
+   "id": "unit_heater_schedule",
+   "title": "UNIT HEATER SCHEDULE",
+   "page": 0,
+   "rows": [
+    {
+     "tag": "UH01",
+     "want": {
+      "kw": 6.0
+     },
+     "unit": "td-UH01"
+    },
+    {
+     "tag": "UH02",
+     "want": {
+      "kw": 6.0
+     },
+     "unit": "td-UH02"
+    },
+    {
+     "tag": "UH03",
+     "want": {
+      "kw": 6.0
+     },
+     "unit": "td-UH03"
+    },
+    {
+     "tag": "UH04",
+     "want": {
+      "kw": 10.0
+     },
+     "unit": "td-UH04"
+    },
+    {
+     "tag": "UH05",
+     "want": {
+      "kw": 10.0
+     },
+     "unit": "td-UH05"
+    }
+   ],
+   "source": "test_packages/troop_d/2_equipment_schedules.pdf sheet M-401, 'UNIT HEATER SCHEDULE'; values: data/ground_truth/troop_d/equipment.csv attrs"
+  },
+  {
+   "id": "air_handling_unit_schedule",
+   "title": "AIR HANDLING UNIT SCHEDULE",
+   "page": 0,
+   "rows": [
+    {
+     "tag": "AHU01",
+     "want": {
+      "make": "Temtrol",
+      "supply_cfm": 34000,
+      "outside_cfm": 8500,
+      "exhaust_cfm": 17000,
+      "preheat_kw": 178.3,
+      "cooling_mbh": 1367.2,
+      "chw_gpm": 183.0
+     },
+     "unit": "td-AHU01"
+    }
+   ],
+   "source": "test_packages/troop_d/2_equipment_schedules.pdf sheet M-401, 'AIR HANDLING UNIT SCHEDULE'; values: data/ground_truth/troop_d/equipment.csv attrs"
+  },
+  {
+   "id": "mechanical_pump_schedule",
+   "title": "MECHANICAL PUMP SCHEDULE",
+   "page": 0,
+   "rows": [
+    {
+     "tag": "CWP01",
+     "want": {
+      "make": "Bell & Gossett",
+      "model": "1510-2BD",
+      "gpm": 183,
+      "head_ft": 75,
+      "hp": 7.5
+     },
+     "unit": "td-CWP01"
+    },
+    {
+     "tag": "CWP02",
+     "want": {
+      "make": "Bell & Gossett",
+      "model": "1510-2BD",
+      "gpm": 183,
+      "head_ft": 75,
+      "hp": 7.5
+     },
+     "unit": "td-CWP02"
+    }
+   ],
+   "source": "test_packages/troop_d/2_equipment_schedules.pdf sheet M-401, 'MECHANICAL PUMP SCHEDULE'; values: data/ground_truth/troop_d/equipment.csv attrs"
+  }
+ ]
+}

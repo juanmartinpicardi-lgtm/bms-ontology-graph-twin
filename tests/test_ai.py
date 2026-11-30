@@ -308,9 +308,16 @@ def test_invalid_json_escalates_then_fails_when_every_model_fails():
     assert [r[0] for r in rows] == [0, 1]  # the first call's output was not JSON; the second failed the schema
 
 
-def test_planned_jobs_fail_clearly():
+def test_planned_jobs_fail_clearly(monkeypatch):
+    # every job of jobs.py is built since Q1 (each has a bake-off): a planned one still fails clearly
+    from dataclasses import replace
+    monkeypatch.setitem(JOBS, "schedule_layout", replace(JOBS["schedule_layout"], status="planned", prompt=None))
     with pytest.raises(ModelError, match="planned"):
-        run_job("schedule_layout", {}, router=router())  # plan_meaning is built since W6
+        run_job("schedule_layout", {}, router=router())
+
+
+def test_every_job_is_built():
+    assert [j.id for j in JOBS.values() if j.status != "built" or not j.prompt] == []
 
 
 # mapper ----------------------------------------------------------------------------------------------------------
