@@ -1,0 +1,111 @@
+/* Memory pages (D5): the why-and-how box, entries, the save-as-rule line, the consent card. */
+.why-box {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 6px 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--violet-soft);
+  background: color-mix(in srgb, var(--violet-soft) 55%, var(--surface));
+  border-radius: var(--r-lg);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  margin-bottom: 16px;
+}
+.why-box b {
+  color: var(--text);
+  display: block;
+  margin-bottom: 2px;
+}
+@media (max-width: 760px) {
+  .why-box {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mem-scope {
+  margin-bottom: 18px;
+}
+.mem-scope-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.mem-entry {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  margin-bottom: 6px;
+}
+.mem-entry.paused {
+  opacity: 0.72;
+  border-style: dashed;
+}
+.mem-entry.open {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-sm);
+}
+.mem-entry-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 9px 12px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+.mem-entry-row:hover {
+  background: var(--surface-2);
+}
+.mem-entry-body {
+  padding: 4px 12px 12px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mem-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: var(--fs-xs);
+  color: var(--mute);
+  margin-top: 3px;
+}
+
+.ask-line {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: var(--r);
+  flex-wrap: wrap;
+}
+
+.consent {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px));
+  padding: 16px 18px;
+  z-index: 60;
+  box-shadow: 0 10px 30px rgba(16, 24, 40, 0.18);
+}
+
+.jrow {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.jrow.hl {
+  background: var(--accent-soft);
+}

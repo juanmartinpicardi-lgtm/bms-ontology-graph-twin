@@ -692,6 +692,36 @@ def _set_author() -> None:
     st.session_state["author"] = st.session_state["_author_input"].strip()
 
 
+MEMORY_WHY = ("Memory learns from your work so the same fix is never made twice, and each building costs less "
+              "than the last. It asks before saving a rule, and you can see and change everything it knows.")
+
+
+def _recording_toggle(author: str) -> None:
+    """Recording on or off for this person (journal.py): their answers, reviews and questions to the agent."""
+    from projectmodel import journal
+    on = journal.recording(get_store(), author)
+    st.session_state["_recording"] = on
+    st.toggle("Record my work for memory", key="_recording",
+              on_change=lambda: journal.set_consent(get_store(), author, st.session_state["_recording"]),
+              help=MEMORY_WHY + " Your journal is yours: see it, delete entries, or switch this off at any time.")
+
+
+@st.dialog("May we record your work?")
+def _consent_dialog(author: str) -> None:
+    """Asked once per person (journal.ask_consent): yes records every action and decision in their journal."""
+    from projectmodel import journal
+    st.markdown(f"{MEMORY_WHY}\n\nWith your yes, {author}, each review decision, setup answer and question to "
+                "the agent goes into your own journal. Only you see it in full; you can delete entries or switch "
+                "recording off from your name at the top right.")
+    with st.container(horizontal=True):
+        if st.button("Yes, record my work", type="primary"):
+            journal.set_consent(get_store(), author, True)
+            st.rerun()
+        if st.button("No"):
+            journal.set_consent(get_store(), author, False)
+            st.rerun()
+
+
 def _ai_today() -> tuple[int, float]:
     row = get_store().conn.execute("SELECT count(*), coalesce(sum(cost_usd), 0) FROM llm_calls "
                                    "WHERE created_at >= date('now')").fetchone()
@@ -735,6 +765,13 @@ def top_tools(agent: bool = True) -> None:
                           help="Recorded with your notes, answers and confirmations, and used by the agent to "
                                "remember what you told it.")
             st.caption("There are no accounts yet: the name stays with this browser tab.")
+            if author:
+                _recording_toggle(author)
+    if author and not st.session_state.get("_consent_shown"):
+        from projectmodel import journal
+        if journal.ask_consent(get_store(), author):
+            st.session_state["_consent_shown"] = True
+            _consent_dialog(author)
 
 
 def _pick_project() -> None:

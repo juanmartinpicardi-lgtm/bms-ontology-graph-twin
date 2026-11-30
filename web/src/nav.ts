@@ -1,7 +1,7 @@
 // The left menu: the same pages as the Streamlit app (src/projectmodel/app/main.py), in the same groups. Pages that
 // have moved open here; the others say so and open in the current app until they move (`later`).
 import {
-  Bot, BookOpen, Box, FileOutput, Building2, CheckCheck, CircleCheckBig, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
+  Bot, BookOpen, Box, Brain, FileOutput, Building2, CheckCheck, CircleCheckBig, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
   Network, Orbit, Package, Plus, Route, Shapes, Sparkles, StickyNote, Table2, Users, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
 
@@ -40,9 +40,11 @@ export const PROJECT_PAGES: Item[] = [
   { key: "outputs", title: "Outputs", icon: FileOutput, hint: "Every file to ship, in the contractor's format, with what is still unconfirmed" },
   { key: "notes", title: "Notes", icon: StickyNote, later: "Notes" },
   { key: "project-tribal", title: "Tribal knowledge", icon: Users, later: "project-tribal-knowledge" },
+  { key: "memory", title: "Memory", icon: Brain, hint: "What applies here and what this project taught" },
 ];
 
 export const SHARED: Item[] = [
+  { key: "memory", title: "Memory", icon: Brain, hint: "What the app learned from your work, for every project" },
   { key: "km", title: "Knowledge model", icon: BookOpen, later: "Knowledge_model" },
   { key: "tribal", title: "Tribal knowledge", icon: Users, later: "tribal-knowledge" },
   { key: "equipment-library", title: "Equipment library", icon: Package, later: "equipment-library", hint: "OEM equipment and their point lists, shared by every project" },

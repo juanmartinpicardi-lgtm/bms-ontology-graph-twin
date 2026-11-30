@@ -340,6 +340,18 @@ what they call.
 Tables `journal_consent`, `episodes`, `episodes_fts` sit apart from the graph tables, so the Postgres layer (F1) can
 move them on their own. Rules saved for everywhere live in `knowledge/skills/global/learned-conventions-global/`.
 
+**Built in D5 (pages and triggers, 30 Nov 2026, wave 5).** The face of the engine above, in the React app.
+
+| Part | Where | What it does |
+|---|---|---|
+| Memory page (M2) | `web/src/memory/MemoryPage.tsx`, left menu › Shared knowledge › Memory | Tabs Rules, Remembered (with Teach), Skills, Pending, Activity, Your journal. Each entry: words, scope, who taught it, evidence (click through to the review fix or the journal episode), times used, Edit / Pause / Forget. A why-and-how box on top |
+| Project Memory | `web/src/memory/ProjectMemory.tsx`, project tab Memory | What waits for a decision here, what this project taught, what applies here (global down to the site), activity. "Read this project's tribal knowledge" runs `curator.learn_from_notes` and `learn_from_conventions`. Tribal knowledge pages are unchanged |
+| Consent (M4) | `web/src/memory/Consent.tsx`; Streamlit `shell.py` (dialog, plus a toggle under your name) | Asked once per person; nothing is recorded before a yes. The journal tab lists, searches and deletes the person's own episodes, and switches recording off |
+| Triggers | `api/review.py`, `api/setup.py` (answers, bulk accept, publish), `api/agent.py` (already), Streamlit setup (`attach`) | Every action lands in the journal; review and setup answers return `asks`, shown inline by `<SaveAsRule>` |
+| Used rule X | `web/src/memory/UsedRules.tsx` in the tree's provenance and on setup facts; `GET /api/memory/rules/used` | A fact's provenance ref (`<scope>:<id>`) in words, linked to the rule |
+| Hook for D3 and D4 | `memory_hooks.action` (Python), `POST /api/memory/episodes` + `recordAction` / `useSaveAsRule` / `<SaveAsRule>` (React) | One call records an action and returns the asks it touched; `rule: {area, when, then}` makes it a signed edit, so the same edit twice asks "Save this as a rule?". `memory.edit_rules(project, area)` reads the saved ones back |
+| API | `api/memory.py` | Routes listed in its docstring |
+
 Measures, added to the score report: corrections per 1,000 points on each new building (should fall), share of
 facts read by rules rather than models (should rise), proposals approved vs rejected, entries reverted.
 
