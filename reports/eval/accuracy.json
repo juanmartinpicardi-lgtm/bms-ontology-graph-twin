@@ -231,10 +231,10 @@
     "opus_pct": 86.4,
     "gemini_best": "argon",
     "gemini_pct": 84.4,
-    "switch": true,
+    "switch": false,
     "default_today": "argon",
     "keep": "opus",
-    "says": "Switch to opus: 86.4 vs 84.4 for argon (+2.0 points). Rules alone (86.5) beat every model here, so the model choice changes no delivered class.",
+    "says": "Keep opus: opus leads argon (86.4 vs 84.4), but no model is delivered here. The app runs argon today (84.4): opus is better. Rules alone (86.5) beat every model here, so the model choice changes no delivered class.",
     "rows": {
      "opus": 86.4,
      "vote:opus+argon": 84.4,
@@ -937,8 +937,6 @@
   },
   "note": "Troop D's setup: point classes, sequences, and one building's floor plans. A vote costs both of its models; for the floor plans (no vote) it counts the dearer member."
  },
- "switch_to_opus": [
-  "point_class:alpha/names_paths"
- ],
+ "switch_to_opus": [],
  "baseline": "2026-11-28"
 }
