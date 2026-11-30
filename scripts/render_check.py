@@ -150,7 +150,7 @@ def critique(name: str, shots: list[Path], model: str, store: Store) -> dict:
     content = [{"type": "text", "text": PROMPT.format(real=REAL.get(name, name), refs=ref_text)}]
     content += [image_block(p) for p in shots + refs]
     req = ModelRequest(system="You are a senior HVAC engineer and 3D artist. Be specific and short.",
-                       messages=[{"role": "user", "content": content}], max_tokens=4000, json_schema=SCHEMA)
+                       messages=[{"role": "user", "content": content}], max_tokens=8000, json_schema=SCHEMA)
     resp = default_router().call(model, req, job="render_check", prompt=f"render_check:{name}", store=store)
     return {**(resp.json or {}), "model": model, "cost_usd": resp.cost_usd, "latency_s": resp.latency_s,
             "references": [str(p.relative_to(ROOT)) for p in refs]}
