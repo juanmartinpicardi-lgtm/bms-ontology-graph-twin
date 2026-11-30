@@ -113,6 +113,22 @@ def test_add_heat_exchanger_waits_then_confirm_applies(s, km, tools):
     assert sorted(e["action"] for e in eps) == ["confirm", "propose"]
 
 
+def test_the_same_edit_confirmed_twice_asks_to_save_a_rule(s, km, tools, library_copy):
+    """D5: a confirmed proposal is a signed edit (by class), so the second identical one asks "save as a rule?"."""
+    first = pr.propose_swap_model(s, km, tools, P, "CH-1", "York", "YLAA0070SJ46XFB", person=ME)
+    assert pr.rule_of(first) == {"area": "equipment_model", "when": {"class": ["Chiller"]},
+                                 "then": {"make": "York", "model": "YLAA0070SJ46XFB"}}
+    assert pr.decide(s, km, P, first["id"], "confirm", ME)["asks"] == []
+    second = pr.propose_swap_model(s, km, tools, P, "CH-2", "York", "YLAA0070SJ46XFB", person=ME)
+    done = pr.decide(s, km, P, second["id"], "confirm", ME)
+    assert done["asks"] and actions.card(done)["asks"] == done["asks"]
+    # a rejection teaches nothing
+    third = pr.propose_swap_model(s, km, tools, P, "CH-3", "York", "YLAA0070SJ46XFB", person=ME)
+    assert pr.decide(s, km, P, third["id"], "reject", ME)["asks"] == []
+    ep = journal.episodes(s, person=ME, kind="edit", action="confirm")[0]
+    assert ep["detail"]["rule"]["area"] == "equipment_model"
+
+
 def test_swap_chillers_checks_the_library_and_files_an_entry(s, km, tools, library_copy):
     p = pr.propose_swap_model(s, km, tools, P, "the chillers", "Carrier", "30XV", person=ME)
     assert [o["op"] for o in p["ops"]] == ["set_attrs"] * 3

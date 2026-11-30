@@ -117,6 +117,7 @@ export interface Fact {
   ask: { q: string; field?: string; options: { value: any; label: string }[]; spot?: boolean; said?: string } | null;
   status: Status;
   decided?: string | null;
+  rules?: string[]; // saved rules that set it ("<scope>:<id>"), shown as "used rule X" (D5)
 }
 
 export interface SetupStep {
@@ -205,4 +206,5 @@ export interface ProposalCard {
   decided_by?: string | null;
   decided_via?: string | null;
   heard?: string | null;
+  asks?: import("../memory/api").Ask[];   // D5 "Save this as a rule?" the decision touched
 }

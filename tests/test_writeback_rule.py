@@ -41,8 +41,8 @@ def test_roadmap_lists_the_delivery_wave():
     assert all(i in roadmap.BY_ID for i in want)
     assert {roadmap.BY_ID[i]["wave"] for i in want} == {4}
     status = {i: roadmap.BY_ID[i]["status"] for i in want}
-    assert status["D0"] == "done"
-    assert all(status[i] == "doing" for i in ("F1", "Q1", "D1", "D2", "D4", "D5", "D6", "D7"))
+    assert status["D0"] == "done" and status["D5"] == "done"   # D5: engine (wave 4), pages and triggers (wave 5)
+    assert all(status[i] == "doing" for i in ("F1", "Q1", "D1", "D2", "D4", "D6", "D7"))
     assert all(status[i] in ("next", "later") for i in ("D3", "D8", "D9", "D10", "D11", "D12"))
     assert all(roadmap.BY_ID[i]["plain"] for i in want)
     assert {p["wave"] for p in roadmap.PACKAGES} <= set(roadmap.WAVES)

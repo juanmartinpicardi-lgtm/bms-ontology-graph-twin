@@ -1,10 +1,13 @@
 // What the agent's actions look like in the dock (D4): a receipt per screen action with Undo, a Confirm card per
 // edit proposal, and a document opened over the page.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, CircleAlert, ExternalLink, Mic, Undo2, X } from "lucide-react";
 import { pp, send } from "../api/client";
 import type { ProposalCard } from "../api/types";
 import { Spinner } from "../ui";
+import { useSaveAsRule } from "../memory/api";
+import { SaveAsRule } from "../memory/SaveAsRule";
+import "../memory/memory.css";
 import type { ActionReceipt } from "./actions";
 
 export function ReceiptLine({ r, onUndo }: { r: ActionReceipt; onUndo: (r: ActionReceipt) => void }) {
@@ -28,6 +31,8 @@ const KIND: Record<string, string> = { add: "Add", remove: "Remove", swap_model:
 export function ProposalView({ p, onDecided }: { p: ProposalCard; onDecided: (p: ProposalCard) => void }) {
   const [busy, setBusy] = useState<"" | "confirm" | "reject">("");
   const [err, setErr] = useState("");
+  const rule = useSaveAsRule(); // D5: the same edit confirmed twice asks "Save this as a rule?"
+  useEffect(() => rule.take(p.asks), [p.asks, rule.take]);
   const decide = async (decision: "confirm" | "reject") => {
     setBusy(decision);
     setErr("");
@@ -65,6 +70,7 @@ export function ProposalView({ p, onDecided }: { p: ProposalCard; onDecided: (p:
           {p.decided_via === "text" && <> in the chat: “{p.heard}”</>}
         </div>
       )}
+      <SaveAsRule asks={rule.asks} onDone={rule.done} />
       {err && <div className="note bad small">{err}</div>}
     </div>
   );

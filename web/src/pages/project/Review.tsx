@@ -13,6 +13,9 @@ import { useApp, useKeys, usePublishScreen } from "../../state";
 import { Confidence, Empty, ErrorNote, Loading, Method, Popover } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { ProposalsPanel } from "../../dock/ProposalsPanel";
+import { type Ask, useSaveAsRule } from "../../memory/api";
+import { SaveAsRule } from "../../memory/SaveAsRule";
+import "../../memory/memory.css";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -48,6 +51,7 @@ export function Review() {
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<QueueItem[]>([]);
   const grid = useRef<GridApi<QueueItem> | null>(null);
+  const rule = useSaveAsRule(); // "Save this as a rule?" after a fix made twice (D5)
   const { data, error, isLoading } = useQuery({ queryKey: ["review", project], queryFn: () => get<Queue>(`${pp(project)}/review`) });
   const fixKind = picked.length && picked.every((p) => p.kind === "equipment") ? "equipment" : "point";
   const { data: classes } = useQuery({
@@ -60,10 +64,11 @@ export function Review() {
   usePublishScreen({ page: "review", title: "Review", project, selection: picked.slice(0, 20).map((p) => ({ kind: p.kind, id: p.id, label: p.label })) });
 
   const decide = useMutation({
-    mutationFn: (body: { action: string; ids?: string[]; class?: string }) => send<{ changed: number }>("POST", `${pp(project)}/review/decide`, body),
+    mutationFn: (body: { action: string; ids?: string[]; class?: string }) => send<{ changed: number; asks?: Ask[] }>("POST", `${pp(project)}/review/decide`, body),
     onSuccess: (r, body) => {
       const words: Record<string, string> = { accept: "Accepted", reject: "Rejected", fix: "Fixed", accept_agreed: "Accepted" };
       toast(`${words[body.action] ?? "Changed"} ${r.changed.toLocaleString()} ${r.changed === 1 ? "item" : "items"}${body.class ? ` as ${body.class}` : ""}.`);
+      rule.take(r.asks);
       grid.current?.deselectAll();
       setPicked([]);
       ["review", "project", "projects", "tree", "node"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
@@ -142,6 +147,7 @@ export function Review() {
               </button>
             )}
           </div>
+          {rule.asks.length > 0 && <div style={{ marginBottom: 10 }}><SaveAsRule asks={rule.asks} onDone={rule.done} /></div>}
           <div style={{ flex: 1, minHeight: 320 }}>
             <AgGridReact<QueueItem>
               theme={theme}

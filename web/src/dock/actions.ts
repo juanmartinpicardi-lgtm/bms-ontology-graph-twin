@@ -40,15 +40,18 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // pages ------------------------------------------------------------------------------------------------------------
 
-function pageItem(key: string): { item: Item; scope: "project" | "app" } | null {
-  const p = PROJECT_PAGES.find((i) => i.key === key);
-  if (p) return { item: p, scope: "project" };
-  const a = [...OVERVIEW, ...PROJECTS, ...SHARED].find((i) => i.key === key);
-  return a ? { item: a, scope: "app" } : null;
+// A key both menus have (memory): the project's page when a project is open, else the app's. "all-memory" is the
+// app's Memory page from inside a project.
+function pageItem(key: string, project?: string | null): { item: Item; scope: "project" | "app" } | null {
+  const appKey = key === "all-memory" ? "memory" : key;
+  const p = key === "all-memory" ? undefined : PROJECT_PAGES.find((i) => i.key === key);
+  const a = [...OVERVIEW, ...PROJECTS, ...SHARED].find((i) => i.key === appKey);
+  if (p && (project || !a)) return { item: p, scope: "project" };
+  return a ? { item: a, scope: "app" } : p ? { item: p, scope: "project" } : null;
 }
 
 function pagePath(key: string, project: string | null): string {
-  const found = pageItem(key);
+  const found = pageItem(key, project);
   if (!found) throw new Error(`no page “${key}” in this app yet`);
   const { item, scope } = found;
   if (scope === "project") {

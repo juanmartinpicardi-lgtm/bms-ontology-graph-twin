@@ -9,6 +9,7 @@ import { get, pp } from "../../api/client";
 import type { EdgeRow, NodeDetail, TreeItem } from "../../api/types";
 import { useApp, useKeys, usePublishScreen } from "../../state";
 import { Confidence, Empty, ErrorNote, Loading, Method, StatusBadge } from "../../ui";
+import { UsedRules } from "../../memory/UsedRules";
 import { useProjectId } from "./ProjectLayout";
 
 type Row = { item: TreeItem; depth: number; parent: string | null; hasKids: boolean };
@@ -211,6 +212,7 @@ function NodePanel({ project, id, onGo }: { project: string; id: string; onGo: (
           <dt>Method</dt><dd>{p.method}</dd>
           <dt>Revision</dt><dd>{p.revision}</dd>
           {p.sources && p.sources.length > 1 && (<><dt>Stated by</dt><dd>{p.sources.join(", ")}</dd></>)}
+          {data.attrs.convention && (<><dt>Rules</dt><dd><UsedRules refs={data.attrs.convention} /></dd></>)}
           {data.review && (<><dt>Decided</dt><dd>{data.review.action} by {data.review.by}{data.review.previous?.class ? ` (was ${data.review.previous.class})` : ""}</dd></>)}
           {data.aliases.length > 0 && (<><dt>Also named</dt><dd>{data.aliases.map((a) => `${a.value} (${a.scheme.replace("_", " ")})`).join(", ")}</dd></>)}
         </dl>

@@ -209,6 +209,7 @@ if not st.session_state.get("ab_started") or st.session_state.get("ab_slug") not
 
 slugs = [s["slug"] for s in existing]
 it = Intake(st.session_state["ab_slug"])
+it.attach(get_store(), st.session_state.get("author") or None)  # answers in the person's journal, once they agreed
 knowledge.apply(it)  # this building's own rules are the ones in force for everything below
 if st.session_state.get("ab_step") not in FLOW_IDS:
     st.session_state["ab_step"] = "locate" if not it.location else "plans"
@@ -1184,6 +1185,9 @@ def knowledge_step() -> None:
 
 def finish() -> None:
     project = publish(it, get_store())
+    from projectmodel import journal
+    journal.record(get_store(), "setup_published", st.session_state.get("author"), f"Published {it.name} as {project}",
+                   {"slug": it.slug}, project=project, action="published")
     set_project(project)
     st.session_state["ab_finished"] = project
 

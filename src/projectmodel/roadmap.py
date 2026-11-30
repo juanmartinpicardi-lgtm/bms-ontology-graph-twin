@@ -188,9 +188,9 @@ PACKAGES = [
                ("The six done-when commands and a spoken yes, on the real Live API", True),
                ("Within 2 s of the end of speech: median yes; not yet when a 3D view loads from cold", False),
                ("Plant view and the 3D views in the React shell (after D7 wave 5)", False)]},
-    {"id": "D5", "name": "Memory layer", "wave": 4, "status": "doing",
+    {"id": "D5", "name": "Memory layer", "wave": 4, "status": "done",
      "plain": "Every action is remembered once you agree; a fix made twice can be saved as a rule for the next "
-              "building. (Engine first.)"},
+              "building. The Memory pages show every entry, who taught it and where it was used."},
     {"id": "D6", "name": "Full system test with reports", "wave": 4, "status": "doing",
      "plain": "Test scenarios per system, from the sequences: expected against observed, with a cited report."},
     {"id": "D7", "name": "Frontier 3D and plant view", "wave": 4, "status": "doing",

@@ -18,6 +18,9 @@ import { Tree } from "./pages/project/Tree";
 import { Graph3D } from "./pages/project/Graph3D";
 import { Equipment } from "./pages/project/Equipment";
 import { Documents } from "./pages/project/Documents";
+import { MemoryPage } from "./memory/MemoryPage";
+import { ProjectMemory } from "./memory/ProjectMemory";
+import { ConsentAsk } from "./memory/Consent";
 
 // The data grid is large: it loads with the review page, not before.
 const Review = lazy(() => import("./pages/project/Review").then((m) => ({ default: m.Review })));
@@ -57,6 +60,8 @@ const router = createBrowserRouter([
       { path: "setup", element: <SetupHome /> },
       { path: "setup/:slug/:step?", element: <SetupBuilding /> },
       { path: "later/:page", element: <Later /> },
+      { path: "memory", element: <MemoryPage /> },
+      { path: "memory/journal/:eid", element: <MemoryPage /> },
       {
         path: "p/:site/:input",
         element: <ProjectLayout />,
@@ -68,6 +73,7 @@ const router = createBrowserRouter([
           { path: "equipment", element: <Equipment /> },
           { path: "review", element: <Suspense fallback={<Loading what="Opening the review" />}><Review /></Suspense> },
           { path: "documents", element: <Documents /> },
+          { path: "memory", element: <ProjectMemory /> },
           { path: "later/:page", element: <Later /> },
         ],
       },
@@ -82,6 +88,7 @@ createRoot(document.getElementById("root")!).render(
       <AppState>
         <RouterProvider router={router} />
         <Toasts />
+        <ConsentAsk />
       </AppState>
     </QueryClientProvider>
   </StrictMode>,

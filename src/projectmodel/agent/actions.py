@@ -41,7 +41,9 @@ PAGES = {
     "how": "How it works", "architecture": "Architecture", "ontology": "Ontology", "roadmap": "Roadmap",
     "complete": "Complete graph", "tour": "Agent tour", "km": "Knowledge model", "tribal": "Shared tribal knowledge",
     "equipment-library": "Equipment library",
-}  # the menu's pages (web/src/nav.ts); the plant view, memory, journal and outputs join when they have a React page
+    "memory": "Memory: what applies here and what this project taught (the app-wide page when no project is open)",
+    "all-memory": "Memory for every project: what the app learned from your work",
+}  # the menu's pages (web/src/nav.ts); the plant view and outputs join when they have a React page
 PRESETS = ["hero", "front", "top", "side", "back", "iso", "fit", "air", "water", "reset"]
 
 _T = {"type": "string"}
