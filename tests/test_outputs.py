@@ -403,3 +403,20 @@ def test_troop_d_system_test_and_graphics_build_with_their_unconfirmed_facts_mar
     assert head == "Equip Tag,Point Name,Point Description,Point Type,Eng Units,Reference,Review"
     assert d["built"]["unconfirmed"] == sum(1 for r in [*s.nodes(project, "point"), *s.nodes(project, "equipment"),
                                                          *s.edges(project)] if r["status"] == "proposed")
+
+
+def test_the_live_count_on_each_card_matches_the_count_inside_its_files(troop_d, km):
+    s, project, blobs = troop_d
+    for oid in ("data_tables", "equipment_list", "systest", "graphics", "model_cost"):
+        c = O.build(s, project, oid, km, blobs=blobs)
+        assert c["readiness"] == {"unconfirmed": c["built"]["unconfirmed"], "total": c["built"]["total"]}, oid
+    # confirming one point the system test reads lowers its live count by one, and makes it stale
+    c = next(x for x in O.cards(s, project, km)["outputs"] if x["id"] == "systest")
+    rec = ost.record(s, project, "systest")
+    pid = next((i for i in rec["facts"] if any(r["id"] == i and r["status"] == "proposed" for r in s.nodes(project))),
+               None)
+    if pid:
+        review.accept(s, project, [pid], "ana")
+        after = next(x for x in O.cards(s, project, km)["outputs"] if x["id"] == "systest")
+        assert after["readiness"]["unconfirmed"] == c["readiness"]["unconfirmed"] - 1
+        assert after["status"] == "stale" and {"points", "equipment"} & set(after["stale_because"])

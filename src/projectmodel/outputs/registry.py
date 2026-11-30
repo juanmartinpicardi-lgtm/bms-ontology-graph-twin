@@ -65,6 +65,9 @@ class Built:
     unconfirmed: int = 0  # facts in the files that are still proposed
     total: int = 0        # facts in the files
     notes: list[str] = field(default_factory=list)
+    # optional: the node ids the files rest on, when only a build can tell (the system test); the card then counts
+    # how many of them are still proposed, live
+    fact_ids: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -80,6 +83,9 @@ class Output:
     # None when the project can have this output, else why not ("no sequences of operation in this building")
     available: Callable[["BuildContext"], str | None] = lambda ctx: None
     profile_aware: bool = True         # the contractor profile changes it (column names, units, dates...)
+    # (unconfirmed, total) of the facts it would ship, live and cheap, counted as the builder counts them; None
+    # from it: "known once built". Left out: the facts of its `depends` (nodes and edges not rejected).
+    readiness: Callable[["BuildContext"], tuple[int, int] | None] | None = None
     order: int = 100
 
 

@@ -97,10 +97,23 @@ def build_data_tables(ctx: BuildContext) -> Built:
     return Built(files, unconfirmed=sum(f["status"] == PROPOSED for f in facts), total=len(facts))
 
 
+def data_tables_readiness(ctx: BuildContext) -> tuple[int, int]:
+    """The facts the tables hold, counted as the builder counts them: points, equipment and the links between
+    nodes that are not rejected."""
+    q = ctx.store.conn.execute
+    n = dict(q("SELECT status, COUNT(*) FROM nodes WHERE project = ? AND kind IN ('point', 'equipment')"
+               " AND status != 'rejected' GROUP BY status", (ctx.project,)).fetchall())
+    e = dict(q("SELECT e.status, COUNT(*) FROM edges e JOIN nodes a ON a.project = e.project AND a.id = e.src"
+               " JOIN nodes b ON b.project = e.project AND b.id = e.dst WHERE e.project = ? AND e.status != 'rejected'"
+               " AND a.status != 'rejected' AND b.status != 'rejected' GROUP BY e.status", (ctx.project,)).fetchall())
+    return n.get(PROPOSED, 0) + e.get(PROPOSED, 0), sum(n.values()) + sum(e.values())
+
+
 register(Output(
     id="data_tables", title="Data tables", package="W", group="Graph", order=10,
     description="Points, equipment and links as tables: one CSV each, one Excel workbook, and a PDF point list.",
-    formats=("csv", "xlsx", "pdf"), depends=("nodes:point", "nodes:equipment", "edges"), build=build_data_tables))
+    formats=("csv", "xlsx", "pdf"), depends=("nodes:point", "nodes:equipment", "edges"), build=build_data_tables,
+    readiness=data_tables_readiness))
 
 
 # ------------------------------------------------------------------------------------- D2 equipment list
@@ -112,14 +125,9 @@ EQUIPMENT_LIST_COLUMNS = [("label", "Tag"), ("class", "Type"), ("manufacturer", 
                           ("status", "Status")]
 
 
-def build_equipment_list(ctx: BuildContext) -> Built:
+def _equipment_rows(ctx: BuildContext, entries: dict) -> tuple[list[dict], int, int, bool]:
+    """(rows, unconfirmed, facts, any make-and-model run): two facts per unit, the unit and its make and model."""
     from ..equipment_library import choices
-    try:
-        from ..equipment_library.catalog import load_library
-        lib = load_library(validate=False)
-        entries = getattr(lib, "entries", {}) or {}
-    except Exception:  # noqa: BLE001 - the list still ships without the library's approval column
-        entries = {}
     picks = {c["unit"]: c for c in choices.rows(ctx.store, ctx.project) if c["status"] != "rejected"}
     rows, facts, unconf = [], 0, 0
     for n in ctx.store.nodes(ctx.project, "equipment"):
@@ -147,6 +155,22 @@ def build_equipment_list(ctx: BuildContext) -> Built:
         unconf += (n["status"] == PROPOSED) + (mm["make_model_status"] == PROPOSED)
         rows.append({"label": n["label"], "class": n["class"] or "", **mm, "status": status})
     rows.sort(key=lambda r: [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", r["label"])])
+    return rows, unconf, facts, bool(picks)
+
+
+def equipment_list_readiness(ctx: BuildContext) -> tuple[int, int]:
+    _, unconf, facts, _ = _equipment_rows(ctx, {})
+    return unconf, facts
+
+
+def build_equipment_list(ctx: BuildContext) -> Built:
+    try:
+        from ..equipment_library.catalog import load_library
+        lib = load_library(validate=False)
+        entries = getattr(lib, "entries", {}) or {}
+    except Exception:  # noqa: BLE001 - the list still ships without the library's approval column
+        entries = {}
+    rows, unconf, facts, picks = _equipment_rows(ctx, entries)
     ctx.title = "Equipment list"
     files = ctx.tables("equipment_list", [ctx.sheet("equipment_list", "Equipment list", EQUIPMENT_LIST_COLUMNS,
                                                     rows)])
@@ -159,7 +183,7 @@ register(Output(
     id="equipment_list", title="Equipment list with make and model", package="D2", group="Equipment", order=20,
     description="Each unit with its manufacturer, model and equipment library entry, or 'representative'.",
     formats=("csv", "xlsx", "pdf"), depends=("nodes:equipment", "table:library_choices"),
-    build=build_equipment_list))
+    build=build_equipment_list, readiness=equipment_list_readiness))
 
 
 # ----------------------------------------------------------------------------------------------- Brick
@@ -250,7 +274,7 @@ def build_systest(ctx: BuildContext) -> Built:
                  ctx.sheet("systest", "System test", ctx_cols, out_rows), ctx.profile), "System test (CSV)"),
              ctx.file("systest.pdf", to_pdf(result, tmp / "s.pdf").read_bytes(), "System test report (PDF)")]
     s = result["summary"]
-    return Built(files, unconfirmed=len(proposed), total=len(known),
+    return Built(files, unconfirmed=len(proposed), total=len(known), fact_ids=sorted(known),
                  notes=[f"Simulated: {s['pass']} pass, {s['fail']} fail of {s['scenarios']} runs."])
 
 
@@ -258,7 +282,8 @@ register(Output(
     id="systest", title="System test report (simulated)", package="D6", group="Commissioning", order=40,
     description="Every scenario step by step, expected (cited sequence) against observed (simulation), pass or fail.",
     formats=("pdf", "json", "csv"), depends=("intake", "nodes:point", "nodes:equipment", "edges"),
-    build=build_systest, available=systest_available))
+    build=build_systest, available=systest_available,
+    readiness=lambda ctx: None))  # which facts it reads is known once it ran: the card counts those (fact_ids)
 
 
 # ---------------------------------------------------------------------------------------- D7 graphics
@@ -277,6 +302,14 @@ def _svg_note(svg: str, text: str) -> str:
     return svg.replace("</svg>", note + "</svg>", 1) if "</svg>" in svg else svg + note
 
 
+def graphics_readiness(ctx: BuildContext) -> tuple[int, int]:
+    """What the drawings show as facts: the units (equipment not rejected) and the feeds links between them."""
+    units = {n["id"]: n["status"] for n in ctx.store.nodes(ctx.project, "equipment") if n["status"] != "rejected"}
+    feeds = [e["status"] for e in ctx.store.edges(ctx.project, "feeds") if e["status"] != "rejected"
+             and e["src"] in units and e["dst"] in units]
+    return sum(v == PROPOSED for v in units.values()) + feeds.count(PROPOSED), len(units) + len(feeds)
+
+
 def build_graphics(ctx: BuildContext) -> Built:
     from ..graphics.floor import render_floor
     from ..graphics.system import render_air, render_water
@@ -284,11 +317,7 @@ def build_graphics(ctx: BuildContext) -> Built:
     from ..projects import site_of
     from ..twin_view import twin_payload
     twin = twin_payload(ctx.store, ctx.project, site_of(ctx.project).name)
-    drawn = {e["id"]: e for e in twin["equip"]}
-    feeds = [e for e in ctx.store.edges(ctx.project, "feeds") if e["status"] != "rejected"
-             and e["src"] in drawn and e["dst"] in drawn]
-    unconf = sum(e["status"] == PROPOSED for e in drawn.values()) + sum(e["status"] == PROPOSED for e in feeds)
-    total = len(drawn) + len(feeds)
+    unconf, total = graphics_readiness(ctx)
     note = (f"{unconf} of {total} units and links in this drawing are still PROPOSED (not confirmed). Built "
             f"{ctx.profile.date(ctx.now)}, graph revision {ctx.revision}. Values are simulated." if unconf else
             f"Every unit and link confirmed. Built {ctx.profile.date(ctx.now)}, graph revision {ctx.revision}. "
@@ -324,7 +353,7 @@ register(Output(
     id="graphics", title="Graphics and 3D plant view", package="D7", group="Graphics", order=50,
     description="The plant in 3D (one HTML page), the water and air side, and a plan per floor, made from the graph.",
     formats=("html", "svg"), depends=("nodes:equipment", "nodes:point", "nodes:location", "edges"),
-    build=build_graphics, profile_aware=True))
+    build=build_graphics, readiness=graphics_readiness))
 
 
 # ------------------------------------------------------------------------------------------- D1 cost

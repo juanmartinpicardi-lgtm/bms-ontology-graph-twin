@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS output_builds (
     total          INTEGER NOT NULL DEFAULT 0,
     files          TEXT NOT NULL DEFAULT '[]',
     notes          TEXT NOT NULL DEFAULT '[]',
+    facts          TEXT NOT NULL DEFAULT '[]',
     seconds        REAL NOT NULL DEFAULT 0,
     built_by       TEXT NOT NULL DEFAULT '',
     error          TEXT,
@@ -70,6 +71,15 @@ class OutputUnavailable(ValueError):
 
 def _ensure(store: Store) -> None:
     store.conn.executescript(SCHEMA)
+    try:  # a table made before `facts` was added
+        store.conn.execute("SELECT facts FROM output_builds LIMIT 1").fetchall()
+    except Exception:  # noqa: BLE001
+        try:
+            store.conn.rollback()
+        except Exception:  # noqa: BLE001
+            pass
+        with store.conn:
+            store.conn.execute("ALTER TABLE output_builds ADD COLUMN facts TEXT NOT NULL DEFAULT '[]'")
 
 
 def _now() -> datetime:
@@ -250,7 +260,7 @@ def record(store: Store, project: str, output: str) -> dict | None:
     if not r:
         return None
     d = dict(r)
-    for k in ("fingerprint", "files", "notes"):
+    for k in ("fingerprint", "files", "notes", "facts"):
         d[k] = json.loads(d[k] or ("{}" if k == "fingerprint" else "[]"))
     return d
 
@@ -292,11 +302,32 @@ def build(store: Store, project: str, output_id: str, km: KnowledgeModel, by: st
         store.conn.execute("DELETE FROM output_builds WHERE project = ? AND output = ?", (project, output_id))
         store.conn.execute(
             "INSERT INTO output_builds (project, output, built_at, revision, fingerprint, profile, profile_digest,"
-            " unconfirmed, total, files, notes, seconds, built_by, error) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,NULL)",
+            " unconfirmed, total, files, notes, facts, seconds, built_by, error)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL)",
             (project, output_id, ctx.now.isoformat(timespec="seconds"), ctx.revision, json.dumps(fp),
              ctx.profile.scope, ctx.profile.digest(), built.unconfirmed, built.total, json.dumps(files),
-             json.dumps(built.notes), seconds, by))
+             json.dumps(built.notes), json.dumps(built.fact_ids), seconds, by))
     return card(store, project, out, km)
+
+
+def live_readiness(store: Store, project: str, out: Output, rec: dict | None, ctx: BuildContext,
+                   cache: dict) -> dict | None:
+    """What the output would ship now that is still proposed: counted as its builder counts (its `readiness`), or
+    over the facts its last build named, or over its `depends`. None: known once it is built."""
+    if rec and rec.get("files") and rec.get("facts"):
+        ids = rec["facts"]
+        status: dict = {}
+        for i in range(0, len(ids), 500):
+            chunk = ids[i:i + 500]
+            status |= dict(store.conn.execute(
+                f"SELECT id, status FROM nodes WHERE project = ? AND id IN ({','.join('?' * len(chunk))})",
+                (project, *chunk)).fetchall())
+        live = [v for v in status.values() if v != "rejected"]
+        return {"unconfirmed": live.count("proposed"), "total": len(live)}
+    if out.readiness is not None:
+        r = out.readiness(ctx)
+        return None if r is None else {"unconfirmed": r[0], "total": r[1]}
+    return readiness(store, project, out.depends, cache)
 
 
 def stale_because(store: Store, project: str, out: Output, rec: dict | None, profile=None,
@@ -335,7 +366,7 @@ def card(store: Store, project: str, out: Output, km: KnowledgeModel, cache: dic
     return {"id": out.id, "title": out.title, "package": out.package, "group": out.group,
             "description": out.description, "formats": list(out.formats), "status": status,
             "unavailable": why_not, "stale_because": stale, "error": rec.get("error") if rec else None,
-            "readiness": readiness(store, project, out.depends, cache), "built": built,
+            "readiness": live_readiness(store, project, out, rec, ctx, cache), "built": built,
             "profile_aware": out.profile_aware}
 
 
