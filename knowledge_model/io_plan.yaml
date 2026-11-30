@@ -1,0 +1,85 @@
+# I/O plan rules (D3, plan-delivery §6.2): how a point schedule is packed into controllers and modules.
+# Read by src/projectmodel/iolist/plan.py. The controllers themselves (I/O counts, each citing its datasheet page) are
+# in knowledge_model/controllers/*.yaml (D2 profiles plus jci.yaml).
+#
+# Rules, in order:
+#   1. One controller per air handler (ahu, rtu, doas): its own field controller, plus expansion modules until its
+#      wired points and spare fit.
+#   2. Each terminal unit (vav, fvav, fcu) on its own terminal controller. Points the controller has built in (an
+#      integral damper actuator, airflow sensor, the room sensor on its sensor bus) take no I/O.
+#   3. The plant (the chilled or hot water system with its chillers, boilers and pumps): one plant controller with
+#      modules. Under `remote_io: per_unit`, a pump or fan gets its own remote I/O device next to its drive instead.
+#   4. Any other unit with wired points (exhaust fans, unit heaters): a remote I/O device per unit (`per_unit`) or one
+#      per room (`per_room`).
+#   5. A unit whose points are all read over the network (a mini-split, a chiller's own controller) needs no I/O:
+#      units of one maker share one gateway, a unit with its own BACnet card joins the trunk as a third-party device.
+#   6. Spare: every controller keeps `spare_pct` of each wired I/O type free (rounded up), terminals `spare_pct_terminal`.
+#   7. Trunks: devices on BACnet MS/TP or Modbus RTU fill trunks of at most `max_devices`; IP devices need none.
+
+conventions:
+  spare_pct: 10
+  spare_pct_terminal: 0
+  remote_io: per_unit        # per_unit | per_room | plant
+  ahu_families: [ahu, rtu, doas]
+  terminal_families: [vav, fvav, fcu]
+  plant_families: [system, chiller, boiler, pump, cooling_tower, heat_exchanger]
+  own_controller_families: [chiller, boiler]   # the maker's own controller joins the trunk (BACnet card): third party
+
+# Which controller I/O kind can take a wired point, most specific first.
+io_map:
+  AI: [ui, uio, si]
+  BI: [di, ui, uio]
+  AO: [ao, co, uio]
+  BO: [do, triac, co, uio]
+
+trunks:
+  mstp: {label: BACnet MS/TP, max_devices: 32, note: "32 full unit loads at 38.4 kbps; addresses 0-3 kept free"}
+  modbus: {label: Modbus RTU, max_devices: 32}
+  ip: {label: BACnet/IP, max_devices: null}
+
+# Profile sets: which controller does which job. `match` finds the set the documents ask for (the drawings name the
+# site's BAS); the first set is the default when nothing matches. A person switches sets on the I/O plan page.
+profiles:
+  - id: jci-metasys
+    label: Johnson Controls Metasys (FAC, IOM, VMA)
+    match: 'metasys|johnson controls'
+    contractor: Johnson Controls
+    trunk: mstp                # field controllers and remote I/O on BACnet MS/TP
+    supervisory: {model: Metasys network engine (NAE/SNE), existing_if: 'existing[^.]{0,80}metasys|metasys[^.]{0,40}existing'}
+    ahu: {controller: jci-fac4911, modules: [jci-iom4711, jci-iom3731, jci-iom2721, jci-iom1711]}
+    plant: {controller: jci-fac2611, modules: [jci-iom4711, jci-iom3731, jci-iom2721, jci-iom1711]}
+    terminal: {controller: jci-vma1930, modules: [jci-iom4711]}
+    remote_io: {controller: jci-iom4711}
+    gateway: {model: BACnet gateway from the unit's maker}
+
+  - id: tridium-jace
+    label: Tridium JACE 9000 with IO-R modules (terminals on Distech ECY)
+    match: 'niagara|tridium|jace'
+    trunk: ip
+    supervisory: {controller: tridium-jace-9000}
+    ahu: {controller: tridium-jace-9000, modules: [tridium-io-r-34, tridium-io-r-16]}
+    plant: {controller: supervisory, modules: [tridium-io-r-34, tridium-io-r-16]}
+    terminal: {controller: distech-ecy-ptu-207, external: [Damper_Position_Command, Discharge_Air_Flow_Sensor],
+               note: "ECY-PTU-207 drives a floating damper actuator from its triacs and reads an airflow transmitter: both
+                      are ordered separately"}
+    remote_io: {controller: tridium-io-r-16, on: supervisory}
+    gateway: {model: BACnet gateway from the unit's maker}
+
+  - id: honeywell-optimizer
+    label: Honeywell Optimizer Advanced with Panel Bus modules (terminals on Distech ECY)
+    match: 'honeywell|optimizer|webs'
+    trunk: ip
+    supervisory: {controller: honeywell-n-adv-134}
+    ahu: {controller: honeywell-n-adv-134, modules: [honeywell-io-16uio, honeywell-io-8uio, honeywell-io-8dor,
+                                                       honeywell-io-8ao, honeywell-io-4uio]}
+    plant: {controller: supervisory, modules: [honeywell-io-16uio, honeywell-io-8uio, honeywell-io-8dor, honeywell-io-8ao,
+                                               honeywell-io-4uio]}
+    terminal: {controller: distech-ecy-ptu-207, external: [Damper_Position_Command, Discharge_Air_Flow_Sensor],
+               note: "ECY-PTU-207 drives a floating damper actuator from its triacs and reads an airflow transmitter: both
+                      are ordered separately"}
+    remote_io: {controller: honeywell-io-8uio, on: supervisory}
+    gateway: {model: BACnet gateway from the unit's maker}
+
+# What the terminal controller reads on its sensor bus (the room sensor), taking no I/O, by profile set.
+sensor_bus:
+  jci-metasys: [Zone_Air_Temperature_Sensor, Temperature_Adjust_Sensor]

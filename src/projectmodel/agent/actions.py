@@ -37,6 +37,7 @@ PAGES = {
     "graphics": "Graphics", "sequences": "Sequences of operation", "data": "Data tables",
     "documents": "Documentation: every document of the project", "notes": "Notes",
     "project-tribal": "This site's tribal knowledge",
+    "points": "Point schedule: points, controllers and what to order (I/O plan)",
     "outputs": "Outputs: every file to ship, in the contractor's format, with what is still unconfirmed",
     # the app
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",

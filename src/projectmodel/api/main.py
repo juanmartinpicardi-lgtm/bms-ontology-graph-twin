@@ -34,7 +34,7 @@ from ..db import backend
 from ..db.blobs import get_blobs, restore_all
 from ..db.store import Store
 from ..projects import list_projects
-from . import actions, agent, documents, graph, memory, outputs, review, setup, viewer3d
+from . import actions, agent, documents, graph, iolist, memory, outputs, review, setup, viewer3d
 from .auth import User, current_user, mode
 from .deps import DB
 
@@ -97,7 +97,7 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
         return user.to_dict()
 
     for r in (graph.router, review.router, documents.router, setup.router, agent.router, actions.router,
-              memory.router, outputs.router, outputs.shared, viewer3d.router):
+              memory.router, outputs.router, outputs.shared, viewer3d.router, iolist.router):
         app.include_router(r, dependencies=[Depends(current_user)])
 
     @app.exception_handler(HTTPException)
