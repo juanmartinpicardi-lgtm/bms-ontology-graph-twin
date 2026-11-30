@@ -162,8 +162,32 @@ def _bind(rows, col, device_of, points, controllers, equipment, dmap, log, ai) -
     eq_class = {e["data"]["normal"]: e["data"].get("class") for e in equipment}
     inst = {c["data"]["device"]: c["data"].get("instance") for c in controllers}
     cls = {c["data"]["device"]: eq_class.get(c["data"].get("equip")) for c in controllers}
-    bound, _ = binding.bind(pts, objs, dmap, inst, cls, log, ai)
+    bound, _ = binding.bind(pts, objs, dmap, inst, cls, log, ai, library=_point_lists(equipment, controllers, log))
     return {b.obj: b for b in bound.values()}
+
+
+def _point_lists(equipment: list[dict], controllers: list[dict], log) -> dict:
+    """Submittal device -> its unit's equipment library entry with a BACnet or Modbus point list (D2): the make and
+    model the schedules read, resolved in the library's order of evidence. Nothing when the library does not load."""
+    from ..equipment_library.resolve import Evidence
+    from ..equipment_library.units import FAMILY, library, point_lists
+    try:
+        lib = library()
+    except Exception as e:  # noqa: BLE001 - binding goes on without the library; the log says why
+        log(f"Equipment library not read ({e}): no library point lists for binding.")
+        return {}
+    by_normal = {e["data"]["normal"]: e for e in equipment}
+    units: dict[str, tuple] = {}
+    for c in controllers:
+        e = by_normal.get(c["data"].get("equip"))
+        if not e:
+            continue
+        a = e["data"].get("attrs") or {}
+        make, model = a.get("make") or a.get("manufacturer"), a.get("model") or a.get("outdoor_model")
+        if make or model:
+            fam = FAMILY.get(e["data"].get("family"), e["data"].get("family"))
+            units[c["data"]["device"]] = (fam, [Evidence("schedule", make, model, src=e.get("src") or {})])
+    return point_lists(units, lib)
 
 
 def _cell(r: dict, col: dict, key: str) -> str:

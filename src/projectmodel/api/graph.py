@@ -8,6 +8,9 @@ and the 3D viewers (served as the same pages Streamlit shows, unchanged).
     GET  /api/projects/{site}/{input}/nodes/{id}          one node: provenance, edges both ways, claims, aliases
     GET  /api/projects/{site}/{input}/edges?rel=&node=
     GET  /api/projects/{site}/{input}/equipment3d         the equipment with a 3D model (the Equipments list)
+    GET  /api/projects/{site}/{input}/models              every unit's model card (D2): its library entry, or
+                                                          "representative", with status and page citations
+    GET  /api/projects/{site}/{input}/models/{id}         one unit's model card (null, with why, for a non-unit)
     GET  /api/projects/{site}/{input}/views/{twin|graph|equipment}?theme=&equip=   the viewer page (HTML)
     DELETE /api/projects/{site}                           remove a building's projects (raw sources stay)
 
@@ -251,6 +254,30 @@ def equipment_models(s: Store, project: str) -> dict:
 @router.get("/{site}/{input}/equipment3d")
 def equipment3d(site: str, input: str, s: Store = Depends(store)) -> dict:
     return equipment_models(s, require_project(s, project_id(site, input)))
+
+
+# model cards (D2) ----------------------------------------------------------------------------------------------------
+
+@router.get("/{site}/{input}/models")
+def models(site: str, input: str, s: Store = Depends(store)) -> dict:
+    """Every unit's make and model from the project's own documents, and its equipment library entry. Resolved by
+    rule once per graph revision (equipment_library/units.py), saved in library_choices with its source."""
+    from ..equipment_library.units import cards
+    return cards(s, require_project(s, project_id(site, input)))
+
+
+@router.get("/{site}/{input}/models/{node_id:path}")
+def model_card(site: str, input: str, node_id: str, s: Store = Depends(store)) -> dict:
+    from ..equipment_library.units import cards
+    p = require_project(s, project_id(site, input))
+    r = s.conn.execute("SELECT kind, label, attrs FROM nodes WHERE project = ? AND id = ?", (p, node_id)).fetchone()
+    if r is None:
+        raise HTTPException(404, f"No node {node_id} in {p}")
+    card = cards(s, p)["units"].get(node_id)
+    why = None if card else ("Only equipment has a make and model." if r["kind"] != "equipment" else
+                             "A plant group or a part, not one unit: its units each have their own card."
+                             if json.loads(r["attrs"] or "{}").get("family") else "Not a unit the library covers.")
+    return {"card": card, "why": why}
 
 
 def app_link(project: str, page: str, **query) -> str:

@@ -10,6 +10,7 @@ import { useApp, useKeys, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading } from "../../ui";
 import { EQUIPMENT_VIEWS, Viewer3D } from "../../viewer3d/Viewer3D";
 import { useProjectId } from "./ProjectLayout";
+import { ModelCardView } from "../../library/ModelCard"; // D2: the unit's model card, or "representative"
 
 type Eq = { id: string; label: string; type: string; type_label: string; points: number; fed_by: { id: string; label: string }[] };
 const SCENARIOS: Record<string, string> = { normal: "Normal day", hot: "Hot afternoon", stuck: "Stuck reheat valve", chw_warm: "Chilled water running warm" };
@@ -106,6 +107,7 @@ export function Equipment() {
             {Object.entries(SCENARIOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </div>
+        {current && <ModelCardView project={project} node={current.id} compact />}
         {viewId && (
           <Viewer3D
             key={viewId}
