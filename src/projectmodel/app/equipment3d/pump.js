@@ -40,9 +40,15 @@ const Pump = (() => {
     label("Pump", V(0, yc + R + 0.35, 0.45));
 
     // bearing frame, coupling, motor
-    const frame = Parts.mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.4, 24), casing);
-    frame.rotation.z = Math.PI / 2;
-    frame.position.set(0.42, yc, 0);
+    // cast bearing frame bolted to the volute's back cover: a housing with a bearing cap at each end, ribs, a foot
+    const frame = new THREE.Group();
+    frame.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 32), casing).rotateZ(Math.PI / 2).translateY(-0.225));  // adapter flange
+    frame.add(Parts.mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.34, 24), casing).rotateZ(Math.PI / 2).translateY(-0.42));
+    for (const x of [0.27, 0.58]) frame.add(Parts.mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.04, 24), MAT.flange).rotateZ(Math.PI / 2).translateY(-x));
+    for (const z of [-1, 1]) frame.add(box(V(0.28, yc - 0.12, z * 0.1 - 0.012), V(0.56, yc + 0.04, z * 0.1 + 0.012), casing));
+    frame.add(box(V(0.3, 0.14, -0.18), V(0.56, yc - 0.12, 0.18), casing, 0.02));  // foot
+    frame.add(Parts.mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.14, 12), MAT.trim).rotateZ(Math.PI / 2).translateY(-0.67));  // shaft out to the coupling
+    for (const c of frame.children) if (c.geometry?.type === "CylinderGeometry") c.position.y += yc;
     K.group.add(frame);
     const coupling = new THREE.Group();
     coupling.add(Parts.mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.1, 24), MAT.trim));
@@ -52,13 +58,14 @@ const Pump = (() => {
     K.group.add(coupling);
     // coupling guard: safety-orange sheet over the bearing frame and coupling (X-ray shows the coupling)
     const GUARD = new THREE.MeshStandardMaterial({ color: 0xe8862a, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide });
-    const guard = Parts.mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.62, 28, 1, true, -Math.PI / 2 - 1.95, 3.9), GUARD);
+    // OSHA guard over the coupling only, between the bearing frame and the motor, on two legs to the base
+    const guard = Parts.mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.24, 28, 1, true, -Math.PI / 2 - 1.95, 3.9), GUARD);
     guard.rotation.z = -Math.PI / 2;
-    guard.position.set(0.6, yc, 0);
+    guard.position.set(0.73, yc, 0);
     const gl = new THREE.Group();
     gl.name = "coupling_guard";
     gl.add(guard);
-    for (const s of [-1, 1]) gl.add(box(V(0.6 + s * 0.31 - 0.01, 0.14, -0.26), V(0.6 + s * 0.31 + 0.01, yc - 0.05, 0.26), GUARD));
+    for (const s of [-1, 1]) gl.add(box(V(0.73 + s * 0.12 - 0.008, 0.14, -0.2), V(0.73 + s * 0.12 + 0.008, yc - 0.05, 0.2), GUARD));
     K.group.add(Parts.cover(gl));
     const mot = Parts.motor(1.0, 0.34);
     mot.rotation.y = Math.PI / 2;
@@ -71,7 +78,7 @@ const Pump = (() => {
     const lmp = Plant.lamp(0.05);
     lmp.position.set(1.35, yc + 0.4, 0);
     K.group.add(lmp);
-    label("Motor", V(1.35, yc + 0.85, 0));
+    label("Motor", V(1.7, yc + 0.36, 0.15));  // on the motor's far end, clear of the terminal box and its conduit
     let rpm = 0;
     K.movers.push((t, dt) => { imp.rotation.x += dt * 16 * rpm; coupling.rotation.y += dt * 16 * rpm; });
 

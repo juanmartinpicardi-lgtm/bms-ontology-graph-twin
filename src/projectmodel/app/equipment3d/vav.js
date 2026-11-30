@@ -51,10 +51,19 @@ const VAV = (() => {
 
   // Flow cross: two perforated tubes across the duct section with a hub, impulse tubes out the top.
   function flowCross(r) {
-    const g = new THREE.Group(), m = MAT.trim;
-    g.add(Parts.mesh(new THREE.CylinderGeometry(0.016, 0.016, 2 * r - 0.04, 10), m));
-    g.add(Parts.mesh(new THREE.CylinderGeometry(0.016, 0.016, 2 * r - 0.04, 10), m).rotateX(Math.PI / 2));
-    g.add(Parts.mesh(new THREE.SphereGeometry(0.035, 14, 10), m));
+    // brass sensing tubes across the section, a ring of them round the wall (averaging), drilled holes facing the air
+    const g = new THREE.Group(), m = C.brass;
+    g.add(Parts.mesh(new THREE.CylinderGeometry(0.024, 0.024, 2 * r - 0.04, 12), m));
+    g.add(Parts.mesh(new THREE.CylinderGeometry(0.024, 0.024, 2 * r - 0.04, 12), m).rotateX(Math.PI / 2));
+    g.add(Parts.mesh(new THREE.TorusGeometry(r - 0.04, 0.012, 8, 40), m).rotateY(Math.PI / 2));
+    g.add(Parts.mesh(new THREE.SphereGeometry(0.045, 14, 10), m));
+    const HOLE = new THREE.MeshBasicMaterial({ color: 0x1a1a1a });
+    for (const k of [-0.6, -0.3, 0.3, 0.6]) for (const rot of [0, 1]) {
+      const h = Parts.mesh(new THREE.CircleGeometry(0.009, 10), HOLE);
+      h.rotation.y = -Math.PI / 2; h.position.set(-0.025, rot ? 0 : k * r, rot ? k * r : 0);
+      g.add(h);
+    }
+    g.userData.functional = true;  // stays solid in X-ray: it is what the airflow point measures
     const blue = new THREE.MeshStandardMaterial({ color: 0x2f80d8, roughness: 0.6 });
     for (const dx of [-0.04, 0.04]) g.add(Parts.mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 8), blue).translateX(dx).translateY(r + 0.1));
     return g;
@@ -63,7 +72,7 @@ const VAV = (() => {
   // Box casing from x0 to x1. Its front is a cover (Parts.frontPanel): closed in the normal view, ghosted in X-ray,
   // hidden by the cut-away toggle. `doors`: [x0, x1] spans with an access door; `seams`: x of panel joints.
   // `open`: leave the end walls off (an intake or discharge face that is all grille or louvers).
-  function casing(x0, x1, ya, yb, d, { doors, seams = [], open = false } = {}) {
+  function casing(x0, x1, ya, yb, d, { doors, seams = [], open = false, frontTo = x1 } = {}) {  // frontTo: the front panel stops there
     const g = new THREE.Group(), t = 0.05, zf = d / 2, zb = -d / 2;
     for (const [a, b] of [
       [V(x0, ya, zb), V(x1, ya + t, zf)], [V(x0, yb - t, zb), V(x1, yb, zf)], [V(x0, ya, zb), V(x1, yb, zb + t)],
@@ -79,7 +88,7 @@ const VAV = (() => {
       [V(x0 - e, ya, zf - 0.03), V(x0 + t + e, yb, zf + e)], [V(x1 - t - e, ya, zf - 0.03), V(x1 + e, yb, zf + e)],
     ]) g.add(box(a, b, MAT.trim, 0.008));
     g.children.forEach(m => { if (m.position.y > yb - t) m.castShadow = false; });  // keep the inside lit
-    const front = Parts.frontPanel(x0, x1, ya, yb, zf + 0.012, { t: t + 0.01, seams,
+    const front = Parts.frontPanel(x0, frontTo, ya, yb, zf + 0.012, { t: t + 0.01, seams,
                                    doors: doors ?? (x1 - x0 < 2.2 ? [[x0 + (x1 - x0) * 0.15, x1 - (x1 - x0) * 0.15]] : []) });
     g.add(front);
     return { group: g, front };
@@ -167,7 +176,8 @@ const VAV = (() => {
     if (v.fan_powered) {
       const fx = 0.2 + fanLen / 2;
       const f = Parts.fan({ r: 0.28, width: 0.4, housing: [0.8, 0.8, 0.7] });
-      f.group.position.set(fx, yc, -0.1);
+      f.group.rotation.x = -Math.PI / 2;  // its inlet up, under the plenum inlet it draws the room air through
+      f.group.position.set(fx, yc - 0.05, 0);
       fan = f;
       add("fan", f.group);
       // plenum inlet on the roof over the fan: a raised collar with a filter and a bar grille; induced room air is
@@ -324,7 +334,9 @@ const VAV = (() => {
     // Where a pin's dot sits: on the sensor head for a duct anchor, else on the front of the part (its deck's,
     // for a dual-duct damper or flow cross).
     function pinPoint(part, a) {
-      if (paths[part] && a != null) return anchor(part, a).p.add(V(0, 0.36, 0));
+      // world coordinates: path anchors are in the unit's own frame (the plant view moves the unit into place)
+      group.updateWorldMatrix(true, false);
+      if (paths[part] && a != null) return group.localToWorld(anchor(part, a).p.add(V(0, 0.36, 0)));
       const o = parts[a && parts[`${part}@${a}`] ? `${part}@${a}` : part];
       if (!o) return null;
       const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V(0, 0, 0));

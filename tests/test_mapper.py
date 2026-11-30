@@ -181,3 +181,14 @@ def test_template_keeps_the_quantity_the_name_says(km):
         " id IN ('pt:pt-00544', 'pt:pt-00226', 'pt:pt-01126') AND (label LIKE '%Efficiency%' OR label LIKE '%Delta Temp%')"))
     assert rows and not any(c == "Leaving_Chilled_Water_Temperature_Sensor" for c in rows.values()), rows
     assert rows["Efficiency (CC)"] == "Sensor"
+
+
+def test_template_narrows_to_the_slot_the_name_names(km):
+    """An RTU's "Cooling Stage 1 Cmd" parses to a generic command. Of the template's command slots, it goes to the one
+    whose words it shares (the cooling stage, on the compressor), not the first that fits (the economizer damper)."""
+    s = Store(":memory:")
+    Mapper(km).run(read_blind_export(ROOT / "tests/fixtures/rtu_demo/names_paths.csv"), s, "demo/rtu")
+    rows = dict(tuple(r) for r in s.conn.execute(
+        "SELECT label, class FROM nodes WHERE project = 'demo/rtu' AND kind = 'point' AND label LIKE '%Stage%Cmd'"))
+    assert rows["RTU-1 Cooling Stage 1 Cmd"] == rows["RTU-1 Cooling Stage 2 Cmd"] == "Enable_Command", rows
+    assert rows["RTU-1 Heating Stage 1 Cmd"] == "Heating_Command", rows

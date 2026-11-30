@@ -34,6 +34,9 @@ const Boiler = (() => {
       tubes.setMatrixAt(i, m.compose(V(0, yc + 0.05 + rr * Math.sin(a) * 0.6, -rr * Math.cos(a) * 0.9), q, V(1, 1, 1)));
     }
     cs.add(tubes);
+    // the pressure parts (furnace, tube sheets, turnaround chamber, fire tubes) stay solid in X-ray
+    for (const o of cs.children.slice(-5)) o.userData.keep = true;
+    furn.userData.keep = true;
     add("casing", cs);
 
     // flame in the furnace tube: two nested cones, scaled by the firing rate, flickering
@@ -168,6 +171,16 @@ const Boiler = (() => {
     const ytop = yc + R - 0.02;
     const flows = [pipe("hw_leaving_pipe", [V(-0.35, ytop, 0), V(-0.35, 2.85, 0), V(-2.5, 2.85, 0)], "hot_water", { r: 0.08 }),
                    pipe("hw_entering_pipe", [V(0.55, ytop, 0), V(0.55, 2.45, 0), V(2.6, 2.45, 0)], "hot_water", { r: 0.08, into: true })];
+    // nozzles: a welded neck on a reinforcing pad, a bolted flange pair, then a manual isolation valve on each riser
+    for (const [x, name] of [[-0.35, "hw_leaving_pipe"], [0.55, "hw_entering_pipe"]]) {
+      K.group.add(Parts.mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 28), jacket).translateX(x).translateY(ytop + 0.0));
+      K.group.add(Parts.mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.18, 24), MAT.duct).translateX(x).translateY(ytop + 0.1));
+      for (const dy of [0.2, 0.245]) K.group.add(Parts.mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 28), MAT.flange).translateX(x).translateY(ytop + dy));
+      const n = 8, bolts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 6), MAT.trim, n), m4 = new THREE.Matrix4();
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; bolts.setMatrixAt(i, m4.makeTranslation(x + Math.cos(a) * 0.125, ytop + 0.222, Math.sin(a) * 0.125)); }
+      K.group.add(bolts);
+      K.group.add(K.onPipe(name, 0.17, Parts.isoValve(0.08)));
+    }
     const pump = K.sib(/HW|HHW|P[-_ ]?\d/i);
     navLabel("HW supply · to building", null, V(-2.3, 3.2, 0));
     navLabel(pump ? `HW return · ${pump.label}` : "HW return", pump, V(2.45, 2.8, 0));

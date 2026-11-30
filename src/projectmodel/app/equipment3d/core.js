@@ -97,6 +97,12 @@ const Core = (() => {
     key.shadow.radius = 5;
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.03;
+    // The shadow map is drawn only when the scene changes (a model, explode, X-ray, a section, quality, a command),
+    // not every frame: it is most of the draw calls and almost everything in it stands still. Fan wheels and flow
+    // particles keep the shadow they had.
+    key.shadow.autoUpdate = false;
+    let shadowFrames = 2;
+    const shadowDirty = (n = 2) => { shadowFrames = Math.max(shadowFrames, n); };
     scene.add(key, key.target);
     const rim = new THREE.DirectionalLight(0xbcd2ff, 0.7);
     rim.position.set(14, 8, -12);
@@ -150,6 +156,7 @@ const Core = (() => {
       const q = QUALITY[qi];
       renderer.setPixelRatio(Math.min(q.dpr, devicePixelRatio));
       key.castShadow = q.shadows;
+      shadowDirty();
       buildGraph({ ao: q.ao && !xrayOn && P.ao !== false, bloom: q.bloom && P.bloom > 0 });
       resize();
     }
@@ -185,7 +192,7 @@ const Core = (() => {
     // Camera on `dir` from the bounds' centre, just far enough that every corner of the bounds is in view.
     function preset(name, box = model.viewBounds?.[name] || model.bounds) {
       const c = box.getCenter(V(0, 0, 0));
-      const dir = V(...(DIRS[name] || DIRS.hero)).normalize();
+      const dir = V(...(model.viewDirs?.[name] || DIRS[name] || DIRS.hero)).normalize();  // a model may face its own way
       const fwd = dir.clone().negate(), right = fwd.clone().cross(camera.up).normalize(), up = right.clone().cross(fwd);
       const H = container.clientHeight || innerHeight, free = Math.max(0.4, 1 - (inset.top + inset.bottom) / H);
       const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * free, th = tv / free * camera.aspect;
@@ -264,6 +271,7 @@ const Core = (() => {
       Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: r * 5 });
       key.shadow.camera.updateProjectionMatrix();
       key.shadow.mapSize.setScalar(r > 18 ? 4096 : 2048);
+      shadowDirty();
       grid.scale.set(r * 2.6, r * 2.6, 1);
       grid.position.set(c.x, 0.002, c.z);
       aoPass.radius.value = THREE.MathUtils.clamp(s.length() * 0.02, 0.25, 0.9);
@@ -313,12 +321,17 @@ const Core = (() => {
       }
       return o.isInstancedMesh && o.material?.emissiveIntensity > 0.5;  // particles and chevrons
     }
+    // building fabric (deck, roof, wall) in X-ray: a faint flat glass with no edges, so stacked members (joists, ribs)
+    // do not add up to a glare over the unit, and what is behind it still shows
+    const fabricMat = new THREE.MeshBasicMaterial({ color: 0x8fa3b8, transparent: true, opacity: 0.07, depthWrite: false });
+    const isFabric = o => { for (let n = o; n && n !== model.group; n = n.parent) if (n.userData.noExplode) return true; return false; };
     function ghostMesh(o, keep) {
       if (!o.isMesh || o === ground) return;
       if (keep(o)) { restoreMesh(o); return; }
       if (!swapped.has(o)) swapped.set(o, { mat: o.material, cast: o.castShadow });
-      o.material = xrayMat;
       o.castShadow = false;
+      if (isFabric(o)) { o.material = fabricMat; return; }
+      o.material = xrayMat;
       if (!o.isInstancedMesh && o.geometry?.attributes?.position?.count < 6000) {
         let e = o.userData.edges;
         if (!e) {
@@ -343,7 +356,7 @@ const Core = (() => {
       const keep = isoSet ? (o => inIso(o)) : (o => solid(o));
       const ghosting = xrayOn || !!isoSet;
       model.group.traverse(o => { if (o.isMesh && !o.isLineSegments) (ghosting ? ghostMesh(o, keep) : restoreMesh(o)); });
-      setQuality(qi);
+      setQuality(qi);  // marks the shadow for a redraw
     }
     function setXray(on) {
       xrayOn = !!on;
@@ -389,7 +402,8 @@ const Core = (() => {
         const d = b.getCenter(V(0, 0, 0)).sub(c).multiply(V(1, 0.55, 1));
         d.y = Math.max(d.y, 0);  // nothing goes down: parts stay above the floor and clear of the bottom toolbar
         if (d.length() < size * 0.02) d.set(0, shell ? size * 0.1 : 0, shell ? size * 0.06 : 0);
-        out.push({ o, base: o.position.clone(), dir: o.parent.worldToLocal(o.getWorldPosition(V(0, 0, 0)).add(d)).sub(o.position), k: shell ? 1.6 : 1 });
+        out.push({ o, base: o.position.clone(), dir: o.parent.worldToLocal(o.getWorldPosition(V(0, 0, 0)).add(d)).sub(o.position), k: shell ? 1.6 : 1,
+                   wb: b, wd: d.clone() });
       };
       const roots = model.explodeRoots?.() || [model.group];
       for (const unit of roots) {
@@ -412,7 +426,9 @@ const Core = (() => {
           const m = near(mine.filter(m => m.t.k === 1)) || near(mine);
           if (!m) continue;
           const o = m.t.o, w0 = o.parent.localToWorld(m.t.base.clone()), w1 = o.parent.localToWorld(m.t.base.clone().add(m.t.dir));
-          out.push({ o: l, base: l.position.clone(), dir: l.parent.worldToLocal(at.clone().add(w1.sub(w0))).sub(l.position), k: m.t.k });
+          const wd = w1.clone().sub(w0);
+          out.push({ o: l, base: l.position.clone(), dir: l.parent.worldToLocal(at.clone().add(wd)).sub(l.position), k: m.t.k,
+                     wb: new THREE.Box3(at.clone(), at.clone()), wd });
         }
       }
       return out;
@@ -423,6 +439,16 @@ const Core = (() => {
       if (!explodeBase) { if (!explodeF) return; explodeBase = explodeTargets(); }
       const e = explodeF * explodeF * (3 - 2 * explodeF) * 1.1;  // smoothstep
       for (const t of explodeBase) t.o.position.copy(t.base).addScaledVector(t.dir, e * t.k);
+      shadowDirty();
+      // on a preset view the camera keeps the opened-up model (and its labels) in frame
+      if (lastView && !userMoved) {
+        const box = (model.viewBounds?.[lastView] || model.bounds).clone();
+        for (const t of explodeBase) if (t.wb) box.union(t.wb.clone().translate(t.wd.clone().multiplyScalar(e * t.k)));
+        const to = preset(lastView, box);
+        if (lastView === "hero") model.heroDistance = to.pos.distanceTo(to.target);  // cards keep their detail level
+        fly = null;
+        camera.position.copy(to.pos); controls.target.copy(to.target); controls.update();
+      }
       if (!explodeF) { explodeBase = null; }
       model.onExplode?.(explodeF);
     }
@@ -438,6 +464,7 @@ const Core = (() => {
       cutPlane.normal.copy(n);
       cutPlane.constant = section.flip ? -pos : pos;
       root.enabled = !!section.on;
+      shadowDirty();
       return section;
     }
     const clipped = p => root.enabled && cutPlane.distanceToPoint(p) < 0;
@@ -472,6 +499,8 @@ const Core = (() => {
       controls.update();
       for (const f of frameFns) f(t, dt);
       model?.update?.(t, dt);
+      key.shadow.needsUpdate = shadowFrames > 0;
+      if (shadowFrames > 0) shadowFrames--;
       post.render();
       labels.render(scene, camera);
       if (!(++nFrame % 6)) declutter();
@@ -508,6 +537,7 @@ const Core = (() => {
       setXray, isolate, highlight, setExplode, setSection, clipped,
       onFrame: f => frameFns.push(f),
       frames: () => frames,
+      shadowDirty,
       theme: () => P,
       views: () => Object.keys(DIRS).filter(k => !k.startsWith("_")),
       setQuality: (name) => {

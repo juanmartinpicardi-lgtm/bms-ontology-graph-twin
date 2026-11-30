@@ -50,10 +50,14 @@ export function Equipment() {
     listRef.current?.querySelector(".eq-row.on")?.scrollIntoView({ block: "nearest" });
   }, [current?.id]);
 
+  // A deep link names the unit: its viewer starts loading at once, in parallel with the list (the slow part of
+  // opening this page was the list first, then the viewer).
+  const viewId = current?.id ?? (isLoading ? asked : null);
   if (error) return <div className="page"><ErrorNote error={error} /></div>;
-  if (isLoading) return <Loading what="Finding the equipment with a 3D model" />;
-  if (!data?.equipment.length) return <Empty icon={<Box size={28} />} title="No equipment with a 3D model yet" />;
+  if (isLoading && !asked) return <Loading what="Finding the equipment with a 3D model" />;
+  if (!isLoading && !data?.equipment.length) return <Empty icon={<Box size={28} />} title="No equipment with a 3D model yet" />;
   const idx = current ? list.findIndex((e) => e.id === current.id) : -1;
+  const total = data?.equipment.length ?? 0;
 
   return (
     <div className="page full" style={{ flexDirection: "row", gap: 14 }}>
@@ -64,8 +68,8 @@ export function Equipment() {
             <input className="input" placeholder="Find by name, or what feeds it…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <div className="row wrap" style={{ gap: 4 }}>
-            <button className={`chip${type === "all" ? " on" : ""}`} onClick={() => setType("all")}>All <span className="n">{data.equipment.length}</span></button>
-            {data.types.map((t) => (
+            <button className={`chip${type === "all" ? " on" : ""}`} onClick={() => setType("all")}>All <span className="n">{total}</span></button>
+            {(data?.types ?? []).map((t) => (
               <button key={t.id} className={`chip${type === t.id ? " on" : ""}`} onClick={() => setType(t.id)}>{t.label} <span className="n">{t.count}</span></button>
             ))}
           </div>
@@ -77,10 +81,11 @@ export function Equipment() {
               <div className="xs mute ellipsis">{e.points} points{e.fed_by[0] ? ` · fed by ${e.fed_by[0].label}` : ""}</div>
             </button>
           ))}
-          {!list.length && <div className="mute small" style={{ padding: 12 }}>No equipment matches.</div>}
+          {isLoading && <div className="mute small" style={{ padding: 12 }}>Finding the equipment with a 3D model…</div>}
+          {!isLoading && !list.length && <div className="mute small" style={{ padding: 12 }}>No equipment matches.</div>}
         </div>
         <div className="xs mute" style={{ padding: "8px 12px", borderTop: "1px solid var(--line)" }}>
-          {data.without_model} more have no model: drives, plant groups, passive parts.
+          {data?.without_model ?? "…"} more have no model: drives, plant groups, passive parts.
         </div>
       </div>
 
@@ -88,8 +93,8 @@ export function Equipment() {
         <div className="row" style={{ minHeight: 32 }}>
           <button className="btn icon sm" onClick={() => step(-1)} title="Previous (↑ or K)"><ChevronLeft size={15} /></button>
           <button className="btn icon sm" onClick={() => step(1)} title="Next (↓ or J)"><ChevronRight size={15} /></button>
-          <b>{current?.label}</b>
-          <span className="mute small">{idx >= 0 ? `${idx + 1} of ${list.length}` : "not in the filtered list"}</span>
+          <b>{current?.label ?? ""}</b>
+          <span className="mute small">{isLoading ? "" : idx >= 0 ? `${idx + 1} of ${list.length}` : "not in the filtered list"}</span>
           {current?.fed_by.slice(0, 2).map((f) => (
             byId.has(f.id)
               ? <button key={f.id} className="btn ghost sm" onClick={() => go(f.id)} title={`${current.label} is fed by ${f.label}`}><ArrowUp size={13} /> {f.label}</button>
@@ -101,14 +106,14 @@ export function Equipment() {
             {Object.entries(SCENARIOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </div>
-        {current && (
+        {viewId && (
           <Viewer3D
-            key={current.id}
-            src={`${pp(project)}/views/equipment?theme=${theme}&equip=${encodeURIComponent(current.id)}&scenario=${scenario}&started=${started}`}
+            key={viewId}
+            src={`${pp(project)}/views/equipment?theme=${theme}&equip=${encodeURIComponent(viewId)}&scenario=${scenario}&started=${started}`}
             title="Equipment 3D"
             project={project}
             views={EQUIPMENT_VIEWS}
-            scenarioQuery={`equip=${encodeURIComponent(current.id)}`}
+            scenarioQuery={`equip=${encodeURIComponent(viewId)}`}
             onOpenEquipment={(id) => byId.has(id) && go(id)}
           />
         )}
