@@ -141,9 +141,9 @@ def foundations_text() -> str:
                    + ", ".join(sorted(e.docs)) for e in EXAMPLES.values())
     words = "\n".join(f"- {w}: {d}" for w, d in VOCABULARY)
     return f"""The app ("Graph Builder") turns a building's engineering exports and documents into a
-reviewed knowledge graph, using a shared knowledge model, and measures how good it is. It is a prototype: no login
-yet, no write-back to a tool built yet (it will only happen when the user asks, with a preview, a confirm and
-a log), values are simulated (no live BMS connection yet).
+reviewed knowledge graph, using a shared knowledge model, and measures how good it is. It is a prototype hosted on
+Google Cloud behind a login. Write-back to a tool happens only when the user asks, with a preview, a confirm and a
+log (today: Niagara tags into a copy of a station). Values are simulated (no live BMS connection yet).
 
 Words:
 {words}
