@@ -61,6 +61,11 @@ SAME = {"outdoor": "outside", "oa": "outside", "temp": "temperature", "rh": "hum
         "stpt": "setpoint", "co2": "co2", "dioxide": "co2", "flow": "airflow"}
 
 
+def whole(section: dict) -> str:
+    """A sequence section's text in full (`whole`), or its capped `text` in a setup saved before `whole` existed."""
+    return section.get("whole") or section["text"]
+
+
 def _words(s: str) -> list[str]:
     return [SAME.get(w, w) for w in re.findall(r"[a-z0-9]+", s.lower())]
 
@@ -153,7 +158,7 @@ def payload(b: dict, classify=None) -> dict:
             return segs
 
         sections = [{"letter": x["letter"], "title": x["title"],
-                     "segs": segments(re.sub(r"\s+", " ", x["text"]).strip())} for x in d["sections"]]
+                     "segs": segments(re.sub(r"\s+", " ", whole(x)).strip())} for x in d["sections"]]
         found = {"ok": 0, "gap": 0}
         for r in refs.values():
             found[r["status"]] = found.get(r["status"], 0) + 1
@@ -227,7 +232,7 @@ def candidates(b: dict, seq: dict, km=None) -> dict:
             own.append(rd["src"])
             group[rd["src"]] = type_of(equip[rd["src"]]["tag"])
     own_types = set(group.values())
-    text = " ".join(f"{x['title']}: {x['text']}" for x in d["sections"])
+    text = " ".join(f"{x['title']}: {whole(x)}" for x in d["sections"])
     related: set[str] = set()
     for r in b["relations"]:
         rd = r["data"]
@@ -362,7 +367,7 @@ def rule_relations(c: dict) -> list[dict]:
     for sec in c["sections"]:
         title_t = type_of(sec["title"])  # EF-RR: a section that is one unit's own sequence
         types = {title_t} if title_t in own else own
-        for s in _sentences(re.sub(r"\s+", " ", sec["text"])):
+        for s in _sentences(re.sub(r"\s+", " ", whole(sec))):
             for m in LOOP.finditer(s):
                 subj = re.split(r",", m.group("subj"))[-1]
                 var = m.group("var")
