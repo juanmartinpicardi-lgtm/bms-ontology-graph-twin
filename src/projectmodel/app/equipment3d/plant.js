@@ -102,10 +102,10 @@ const Plant = (() => {
     const sib = re => (data.relations?.with || []).find(r => re.test(r.label));
 
     // A pipe from the unit outwards (`pts[0]` at the unit); `into` runs the water towards the unit.
-    function pipe(name, pts, medium, { r = 0.09, into = false, markers = true } = {}) {
-      // the water coming back to a source (a chiller's or boiler's entering pipe) in the lighter "return" shade of its
-      // medium, as in the plant view's legend
-      const color = /return|entering/.test(name || "") ? RETURN_COLOR[medium] : undefined;
+    function pipe(name, pts, medium, { r = 0.09, into = false, markers = true, ret = false } = {}) {
+      // the water coming back to a source (a chiller's or boiler's entering pipe, or a pump feeding one: `ret`) in the
+      // lighter "return" shade of its medium, as in the plant view's legend
+      const color = ret || /return|entering/.test(name || "") ? RETURN_COLOR[medium] : undefined;
       const g = Parts.pipeRun(into ? pts.slice().reverse() : pts, medium, r, { markers, color });  // arrows with the flow
       for (const p of [pts[0], pts[pts.length - 1]]) {  // flanges at the ends
         const d = along(pts, p === pts[0] ? 0 : 1).dir;

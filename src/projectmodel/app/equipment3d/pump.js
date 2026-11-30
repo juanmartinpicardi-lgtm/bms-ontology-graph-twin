@@ -87,8 +87,10 @@ const Pump = (() => {
     }
 
     // suction in from the left, discharge up and over
-    const flows = [pipe("suction_pipe", [V(-0.21, yc, 0), V(-2.2, yc, 0)], med, { r: 0.12, into: true }),
-                   pipe("discharge_pipe", [V(0, yc + R - 0.02, 0), V(0, 2.55, 0), V(-2.2, 2.55, 0)], med, { r: 0.1 })];
+    // a pump feeding a chiller moves the water coming back to it: both its pipes in the return shade
+    const chiller = med !== "hot_water" && sib(/^CH[-_ ]?\d/i), ret = !!chiller;
+    const flows = [pipe("suction_pipe", [V(-0.21, yc, 0), V(-2.2, yc, 0)], med, { r: 0.12, into: true, ret }),
+                   pipe("discharge_pipe", [V(0, yc + R - 0.02, 0), V(0, 2.55, 0), V(-2.2, 2.55, 0)], med, { r: 0.1, ret })];
     const vl = Parts.butterflyValve(0.1, 1);  // line-size motorised isolation valve
     add("discharge_pipe.valve", onPipe("discharge_pipe", 0.25, vl));
     // pump trim: flexible connectors at both nozzles, suction isolation valve and strainer, discharge check valve,
@@ -110,7 +112,7 @@ const Pump = (() => {
       gg.position.copy(p);
       K.group.add(gg);
     }
-    const what = SHORT[med] || "Water", chiller = med !== "hot_water" && sib(/^CH[-_ ]?\d/i);
+    const what = SHORT[med] || "Water";
     navLabel(`${what} suction`, null, V(-2.0, yc + 0.4, 0));
     navLabel(chiller ? `${what} discharge · to ${chiller.label}` : `${what} discharge`, chiller || null, V(-1.9, 2.9, 0));
 

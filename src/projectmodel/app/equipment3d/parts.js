@@ -247,7 +247,8 @@ const Parts = (() => {
     for (const s of [-1, 1]) g.add(box(V(-thick / 2 - 0.02, -h / 2, s * d / 2 - 0.02), V(thick / 2 + 0.02, h / 2, s * d / 2 + 0.02), MAT.liner));
     const rows = Math.floor(h / 0.13), bend = new THREE.TorusGeometry(thick * 0.3, 0.017, 8, 16, Math.PI);
     const bends = new THREE.InstancedMesh(bend, C.copper, rows), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0));
-    for (let i = 0; i < rows; i++) bends.setMatrixAt(i, m.compose(V(0, -h / 2 + 0.09 + i * (h - 0.18) / (rows - 1), d / 2 + 0.02), q, V(1, 1, 1)));
+    // one row (a short coil) sits mid-height; never divide by rows - 1 = 0, which puts NaN in the scene bounds
+    for (let i = 0; i < rows; i++) bends.setMatrixAt(i, m.compose(V(0, rows > 1 ? -h / 2 + 0.09 + i * (h - 0.18) / (rows - 1) : 0, d / 2 + 0.02), q, V(1, 1, 1)));
     g.add(bends);
     const pipe = (a, b, r, mat) => {
       const len = a.distanceTo(b), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 16), mat);

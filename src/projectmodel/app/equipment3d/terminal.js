@@ -15,6 +15,15 @@ const UnitHeater = (() => {
     const yc = 2.5, L = 1.1, H = 0.62, D = 0.72, ya = yc - H / 2, yb = yc + H / 2;
 
     const cs = VAV.casing(0, L, ya, yb, D, { doors: [], seams: [L / 2], open: true });  // no side door; ends are fan and louvers
+    {  // the fan panel closes the back end round the fan's orifice, so no gap shows between ring and casing
+      const s = new THREE.Shape();
+      s.moveTo(-D / 2, -H / 2); s.lineTo(D / 2, -H / 2); s.lineTo(D / 2, H / 2); s.lineTo(-D / 2, H / 2); s.closePath();
+      const h = new THREE.Path(); h.absarc(0, 0, 0.3, 0, Math.PI * 2, true); s.holes.push(h);
+      const fp = Parts.mesh(new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false, curveSegments: 40 }), MAT.skin);
+      fp.rotation.y = Math.PI / 2;  // shape plane to the y-z end; the depth runs along +x into the casing
+      fp.position.set(0, yc, 0);
+      cs.group.add(fp);
+    }
     add("casing", cs.group);
     // hung from the deck above on threaded rods to a strut channel, angle brackets on the casing
     const yD = yb + 0.45;  // hung close under the deck
@@ -92,7 +101,7 @@ const UnitHeater = (() => {
       el.position.set(0.62, yc, 0);
       add("heater", el);
       add("heater.valve", new THREE.Group());  // electric: no valve (the anchor list stays complete)
-      label("Electric heat", V(0.62, yb + 0.35, 0.35));
+      label("Electric heat", V(0.62, ya - 0.15, D / 2 + 0.05));  // under the casing, on the element, clear of the rods
     }
 
     // discharge louvers, angled down
@@ -107,11 +116,12 @@ const UnitHeater = (() => {
     lv.position.set(L, 0, 0);
     add("louvers", lv);
     // a heater: cool room air in (blue), warm air out (red), down along the louvers' angle
-    stream("supply", [V(-1.4, yc, 0.15), V(0.05, yc, 0.15)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
+    // room air drawn in behind the fan, in free air in front of the wall; warm air starts clear of the louver blades
+    stream("supply", [V(-0.95, yc, 0.3), V(-0.32, yc, 0.15)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
     stream("return", [V(0.3, yc, D / 2 - 0.08), V(L - 0.05, yc, D / 2 - 0.08)], { size: 0.45, spacing: 0.28, groups: 2, gap: 0.1 });
-    stream("return", [V(L + 0.15, yc - 0.1, 0.1), V(L + 0.9, yc - 0.5, 0.1), V(L + 1.6, yc - 1.4, 0.1)], { size: 0.6, spacing: 0.3, groups: 2, gap: 0.12 });
-    label("Room air", V(-0.9, yb + 0.3, 0.2));
-    label("Warm air", V(L + 1.1, yc + 0.1, 0.3));
+    stream("return", [V(L + 0.3, yc - 0.2, 0.1), V(L + 0.9, yc - 0.55, 0.1), V(L + 1.6, yc - 1.4, 0.1)], { size: 0.6, spacing: 0.3, groups: 2, gap: 0.12 });
+    label("Room air", V(-0.7, yc + 0.3, 0.3));
+    label("Warm air", V(L + 0.95, yc - 0.3, 0.35));
 
     // wall with the thermostat and the disconnect
     const zw = -1.5;
