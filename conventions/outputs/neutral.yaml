@@ -1,0 +1,12 @@
+# The neutral output profile: what every project uses until a contractor's own is set (see README.md).
+scope: neutral
+name: Neutral
+description: Every column under its plain name, units as the source wrote them, ISO dates, costs in US dollars.
+units: source            # source | IP | SI
+date_format: "%Y-%m-%d"
+file_name: "{site}_{output}_{date}"
+currency: USD
+title_block: {}
+status_labels:
+  proposed: PROPOSED (not confirmed)
+  confirmed: Confirmed

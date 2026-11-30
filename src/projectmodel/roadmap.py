@@ -182,9 +182,9 @@ PACKAGES = [
     {"id": "D4", "name": "Agent actions and voice commands", "wave": 4, "status": "next",
      "plain": "Say \"show me the 3D twin\" or \"swap the chillers\" and the screen changes; edits wait for your "
               "confirm."},
-    {"id": "D5", "name": "Memory layer", "wave": 4, "status": "doing",
+    {"id": "D5", "name": "Memory layer", "wave": 4, "status": "done",
      "plain": "Every action is remembered once you agree; a fix made twice can be saved as a rule for the next "
-              "building. (Engine first.)"},
+              "building. The Memory pages show every entry, who taught it and where it was used."},
     {"id": "D6", "name": "Full system test with reports", "wave": 4, "status": "doing",
      "plain": "Test scenarios per system, from the sequences: expected against observed, with a cited report."},
     {"id": "D7", "name": "Frontier 3D and plant view", "wave": 4, "status": "doing",
@@ -198,8 +198,9 @@ PACKAGES = [
      "plain": "A hand sketch or single line becomes a proposed layout; the agent asks if it does not look right."},
     {"id": "D11", "name": "Operations questions over an event log", "wave": 4, "status": "later",
      "plain": "Ask \"any anomalies since yesterday?\" over an alarm and event file. Waits for the twin state layer."},
-    {"id": "D12", "name": "Outputs hub", "wave": 4, "status": "next",
-     "plain": "One page per project to download every output and see how much of it is still unconfirmed."},
+    {"id": "D12", "name": "Outputs hub", "wave": 4, "status": "doing",
+     "plain": "One page per project to download every output and see how much of it is still unconfirmed, in the "
+              "contractor's own format. (D3 and D8 outputs join as they land.)"},
     {"id": "W12", "name": "Tool adapters", "wave": 5, "status": "later",
      "plain": "Niagara and CPO Studio exports, merged on device id, when access exists."},
 ]

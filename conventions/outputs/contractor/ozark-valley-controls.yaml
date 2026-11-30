@@ -1,0 +1,40 @@
+# Ozark Valley Controls (fictitious: the controls contractor of the Troop D test package). Its conventions, as a
+# contractor would state them: their point list columns in their order and words, IP units, US dates, their logo.
+scope: contractor/ozark-valley-controls
+name: Ozark Valley Controls
+description: Point list in OVC's column order and words, IP units, US dates, OVC title block. Fictitious contractor.
+units: IP
+date_format: "%m/%d/%Y"
+file_name: "OVC_{site}_{output}_{date}"
+currency: USD
+logo: logos/ozark-valley-controls.png
+title_block:
+  company: Ozark Valley Controls (fictitious)
+  prepared_by: Controls engineering
+  project_number: OVC-TD-2026
+status_labels:
+  proposed: "UNCONFIRMED - verify"
+  confirmed: OK
+columns:
+  points:
+    - {key: equipment, label: Equip Tag}
+    - {key: label, label: Point Name}
+    - {key: description, label: Point Description}
+    - {key: class, label: Point Type}
+    - {key: units, label: Eng Units}
+    - {key: source_ref, label: Reference}
+    - {key: status, label: Review}
+  equipment:
+    - {key: label, label: Equip Tag}
+    - {key: class, label: Equip Type}
+    - {key: parent, label: Served By}
+    - {key: source_file, label: Document}
+    - {key: status, label: Review}
+  equipment_list:
+    - {key: label, label: Equip Tag}
+    - {key: class, label: Equip Type}
+    - {key: manufacturer, label: Mfr}
+    - {key: model, label: Model No}
+    - {key: entry, label: Library Ref}
+    - {key: representative, label: Basis Only}
+    - {key: status, label: Review}

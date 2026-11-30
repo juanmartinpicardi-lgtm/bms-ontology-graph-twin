@@ -1,0 +1,36 @@
+# A sample profile in SI units, euros and day-first dates, to show what a profile changes. Fictitious contractor;
+# not listed for any project in conventions/projects.yaml: pick it on a project's Outputs page.
+scope: contractor/sample-metric
+name: Sample metric contractor
+description: SI units, day-first dates, costs in euros, German column names. A sample, fictitious contractor.
+units: SI
+date_format: "%d.%m.%Y"
+file_name: "{output}_{site}_{date}"
+currency: EUR
+usd_rate: 0.92
+rate_note: "sample rate, 30 Nov 2026"
+title_block:
+  company: Beispiel Gebäudeautomation GmbH (sample)
+  prepared_by: MSR-Planung
+status_labels:
+  proposed: "NICHT BESTÄTIGT"
+  confirmed: bestätigt
+columns:
+  points:
+    - {key: equipment, label: Anlage}
+    - {key: label, label: Datenpunkt}
+    - {key: description, label: Beschreibung}
+    - {key: class, label: Klasse}
+    - {key: units, label: Einheit}
+    - {key: status, label: Prüfstatus}
+  equipment:
+    - {key: label, label: Anlage}
+    - {key: class, label: Typ}
+    - {key: parent, label: Teil von}
+    - {key: status, label: Prüfstatus}
+  cost:
+    - {key: section, label: Aufteilung}
+    - {key: label, label: Posten}
+    - {key: calls, label: Aufrufe}
+    - {key: cost, label: Kosten}
+    - {key: seconds, label: Sekunden}

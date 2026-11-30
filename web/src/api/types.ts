@@ -117,6 +117,7 @@ export interface Fact {
   ask: { q: string; field?: string; options: { value: any; label: string }[]; spot?: boolean; said?: string } | null;
   status: Status;
   decided?: string | null;
+  rules?: string[]; // saved rules that set it ("<scope>:<id>"), shown as "used rule X" (D5)
 }
 
 export interface SetupStep {
@@ -183,4 +184,77 @@ export interface Turn {
   cited?: string[];
   bad_cites?: string[];
   streaming?: boolean;
+}
+
+// The Outputs hub (api/outputs.py)
+export type OutputStatus = "fresh" | "stale" | "not_built" | "failed" | "unavailable" | "planned";
+
+export interface OutputFile {
+  name: string;
+  label: string;
+  media: string;
+  size: number;
+  download: string;
+}
+
+export interface OutputCard {
+  id: string;
+  title: string;
+  package: string;
+  group: string;
+  description: string;
+  formats: string[];
+  status: OutputStatus;
+  unavailable: string | null;
+  stale_because: string[];
+  error: string | null;
+  readiness: { unconfirmed: number; total: number } | null;
+  built: {
+    built_at: string;
+    revision: number;
+    unconfirmed: number;
+    total: number;
+    files: OutputFile[];
+    notes: string[];
+    seconds: number;
+    built_by: string;
+    profile: string;
+    error: string | null;
+  } | null;
+  profile_aware: boolean;
+}
+
+export interface OutputProfile {
+  scope: string;
+  name: string;
+  description: string;
+  units: "source" | "IP" | "SI";
+  date_format: string;
+  file_name: string;
+  currency: string;
+  usd_rate: number;
+  rate_note: string;
+  title_block: Record<string, string>;
+  logo: string;
+  has_logo: boolean;
+  tables: Record<string, { key: string; label?: string }[]>;
+  status_labels: Record<string, string>;
+  path: string;
+}
+
+export interface OutputsPage {
+  project: string;
+  revision: number;
+  outputs: OutputCard[];
+  profile: OutputProfile;
+  settings: { profile: string | null; auto_rebuild: boolean };
+  counts: Record<OutputStatus, number>;
+}
+
+export interface ProfilePreview {
+  profile: OutputProfile;
+  columns: string[];
+  rows: { cells: (string | number)[]; proposed: boolean }[];
+  file_names: string[];
+  date: string;
 }
