@@ -47,6 +47,8 @@ exists() { [[ "$DRY_RUN" != 1 ]] && "$@" >/dev/null 2>&1; }
 
 say "Project ${PROJECT_ID}, region ${REGION}"
 run gcloud config set project "$PROJECT_ID" --quiet
+# Bill gcloud's own API reads to this project: the shared default quota runs out on the IAM steps
+run gcloud config set billing/quota_project "$PROJECT_ID" --quiet
 if [[ "$DRY_RUN" == 1 ]]; then PROJECT_NUMBER="<project-number>"; else
   PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
 fi
@@ -74,6 +76,12 @@ done
 # Cloud Build deploys the service as the app's account
 run gcloud iam service-accounts add-iam-policy-binding "$RUN_SA" --member="serviceAccount:${BUILD_SA}" \
   --role=roles/iam.serviceAccountUser --quiet >/dev/null
+
+# Cloud Build reads the uploaded source from the project's _cloudbuild bucket as this account
+exists gcloud storage buckets describe "gs://${PROJECT_ID}_cloudbuild" ||
+  run gcloud storage buckets create "gs://${PROJECT_ID}_cloudbuild" --location=US --uniform-bucket-level-access
+run gcloud storage buckets add-iam-policy-binding "gs://${PROJECT_ID}_cloudbuild" --member="serviceAccount:${BUILD_SA}" \
+  --role=roles/storage.objectViewer --quiet >/dev/null
 
 say "3. Image repository"
 exists gcloud artifacts repositories describe "$REPO" --location="$REGION" ||
@@ -124,6 +132,7 @@ fi
 
 say "8. Login through IAP"
 # IAP itself calls the service, so its service agent needs the invoker role
+run gcloud components install beta --quiet >/dev/null 2>&1 || true
 run gcloud beta services identity create --service=iap.googleapis.com --project="$PROJECT_ID" >/dev/null
 run gcloud run services add-iam-policy-binding "$SERVICE" --region="$REGION" \
   --member="serviceAccount:service-${PROJECT_NUMBER}@gcp-sa-iap.iam.gserviceaccount.com" --role=roles/run.invoker --quiet >/dev/null
