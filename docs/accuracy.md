@@ -61,7 +61,8 @@ Opus is a clear win nowhere (the bar is one point). It helps in two places: as t
 
 - **Point classes, Troop D setup:** the vote, Opus + Argon (keep).
 - **Point classes, mapper (Alpha):** rules alone win; the model choice changes no delivered class.
-- **Plan reader:** the app runs Hydrogen (82.6%); Argon scores 89.1%. Switching to Argon is a decision left open.
+- **Plan reader:** Argon (89.1%), switched from Hydrogen (82.6%, below the floor) on 2026-11-29. Hydrogen is the
+  contender, Opus the escalation.
 - **Sequences:** Hydrogen, escalating to Opus. Moved off Opus: Opus scored 79.4 against Hydrogen's 84.9.
 - **Point binding:** Argon (a three-way tie).
 - **Agent:** Opus (a tie on facts; faster).

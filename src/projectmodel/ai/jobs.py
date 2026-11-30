@@ -150,8 +150,9 @@ def _check_plan_meaning(out: Any, values: dict) -> str | None:
 JOBS: dict[str, Job] = {j.id: j for j in [
     # Opus 5.5 is the only Claude model we use (ai/models.py): each Fable or Sonnet slot is Opus; a job that ran on
     # Haiku (cheap, many calls) runs on its Gemini contender and escalates to Opus.
-    # Gemini reads the page image with our candidates (intake/plan_ai.py); Argon is the contender.
-    Job("plan_meaning", "Floor plans: meaning", "hydrogen", ("argon",), ("opus",), prompt="plan_meaning",
+    # Gemini reads the page image with our candidates (intake/plan_ai.py). Argon is the default since 2026-11-29: it
+    # scores 89.1% on the dev sets against Hydrogen's 82.6% (below the 85% floor), for about a cent more per building.
+    Job("plan_meaning", "Floor plans: meaning", "argon", ("hydrogen",), ("opus",), prompt="plan_meaning",
         schema=PLAN_MEANING_SCHEMA, check=_check_plan_meaning, max_tokens=16000, effort="low", status="built",
         people="Answer asks"),
     Job("schedule_layout", "Schedules: draft a layout per firm", "opus", ("argon",), (),
