@@ -1,0 +1,7 @@
+# Items that cannot pass because the source data contradicts them. Each is left out of the viewer's score and listed
+# with its reason. An entry needs the evidence in the source (a file, a point, or the lack of points the check needs);
+# it is never a way to skip a check the drawing could meet.
+#
+# viewer:
+#   <item id>: {reason: ..., evidence: ...}
+{}

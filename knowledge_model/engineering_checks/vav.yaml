@@ -1,0 +1,49 @@
+viewer: vav
+title: VAV terminal unit (cooling only, hot water reheat, dual duct or fan-powered)
+basis: [G36, HB-SE, TYP]
+items:
+  - id: vav.order
+    check: Along the airflow the parts come in this order. First the supply duct from the air handler, then the inlet with its airflow sensor, then the damper, then the box, then the reheat coil when there is one, then the discharge duct, then the diffuser into the zone.
+    basis: G36
+  - id: vav.inlet_from_supply
+    check: The box inlet is connected to a supply air duct (from the air handler), not to a return.
+    basis: HB-SE
+  - id: vav.flow_sensor
+    check: The airflow sensor (flow cross or pitot ring) is in the inlet, upstream of the damper.
+    basis: G36
+    when: [has:airflow, has:airflow_sp]
+  - id: vav.damper
+    check: The damper actuator is on the damper's shaft at the box inlet, and the damper point sits on it.
+    basis: G36
+    when: has:damper
+  - id: vav.reheat_place
+    check: The reheat coil is on the box's discharge, downstream of the damper.
+    basis: G36
+    when: reheat
+  - id: vav.reheat_valve
+    check: The hot water reheat valve is on the reheat coil's own piping. The coil has a hot water supply and a return, running back to hot water mains.
+    basis: G36
+    when: has:reheat_valve
+  - id: vav.dat
+    check: The discharge air temperature sensor is downstream of the reheat coil (or of the box outlet when there is no coil), in the discharge duct.
+    basis: G36
+    when: has:discharge_temp
+  - id: vav.zone_temp
+    check: The zone temperature sensor is in the zone the box serves, on a wall below the ceiling. It is not on the box or in a duct.
+    basis: G36
+    when: has:zone_temp
+  - id: vav.setpoints
+    check: Setpoints and occupancy points sit at the box controller or the zone sensor, not on a duct, coil or damper.
+    basis: TYP
+    when: [has:occ_cooling_sp, has:unocc_cooling_sp, has:occ_heating_sp, has:unocc_heating_sp, has:occupancy]
+  - id: vav.fan_powered
+    check: A fan-powered box's fan draws plenum air through its own inlet. A series fan is downstream of the primary damper. A parallel fan sits beside it and has a backdraft damper.
+    basis: G36
+    when: fan_powered
+  - id: vav.dual_duct
+    check: A dual-duct box has a hot deck inlet and a cold deck inlet, each with its own damper and airflow sensor, and the two streams mix before the outlet.
+    basis: G36
+    when: dual_duct
+  - id: vav.zone
+    check: The diffuser discharges into the zone the box serves, below the ceiling line, and the zone is drawn as separate from the ceiling plenum above.
+    basis: TYP
