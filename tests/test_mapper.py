@@ -169,3 +169,15 @@ def test_component_word_in_the_name_beats_a_class_without_it():
     from projectmodel.mapper.classify import ClassMatcher
     g = ClassMatcher(load_knowledge_model(), "point").classify("Heating Valve Signal")
     assert g.cls == "Valve_Command"
+
+
+def test_template_keeps_the_quantity_the_name_says(km):
+    """A chiller's "Efficiency (CC)" or "Refrig Subcool Delta Temp" is not its leaving water temperature slot: the
+    template narrows a generic class only to a slot class that keeps the quantity and subject the name states."""
+    s = Store(":memory:")
+    Mapper(km).run(read_blind_export(ROOT / "data/blind/alpha/names_paths.csv"), s, "alpha/names_paths")
+    rows = dict(tuple(r) for r in s.conn.execute(
+        "SELECT label, class FROM nodes WHERE project = 'alpha/names_paths' AND kind = 'point' AND"
+        " id IN ('pt:pt-00544', 'pt:pt-00226', 'pt:pt-01126') AND (label LIKE '%Efficiency%' OR label LIKE '%Delta Temp%')"))
+    assert rows and not any(c == "Leaving_Chilled_Water_Temperature_Sensor" for c in rows.values()), rows
+    assert rows["Efficiency (CC)"] == "Sensor"

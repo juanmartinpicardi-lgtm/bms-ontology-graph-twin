@@ -18,6 +18,7 @@ import { Tree } from "./pages/project/Tree";
 import { Graph3D } from "./pages/project/Graph3D";
 import { Equipment } from "./pages/project/Equipment";
 import { Documents } from "./pages/project/Documents";
+import { Plant } from "./pages/project/Plant";
 import { Outputs } from "./pages/project/Outputs";
 import { MemoryPage } from "./memory/MemoryPage";
 import { ProjectMemory } from "./memory/ProjectMemory";
@@ -72,6 +73,7 @@ const router = createBrowserRouter([
           { path: "tree", element: <Tree /> },
           { path: "graph", element: <Graph3D /> },
           { path: "equipment", element: <Equipment /> },
+          { path: "plant", element: <Plant /> },
           { path: "review", element: <Suspense fallback={<Loading what="Opening the review" />}><Review /></Suspense> },
           { path: "documents", element: <Documents /> },
           { path: "outputs", element: <Outputs /> },

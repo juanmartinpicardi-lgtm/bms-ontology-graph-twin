@@ -31,12 +31,14 @@ ahu:
     - {all: [outside, air], part: outside_air_inlet, at: 0.4}
     - {all: [mixed, air], part: mixing_box}
     - {all: [supply, fan], part: supply_fan.vfd}
+    - {all: [return, fan], part: return_fan.vfd}
     - {all: [supply, air], part: supply_duct, at: 0.5}
     - {any: [exhaust, ead, relief], part: return_duct, at: 0.3}
     - {all: [return, air], part: return_duct, at: 0.5}
     - {any: [filter], part: bag_filter}
     - {any: [bldgp, building], part: building_ref}
     - {any: [dap, static, duct], part: supply_duct, at: 0.8}
+    - {any: [enthalpy], part: outside_air_inlet, at: 0.4}
   sub_equipment:
     Supply_Fan: supply_fan
     Return_Fan: return_fan
@@ -69,7 +71,7 @@ ahu:
     oa_flow:            {part: outside_air_inlet, at: 0.5}
 
 vav:
-  parts: [inlet_duct, inlet_duct_2, damper, flow_cross, box, reheat_coil, reheat_coil.valve, fan,
+  parts: [inlet_duct, inlet_duct_2, damper, flow_cross, box, reheat_coil, reheat_coil.valve, fan, plenum_inlet,
           discharge_duct, zone_sensor, controller]
   sub_equipment: {}
   anchors:
@@ -104,9 +106,10 @@ fcu:
 chiller:
   parts: [evaporator, condenser, compressor, control_panel,
           chw_leaving_pipe, chw_entering_pipe, cw_entering_pipe, cw_leaving_pipe,
-          chw_entering_pipe.valve, cw_entering_pipe.valve]
+          chw_entering_pipe.valve, cw_entering_pipe.valve, expansion_valve]
   pin_fallback: control_panel
   pin_rules:
+    - {any: [expansion, exp, txv, eev], part: expansion_valve}
     - {any: [ambient, amb], part: condenser}
     - {any: [condenser, condensing, discharge], part: condenser}
     - {all: [evaporator, flow], part: chw_entering_pipe, at: 0.75}
@@ -162,8 +165,8 @@ pump:
 # --- W9: every template the graph writes has anchors, drawn in 3D (app/equipment3d/*.js) and 2D (graphics/) ----
 
 rvav:
-  parts: [inlet_duct, damper, flow_cross, box, reheat_coil, reheat_coil.valve, reheat_coil.scr, fan,
-          discharge_duct, zone_sensor, controller]
+  parts: [inlet_duct, damper, flow_cross, box, heater_box, reheat_coil, reheat_coil.valve, reheat_coil.scr, fan,
+          plenum_inlet, discharge_duct, zone_sensor, controller]
   sub_equipment: {}
   anchors:
     zone_temp:          {part: zone_sensor}
@@ -250,7 +253,7 @@ split_system:
     fault:              {part: outdoor_unit}
 
 cooling_tower:
-  parts: [casing, fill, basin, fan, fan.vfd, cw_entering_pipe, cw_leaving_pipe, cw_entering_pipe.valve,
+  parts: [casing, fill, spray_header, drift_eliminator, basin, fan, fan.vfd, cw_entering_pipe, cw_leaving_pipe, cw_entering_pipe.valve,
           control_panel]
   sub_equipment: {}
   anchors:

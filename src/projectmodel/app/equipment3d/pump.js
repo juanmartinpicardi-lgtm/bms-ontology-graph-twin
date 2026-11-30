@@ -22,8 +22,7 @@ const Pump = (() => {
       side.material = casing.clone();
       side.material.side = THREE.DoubleSide;
       side.position.set(x, yc, 0);
-      if (x < 0) { side.material.transparent = true; side.material.opacity = 0.35; side.material.depthWrite = false; }
-      vo.add(side);
+      vo.add(x < 0 ? Parts.cover(side) : side);  // the suction face: X-ray shows the impeller through it
     }
     vo.add(box(V(-0.22, 0.14, -0.3), V(0.22, yc - R + 0.08, 0.3), casing));  // foot
     const imp = new THREE.Group();
@@ -51,10 +50,24 @@ const Pump = (() => {
     coupling.rotation.z = Math.PI / 2;
     coupling.position.set(0.72, yc, 0);
     K.group.add(coupling);
+    // coupling guard: safety-orange sheet over the bearing frame and coupling (X-ray shows the coupling)
+    const GUARD = new THREE.MeshStandardMaterial({ color: 0xe8862a, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide });
+    const guard = Parts.mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.62, 28, 1, true, -Math.PI / 2 - 1.95, 3.9), GUARD);
+    guard.rotation.z = -Math.PI / 2;
+    guard.position.set(0.6, yc, 0);
+    const gl = new THREE.Group();
+    gl.name = "coupling_guard";
+    gl.add(guard);
+    for (const s of [-1, 1]) gl.add(box(V(0.6 + s * 0.31 - 0.01, 0.14, -0.26), V(0.6 + s * 0.31 + 0.01, yc - 0.05, 0.26), GUARD));
+    K.group.add(Parts.cover(gl));
     const mot = Parts.motor(1.0, 0.34);
     mot.rotation.y = Math.PI / 2;
     mot.position.set(1.35, yc, 0);
     add("motor", mot);
+    // terminal box and conduit on the motor
+    const tb = box(V(1.2, yc + 0.3, -0.12), V(1.45, yc + 0.48, 0.12), new THREE.MeshStandardMaterial({ color: 0x2f5d8c, metalness: 0.5, roughness: 0.45 }), 0.015);
+    K.group.add(tb);
+    K.group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(1.33, yc + 0.48, 0), V(1.33, yc + 0.8, -0.1), V(1.9, 1.2, -0.3), V(2.45, 1.15, 0.0)]), 24, 0.022, 8), MAT.trim));
     const lmp = Plant.lamp(0.05);
     lmp.position.set(1.35, yc + 0.4, 0);
     K.group.add(lmp);
@@ -74,12 +87,32 @@ const Pump = (() => {
     }
 
     // suction in from the left, discharge up and over
-    const flows = [pipe("suction_pipe", [V(-0.21, yc, 0), V(-2.2, yc, 0)], med, { r: 0.12, into: true }),
-                   pipe("discharge_pipe", [V(0, yc + R - 0.02, 0), V(0, 2.55, 0), V(-2.2, 2.55, 0)], med, { r: 0.1 })];
-    const vl = Parts.valve(1, MAT.flange);
-    vl.scale.setScalar(1.5);
+    // a pump feeding a chiller moves the water coming back to it: both its pipes in the return shade
+    const chiller = med !== "hot_water" && sib(/^CH[-_ ]?\d/i), ret = !!chiller;
+    const flows = [pipe("suction_pipe", [V(-0.21, yc, 0), V(-2.2, yc, 0)], med, { r: 0.12, into: true, ret }),
+                   pipe("discharge_pipe", [V(0, yc + R - 0.02, 0), V(0, 2.55, 0), V(-2.2, 2.55, 0)], med, { r: 0.1, ret })];
+    const vl = Parts.butterflyValve(0.1, 1);  // line-size motorised isolation valve
     add("discharge_pipe.valve", onPipe("discharge_pipe", 0.25, vl));
-    const what = SHORT[med] || "Water", chiller = med !== "hot_water" && sib(/^CH[-_ ]?\d/i);
+    // pump trim: flexible connectors at both nozzles, suction isolation valve and strainer, discharge check valve,
+    // isolation valve, a pressure gauge on each side
+    // eccentric reducer (flat on top) into the suction nozzle, then flex connector, strainer (basket pointing
+    // downstream, towards the pump) and isolation valve; on the discharge a flex connector, the check valve and the
+    // valve above. Gauges on the nozzles themselves, inside the valves.
+    const red = Parts.mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.16, 24), MAT.flange);
+    red.rotation.z = Math.PI / 2; red.position.set(-0.3, yc - 0.015, 0);
+    K.group.add(red);
+    K.group.add(onPipe("suction_pipe", 0.12, Parts.flexConnector(0.12)));
+    K.group.add(onPipe("suction_pipe", 0.36, Parts.strainer(0.12)).rotateY(Math.PI));
+    K.group.add(onPipe("suction_pipe", 0.64, Parts.isoValve(0.12)));
+    K.group.add(onPipe("discharge_pipe", 0.07, Parts.flexConnector(0.1)));
+    K.group.add(onPipe("discharge_pipe", 0.15, Parts.checkValve(0.1)));
+    for (const [p, z] of [[V(-0.32, yc + 0.13, 0), 0], [V(0, yc + R + 0.06, 0.1), 1]]) {
+      const gg = Parts.gauge(0.06);
+      if (z) gg.rotation.x = Math.PI / 2;  // off the side of the discharge nozzle
+      gg.position.copy(p);
+      K.group.add(gg);
+    }
+    const what = SHORT[med] || "Water";
     navLabel(`${what} suction`, null, V(-2.0, yc + 0.4, 0));
     navLabel(chiller ? `${what} discharge · to ${chiller.label}` : `${what} discharge`, chiller || null, V(-1.9, 2.9, 0));
 
