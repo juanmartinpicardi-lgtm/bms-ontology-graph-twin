@@ -41,7 +41,7 @@ KINDS = ("add", "remove", "swap_model", "move_point", "rename", "add_point")
 YES = re.compile(r"(?i)\b(yes|yeah|yep|yup|sure|confirm(ed)?|go ahead|do it|ok(ay)?|please do|correct|approve[d]?|"
                  r"that'?s right|affirmative|sounds good)\b")
 LIBRARY_ROOT = None  # the equipment library's folder (None: library/); tests point it at a copy
-NO = re.compile(r"(?i)\b(no|nope|don'?t|do not|cancel|stop|wait|reject)\b")
+NO = re.compile(r"(?i)\b(no|nope|not|don'?t|do not|cancel|stop|wait|hold on|reject|but|maybe|change|instead)\b")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS edit_proposals (

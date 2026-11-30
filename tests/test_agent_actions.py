@@ -82,6 +82,7 @@ def test_spoken_names_resolve_to_classes_and_nodes(km, tools):
 def test_only_a_clear_yes_confirms():
     assert pr.is_yes("Yes, go ahead") and pr.is_yes("confirm") and pr.is_yes("yeah do it")
     assert not pr.is_yes("") and not pr.is_yes("no") and not pr.is_yes("yes, but wait") and not pr.is_yes("maybe")
+    assert not pr.is_yes("yes but") and not pr.is_yes("yes, but not CH-3") and not pr.is_yes("yes, change it to York")
 
 
 # proposals ----------------------------------------------------------------------------------------------------------
