@@ -219,7 +219,7 @@ def pdf_bytes(sheets: list[Sheet], profile: OutputProfile, *, title: str, projec
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=landscape(letter), leftMargin=0.5 * inch, rightMargin=0.5 * inch,
                             topMargin=0.5 * inch, bottomMargin=0.6 * inch, title=f"{title}: {project}",
-                            author=company or "Project Model")
+                            author=company or "Graph Builder")
     # title block: logo on the left, the profile's lines on the right
     left = []
     if (logo := profile.logo_path()) is not None:

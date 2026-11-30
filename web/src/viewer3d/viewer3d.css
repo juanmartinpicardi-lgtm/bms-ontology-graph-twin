@@ -5,7 +5,7 @@
   min-height: 460px;
   border-radius: var(--r-lg);
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--surface);
 }
 .v3d iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -15,10 +15,17 @@
 .v3d-glass {
   background: color-mix(in srgb, var(--surface) 86%, transparent);
   backdrop-filter: blur(10px);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r);
-  box-shadow: var(--shadow);
+  box-shadow: none;
 }
+/* Camera presets on glass: a compact segmented control, the chosen one in the accent */
+.seg.v3d-glass { gap: 2px; padding: 3px; }
+.seg.v3d-glass button {
+  height: 26px; padding: 0 10px; border-bottom: 0; border-radius: var(--r-sm); font-size: var(--fs-sm); letter-spacing: 0;
+}
+.seg.v3d-glass button:hover { background: var(--surface-3); }
+.seg.v3d-glass button.on { background: var(--accent-soft); color: var(--accent); }
 .v3d-top {
   position: absolute; top: 10px; left: 10px; right: 10px; display: flex; gap: 8px; align-items: flex-start;
   pointer-events: none; flex-wrap: wrap;
@@ -26,14 +33,14 @@
 .v3d-top > * { pointer-events: auto; }
 .v3d-top .grow { pointer-events: none; }
 .v3d-tog {
-  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border: 0; border-radius: 6px;
+  display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border: 0; border-radius: var(--r-sm);
   background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap;
 }
 .v3d-tog:hover:not(:disabled) { background: var(--surface-3); color: var(--text); }
 .v3d-tog.on { background: var(--accent-soft); color: var(--accent); }
 .v3d-tog:disabled { opacity: 0.5; cursor: default; }
 .v3d-select {
-  height: 26px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text);
+  height: 26px; border: 1px solid var(--input-line); border-radius: var(--r-sm); background: var(--input-bg); color: var(--text);
   font: inherit; font-size: var(--fs-sm); padding: 0 4px;
 }
 .v3d-modes {
@@ -50,12 +57,12 @@
 }
 .v3d-scen-list {
   position: absolute; left: 0; bottom: calc(100% + 6px); width: 340px; max-height: 340px; overflow: auto; padding: 4px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-lg);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r); box-shadow: var(--shadow-lg);
 }
 .v3d-steps { margin: 0; padding: 0; list-style: none; max-height: 150px; overflow: auto; display: grid; gap: 2px; }
 .v3d-steps li {
   display: grid; grid-template-columns: 10px 1fr; column-gap: 7px; align-items: baseline; padding: 3px 6px;
-  border-radius: 6px; font-size: var(--fs-xs); cursor: pointer; color: var(--text-2);
+  border-radius: var(--r-sm); font-size: var(--fs-xs); cursor: pointer; color: var(--text-2);
 }
 .v3d-steps li small { grid-column: 2; }
 .v3d-steps li:hover { background: var(--surface-3); }
