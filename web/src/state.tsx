@@ -60,7 +60,7 @@ function systemDark() {
 }
 
 export function AppState({ children }: { children: ReactNode }) {
-  const [themePref, setPref] = useState<ThemePref>(() => store.get("pm.theme", "system") as ThemePref);
+  const [themePref, setPref] = useState<ThemePref>(() => store.get("pm.theme", "dark") as ThemePref);
   const [sysDark, setSysDark] = useState(systemDark);
   useEffect(() => {
     const m = matchMedia("(prefers-color-scheme: dark)");

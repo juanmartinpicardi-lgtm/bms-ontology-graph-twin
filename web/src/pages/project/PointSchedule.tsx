@@ -5,7 +5,8 @@
 import { Fragment, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AgGridReact } from "ag-grid-react";
-import { AllCommunityModule, ModuleRegistry, themeQuartz, type CellValueChangedEvent, type ColDef, type GridApi } from "ag-grid-community";
+import { AllCommunityModule, ModuleRegistry, type CellValueChangedEvent, type ColDef, type GridApi } from "ag-grid-community";
+import { gridTheme } from "../../styles/grid";
 import { Check, CheckCheck, Download, Plus, RefreshCw, Search, Sparkles, Trash2 } from "lucide-react";
 import { get, pp, send } from "../../api/client";
 import type { IOListView, PointRow } from "../../api/types";
@@ -17,14 +18,6 @@ import { Confidence, Empty, ErrorNote, Loading, Method, Popover, Spinner } from 
 import { useProjectId } from "./ProjectLayout";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
-
-// The same grid look as Review (F1): the app's tokens, so it follows the light and dark themes.
-const theme = themeQuartz.withParams({
-  backgroundColor: "var(--surface)", foregroundColor: "var(--text)", headerBackgroundColor: "var(--surface-2)",
-  headerTextColor: "var(--text-2)", borderColor: "var(--line)", rowHoverColor: "var(--surface-2)",
-  selectedRowBackgroundColor: "var(--accent-soft)", accentColor: "var(--accent)", fontFamily: "inherit", fontSize: 13,
-  headerFontSize: 12, headerFontWeight: 600, rowHeight: 32, headerHeight: 34, wrapperBorderRadius: 10, spacing: 6,
-});
 
 const SOURCE_WORDS: Record<string, string> = {
   template: "Template", sequence: "Sequence", diagram: "Controls diagram", library: "Equipment library", model: "Model",
@@ -180,7 +173,7 @@ export function PointSchedule() {
         )}
         <div style={{ flex: 1, minHeight: 360 }}>
           <AgGridReact<PointRow>
-            theme={theme}
+            theme={gridTheme}
             rowData={rows}
             columnDefs={cols}
             getRowId={(p) => p.data.id}
