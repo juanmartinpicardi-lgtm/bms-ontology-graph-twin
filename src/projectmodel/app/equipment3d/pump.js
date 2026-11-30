@@ -10,10 +10,15 @@ const Pump = (() => {
     const K = Plant.kit(data, viewer), { add, label, navLabel, pipe, onPipe, sib, v } = K;
     const yc = 0.8, R = 0.46, med = v.medium || "water";
 
-    K.group.add(box(V(-0.9, 0, -0.65), V(2.1, 0.14, 0.65), MAT.frame, 0.02));
+    // a pump has nothing inside to show but its impeller (through the cut volute): in X-ray its base, bearing frame
+    // and motor stay solid, so it does not vanish from the plant
+    const base = box(V(-0.9, 0, -0.65), V(2.1, 0.14, 0.65), MAT.frame, 0.02);
+    base.userData.keep = true;
+    K.group.add(base);
 
     // volute and impeller
-    const casing = new THREE.MeshStandardMaterial({ color: 0x2f5d8c, metalness: 0.45, roughness: 0.45 });
+    // cast-iron casing in a dark machinery grey (blue would read as chilled water supply)
+    const casing = new THREE.MeshStandardMaterial({ color: 0x4a5058, metalness: 0.45, roughness: 0.5 });
     const vo = new THREE.Group();
     vo.add(Plant.shell(-0.2, 0.2, yc, 0, R, casing, { cut: 1.0 }));
     for (const x of [-0.2, 0.2]) {
@@ -49,6 +54,7 @@ const Pump = (() => {
     frame.add(box(V(0.3, 0.14, -0.18), V(0.56, yc - 0.12, 0.18), casing, 0.02));  // foot
     frame.add(Parts.mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.14, 12), MAT.trim).rotateZ(Math.PI / 2).translateY(-0.67));  // shaft out to the coupling
     for (const c of frame.children) if (c.geometry?.type === "CylinderGeometry") c.position.y += yc;
+    frame.userData.keep = true;
     K.group.add(frame);
     const coupling = new THREE.Group();
     coupling.add(Parts.mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.1, 24), MAT.trim));
@@ -70,9 +76,10 @@ const Pump = (() => {
     const mot = Parts.motor(1.0, 0.34);
     mot.rotation.y = Math.PI / 2;
     mot.position.set(1.35, yc, 0);
+    mot.userData.keep = true;
     add("motor", mot);
     // terminal box and conduit on the motor
-    const tb = box(V(1.2, yc + 0.3, -0.12), V(1.45, yc + 0.48, 0.12), new THREE.MeshStandardMaterial({ color: 0x2f5d8c, metalness: 0.5, roughness: 0.45 }), 0.015);
+    const tb = box(V(1.2, yc + 0.3, -0.12), V(1.45, yc + 0.48, 0.12), new THREE.MeshStandardMaterial({ color: 0x4a5058, metalness: 0.5, roughness: 0.45 }), 0.015);
     K.group.add(tb);
     K.group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(1.33, yc + 0.48, 0), V(1.33, yc + 0.8, -0.1), V(1.9, 1.2, -0.3), V(2.45, 1.15, 0.0)]), 24, 0.022, 8), MAT.trim));
     const lmp = Plant.lamp(0.05);

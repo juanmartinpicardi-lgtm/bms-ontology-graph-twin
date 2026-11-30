@@ -183,6 +183,9 @@ const Parts = (() => {
                                              opacity: 0.5, depthWrite: false }),
   };
   const MEDIUM = { chilled_water: 0x2f80d8, hot_water: 0xd6493f, condenser_water: 0x2fb39c };
+  // The water coming back, in a hue clearly apart from its supply (and from the yellow gas train): chilled water
+  // return green, hot water return orange. One table for the equipment views, the plant and the legends.
+  const RETURN = { chilled_water: 0x35b97c, hot_water: 0xe8772e, condenser_water: 0x8fe0cf, water: 0xb8c2cc };
 
   function frameAround(g, w, h, d, t = 0.05) {  // rectangular frame in the y-z plane: h along y, d along z
     for (const s of [-1, 1]) {
@@ -413,7 +416,8 @@ const Parts = (() => {
 
   function motor(len = 0.55, r = 0.2) {
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 28), new THREE.MeshStandardMaterial({ color: 0x2f5d8c, metalness: 0.5, roughness: 0.45 })).rotateX(Math.PI / 2));
+    // TEFC motor frame in machinery grey-green (a blue frame read as chilled water supply)
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 28), new THREE.MeshStandardMaterial({ color: 0x55605a, metalness: 0.5, roughness: 0.45 })).rotateX(Math.PI / 2));
     for (let i = 0; i < 10; i++) {  // cooling fins
       const a = i / 10 * Math.PI * 2;
       g.add(box(V(Math.cos(a) * r - 0.01, Math.sin(a) * r - 0.01, -len / 2 + 0.05), V(Math.cos(a) * r + 0.01, Math.sin(a) * r + 0.01, len / 2 - 0.05), MAT.frame));
@@ -463,23 +467,32 @@ const Parts = (() => {
   // colour (as plants paint or band their lines), long-radius elbows at the bends, flanged joints on long runs and
   // pipe markers (a band with an arrow pointing with the flow, from pts[0] to the end). In X-ray the jacket turns to
   // glass (setPipeGlass, called by core) so the water particles inside show.
-  const PIPE_MATS = new Map();  // medium -> jacket material
+  // Insulated lines (chilled and hot water, steam) carry a pipe marker (band and arrow) every ~4 m; the jacket has a
+  // PVC sheen. In X-ray it turns to a glass still tinted in the line's colour, so supply and return read apart.
+  const INSULATED = new Set(["chilled_water", "hot_water", "steam", "condensate"]);
+  const PIPE_MATS = new Map();  // medium|colour -> jacket material
   function pipeMat(medium, color) {
     const k = `${medium}|${color ?? ""}`;
     if (!PIPE_MATS.has(k)) {
-      const c = new THREE.Color(color ?? MEDIUM[medium] ?? 0x9aa0a6).lerp(new THREE.Color(0xb8bcc2), 0.18);
-      PIPE_MATS.set(k, new THREE.MeshStandardMaterial({ color: c, metalness: 0.15, roughness: 0.55 }));
+      const tint = new THREE.Color(color ?? MEDIUM[medium] ?? 0x9aa0a6), ins = INSULATED.has(medium);
+      // the jacket in its service colour (judges and operators trace the circuits by colour), with a PVC sheen
+      const base = tint.clone().lerp(new THREE.Color(0xb8bcc2), 0.18);
+      const m = new THREE.MeshStandardMaterial({ color: base, metalness: ins ? 0.3 : 0.15, roughness: ins ? 0.42 : 0.55 });
+      m.userData.pipe = { base, tint: tint.clone().lerp(new THREE.Color(0xb8bcc2), 0.12), ins };
+      PIPE_MATS.set(k, m);
     }
     return PIPE_MATS.get(k);
   }
   function setPipeGlass(on) {
     for (const m of PIPE_MATS.values()) {
-      m.transparent = on; m.opacity = on ? 0.32 : 1; m.depthWrite = !on; m.needsUpdate = true;
+      m.transparent = on; m.opacity = on ? 0.32 : 1; m.depthWrite = !on;
+      m.color.copy(on ? m.userData.pipe.tint : m.userData.pipe.base);
+      m.needsUpdate = true;
     }
   }
-  const MARK = new THREE.MeshStandardMaterial({ color: 0xf1f2f4, roughness: 0.6 });
+  const MARK = new THREE.MeshStandardMaterial({ color: 0xaab0b7, roughness: 0.75, metalness: 0.1 });
   function pipeRun(pts, medium, r = 0.05, { markers = true, flanges = true, color } = {}) {
-    const g = new THREE.Group(), mat = pipeMat(medium, color);
+    const g = new THREE.Group(), mat = pipeMat(medium, color), ins = mat.userData.pipe.ins;
     g.userData.pipe = true;
     const segs = [];
     for (let i = 1; i < pts.length; i++) {
@@ -523,7 +536,10 @@ const Parts = (() => {
         f.position.copy(s.a).addScaledVector(s.dir, k * 3);
         g.add(f);
       }
-      if (markers && s.len > r * 14) for (const at of s.len > r * 40 ? [0.2, 0.8] : [0.5]) {
+      // insulated lines carry a band every ~2.5 m (their colour is on the bands); painted lines one or two
+      const ats = !markers || s.len <= r * 14 ? [] : ins && s.len > 5 ? Array.from({ length: Math.round(s.len / 4) }, (_, k) => (k + 0.5) / Math.round(s.len / 4))
+                : s.len > r * 40 ? [0.2, 0.8] : [0.5];
+      for (const at of ats) {
         const p = s.a.clone().addScaledVector(s.dir, s.len * at);
         const m = mesh(band, MARK, { cast: false });
         m.quaternion.copy(q); m.position.copy(p);
@@ -715,6 +731,6 @@ const Parts = (() => {
     return g;
   }
 
-  return { V, MAT, C, MEDIUM, mesh, box, duct, joint, flow, pleatedFilter, bagFilter, coil, valve, butterflyValve, fabric, damper, fan, motor,
+  return { V, MAT, C, MEDIUM, RETURN, mesh, box, duct, joint, flow, pleatedFilter, bagFilter, coil, valve, butterflyValve, fabric, damper, fan, motor,
            vfd, sensor, flowStation, pipeRun, pipeStand, setPipeGlass, isoValve, checkValve, strainer, flexConnector, gauge, particles, frameAround, cover, wedge, frontPanel };
 })();

@@ -13,7 +13,7 @@
     --bg: #ffffff; --panel: rgba(255, 255, 255, 0.95); --line: #d0d0d0; --text: #303030; --muted: #606060;
     --accent: #1792e5; --chip: #f7f7f7;
     --s-proposed: #bf8700; --s-confirmed: #007000; --s-rejected: #ee3124;
-    --air-outside: #1f9d55; --air-return: #d1453b; --air-mixed: #c98a12; --air-supply: #0aa6c2;
+    --air-outside: #8a9a12; --air-return: #d1453b; --air-mixed: #c98a12; --air-supply: #0aa6c2;
     --pill: #303030; --pill-text: #f0f0f0; --ok: #1f9d55; --warn: #c98a12; --off: #8a8f96;
     --shadow: 0.16; --bloom: 0; --exposure: 1.0; --xray: #1f6fd1;
   }
@@ -23,7 +23,7 @@
       --bg: #1e1e1e; --panel: rgba(40, 40, 40, 0.94); --line: #4a4a4a; --text: #f0f0f0; --muted: #b0b0b0;
       --accent: #64c3ff; --chip: #272727;
       --s-proposed: #d29922; --s-confirmed: #68d560; --s-rejected: #ff644c;
-      --air-outside: #3fd17a; --air-return: #ff5a4e; --air-mixed: #f2b134; --air-supply: #6ee7f9;
+      --air-outside: #d4e157; --air-return: #ff5a4e; --air-mixed: #f2b134; --air-supply: #6ee7f9;
       --pill: #272727; --pill-text: #f0f0f0; --ok: #3fd17a; --warn: #f2b134; --off: #8a8f96;
       --shadow: 0.55; --bloom: 0.55; --exposure: 1.05; --xray: #5fb8ff;
     }
@@ -33,7 +33,7 @@
     --bg: #1e1e1e; --panel: rgba(40, 40, 40, 0.94); --line: #4a4a4a; --text: #f0f0f0; --muted: #b0b0b0;
     --accent: #64c3ff; --chip: #272727;
     --s-proposed: #d29922; --s-confirmed: #68d560; --s-rejected: #ff644c;
-    --air-outside: #3fd17a; --air-return: #ff5a4e; --air-mixed: #f2b134; --air-supply: #6ee7f9;
+    --air-outside: #d4e157; --air-return: #ff5a4e; --air-mixed: #f2b134; --air-supply: #6ee7f9;
     --pill: #272727; --pill-text: #f0f0f0; --ok: #3fd17a; --warn: #f2b134; --off: #8a8f96;
     --shadow: 0.55; --bloom: 0.55; --exposure: 1.05; --xray: #5fb8ff;
   }
@@ -82,6 +82,9 @@
   /* scene labels */
   .stream { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
   .floorTag { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .note { font-size: 11px; color: var(--text); white-space: nowrap; padding: 2px 7px; border-radius: 5px; pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 80%, transparent); border: 1px solid var(--line); }
+  body.tags-off .note { display: none; }
   .tag { pointer-events: auto; cursor: pointer; padding: 4px 9px; border-radius: 6px; white-space: nowrap; font-size: 12px;
     background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid var(--line); display: grid; gap: 1px; }
   .tag:hover, .tag.sel { border-color: var(--accent); background: var(--panel); }
@@ -92,7 +95,16 @@
   .ttag { font-size: 9.5px; color: var(--muted); white-space: nowrap; pointer-events: auto; cursor: pointer;
     text-shadow: 0 0 4px var(--bg); opacity: .85; }
   .ttag:hover { color: var(--accent); opacity: 1; }
-  body.tags-off .tag, body.tags-off .ttag { display: none; }
+  body.tags-off .tag, body.tags-off .ttag, body.tags-off .tagw { display: none; }
+  /* a unit's card stands off the unit on a stem (above it; a pump's below, on the floor in front), clear of its pipes */
+  .tagw { width: 0; height: 0; position: relative; pointer-events: none; }
+  .tagw > .tag { position: absolute; left: 0; transform: translateX(-50%); }
+  .tagw.up > .tag { bottom: 30px; }
+  .tagw.down > .tag { top: 30px; }
+  .tagw::before { content: ""; position: absolute; left: -0.5px; width: 1px; height: 30px; background: color-mix(in srgb, var(--muted) 75%, transparent); }
+  .tagw.up::before { bottom: 0; }
+  .tagw.down::before { top: 0; }
+  .tagw::after { content: ""; position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
   /* point pins (labels.js) */
   .pin { width: 0; height: 0; position: relative; }
   .pin .dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%;
@@ -111,7 +123,7 @@
   .pin[data-mode="far"] .pval { display: none; }
   .pin[data-mode="dot"] .pcard, .pin[data-mode="dot"] .leader { display: none; }
   .pin.crowded .pcard, .pin.crowded .leader { visibility: hidden; }
-  .pin[data-mode="dot"] .dot { width: 6px; height: 6px; left: -3px; top: -3px; background: var(--accent); box-shadow: 0 0 0 1.5px var(--bg), 0 0 6px var(--accent); }
+  .pin[data-mode="dot"] .dot { width: 5px; height: 5px; left: -2.5px; top: -2.5px; background: var(--accent); opacity: .72; box-shadow: 0 0 0 1px var(--bg); }
   .pin.flagged .pcard { outline: 2px solid var(--accent); background: var(--panel); }
   .pin.ghost .dot { background: transparent; border: 1.5px dashed var(--muted); box-shadow: none; }
   .pin.ghost .pname { color: var(--muted); }
@@ -230,9 +242,9 @@ $("plSub").innerHTML = [
   esc(DATA.project),
 ].filter(Boolean).join(" · ");
 const legend = [[Parts.MEDIUM[sys.medium] ?? 0x2f80d8, `${MED[sys.medium] || "Water"} supply`],
-                [{ chilled_water: 0x9f8cff, hot_water: 0xf2b24a }[sys.medium] ?? 0xb8c2cc, `${MED[sys.medium] || "Water"} return`]];
+                [Parts.RETURN[sys.medium] ?? 0xb8c2cc, `${MED[sys.medium] || "Water"} return`]];
 $("legend").innerHTML = legend.map(([c, l]) => `<div><i style="background:#${new THREE.Color(c).getHexString()}"></i>${l}</div>`).join("")
-  + (terms ? `<div><i style="background:var(--air-supply)"></i>Supply air</div>` : "")
+  + (terms ? ["supply", "return", "outside"].map(k => `<div><i style="background:var(--air-${k})"></i>${k[0].toUpperCase() + k.slice(1)} air</div>`).join("") : "")
   + `<div><span class="dotst" style="background:var(--accent);margin:0 9px 0 7px"></span>Point (dot far, card near)</div>`;
 
 // --- simulation: one simulator per unit (same seed, same day), plus the plant's own points ---------------------
@@ -251,7 +263,7 @@ const owner = new Map();  // point id -> {unit, point}
 const pinSets = [], board = [];
 for (const u of plant.units) {
   const size = u.size.length();
-  const ls = Labels.create(viewer, u.model, u.payload, { onSelect: id => selectPoint(id), value: valueOf, heroDistance: size * 1.5, dotFar: 1.9, board });
+  const ls = Labels.create(viewer, u.model, u.payload, { onSelect: id => selectPoint(id), value: valueOf, heroDistance: size * 1.5, dotFar: 1.25, board });  // cards open when a unit is focused, dots in the whole-plant view
   pinSets.push(ls);
   for (const [id, p] of Object.entries(u.payload.points)) owner.set(id, { unit: u, point: p, labels: ls });
 }
@@ -273,11 +285,15 @@ for (const u of plant.units) {
   el.className = "tag";
   el.innerHTML = `<span class="n"><span class="dotst"></span>${esc(u.label)}${kindOf(u) ? ` <span class="kind">${esc(kindOf(u))}</span>` : ""}</span><span class="s">—</span>`;
   el.onclick = () => focusUnit(u.id);
-  const o = new CSS2DObject(el);
+  const w = document.createElement("div");
+  w.className = `tagw ${u.role === "pump" ? "down" : "up"}`;
+  w.appendChild(el);
+  const o = new CSS2DObject(w);
   const b = new THREE.Box3().setFromObject(u.model.group);
-  // pumps sit in the front row, low: their tag goes on the floor in front of them, not up over the chillers behind
-  if (u.role === "pump") o.position.set((b.min.x + b.max.x) / 2, b.min.y + 0.1, b.max.z + 0.9);
-  else o.position.set((b.min.x + b.max.x) / 2, b.max.y + 0.7, (b.min.z + b.max.z) / 2);
+  // pumps sit in the front row, low: their card hangs below a point on the floor in front of them; other units'
+  // cards stand above the unit's top
+  if (u.role === "pump") o.position.set((b.min.x + b.max.x) / 2, 0.05, b.max.z + 0.5);
+  else o.position.set((b.min.x + b.max.x) / 2, b.max.y + 0.1, (b.min.z + b.max.z) / 2);
   plant.group.add(o);
   tags.set(u.id, { el, o });
 }
@@ -434,9 +450,9 @@ function showTerminal(a, b) {
 }
 const airBox = () => { const bx = new THREE.Box3(); for (const a of plant.air) { bx.expandByObject(a.g); bx.expandByObject(a.u.model.group); } return bx; };
 const waterBox = () => { const bx = new THREE.Box3(); for (const u of plant.plantUnits) bx.expandByObject(u.model.group); for (const n of ["supply_header", "return_header"]) if (plant.parts[n]) bx.expandByObject(plant.parts[n]); return bx; };
-$("airBtn").onclick = () => plant.air.length && viewer.focusBox(airBox(), "hero");
-$("waterBtn").onclick = () => viewer.focusBox(waterBox(), "hero");
-for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => { viewer.isolate(null); plant.setFocusUnit(null); viewer.view(b.dataset.view); };
+$("airBtn").onclick = () => { if (!plant.air.length) return; plant.showAir(true); viewer.focusBox(airBox(), "hero"); };
+$("waterBtn").onclick = () => { plant.showAir(false); viewer.focusBox(waterBox(), "hero"); };
+for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => { viewer.isolate(null); plant.setFocusUnit(null); plant.showAir(false); viewer.view(b.dataset.view); };
 
 // --- modes and commands -------------------------------------------------------------------------------------------
 const pressed = (id, on) => $(id).setAttribute("aria-pressed", on);
@@ -491,9 +507,9 @@ Commands.create({
   },
   handlers: {
     set_view: a => {
-      if (a.view === "air") { if (!plant.air.length) throw new Error("this plant has no air side"); viewer.focusBox(airBox(), "hero"); }
-      else if (a.view === "water") viewer.focusBox(waterBox(), "hero");
-      else if (a.view) { viewer.isolate(null); viewer.view(a.view, a.animate !== false); }
+      if (a.view === "air") { if (!plant.air.length) throw new Error("this plant has no air side"); plant.showAir(true); viewer.focusBox(airBox(), "hero"); }
+      else if (a.view === "water") { plant.showAir(false); viewer.focusBox(waterBox(), "hero"); }
+      else if (a.view) { viewer.isolate(null); plant.showAir(false); viewer.view(a.view, a.animate !== false); }
       if (a.labels !== undefined) ui.pins(!!a.labels);
       if (a.tags !== undefined) ui.tags(!!a.tags);
       if (a.flow !== undefined) ui.flow(!!a.flow);
