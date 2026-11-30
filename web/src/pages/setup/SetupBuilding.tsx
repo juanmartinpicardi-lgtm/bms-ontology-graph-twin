@@ -12,6 +12,7 @@ import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import { UsedRules } from "../../memory/UsedRules";
 import "../../memory/memory.css";
+import { CostButton, StepCost, useBuildingCost } from "../../costs/Cost";
 
 type Place = { address: string; lat: number; lng: number; provider: string; kind: string; components: Record<string, string> };
 
@@ -132,6 +133,7 @@ function DocStep({ b, s, base, slug, set, refresh, next }: {
   b: Building; s: SetupStep; base: string; slug: string; set: (b: Building) => void; refresh: () => void; next: () => void;
 }) {
   const { toast } = useApp();
+  const qc = useQueryClient();
   const [log, setLog] = useState<string[] | null>(null);
   const [reading, setReading] = useState(false);
   const [drag, setDrag] = useState(false);
@@ -152,6 +154,7 @@ function DocStep({ b, s, base, slug, set, refresh, next }: {
       toast(`Reading failed: ${(e as Error).message}`);
     } finally {
       setReading(false);
+      qc.invalidateQueries({ queryKey: ["cost", slug] }); // what this reading cost (D1)
     }
   };
   const add = useMutation({
@@ -179,6 +182,7 @@ function DocStep({ b, s, base, slug, set, refresh, next }: {
         <h2>{s.title}</h2>
         <p className="mute small" style={{ maxWidth: 720 }}>{s.ask}{/[.?!]$/.test(s.ask.trim()) ? "" : "."} It looks for {s.looks_for}; it builds {s.builds}.</p>
         {s.needs.length > 0 && <p className="xs mute">Reads best after: {s.needs.join(", ")}.</p>}
+        {(s.done || s.files.length > 0) && <StepCost building={slug} step={s.id} files={s.files.length} />}
       </div>
 
       {s.stale.length > 0 && (
@@ -434,6 +438,7 @@ function Finish({ b, base, slug, set }: { b: Building; base: string; slug: strin
   });
   const r = b.review;
   const read = b.steps.filter((s) => s.done).length;
+  const { data: cost } = useBuildingCost(slug); // D1: the setup's model cost so far
   return (
     <div className="col" style={{ gap: 16 }}>
       <div><h2>Review and finish</h2><p className="mute small">Finishing turns what was read into the building's knowledge graph. Open questions stay in Review, and you can read more documents later.</p></div>
@@ -443,7 +448,9 @@ function Finish({ b, base, slug, set }: { b: Building; base: string; slug: strin
         <div className="kpi"><small>Confirmed</small><b className="num">{r.confirmed.toLocaleString()}</b></div>
         <div className="kpi"><small>Questions open</small><b className="num" style={{ color: r.open_questions ? "var(--warn)" : undefined }}>{r.open_questions.toLocaleString()}</b></div>
         <div className="kpi"><small>Rejected</small><b className="num">{r.rejected.toLocaleString()}</b></div>
+        <div className="kpi"><small>Model cost</small><b className="num">{cost ? cost.cost : "…"}</b></div>
       </div>
+      {cost && <div className="row xs mute" style={{ gap: 6, marginTop: -8 }}>{cost.summary} so far, every step and the agent included. <CostButton c={cost} label="by step" /></div>}
       {score && score.rows.length > 0 && (
         <div className="card">
           <div className="card-head"><b>Against the answer key</b><span className="xs mute">{score.answer_key}</span></div>

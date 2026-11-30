@@ -14,6 +14,7 @@ Routes, by area (each module's docstring lists its own):
     /api/projects/.../outputs, /api/outputs/...  the Outputs hub: build, staleness, download, profiles (outputs.py)
     /api/projects/.../niagara                    the Niagara package, tag write-back into a station copy (niagara.py)
     /api/projects/.../changes                    a revised document: its diff, impact, accept/reject, change list
+    /api/costs, /api/costs/{building}            model cost per building, per step, job and model (costs.py)
     everything else                              the React app (web/dist), so a deep link like /p/alpha/names_paths/tree
                                                  opens the app on that page
 
@@ -37,7 +38,7 @@ from ..db.blobs import get_blobs, restore_all
 from ..db.store import Store
 from ..projects import list_projects
 from . import actions, agent, changes, documents, graph, iolist, memory, niagara, outputs, review, setup, viewer3d
-from . import sketches
+from . import costs, sketches
 from .auth import User, current_user, mode
 from .deps import DB
 
@@ -102,7 +103,7 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
     for r in (graph.router, review.router, documents.router, setup.router, agent.router, actions.router,
               memory.router, outputs.router, outputs.shared, viewer3d.router, iolist.router, changes.router,
               niagara.router,
-              sketches.router):
+              sketches.router, costs.router):
         app.include_router(r, dependencies=[Depends(current_user)])
 
     @app.exception_handler(HTTPException)

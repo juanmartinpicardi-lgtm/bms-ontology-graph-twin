@@ -14,11 +14,15 @@ Points, on each pair of devices, each pass binding only what is still free:
   device object     the same device instance, object type and object instance
   same name         the same point name, punctuation and the device's own name aside (EF-LAB-1-C = C)
   same description  the same description, parentheticals aside, unique on the device
+  library point list  the unit's equipment library entry (D2) has a BACnet or Modbus point list: a BMS object with the
+                    same object (AI:9, HR:40001) means what the list says it means, with its document and page, and
+                    the point that list row fits best (words, class, I/O, number, units; well ahead of the rest) is
+                    bound to it. A pending entry (no person approved it yet) binds below auto-accept
   words             template roles: the point's words after the knowledge model's abbreviations, its Brick class,
                     its I/O kind and its number (SF3) agree with one free object far better than with any other,
                     and that object's best point is this one
 What is left goes to the `point_bind` job: one question per point, with the free objects of its device ranked by the
-same score (at most MAX_CANDIDATES), each with an id. The model answers an id or none, a confidence and a reason. Two
+same score (at most MAX_CANDIDATES), each with an id, and what the library's point list says each object is. The model answers an id or none, a confidence and a reason. Two
 points picking one object: the more confident keeps it. Typicals (the same point and the same candidates on 19 boxes)
 are asked once.
 
@@ -79,6 +83,7 @@ class Obj:
     object_instance: int | None = None
     device_instance: int | str | None = None
     units: str = ""
+    library: dict | None = None  # the library point list's row for this object (set by bind_rules), with its page
 
 
 @dataclass
@@ -250,9 +255,61 @@ def calibrated(raw: float, rule: str, model: str | None = None) -> float:
     return round(cal.apply(raw, (f"rule|{rule}",)), 4) if cal else raw
 
 
+def object_key(o: Obj) -> str | None:
+    """The object as a library point list writes it: AI:9 for analog-input 9, HR:40001 for a holding register."""
+    if o.object_instance is None or not str(o.object_instance).isdigit():
+        return None
+    t = (o.object_type or "").strip().upper()
+    kind = t if t in ("IR", "HR", "CO", "DI") else _io(o.object_type)
+    return f"{kind}:{int(o.object_instance)}" if kind else None
+
+
+LIST_KIND = {"MSV": "MV", "MSI": "MI", "MSO": "MO"}  # a point list's multi-state objects, as _io names them
+
+
+def library_rows(entry) -> dict[str, object]:
+    """An equipment library entry's BACnet and Modbus point list, by object (AI:9)."""
+    out = {}
+    for p in getattr(entry, "points", []):
+        if p.protocol in ("bacnet", "modbus") and p.object:
+            kind, _, n = p.object.partition(":")
+            out[f"{LIST_KIND.get(kind, kind)}:{n}"] = p
+    return out
+
+
+def _library_view(o: Obj, row) -> Obj:
+    """The BMS object as the library's point list names it (the list's long description would only dilute the words)."""
+    return Obj(o.ref, o.device, row.name, "", o.object_type, o.object_instance, o.device_instance, row.units or o.units)
+
+
+def _described(p: Point) -> Point:
+    """The point by what it says it is: its description (its short name is the integrator's, not the maker's)."""
+    if not p.description.strip():
+        return p
+    return Point(p.id, p.ref, p.device, "", p.description, p.io, p.units, p.object, p.object_instance)
+
+
+def _library_score(p: Point, view: Obj, row) -> float:
+    """score() of the point's description against the list's name, with the list's own Brick class as the object's
+    class when the words alone give it none ("Flame" is a Status in the list)."""
+    s = score(_described(p), view)
+    cp, cv = _words(point_text(_described(p)))[1], _words(obj_text(view))[1]
+    if row.cls and cp == row.cls and cv != row.cls:
+        s += 0.25
+    return round(s, 4)
+
+
+def _library_note(entry, row) -> dict:
+    doc = next((d for d in entry.documents if d.id == row.document), None)
+    return {"entry": entry.id, "status": entry.status, "name": row.name, "object": row.object, "class": row.cls,
+            "document": row.document, "title": doc.title if doc else row.document, "page": row.page}
+
+
 def bind_rules(points: list[Point], objs: list[Obj], devices: dict[str, tuple[str, str]],
-               device_instance: dict[str, int | None]) -> tuple[dict[str, Bound], dict[str, list[Obj]]]:
-    """The rules' bindings (point id -> Bound) and, per point they leave, its device's free objects."""
+               device_instance: dict[str, int | None], library: dict | None = None
+               ) -> tuple[dict[str, Bound], dict[str, list[Obj]]]:
+    """The rules' bindings (point id -> Bound) and, per point they leave, its device's free objects. `library`: the
+    submittal device -> its unit's equipment library entry with a point list (equipment_library/units.point_lists)."""
     bound: dict[str, Bound] = {}
     taken: set[str] = set()
 
@@ -308,6 +365,9 @@ def bind_rules(points: list[Point], objs: list[Obj], devices: dict[str, tuple[st
                 k = key_p(p)
                 if k and counts[k] == 1 and len(index.get(k, [])) == 1:
                     bind(p, index[k][0], rule, RAW[rule], f"the {rule.split()[1]} is the same")
+        entry = (library or {}).get(dev)
+        if entry is not None:  # D2: what the unit's own point list says each object is
+            _bind_library(entry, free_p(), free_o(), cands, bound, taken)
         # template roles: mutual best pairs, far ahead of the runners-up
         fp, fo = free_p(), free_o()
         if fp and fo:
@@ -336,10 +396,46 @@ def bind_rules(points: list[Point], objs: list[Obj], devices: dict[str, tuple[st
     return bound, left
 
 
+def _bind_library(entry, fp: list[Point], fo: list[Obj], cands: list[Obj], bound: dict, taken: set) -> None:
+    """The library point list pass: each object the list names is read as the list describes it, and the point that
+    description fits best, well ahead of every other pairing, is bound to it."""
+    rows = library_rows(entry)
+    for o in cands:
+        row = rows.get(object_key(o) or "")
+        o.library = _library_note(entry, row) if row is not None else None
+    seen = {o.ref: _library_view(o, rows[object_key(o)]) for o in fo if o.library}
+    if not fp or not seen:
+        return
+    sc = {(p.id, r): _library_score(p, v, rows[object_key(v)]) for p in fp for r, v in seen.items()}
+    by_ref = {o.ref: o for o in cands}
+    for (a, b), sv in sorted(sc.items(), key=lambda x: -x[1]):
+        if sv < WORDS_MIN:
+            break
+        if a in bound or b in taken:
+            continue
+        second_p = max((v for (x, y), v in sc.items() if x == a and y != b and y not in taken), default=0.0)
+        second_o = max((v for (x, y), v in sc.items() if y == b and x != a and x not in bound), default=0.0)
+        margin = min(sv - second_p, sv - second_o)
+        if margin < WORDS_MARGIN:
+            continue
+        note = by_ref[b].library
+        raw = round(min(0.93, 0.5 + 0.3 * min(sv, 1.5) / 1.5 + 0.3 * min(margin, 0.5)), 4)
+        conf = calibrated(raw, "library point list")
+        why = (f"the {entry.manufacturer} {entry.model_family} point list says {note['object']} is '{note['name']}' "
+               f"({note['title']}, page {note['page']}); score {sv:.2f}, {margin:.2f} ahead")
+        if entry.status != "approved":  # a list no person approved yet: a person checks what binds through it
+            conf = min(conf, AI_CAP)
+            why += f"; library entry {entry.id} waits for a person's approval"
+        bound[a] = Bound(a, b, "library point list", raw, conf, why=why)
+        taken.add(b)
+
+
 # the model ----------------------------------------------------------------------------------------------------------
 
 def _obj_line(o: Obj) -> str:
     bits = [_strip(o.name, o.device), o.description or "(no description)", o.object_type or "", o.units or ""]
+    if o.library:  # what the unit's library point list says this object is (D2)
+        bits.append(f"library point list: {o.library['name']} ({o.library['object']}, page {o.library['page']})")
     return " · ".join(b for b in bits if b)
 
 
@@ -494,12 +590,16 @@ class AI:
 
 def bind(points: list[Point], objs: list[Obj], devices: dict[str, tuple[str, str]],
          device_instance: dict[str, int | None], equip_class: dict[str, str | None], log=lambda m: None,
-         ai: AI | None = None) -> tuple[dict[str, Bound], dict]:
+         ai: AI | None = None, library: dict | None = None) -> tuple[dict[str, Bound], dict]:
     """Rules, then (when `ai` is given and models can be called) the point_bind job. Returns point id -> Bound and a
-    summary for the log and the scorer."""
-    bound, left = bind_rules(points, objs, devices, device_instance)
+    summary for the log and the scorer. `library`: submittal device -> equipment library entry with a point list."""
+    bound, left = bind_rules(points, objs, devices, device_instance, library)
     summary = {"rules": len(bound), "left": len(left), "questions": 0, "asked": 0, "logged": 0, "cached": 0,
-               "cost_usd": 0.0, "calls": 0, "model_bound": 0, "none": 0, "error": 0, "off": ""}
+               "cost_usd": 0.0, "calls": 0, "model_bound": 0, "none": 0, "error": 0, "off": "",
+               "library": sorted({getattr(e, "id", "") for e in (library or {}).values()}),
+               "library_bound": sum(b.rule == "library point list" for b in bound.values())}
+    if summary["library_bound"]:
+        log(f"Library point lists ({', '.join(summary['library'])}): {summary['library_bound']} points bound.")
     if not left or ai is None:
         return bound, summary
     from ..ai.calls import default_router
