@@ -193,7 +193,7 @@ def library_check(rows: list[dict], unit: Unit, lib) -> None:
 def estimate(inp: Inputs, *, kb: KB | None = None, km=None, lib=None, ai: Callable | None = None,
              rules: list[dict] | None = None, log: Callable[[str], None] = lambda m: None) -> dict:
     """The point schedule for every unit of `inp`. `ai(groups)`: the model fill (iolist.ai.fill), or None for rules
-    only. `rules`: saved edit rules (iolist.rules.for_project). Returns {"rows", "units", "notes"}."""
+    only. `rules`: saved edit rules (iolist.rules.load_rules). Returns {"rows", "units", "notes"}."""
     kb = kb or default_kb()
     rows: list[dict] = []
     notes: dict[str, str] = {}
@@ -210,9 +210,6 @@ def estimate(inp: Inputs, *, kb: KB | None = None, km=None, lib=None, ai: Callab
         added = ai(inp, rows, notes)
         log(f"Model: {len(added)} points added or multiplied.")
         rows += added
-    if rules:
-        from .rules import apply_rules
-        rows = apply_rules(rows, rules, inp)
     for r in rows:
         if r.get("status") == "suggested":   # one model alone asked for it: not in the schedule until a person adds it
             continue
@@ -220,9 +217,13 @@ def estimate(inp: Inputs, *, kb: KB | None = None, km=None, lib=None, ai: Callab
             else "proposed"
         if r["status"] == "confirmed":
             r["confirmed_by"] = "rule"
+    if rules:   # saved edit rules (a person's edit made twice) last: they win over the documents' rules
+        from .rules import apply_rules
+        rows = apply_rules(rows, rules, inp.units)
+        log(f"Saved edit rules: {len(rules)} applied.")
     units = [{"tag": u.tag, "family": u.family, "class": u.brick_class, "floor": u.floor, "room": u.room,
               "scheduled": u.scheduled, "make": u.make, "model": u.model, "parts": u.parts,
               "note": notes.get(u.tag, ""),
-              "points": sum(1 for r in rows if r["unit"] == u.tag and r["status"] != "suggested")}
+              "points": sum(1 for r in rows if r["unit"] == u.tag and r["status"] not in ("suggested", "rejected"))}
              for u in inp.units]
     return {"rows": rows, "units": units, "notes": notes}

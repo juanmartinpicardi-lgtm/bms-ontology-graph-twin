@@ -23,6 +23,7 @@ conventions:
   ahu_families: [ahu, rtu, doas]
   terminal_families: [vav, fvav, fcu]
   plant_families: [system, chiller, boiler, pump, cooling_tower, heat_exchanger]
+  own_controller_families: [chiller, boiler]   # the maker's own controller joins the trunk (BACnet card): third party
 
 # Which controller I/O kind can take a wired point, most specific first.
 io_map:
@@ -42,6 +43,8 @@ profiles:
   - id: jci-metasys
     label: Johnson Controls Metasys (FAC, IOM, VMA)
     match: 'metasys|johnson controls'
+    contractor: Johnson Controls
+    trunk: mstp                # field controllers and remote I/O on BACnet MS/TP
     supervisory: {model: Metasys network engine (NAE/SNE), existing_if: 'existing[^.]{0,80}metasys|metasys[^.]{0,40}existing'}
     ahu: {controller: jci-fac4911, modules: [jci-iom4711, jci-iom3731, jci-iom2721, jci-iom1711]}
     plant: {controller: jci-fac2611, modules: [jci-iom4711, jci-iom3731, jci-iom2721, jci-iom1711]}
@@ -52,6 +55,7 @@ profiles:
   - id: tridium-jace
     label: Tridium JACE 9000 with IO-R modules (terminals on Distech ECY)
     match: 'niagara|tridium|jace'
+    trunk: ip
     supervisory: {controller: tridium-jace-9000}
     ahu: {controller: tridium-jace-9000, modules: [tridium-io-r-34, tridium-io-r-16]}
     plant: {controller: supervisory, modules: [tridium-io-r-34, tridium-io-r-16]}
@@ -64,6 +68,7 @@ profiles:
   - id: honeywell-optimizer
     label: Honeywell Optimizer Advanced with Panel Bus modules (terminals on Distech ECY)
     match: 'honeywell|optimizer|webs'
+    trunk: ip
     supervisory: {controller: honeywell-n-adv-134}
     ahu: {controller: honeywell-n-adv-134, modules: [honeywell-io-16uio, honeywell-io-8uio, honeywell-io-8dor,
                                                        honeywell-io-8ao, honeywell-io-4uio]}

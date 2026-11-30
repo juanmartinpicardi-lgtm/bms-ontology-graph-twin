@@ -140,6 +140,8 @@ def load(km=None, controllers: dict | None = None) -> KB:
         if c not in km.classes or io not in IO_TYPES:
             problems.append(f"point_schedule.yaml: io_by_class {c}: {io}")
     for p in plan.get("profiles") or []:
+        if p.get("trunk") and p["trunk"] not in (plan.get("trunks") or {}):
+            problems.append(f"io_plan.yaml: {p['id']}.trunk: no trunk {p['trunk']!r}")
         for role in ("ahu", "plant", "terminal", "remote_io", "supervisory"):
             spec = p.get(role) or {}
             c = spec.get("controller")
