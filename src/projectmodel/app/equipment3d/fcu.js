@@ -18,6 +18,7 @@ const FCU = (() => {
     const deck = box(V(-1.6, yb + 0.55, -1.3), V(BL + 1.6, yb + 0.65, 1.0), new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.9 }));
     deck.castShadow = false;
     deck.userData.keep = true;
+    Parts.fabric(deck);
     K.group.add(deck);
     for (const z of [-D / 2 + 0.12, D / 2 - 0.12]) {
       K.group.add(box(V(0.05, yb + 0.49, z - 0.035), V(BL - 0.05, yb + 0.55, z + 0.035), MAT.frame));
@@ -51,12 +52,16 @@ const FCU = (() => {
     const SS = new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: 0.8, roughness: 0.3 });
     const px0 = 0.95, px1 = BL - 0.05, py = ya + 0.055;
     const pan = new THREE.Group();
-    pan.add(box(V(px0, py, -D / 2 + 0.06), V(px1, py + 0.015, D / 2 - 0.06), SS).rotateZ(-0.02));
+    pan.add(box(V(px0, py, -D / 2 + 0.06), V(px1, py + 0.015, D / 2 - 0.06), SS).rotateZ(0.02));  // low end under the cooling coil
     for (const z of [-D / 2 + 0.06, D / 2 - 0.08]) pan.add(box(V(px0, py, z), V(px1, py + 0.07, z + 0.02), SS));
     for (const x of [px0, px1 - 0.02]) pan.add(box(V(x, py, -D / 2 + 0.06), V(x + 0.02, py + 0.07, D / 2 - 0.06), SS));
     pan.name = "drain_pan";
     K.group.add(pan);
-    const xdr = px1 - 0.1;
+    // drain nipple out of the pan's low corner, under the cooling coil, then the trap
+    const xdr = px0 + 0.05;
+    const nip = Parts.mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 12), SS);
+    nip.rotation.x = Math.PI / 2; nip.position.set(xdr, py + 0.03, D / 2 - 0.08);
+    K.group.add(nip);
     K.group.add(Parts.pipeRun([V(xdr, py + 0.03, D / 2 - 0.1), V(xdr, py + 0.03, D / 2 + 0.25), V(xdr, ya - 0.25, D / 2 + 0.25), V(xdr, ya - 0.25, D / 2 + 0.42), V(xdr, ya - 0.1, D / 2 + 0.42), V(xdr, ya - 0.1, D / 2 + 0.8)],
                               "condensate", 0.022, { color: 0xe8e9eb, markers: false, flanges: false }));
 

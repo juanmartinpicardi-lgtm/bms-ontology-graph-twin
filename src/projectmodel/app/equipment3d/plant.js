@@ -106,7 +106,7 @@ const Plant = (() => {
       // the water coming back to a source (a chiller's or boiler's entering pipe) in the lighter "return" shade of its
       // medium, as in the plant view's legend
       const color = /return|entering/.test(name || "") ? RETURN_COLOR[medium] : undefined;
-      const g = Parts.pipeRun(pts, medium, r, { markers, color });
+      const g = Parts.pipeRun(into ? pts.slice().reverse() : pts, medium, r, { markers, color });  // arrows with the flow
       for (const p of [pts[0], pts[pts.length - 1]]) {  // flanges at the ends
         const d = along(pts, p === pts[0] ? 0 : 1).dir;
         const f = Parts.mesh(new THREE.CylinderGeometry(r * 1.45, r * 1.45, 0.05, 24), MAT.flange);

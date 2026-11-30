@@ -477,12 +477,13 @@ const Core = (() => {
       if (!(++nFrame % 6)) declutter();
       info = renderer.info?.render || {};
     }
-    // Component names (the model's own labels) keep clear of each other: where two meet on screen, the later one
-    // fades until the view moves apart. Point cards do their own placement (labels.js) round the ones shown.
+    // Component names (the model's own labels) and the "no point in source" chip keep clear of each other: where
+    // two meet on screen, the later one fades until the view moves apart. Point cards place themselves round the
+    // ones shown (labels.js).
     let nFrame = 0;
     function declutter() {
       const kept = [];
-      for (const el of labelLayer.querySelectorAll(".stream")) {
+      for (const el of labelLayer.querySelectorAll(".stream, .nopoint")) {  // the "no point" chip gives way last
         if (el.style.display === "none") continue;
         const r = el.getBoundingClientRect();
         if (!r.width) continue;

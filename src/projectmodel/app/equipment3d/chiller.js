@@ -102,7 +102,7 @@ const Chiller = (() => {
       const vol = Parts.mesh(new THREE.TorusGeometry(0.36, 0.13, 16, 40), blue);
       vol.rotation.y = Math.PI / 2; vol.position.set(-0.62, yc, zc);
       cp.add(vol);
-      cp.add(box(V(-1.25, yc + 0.12, zc - 0.1), V(-1.05, yc + 0.32, zc + 0.1), C.actuator, 0.02));
+      cp.add(box(V(-1.25, yc + 0.17, zc - 0.1), V(-1.05, yc + 0.37, zc + 0.1), C.actuator, 0.02));
       cp.add(box(V(-0.75, yc - 0.6, zc - 0.22), V(0.05, yc - 0.33, zc + 0.22), blue, 0.03));
     }
     const mot = Parts.motor(0.9, 0.28);
@@ -117,10 +117,14 @@ const Chiller = (() => {
     cp.add(coupling);
     K.movers.push((t, dt) => { coupling.rotation.y += dt * 14 * (K.running ? 1 : 0); });
     add("compressor", cp);
-    const gas = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: 0.6, roughness: 0.4 });
-    const tube = (pts, r) => K.group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, r, 12), gas));
-    tube([V(-0.5, E.y + E.r - 0.05, E.z), V(-0.6, yc - 0.45, E.z), V(-0.6, yc - 0.2, zc)], 0.11);
-    if (water) tube([V(-0.2, yc + 0.2, zc), V(-0.1, yc + 0.5, zc - 0.3), V(0.2, Cd.y + Cd.r - 0.05, Cd.z)], 0.09);
+    // suction: up from the evaporator and into the impeller eye on the compressor's end (axially); discharge: out
+    // of the top of the volute, over the motor and down into the condenser shell. Flanged steel, elbows at bends
+    const gas = { color: 0x9aa0a8, markers: false };
+    const xs = -1.55;
+    K.group.add(Parts.pipeRun([V(xs, E.y + E.r - 0.05, E.z), V(xs, yc, E.z), V(xs, yc, zc), V(-0.98, yc, zc)], "refrigerant", 0.11, gas));
+    if (water) K.group.add(Parts.pipeRun([V(-0.62, yc + 0.44, zc), V(-0.62, yc + 0.72, zc), V(0.3, yc + 0.72, zc), V(0.3, yc + 0.72, Cd.z), V(0.3, Cd.y + Cd.r - 0.05, Cd.z)], "refrigerant", 0.09, gas));
+    // motor terminal box where the power conduit lands
+    cp.add(box(V(0.6, yc + 0.26, zc + 0.05), V(0.9, yc + 0.42, zc + 0.3), MAT.frame, 0.02));
     label("Compressor", V(-0.35, yc + 0.6, zc));
 
     // starter / VFD cabinet on the skid's right end, the control panel on its face; conduit up to the motor

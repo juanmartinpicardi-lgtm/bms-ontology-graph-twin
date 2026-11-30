@@ -34,7 +34,7 @@ const Labels = (() => {
     }
     // Ghost pins: required slots with nothing in them. At an anchor other points share (a pump's missing command on
     // the motor that has its status), a muted row in that card instead.
-    const ghostRow = role => `<div class="prow"><span class="pname">${esc(role.replace(/_/g, " "))}</span><span class="pval muted">expected, not found</span></div>`;
+    const ghostRow = role => `<div class="prow"><span class="pname">${esc(role.replace(/_/g, " "))}</span><span class="pval muted" title="The template expects this point; the export has none">not in the export</span></div>`;
     for (const s of data.slots || []) {
       if (s.required && !s.points.length) {
         const key = `${s.anchor.part}@${s.anchor.at ?? ""}`;

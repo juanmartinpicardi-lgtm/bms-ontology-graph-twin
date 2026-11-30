@@ -14,7 +14,7 @@ const RTU = (() => {
     const stream = (key, pts, opts) => { const f = flow(pts, viewer.theme().air[key], opts); f.key = key; streams.push(f); K.group.add(f.mesh); return f; };
     const yDeck = 1.5, ya = yDeck + 0.35, H = 1.3, yb = ya + H, yc = (ya + yb) / 2, D = 1.5, L = 4.6;
 
-    K.group.add(box(V(-1.6, yDeck - 0.2, -1.4), V(L + 0.8, yDeck, 1.4), DECK, 0.02));
+    K.group.add(Parts.fabric(box(V(-1.6, yDeck - 0.2, -1.4), V(L + 0.8, yDeck, 1.4), DECK, 0.02)));
     K.group.add(box(V(0.05, yDeck, -D / 2 + 0.05), V(L - 1.25, ya, D / 2 - 0.05), MAT.frame, 0.01));  // curb
     // closed casing: access doors on the filter / coil, fan, heat and compressor compartments
     const cs = VAV.casing(0, L, ya, yb, D, { doors: [[0.75, 1.85], [1.85, 2.75], [2.75, L - 1.3], [L - 1.25, L - 0.25]],
@@ -211,7 +211,7 @@ const RTU = (() => {
     disc.add(box(V(-0.02, -0.07, 0.02), V(0.02, 0.07, 0.06), new THREE.MeshStandardMaterial({ color: 0xc23a2e, roughness: 0.5 })));
     disc.position.set(0.98, yb - 0.5, D / 2 + 0.02);
     K.group.add(disc);
-    K.group.add(box(V(-1.5, 0, -1.2), V(-0.3, yDeck - 0.2, -1.12), WALL, 0.01));
+    K.group.add(Parts.fabric(box(V(-1.5, 0, -1.2), V(-0.3, yDeck - 0.2, -1.12), WALL, 0.01)));
     const ts = new THREE.Group();
     ts.add(box(V(-0.15, -0.19, 0), V(0.15, 0.19, 0.06), C.sensor, 0.03));
     ts.add(box(V(-0.1, 0.02, 0.059), V(0.1, 0.13, 0.064), C.screen));

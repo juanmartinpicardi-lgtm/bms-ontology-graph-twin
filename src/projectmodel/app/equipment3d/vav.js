@@ -62,11 +62,12 @@ const VAV = (() => {
 
   // Box casing from x0 to x1. Its front is a cover (Parts.frontPanel): closed in the normal view, ghosted in X-ray,
   // hidden by the cut-away toggle. `doors`: [x0, x1] spans with an access door; `seams`: x of panel joints.
-  function casing(x0, x1, ya, yb, d, { doors, seams = [] } = {}) {
+  // `open`: leave the end walls off (an intake or discharge face that is all grille or louvers).
+  function casing(x0, x1, ya, yb, d, { doors, seams = [], open = false } = {}) {
     const g = new THREE.Group(), t = 0.05, zf = d / 2, zb = -d / 2;
     for (const [a, b] of [
       [V(x0, ya, zb), V(x1, ya + t, zf)], [V(x0, yb - t, zb), V(x1, yb, zf)], [V(x0, ya, zb), V(x1, yb, zb + t)],
-      [V(x0, ya, zb), V(x0 + t, yb, zf)], [V(x1 - t, ya, zb), V(x1, yb, zf)],
+      ...(open ? [] : [[V(x0, ya, zb), V(x0 + t, yb, zf)], [V(x1 - t, ya, zb), V(x1, yb, zf)]]),
     ]) g.add(box(a, b, MAT.skin, 0.015));
     for (const [a, b] of [
       [V(x0 + t, ya + t, zb + t), V(x1 - t, yb - t, zb + t + 0.02)], [V(x0 + t, ya + t, zb + t), V(x1 - t, ya + t + 0.02, zf - 0.01)],
@@ -101,16 +102,26 @@ const VAV = (() => {
     const plant = (data.relations?.fed_by || []).find(r => r.template !== "ahu");
 
     // --- inlets: flow cross, then damper, then the box -------------------------------------------------
-    const x0 = -2.4, xFlow = -1.75, xDmp = -0.7;
+    // round branch duct (spiral seams) up to a short inlet collar on the box; the flow cross and the damper sit in
+    // the collar, the damper's actuator on the side by the controller
+    const x0 = -2.4, xCol = -0.6, xFlow = -0.47, xDmp = -0.2;
     const decks = dd ? [["cold", yc + 0.42, "inlet_duct", "supply"], ["hot", yc - 0.42, "inlet_duct_2", "return"]]
                      : [[null, yc, "inlet_duct", "supply"]];
     for (const [deck, y, name, air] of decks) {
-      add(name, roundDuct(x0, 0, y, r));
+      const rd = roundDuct(x0, 0, y, r);
+      for (let x = x0 + 0.35; x < xCol - 0.1; x += 0.42) {
+        const sm = Parts.mesh(new THREE.TorusGeometry(r + 0.004, 0.007, 6, 48), MAT.seam);
+        sm.rotation.y = Math.PI / 2; sm.position.set(x, y, 0); rd.add(sm);
+      }
+      const bead = Parts.mesh(new THREE.TorusGeometry(r + 0.02, 0.028, 8, 48), MAT.flange);  // collar joint
+      bead.rotation.y = Math.PI / 2; bead.position.set(xCol, y, 0); rd.add(bead);
+      add(name, rd);
       const key = n => deck ? `${n}@${deck}` : n;
       const fc = flowCross(r);
       fc.position.set(xFlow, y, 0);
       add(key("flow_cross"), fc);
       const dm = butterfly(r, 0.55);
+      dm.rotation.x = Math.PI / 2;  // shaft across, actuator on the near side
       dm.position.set(xDmp, y, 0);
       add(key("damper"), dm);
       stream(air, [V(x0 - 1.2, y, 0), V(0.3, y, 0)], { size: dd ? 0.55 : 0.65, spacing: 0.36, groups: 2, gap: 0.12 }).tag = deck || "primary";
@@ -125,7 +136,6 @@ const VAV = (() => {
     const ductHeater = !!(v.reheat && v.electric), BLb = ductHeater ? BL - 0.5 : BL;
     const cs = casing(0, BLb, ya, yb, D);
     add("box", cs.group);
-    for (const x of [0.25, BL - 0.25]) group.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.88, 8), MAT.trim).translateX(x).translateY(yb + 0.44).translateZ(-D / 2 + 0.15));
     const ctl = new THREE.Group();
     ctl.add(box(V(-0.22, -0.09, -0.16), V(0.22, 0.09, 0.16), new THREE.MeshStandardMaterial({ color: 0xd3d6da, roughness: 0.5 }), 0.025));
     ctl.add(box(V(-0.14, 0.089, -0.06), V(0.14, 0.095, 0.08), C.screen));
@@ -138,14 +148,21 @@ const VAV = (() => {
     for (const dx of [-0.04, 0.04]) group.add(Parts.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
       V(xFlow + dx, y0d + r + 0.25, 0), V(xFlow + dx, y0d + r + 0.32, 0.1), V(-0.3, y0d + r + 0.2, 0.45), V(0.15 + dx, ctl.position.y + 0.1, D / 2 + 0.11)]), 30, 0.007, 6), tubeMat));
     group.add(Parts.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-      V(xDmp, y0d + r + 0.2, 0.09), V(xDmp + 0.2, y0d + r + 0.25, 0.4), V(0.1, ctl.position.y + 0.15, D / 2 + 0.12)]), 24, 0.008, 6), wire));
+      V(xDmp, y0d + 0.05, r + 0.25), V(xDmp + 0.12, y0d + 0.1, r + 0.36), V(0.1, ctl.position.y + 0.05, D / 2 + 0.12)]), 24, 0.008, 6), wire));
     // hung from the deck above: threaded rods down from a strut channel to angle clips on the box
     const deck = box(V(-2.6, yb + 0.95, -1.4), V(BL + 2.4, yb + 1.06, 1.2), new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.9 }));
     deck.castShadow = false;
     deck.userData.keep = true;
+    Parts.fabric(deck);
     group.add(deck);
-    group.add(box(V(0.05, yb + 0.88, -D / 2 + 0.11), V(BL - 0.05, yb + 0.95, -D / 2 + 0.19), MAT.frame));
-    for (const x of [0.25, BL - 0.25]) group.add(box(V(x - 0.05, yb, -D / 2 + 0.08), V(x + 0.05, yb + 0.04, -D / 2 + 0.22), MAT.frame));
+    // trapeze hangers: a strut channel under the box at each end, threaded rods either side up to the deck
+    for (const x of [0.25, BLb - 0.25]) {
+      group.add(box(V(x - 0.04, ya - 0.08, -D / 2 - 0.14), V(x + 0.04, ya, D / 2 + 0.14), MAT.frame));
+      for (const z of [-D / 2 - 0.08, D / 2 + 0.08]) {
+        group.add(Parts.mesh(new THREE.CylinderGeometry(0.011, 0.011, yb + 0.95 - (ya - 0.1), 8), MAT.trim).translateX(x).translateY((yb + 0.95 + ya - 0.1) / 2).translateZ(z));
+        group.add(box(V(x - 0.025, ya - 0.12, z - 0.025), V(x + 0.025, ya - 0.08, z + 0.025), MAT.trim));  // nut and washer
+      }
+    }
     let xIn = 0.15;
     if (v.fan_powered) {
       const fx = 0.2 + fanLen / 2;
@@ -261,7 +278,7 @@ const VAV = (() => {
     for (let x = xd - 1.8; x <= xd + 2.61; x += 0.6) ceil.add(box(V(x - 0.012, yCeil - 0.02, -1.2), V(x + 0.012, yCeil + 0.005, 1.2), MAT.trim));
     for (let z = -1.2; z <= 1.21; z += 0.6) ceil.add(box(V(xd - 1.8, yCeil - 0.02, z - 0.012), V(xd + 2.6, yCeil + 0.005, z + 0.012), MAT.trim));
     ceil.userData.keep = true;
-    ceil.userData.noExplode = true;
+    Parts.fabric(ceil);
     group.add(ceil);
     const wx0 = xd + 0.75, wx1 = wx0 + 1.6, zw = -0.6;
     const wall = box(V(wx0, 0, zw - 0.08), V(wx1, yCeil, zw), ROOM, 0.01);

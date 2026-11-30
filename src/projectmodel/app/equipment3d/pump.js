@@ -89,8 +89,7 @@ const Pump = (() => {
     // suction in from the left, discharge up and over
     const flows = [pipe("suction_pipe", [V(-0.21, yc, 0), V(-2.2, yc, 0)], med, { r: 0.12, into: true }),
                    pipe("discharge_pipe", [V(0, yc + R - 0.02, 0), V(0, 2.55, 0), V(-2.2, 2.55, 0)], med, { r: 0.1 })];
-    const vl = Parts.valve(1, MAT.flange);
-    vl.scale.setScalar(1.5);
+    const vl = Parts.butterflyValve(0.1, 1);  // line-size motorised isolation valve
     add("discharge_pipe.valve", onPipe("discharge_pipe", 0.25, vl));
     // pump trim: flexible connectors at both nozzles, suction isolation valve and strainer, discharge check valve,
     // isolation valve, a pressure gauge on each side

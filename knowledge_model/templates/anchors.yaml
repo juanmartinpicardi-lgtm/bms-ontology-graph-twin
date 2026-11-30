@@ -31,12 +31,14 @@ ahu:
     - {all: [outside, air], part: outside_air_inlet, at: 0.4}
     - {all: [mixed, air], part: mixing_box}
     - {all: [supply, fan], part: supply_fan.vfd}
+    - {all: [return, fan], part: return_fan.vfd}
     - {all: [supply, air], part: supply_duct, at: 0.5}
     - {any: [exhaust, ead, relief], part: return_duct, at: 0.3}
     - {all: [return, air], part: return_duct, at: 0.5}
     - {any: [filter], part: bag_filter}
     - {any: [bldgp, building], part: building_ref}
     - {any: [dap, static, duct], part: supply_duct, at: 0.8}
+    - {any: [enthalpy], part: outside_air_inlet, at: 0.4}
   sub_equipment:
     Supply_Fan: supply_fan
     Return_Fan: return_fan
@@ -251,7 +253,7 @@ split_system:
     fault:              {part: outdoor_unit}
 
 cooling_tower:
-  parts: [casing, fill, basin, fan, fan.vfd, cw_entering_pipe, cw_leaving_pipe, cw_entering_pipe.valve,
+  parts: [casing, fill, spray_header, drift_eliminator, basin, fan, fan.vfd, cw_entering_pipe, cw_leaving_pipe, cw_entering_pipe.valve,
           control_panel]
   sub_equipment: {}
   anchors:

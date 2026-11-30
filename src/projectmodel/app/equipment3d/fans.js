@@ -6,7 +6,7 @@
 const ExhaustFan = (() => {
   const { V, MAT, C, box, flow } = Parts;
   const DECK = new THREE.MeshStandardMaterial({ color: 0x9a9da2, metalness: 0.05, roughness: 0.9 });
-  const BAND = new THREE.MeshStandardMaterial({ color: 0xbcc1c6, metalness: 0.7, roughness: 0.34, side: THREE.DoubleSide });  // spun aluminium
+  const BAND = new THREE.MeshStandardMaterial({ color: 0xb4b9be, metalness: 0.55, roughness: 0.52, side: THREE.DoubleSide });  // spun aluminium
 
   // Open vertical cylinder from y0 to y1, its front (towards +z, the hero camera) cut away.
   function band(r, y0, y1, cut = 0.9) {
@@ -101,15 +101,22 @@ const ExhaustFan = (() => {
     } else {
       // --- roof: duct up through the deck into the curb, upblast fan on top ----------------------------
       const yDeck = 1.4, yCurb = 2.0, dw = 0.85;
-      const deck = box(V(-2.6, yDeck - 0.22, -1.8), V(2.6, yDeck, 1.8), DECK, 0.02);
-      deck.receiveShadow = true;
-      K.group.add(deck);
+      // the roof deck with the opening the curb stands over
+      const o = 0.5;
+      for (const [a, b] of [[V(-2.6, yDeck - 0.22, -1.8), V(2.6, yDeck, -o)], [V(-2.6, yDeck - 0.22, o), V(2.6, yDeck, 1.8)],
+                            [V(-2.6, yDeck - 0.22, -o), V(-o, yDeck, o)], [V(o, yDeck - 0.22, -o), V(2.6, yDeck, o)]]) {
+        const d = box(a, b, DECK, 0.01);
+        d.receiveShadow = true;
+        K.group.add(Parts.fabric(d));
+      }
       const dg = new THREE.Group();
       dg.add(Parts.duct(V(0, 0.15, 0), V(0, yDeck - 0.22, 0), dw, dw));
       add("duct", dg);
       K.paths.duct = { pts: [V(0, 0.15, 0), V(0, yCurb, 0)], r: dw / 2 };
       const curb = new THREE.Group();
-      curb.add(box(V(-0.62, yDeck, -0.62), V(0.62, yCurb, 0.62), MAT.skin, 0.02));
+      for (const [a, b] of [[V(-0.62, yDeck, -0.62), V(0.62, yCurb, -0.52)], [V(-0.62, yDeck, 0.52), V(0.62, yCurb, 0.62)],
+                            [V(-0.62, yDeck, -0.52), V(-0.52, yCurb, 0.52)], [V(0.52, yDeck, -0.52), V(0.62, yCurb, 0.52)]]) curb.add(box(a, b, MAT.skin, 0.01));
+      curb.add(box(V(-0.66, yDeck, -0.66), V(0.66, yDeck + 0.2, 0.66), new THREE.MeshStandardMaterial({ color: 0x2e3135, roughness: 0.95 }), 0.01));  // membrane flashing up the curb
       curb.add(box(V(-0.7, yCurb - 0.04, -0.7), V(0.7, yCurb, 0.7), MAT.trim, 0.01));
       add("curb", curb);
       const dm = Parts.damper(dw - 0.08, dw - 0.08, { stack: "x", open: 0.8 });
@@ -117,9 +124,15 @@ const ExhaustFan = (() => {
       add("damper", dm);
       damper = dm;
       // fan: shaft vertical, inlet facing down into the curb
-      const f = Parts.fan({ r: 0.42, width: 0.32, housing: [1.0, 1.0, 0.5] });
+      // backward-inclined wheel turning in the windband over a spun inlet cone, its shaft up to the drive
+      const f = Parts.fan({ r: 0.42, width: 0.32, housing: false });
       f.group.rotation.x = Math.PI / 2;
-      f.group.position.set(0, yCurb + 0.32, 0);
+      f.group.position.set(0, yCurb + 0.42, 0);
+      const cone = Parts.mesh(new THREE.LatheGeometry([new THREE.Vector2(0.5, 0), new THREE.Vector2(0.44, 0.06), new THREE.Vector2(0.37, 0.16), new THREE.Vector2(0.35, 0.24)], 40), BAND);
+      cone.rotation.x = -Math.PI / 2;  // in the fan's frame: up the shaft is -z
+      cone.position.z = 0.42;
+      f.group.add(cone);
+      f.group.add(Parts.mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 12), MAT.trim).rotateX(Math.PI / 2).translateY(-0.35));
       add("fan", f.group);
       fan = f;
       const housing = band(0.78, yCurb + 0.3, yCurb + 1.25);

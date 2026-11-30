@@ -92,6 +92,15 @@ const AHU = (() => {
     const mid = name => (at[name][0] + at[name][1]) / 2;
     const place = (name, obj, p) => { obj.position.copy(p).sub(parts[name].position); parts[name].add(obj); return obj; };
     const fans = {}, water = [];
+    // belt guard: a flat orange housing over the belt from the motor pulley (a) to the fan shaft (b), on face z
+    const GUARD = new THREE.MeshStandardMaterial({ color: 0xe0782a, metalness: 0.2, roughness: 0.55 });
+    const beltGuard = (a, b, z) => {
+      const g = new THREE.Group(), d = Math.hypot(b.x - a.x, b.y - a.y);
+      g.add(box(V(-0.16, -0.12, 0), V(d + 0.16, 0.12, 0.07), GUARD, 0.04));
+      g.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
+      g.position.set(a.x, a.y, z);
+      return g;
+    };
     // the upstream plant for a coil, from the fed-by links ("Waterside Chilled Water Plant")
     const plantFor = medium => (data.relations?.fed_by || []).find(r => r.template !== "ahu" &&
       (medium === "chilled_water" ? /chill|chw/i : /hot|hw|boiler/i).test(`${r.label} ${r.cls}`));
@@ -149,7 +158,9 @@ const AHU = (() => {
       const f = Parts.fan({ r: 0.66, width: 0.9, housing: [1.75, 1.9, 1.5] });
       place("supply_fan", f.group, V(x, yc + 0.02, zc - 0.2));
       fans.supply = f;
-      place("supply_fan", Parts.motor(), V(at.supply_fan[1] - 0.42, y0 + t + 0.3, zc + 0.25));
+      const mp = V(at.supply_fan[1] - 0.42, y0 + t + 0.3, zc + 0.25);
+      place("supply_fan", Parts.motor(), mp);
+      place("supply_fan", beltGuard(mp, V(x, yc + 0.02, 0), 0), V(mp.x, mp.y, zc + 0.56));
       const d = Parts.vfd();
       d.position.set(mid("discharge"), y0 + 1.25, zb + t + 0.11);
       add("supply_fan.vfd", d);
@@ -188,6 +199,11 @@ const AHU = (() => {
         rf.group.position.set(fx, yR, 0);
         fans.return = rf;
         add("return_fan", rf.group);
+        // its motor on top of the housing, belted down to the shaft on the near side
+        const rm = Parts.motor(0.5, 0.17);
+        rm.position.set(0.15, 0.72 + 0.25, 0.45);
+        rf.group.add(rm);
+        rf.group.add(beltGuard(V(0.15, 0.97, 0), V(0, 0, 0), 0.96));
         const d = Parts.vfd();
         d.position.set(fx + 1.25, yR - 0.05, 0.75 + 0.1);
         add("return_fan.vfd", d);

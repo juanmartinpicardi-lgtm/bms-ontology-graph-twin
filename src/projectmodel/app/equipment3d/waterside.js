@@ -88,14 +88,35 @@ const CoolingTower = (() => {
     label("Fan", V(0, y1 + 1.2, 0.5));
     const out = flow([V(0, y1 + 0.8, 0.3), V(0, y1 + 2.2, 0.3)], viewer.theme().air.return, { size: 0.65, spacing: 0.32, groups: 2, gap: 0.12 });
     out.key = "return"; streams.push(out); K.group.add(out.mesh);
-    const inn = flow([V(0, y0 + 0.4, Dd / 2 + 1.2), V(0, y0 + 0.4, Dd / 2 + 0.1)], viewer.theme().air.outside, { size: 0.55, spacing: 0.3, groups: 2, gap: 0.11, normal: V(1, 0, 0) });
+    const inn = flow([V(0, (yl + yu) / 2, Dd / 2 + 1.2), V(0, (yl + yu) / 2, Dd / 2 + 0.1)], viewer.theme().air.outside, { size: 0.55, spacing: 0.3, groups: 2, gap: 0.11, normal: V(1, 0, 0) });
     inn.key = "outside"; streams.push(inn); K.group.add(inn.mesh);
 
     // condenser water: entering (hot, from the chillers) at the top header, leaving from the basin
     const flows = [pipe("cw_entering_pipe", [V(W / 2 + 1.6, y1 - 0.4, 0), V(W / 2 - 0.1, y1 - 0.4, 0), V(-W / 2 + 0.2, y1 - 0.4, 0)], "condenser_water", { r: 0.09 }),
                    pipe("cw_leaving_pipe", [V(-W / 2, y0 + 0.15, 0.4), V(-W / 2 - 1.6, y0 + 0.15, 0.4), V(-W / 2 - 1.6, 0.25, 0.4)], "condenser_water", { r: 0.09 })];
-    const iv = Parts.valve(0.8, new THREE.MeshStandardMaterial({ color: Parts.MEDIUM.condenser_water }));
+    const iv = Parts.butterflyValve(0.09, 0.45);
     add("cw_entering_pipe.valve", onPipe("cw_entering_pipe", 0.22, iv));
+    // spray distribution: laterals off the header across the cell, a nozzle under each every 0.3 m
+    const sp = new THREE.Group();
+    const nz = new THREE.InstancedMesh(new THREE.ConeGeometry(0.035, 0.06, 10), MAT.trim, 4 * 6), mn = new THREE.Matrix4();
+    let ni = 0;
+    for (const x of [-0.8, -0.27, 0.27, 0.8]) {
+      sp.add(Parts.mesh(new THREE.CylinderGeometry(0.035, 0.035, Dd - 0.3, 12), MAT.duct).rotateX(Math.PI / 2).translateX(x).translateZ(-(y1 - 0.47)));
+      for (let k = 0; k < 6; k++) nz.setMatrixAt(ni++, mn.makeTranslation(x, y1 - 0.53, -Dd / 2 + 0.3 + k * (Dd - 0.6) / 5));
+    }
+    sp.add(nz);
+    add("spray_header", sp);
+    // drift eliminators over the spray header: a bank of chevron blades that catch the droplets before the fan
+    const de = new THREE.Group(), DE = new THREE.MeshStandardMaterial({ color: 0x5f6a70, roughness: 0.7 });
+    for (let i = 0; i < 22; i++) {
+      const z = -Dd / 2 + 0.1 + i * (Dd - 0.2) / 21;
+      for (const [dy, a] of [[0, 0.6], [0.09, -0.6]]) {
+        const b = box(V(-W / 2 + 0.08, -0.05, -0.006), V(W / 2 - 0.08, 0.05, 0.006), DE);
+        b.rotation.x = a; b.position.set(0, y1 - 0.25 + dy, z);
+        de.add(b);
+      }
+    }
+    add("drift_eliminator", de);
     navLabel("CW from chillers", null, V(W / 2 + 1.4, y1 - 0.05, 0));
     navLabel("CW to chillers", null, V(-W / 2 - 1.4, y0 + 0.55, 0.4));
 
@@ -156,17 +177,20 @@ const HeatExchanger = (() => {
     const part = Parts.mesh(new THREE.BoxGeometry(XH - X1 - 0.02, 0.03, 2 * R - 0.04), MAT.flange);  // pass partition
     part.position.set((X1 + XH) / 2, yc, 0);
     sh.add(part);
-    // U-tube bundle: legs from the tube sheet, bends at the far end; segmental baffles along the bundle
+    // U-tube bundle: legs from the tube sheet, bends at the far end; segmental baffles along the bundle. One group,
+    // so it slides out of the shell in one piece when the view explodes
+    const bundle = new THREE.Group();
+    bundle.name = "tube_bundle";
     const xb = X0 + 0.3, m = new THREE.Matrix4();
     const tubes = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.02, X1 - xb, 8), C.copper, 16);
     const q = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2);
     let n = 0;
     for (let i = 0; i < 4; i++) for (const dy of [-0.3, -0.15, 0.15, 0.3]) tubes.setMatrixAt(n++, m.compose(V((xb + X1) / 2, yc + dy, -0.24 + i * 0.16), q, V(1, 1, 1)));
-    sh.add(tubes);
+    bundle.add(tubes);
     for (let i = 0; i < 4; i++) for (const rr of [0.15, 0.3]) {
       const bd = Parts.mesh(new THREE.TorusGeometry(rr, 0.02, 6, 14, Math.PI), C.copper);
       bd.rotation.z = Math.PI / 2; bd.position.set(xb, yc, -0.24 + i * 0.16);
-      sh.add(bd);
+      bundle.add(bd);
     }
     for (const [x, up] of [[-0.55, true], [0.05, false], [0.65, true]]) {  // baffle: a disc with one segment cut off
       const shp = new THREE.Shape(), a0 = up ? Math.PI * 0.75 : Math.PI * 1.75;  // the open segment at the top, then the bottom
@@ -174,8 +198,9 @@ const HeatExchanger = (() => {
       shp.closePath();
       const bf = Parts.mesh(new THREE.ShapeGeometry(shp, 24), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.5, roughness: 0.45, side: THREE.DoubleSide }));
       bf.rotation.y = Math.PI / 2; bf.position.set(x, yc, 0);
-      sh.add(bf);
+      bundle.add(bf);
     }
+    sh.add(bundle);
     add("shell", sh);
     label("Heat exchanger", V(0, yc + R + 0.4, 0.3));
 
@@ -188,6 +213,12 @@ const HeatExchanger = (() => {
       pipe("hw_leaving_pipe", [V(xn, yc + R - 0.02, 0), V(xn, 2.3, 0), V(X1 + 1.7, 2.3, 0)], "hot_water", { r: 0.08 }),
       pipe("hw_entering_pipe", [V(xn, yc - R + 0.02, 0), V(xn, 0.35, 0), V(X1 + 1.7, 0.35, 0)], "hot_water", { r: 0.08, into: true }),
     ];
+    // nozzles: a welded neck on a reinforcing pad where each pipe leaves the shell or the channel head
+    for (const [x, y, z, r, d] of [[X0 + 0.4, yc + R, 0, 0.07, 1], [X0 + 0.3, yc - R, 0.15, 0.05, -1], [xn, yc + R, 0, 0.08, 1], [xn, yc - R, 0, 0.08, -1]]) {
+      K.group.add(Parts.mesh(new THREE.CylinderGeometry(r * 1.2, r * 1.2, 0.16, 20), MAT.duct).translateX(x).translateY(y + d * 0.06).translateZ(z));
+      K.group.add(Parts.mesh(new THREE.CylinderGeometry(r * 2.1, r * 2.1, 0.03, 24), MAT.skin).translateX(x).translateY(y - d * 0.03).translateZ(z));
+      K.group.add(Parts.mesh(new THREE.CylinderGeometry(r * 1.7, r * 1.7, 0.04, 24), MAT.flange).translateX(x).translateY(y + d * 0.15).translateZ(z));
+    }
     if (steam) {  // steam trap on the condensate line
       const tr = new THREE.Group();
       tr.add(Parts.mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 18), new THREE.MeshStandardMaterial({ color: 0x5a5f66, metalness: 0.6, roughness: 0.4 })));
@@ -237,7 +268,7 @@ const Meter = (() => {
     const body = new THREE.Group();
     if (elec) {
       // on a plywood backboard: CT cabinet, meter socket with the round meter, fused disconnect, joined by the conduit
-      K.group.add(box(V(-1.85, 0.3, -0.32), V(1.85, 2.35, -0.28), new THREE.MeshStandardMaterial({ color: 0xa8956f, roughness: 0.9 })));
+      K.group.add(Parts.fabric(box(V(-1.85, 0.3, -0.32), V(1.85, 2.35, -0.28), new THREE.MeshStandardMaterial({ color: 0xa8956f, roughness: 0.9 }))));
       // CT cabinet to the meter socket: a short conduit from the cabinet top into the socket's side, locknut rings
       const sec = Parts.pipeRun([V(-1.3, yc + 0.55, -0.14), V(-1.3, yc + 0.75, -0.14), V(-0.3, yc + 0.75, -0.14)], `meter_${kind}`, 0.025, { markers: false, flanges: false });
       K.group.add(sec);
@@ -276,7 +307,19 @@ const Meter = (() => {
     }
     body.position.set(0, elec ? yc + 0.75 : yc, elec ? -0.05 : 0);
     add("meter_body", body);
-    const disp = box(V(-0.07, -0.025, 0), V(0.07, 0.025, 0.01), C.screen);
+    // an LCD with segment digits (a drawn texture; the live value is on the point's card)
+    let lcd = C.screen;
+    if (elec && typeof document !== "undefined") {
+      const cv = document.createElement("canvas"); cv.width = 256; cv.height = 96;
+      const x = cv.getContext("2d");
+      x.fillStyle = "#9fb59a"; x.fillRect(0, 0, 256, 96);
+      x.fillStyle = "#1d2a1d"; x.font = "bold 58px 'Courier New', monospace"; x.textBaseline = "middle";
+      x.fillText("012794", 12, 50); x.font = "bold 22px sans-serif"; x.fillText("kWh", 200, 74);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      lcd = new THREE.MeshStandardMaterial({ map: tex, emissive: 0x30402c, emissiveIntensity: 0.4, roughness: 0.4 });
+    }
+    const disp = Parts.mesh(new THREE.PlaneGeometry(0.14, 0.05), lcd);
     disp.position.set(0, elec ? yc + 0.72 : yc + 0.36, elec ? 0.07 : 0.17);
     add("display", disp);
     label({ electric: "Electric meter", gas: "Gas meter", water: "Water meter", chilled_water: "Thermal meter (CHW)", hot_water: "Thermal meter (HW)" }[kind] || "Meter", V(0, yc + 1.4, 0.3));

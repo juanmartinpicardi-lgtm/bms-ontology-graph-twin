@@ -293,6 +293,30 @@ const Parts = (() => {
     return g;
   }
 
+  // Building fabric round a unit (wall, deck, roof, backboard): it stays put when the view explodes.
+  function fabric(obj) { obj.userData.noExplode = true; return obj; }
+
+  // Line-size motorised butterfly valve for a pipe of radius r (x along the pipe): a lug body between the flanges,
+  // a neck and a compact actuator on top with a position needle. Same setCommand as valve().
+  function butterflyValve(r, command = 0.5) {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.CylinderGeometry(r * 1.55, r * 1.55, 0.07, 28), MAT.flange).rotateZ(Math.PI / 2));
+    for (let i = 0; i < 4; i++) {  // lugs
+      const a = i * Math.PI / 2 + Math.PI / 4;
+      g.add(box(V(-0.04, Math.sin(a) * r * 1.6 - 0.025, Math.cos(a) * r * 1.6 - 0.025), V(0.04, Math.sin(a) * r * 1.6 + 0.025, Math.cos(a) * r * 1.6 + 0.025), MAT.flange));
+    }
+    g.add(mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.12, 10), MAT.trim).translateY(r * 1.55 + 0.05));
+    const top = r * 1.55 + 0.1;
+    g.add(box(V(-0.07, top, -0.06), V(0.07, top + 0.12, 0.06), C.actuator, 0.02));
+    const needle = box(V(-0.005, 0, 0.061), V(0.005, 0.05, 0.065), new THREE.MeshStandardMaterial({ color: 0xf2b134, emissive: 0xf2b134, emissiveIntensity: 0.6 }));
+    needle.position.set(0, top + 0.05, 0);
+    needle.rotation.z = (0.5 - command) * Math.PI * 0.8;
+    g.add(needle);
+    g.userData.setCommand = c => { needle.rotation.z = (0.5 - c) * Math.PI * 0.8; };
+    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    return g;
+  }
+
   // Opposed-blade damper. Blades run along z (length `w`), stacked over `span` along the axis `stack` ("y" for a
   // damper across a horizontal duct, "x" for one across a vertical duct). `open` 0 = closed, 1 = fully open.
   function damper(w, span, { stack = "y", open = 0.5, chord = 0.17 } = {}) {
@@ -322,8 +346,9 @@ const Parts = (() => {
   // Housed centrifugal fan, shaft along z (across the unit, as in a DWDI AHU fan). The inlet ring glows with the
   // fan status: green running, red tripped, grey off. Returns {group, wheel, setStatus}.
   function fan({ r = 0.62, width = 0.8, housing = [1.7, 1.7, 1.3] } = {}) {
-    const g = new THREE.Group(), [hw, hh, hd] = housing;
-    // housing: front panel with a round inlet, back, sides
+    const g = new THREE.Group(), [hw, hh, hd] = housing || [0, 0, width + 0.04];
+    // housing: front panel with a round inlet, back, sides (none for a wheel that turns in a windband: housing false)
+    if (housing) {
     const sh = new THREE.Shape();
     sh.moveTo(-hw / 2, -hh / 2); sh.lineTo(hw / 2, -hh / 2); sh.lineTo(hw / 2, hh / 2); sh.lineTo(-hw / 2, hh / 2); sh.closePath();
     const hole = new THREE.Path(); hole.absarc(0, 0, r * 1.02, 0, Math.PI * 2, true);
@@ -334,6 +359,7 @@ const Parts = (() => {
     for (const s of [-1, 1]) {
       g.add(box(V(s * hw / 2 - 0.02, -hh / 2, -hd / 2), V(s * hw / 2 + 0.02, hh / 2, hd / 2), MAT.skin));
       g.add(box(V(-hw / 2, s * hh / 2 - 0.02, -hd / 2), V(hw / 2, s * hh / 2 + 0.02, hd / 2), MAT.skin));
+    }
     }
     // inlet bell + status ring
     const bell = new THREE.Mesh(new THREE.TorusGeometry(r * 1.03, 0.045, 12, 64), MAT.trim);
@@ -668,6 +694,6 @@ const Parts = (() => {
     return g;
   }
 
-  return { V, MAT, C, MEDIUM, mesh, box, duct, joint, flow, pleatedFilter, bagFilter, coil, valve, damper, fan, motor,
+  return { V, MAT, C, MEDIUM, mesh, box, duct, joint, flow, pleatedFilter, bagFilter, coil, valve, butterflyValve, fabric, damper, fan, motor,
            vfd, sensor, flowStation, pipeRun, pipeStand, setPipeGlass, isoValve, checkValve, strainer, flexConnector, gauge, particles, frameAround, cover, wedge, frontPanel };
 })();
