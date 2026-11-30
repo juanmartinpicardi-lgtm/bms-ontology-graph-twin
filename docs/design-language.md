@@ -15,6 +15,14 @@ invent a new style for one page.
 
 The two must agree. If you change a value on one side, change it on the other side too.
 
+## The name
+
+The app is called **Graph Builder**, in both apps and everywhere it names itself to the user or the agent. That
+covers the top bar (`APP_NAME` in `shell.py`, `Shell.tsx`), the browser tab (`st.set_page_config`, `index.html`,
+`state.tsx`), the agent's prompts (`ai/prompts/agent_*.md`, `agent/foundations.py`), the API title and the default
+author of generated files. In the top bar it's 20px regular, after the mark and a thin separator. "Project Model" is
+only the codebase's name (`projectmodel`, README); don't show it to users.
+
 ## The rules
 
 1. **Dark first.** Dark is the default theme. Light is the same design with light values, not a different design.

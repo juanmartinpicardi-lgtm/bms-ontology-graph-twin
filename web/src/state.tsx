@@ -125,7 +125,7 @@ export function usePublishScreen(s: Screen) {
   const key = JSON.stringify(s);
   useEffect(() => {
     setScreen(s);
-    document.title = s.title ? `${s.title} · Project Model` : "Project Model";
+    document.title = s.title ? `${s.title} · Graph Builder` : "Graph Builder";
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 }

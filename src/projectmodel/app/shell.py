@@ -598,7 +598,7 @@ export default function (component) {
 _theme_watch = st.components.v2.component("projectmodel.theme_watch", js=THEME_WATCH_JS)
 
 
-APP_NAME = "Graph and Ontology Builder"
+APP_NAME = "Graph Builder"  # the app's name, the same in React (docs/design-language.md)
 # The menu button is a <details>: it opens and closes with no rerun, and the rail widens to show the areas' names
 # while it is open (CSS :has). The mark is the app's icon, as in the browser tab.
 TOP_BAR = f"""<div id="pm-topbar"><details id="pm-nav"><summary title="Show the names of the areas"

@@ -131,7 +131,7 @@ def foundations_text() -> str:
     ex = "\n".join(f"- {e.name} ({e.place}): {e.kind}. Documents for: "
                    + ", ".join(sorted(e.docs)) for e in EXAMPLES.values())
     words = "\n".join(f"- {w}: {d}" for w, d in VOCABULARY)
-    return f"""The app ("Graph and Ontology Builder") turns a building's engineering exports and documents into a
+    return f"""The app ("Graph Builder") turns a building's engineering exports and documents into a
 reviewed knowledge graph, using a shared knowledge model, and measures how good it is. It is a prototype: no login
 yet, no write-back to a tool built yet (it will only happen when the user asks, with a preview, a confirm and
 a log), values are simulated (no live BMS connection yet).

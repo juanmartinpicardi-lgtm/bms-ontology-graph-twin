@@ -121,7 +121,7 @@ export function Shell() {
             </svg>
           </span>
           <span className="brand-sep" aria-hidden="true" />
-          Project Model
+          Graph Builder
         </NavLink>
         <button className="search-trigger" onClick={() => setPaletteOpen(true)}>
           <Search size={15} />
