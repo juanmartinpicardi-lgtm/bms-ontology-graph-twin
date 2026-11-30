@@ -495,6 +495,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => view
 new MutationObserver(() => viewer.applyTheme()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 window.__eq3d = viewer;  // for debugging and visual checks
 window.__ready = true;   // render_check waits for this
+window.__readyAt = performance.now();  // when the scene was built, on this page's clock (load-time measurements)
 </script>
 </body>
 </html>

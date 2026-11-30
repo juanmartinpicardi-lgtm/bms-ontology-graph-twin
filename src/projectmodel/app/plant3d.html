@@ -551,6 +551,7 @@ new MutationObserver(() => viewer.applyTheme()).observe(document.documentElement
 window.__plant = viewer;
 window.__plantModel = plant;
 window.__ready = true;
+window.__readyAt = performance.now();  // when the scene was built, on this page's clock (load-time measurements)
 </script>
 </body>
 </html>
