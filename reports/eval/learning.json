@@ -7,7 +7,7 @@
   {
    "project": "alpha/names_paths",
    "fixes_per_pattern": 2,
-   "fixed_points": 34,
+   "fixed_points": 30,
    "patterns": [
     {
      "before": "Occupancy_Status",
@@ -48,7 +48,7 @@
     {
      "before": "Utility_Cost_Point",
      "after": "Sensor",
-     "template": null,
+     "template": "meter",
      "names": [
       "Cost",
       "Transport Cost"
@@ -61,26 +61,7 @@
      "held_out": 12,
      "wrong_after": 1,
      "conventions": [
-      "lc-6af3a0"
-     ]
-    },
-    {
-     "before": "Fan_Speed_Command",
-     "after": "Fan_Command",
-     "template": "ahu",
-     "names": [
-      "RF VFD S/S",
-      "SF VFD S/S"
-     ],
-     "fixed": [
-      "pt:pt-00081",
-      "pt:pt-00176"
-     ],
-     "id": 3,
-     "held_out": 6,
-     "wrong_after": 4,
-     "conventions": [
-      "lc-8ec654"
+      "lc-e4999e"
      ]
     },
     {
@@ -95,11 +76,30 @@
       "pt:pt-00251",
       "pt:pt-00366"
      ],
-     "id": 4,
+     "id": 3,
      "held_out": 6,
      "wrong_after": 4,
      "conventions": [
       "lc-2db6fe"
+     ]
+    },
+    {
+     "before": "Start_Stop_Command",
+     "after": "Fan_Command",
+     "template": "ahu",
+     "names": [
+      "RF VFD S/S",
+      "SF VFD S/S"
+     ],
+     "fixed": [
+      "pt:pt-00081",
+      "pt:pt-00176"
+     ],
+     "id": 4,
+     "held_out": 6,
+     "wrong_after": 4,
+     "conventions": [
+      "lc-5e02bc"
      ]
     },
     {
@@ -120,32 +120,9 @@
      ],
      "id": 5,
      "held_out": 5,
-     "wrong_after": 2,
+     "wrong_after": 0,
      "conventions": [
-      "lc-c57c90"
-     ]
-    },
-    {
-     "before": "Fan_Status",
-     "after": "Sensor",
-     "template": null,
-     "names": [
-      "EF-1 Status",
-      "EF-2 Status",
-      "EF-3 Status",
-      "EF-4 Status",
-      "Return Fan Status",
-      "Supply Fan Status"
-     ],
-     "fixed": [
-      "pt:pt-00198",
-      "pt:pt-00516"
-     ],
-     "id": 6,
-     "held_out": 4,
-     "wrong_after": 1,
-     "conventions": [
-      "lc-bbfcda"
+      "lc-dfa38a"
      ]
     },
     {
@@ -161,7 +138,7 @@
       "pt:pt-00235",
       "pt:pt-00469"
      ],
-     "id": 7,
+     "id": 6,
      "held_out": 3,
      "wrong_after": 3,
      "conventions": [
@@ -179,7 +156,7 @@
       "pt:pt-00941",
       "pt:pt-01056"
      ],
-     "id": 8,
+     "id": 7,
      "held_out": 2,
      "wrong_after": 0,
      "conventions": [
@@ -187,21 +164,24 @@
      ]
     },
     {
-     "before": "Mode_Command",
-     "after": "Occupancy_Command",
-     "template": "ahu",
+     "before": "Fan_Status",
+     "after": "Sensor",
+     "template": "exhaust_fan",
      "names": [
-      "Mode_Occ"
+      "EF-1 Status",
+      "EF-2 Status",
+      "EF-3 Status",
+      "EF-4 Status"
      ],
      "fixed": [
-      "pt:pt-00050",
-      "pt:pt-00169"
+      "pt:pt-00516",
+      "pt:pt-00990"
      ],
-     "id": 9,
+     "id": 8,
      "held_out": 2,
      "wrong_after": 0,
      "conventions": [
-      "lc-bbb532"
+      "lc-2f7cab"
      ]
     },
     {
@@ -218,7 +198,7 @@
       "pt:pt-00426",
       "pt:pt-00655"
      ],
-     "id": 10,
+     "id": 9,
      "held_out": 2,
      "wrong_after": 0,
      "conventions": [
@@ -237,7 +217,7 @@
       "pt:pt-00346",
       "pt:pt-00736"
      ],
-     "id": 11,
+     "id": 10,
      "held_out": 2,
      "wrong_after": 0,
      "conventions": [
@@ -256,7 +236,7 @@
       "pt:pt-00708",
       "pt:pt-00957"
      ],
-     "id": 12,
+     "id": 11,
      "held_out": 2,
      "wrong_after": 2,
      "conventions": [
@@ -276,7 +256,7 @@
       "pt:pt-00271",
       "pt:pt-00306"
      ],
-     "id": 13,
+     "id": 12,
      "held_out": 1,
      "wrong_after": 0,
      "conventions": [
@@ -296,7 +276,7 @@
       "pt:pt-00434",
       "pt:pt-00694"
      ],
-     "id": 14,
+     "id": 13,
      "held_out": 1,
      "wrong_after": 0,
      "conventions": [
@@ -316,52 +296,32 @@
       "pt:pt-00319",
       "pt:pt-01306"
      ],
-     "id": 15,
+     "id": 14,
      "held_out": 1,
      "wrong_after": 0,
      "conventions": [
       "lc-1740f6"
-     ]
-    },
-    {
-     "before": "Status",
-     "after": "Sensor",
-     "template": null,
-     "names": [
-      "CT-1 Status",
-      "CT-2 Status",
-      "HW Pump Status"
-     ],
-     "fixed": [
-      "pt:pt-00939",
-      "pt:pt-01234"
-     ],
-     "id": 16,
-     "held_out": 1,
-     "wrong_after": 1,
-     "conventions": [
-      "lc-32628b"
      ]
     }
    ],
    "conventions": [
     {
      "id": "lc-39a088",
-     "title": "Points named \u201cBuilding Static Reading\u201d or \u201cBuilding Static Sensor\u201d on AHU equipment are Pressure_Sensor, not Building_Air_Static_Pressure_Sensor",
+     "title": "Points named \u201cBuilding Static Sensor\u201d or \u201cBuilding Static Reading\u201d on AHU equipment are Pressure_Sensor, not Building_Air_Static_Pressure_Sensor",
      "entry": {
       "pattern": "(?i)^(?:Building\\ Static\\ Reading|Building\\ Static\\ Sensor)$",
       "class": "Pressure_Sensor",
       "template": "ahu",
       "instead_of": "Building_Air_Static_Pressure_Sensor"
      },
-     "why": "2 fixes (\u201cBuilding Static Reading\u201d, \u201cBuilding Static Sensor\u201d by simulated reviewer) changed Building_Air_Static_Pressure_Sensor to Pressure_Sensor. Now it would change 0 other points the rules call Building_Air_Static_Pressure_Sensor.",
-     "phrased_by": "rules",
+     "why": "Two fixes on AHU-4 changed these points from Building_Air_Static_Pressure_Sensor to Pressure_Sensor. This option would change no other points now.",
+     "phrased_by": "opus",
      "fixes": [
       "Building Static Reading",
       "Building Static Sensor"
      ],
      "patterns": [
-      7
+      6
      ],
      "touched": 0,
      "labelled": 0,
@@ -378,14 +338,14 @@
       "template": "ahu",
       "instead_of": "Building_Air_Static_Pressure_Setpoint"
      },
-     "why": "2 fixes (\u201cBuilding Static_SP\u201d by simulated reviewer) changed Building_Air_Static_Pressure_Setpoint to Pressure_Setpoint. Now it would change 2 other points the rules call Building_Air_Static_Pressure_Setpoint.",
-     "phrased_by": "rules",
+     "why": "Two fixes on AHU-4 and AHU-5 changed Building_Air_Static_Pressure_Setpoint to Pressure_Setpoint. This option would change 2 other identically named points now.",
+     "phrased_by": "opus",
      "fixes": [
       "Building Static_SP",
       "Building Static_SP"
      ],
      "patterns": [
-      8
+      7
      ],
      "touched": 2,
      "labelled": 2,
@@ -404,8 +364,8 @@
       "template": "vav",
       "instead_of": "Damper_Position_Command"
      },
-     "why": "2 fixes (\u201cClg Dmpr Pos. %\u201d by simulated reviewer) changed Damper_Position_Command to Damper_Command. Now it would change 31 other points the rules call Damper_Position_Command.",
-     "phrased_by": "rules",
+     "why": "Two fixes on dual-duct boxes under AHU-4 changed Damper_Position_Command to Damper_Command. This option would change 31 other identically named points now.",
+     "phrased_by": "opus",
      "fixes": [
       "Clg Dmpr Pos. %",
       "Clg Dmpr Pos. %"
@@ -422,19 +382,19 @@
      ]
     },
     {
-     "id": "lc-8ec654",
-     "title": "Points named \u201cSF VFD S/S\u201d on AHU equipment are Fan_Command, not Fan_Speed_Command",
+     "id": "lc-2db6fe",
+     "title": "Points named \u201cRF Status\u201d on AHU equipment are Sensor, not Fan_Status",
      "entry": {
-      "pattern": "(?i)^(?:SF\\ VFD\\ S/S)$",
-      "class": "Fan_Command",
+      "pattern": "(?i)^(?:RF\\ Status)$",
+      "class": "Sensor",
       "template": "ahu",
-      "instead_of": "Fan_Speed_Command"
+      "instead_of": "Fan_Status"
      },
-     "why": "2 fixes (\u201cSF VFD S/S\u201d by simulated reviewer) changed Fan_Speed_Command to Fan_Command. Now it would change 2 other points the rules call Fan_Speed_Command.",
-     "phrased_by": "rules",
+     "why": "Two fixes on AHU-2 and AHU-4 changed Fan_Status to Sensor. This option would change 2 other identically named points now.",
+     "phrased_by": "opus",
      "fixes": [
-      "SF VFD S/S",
-      "SF VFD S/S"
+      "RF Status",
+      "RF Status"
      ],
      "patterns": [
       3
@@ -444,86 +404,34 @@
      "wrong_before": 2,
      "wrong_after": 0,
      "examples": [
-      "SF VFD S/S"
+      "RF Status"
      ]
     },
     {
-     "id": "lc-bbfcda",
-     "title": "Points named \u201cEF-2 Status\u201d or \u201cReturn Fan Status\u201d (any number) are Sensor, not Fan_Status",
+     "id": "lc-2f7cab",
+     "title": "Points named \u201cEF-n Status\u201d on exhaust fan equipment are Sensor, not Fan_Status",
      "entry": {
-      "pattern": "(?i)^(?:EF\\-\\d+\\ Status|Return\\ Fan\\ Status)$",
+      "pattern": "(?i)^(?:EF\\-\\d+\\ Status|EF\\-\\d+\\ Status)$",
       "class": "Sensor",
+      "template": "exhaust_fan",
       "instead_of": "Fan_Status"
      },
-     "why": "2 fixes (\u201cEF-2 Status\u201d, \u201cReturn Fan Status\u201d by simulated reviewer) changed Fan_Status to Sensor. Now it would change 3 other points the rules call Fan_Status.",
-     "phrased_by": "rules",
+     "why": "Two fixes on EF-2 and EF-3 changed Fan_Status to Sensor. This option would change 2 other points now, such as \u201cEF-1 Status\u201d and \u201cEF-4 Status\u201d.",
+     "phrased_by": "opus",
      "fixes": [
       "EF-2 Status",
-      "Return Fan Status"
+      "EF-3 Status"
      ],
      "patterns": [
-      6
+      8
      ],
-     "touched": 3,
-     "labelled": 3,
-     "wrong_before": 3,
+     "touched": 2,
+     "labelled": 2,
+     "wrong_before": 2,
      "wrong_after": 0,
      "examples": [
       "EF-1 Status",
-      "EF-3 Status",
       "EF-4 Status"
-     ]
-    },
-    {
-     "id": "lc-2db6fe",
-     "title": "Points named \u201cRF Status\u201d on AHU equipment are Sensor, not Fan_Status",
-     "entry": {
-      "pattern": "(?i)^(?:RF\\ Status)$",
-      "class": "Sensor",
-      "template": "ahu",
-      "instead_of": "Fan_Status"
-     },
-     "why": "2 fixes (\u201cRF Status\u201d by simulated reviewer) changed Fan_Status to Sensor. Now it would change 2 other points the rules call Fan_Status.",
-     "phrased_by": "rules",
-     "fixes": [
-      "RF Status",
-      "RF Status"
-     ],
-     "patterns": [
-      4
-     ],
-     "touched": 2,
-     "labelled": 2,
-     "wrong_before": 2,
-     "wrong_after": 0,
-     "examples": [
-      "RF Status"
-     ]
-    },
-    {
-     "id": "lc-bbb532",
-     "title": "Points named \u201cMode_Occ\u201d on AHU equipment are Occupancy_Command, not Mode_Command",
-     "entry": {
-      "pattern": "(?i)^(?:Mode_Occ)$",
-      "class": "Occupancy_Command",
-      "template": "ahu",
-      "instead_of": "Mode_Command"
-     },
-     "why": "2 fixes (\u201cMode_Occ\u201d by simulated reviewer) changed Mode_Command to Occupancy_Command. Now it would change 2 other points the rules call Mode_Command.",
-     "phrased_by": "rules",
-     "fixes": [
-      "Mode_Occ",
-      "Mode_Occ"
-     ],
-     "patterns": [
-      9
-     ],
-     "touched": 2,
-     "labelled": 2,
-     "wrong_before": 2,
-     "wrong_after": 0,
-     "examples": [
-      "Mode_Occ"
      ]
     },
     {
@@ -535,8 +443,8 @@
       "template": "vav",
       "instead_of": "Occupancy_Status"
      },
-     "why": "2 fixes (\u201cOccupied status\u201d by simulated reviewer) changed Occupancy_Status to Occupancy_Command. Now it would change 136 other points the rules call Occupancy_Status.",
-     "phrased_by": "rules",
+     "why": "Two fixes on VAVs under AHU-3 changed Occupancy_Status to Occupancy_Command. This option would change 136 other identically named points now.",
+     "phrased_by": "opus",
      "fixes": [
       "Occupied status",
       "Occupied status"
@@ -554,21 +462,21 @@
     },
     {
      "id": "lc-12c55f",
-     "title": "Points named \u201cBoiler 2 Status\u201d or \u201cBoiler 3 Status\u201d (any number) on BOILER equipment are Run_Time_Sensor, not Run_Status",
+     "title": "Points named \u201cBoiler n Status\u201d on boiler equipment are Run_Time_Sensor, not Run_Status",
      "entry": {
       "pattern": "(?i)^(?:Boiler\\ \\d+\\ Status|Boiler\\ \\d+\\ Status)$",
       "class": "Run_Time_Sensor",
       "template": "boiler",
       "instead_of": "Run_Status"
      },
-     "why": "2 fixes (\u201cBoiler 2 Status\u201d, \u201cBoiler 3 Status\u201d by simulated reviewer) changed Run_Status to Run_Time_Sensor. Now it would change 1 other point the rules call Run_Status.",
-     "phrased_by": "rules",
+     "why": "Two fixes on B-2 and B-3 changed Run_Status to Run_Time_Sensor. This option would change 1 other point now, \u201cBoiler 1 Status\u201d.",
+     "phrased_by": "opus",
      "fixes": [
       "Boiler 2 Status",
       "Boiler 3 Status"
      ],
      "patterns": [
-      13
+      12
      ],
      "touched": 1,
      "labelled": 1,
@@ -580,21 +488,21 @@
     },
     {
      "id": "lc-7abd95",
-     "title": "Points named \u201cCH-2 Status\u201d or \u201cStatus (CC)\u201d (any number) on CHILLER equipment are Run_Time_Sensor, not Run_Status",
+     "title": "Points named \u201cCH-n Status\u201d or \u201cStatus (CC)\u201d on chiller equipment are Run_Time_Sensor, not Run_Status",
      "entry": {
       "pattern": "(?i)^(?:CH\\-\\d+\\ Status|Status\\ \\(CC\\))$",
       "class": "Run_Time_Sensor",
       "template": "chiller",
       "instead_of": "Run_Status"
      },
-     "why": "2 fixes (\u201cCH-2 Status\u201d, \u201cStatus (CC)\u201d by simulated reviewer) changed Run_Status to Run_Time_Sensor. Now it would change 1 other point the rules call Run_Status.",
-     "phrased_by": "rules",
+     "why": "Two fixes on CH-1 and CH-2 changed Run_Status to Run_Time_Sensor. This option would change 1 other point now, \u201cCH-3 Status\u201d.",
+     "phrased_by": "opus",
      "fixes": [
       "CH-2 Status",
       "Status (CC)"
      ],
      "patterns": [
-      14
+      13
      ],
      "touched": 1,
      "labelled": 1,
@@ -605,16 +513,16 @@
      ]
     },
     {
-     "id": "lc-c57c90",
-     "title": "Points named \u201cCWP-1 Status\u201d or \u201cHHWP-3 Status\u201d (any number) on PUMP equipment are Sensor, not Run_Status",
+     "id": "lc-dfa38a",
+     "title": "Points whose name contains \u201cStatus\u201d on pump equipment are Sensor, not Run_Status",
      "entry": {
-      "pattern": "(?i)^(?:CWP\\-\\d+\\ Status|HHWP\\-\\d+\\ Status)$",
+      "pattern": "(?i)^(?=.*(?<![a-z0-9])status(?![a-z0-9]))",
       "class": "Sensor",
       "template": "pump",
       "instead_of": "Run_Status"
      },
-     "why": "2 fixes (\u201cCWP-1 Status\u201d, \u201cHHWP-3 Status\u201d by simulated reviewer) changed Run_Status to Sensor. Now it would change 3 other points the rules call Run_Status.",
-     "phrased_by": "rules",
+     "why": "Two fixes on CWP-1 and HHWP-3 changed Run_Status to Sensor. This option would change 5 other pump status points now, including the PCHWP-1A and PCHWP-1B status points, which are the same kind of point under another pump prefix.",
+     "phrased_by": "opus",
      "fixes": [
       "CWP-1 Status",
       "HHWP-3 Status"
@@ -622,33 +530,61 @@
      "patterns": [
       5
      ],
-     "touched": 3,
-     "labelled": 3,
-     "wrong_before": 3,
+     "touched": 5,
+     "labelled": 5,
+     "wrong_before": 5,
      "wrong_after": 0,
      "examples": [
       "CWP-2 Status",
       "HHWP-2 Status",
-      "HHWP-4 Status"
+      "HHWP-4 Status",
+      "PCHWP-1A Status",
+      "PCHWP-1B Status"
+     ]
+    },
+    {
+     "id": "lc-5e02bc",
+     "title": "Points named \u201cSF VFD S/S\u201d on AHU equipment are Fan_Command, not Start_Stop_Command",
+     "entry": {
+      "pattern": "(?i)^(?:SF\\ VFD\\ S/S)$",
+      "class": "Fan_Command",
+      "template": "ahu",
+      "instead_of": "Start_Stop_Command"
+     },
+     "why": "Two fixes on AHU-3 and AHU-4 changed Start_Stop_Command to Fan_Command. This option would change 2 other identically named points now.",
+     "phrased_by": "opus",
+     "fixes": [
+      "SF VFD S/S",
+      "SF VFD S/S"
+     ],
+     "patterns": [
+      4
+     ],
+     "touched": 2,
+     "labelled": 2,
+     "wrong_before": 2,
+     "wrong_after": 0,
+     "examples": [
+      "SF VFD S/S"
      ]
     },
     {
      "id": "lc-d96f92",
-     "title": "Points named \u201cHHWP-2 S/S\u201d or \u201cHHWP-3 S/S\u201d (any number) on PUMP equipment are Pump_Command, not Start_Stop_Command",
+     "title": "Points named \u201cHHWP-n S/S\u201d on pump equipment are Pump_Command, not Start_Stop_Command",
      "entry": {
       "pattern": "(?i)^(?:HHWP\\-\\d+\\ S/S|HHWP\\-\\d+\\ S/S)$",
       "class": "Pump_Command",
       "template": "pump",
       "instead_of": "Start_Stop_Command"
      },
-     "why": "2 fixes (\u201cHHWP-2 S/S\u201d, \u201cHHWP-3 S/S\u201d by simulated reviewer) changed Start_Stop_Command to Pump_Command. Now it would change 2 other points the rules call Start_Stop_Command.",
-     "phrased_by": "rules",
+     "why": "Two fixes on HHWP-2 and HHWP-3 changed Start_Stop_Command to Pump_Command. This option would change 2 other points now, \u201cHHWP-1 S/S\u201d and \u201cHHWP-4 S/S\u201d.",
+     "phrased_by": "opus",
      "fixes": [
       "HHWP-2 S/S",
       "HHWP-3 S/S"
      ],
      "patterns": [
-      10
+      9
      ],
      "touched": 2,
      "labelled": 2,
@@ -661,21 +597,21 @@
     },
     {
      "id": "lc-1740f6",
-     "title": "Points named \u201cBoiler 1 S/S\u201d or \u201cBoiler 2 S/S\u201d (any number) on BOILER equipment are Run_Enable_Command, not Start_Stop_Command",
+     "title": "Points named \u201cBoiler n S/S\u201d on boiler equipment are Run_Enable_Command, not Start_Stop_Command",
      "entry": {
       "pattern": "(?i)^(?:Boiler\\ \\d+\\ S/S|Boiler\\ \\d+\\ S/S)$",
       "class": "Run_Enable_Command",
       "template": "boiler",
       "instead_of": "Start_Stop_Command"
      },
-     "why": "2 fixes (\u201cBoiler 1 S/S\u201d, \u201cBoiler 2 S/S\u201d by simulated reviewer) changed Start_Stop_Command to Run_Enable_Command. Now it would change 1 other point the rules call Start_Stop_Command.",
-     "phrased_by": "rules",
+     "why": "Two fixes on B-1 and B-2 changed Start_Stop_Command to Run_Enable_Command. This option would change 1 other point now, \u201cBoiler 3 S/S\u201d.",
+     "phrased_by": "opus",
      "fixes": [
       "Boiler 1 S/S",
       "Boiler 2 S/S"
      ],
      "patterns": [
-      15
+      14
      ],
      "touched": 1,
      "labelled": 1,
@@ -686,45 +622,22 @@
      ]
     },
     {
-     "id": "lc-32628b",
-     "title": "Points named \u201cCT-1 Status\u201d or \u201cCT-2 Status\u201d (any number) are Sensor, not Status",
-     "entry": {
-      "pattern": "(?i)^(?:CT\\-\\d+\\ Status|CT\\-\\d+\\ Status)$",
-      "class": "Sensor",
-      "instead_of": "Status"
-     },
-     "why": "2 fixes (\u201cCT-1 Status\u201d, \u201cCT-2 Status\u201d by simulated reviewer) changed Status to Sensor. Now it would change 0 other points the rules call Status.",
-     "phrased_by": "rules",
-     "fixes": [
-      "CT-1 Status",
-      "CT-2 Status"
-     ],
-     "patterns": [
-      16
-     ],
-     "touched": 0,
-     "labelled": 0,
-     "wrong_before": 0,
-     "wrong_after": 0,
-     "examples": []
-    },
-    {
      "id": "lc-c0c807",
-     "title": "Points named \u201cCold Deck SAT\u201d or \u201cHot Deck SAT\u201d on AHU equipment are Air_Temperature_Sensor, not Supply_Air_Temperature_Sensor",
+     "title": "Points named \u201cHot Deck SAT\u201d or \u201cCold Deck SAT\u201d on AHU equipment are Air_Temperature_Sensor, not Supply_Air_Temperature_Sensor",
      "entry": {
       "pattern": "(?i)^(?:Cold\\ Deck\\ SAT|Hot\\ Deck\\ SAT)$",
       "class": "Air_Temperature_Sensor",
       "template": "ahu",
       "instead_of": "Supply_Air_Temperature_Sensor"
      },
-     "why": "2 fixes (\u201cCold Deck SAT\u201d, \u201cHot Deck SAT\u201d by simulated reviewer) changed Supply_Air_Temperature_Sensor to Air_Temperature_Sensor. Now it would change 2 other points the rules call Supply_Air_Temperature_Sensor.",
-     "phrased_by": "rules",
+     "why": "Two fixes on AHU-4 changed Supply_Air_Temperature_Sensor to Air_Temperature_Sensor. This option would change 2 other identically named points now.",
+     "phrased_by": "opus",
      "fixes": [
       "Cold Deck SAT",
       "Hot Deck SAT"
      ],
      "patterns": [
-      11
+      10
      ],
      "touched": 2,
      "labelled": 2,
@@ -744,14 +657,14 @@
       "template": "ahu",
       "instead_of": "Supply_Air_Temperature_Setpoint"
      },
-     "why": "2 fixes (\u201cClg SAT SP\u201d by simulated reviewer) changed Supply_Air_Temperature_Setpoint to Air_Temperature_Setpoint. Now it would change 0 other points the rules call Supply_Air_Temperature_Setpoint.",
-     "phrased_by": "rules",
+     "why": "Two fixes on AHU-4 and AHU-5 changed Supply_Air_Temperature_Setpoint to Air_Temperature_Setpoint. This option would change no other points now.",
+     "phrased_by": "opus",
      "fixes": [
       "Clg SAT SP",
       "Clg SAT SP"
      ],
      "patterns": [
-      12
+      11
      ],
      "touched": 0,
      "labelled": 0,
@@ -760,15 +673,16 @@
      "examples": []
     },
     {
-     "id": "lc-6af3a0",
-     "title": "Points named \u201cCost\u201d are Sensor, not Utility_Cost_Point",
+     "id": "lc-e4999e",
+     "title": "Points named \u201cCost\u201d on meter equipment are Sensor, not Utility_Cost_Point",
      "entry": {
       "pattern": "(?i)^(?:Cost)$",
       "class": "Sensor",
+      "template": "meter",
       "instead_of": "Utility_Cost_Point"
      },
-     "why": "2 fixes (\u201cCost\u201d by simulated reviewer) changed Utility_Cost_Point to Sensor. Now it would change 11 other points the rules call Utility_Cost_Point.",
-     "phrased_by": "rules",
+     "why": "Two fixes on a gas meter and a water meter changed Utility_Cost_Point to Sensor. This option would change 11 other points named \u201cCost\u201d now; the broader word option adds only one more point, which is not shown.",
+     "phrased_by": "opus",
      "fixes": [
       "Cost",
       "Cost"
@@ -787,36 +701,36 @@
    ],
    "overall": {
     "before": {
-     "n": 1648,
-     "exact": 1405,
-     "pct": 85.3
+     "n": 1652,
+     "exact": 1411,
+     "pct": 85.4
     },
     "after": {
-     "n": 1648,
-     "exact": 1604,
-     "pct": 97.3
+     "n": 1652,
+     "exact": 1609,
+     "pct": 97.4
     },
     "above_threshold_before": {
-     "n": 1434,
-     "exact": 1377,
-     "pct": 96.0
+     "n": 1455,
+     "exact": 1393,
+     "pct": 95.7
     },
     "above_threshold_after": {
-     "n": 1595,
-     "exact": 1576,
-     "pct": 98.8
+     "n": 1613,
+     "exact": 1591,
+     "pct": 98.6
     },
     "score_before": {
-     "H2_exact_pct": 83.5,
-     "H2_auto_accepted_exact_pct": 95.1,
-     "review_pct": 13.5,
+     "H2_exact_pct": 83.9,
+     "H2_auto_accepted_exact_pct": 94.7,
+     "review_pct": 11.7,
      "human_decided": 0
     },
     "score_after": {
      "H2_exact_pct": 97.4,
-     "H2_auto_accepted_exact_pct": 98.8,
-     "review_pct": 3.7,
-     "human_decided": 34
+     "H2_auto_accepted_exact_pct": 98.7,
+     "review_pct": 2.4,
+     "human_decided": 30
     },
     "conventions_after": [
      "site/alpha",
@@ -828,22 +742,22 @@
      "project": "alpha/names_only",
      "before": {
       "n": 1682,
-      "exact": 1195,
-      "pct": 71.0
+      "exact": 1411,
+      "pct": 83.9
      },
      "after": {
       "n": 1682,
-      "exact": 1232,
-      "pct": 73.2
+      "exact": 1434,
+      "pct": 85.3
      },
-     "changed": 37,
-     "changed_right_after": 37,
+     "changed": 23,
+     "changed_right_after": 23,
      "changed_right_before": 0
     }
    ],
    "model": {
-    "calls": 0,
-    "cost_usd": 0
+    "calls": 1,
+    "cost_usd": 0.0559
    }
   }
  ]

@@ -14,8 +14,10 @@ type Job = {
   job: string; title: string; metric: string; sets: string[]; best: string; machine_pct: number | null;
   rules_alone_pct: number | null; floor_pct: number; meets_floor: boolean; auto_target_pct: number; auto_meets_target: boolean;
   status: string; why: string[]; closes: string[]; caveat?: string | null;
+  exact_pct?: number | null; verified_pct?: number | null;  // a key converted from Haystack tags: machine is verified
   auto: { threshold?: number | null; n?: number | null; share_pct?: number | null; right_pct?: number | null; wrong?: number | null;
-    review?: number | null; note?: string | null; top_band?: { n: number; right_pct: number } | null };
+    review?: number | null; note?: string | null; top_band?: { n: number; right_pct: number } | null;
+    exact_right_pct?: number | null };
   model: string | null; model_label: string; model_today: string | null; model_today_label: string | null;
   cost_usd: number | null; cost_today_usd: number | null; cost_unit: string; costs: Record<string, number>;
   opus_says: string | null; below_floor: boolean; note: string | null;
@@ -43,6 +45,7 @@ function Machine({ j }: { j: Job }) {
       <div className="xs mute" style={{ marginTop: 4 }}>
         floor {j.floor_pct}% · {j.metric}
         {j.rules_alone_pct !== null && <> · rules alone {pct(j.rules_alone_pct)}</>}
+        {j.verified_pct != null && j.exact_pct != null && <> · exact {pct(j.exact_pct)}</>}
       </div>
     </div>
   );

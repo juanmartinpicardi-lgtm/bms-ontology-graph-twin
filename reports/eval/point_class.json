@@ -10,14 +10,14 @@
  "band_n": 30,
  "tolerance": 5.0,
  "budget_usd_per_1000": null,
- "calibration_before": "point_class@9",
+ "calibration_before": "point_class@10",
  "rows": [
   {
    "label": "troop_d \u00b7 opus",
    "kind": "model",
-   "n": 42,
-   "exact_pct": 71.4,
-   "right_or_broader_pct": 81.0,
+   "n": 41,
+   "exact_pct": 70.7,
+   "right_or_broader_pct": 85.4,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -35,31 +35,31 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 4,
-     "mean_conf_pct": 52.5,
-     "accuracy_pct": 25.0,
-     "gap": 27.5
+     "n": 6,
+     "mean_conf_pct": 55.0,
+     "accuracy_pct": 33.3,
+     "gap": 21.7
     },
     {
      "band": "0.6-0.7",
-     "n": 5,
-     "mean_conf_pct": 61.0,
-     "accuracy_pct": 40.0,
-     "gap": 21.0
+     "n": 3,
+     "mean_conf_pct": 60.7,
+     "accuracy_pct": 33.3,
+     "gap": 27.3
     },
     {
      "band": "0.7-0.8",
      "n": 8,
-     "mean_conf_pct": 72.1,
+     "mean_conf_pct": 71.7,
      "accuracy_pct": 75.0,
-     "gap": 2.9
+     "gap": 3.3
     },
     {
      "band": "0.8-0.9",
-     "n": 15,
-     "mean_conf_pct": 84.5,
-     "accuracy_pct": 80.0,
-     "gap": 4.5
+     "n": 14,
+     "mean_conf_pct": 84.7,
+     "accuracy_pct": 78.6,
+     "gap": 6.1
     },
     {
      "band": "0.9-1.0",
@@ -72,45 +72,45 @@
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 3,
-     "mean_conf_pct": 4.8,
-     "accuracy_pct": 66.7,
-     "gap": 61.9
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.2-0.4",
-     "n": 5,
-     "mean_conf_pct": 32.4,
-     "accuracy_pct": 0.0,
-     "gap": 32.4
+     "n": 7,
+     "mean_conf_pct": 31.4,
+     "accuracy_pct": 42.9,
+     "gap": 11.4
     },
     {
      "band": "0.4-0.6",
-     "n": 1,
-     "mean_conf_pct": 55.6,
-     "accuracy_pct": 100.0,
-     "gap": 44.4
+     "n": 5,
+     "mean_conf_pct": 54.3,
+     "accuracy_pct": 60.0,
+     "gap": 5.7
     },
     {
      "band": "0.6-0.7",
-     "n": 5,
+     "n": 3,
      "mean_conf_pct": 66.7,
      "accuracy_pct": 100.0,
      "gap": 33.3
     },
     {
      "band": "0.7-0.8",
-     "n": 11,
-     "mean_conf_pct": 76.3,
-     "accuracy_pct": 72.7,
-     "gap": 3.5
+     "n": 8,
+     "mean_conf_pct": 73.2,
+     "accuracy_pct": 62.5,
+     "gap": 10.7
     },
     {
      "band": "0.8-0.9",
-     "n": 3,
-     "mean_conf_pct": 81.1,
-     "accuracy_pct": 33.3,
-     "gap": 47.8
+     "n": 4,
+     "mean_conf_pct": 83.3,
+     "accuracy_pct": 50.0,
+     "gap": 33.3
     },
     {
      "band": "0.9-1.0",
@@ -120,17 +120,17 @@
      "gap": 0.0
     }
    ],
-   "calls_per_1000": 857.1,
-   "usd_per_1000": 6.0233,
-   "seconds_per_1000": 1917.93,
+   "calls_per_1000": 853.7,
+   "usd_per_1000": 6.1013,
+   "seconds_per_1000": 1979.46,
    "cost": {
-    "items": 42,
-    "points": 42,
-    "questions": 36,
-    "calls": 36,
-    "usd": 0.253,
-    "seconds": 80.553,
-    "asked": 36,
+    "items": 41,
+    "points": 41,
+    "questions": 35,
+    "calls": 35,
+    "usd": 0.2502,
+    "seconds": 81.158,
+    "asked": 35,
     "cached": 0,
     "failed": 0,
     "none": 0
@@ -139,50 +139,50 @@
    "calibrated_worst_gap": null,
    "set": "troop_d",
    "model": "opus",
-   "answered": 42,
-   "questions_answered": 36,
+   "answered": 41,
+   "questions_answered": 35,
    "calibrated_by_point": [
     {
      "band": "0.0-0.2",
-     "n": 3,
-     "mean_conf_pct": 4.8,
-     "accuracy_pct": 66.7,
-     "gap": 61.9
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.2-0.4",
-     "n": 6,
-     "mean_conf_pct": 32.5,
-     "accuracy_pct": 0.0,
-     "gap": 32.5
+     "n": 7,
+     "mean_conf_pct": 31.4,
+     "accuracy_pct": 42.9,
+     "gap": 11.4
     },
     {
      "band": "0.4-0.6",
-     "n": 1,
-     "mean_conf_pct": 55.6,
-     "accuracy_pct": 100.0,
-     "gap": 44.4
+     "n": 6,
+     "mean_conf_pct": 53.8,
+     "accuracy_pct": 50.0,
+     "gap": 3.8
     },
     {
      "band": "0.6-0.7",
-     "n": 5,
+     "n": 3,
      "mean_conf_pct": 66.7,
      "accuracy_pct": 100.0,
      "gap": 33.3
     },
     {
      "band": "0.7-0.8",
-     "n": 14,
-     "mean_conf_pct": 76.6,
-     "accuracy_pct": 78.6,
-     "gap": 2.0
+     "n": 10,
+     "mean_conf_pct": 72.9,
+     "accuracy_pct": 70.0,
+     "gap": 2.9
     },
     {
      "band": "0.8-0.9",
-     "n": 3,
-     "mean_conf_pct": 81.1,
-     "accuracy_pct": 33.3,
-     "gap": 47.8
+     "n": 5,
+     "mean_conf_pct": 83.3,
+     "accuracy_pct": 60.0,
+     "gap": 23.3
     },
     {
      "band": "0.9-1.0",
@@ -209,31 +209,31 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 4,
-     "mean_conf_pct": 52.5,
-     "accuracy_pct": 25.0,
-     "gap": 27.5
+     "n": 6,
+     "mean_conf_pct": 55.0,
+     "accuracy_pct": 33.3,
+     "gap": 21.7
     },
     {
      "band": "0.6-0.7",
-     "n": 6,
-     "mean_conf_pct": 60.8,
-     "accuracy_pct": 33.3,
-     "gap": 27.5
+     "n": 4,
+     "mean_conf_pct": 61.0,
+     "accuracy_pct": 25.0,
+     "gap": 36.0
     },
     {
      "band": "0.7-0.8",
      "n": 8,
-     "mean_conf_pct": 72.1,
+     "mean_conf_pct": 71.7,
      "accuracy_pct": 75.0,
-     "gap": 2.9
+     "gap": 3.3
     },
     {
      "band": "0.8-0.9",
-     "n": 19,
-     "mean_conf_pct": 84.5,
-     "accuracy_pct": 84.2,
-     "gap": 0.3
+     "n": 18,
+     "mean_conf_pct": 84.4,
+     "accuracy_pct": 83.3,
+     "gap": 1.1
     },
     {
      "band": "0.9-1.0",
@@ -244,8 +244,8 @@
     }
    ],
    "calibrated_by_point_worst_gap": null,
-   "reachable_pct": 85.7,
-   "rules_exact_pct": 52.4,
+   "reachable_pct": 85.4,
+   "rules_exact_pct": 51.2,
    "verdict": {
     "default_ok": false,
     "checks": {
@@ -263,20 +263,22 @@
    "model": "opus",
    "n": 847,
    "exact_pct": 96.9,
-   "right_or_broader_pct": 97.4,
+   "right_or_broader_pct": 97.6,
    "rules_alone_exact_pct": 96.0,
-   "asked": 42,
+   "asked": 41,
    "auto": {
     "threshold": 0.9,
-    "n": 801,
-    "pct": 94.6,
-    "right_pct": 98.3,
+    "n": 787,
+    "pct": 92.9,
+    "right_pct": 98.2,
     "wrong": 14
    },
-   "review": 46,
+   "review": 60,
    "wrong": 26,
    "wrong_narrower_than_key": 2,
    "exact_or_narrower_pct": 97.2,
+   "verified_pct": null,
+   "auto_verified_pct": null,
    "top_wrong": [
     [
      "Operating Mode",
@@ -327,6 +329,7 @@
      2
     ]
    ],
+   "top_unverified": [],
    "verdict": {
     "says": "the whole system on this set"
    }
@@ -334,9 +337,9 @@
   {
    "label": "alpha/names_paths \u00b7 opus",
    "kind": "model",
-   "n": 556,
-   "exact_pct": 45.1,
-   "right_or_broader_pct": 45.9,
+   "n": 539,
+   "exact_pct": 44.9,
+   "right_or_broader_pct": 45.5,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -354,38 +357,38 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 29,
-     "mean_conf_pct": 53.4,
-     "accuracy_pct": 41.4,
-     "gap": 12.1
+     "n": 24,
+     "mean_conf_pct": 54.0,
+     "accuracy_pct": 37.5,
+     "gap": 16.5
     },
     {
      "band": "0.6-0.7",
-     "n": 18,
-     "mean_conf_pct": 61.0,
-     "accuracy_pct": 16.7,
-     "gap": 44.3
+     "n": 22,
+     "mean_conf_pct": 60.7,
+     "accuracy_pct": 31.8,
+     "gap": 28.9
     },
     {
      "band": "0.7-0.8",
-     "n": 11,
-     "mean_conf_pct": 72.3,
-     "accuracy_pct": 45.5,
-     "gap": 26.8
+     "n": 14,
+     "mean_conf_pct": 72.9,
+     "accuracy_pct": 42.9,
+     "gap": 30.0
     },
     {
      "band": "0.8-0.9",
-     "n": 29,
+     "n": 22,
      "mean_conf_pct": 83.6,
-     "accuracy_pct": 24.1,
-     "gap": 59.5
+     "accuracy_pct": 0.0,
+     "gap": 83.6
     },
     {
      "band": "0.9-1.0",
-     "n": 9,
-     "mean_conf_pct": 91.7,
-     "accuracy_pct": 22.2,
-     "gap": 69.4
+     "n": 4,
+     "mean_conf_pct": 90.8,
+     "accuracy_pct": 0.0,
+     "gap": 90.8
     }
    ],
    "calibrated": [
@@ -398,10 +401,10 @@
     },
     {
      "band": "0.2-0.4",
-     "n": 94,
-     "mean_conf_pct": 34.7,
-     "accuracy_pct": 28.7,
-     "gap": 6.0
+     "n": 86,
+     "mean_conf_pct": 26.5,
+     "accuracy_pct": 25.6,
+     "gap": 0.9
     },
     {
      "band": "0.4-0.6",
@@ -433,33 +436,84 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 2,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     }
    ],
-   "calls_per_1000": 178.1,
-   "usd_per_1000": 0.9453,
-   "seconds_per_1000": 320.02,
+   "calls_per_1000": 161.4,
+   "usd_per_1000": 0.8395,
+   "seconds_per_1000": 303.27,
    "cost": {
-    "items": 556,
-    "points": 556,
-    "questions": 99,
-    "calls": 99,
-    "usd": 0.5256,
-    "seconds": 177.933,
-    "asked": 99,
+    "items": 539,
+    "points": 539,
+    "questions": 87,
+    "calls": 87,
+    "usd": 0.4525,
+    "seconds": 163.46,
+    "asked": 87,
     "cached": 0,
-    "failed": 1,
-    "none": 2
+    "failed": 0,
+    "none": 1
    },
+   "verified_pct": 59.4,
+   "top_unverified": [
+    [
+     null,
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     null,
+     "Fan_Status",
+     "Sensor",
+     15
+    ],
+    [
+     null,
+     "Utility_Cost_Point",
+     "Sensor",
+     14
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Fan_Command",
+     11
+    ],
+    [
+     null,
+     "Status",
+     "Sensor",
+     8
+    ],
+    [
+     null,
+     "Status",
+     "Run_Time_Sensor",
+     6
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Pump_Command",
+     4
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Run_Enable_Command",
+     3
+    ]
+   ],
    "raw_worst_gap": null,
-   "calibrated_worst_gap": 6.0,
+   "calibrated_worst_gap": 0.9,
    "set": "alpha/names_paths",
    "model": "opus",
-   "answered": 553,
-   "questions_answered": 96,
+   "answered": 538,
+   "questions_answered": 86,
    "calibrated_by_point": [
     {
      "band": "0.0-0.2",
@@ -470,10 +524,10 @@
     },
     {
      "band": "0.2-0.4",
-     "n": 550,
-     "mean_conf_pct": 35.0,
-     "accuracy_pct": 44.9,
-     "gap": 9.9
+     "n": 538,
+     "mean_conf_pct": 26.7,
+     "accuracy_pct": 45.0,
+     "gap": 18.3
     },
     {
      "band": "0.4-0.6",
@@ -505,10 +559,10 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 3,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     }
    ],
    "raw_by_point": [
@@ -528,51 +582,51 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 169,
-     "mean_conf_pct": 53.5,
-     "accuracy_pct": 69.8,
-     "gap": 16.3
+     "n": 161,
+     "mean_conf_pct": 53.7,
+     "accuracy_pct": 69.6,
+     "gap": 15.9
     },
     {
      "band": "0.6-0.7",
-     "n": 25,
-     "mean_conf_pct": 61.0,
-     "accuracy_pct": 28.0,
-     "gap": 33.0
+     "n": 32,
+     "mean_conf_pct": 60.6,
+     "accuracy_pct": 43.8,
+     "gap": 16.8
     },
     {
      "band": "0.7-0.8",
-     "n": 49,
-     "mean_conf_pct": 72.1,
-     "accuracy_pct": 22.4,
-     "gap": 49.7
+     "n": 159,
+     "mean_conf_pct": 74.1,
+     "accuracy_pct": 73.0,
+     "gap": 1.2
     },
     {
      "band": "0.8-0.9",
-     "n": 292,
-     "mean_conf_pct": 83.0,
-     "accuracy_pct": 38.0,
-     "gap": 45.0
+     "n": 179,
+     "mean_conf_pct": 84.7,
+     "accuracy_pct": 0.0,
+     "gap": 84.7
     },
     {
      "band": "0.9-1.0",
-     "n": 18,
-     "mean_conf_pct": 91.4,
-     "accuracy_pct": 16.7,
-     "gap": 74.8
+     "n": 7,
+     "mean_conf_pct": 90.4,
+     "accuracy_pct": 0.0,
+     "gap": 90.4
     }
    ],
-   "calibrated_by_point_worst_gap": 9.9,
-   "reachable_pct": 90.5,
-   "rules_exact_pct": 52.7,
+   "calibrated_by_point_worst_gap": 18.3,
+   "reachable_pct": 90.7,
+   "rules_exact_pct": 53.4,
    "verdict": {
     "default_ok": false,
     "checks": {
      "beats rules alone": false,
-     "calibrated within 5 points (bands of 30+)": false
+     "calibrated within 5 points (bands of 30+)": true
     },
     "budget_usd_per_1000": null,
-    "says": "not the default (fails: beats rules alone; calibrated within 5 points (bands of 30+))"
+    "says": "not the default (fails: beats rules alone)"
    }
   },
   {
@@ -581,21 +635,447 @@
    "set": "alpha/names_paths",
    "model": "opus",
    "n": 1682,
-   "exact_pct": 81.0,
+   "exact_pct": 81.2,
    "right_or_broader_pct": 81.3,
-   "rules_alone_exact_pct": 83.5,
-   "asked": 556,
+   "rules_alone_exact_pct": 83.9,
+   "asked": 539,
    "auto": {
     "threshold": 0.9,
-    "n": 1115,
-    "pct": 66.3,
-    "right_pct": 98.7,
-    "wrong": 14
+    "n": 1124,
+    "pct": 66.8,
+    "right_pct": 98.8,
+    "wrong": 14,
+    "unverified": 3
    },
-   "review": 567,
-   "wrong": 319,
-   "wrong_narrower_than_key": 66,
-   "exact_or_narrower_pct": 85.0,
+   "review": 558,
+   "wrong": 317,
+   "wrong_narrower_than_key": 99,
+   "exact_or_narrower_pct": 87.0,
+   "verified_pct": 86.4,
+   "auto_verified_pct": 99.7,
+   "top_wrong": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Htg Dmpr Cmnd 0-100",
+     "Damper_Position_Command",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Clg Dmpr Pos. %",
+     "Damper_Position_Command",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
+    ]
+   ],
+   "top_unverified": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
+    ],
+    [
+     "SF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "Building DP",
+     "Building_Air_Static_Pressure_Sensor",
+     "Pressure_Sensor",
+     3
+    ]
+   ],
+   "verdict": {
+    "says": "the whole system on this set"
+   }
+  },
+  {
+   "label": "alpha/names_only \u00b7 opus",
+   "kind": "model",
+   "n": 537,
+   "exact_pct": 45.1,
+   "right_or_broader_pct": 45.6,
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 1,
+     "mean_conf_pct": 35.0,
+     "accuracy_pct": 0.0,
+     "gap": 35.0
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 28,
+     "mean_conf_pct": 53.2,
+     "accuracy_pct": 42.9,
+     "gap": 10.4
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 20,
+     "mean_conf_pct": 60.5,
+     "accuracy_pct": 35.0,
+     "gap": 25.5
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 12,
+     "mean_conf_pct": 73.2,
+     "accuracy_pct": 16.7,
+     "gap": 56.6
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 21,
+     "mean_conf_pct": 83.3,
+     "accuracy_pct": 4.8,
+     "gap": 78.6
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 1,
+     "mean_conf_pct": 90.0,
+     "accuracy_pct": 0.0,
+     "gap": 90.0
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 1,
+     "mean_conf_pct": 0.0,
+     "accuracy_pct": 100.0,
+     "gap": 100.0
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 82,
+     "mean_conf_pct": 26.4,
+     "accuracy_pct": 25.6,
+     "gap": 0.8
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    }
+   ],
+   "calls_per_1000": 154.6,
+   "usd_per_1000": 0.8164,
+   "seconds_per_1000": 299.2,
+   "cost": {
+    "items": 537,
+    "points": 537,
+    "questions": 83,
+    "calls": 83,
+    "usd": 0.4384,
+    "seconds": 160.668,
+    "asked": 39,
+    "cached": 44,
+    "failed": 0,
+    "none": 0
+   },
+   "verified_pct": 53.1,
+   "top_unverified": [
+    [
+     null,
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     null,
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     null,
+     "Fan_Status",
+     "Sensor",
+     15
+    ],
+    [
+     null,
+     "Utility_Cost_Point",
+     "Sensor",
+     14
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Fan_Command",
+     11
+    ],
+    [
+     null,
+     "Status",
+     "Sensor",
+     8
+    ],
+    [
+     null,
+     "Status",
+     "Run_Time_Sensor",
+     6
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Pump_Command",
+     4
+    ]
+   ],
+   "raw_worst_gap": null,
+   "calibrated_worst_gap": 0.8,
+   "set": "alpha/names_only",
+   "model": "opus",
+   "answered": 537,
+   "questions_answered": 83,
+   "calibrated_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 4,
+     "mean_conf_pct": 0.0,
+     "accuracy_pct": 100.0,
+     "gap": 100.0
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 533,
+     "mean_conf_pct": 27.2,
+     "accuracy_pct": 44.7,
+     "gap": 17.5
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    }
+   ],
+   "raw_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 1,
+     "mean_conf_pct": 35.0,
+     "accuracy_pct": 0.0,
+     "gap": 35.0
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 170,
+     "mean_conf_pct": 52.4,
+     "accuracy_pct": 69.4,
+     "gap": 17.0
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 39,
+     "mean_conf_pct": 60.5,
+     "accuracy_pct": 33.3,
+     "gap": 27.1
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 56,
+     "mean_conf_pct": 74.3,
+     "accuracy_pct": 10.7,
+     "gap": 63.6
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 270,
+     "mean_conf_pct": 84.8,
+     "accuracy_pct": 38.9,
+     "gap": 45.9
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 1,
+     "mean_conf_pct": 90.0,
+     "accuracy_pct": 0.0,
+     "gap": 90.0
+    }
+   ],
+   "calibrated_by_point_worst_gap": 17.5,
+   "reachable_pct": 90.5,
+   "rules_exact_pct": 53.3,
+   "verdict": {
+    "default_ok": false,
+    "checks": {
+     "beats rules alone": false,
+     "calibrated within 5 points (bands of 30+)": true
+    },
+    "budget_usd_per_1000": null,
+    "says": "not the default (fails: beats rules alone)"
+   }
+  },
+  {
+   "label": "alpha/names_only \u00b7 rules + opus",
+   "kind": "system",
+   "set": "alpha/names_only",
+   "model": "opus",
+   "n": 1682,
+   "exact_pct": 81.3,
+   "right_or_broader_pct": 81.5,
+   "rules_alone_exact_pct": 83.9,
+   "asked": 537,
+   "auto": {
+    "threshold": 0.9,
+    "n": 1134,
+    "pct": 67.4,
+    "right_pct": 98.2,
+    "wrong": 20,
+    "unverified": 9
+   },
+   "review": 548,
+   "wrong": 315,
+   "wrong_narrower_than_key": 64,
+   "exact_or_narrower_pct": 85.1,
+   "verified_pct": 84.5,
+   "auto_verified_pct": 99.2,
    "top_wrong": [
     [
      "Occupied status",
@@ -646,276 +1126,7 @@
      4
     ]
    ],
-   "verdict": {
-    "says": "the whole system on this set"
-   }
-  },
-  {
-   "label": "alpha/names_only \u00b7 opus",
-   "kind": "model",
-   "n": 1475,
-   "exact_pct": 64.4,
-   "right_or_broader_pct": 78.9,
-   "raw": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 31,
-     "mean_conf_pct": 53.7,
-     "accuracy_pct": 41.9,
-     "gap": 11.8
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 19,
-     "mean_conf_pct": 60.7,
-     "accuracy_pct": 31.6,
-     "gap": 29.2
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 23,
-     "mean_conf_pct": 72.8,
-     "accuracy_pct": 60.9,
-     "gap": 12.0
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 41,
-     "mean_conf_pct": 82.6,
-     "accuracy_pct": 31.7,
-     "gap": 50.9
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 8,
-     "mean_conf_pct": 92.4,
-     "accuracy_pct": 37.5,
-     "gap": 54.9
-    }
-   ],
-   "calibrated": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 120,
-     "mean_conf_pct": 34.7,
-     "accuracy_pct": 39.2,
-     "gap": 4.5
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 2,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
-    }
-   ],
-   "calls_per_1000": 84.1,
-   "usd_per_1000": 0.4421,
-   "seconds_per_1000": 148.47,
-   "cost": {
-    "items": 1475,
-    "points": 1475,
-    "questions": 124,
-    "calls": 124,
-    "usd": 0.6522,
-    "seconds": 218.994,
-    "asked": 79,
-    "cached": 45,
-    "failed": 0,
-    "none": 2
-   },
-   "raw_worst_gap": 50.9,
-   "calibrated_worst_gap": 4.5,
-   "set": "alpha/names_only",
-   "model": "opus",
-   "answered": 1473,
-   "questions_answered": 122,
-   "calibrated_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 1470,
-     "mean_conf_pct": 35.0,
-     "accuracy_pct": 64.4,
-     "gap": 29.4
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 3,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
-    }
-   ],
-   "raw_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 173,
-     "mean_conf_pct": 53.4,
-     "accuracy_pct": 68.8,
-     "gap": 15.4
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 38,
-     "mean_conf_pct": 60.5,
-     "accuracy_pct": 31.6,
-     "gap": 28.9
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 435,
-     "mean_conf_pct": 74.2,
-     "accuracy_pct": 97.0,
-     "gap": 22.8
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 814,
-     "mean_conf_pct": 81.4,
-     "accuracy_pct": 48.2,
-     "gap": 33.3
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 13,
-     "mean_conf_pct": 92.8,
-     "accuracy_pct": 38.5,
-     "gap": 54.3
-    }
-   ],
-   "calibrated_by_point_worst_gap": 29.4,
-   "reachable_pct": 96.3,
-   "rules_exact_pct": 67.1,
-   "verdict": {
-    "default_ok": false,
-    "checks": {
-     "beats rules alone": false,
-     "calibrated within 5 points (bands of 30+)": true
-    },
-    "budget_usd_per_1000": null,
-    "says": "not the default (fails: beats rules alone)"
-   }
-  },
-  {
-   "label": "alpha/names_only \u00b7 rules + opus",
-   "kind": "system",
-   "set": "alpha/names_only",
-   "model": "opus",
-   "n": 1682,
-   "exact_pct": 68.7,
-   "right_or_broader_pct": 81.4,
-   "rules_alone_exact_pct": 71.0,
-   "asked": 1475,
-   "auto": {
-    "threshold": 0.9,
-    "n": 195,
-    "pct": 11.6,
-    "right_pct": 99.0,
-    "wrong": 2
-   },
-   "review": 1487,
-   "wrong": 527,
-   "wrong_narrower_than_key": 97,
-   "exact_or_narrower_pct": 74.4,
-   "top_wrong": [
+   "top_unverified": [
     [
      "Occupied status",
      "Occupancy_Status",
@@ -923,26 +1134,8 @@
      138
     ],
     [
-     "Desired Airflow",
-     "Air_Flow_Setpoint",
-     "Discharge_Air_Flow_Setpoint",
-     105
-    ],
-    [
-     "Current Airflow",
-     "Air_Flow_Sensor",
-     "Discharge_Air_Flow_Sensor",
-     105
-    ],
-    [
-     "Htg Dmpr Cmnd 0-100",
-     "Damper_Position_Command",
-     "Damper_Command",
-     33
-    ],
-    [
      "Clg Dmpr Pos. %",
-     "Damper_Position_Command",
+     "Damper_Position_Sensor",
      "Damper_Command",
      33
     ],
@@ -963,6 +1156,24 @@
      "Fan_Status",
      "Sensor",
      4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
+    ],
+    [
+     "SF Status",
+     "Fan_Status",
+     "Sensor",
+     4
     ]
    ],
    "verdict": {
@@ -972,9 +1183,9 @@
   {
    "label": "troop_d \u00b7 argon",
    "kind": "model",
-   "n": 42,
-   "exact_pct": 76.2,
-   "right_or_broader_pct": 83.3,
+   "n": 41,
+   "exact_pct": 75.6,
+   "right_or_broader_pct": 82.9,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -1006,33 +1217,33 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 1,
-     "mean_conf_pct": 78.0,
-     "accuracy_pct": 100.0,
-     "gap": 22.0
+     "n": 3,
+     "mean_conf_pct": 77.0,
+     "accuracy_pct": 66.7,
+     "gap": 10.3
     },
     {
      "band": "0.8-0.9",
-     "n": 3,
+     "n": 2,
      "mean_conf_pct": 85.0,
-     "accuracy_pct": 33.3,
-     "gap": 51.7
+     "accuracy_pct": 50.0,
+     "gap": 35.0
     },
     {
      "band": "0.9-1.0",
-     "n": 32,
-     "mean_conf_pct": 93.6,
-     "accuracy_pct": 78.1,
-     "gap": 15.5
+     "n": 30,
+     "mean_conf_pct": 93.9,
+     "accuracy_pct": 76.7,
+     "gap": 17.2
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
      "n": 2,
-     "mean_conf_pct": 0.0,
+     "mean_conf_pct": 15.0,
      "accuracy_pct": 100.0,
-     "gap": 100.0
+     "gap": 85.0
     },
     {
      "band": "0.2-0.4",
@@ -1043,31 +1254,31 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 4,
+     "mean_conf_pct": 57.1,
+     "accuracy_pct": 75.0,
+     "gap": 17.9
     },
     {
      "band": "0.6-0.7",
-     "n": 13,
-     "mean_conf_pct": 65.1,
-     "accuracy_pct": 69.2,
-     "gap": 4.2
+     "n": 8,
+     "mean_conf_pct": 65.2,
+     "accuracy_pct": 62.5,
+     "gap": 2.7
     },
     {
      "band": "0.7-0.8",
      "n": 5,
-     "mean_conf_pct": 75.1,
-     "accuracy_pct": 100.0,
-     "gap": 24.9
+     "mean_conf_pct": 77.8,
+     "accuracy_pct": 60.0,
+     "gap": 17.8
     },
     {
      "band": "0.8-0.9",
      "n": 15,
-     "mean_conf_pct": 83.9,
-     "accuracy_pct": 73.3,
-     "gap": 10.6
+     "mean_conf_pct": 83.0,
+     "accuracy_pct": 86.7,
+     "gap": 3.7
     },
     {
      "band": "0.9-1.0",
@@ -1077,34 +1288,34 @@
      "gap": 100.0
     }
    ],
-   "calls_per_1000": 857.1,
-   "usd_per_1000": 2.7126,
-   "seconds_per_1000": 4868.1,
+   "calls_per_1000": 853.7,
+   "usd_per_1000": 2.7027,
+   "seconds_per_1000": 7991.34,
    "cost": {
-    "items": 42,
-    "points": 42,
-    "questions": 36,
-    "calls": 36,
-    "usd": 0.1139,
-    "seconds": 204.46,
-    "asked": 0,
-    "cached": 36,
+    "items": 41,
+    "points": 41,
+    "questions": 35,
+    "calls": 35,
+    "usd": 0.1108,
+    "seconds": 327.645,
+    "asked": 26,
+    "cached": 9,
     "failed": 0,
     "none": 0
    },
-   "raw_worst_gap": 15.5,
+   "raw_worst_gap": 17.2,
    "calibrated_worst_gap": null,
    "set": "troop_d",
    "model": "argon",
-   "answered": 42,
-   "questions_answered": 36,
+   "answered": 41,
+   "questions_answered": 35,
    "calibrated_by_point": [
     {
      "band": "0.0-0.2",
      "n": 2,
-     "mean_conf_pct": 0.0,
+     "mean_conf_pct": 15.0,
      "accuracy_pct": 100.0,
-     "gap": 100.0
+     "gap": 85.0
     },
     {
      "band": "0.2-0.4",
@@ -1115,31 +1326,31 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 4,
+     "mean_conf_pct": 57.1,
+     "accuracy_pct": 75.0,
+     "gap": 17.9
     },
     {
      "band": "0.6-0.7",
-     "n": 15,
+     "n": 9,
      "mean_conf_pct": 65.0,
-     "accuracy_pct": 66.7,
-     "gap": 1.7
+     "accuracy_pct": 55.6,
+     "gap": 9.5
     },
     {
      "band": "0.7-0.8",
      "n": 7,
-     "mean_conf_pct": 75.1,
-     "accuracy_pct": 100.0,
-     "gap": 24.9
+     "mean_conf_pct": 77.8,
+     "accuracy_pct": 71.4,
+     "gap": 6.4
     },
     {
      "band": "0.8-0.9",
-     "n": 17,
-     "mean_conf_pct": 84.0,
-     "accuracy_pct": 76.5,
-     "gap": 7.5
+     "n": 18,
+     "mean_conf_pct": 83.0,
+     "accuracy_pct": 88.9,
+     "gap": 5.9
     },
     {
      "band": "0.9-1.0",
@@ -1180,10 +1391,10 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 1,
-     "mean_conf_pct": 78.0,
-     "accuracy_pct": 100.0,
-     "gap": 22.0
+     "n": 3,
+     "mean_conf_pct": 77.0,
+     "accuracy_pct": 66.7,
+     "gap": 10.3
     },
     {
      "band": "0.8-0.9",
@@ -1194,15 +1405,15 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 38,
-     "mean_conf_pct": 93.7,
-     "accuracy_pct": 78.9,
-     "gap": 14.7
+     "n": 35,
+     "mean_conf_pct": 94.0,
+     "accuracy_pct": 80.0,
+     "gap": 14.0
     }
    ],
    "calibrated_by_point_worst_gap": null,
-   "reachable_pct": 85.7,
-   "rules_exact_pct": 52.4,
+   "reachable_pct": 85.4,
+   "rules_exact_pct": 51.2,
    "verdict": {
     "default_ok": false,
     "checks": {
@@ -1222,18 +1433,20 @@
    "exact_pct": 97.2,
    "right_or_broader_pct": 97.5,
    "rules_alone_exact_pct": 96.0,
-   "asked": 42,
+   "asked": 41,
    "auto": {
     "threshold": 0.9,
-    "n": 801,
-    "pct": 94.6,
-    "right_pct": 98.3,
+    "n": 787,
+    "pct": 92.9,
+    "right_pct": 98.2,
     "wrong": 14
    },
-   "review": 46,
+   "review": 60,
    "wrong": 24,
    "wrong_narrower_than_key": 2,
    "exact_or_narrower_pct": 97.4,
+   "verified_pct": null,
+   "auto_verified_pct": null,
    "top_wrong": [
     [
      "Operating Mode",
@@ -1284,6 +1497,7 @@
      2
     ]
    ],
+   "top_unverified": [],
    "verdict": {
     "says": "the whole system on this set"
    }
@@ -1291,9 +1505,9 @@
   {
    "label": "alpha/names_paths \u00b7 argon",
    "kind": "model",
-   "n": 556,
-   "exact_pct": 26.6,
-   "right_or_broader_pct": 27.2,
+   "n": 539,
+   "exact_pct": 6.7,
+   "right_or_broader_pct": 7.2,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -1311,38 +1525,38 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 9,
+     "n": 8,
      "mean_conf_pct": 45.0,
-     "accuracy_pct": 88.9,
-     "gap": 43.9
+     "accuracy_pct": 100.0,
+     "gap": 55.0
     },
     {
      "band": "0.6-0.7",
-     "n": 10,
-     "mean_conf_pct": 64.5,
-     "accuracy_pct": 50.0,
-     "gap": 14.5
+     "n": 7,
+     "mean_conf_pct": 64.3,
+     "accuracy_pct": 57.1,
+     "gap": 7.1
     },
     {
      "band": "0.7-0.8",
      "n": 10,
-     "mean_conf_pct": 74.6,
-     "accuracy_pct": 10.0,
-     "gap": 64.6
+     "mean_conf_pct": 75.3,
+     "accuracy_pct": 20.0,
+     "gap": 55.3
     },
     {
      "band": "0.8-0.9",
-     "n": 6,
-     "mean_conf_pct": 85.0,
-     "accuracy_pct": 33.3,
-     "gap": 51.7
+     "n": 12,
+     "mean_conf_pct": 84.6,
+     "accuracy_pct": 25.0,
+     "gap": 59.6
     },
     {
      "band": "0.9-1.0",
-     "n": 62,
+     "n": 49,
      "mean_conf_pct": 93.5,
-     "accuracy_pct": 27.4,
-     "gap": 66.1
+     "accuracy_pct": 10.2,
+     "gap": 83.3
     }
    ],
    "calibrated": [
@@ -1355,24 +1569,24 @@
     },
     {
      "band": "0.2-0.4",
-     "n": 95,
-     "mean_conf_pct": 36.4,
-     "accuracy_pct": 33.7,
-     "gap": 2.8
+     "n": 86,
+     "mean_conf_pct": 24.4,
+     "accuracy_pct": 25.6,
+     "gap": 1.2
     },
     {
      "band": "0.4-0.6",
-     "n": 1,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 100.0,
-     "gap": 50.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 1,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 0.0,
-     "gap": 66.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
@@ -1396,27 +1610,78 @@
      "gap": null
     }
    ],
-   "calls_per_1000": 178.1,
-   "usd_per_1000": 0.4721,
-   "seconds_per_1000": 648.6,
+   "calls_per_1000": 161.4,
+   "usd_per_1000": 0.4282,
+   "seconds_per_1000": 1078.96,
    "cost": {
-    "items": 556,
-    "points": 556,
-    "questions": 99,
-    "calls": 99,
-    "usd": 0.2625,
-    "seconds": 360.622,
-    "asked": 0,
-    "cached": 99,
+    "items": 539,
+    "points": 539,
+    "questions": 87,
+    "calls": 87,
+    "usd": 0.2308,
+    "seconds": 581.561,
+    "asked": 87,
+    "cached": 0,
     "failed": 0,
-    "none": 2
+    "none": 1
    },
-   "raw_worst_gap": 66.1,
-   "calibrated_worst_gap": 2.8,
+   "verified_pct": 52.9,
+   "top_unverified": [
+    [
+     null,
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     null,
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     null,
+     "Fan_Status",
+     "Sensor",
+     15
+    ],
+    [
+     null,
+     "Utility_Cost_Point",
+     "Sensor",
+     14
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Fan_Command",
+     11
+    ],
+    [
+     null,
+     "Run_Status",
+     "Sensor",
+     6
+    ],
+    [
+     null,
+     "Enable_Command",
+     "Damper_Command",
+     4
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Pump_Command",
+     4
+    ]
+   ],
+   "raw_worst_gap": 83.3,
+   "calibrated_worst_gap": 1.2,
    "set": "alpha/names_paths",
    "model": "argon",
-   "answered": 554,
-   "questions_answered": 97,
+   "answered": 538,
+   "questions_answered": 86,
    "calibrated_by_point": [
     {
      "band": "0.0-0.2",
@@ -1427,24 +1692,24 @@
     },
     {
      "band": "0.2-0.4",
-     "n": 550,
-     "mean_conf_pct": 36.3,
-     "accuracy_pct": 26.7,
-     "gap": 9.5
+     "n": 538,
+     "mean_conf_pct": 24.5,
+     "accuracy_pct": 6.7,
+     "gap": 17.8
     },
     {
      "band": "0.4-0.6",
-     "n": 1,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 100.0,
-     "gap": 50.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 3,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 0.0,
-     "gap": 66.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
@@ -1485,43 +1750,43 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 9,
+     "n": 8,
      "mean_conf_pct": 45.0,
-     "accuracy_pct": 88.9,
-     "gap": 43.9
+     "accuracy_pct": 100.0,
+     "gap": 55.0
     },
     {
      "band": "0.6-0.7",
-     "n": 18,
-     "mean_conf_pct": 64.7,
-     "accuracy_pct": 50.0,
-     "gap": 14.7
+     "n": 40,
+     "mean_conf_pct": 64.9,
+     "accuracy_pct": 12.5,
+     "gap": 52.4
     },
     {
      "band": "0.7-0.8",
-     "n": 44,
-     "mean_conf_pct": 75.0,
-     "accuracy_pct": 2.3,
-     "gap": 72.8
+     "n": 118,
+     "mean_conf_pct": 77.5,
+     "accuracy_pct": 4.2,
+     "gap": 73.3
     },
     {
      "band": "0.8-0.9",
-     "n": 7,
-     "mean_conf_pct": 85.0,
-     "accuracy_pct": 28.6,
-     "gap": 56.4
+     "n": 14,
+     "mean_conf_pct": 84.6,
+     "accuracy_pct": 21.4,
+     "gap": 63.2
     },
     {
      "band": "0.9-1.0",
-     "n": 476,
-     "mean_conf_pct": 92.6,
-     "accuracy_pct": 26.9,
-     "gap": 65.7
+     "n": 358,
+     "mean_conf_pct": 94.4,
+     "accuracy_pct": 4.2,
+     "gap": 90.2
     }
    ],
-   "calibrated_by_point_worst_gap": 9.5,
-   "reachable_pct": 90.5,
-   "rules_exact_pct": 52.7,
+   "calibrated_by_point_worst_gap": 17.8,
+   "reachable_pct": 90.7,
+   "rules_exact_pct": 53.4,
    "verdict": {
     "default_ok": false,
     "checks": {
@@ -1538,21 +1803,24 @@
    "set": "alpha/names_paths",
    "model": "argon",
    "n": 1682,
-   "exact_pct": 74.9,
-   "right_or_broader_pct": 75.1,
-   "rules_alone_exact_pct": 83.5,
-   "asked": 556,
+   "exact_pct": 68.9,
+   "right_or_broader_pct": 69.1,
+   "rules_alone_exact_pct": 83.9,
+   "asked": 539,
    "auto": {
     "threshold": 0.9,
-    "n": 1115,
-    "pct": 66.3,
-    "right_pct": 98.7,
-    "wrong": 14
+    "n": 1124,
+    "pct": 66.8,
+    "right_pct": 98.8,
+    "wrong": 14,
+    "unverified": 3
    },
-   "review": 567,
-   "wrong": 422,
-   "wrong_narrower_than_key": 167,
-   "exact_or_narrower_pct": 84.8,
+   "review": 558,
+   "wrong": 523,
+   "wrong_narrower_than_key": 270,
+   "exact_or_narrower_pct": 85.0,
+   "verified_pct": 84.4,
+   "auto_verified_pct": 99.7,
    "top_wrong": [
     [
      "Occupied status",
@@ -1565,6 +1833,429 @@
      "Damper_Position_Command",
      "Damper_Command",
      105
+    ],
+    [
+     "Heating Valve Signal",
+     "Valve_Position_Command",
+     "Valve_Command",
+     101
+    ],
+    [
+     "Htg Dmpr Cmnd 0-100",
+     "Damper_Position_Command",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Clg Dmpr Pos. %",
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "Econ_Cmd",
+     "Enable_Command",
+     "Damper_Command",
+     4
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ]
+   ],
+   "top_unverified": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Clg Dmpr Pos. %",
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "Econ_Cmd",
+     "Enable_Command",
+     "Damper_Command",
+     4
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
+    ]
+   ],
+   "verdict": {
+    "says": "the whole system on this set"
+   }
+  },
+  {
+   "label": "alpha/names_only \u00b7 argon",
+   "kind": "model",
+   "n": 537,
+   "exact_pct": 25.3,
+   "right_or_broader_pct": 25.9,
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 12,
+     "mean_conf_pct": 45.0,
+     "accuracy_pct": 83.3,
+     "gap": 38.3
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 3,
+     "mean_conf_pct": 63.3,
+     "accuracy_pct": 66.7,
+     "gap": 3.3
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 9,
+     "mean_conf_pct": 73.9,
+     "accuracy_pct": 11.1,
+     "gap": 62.8
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 14,
+     "mean_conf_pct": 84.6,
+     "accuracy_pct": 0.0,
+     "gap": 84.6
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 44,
+     "mean_conf_pct": 93.0,
+     "accuracy_pct": 13.6,
+     "gap": 79.4
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 82,
+     "mean_conf_pct": 24.5,
+     "accuracy_pct": 23.2,
+     "gap": 1.4
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    }
+   ],
+   "calls_per_1000": 154.6,
+   "usd_per_1000": 0.4064,
+   "seconds_per_1000": 1141.16,
+   "cost": {
+    "items": 537,
+    "points": 537,
+    "questions": 83,
+    "calls": 83,
+    "usd": 0.2182,
+    "seconds": 612.803,
+    "asked": 39,
+    "cached": 44,
+    "failed": 0,
+    "none": 1
+   },
+   "verified_pct": 52.3,
+   "top_unverified": [
+    [
+     null,
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     null,
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     null,
+     "Fan_Status",
+     "Sensor",
+     15
+    ],
+    [
+     null,
+     "Utility_Cost_Point",
+     "Sensor",
+     14
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Fan_Command",
+     11
+    ],
+    [
+     null,
+     "Run_Status",
+     "Sensor",
+     6
+    ],
+    [
+     null,
+     "Enable_Command",
+     "Damper_Command",
+     4
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Pump_Command",
+     4
+    ]
+   ],
+   "raw_worst_gap": 79.4,
+   "calibrated_worst_gap": 1.4,
+   "set": "alpha/names_only",
+   "model": "argon",
+   "answered": 536,
+   "questions_answered": 82,
+   "calibrated_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 536,
+     "mean_conf_pct": 25.0,
+     "accuracy_pct": 25.4,
+     "gap": 0.3
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    }
+   ],
+   "raw_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 19,
+     "mean_conf_pct": 45.0,
+     "accuracy_pct": 68.4,
+     "gap": 23.4
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 3,
+     "mean_conf_pct": 63.3,
+     "accuracy_pct": 66.7,
+     "gap": 3.3
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 154,
+     "mean_conf_pct": 74.5,
+     "accuracy_pct": 0.6,
+     "gap": 73.9
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 17,
+     "mean_conf_pct": 84.7,
+     "accuracy_pct": 0.0,
+     "gap": 84.7
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 343,
+     "mean_conf_pct": 95.4,
+     "accuracy_pct": 35.0,
+     "gap": 60.4
+    }
+   ],
+   "calibrated_by_point_worst_gap": 0.3,
+   "reachable_pct": 90.5,
+   "rules_exact_pct": 53.3,
+   "verdict": {
+    "default_ok": false,
+    "checks": {
+     "beats rules alone": false,
+     "calibrated within 5 points (bands of 30+)": true
+    },
+    "budget_usd_per_1000": null,
+    "says": "not the default (fails: beats rules alone)"
+   }
+  },
+  {
+   "label": "alpha/names_only \u00b7 rules + argon",
+   "kind": "system",
+   "set": "alpha/names_only",
+   "model": "argon",
+   "n": 1682,
+   "exact_pct": 75.0,
+   "right_or_broader_pct": 75.1,
+   "rules_alone_exact_pct": 83.9,
+   "asked": 537,
+   "auto": {
+    "threshold": 0.9,
+    "n": 1134,
+    "pct": 67.4,
+    "right_pct": 98.2,
+    "wrong": 20,
+    "unverified": 9
+   },
+   "review": 548,
+   "wrong": 421,
+   "wrong_narrower_than_key": 166,
+   "exact_or_narrower_pct": 84.8,
+   "verified_pct": 84.2,
+   "auto_verified_pct": 99.2,
+   "top_wrong": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Heating Valve Signal",
+     "Valve_Position_Command",
+     "Valve_Command",
+     101
     ],
     [
      "Htg Dmpr Cmnd 0-100",
@@ -1603,305 +2294,12 @@
      4
     ]
    ],
-   "verdict": {
-    "says": "the whole system on this set"
-   }
-  },
-  {
-   "label": "alpha/names_only \u00b7 argon",
-   "kind": "model",
-   "n": 1475,
-   "exact_pct": 57.4,
-   "right_or_broader_pct": 71.8,
-   "raw": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 11,
-     "mean_conf_pct": 45.0,
-     "accuracy_pct": 90.9,
-     "gap": 45.9
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 6,
-     "mean_conf_pct": 63.3,
-     "accuracy_pct": 50.0,
-     "gap": 13.3
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 14,
-     "mean_conf_pct": 74.3,
-     "accuracy_pct": 21.4,
-     "gap": 52.9
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 12,
-     "mean_conf_pct": 85.0,
-     "accuracy_pct": 25.0,
-     "gap": 60.0
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 79,
-     "mean_conf_pct": 92.7,
-     "accuracy_pct": 36.7,
-     "gap": 56.0
-    }
-   ],
-   "calibrated": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 119,
-     "mean_conf_pct": 36.6,
-     "accuracy_pct": 38.7,
-     "gap": 2.0
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 3,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 66.7,
-     "gap": 0.0
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    }
-   ],
-   "calls_per_1000": 84.1,
-   "usd_per_1000": 0.2202,
-   "seconds_per_1000": 316.38,
-   "cost": {
-    "items": 1475,
-    "points": 1475,
-    "questions": 124,
-    "calls": 124,
-    "usd": 0.3248,
-    "seconds": 466.654,
-    "asked": 0,
-    "cached": 124,
-    "failed": 0,
-    "none": 2
-   },
-   "raw_worst_gap": 56.0,
-   "calibrated_worst_gap": 2.0,
-   "set": "alpha/names_only",
-   "model": "argon",
-   "answered": 1473,
-   "questions_answered": 122,
-   "calibrated_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 1469,
-     "mean_conf_pct": 36.9,
-     "accuracy_pct": 57.4,
-     "gap": 20.5
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 4,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 75.0,
-     "gap": 8.3
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    }
-   ],
-   "raw_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 15,
-     "mean_conf_pct": 45.0,
-     "accuracy_pct": 86.7,
-     "gap": 41.7
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 22,
-     "mean_conf_pct": 61.8,
-     "accuracy_pct": 13.6,
-     "gap": 48.2
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 49,
-     "mean_conf_pct": 74.8,
-     "accuracy_pct": 8.2,
-     "gap": 66.6
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 151,
-     "mean_conf_pct": 85.0,
-     "accuracy_pct": 27.2,
-     "gap": 57.8
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 1236,
-     "mean_conf_pct": 93.1,
-     "accuracy_pct": 63.5,
-     "gap": 29.6
-    }
-   ],
-   "calibrated_by_point_worst_gap": 20.5,
-   "reachable_pct": 96.3,
-   "rules_exact_pct": 67.1,
-   "verdict": {
-    "default_ok": false,
-    "checks": {
-     "beats rules alone": false,
-     "calibrated within 5 points (bands of 30+)": true
-    },
-    "budget_usd_per_1000": null,
-    "says": "not the default (fails: beats rules alone)"
-   }
-  },
-  {
-   "label": "alpha/names_only \u00b7 rules + argon",
-   "kind": "system",
-   "set": "alpha/names_only",
-   "model": "argon",
-   "n": 1682,
-   "exact_pct": 62.5,
-   "right_or_broader_pct": 75.1,
-   "rules_alone_exact_pct": 71.0,
-   "asked": 1475,
-   "auto": {
-    "threshold": 0.9,
-    "n": 195,
-    "pct": 11.6,
-    "right_pct": 99.0,
-    "wrong": 2
-   },
-   "review": 1487,
-   "wrong": 631,
-   "wrong_narrower_than_key": 165,
-   "exact_or_narrower_pct": 72.3,
-   "top_wrong": [
+   "top_unverified": [
     [
      "Occupied status",
      "Occupancy_Status",
      "Occupancy_Command",
      138
-    ],
-    [
-     "Desired Airflow",
-     "Air_Flow_Setpoint",
-     "Discharge_Air_Flow_Setpoint",
-     105
-    ],
-    [
-     "Current Airflow",
-     "Air_Flow_Sensor",
-     "Discharge_Air_Flow_Sensor",
-     105
-    ],
-    [
-     "Heating Valve Signal",
-     "Valve_Position_Command",
-     "Valve_Command",
-     101
-    ],
-    [
-     "Htg Dmpr Cmnd 0-100",
-     "Damper_Position_Command",
-     "Damper_Command",
-     33
     ],
     [
      "Clg Dmpr Pos. %",
@@ -1920,6 +2318,30 @@
      "Enable_Command",
      "Damper_Command",
      4
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
     ]
    ],
    "verdict": {
@@ -1929,9 +2351,9 @@
   {
    "label": "troop_d \u00b7 hydrogen",
    "kind": "model",
-   "n": 42,
-   "exact_pct": 69.0,
-   "right_or_broader_pct": 81.0,
+   "n": 41,
+   "exact_pct": 65.9,
+   "right_or_broader_pct": 80.5,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -1963,7 +2385,7 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 1,
+     "n": 2,
      "mean_conf_pct": 75.0,
      "accuracy_pct": 0.0,
      "gap": 75.0
@@ -1971,60 +2393,60 @@
     {
      "band": "0.8-0.9",
      "n": 8,
-     "mean_conf_pct": 83.7,
-     "accuracy_pct": 62.5,
-     "gap": 21.2
+     "mean_conf_pct": 85.0,
+     "accuracy_pct": 37.5,
+     "gap": 47.5
     },
     {
      "band": "0.9-1.0",
-     "n": 27,
+     "n": 25,
      "mean_conf_pct": 93.3,
-     "accuracy_pct": 70.4,
-     "gap": 22.9
+     "accuracy_pct": 76.0,
+     "gap": 17.3
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 2,
+     "mean_conf_pct": 0.0,
+     "accuracy_pct": 0.0,
+     "gap": 0.0
     },
     {
      "band": "0.2-0.4",
+     "n": 3,
+     "mean_conf_pct": 31.7,
+     "accuracy_pct": 66.7,
+     "gap": 34.9
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 10,
+     "mean_conf_pct": 50.0,
+     "accuracy_pct": 60.0,
+     "gap": 10.0
+    },
+    {
+     "band": "0.6-0.7",
      "n": 0,
      "mean_conf_pct": null,
      "accuracy_pct": null,
      "gap": null
     },
     {
-     "band": "0.4-0.6",
-     "n": 17,
-     "mean_conf_pct": 54.2,
-     "accuracy_pct": 58.8,
-     "gap": 4.7
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 2,
-     "mean_conf_pct": 62.5,
-     "accuracy_pct": 0.0,
-     "gap": 62.5
-    },
-    {
      "band": "0.7-0.8",
-     "n": 7,
-     "mean_conf_pct": 76.9,
-     "accuracy_pct": 100.0,
-     "gap": 23.1
+     "n": 6,
+     "mean_conf_pct": 75.7,
+     "accuracy_pct": 83.3,
+     "gap": 7.7
     },
     {
      "band": "0.8-0.9",
-     "n": 10,
-     "mean_conf_pct": 82.3,
-     "accuracy_pct": 70.0,
-     "gap": 12.3
+     "n": 14,
+     "mean_conf_pct": 82.2,
+     "accuracy_pct": 64.3,
+     "gap": 17.9
     },
     {
      "band": "0.9-1.0",
@@ -2034,18 +2456,18 @@
      "gap": null
     }
    ],
-   "calls_per_1000": 857.1,
-   "usd_per_1000": 3.2115,
-   "seconds_per_1000": 2188.69,
+   "calls_per_1000": 853.7,
+   "usd_per_1000": 3.2934,
+   "seconds_per_1000": 3104.41,
    "cost": {
-    "items": 42,
-    "points": 42,
-    "questions": 36,
-    "calls": 36,
-    "usd": 0.1349,
-    "seconds": 91.925,
-    "asked": 0,
-    "cached": 36,
+    "items": 41,
+    "points": 41,
+    "questions": 35,
+    "calls": 35,
+    "usd": 0.135,
+    "seconds": 127.281,
+    "asked": 35,
+    "cached": 0,
     "failed": 0,
     "none": 0
    },
@@ -2053,50 +2475,50 @@
    "calibrated_worst_gap": null,
    "set": "troop_d",
    "model": "hydrogen",
-   "answered": 42,
-   "questions_answered": 36,
+   "answered": 41,
+   "questions_answered": 35,
    "calibrated_by_point": [
     {
      "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 2,
+     "mean_conf_pct": 0.0,
+     "accuracy_pct": 0.0,
+     "gap": 0.0
     },
     {
      "band": "0.2-0.4",
+     "n": 6,
+     "mean_conf_pct": 31.0,
+     "accuracy_pct": 66.7,
+     "gap": 35.7
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 10,
+     "mean_conf_pct": 50.0,
+     "accuracy_pct": 60.0,
+     "gap": 10.0
+    },
+    {
+     "band": "0.6-0.7",
      "n": 0,
      "mean_conf_pct": null,
      "accuracy_pct": null,
      "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 21,
-     "mean_conf_pct": 53.8,
-     "accuracy_pct": 61.9,
-     "gap": 8.1
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 2,
-     "mean_conf_pct": 62.5,
-     "accuracy_pct": 0.0,
-     "gap": 62.5
     },
     {
      "band": "0.7-0.8",
      "n": 7,
-     "mean_conf_pct": 76.9,
-     "accuracy_pct": 100.0,
-     "gap": 23.1
+     "mean_conf_pct": 75.5,
+     "accuracy_pct": 85.7,
+     "gap": 10.2
     },
     {
      "band": "0.8-0.9",
-     "n": 12,
+     "n": 16,
      "mean_conf_pct": 81.9,
-     "accuracy_pct": 75.0,
-     "gap": 6.9
+     "accuracy_pct": 68.8,
+     "gap": 13.2
     },
     {
      "band": "0.9-1.0",
@@ -2137,29 +2559,29 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 1,
+     "n": 2,
      "mean_conf_pct": 75.0,
      "accuracy_pct": 0.0,
      "gap": 75.0
     },
     {
      "band": "0.8-0.9",
-     "n": 9,
-     "mean_conf_pct": 83.9,
-     "accuracy_pct": 55.6,
-     "gap": 28.3
+     "n": 11,
+     "mean_conf_pct": 85.0,
+     "accuracy_pct": 45.5,
+     "gap": 39.5
     },
     {
      "band": "0.9-1.0",
-     "n": 32,
-     "mean_conf_pct": 93.1,
-     "accuracy_pct": 75.0,
-     "gap": 18.1
+     "n": 28,
+     "mean_conf_pct": 93.4,
+     "accuracy_pct": 78.6,
+     "gap": 14.8
     }
    ],
    "calibrated_by_point_worst_gap": null,
-   "reachable_pct": 85.7,
-   "rules_exact_pct": 52.4,
+   "reachable_pct": 85.4,
+   "rules_exact_pct": 51.2,
    "verdict": {
     "default_ok": false,
     "checks": {
@@ -2176,21 +2598,23 @@
    "set": "troop_d",
    "model": "hydrogen",
    "n": 847,
-   "exact_pct": 96.8,
+   "exact_pct": 96.7,
    "right_or_broader_pct": 97.4,
    "rules_alone_exact_pct": 96.0,
-   "asked": 42,
+   "asked": 41,
    "auto": {
     "threshold": 0.9,
-    "n": 801,
-    "pct": 94.6,
-    "right_pct": 98.3,
+    "n": 787,
+    "pct": 92.9,
+    "right_pct": 98.2,
     "wrong": 14
    },
-   "review": 46,
-   "wrong": 27,
+   "review": 60,
+   "wrong": 28,
    "wrong_narrower_than_key": 2,
-   "exact_or_narrower_pct": 97.0,
+   "exact_or_narrower_pct": 96.9,
+   "verified_pct": null,
+   "auto_verified_pct": null,
    "top_wrong": [
     [
      "Operating Mode",
@@ -2241,6 +2665,7 @@
      2
     ]
    ],
+   "top_unverified": [],
    "verdict": {
     "says": "the whole system on this set"
    }
@@ -2248,9 +2673,9 @@
   {
    "label": "alpha/names_paths \u00b7 hydrogen",
    "kind": "model",
-   "n": 556,
-   "exact_pct": 45.0,
-   "right_or_broader_pct": 46.4,
+   "n": 539,
+   "exact_pct": 25.6,
+   "right_or_broader_pct": 27.1,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -2268,68 +2693,68 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 2,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 50.0,
-     "gap": 0.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 1,
+     "n": 3,
      "mean_conf_pct": 65.0,
-     "accuracy_pct": 100.0,
-     "gap": 35.0
+     "accuracy_pct": 33.3,
+     "gap": 31.7
     },
     {
      "band": "0.7-0.8",
-     "n": 8,
-     "mean_conf_pct": 73.8,
-     "accuracy_pct": 75.0,
-     "gap": 1.2
+     "n": 12,
+     "mean_conf_pct": 74.6,
+     "accuracy_pct": 50.0,
+     "gap": 24.6
     },
     {
      "band": "0.8-0.9",
-     "n": 31,
-     "mean_conf_pct": 83.9,
-     "accuracy_pct": 29.0,
-     "gap": 54.8
+     "n": 30,
+     "mean_conf_pct": 84.5,
+     "accuracy_pct": 30.0,
+     "gap": 54.5
     },
     {
      "band": "0.9-1.0",
-     "n": 54,
-     "mean_conf_pct": 93.3,
-     "accuracy_pct": 25.9,
-     "gap": 67.4
+     "n": 41,
+     "mean_conf_pct": 93.1,
+     "accuracy_pct": 12.2,
+     "gap": 81.0
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 2,
-     "mean_conf_pct": 0.0,
-     "accuracy_pct": 50.0,
-     "gap": 50.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.2-0.4",
-     "n": 90,
-     "mean_conf_pct": 35.0,
-     "accuracy_pct": 31.1,
-     "gap": 3.9
+     "n": 86,
+     "mean_conf_pct": 24.9,
+     "accuracy_pct": 24.4,
+     "gap": 0.5
     },
     {
      "band": "0.4-0.6",
-     "n": 1,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 100.0,
-     "gap": 50.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 3,
-     "mean_conf_pct": 60.0,
-     "accuracy_pct": 33.3,
-     "gap": 26.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
@@ -2353,55 +2778,106 @@
      "gap": null
     }
    ],
-   "calls_per_1000": 178.1,
-   "usd_per_1000": 0.6245,
-   "seconds_per_1000": 397.74,
+   "calls_per_1000": 161.4,
+   "usd_per_1000": 0.5719,
+   "seconds_per_1000": 476.14,
    "cost": {
-    "items": 556,
-    "points": 556,
-    "questions": 99,
-    "calls": 99,
-    "usd": 0.3472,
-    "seconds": 221.144,
-    "asked": 0,
-    "cached": 99,
+    "items": 539,
+    "points": 539,
+    "questions": 87,
+    "calls": 87,
+    "usd": 0.3082,
+    "seconds": 256.641,
+    "asked": 87,
+    "cached": 0,
     "failed": 0,
-    "none": 3
+    "none": 1
    },
-   "raw_worst_gap": 67.4,
-   "calibrated_worst_gap": 3.9,
+   "verified_pct": 52.3,
+   "top_unverified": [
+    [
+     null,
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     null,
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     null,
+     "Fan_Status",
+     "Sensor",
+     15
+    ],
+    [
+     null,
+     "Utility_Cost_Point",
+     "Sensor",
+     14
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Fan_Command",
+     11
+    ],
+    [
+     null,
+     "Status",
+     "Sensor",
+     7
+    ],
+    [
+     null,
+     "Command",
+     "Damper_Command",
+     6
+    ],
+    [
+     null,
+     "Status",
+     "Run_Time_Sensor",
+     6
+    ]
+   ],
+   "raw_worst_gap": 81.0,
+   "calibrated_worst_gap": 0.5,
    "set": "alpha/names_paths",
    "model": "hydrogen",
-   "answered": 553,
-   "questions_answered": 96,
+   "answered": 538,
+   "questions_answered": 86,
    "calibrated_by_point": [
     {
      "band": "0.0-0.2",
-     "n": 37,
-     "mean_conf_pct": 0.0,
-     "accuracy_pct": 10.8,
-     "gap": 10.8
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.2-0.4",
-     "n": 511,
-     "mean_conf_pct": 34.9,
-     "accuracy_pct": 47.6,
-     "gap": 12.7
+     "n": 538,
+     "mean_conf_pct": 25.1,
+     "accuracy_pct": 25.7,
+     "gap": 0.6
     },
     {
      "band": "0.4-0.6",
-     "n": 2,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 100.0,
-     "gap": 50.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 3,
-     "mean_conf_pct": 60.0,
-     "accuracy_pct": 33.3,
-     "gap": 26.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
@@ -2442,43 +2918,43 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 37,
-     "mean_conf_pct": 53.9,
-     "accuracy_pct": 10.8,
-     "gap": 43.1
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 2,
+     "n": 38,
      "mean_conf_pct": 65.0,
-     "accuracy_pct": 100.0,
-     "gap": 35.0
+     "accuracy_pct": 2.6,
+     "gap": 62.4
     },
     {
      "band": "0.7-0.8",
-     "n": 12,
-     "mean_conf_pct": 72.9,
-     "accuracy_pct": 50.0,
-     "gap": 22.9
+     "n": 15,
+     "mean_conf_pct": 74.7,
+     "accuracy_pct": 40.0,
+     "gap": 34.7
     },
     {
      "band": "0.8-0.9",
-     "n": 134,
-     "mean_conf_pct": 81.0,
-     "accuracy_pct": 81.3,
-     "gap": 0.3
+     "n": 141,
+     "mean_conf_pct": 84.8,
+     "accuracy_pct": 12.8,
+     "gap": 72.0
     },
     {
      "band": "0.9-1.0",
-     "n": 368,
-     "mean_conf_pct": 93.2,
-     "accuracy_pct": 35.1,
-     "gap": 58.1
+     "n": 344,
+     "mean_conf_pct": 92.7,
+     "accuracy_pct": 32.8,
+     "gap": 59.9
     }
    ],
-   "calibrated_by_point_worst_gap": 12.7,
-   "reachable_pct": 90.5,
-   "rules_exact_pct": 52.7,
+   "calibrated_by_point_worst_gap": 0.6,
+   "reachable_pct": 90.7,
+   "rules_exact_pct": 53.4,
    "verdict": {
     "default_ok": false,
     "checks": {
@@ -2495,21 +2971,447 @@
    "set": "alpha/names_paths",
    "model": "hydrogen",
    "n": 1682,
-   "exact_pct": 81.0,
-   "right_or_broader_pct": 81.5,
-   "rules_alone_exact_pct": 83.5,
-   "asked": 556,
+   "exact_pct": 75.0,
+   "right_or_broader_pct": 75.4,
+   "rules_alone_exact_pct": 83.9,
+   "asked": 539,
    "auto": {
     "threshold": 0.9,
-    "n": 1115,
-    "pct": 66.3,
-    "right_pct": 98.7,
-    "wrong": 14
+    "n": 1124,
+    "pct": 66.8,
+    "right_pct": 98.8,
+    "wrong": 14,
+    "unverified": 3
    },
-   "review": 567,
-   "wrong": 320,
-   "wrong_narrower_than_key": 65,
+   "review": 558,
+   "wrong": 421,
+   "wrong_narrower_than_key": 165,
    "exact_or_narrower_pct": 84.8,
+   "verified_pct": 84.2,
+   "auto_verified_pct": 99.7,
+   "top_wrong": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Heating Valve Signal",
+     "Valve_Position_Command",
+     "Valve_Command",
+     101
+    ],
+    [
+     "Htg Dmpr Cmnd 0-100",
+     "Damper_Position_Command",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Clg Dmpr Pos. %",
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "Econ_Cmd",
+     "Command",
+     "Damper_Command",
+     4
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ]
+   ],
+   "top_unverified": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Clg Dmpr Pos. %",
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "Econ_Cmd",
+     "Command",
+     "Damper_Command",
+     4
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
+    ]
+   ],
+   "verdict": {
+    "says": "the whole system on this set"
+   }
+  },
+  {
+   "label": "alpha/names_only \u00b7 hydrogen",
+   "kind": "model",
+   "n": 537,
+   "exact_pct": 44.3,
+   "right_or_broader_pct": 46.0,
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 4,
+     "mean_conf_pct": 65.0,
+     "accuracy_pct": 25.0,
+     "gap": 40.0
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 11,
+     "mean_conf_pct": 73.6,
+     "accuracy_pct": 72.7,
+     "gap": 0.9
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 28,
+     "mean_conf_pct": 84.3,
+     "accuracy_pct": 25.0,
+     "gap": 59.3
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 39,
+     "mean_conf_pct": 92.8,
+     "accuracy_pct": 12.8,
+     "gap": 80.0
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 82,
+     "mean_conf_pct": 25.1,
+     "accuracy_pct": 25.6,
+     "gap": 0.5
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    }
+   ],
+   "calls_per_1000": 154.6,
+   "usd_per_1000": 0.5445,
+   "seconds_per_1000": 455.12,
+   "cost": {
+    "items": 537,
+    "points": 537,
+    "questions": 83,
+    "calls": 83,
+    "usd": 0.2924,
+    "seconds": 244.401,
+    "asked": 39,
+    "cached": 44,
+    "failed": 0,
+    "none": 1
+   },
+   "verified_pct": 52.0,
+   "top_unverified": [
+    [
+     null,
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     null,
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     null,
+     "Fan_Status",
+     "Sensor",
+     15
+    ],
+    [
+     null,
+     "Utility_Cost_Point",
+     "Sensor",
+     14
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Fan_Command",
+     11
+    ],
+    [
+     null,
+     "Status",
+     "Sensor",
+     7
+    ],
+    [
+     null,
+     "Command",
+     "Damper_Command",
+     6
+    ],
+    [
+     null,
+     "Status",
+     "Run_Time_Sensor",
+     6
+    ]
+   ],
+   "raw_worst_gap": 80.0,
+   "calibrated_worst_gap": 0.5,
+   "set": "alpha/names_only",
+   "model": "hydrogen",
+   "answered": 536,
+   "questions_answered": 82,
+   "calibrated_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 536,
+     "mean_conf_pct": 26.3,
+     "accuracy_pct": 44.4,
+     "gap": 18.1
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    }
+   ],
+   "raw_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 40,
+     "mean_conf_pct": 65.0,
+     "accuracy_pct": 2.5,
+     "gap": 62.5
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 16,
+     "mean_conf_pct": 73.8,
+     "accuracy_pct": 68.8,
+     "gap": 5.0
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 143,
+     "mean_conf_pct": 80.9,
+     "accuracy_pct": 74.8,
+     "gap": 6.1
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 337,
+     "mean_conf_pct": 92.5,
+     "accuracy_pct": 35.3,
+     "gap": 57.2
+    }
+   ],
+   "calibrated_by_point_worst_gap": 18.1,
+   "reachable_pct": 90.5,
+   "rules_exact_pct": 53.3,
+   "verdict": {
+    "default_ok": false,
+    "checks": {
+     "beats rules alone": false,
+     "calibrated within 5 points (bands of 30+)": true
+    },
+    "budget_usd_per_1000": null,
+    "says": "not the default (fails: beats rules alone)"
+   }
+  },
+  {
+   "label": "alpha/names_only \u00b7 rules + hydrogen",
+   "kind": "system",
+   "set": "alpha/names_only",
+   "model": "hydrogen",
+   "n": 1682,
+   "exact_pct": 81.0,
+   "right_or_broader_pct": 81.6,
+   "rules_alone_exact_pct": 83.9,
+   "asked": 537,
+   "auto": {
+    "threshold": 0.9,
+    "n": 1134,
+    "pct": 67.4,
+    "right_pct": 98.2,
+    "wrong": 20,
+    "unverified": 9
+   },
+   "review": 548,
+   "wrong": 319,
+   "wrong_narrower_than_key": 62,
+   "exact_or_narrower_pct": 84.7,
+   "verified_pct": 84.1,
+   "auto_verified_pct": 99.2,
    "top_wrong": [
     [
      "Occupied status",
@@ -2560,299 +3462,12 @@
      4
     ]
    ],
-   "verdict": {
-    "says": "the whole system on this set"
-   }
-  },
-  {
-   "label": "alpha/names_only \u00b7 hydrogen",
-   "kind": "model",
-   "n": 1475,
-   "exact_pct": 64.1,
-   "right_or_broader_pct": 78.9,
-   "raw": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 2,
-     "mean_conf_pct": 55.0,
-     "accuracy_pct": 0.0,
-     "gap": 55.0
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 2,
-     "mean_conf_pct": 65.0,
-     "accuracy_pct": 50.0,
-     "gap": 15.0
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 12,
-     "mean_conf_pct": 73.3,
-     "accuracy_pct": 58.3,
-     "gap": 15.0
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 32,
-     "mean_conf_pct": 83.8,
-     "accuracy_pct": 34.4,
-     "gap": 49.4
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 74,
-     "mean_conf_pct": 93.1,
-     "accuracy_pct": 37.8,
-     "gap": 55.2
-    }
-   ],
-   "calibrated": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 118,
-     "mean_conf_pct": 35.0,
-     "accuracy_pct": 37.3,
-     "gap": 2.3
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 4,
-     "mean_conf_pct": 60.0,
-     "accuracy_pct": 75.0,
-     "gap": 15.0
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    }
-   ],
-   "calls_per_1000": 84.1,
-   "usd_per_1000": 0.2798,
-   "seconds_per_1000": 176.84,
-   "cost": {
-    "items": 1475,
-    "points": 1475,
-    "questions": 124,
-    "calls": 124,
-    "usd": 0.4127,
-    "seconds": 260.834,
-    "asked": 0,
-    "cached": 124,
-    "failed": 0,
-    "none": 2
-   },
-   "raw_worst_gap": 55.2,
-   "calibrated_worst_gap": 2.3,
-   "set": "alpha/names_only",
-   "model": "hydrogen",
-   "answered": 1473,
-   "questions_answered": 122,
-   "calibrated_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 1467,
-     "mean_conf_pct": 35.2,
-     "accuracy_pct": 64.1,
-     "gap": 28.9
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 6,
-     "mean_conf_pct": 60.0,
-     "accuracy_pct": 83.3,
-     "gap": 23.3
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    }
-   ],
-   "raw_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 35,
-     "mean_conf_pct": 55.0,
-     "accuracy_pct": 0.0,
-     "gap": 55.0
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 6,
-     "mean_conf_pct": 65.0,
-     "accuracy_pct": 66.7,
-     "gap": 1.7
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 28,
-     "mean_conf_pct": 72.1,
-     "accuracy_pct": 25.0,
-     "gap": 47.1
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 276,
-     "mean_conf_pct": 83.0,
-     "accuracy_pct": 91.7,
-     "gap": 8.7
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 1128,
-     "mean_conf_pct": 92.0,
-     "accuracy_pct": 60.4,
-     "gap": 31.6
-    }
-   ],
-   "calibrated_by_point_worst_gap": 28.9,
-   "reachable_pct": 96.3,
-   "rules_exact_pct": 67.1,
-   "verdict": {
-    "default_ok": false,
-    "checks": {
-     "beats rules alone": false,
-     "calibrated within 5 points (bands of 30+)": true
-    },
-    "budget_usd_per_1000": null,
-    "says": "not the default (fails: beats rules alone)"
-   }
-  },
-  {
-   "label": "alpha/names_only \u00b7 rules + hydrogen",
-   "kind": "system",
-   "set": "alpha/names_only",
-   "model": "hydrogen",
-   "n": 1682,
-   "exact_pct": 68.4,
-   "right_or_broader_pct": 81.4,
-   "rules_alone_exact_pct": 71.0,
-   "asked": 1475,
-   "auto": {
-    "threshold": 0.9,
-    "n": 195,
-    "pct": 11.6,
-    "right_pct": 99.0,
-    "wrong": 2
-   },
-   "review": 1487,
-   "wrong": 532,
-   "wrong_narrower_than_key": 64,
-   "exact_or_narrower_pct": 72.2,
-   "top_wrong": [
+   "top_unverified": [
     [
      "Occupied status",
      "Occupancy_Status",
      "Occupancy_Command",
      138
-    ],
-    [
-     "Desired Airflow",
-     "Air_Flow_Setpoint",
-     "Discharge_Air_Flow_Setpoint",
-     105
-    ],
-    [
-     "Current Airflow",
-     "Air_Flow_Sensor",
-     "Discharge_Air_Flow_Sensor",
-     105
-    ],
-    [
-     "Htg Dmpr Cmnd 0-100",
-     "Damper_Position_Command",
-     "Damper_Command",
-     33
     ],
     [
      "Clg Dmpr Pos. %",
@@ -2877,6 +3492,24 @@
      "Start_Stop_Command",
      "Fan_Command",
      4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
     ]
    ],
    "verdict": {
@@ -2886,9 +3519,9 @@
   {
    "label": "troop_d \u00b7 vote:opus+argon",
    "kind": "model",
-   "n": 42,
-   "exact_pct": 76.2,
-   "right_or_broader_pct": 83.3,
+   "n": 41,
+   "exact_pct": 75.6,
+   "right_or_broader_pct": 82.9,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -2927,140 +3560,140 @@
     },
     {
      "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 1,
+     "mean_conf_pct": 88.8,
+     "accuracy_pct": 0.0,
+     "gap": 88.8
     },
     {
      "band": "0.9-1.0",
-     "n": 31,
+     "n": 29,
      "mean_conf_pct": 98.3,
-     "accuracy_pct": 77.4,
-     "gap": 20.9
+     "accuracy_pct": 79.3,
+     "gap": 19.0
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 2,
-     "mean_conf_pct": 6.5,
-     "accuracy_pct": 100.0,
-     "gap": 93.5
+     "n": 4,
+     "mean_conf_pct": 15.8,
+     "accuracy_pct": 75.0,
+     "gap": 59.2
     },
     {
      "band": "0.2-0.4",
-     "n": 5,
-     "mean_conf_pct": 27.6,
-     "accuracy_pct": 60.0,
-     "gap": 32.4
+     "n": 1,
+     "mean_conf_pct": 21.2,
+     "accuracy_pct": 0.0,
+     "gap": 21.2
     },
     {
      "band": "0.4-0.6",
-     "n": 1,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 0.0,
-     "gap": 50.0
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 7,
-     "mean_conf_pct": 68.5,
-     "accuracy_pct": 85.7,
-     "gap": 17.2
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 9,
-     "mean_conf_pct": 75.8,
-     "accuracy_pct": 77.8,
-     "gap": 2.0
-    },
-    {
-     "band": "0.8-0.9",
      "n": 3,
-     "mean_conf_pct": 82.2,
+     "mean_conf_pct": 49.8,
      "accuracy_pct": 33.3,
-     "gap": 48.9
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 9,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 88.9,
-     "gap": 11.1
-    }
-   ],
-   "calls_per_1000": 1714.3,
-   "usd_per_1000": 8.736,
-   "seconds_per_1000": 6786.02,
-   "cost": {
-    "items": 42,
-    "points": 42,
-    "questions": 36,
-    "calls": 72,
-    "usd": 0.3669,
-    "seconds": 285.013,
-    "asked": 0,
-    "cached": 36,
-    "failed": 0,
-    "none": 0
-   },
-   "raw_worst_gap": 20.9,
-   "calibrated_worst_gap": null,
-   "set": "troop_d",
-   "model": "vote:opus+argon",
-   "answered": 42,
-   "questions_answered": 36,
-   "calibrated_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 2,
-     "mean_conf_pct": 6.5,
-     "accuracy_pct": 100.0,
-     "gap": 93.5
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 5,
-     "mean_conf_pct": 27.6,
-     "accuracy_pct": 60.0,
-     "gap": 32.4
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 1,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 0.0,
-     "gap": 50.0
+     "gap": 16.4
     },
     {
      "band": "0.6-0.7",
      "n": 8,
-     "mean_conf_pct": 68.6,
-     "accuracy_pct": 75.0,
-     "gap": 6.4
+     "mean_conf_pct": 66.9,
+     "accuracy_pct": 100.0,
+     "gap": 33.1
     },
     {
      "band": "0.7-0.8",
-     "n": 13,
-     "mean_conf_pct": 75.4,
-     "accuracy_pct": 84.6,
-     "gap": 9.2
+     "n": 8,
+     "mean_conf_pct": 76.2,
+     "accuracy_pct": 75.0,
+     "gap": 1.2
     },
     {
      "band": "0.8-0.9",
      "n": 3,
-     "mean_conf_pct": 82.2,
+     "mean_conf_pct": 81.2,
      "accuracy_pct": 33.3,
-     "gap": 48.9
+     "gap": 47.9
     },
     {
      "band": "0.9-1.0",
-     "n": 10,
+     "n": 8,
      "mean_conf_pct": 100.0,
-     "accuracy_pct": 90.0,
-     "gap": 10.0
+     "accuracy_pct": 87.5,
+     "gap": 12.5
+    }
+   ],
+   "calls_per_1000": 1707.3,
+   "usd_per_1000": 8.804,
+   "seconds_per_1000": 9970.8,
+   "cost": {
+    "items": 41,
+    "points": 41,
+    "questions": 35,
+    "calls": 70,
+    "usd": 0.361,
+    "seconds": 408.803,
+    "asked": 0,
+    "cached": 35,
+    "failed": 0,
+    "none": 0
+   },
+   "raw_worst_gap": null,
+   "calibrated_worst_gap": null,
+   "set": "troop_d",
+   "model": "vote:opus+argon",
+   "answered": 41,
+   "questions_answered": 35,
+   "calibrated_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 4,
+     "mean_conf_pct": 15.8,
+     "accuracy_pct": 75.0,
+     "gap": 59.2
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 1,
+     "mean_conf_pct": 21.2,
+     "accuracy_pct": 0.0,
+     "gap": 21.2
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 4,
+     "mean_conf_pct": 51.0,
+     "accuracy_pct": 25.0,
+     "gap": 26.0
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 10,
+     "mean_conf_pct": 67.4,
+     "accuracy_pct": 100.0,
+     "gap": 32.6
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 11,
+     "mean_conf_pct": 76.4,
+     "accuracy_pct": 81.8,
+     "gap": 5.4
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 3,
+     "mean_conf_pct": 81.2,
+     "accuracy_pct": 33.3,
+     "gap": 47.9
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 8,
+     "mean_conf_pct": 100.0,
+     "accuracy_pct": 87.5,
+     "gap": 12.5
     }
    ],
    "raw_by_point": [
@@ -3101,32 +3734,32 @@
     },
     {
      "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 1,
+     "mean_conf_pct": 88.8,
+     "accuracy_pct": 0.0,
+     "gap": 88.8
     },
     {
      "band": "0.9-1.0",
-     "n": 37,
+     "n": 35,
      "mean_conf_pct": 98.4,
-     "accuracy_pct": 78.4,
-     "gap": 20.0
+     "accuracy_pct": 80.0,
+     "gap": 18.4
     }
    ],
    "calibrated_by_point_worst_gap": null,
    "vote": {
     "agree": {
-     "n": 37,
-     "right_pct": 78.4
+     "n": 36,
+     "right_pct": 77.8
     },
     "split": {
      "n": 5,
      "right_pct": 60.0
     }
    },
-   "reachable_pct": 85.7,
-   "rules_exact_pct": 52.4,
+   "reachable_pct": 85.4,
+   "rules_exact_pct": 51.2,
    "verdict": {
     "default_ok": false,
     "checks": {
@@ -3146,18 +3779,20 @@
    "exact_pct": 97.2,
    "right_or_broader_pct": 97.5,
    "rules_alone_exact_pct": 96.0,
-   "asked": 42,
+   "asked": 41,
    "auto": {
     "threshold": 0.9,
-    "n": 811,
-    "pct": 95.7,
-    "right_pct": 98.2,
+    "n": 795,
+    "pct": 93.9,
+    "right_pct": 98.1,
     "wrong": 15
    },
-   "review": 36,
+   "review": 52,
    "wrong": 24,
    "wrong_narrower_than_key": 2,
    "exact_or_narrower_pct": 97.4,
+   "verified_pct": null,
+   "auto_verified_pct": null,
    "top_wrong": [
     [
      "Operating Mode",
@@ -3208,6 +3843,7 @@
      2
     ]
    ],
+   "top_unverified": [],
    "verdict": {
     "says": "the whole system on this set"
    }
@@ -3215,9 +3851,9 @@
   {
    "label": "alpha/names_paths \u00b7 vote:opus+argon",
    "kind": "model",
-   "n": 556,
-   "exact_pct": 26.6,
-   "right_or_broader_pct": 27.2,
+   "n": 539,
+   "exact_pct": 6.7,
+   "right_or_broader_pct": 7.2,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -3235,10 +3871,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 18,
+     "n": 20,
      "mean_conf_pct": 50.0,
-     "accuracy_pct": 27.8,
-     "gap": 22.2
+     "accuracy_pct": 15.0,
+     "gap": 35.0
     },
     {
      "band": "0.6-0.7",
@@ -3249,47 +3885,47 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 10,
-     "mean_conf_pct": 75.9,
-     "accuracy_pct": 80.0,
-     "gap": 4.1
+     "n": 8,
+     "mean_conf_pct": 76.3,
+     "accuracy_pct": 100.0,
+     "gap": 23.7
     },
     {
      "band": "0.8-0.9",
-     "n": 9,
-     "mean_conf_pct": 85.0,
-     "accuracy_pct": 44.4,
-     "gap": 40.6
+     "n": 6,
+     "mean_conf_pct": 84.8,
+     "accuracy_pct": 50.0,
+     "gap": 34.8
     },
     {
      "band": "0.9-1.0",
-     "n": 60,
-     "mean_conf_pct": 98.0,
-     "accuracy_pct": 26.7,
-     "gap": 71.3
+     "n": 52,
+     "mean_conf_pct": 97.6,
+     "accuracy_pct": 15.4,
+     "gap": 82.2
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 8,
-     "mean_conf_pct": 10.2,
-     "accuracy_pct": 62.5,
-     "gap": 52.3
+     "n": 20,
+     "mean_conf_pct": 12.9,
+     "accuracy_pct": 15.0,
+     "gap": 2.1
     },
     {
      "band": "0.2-0.4",
-     "n": 71,
-     "mean_conf_pct": 36.3,
-     "accuracy_pct": 32.4,
-     "gap": 3.9
+     "n": 66,
+     "mean_conf_pct": 28.5,
+     "accuracy_pct": 28.8,
+     "gap": 0.3
     },
     {
      "band": "0.4-0.6",
-     "n": 17,
-     "mean_conf_pct": 41.1,
-     "accuracy_pct": 23.5,
-     "gap": 17.6
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
@@ -3314,54 +3950,105 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 1,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     }
    ],
-   "calls_per_1000": 356.1,
-   "usd_per_1000": 1.4253,
-   "seconds_per_1000": 971.69,
+   "calls_per_1000": 322.8,
+   "usd_per_1000": 1.2677,
+   "seconds_per_1000": 1382.23,
    "cost": {
-    "items": 556,
-    "points": 556,
-    "questions": 99,
-    "calls": 198,
-    "usd": 0.7924,
-    "seconds": 540.26,
+    "items": 539,
+    "points": 539,
+    "questions": 87,
+    "calls": 174,
+    "usd": 0.6833,
+    "seconds": 745.021,
     "asked": 0,
-    "cached": 99,
+    "cached": 87,
     "failed": 0,
-    "none": 2
+    "none": 1
    },
-   "raw_worst_gap": 71.3,
-   "calibrated_worst_gap": 3.9,
+   "verified_pct": 52.9,
+   "top_unverified": [
+    [
+     null,
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     null,
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     null,
+     "Fan_Status",
+     "Sensor",
+     15
+    ],
+    [
+     null,
+     "Utility_Cost_Point",
+     "Sensor",
+     14
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Fan_Command",
+     11
+    ],
+    [
+     null,
+     "Run_Status",
+     "Sensor",
+     6
+    ],
+    [
+     null,
+     "Enable_Command",
+     "Damper_Command",
+     4
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Pump_Command",
+     4
+    ]
+   ],
+   "raw_worst_gap": 82.2,
+   "calibrated_worst_gap": 0.3,
    "set": "alpha/names_paths",
    "model": "vote:opus+argon",
-   "answered": 554,
-   "questions_answered": 97,
+   "answered": 538,
+   "questions_answered": 86,
    "calibrated_by_point": [
     {
      "band": "0.0-0.2",
-     "n": 9,
-     "mean_conf_pct": 9.9,
-     "accuracy_pct": 66.7,
-     "gap": 56.7
+     "n": 260,
+     "mean_conf_pct": 11.2,
+     "accuracy_pct": 1.5,
+     "gap": 9.7
     },
     {
      "band": "0.2-0.4",
-     "n": 379,
-     "mean_conf_pct": 33.1,
-     "accuracy_pct": 36.1,
-     "gap": 3.1
+     "n": 278,
+     "mean_conf_pct": 29.2,
+     "accuracy_pct": 11.5,
+     "gap": 17.7
     },
     {
      "band": "0.4-0.6",
-     "n": 165,
-     "mean_conf_pct": 40.8,
-     "accuracy_pct": 2.4,
-     "gap": 38.3
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
@@ -3386,10 +4073,10 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 1,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     }
    ],
    "raw_by_point": [
@@ -3409,10 +4096,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 126,
+     "n": 260,
      "mean_conf_pct": 50.0,
-     "accuracy_pct": 4.8,
-     "gap": 45.2
+     "accuracy_pct": 1.5,
+     "gap": 48.5
     },
     {
      "band": "0.6-0.7",
@@ -3423,39 +4110,39 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 11,
-     "mean_conf_pct": 76.2,
-     "accuracy_pct": 72.7,
-     "gap": 3.5
+     "n": 8,
+     "mean_conf_pct": 76.3,
+     "accuracy_pct": 100.0,
+     "gap": 23.7
     },
     {
      "band": "0.8-0.9",
-     "n": 44,
-     "mean_conf_pct": 86.7,
-     "accuracy_pct": 15.9,
-     "gap": 70.7
+     "n": 7,
+     "mean_conf_pct": 85.0,
+     "accuracy_pct": 42.9,
+     "gap": 42.1
     },
     {
      "band": "0.9-1.0",
-     "n": 373,
-     "mean_conf_pct": 97.9,
-     "accuracy_pct": 34.0,
-     "gap": 63.8
+     "n": 263,
+     "mean_conf_pct": 98.8,
+     "accuracy_pct": 8.0,
+     "gap": 90.8
     }
    ],
-   "calibrated_by_point_worst_gap": 38.3,
+   "calibrated_by_point_worst_gap": 17.7,
    "vote": {
     "agree": {
-     "n": 430,
-     "right_pct": 33.0
+     "n": 279,
+     "right_pct": 11.5
     },
     "split": {
-     "n": 126,
-     "right_pct": 4.8
+     "n": 260,
+     "right_pct": 1.5
     }
    },
-   "reachable_pct": 90.5,
-   "rules_exact_pct": 52.7,
+   "reachable_pct": 90.7,
+   "rules_exact_pct": 53.4,
    "verdict": {
     "default_ok": false,
     "checks": {
@@ -3472,21 +4159,24 @@
    "set": "alpha/names_paths",
    "model": "vote:opus+argon",
    "n": 1682,
-   "exact_pct": 74.9,
-   "right_or_broader_pct": 75.1,
-   "rules_alone_exact_pct": 83.5,
-   "asked": 556,
+   "exact_pct": 68.9,
+   "right_or_broader_pct": 69.1,
+   "rules_alone_exact_pct": 83.9,
+   "asked": 539,
    "auto": {
     "threshold": 0.9,
-    "n": 1116,
-    "pct": 66.3,
-    "right_pct": 98.7,
-    "wrong": 14
+    "n": 1124,
+    "pct": 66.8,
+    "right_pct": 98.8,
+    "wrong": 14,
+    "unverified": 3
    },
-   "review": 566,
-   "wrong": 422,
-   "wrong_narrower_than_key": 167,
-   "exact_or_narrower_pct": 84.8,
+   "review": 558,
+   "wrong": 523,
+   "wrong_narrower_than_key": 270,
+   "exact_or_narrower_pct": 85.0,
+   "verified_pct": 84.4,
+   "auto_verified_pct": 99.7,
    "top_wrong": [
     [
      "Occupied status",
@@ -3498,341 +4188,6 @@
      "Damper Command",
      "Damper_Position_Command",
      "Damper_Command",
-     105
-    ],
-    [
-     "Htg Dmpr Cmnd 0-100",
-     "Damper_Position_Command",
-     "Damper_Command",
-     33
-    ],
-    [
-     "Clg Dmpr Pos. %",
-     "Damper_Position_Sensor",
-     "Damper_Command",
-     33
-    ],
-    [
-     "Cost",
-     "Utility_Cost_Point",
-     "Sensor",
-     13
-    ],
-    [
-     "Econ_Cmd",
-     "Enable_Command",
-     "Damper_Command",
-     4
-    ],
-    [
-     "SF VFD S/S",
-     "Start_Stop_Command",
-     "Fan_Command",
-     4
-    ],
-    [
-     "RF Status",
-     "Fan_Status",
-     "Sensor",
-     4
-    ]
-   ],
-   "verdict": {
-    "says": "the whole system on this set"
-   }
-  },
-  {
-   "label": "alpha/names_only \u00b7 vote:opus+argon",
-   "kind": "model",
-   "n": 1475,
-   "exact_pct": 57.3,
-   "right_or_broader_pct": 71.8,
-   "raw": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 18,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 11.1,
-     "gap": 38.9
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 2,
-     "mean_conf_pct": 69.8,
-     "accuracy_pct": 50.0,
-     "gap": 19.8
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 8,
-     "mean_conf_pct": 75.6,
-     "accuracy_pct": 100.0,
-     "gap": 24.4
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 10,
-     "mean_conf_pct": 86.1,
-     "accuracy_pct": 40.0,
-     "gap": 46.1
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 84,
-     "mean_conf_pct": 97.7,
-     "accuracy_pct": 38.1,
-     "gap": 59.7
-    }
-   ],
-   "calibrated": [
-    {
-     "band": "0.0-0.2",
-     "n": 6,
-     "mean_conf_pct": 10.0,
-     "accuracy_pct": 33.3,
-     "gap": 23.4
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 90,
-     "mean_conf_pct": 36.1,
-     "accuracy_pct": 37.8,
-     "gap": 1.7
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 23,
-     "mean_conf_pct": 41.0,
-     "accuracy_pct": 39.1,
-     "gap": 1.9
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 1,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 0.0,
-     "gap": 66.7
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 1,
-     "mean_conf_pct": 80.0,
-     "accuracy_pct": 100.0,
-     "gap": 20.0
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 1,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
-    }
-   ],
-   "calls_per_1000": 168.1,
-   "usd_per_1000": 0.6623,
-   "seconds_per_1000": 464.85,
-   "cost": {
-    "items": 1475,
-    "points": 1475,
-    "questions": 124,
-    "calls": 248,
-    "usd": 0.9769,
-    "seconds": 685.648,
-    "asked": 0,
-    "cached": 124,
-    "failed": 0,
-    "none": 2
-   },
-   "raw_worst_gap": 59.7,
-   "calibrated_worst_gap": 1.7,
-   "set": "alpha/names_only",
-   "model": "vote:opus+argon",
-   "answered": 1473,
-   "questions_answered": 122,
-   "calibrated_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 44,
-     "mean_conf_pct": 8.0,
-     "accuracy_pct": 11.4,
-     "gap": 3.3
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 1121,
-     "mean_conf_pct": 37.0,
-     "accuracy_pct": 64.5,
-     "gap": 27.5
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 304,
-     "mean_conf_pct": 40.6,
-     "accuracy_pct": 37.5,
-     "gap": 3.1
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 1,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 0.0,
-     "gap": 66.7
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 2,
-     "mean_conf_pct": 80.0,
-     "accuracy_pct": 100.0,
-     "gap": 20.0
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 1,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
-    }
-   ],
-   "raw_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 153,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 1.3,
-     "gap": 48.7
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 6,
-     "mean_conf_pct": 69.7,
-     "accuracy_pct": 66.7,
-     "gap": 3.1
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 8,
-     "mean_conf_pct": 75.6,
-     "accuracy_pct": 100.0,
-     "gap": 24.4
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 25,
-     "mean_conf_pct": 85.2,
-     "accuracy_pct": 16.0,
-     "gap": 69.2
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 1281,
-     "mean_conf_pct": 98.3,
-     "accuracy_pct": 64.6,
-     "gap": 33.8
-    }
-   ],
-   "calibrated_by_point_worst_gap": 27.5,
-   "vote": {
-    "agree": {
-     "n": 1322,
-     "right_pct": 63.8
-    },
-    "split": {
-     "n": 153,
-     "right_pct": 1.3
-    }
-   },
-   "reachable_pct": 96.3,
-   "rules_exact_pct": 67.1,
-   "verdict": {
-    "default_ok": false,
-    "checks": {
-     "beats rules alone": false,
-     "calibrated within 5 points (bands of 30+)": true
-    },
-    "budget_usd_per_1000": null,
-    "says": "not the default (fails: beats rules alone)"
-   }
-  },
-  {
-   "label": "alpha/names_only \u00b7 rules + vote:opus+argon",
-   "kind": "system",
-   "set": "alpha/names_only",
-   "model": "vote:opus+argon",
-   "n": 1682,
-   "exact_pct": 62.4,
-   "right_or_broader_pct": 75.1,
-   "rules_alone_exact_pct": 71.0,
-   "asked": 1475,
-   "auto": {
-    "threshold": 0.9,
-    "n": 196,
-    "pct": 11.7,
-    "right_pct": 99.0,
-    "wrong": 2
-   },
-   "review": 1486,
-   "wrong": 632,
-   "wrong_narrower_than_key": 165,
-   "exact_or_narrower_pct": 72.2,
-   "top_wrong": [
-    [
-     "Occupied status",
-     "Occupancy_Status",
-     "Occupancy_Command",
-     138
-    ],
-    [
-     "Desired Airflow",
-     "Air_Flow_Setpoint",
-     "Discharge_Air_Flow_Setpoint",
-     105
-    ],
-    [
-     "Current Airflow",
-     "Air_Flow_Sensor",
-     "Discharge_Air_Flow_Sensor",
      105
     ],
     [
@@ -3864,6 +4219,62 @@
      "Enable_Command",
      "Damper_Command",
      4
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ]
+   ],
+   "top_unverified": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Clg Dmpr Pos. %",
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "Econ_Cmd",
+     "Enable_Command",
+     "Damper_Command",
+     4
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
     ]
    ],
    "verdict": {
@@ -3871,11 +4282,11 @@
    }
   },
   {
-   "label": "troop_d \u00b7 vote:argon+hydrogen",
+   "label": "alpha/names_only \u00b7 vote:opus+argon",
    "kind": "model",
-   "n": 42,
-   "exact_pct": 73.8,
-   "right_or_broader_pct": 83.3,
+   "n": 537,
+   "exact_pct": 26.1,
+   "right_or_broader_pct": 26.6,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -3893,10 +4304,61 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 5,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 40.0,
-     "gap": 10.0
+     "n": 17,
+     "mean_conf_pct": 49.7,
+     "accuracy_pct": 11.8,
+     "gap": 37.9
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 1,
+     "mean_conf_pct": 69.8,
+     "accuracy_pct": 0.0,
+     "gap": 69.8
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 10,
+     "mean_conf_pct": 75.5,
+     "accuracy_pct": 100.0,
+     "gap": 24.5
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 7,
+     "mean_conf_pct": 85.8,
+     "accuracy_pct": 42.9,
+     "gap": 42.9
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 47,
+     "mean_conf_pct": 97.6,
+     "accuracy_pct": 10.6,
+     "gap": 86.9
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 19,
+     "mean_conf_pct": 14.8,
+     "accuracy_pct": 21.1,
+     "gap": 6.3
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 63,
+     "mean_conf_pct": 28.7,
+     "accuracy_pct": 25.4,
+     "gap": 3.3
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
@@ -3921,26 +4383,98 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 31,
-     "mean_conf_pct": 99.3,
-     "accuracy_pct": 77.4,
-     "gap": 21.9
-    }
-   ],
-   "calibrated": [
-    {
-     "band": "0.0-0.2",
      "n": 0,
      "mean_conf_pct": null,
      "accuracy_pct": null,
      "gap": null
+    }
+   ],
+   "calls_per_1000": 309.1,
+   "usd_per_1000": 1.2228,
+   "seconds_per_1000": 1440.36,
+   "cost": {
+    "items": 537,
+    "points": 537,
+    "questions": 83,
+    "calls": 166,
+    "usd": 0.6566,
+    "seconds": 773.471,
+    "asked": 0,
+    "cached": 83,
+    "failed": 0,
+    "none": 1
+   },
+   "verified_pct": 53.1,
+   "top_unverified": [
+    [
+     null,
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     null,
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     null,
+     "Fan_Status",
+     "Sensor",
+     15
+    ],
+    [
+     null,
+     "Utility_Cost_Point",
+     "Sensor",
+     14
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Fan_Command",
+     11
+    ],
+    [
+     null,
+     "Run_Status",
+     "Sensor",
+     6
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Pump_Command",
+     4
+    ],
+    [
+     null,
+     "Run_Status",
+     "Run_Time_Sensor",
+     3
+    ]
+   ],
+   "raw_worst_gap": 86.9,
+   "calibrated_worst_gap": 3.3,
+   "set": "alpha/names_only",
+   "model": "vote:opus+argon",
+   "answered": 536,
+   "questions_answered": 82,
+   "calibrated_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 125,
+     "mean_conf_pct": 18.2,
+     "accuracy_pct": 8.0,
+     "gap": 10.2
     },
     {
      "band": "0.2-0.4",
-     "n": 5,
-     "mean_conf_pct": 24.0,
-     "accuracy_pct": 40.0,
-     "gap": 16.0
+     "n": 411,
+     "mean_conf_pct": 29.8,
+     "accuracy_pct": 31.6,
+     "gap": 1.9
     },
     {
      "band": "0.4-0.6",
@@ -3951,24 +4485,334 @@
     },
     {
      "band": "0.6-0.7",
-     "n": 9,
-     "mean_conf_pct": 65.3,
-     "accuracy_pct": 77.8,
-     "gap": 12.5
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
-     "n": 7,
-     "mean_conf_pct": 76.8,
-     "accuracy_pct": 85.7,
-     "gap": 8.9
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
-     "n": 14,
-     "mean_conf_pct": 83.9,
-     "accuracy_pct": 78.6,
-     "gap": 5.4
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    }
+   ],
+   "raw_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 120,
+     "mean_conf_pct": 49.8,
+     "accuracy_pct": 4.2,
+     "gap": 45.7
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 2,
+     "mean_conf_pct": 69.8,
+     "accuracy_pct": 0.0,
+     "gap": 69.8
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 13,
+     "mean_conf_pct": 74.8,
+     "accuracy_pct": 100.0,
+     "gap": 25.2
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 52,
+     "mean_conf_pct": 86.5,
+     "accuracy_pct": 5.8,
+     "gap": 80.8
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 349,
+     "mean_conf_pct": 98.9,
+     "accuracy_pct": 34.1,
+     "gap": 64.8
+    }
+   ],
+   "calibrated_by_point_worst_gap": 10.2,
+   "vote": {
+    "agree": {
+     "n": 416,
+     "right_pct": 32.5
+    },
+    "split": {
+     "n": 121,
+     "right_pct": 4.1
+    }
+   },
+   "reachable_pct": 90.5,
+   "rules_exact_pct": 53.3,
+   "verdict": {
+    "default_ok": false,
+    "checks": {
+     "beats rules alone": false,
+     "calibrated within 5 points (bands of 30+)": true
+    },
+    "budget_usd_per_1000": null,
+    "says": "not the default (fails: beats rules alone)"
+   }
+  },
+  {
+   "label": "alpha/names_only \u00b7 rules + vote:opus+argon",
+   "kind": "system",
+   "set": "alpha/names_only",
+   "model": "vote:opus+argon",
+   "n": 1682,
+   "exact_pct": 75.2,
+   "right_or_broader_pct": 75.4,
+   "rules_alone_exact_pct": 83.9,
+   "asked": 537,
+   "auto": {
+    "threshold": 0.9,
+    "n": 1134,
+    "pct": 67.4,
+    "right_pct": 98.2,
+    "wrong": 20,
+    "unverified": 9
+   },
+   "review": 548,
+   "wrong": 417,
+   "wrong_narrower_than_key": 166,
+   "exact_or_narrower_pct": 85.1,
+   "verified_pct": 84.5,
+   "auto_verified_pct": 99.2,
+   "top_wrong": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Heating Valve Signal",
+     "Valve_Position_Command",
+     "Valve_Command",
+     101
+    ],
+    [
+     "Htg Dmpr Cmnd 0-100",
+     "Damper_Position_Command",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Clg Dmpr Pos. %",
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ]
+   ],
+   "top_unverified": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Clg Dmpr Pos. %",
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
+    ],
+    [
+     "SF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ]
+   ],
+   "verdict": {
+    "says": "the whole system on this set"
+   }
+  },
+  {
+   "label": "troop_d \u00b7 vote:argon+hydrogen",
+   "kind": "model",
+   "n": 41,
+   "exact_pct": 73.2,
+   "right_or_broader_pct": 82.9,
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 6,
+     "mean_conf_pct": 50.0,
+     "accuracy_pct": 50.0,
+     "gap": 0.0
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 29,
+     "mean_conf_pct": 99.2,
+     "accuracy_pct": 75.9,
+     "gap": 23.3
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 7,
+     "mean_conf_pct": 11.0,
+     "accuracy_pct": 42.9,
+     "gap": 31.9
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 3,
+     "mean_conf_pct": 47.4,
+     "accuracy_pct": 66.7,
+     "gap": 19.3
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 2,
+     "mean_conf_pct": 66.7,
+     "accuracy_pct": 100.0,
+     "gap": 33.3
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 4,
+     "mean_conf_pct": 75.0,
+     "accuracy_pct": 100.0,
+     "gap": 25.0
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 18,
+     "mean_conf_pct": 83.4,
+     "accuracy_pct": 77.8,
+     "gap": 5.6
     },
     {
      "band": "0.9-1.0",
@@ -3978,69 +4822,69 @@
      "gap": 100.0
     }
    ],
-   "calls_per_1000": 1714.3,
-   "usd_per_1000": 5.9241,
-   "seconds_per_1000": 7056.79,
+   "calls_per_1000": 1707.3,
+   "usd_per_1000": 5.9961,
+   "seconds_per_1000": 11095.76,
    "cost": {
-    "items": 42,
-    "points": 42,
-    "questions": 36,
-    "calls": 72,
-    "usd": 0.2488,
-    "seconds": 296.385,
+    "items": 41,
+    "points": 41,
+    "questions": 35,
+    "calls": 70,
+    "usd": 0.2458,
+    "seconds": 454.926,
     "asked": 0,
-    "cached": 36,
+    "cached": 35,
     "failed": 0,
     "none": 0
    },
-   "raw_worst_gap": 21.9,
+   "raw_worst_gap": null,
    "calibrated_worst_gap": null,
    "set": "troop_d",
    "model": "vote:argon+hydrogen",
-   "answered": 42,
-   "questions_answered": 36,
+   "answered": 41,
+   "questions_answered": 35,
    "calibrated_by_point": [
     {
      "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 7,
+     "mean_conf_pct": 11.0,
+     "accuracy_pct": 42.9,
+     "gap": 31.9
     },
     {
      "band": "0.2-0.4",
-     "n": 5,
-     "mean_conf_pct": 24.0,
-     "accuracy_pct": 40.0,
-     "gap": 16.0
-    },
-    {
-     "band": "0.4-0.6",
      "n": 0,
      "mean_conf_pct": null,
      "accuracy_pct": null,
      "gap": null
     },
     {
+     "band": "0.4-0.6",
+     "n": 4,
+     "mean_conf_pct": 46.1,
+     "accuracy_pct": 50.0,
+     "gap": 3.9
+    },
+    {
      "band": "0.6-0.7",
-     "n": 11,
-     "mean_conf_pct": 65.2,
-     "accuracy_pct": 72.7,
-     "gap": 7.6
+     "n": 2,
+     "mean_conf_pct": 66.7,
+     "accuracy_pct": 100.0,
+     "gap": 33.3
     },
     {
      "band": "0.7-0.8",
-     "n": 9,
-     "mean_conf_pct": 76.8,
-     "accuracy_pct": 88.9,
-     "gap": 12.1
+     "n": 6,
+     "mean_conf_pct": 74.7,
+     "accuracy_pct": 100.0,
+     "gap": 25.3
     },
     {
      "band": "0.8-0.9",
-     "n": 16,
-     "mean_conf_pct": 83.9,
-     "accuracy_pct": 81.2,
-     "gap": 2.6
+     "n": 21,
+     "mean_conf_pct": 83.4,
+     "accuracy_pct": 81.0,
+     "gap": 2.4
     },
     {
      "band": "0.9-1.0",
@@ -4067,10 +4911,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 5,
+     "n": 6,
      "mean_conf_pct": 50.0,
-     "accuracy_pct": 40.0,
-     "gap": 10.0
+     "accuracy_pct": 50.0,
+     "gap": 0.0
     },
     {
      "band": "0.6-0.7",
@@ -4095,25 +4939,25 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 37,
-     "mean_conf_pct": 99.3,
-     "accuracy_pct": 78.4,
-     "gap": 20.9
+     "n": 35,
+     "mean_conf_pct": 99.2,
+     "accuracy_pct": 77.1,
+     "gap": 22.1
     }
    ],
    "calibrated_by_point_worst_gap": null,
    "vote": {
     "agree": {
-     "n": 37,
-     "right_pct": 78.4
+     "n": 35,
+     "right_pct": 77.1
     },
     "split": {
-     "n": 5,
-     "right_pct": 40.0
+     "n": 6,
+     "right_pct": 50.0
     }
    },
-   "reachable_pct": 85.7,
-   "rules_exact_pct": 52.4,
+   "reachable_pct": 85.4,
+   "rules_exact_pct": 51.2,
    "verdict": {
     "default_ok": false,
     "checks": {
@@ -4133,18 +4977,20 @@
    "exact_pct": 97.0,
    "right_or_broader_pct": 97.5,
    "rules_alone_exact_pct": 96.0,
-   "asked": 42,
+   "asked": 41,
    "auto": {
     "threshold": 0.9,
-    "n": 802,
-    "pct": 94.7,
+    "n": 788,
+    "pct": 93.0,
     "right_pct": 98.1,
     "wrong": 15
    },
-   "review": 45,
+   "review": 59,
    "wrong": 25,
    "wrong_narrower_than_key": 2,
    "exact_or_narrower_pct": 97.3,
+   "verified_pct": null,
+   "auto_verified_pct": null,
    "top_wrong": [
     [
      "Operating Mode",
@@ -4195,6 +5041,7 @@
      2
     ]
    ],
+   "top_unverified": [],
    "verdict": {
     "says": "the whole system on this set"
    }
@@ -4202,9 +5049,9 @@
   {
    "label": "alpha/names_paths \u00b7 vote:argon+hydrogen",
    "kind": "model",
-   "n": 556,
-   "exact_pct": 26.6,
-   "right_or_broader_pct": 28.1,
+   "n": 539,
+   "exact_pct": 6.1,
+   "right_or_broader_pct": 6.9,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -4222,10 +5069,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 14,
+     "n": 19,
      "mean_conf_pct": 50.0,
-     "accuracy_pct": 21.4,
-     "gap": 28.6
+     "accuracy_pct": 10.5,
+     "gap": 39.5
     },
     {
      "band": "0.6-0.7",
@@ -4243,40 +5090,40 @@
     },
     {
      "band": "0.8-0.9",
-     "n": 9,
-     "mean_conf_pct": 86.1,
-     "accuracy_pct": 88.9,
-     "gap": 2.8
+     "n": 5,
+     "mean_conf_pct": 84.9,
+     "accuracy_pct": 80.0,
+     "gap": 4.9
     },
     {
      "band": "0.9-1.0",
-     "n": 73,
-     "mean_conf_pct": 98.4,
-     "accuracy_pct": 30.1,
-     "gap": 68.3
+     "n": 62,
+     "mean_conf_pct": 98.0,
+     "accuracy_pct": 22.6,
+     "gap": 75.4
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 4,
-     "mean_conf_pct": 8.3,
-     "accuracy_pct": 75.0,
-     "gap": 66.7
+     "n": 19,
+     "mean_conf_pct": 9.7,
+     "accuracy_pct": 10.5,
+     "gap": 0.8
     },
     {
      "band": "0.2-0.4",
-     "n": 89,
-     "mean_conf_pct": 36.7,
-     "accuracy_pct": 32.6,
-     "gap": 4.1
+     "n": 67,
+     "mean_conf_pct": 26.4,
+     "accuracy_pct": 26.9,
+     "gap": 0.5
     },
     {
      "band": "0.4-0.6",
-     "n": 2,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 0.0,
-     "gap": 50.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
@@ -4301,54 +5148,105 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 1,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     }
    ],
-   "calls_per_1000": 356.1,
-   "usd_per_1000": 1.0966,
-   "seconds_per_1000": 1046.34,
+   "calls_per_1000": 322.8,
+   "usd_per_1000": 1.0001,
+   "seconds_per_1000": 1555.11,
    "cost": {
-    "items": 556,
-    "points": 556,
-    "questions": 99,
-    "calls": 198,
-    "usd": 0.6097,
-    "seconds": 581.766,
+    "items": 539,
+    "points": 539,
+    "questions": 87,
+    "calls": 174,
+    "usd": 0.539,
+    "seconds": 838.202,
     "asked": 0,
-    "cached": 99,
+    "cached": 87,
     "failed": 0,
-    "none": 3
+    "none": 1
    },
-   "raw_worst_gap": 68.3,
-   "calibrated_worst_gap": 4.1,
+   "verified_pct": 52.3,
+   "top_unverified": [
+    [
+     null,
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     null,
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     null,
+     "Fan_Status",
+     "Sensor",
+     15
+    ],
+    [
+     null,
+     "Utility_Cost_Point",
+     "Sensor",
+     14
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Fan_Command",
+     11
+    ],
+    [
+     null,
+     "Run_Status",
+     "Sensor",
+     5
+    ],
+    [
+     null,
+     "Status",
+     "Run_Time_Sensor",
+     5
+    ],
+    [
+     null,
+     "Enable_Command",
+     "Damper_Command",
+     4
+    ]
+   ],
+   "raw_worst_gap": 75.4,
+   "calibrated_worst_gap": 0.5,
    "set": "alpha/names_paths",
    "model": "vote:argon+hydrogen",
-   "answered": 553,
-   "questions_answered": 96,
+   "answered": 538,
+   "questions_answered": 86,
    "calibrated_by_point": [
     {
      "band": "0.0-0.2",
-     "n": 4,
-     "mean_conf_pct": 8.3,
-     "accuracy_pct": 75.0,
-     "gap": 66.7
+     "n": 127,
+     "mean_conf_pct": 9.4,
+     "accuracy_pct": 1.6,
+     "gap": 7.9
     },
     {
      "band": "0.2-0.4",
-     "n": 546,
-     "mean_conf_pct": 34.8,
-     "accuracy_pct": 26.4,
-     "gap": 8.4
+     "n": 411,
+     "mean_conf_pct": 26.9,
+     "accuracy_pct": 7.5,
+     "gap": 19.3
     },
     {
      "band": "0.4-0.6",
-     "n": 2,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 0.0,
-     "gap": 50.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
@@ -4373,10 +5271,10 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 1,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     }
    ],
    "raw_by_point": [
@@ -4396,10 +5294,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 121,
+     "n": 127,
      "mean_conf_pct": 50.0,
-     "accuracy_pct": 2.5,
-     "gap": 47.5
+     "accuracy_pct": 1.6,
+     "gap": 48.4
     },
     {
      "band": "0.6-0.7",
@@ -4417,32 +5315,32 @@
     },
     {
      "band": "0.8-0.9",
-     "n": 45,
-     "mean_conf_pct": 87.7,
-     "accuracy_pct": 26.7,
-     "gap": 61.0
+     "n": 37,
+     "mean_conf_pct": 87.4,
+     "accuracy_pct": 10.8,
+     "gap": 76.6
     },
     {
      "band": "0.9-1.0",
-     "n": 387,
-     "mean_conf_pct": 99.0,
-     "accuracy_pct": 34.4,
-     "gap": 64.6
+     "n": 374,
+     "mean_conf_pct": 98.6,
+     "accuracy_pct": 7.2,
+     "gap": 91.3
     }
    ],
-   "calibrated_by_point_worst_gap": 8.4,
+   "calibrated_by_point_worst_gap": 19.3,
    "vote": {
     "agree": {
-     "n": 434,
-     "right_pct": 33.4
+     "n": 412,
+     "right_pct": 7.5
     },
     "split": {
-     "n": 122,
-     "right_pct": 2.5
+     "n": 127,
+     "right_pct": 1.6
     }
    },
-   "reachable_pct": 90.5,
-   "rules_exact_pct": 52.7,
+   "reachable_pct": 90.7,
+   "rules_exact_pct": 53.4,
    "verdict": {
     "default_ok": false,
     "checks": {
@@ -4459,21 +5357,24 @@
    "set": "alpha/names_paths",
    "model": "vote:argon+hydrogen",
    "n": 1682,
-   "exact_pct": 74.9,
-   "right_or_broader_pct": 75.4,
-   "rules_alone_exact_pct": 83.5,
-   "asked": 556,
+   "exact_pct": 68.7,
+   "right_or_broader_pct": 69.0,
+   "rules_alone_exact_pct": 83.9,
+   "asked": 539,
    "auto": {
     "threshold": 0.9,
-    "n": 1116,
-    "pct": 66.3,
-    "right_pct": 98.7,
-    "wrong": 14
+    "n": 1124,
+    "pct": 66.8,
+    "right_pct": 98.8,
+    "wrong": 14,
+    "unverified": 3
    },
-   "review": 566,
-   "wrong": 422,
-   "wrong_narrower_than_key": 167,
+   "review": 558,
+   "wrong": 526,
+   "wrong_narrower_than_key": 270,
    "exact_or_narrower_pct": 84.8,
+   "verified_pct": 84.2,
+   "auto_verified_pct": 99.7,
    "top_wrong": [
     [
      "Occupied status",
@@ -4486,6 +5387,433 @@
      "Damper_Position_Command",
      "Damper_Command",
      105
+    ],
+    [
+     "Heating Valve Signal",
+     "Valve_Position_Command",
+     "Valve_Command",
+     101
+    ],
+    [
+     "Htg Dmpr Cmnd 0-100",
+     "Damper_Position_Command",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Clg Dmpr Pos. %",
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "Econ_Cmd",
+     "Enable_Command",
+     "Damper_Command",
+     4
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ]
+   ],
+   "top_unverified": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Clg Dmpr Pos. %",
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "Econ_Cmd",
+     "Enable_Command",
+     "Damper_Command",
+     4
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
+    ]
+   ],
+   "verdict": {
+    "says": "the whole system on this set"
+   }
+  },
+  {
+   "label": "alpha/names_only \u00b7 vote:argon+hydrogen",
+   "kind": "model",
+   "n": 537,
+   "exact_pct": 43.8,
+   "right_or_broader_pct": 45.4,
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 20,
+     "mean_conf_pct": 50.0,
+     "accuracy_pct": 10.0,
+     "gap": 40.0
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 7,
+     "mean_conf_pct": 85.1,
+     "accuracy_pct": 71.4,
+     "gap": 13.7
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 55,
+     "mean_conf_pct": 97.9,
+     "accuracy_pct": 20.0,
+     "gap": 77.9
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 20,
+     "mean_conf_pct": 10.0,
+     "accuracy_pct": 10.0,
+     "gap": 0.0
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 62,
+     "mean_conf_pct": 26.6,
+     "accuracy_pct": 25.8,
+     "gap": 0.8
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    }
+   ],
+   "calls_per_1000": 309.1,
+   "usd_per_1000": 0.9509,
+   "seconds_per_1000": 1596.28,
+   "cost": {
+    "items": 537,
+    "points": 537,
+    "questions": 83,
+    "calls": 166,
+    "usd": 0.5106,
+    "seconds": 857.204,
+    "asked": 0,
+    "cached": 83,
+    "failed": 0,
+    "none": 1
+   },
+   "verified_pct": 52.0,
+   "top_unverified": [
+    [
+     null,
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     null,
+     "Damper_Position_Sensor",
+     "Damper_Command",
+     33
+    ],
+    [
+     null,
+     "Fan_Status",
+     "Sensor",
+     15
+    ],
+    [
+     null,
+     "Utility_Cost_Point",
+     "Sensor",
+     14
+    ],
+    [
+     null,
+     "Start_Stop_Command",
+     "Fan_Command",
+     11
+    ],
+    [
+     null,
+     "Command",
+     "Damper_Command",
+     6
+    ],
+    [
+     null,
+     "Run_Status",
+     "Sensor",
+     5
+    ],
+    [
+     null,
+     "Status",
+     "Run_Time_Sensor",
+     5
+    ]
+   ],
+   "raw_worst_gap": 77.9,
+   "calibrated_worst_gap": 0.8,
+   "set": "alpha/names_only",
+   "model": "vote:argon+hydrogen",
+   "answered": 536,
+   "questions_answered": 82,
+   "calibrated_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 123,
+     "mean_conf_pct": 10.3,
+     "accuracy_pct": 82.9,
+     "gap": 72.6
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 413,
+     "mean_conf_pct": 27.6,
+     "accuracy_pct": 32.2,
+     "gap": 4.6
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    }
+   ],
+   "raw_by_point": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 123,
+     "mean_conf_pct": 50.0,
+     "accuracy_pct": 82.9,
+     "gap": 32.9
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 12,
+     "mean_conf_pct": 85.6,
+     "accuracy_pct": 66.7,
+     "gap": 19.0
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 401,
+     "mean_conf_pct": 98.6,
+     "accuracy_pct": 31.2,
+     "gap": 67.4
+    }
+   ],
+   "calibrated_by_point_worst_gap": 72.6,
+   "vote": {
+    "agree": {
+     "n": 414,
+     "right_pct": 32.1
+    },
+    "split": {
+     "n": 123,
+     "right_pct": 82.9
+    }
+   },
+   "reachable_pct": 90.5,
+   "rules_exact_pct": 53.3,
+   "verdict": {
+    "default_ok": false,
+    "checks": {
+     "beats rules alone": false,
+     "calibrated within 5 points (bands of 30+)": true
+    },
+    "budget_usd_per_1000": null,
+    "says": "not the default (fails: beats rules alone)"
+   }
+  },
+  {
+   "label": "alpha/names_only \u00b7 rules + vote:argon+hydrogen",
+   "kind": "system",
+   "set": "alpha/names_only",
+   "model": "vote:argon+hydrogen",
+   "n": 1682,
+   "exact_pct": 80.9,
+   "right_or_broader_pct": 81.4,
+   "rules_alone_exact_pct": 83.9,
+   "asked": 537,
+   "auto": {
+    "threshold": 0.9,
+    "n": 1134,
+    "pct": 67.4,
+    "right_pct": 98.2,
+    "wrong": 20,
+    "unverified": 9
+   },
+   "review": 548,
+   "wrong": 322,
+   "wrong_narrower_than_key": 65,
+   "exact_or_narrower_pct": 84.7,
+   "verified_pct": 84.1,
+   "auto_verified_pct": 99.2,
+   "top_wrong": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
     ],
     [
      "Htg Dmpr Cmnd 0-100",
@@ -4522,317 +5850,20 @@
      "Fan_Status",
      "Sensor",
      4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
     ]
    ],
-   "verdict": {
-    "says": "the whole system on this set"
-   }
-  },
-  {
-   "label": "alpha/names_only \u00b7 vote:argon+hydrogen",
-   "kind": "model",
-   "n": 1475,
-   "exact_pct": 57.3,
-   "right_or_broader_pct": 72.1,
-   "raw": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 16,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 18.8,
-     "gap": 31.2
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 1,
-     "mean_conf_pct": 75.2,
-     "accuracy_pct": 0.0,
-     "gap": 75.2
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 10,
-     "mean_conf_pct": 86.3,
-     "accuracy_pct": 70.0,
-     "gap": 16.3
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 95,
-     "mean_conf_pct": 98.6,
-     "accuracy_pct": 38.9,
-     "gap": 59.7
-    }
-   ],
-   "calibrated": [
-    {
-     "band": "0.0-0.2",
-     "n": 2,
-     "mean_conf_pct": 8.3,
-     "accuracy_pct": 50.0,
-     "gap": 41.7
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 118,
-     "mean_conf_pct": 36.7,
-     "accuracy_pct": 37.3,
-     "gap": 0.6
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 2,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
-    }
-   ],
-   "calls_per_1000": 168.1,
-   "usd_per_1000": 0.5,
-   "seconds_per_1000": 493.21,
-   "cost": {
-    "items": 1475,
-    "points": 1475,
-    "questions": 124,
-    "calls": 248,
-    "usd": 0.7375,
-    "seconds": 727.488,
-    "asked": 0,
-    "cached": 124,
-    "failed": 0,
-    "none": 2
-   },
-   "raw_worst_gap": 59.7,
-   "calibrated_worst_gap": 0.6,
-   "set": "alpha/names_only",
-   "model": "vote:argon+hydrogen",
-   "answered": 1473,
-   "questions_answered": 122,
-   "calibrated_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 2,
-     "mean_conf_pct": 8.3,
-     "accuracy_pct": 50.0,
-     "gap": 41.7
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 1468,
-     "mean_conf_pct": 37.4,
-     "accuracy_pct": 57.3,
-     "gap": 19.9
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 3,
-     "mean_conf_pct": 100.0,
-     "accuracy_pct": 100.0,
-     "gap": 0.0
-    }
-   ],
-   "raw_by_point": [
-    {
-     "band": "0.0-0.2",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 119,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 2.5,
-     "gap": 47.5
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 2,
-     "mean_conf_pct": 75.2,
-     "accuracy_pct": 0.0,
-     "gap": 75.2
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 58,
-     "mean_conf_pct": 87.7,
-     "accuracy_pct": 17.2,
-     "gap": 70.5
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 1294,
-     "mean_conf_pct": 99.2,
-     "accuracy_pct": 64.3,
-     "gap": 34.9
-    }
-   ],
-   "calibrated_by_point_worst_gap": 19.9,
-   "vote": {
-    "agree": {
-     "n": 1356,
-     "right_pct": 62.1
-    },
-    "split": {
-     "n": 119,
-     "right_pct": 2.5
-    }
-   },
-   "reachable_pct": 96.3,
-   "rules_exact_pct": 67.1,
-   "verdict": {
-    "default_ok": false,
-    "checks": {
-     "beats rules alone": false,
-     "calibrated within 5 points (bands of 30+)": true
-    },
-    "budget_usd_per_1000": null,
-    "says": "not the default (fails: beats rules alone)"
-   }
-  },
-  {
-   "label": "alpha/names_only \u00b7 rules + vote:argon+hydrogen",
-   "kind": "system",
-   "set": "alpha/names_only",
-   "model": "vote:argon+hydrogen",
-   "n": 1682,
-   "exact_pct": 62.4,
-   "right_or_broader_pct": 75.4,
-   "rules_alone_exact_pct": 71.0,
-   "asked": 1475,
-   "auto": {
-    "threshold": 0.9,
-    "n": 198,
-    "pct": 11.8,
-    "right_pct": 99.0,
-    "wrong": 2
-   },
-   "review": 1484,
-   "wrong": 632,
-   "wrong_narrower_than_key": 165,
-   "exact_or_narrower_pct": 72.2,
-   "top_wrong": [
+   "top_unverified": [
     [
      "Occupied status",
      "Occupancy_Status",
      "Occupancy_Command",
      138
-    ],
-    [
-     "Desired Airflow",
-     "Air_Flow_Setpoint",
-     "Discharge_Air_Flow_Setpoint",
-     105
-    ],
-    [
-     "Current Airflow",
-     "Air_Flow_Sensor",
-     "Discharge_Air_Flow_Sensor",
-     105
-    ],
-    [
-     "Heating Valve Signal",
-     "Valve_Position_Command",
-     "Valve_Command",
-     101
-    ],
-    [
-     "Htg Dmpr Cmnd 0-100",
-     "Damper_Position_Command",
-     "Damper_Command",
-     33
     ],
     [
      "Clg Dmpr Pos. %",
@@ -4851,6 +5882,30 @@
      "Command",
      "Damper_Command",
      4
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
     ]
    ],
    "verdict": {
@@ -4858,11 +5913,6 @@
    }
   }
  ],
- "skipped": [
-  {
-   "model": "fable",
-   "why": "fable: not enabled on this GCP project (Point \u2192 class: every model failed: fable: Claude Fable 5.2: HTTP 403: Error code: 403 - [{'error': {'code': 403, 'messag)"
-  }
- ],
- "calibration_after": "point_class@10"
+ "skipped": [],
+ "calibration_after": "point_class@11"
 }
