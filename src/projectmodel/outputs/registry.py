@@ -25,7 +25,7 @@ Rules every builder keeps (plan-delivery §2.3: nothing unconfirmed ships unmark
     - `unconfirmed` counts those facts; the page shows it and links to Review;
     - rejected facts never appear.
 
-A planned output (D3, D8 until they register) shows as a "not built yet" card from PLANNED.
+A planned output shows as a "not built yet" card from PLANNED until its package registers one.
 """
 from __future__ import annotations
 
@@ -102,14 +102,7 @@ class Planned:
     wave: str
 
 
-PLANNED = [
-    Planned("D3", "Point schedule, I/O plan and controllers to order", "Estimate and I/O",
-            "Every point each unit needs, packed into controllers, with the controllers and modules to order.",
-            ("csv", "xlsx", "pdf"), "being built now (wave 5)"),
-    Planned("D8", "Niagara package", "Tool imports",
-            "Tags and hierarchy for an existing station, then a new station skeleton (.bog).",
-            ("csv", "bog"), "wave 6"),
-]
+PLANNED: list[Planned] = []   # every delivery package's outputs are registered
 
 _REGISTRY: dict[str, Output] = {}
 _loaded = False
