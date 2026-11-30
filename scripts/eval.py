@@ -9,6 +9,7 @@ and the bake-off verdict (§6.4). Results go to reports/eval/<job>.json.
     .venv/bin/python scripts/eval.py all --fit               # recompute every job's calibration, in order
     .venv/bin/python scripts/eval.py learning                # the learning loop on Alpha (scripts/learning_loop.py)
     .venv/bin/python scripts/eval.py sequence_read --models argon hydrogen --fit   # sequences vs the hand-built key
+    .venv/bin/python scripts/eval.py sequence_read --fresh   # a new run: ask again, not the logged answers
     .venv/bin/python scripts/eval.py point_bind --models argon hydrogen --fit      # binding on Troop D's variations
     .venv/bin/python scripts/eval.py agent --models argon    # the agent's question set on Troop D (scoring/agent.py)
     .venv/bin/python scripts/eval.py point_class --models argon hydrogen vote   # two models vote (ai/jobs.run_vote)
@@ -78,7 +79,7 @@ def main() -> int:
                          "contender)")
     ap.add_argument("--fit", action="store_true", help="store the calibration fitted on all dev items")
     ap.add_argument("--fresh", action="store_true",
-                    help="point_schedule, sketch_read: ask the models again, not the saved answers")
+                    help="point_schedule, sketch_read, sequence_read: ask the models again, not the saved answers")
     ap.add_argument("--budget", type=float, default=None,
                     help="bake-off budget, USD per 1,000 items (default: PM_BUDGET_USD_PER_1000, else no limit; "
                          "cost is always reported)")
@@ -97,7 +98,8 @@ def main() -> int:
         return 0
     for job in ORDER if args.job == "all" else [] if args.job in ("accuracy", D3, D10) else [args.job]:
         r = ev.evaluate(job, args.sets if args.job != "all" else None, args.models, store=store, fit=args.fit,
-                        budget=budget, max_questions=args.max_questions)
+                        budget=budget, max_questions=args.max_questions,
+                        **({"fresh": True} if args.fresh and job == "sequence_read" else {}))
         ev.print_report(r)
         print(f"\n  -> {ev.write_report(r).relative_to(ROOT)}")
     if args.job in ("all", D3):

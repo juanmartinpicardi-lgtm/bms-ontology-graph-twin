@@ -4,11 +4,9 @@
  "auto_target_pct": 98.0,
  "summary": {
   "jobs": 23,
-  "meet_floor": 22,
+  "meet_floor": 23,
   "auto_meets_target": 23,
-  "below": [
-   "sequence_read"
-  ]
+  "below": []
  },
  "blockers": [],
  "jobs": [
@@ -447,74 +445,81 @@
     "vote:argon+hydrogen",
     "vote:argon+hydrogen either",
     "vote:opus+argon",
-    "vote:opus+argon either"
+    "vote:opus+argon either",
+    "vote:opus+hydrogen",
+    "vote:opus+hydrogen either"
    ],
-   "machine_pct": 84.9,
-   "rules_alone_pct": 29.9,
+   "machine_pct": 98.5,
+   "rules_alone_pct": 31.8,
    "floor_pct": 85.0,
-   "meets_floor": false,
+   "meets_floor": true,
    "auto": {
     "n": 0,
     "right_pct": null,
     "note": "capped below auto-accept: a person confirms every answer",
     "top_band": {
-     "n": 57,
-     "right_pct": 96.5
+     "n": 87,
+     "right_pct": 98.9
     }
    },
    "auto_target_pct": 98.0,
    "auto_meets_target": true,
-   "status": "below",
-   "why": [
-    "Found 86.6% of the key's relations, 83.3% of what it proposed is in the key (troop_d \u00b7 hydrogen + rules). The key is hand-built from five Troop D sequences (67 required relations): one relation is 1.5 points, and the same model's answers move F1 by 2 to 3 points between runs.",
-    "The vote (vote:argon+hydrogen) keeps only relations both models give: precision 90.0%, found 79.1%. Keeping either model's relations finds more and is right less often."
-   ],
-   "closes": [
-    "More keyed sequences from real projects (a bigger key makes the number trustworthy)."
-   ],
-   "found_pct": 86.6,
-   "precision_pct": 83.3,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "found_pct": 98.5,
+   "precision_pct": 98.6,
    "rows": {
     "opus": {
-     "f1": 79.4,
-     "found_pct": 76.1,
-     "precision_pct": 82.9
+     "f1": 93.6,
+     "found_pct": 92.5,
+     "precision_pct": 94.7
     },
     "argon": {
-     "f1": 78.6,
-     "found_pct": 83.6,
-     "precision_pct": 74.2
+     "f1": 95.3,
+     "found_pct": 97.0,
+     "precision_pct": 93.7
     },
     "hydrogen": {
-     "f1": 84.9,
-     "found_pct": 86.6,
-     "precision_pct": 83.3
+     "f1": 98.5,
+     "found_pct": 98.5,
+     "precision_pct": 98.6
     },
     "vote:opus+argon": {
-     "f1": 80.0,
-     "found_pct": 74.6,
-     "precision_pct": 86.2
+     "f1": 94.5,
+     "found_pct": 89.6,
+     "precision_pct": 100.0
     },
     "vote:opus+argon either": {
-     "f1": 78.2,
-     "found_pct": 85.1,
-     "precision_pct": 72.3
+     "f1": 93.8,
+     "found_pct": 98.5,
+     "precision_pct": 89.5
     },
     "vote:argon+hydrogen": {
-     "f1": 84.2,
-     "found_pct": 79.1,
-     "precision_pct": 90.0
+     "f1": 97.8,
+     "found_pct": 97.0,
+     "precision_pct": 98.6
     },
     "vote:argon+hydrogen either": {
-     "f1": 80.0,
+     "f1": 96.1,
+     "found_pct": 98.5,
+     "precision_pct": 93.8
+    },
+    "vote:opus+hydrogen": {
+     "f1": 95.3,
      "found_pct": 91.0,
-     "precision_pct": 71.3
+     "precision_pct": 100.0
+    },
+    "vote:opus+hydrogen either": {
+     "f1": 96.2,
+     "found_pct": 98.5,
+     "precision_pct": 94.0
     }
    },
    "before_opus": {
     "machine_pct": 84.9,
-    "machine_now_pct": 84.9,
-    "change_pts": 0.0,
+    "machine_now_pct": 98.5,
+    "change_pts": 13.6,
     "best": "troop_d \u00b7 hydrogen + rules",
     "best_now": "troop_d \u00b7 hydrogen + rules",
     "auto": {
@@ -529,20 +534,21 @@
     }
    },
    "opus": {
-    "opus_best": "vote:opus+argon",
-    "opus_pct": 80.0,
+    "opus_best": "vote:opus+hydrogen",
+    "opus_pct": 95.3,
     "gemini_best": "hydrogen",
-    "gemini_pct": 84.9,
+    "gemini_pct": 98.5,
     "switch": false,
     "default_today": "hydrogen",
     "keep": "hydrogen",
-    "says": "Keep hydrogen: vote:opus+argon scores 80.0, hydrogen 84.9.",
+    "says": "Keep hydrogen: vote:opus+hydrogen scores 95.3, hydrogen 98.5.",
     "rows": {
-     "opus": 79.4,
-     "vote:opus+argon": 80.0,
-     "argon": 78.6,
-     "hydrogen": 84.9,
-     "vote:argon+hydrogen": 84.2
+     "opus": 93.6,
+     "vote:opus+argon": 94.5,
+     "vote:opus+hydrogen": 95.3,
+     "argon": 95.3,
+     "hydrogen": 98.5,
+     "vote:argon+hydrogen": 97.8
     }
    }
   },
@@ -1833,13 +1839,15 @@
     "vote:argon+hydrogen": 0.5106
    },
    "sequence_read": {
-    "opus": 0.3148,
-    "argon": 0.2494,
-    "hydrogen": 0.1634,
-    "vote:opus+argon": 0.5643,
-    "vote:opus+argon either": 0.5643,
-    "vote:argon+hydrogen": 0.4129,
-    "vote:argon+hydrogen either": 0.4129
+    "opus": 0.2828,
+    "argon": 0.1972,
+    "hydrogen": 0.1606,
+    "vote:opus+argon": 0.48,
+    "vote:opus+argon either": 0.48,
+    "vote:argon+hydrogen": 0.3578,
+    "vote:argon+hydrogen either": 0.3578,
+    "vote:opus+hydrogen": 0.4434,
+    "vote:opus+hydrogen either": 0.4434
    },
    "plan_meaning": {
     "opus": 0.2193,
@@ -1857,13 +1865,15 @@
    }
   },
   "setup_per_building": {
-   "argon": 0.5308,
-   "hydrogen": 0.4571,
-   "opus": 0.7843,
-   "vote:argon+hydrogen": 0.8293,
-   "vote:argon+hydrogen either": 0.6943,
-   "vote:opus+argon": 1.1446,
-   "vote:opus+argon either": 1.0338
+   "argon": 0.4786,
+   "hydrogen": 0.4543,
+   "opus": 0.7523,
+   "vote:argon+hydrogen": 0.7742,
+   "vote:argon+hydrogen either": 0.6392,
+   "vote:opus+argon": 1.0603,
+   "vote:opus+argon either": 0.9495,
+   "vote:opus+hydrogen": 0.9129,
+   "vote:opus+hydrogen either": 0.9129
   },
   "note": "Troop D's setup: point classes, sequences, and one building's floor plans. A vote costs both of its models; for the floor plans (no vote) it counts the dearer member."
  },

@@ -157,21 +157,26 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("plan_meaning", "Floor plans: meaning", "argon", ("hydrogen",), ("opus",), prompt="plan_meaning",
         schema=PLAN_MEANING_SCHEMA, check=_check_plan_meaning, max_tokens=16000, effort="low", status="built",
         people="Answer asks"),
-    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md): Hydrogen 100% of 397 values, Opus 98.7, Argon 90.4.
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # Hydrogen 100% of 397 values, Opus 98.7, Argon 90.4.
     Job("schedule_layout", "Schedules: draft a layout per firm", "hydrogen", ("argon",), ("opus",),
         prompt="schedule_layout", schema=_io.SCHEDULE_LAYOUT_SCHEMA, check=_io.check_schedule_layout,
         max_tokens=3000, effort="low", status="built", people="Approve the layout"),
-    # Hydrogen: best on the Troop D bake-off (F1 84.9 vs Opus 79.4 and Argon 78.6, 2026-11-29), escalating to Opus
-    # when its answer fails the checks; Argon stands in when neither answers. Schema and check: intake/sequence_ai.py.
+    # Hydrogen: best on the Troop D bake-off. Prompt v2 with whole sections (2026-11-30), three fresh runs: F1 93.6,
+    # 98.5, 98.5, against Opus 92.4/92.1/93.6, Argon 91.2/92.1/95.3 and the best vote (Argon + Hydrogen) 94.1/96.2/97.8
+    # at twice the cost. Escalates to Opus when its answer fails the checks; Argon stands in when neither answers.
+    # Schema and check: intake/sequence_ai.py.
     Job("sequence_read", "Sequences", "hydrogen", ("argon",), ("opus",), prompt="sequence_read",
         schema=_sequence_ai.SCHEMA, check=_sequence_ai.check, max_tokens=32000, effort="low", status="built",
         people="Confirm the logic"),
-    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md): a three-way tie at 100% of 138 riser items; Hydrogen is the
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # a three-way tie at 100% of 138 riser items; Hydrogen is the
     # cheapest ($0.06 a page set against Argon's $0.07 and Opus's $0.10). 16k tokens: 8k cut its riser off.
     Job("submittal_read", "Controls submittal", "hydrogen", ("argon",), ("opus",), prompt="submittal_read",
         schema=_io.SUBMITTAL_READ_SCHEMA, check=_io.check_submittal_read, max_tokens=16000, effort="low",
         status="built", people="Answer asks"),
-    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md): a three-way tie at 100% of 72 fields; Hydrogen is the cheapest.
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # a three-way tie at 100% of 72 fields; Hydrogen is the cheapest.
     Job("bms_headers", "BMS export: unknown headers", "hydrogen", ("argon",), ("opus",), prompt="bms_headers",
         schema=_io.BMS_HEADERS_SCHEMA, check=_io.check_bms_headers, max_tokens=2000, effort="low", status="built"),
     # Argon (live: right class on the sample point, 4.7 s, $0.0023 a point vs Hydrogen's 17 s, $0.0037); the setup's
@@ -179,7 +184,8 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("point_class", "Point → class", "argon", (), ("opus",), prompt="point_class", schema=POINT_CLASS_SCHEMA,
         check=_check_point_class, max_tokens=1000, effort="low", status="built",
         people="Review below the threshold"),
-    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md): a three-way tie at 100% of 83 units; Opus is the cheapest
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # a three-way tie at 100% of 83 units; Opus is the cheapest
     # here ($0.0025 a question: short answers) and the fastest.
     Job("same_unit", "Same unit across documents", "opus", ("argon",), ("hydrogen",), prompt="same_unit",
         schema=_io.PICK_SCHEMA, check=_io.check_pick, max_tokens=1000, effort="low", status="built",
@@ -189,7 +195,8 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("point_bind", "Point binding: submittal point to BMS object", "argon", ("hydrogen",), ("opus",),
         prompt="point_bind", schema=POINT_BIND_SCHEMA, check=_check_point_bind, max_tokens=1000, effort="low",
         status="built", people="Confirm below the threshold"),
-    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md): Argon 99.6% of 445 options, Opus and Hydrogen 99.3.
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # Argon 99.6% of 445 options, Opus and Hydrogen 99.3.
     Job("equipment_variant", "Equipment 3D: pick the variant", "argon", ("hydrogen",), ("opus",),
         prompt="equipment_variant", schema=_io.VARIANT_SCHEMA, check=_io.check_variant, max_tokens=1500,
         effort="low", status="built"),
@@ -207,18 +214,21 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("name_resolve", "Name to entity, when rules are ambiguous", "hydrogen", ("argon",), ("opus",),
         prompt="name_resolve", schema=_io.PICK_SCHEMA, check=_io.check_pick, max_tokens=1000, effort="low",
         status="built"),
-    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md): a three-way tie at 100% of 21 questions; Hydrogen is the
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # a three-way tie at 100% of 21 questions; Hydrogen is the
     # cheapest.
     Job("snapshot_question", "Snapshot and photo questions", "hydrogen", ("argon",), ("opus",),
         prompt="snapshot_question", schema=_io.SNAPSHOT_SCHEMA, check=_io.check_snapshot, max_tokens=2000,
         effort="low", status="built"),
     # Any file a person gives (fileread.py reads it): the knowledge it teaches, each item quoting the file, for the
     # person to confirm (file_ai.py); and what a project document is, for the Documentation page.
-    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md): Argon 91.5%, Hydrogen 89.0, Opus 83.3 (Troop D's submittal).
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # Argon 91.5%, Hydrogen 89.0, Opus 83.3 (Troop D's submittal).
     Job("knowledge_extract", "Knowledge from any file", "argon", ("hydrogen",), ("opus",), prompt="knowledge_extract",
         schema=_file_ai.KNOWLEDGE_SCHEMA, check=_file_ai.check_knowledge, max_tokens=8000, effort="low",
         status="built", people="Confirm each rule and note"),
-    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md): Hydrogen and Opus 100% of 19 files, Argon 94.7; Hydrogen is
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # Hydrogen and Opus 100% of 19 files, Argon 94.7; Hydrogen is
     # the cheaper.
     Job("document_digest", "Documents: what a file is", "hydrogen", ("argon",), ("opus",), prompt="document_digest",
         schema=_file_ai.DIGEST_SCHEMA, check=_file_ai.check_digest, max_tokens=3000, effort="low", status="built",
