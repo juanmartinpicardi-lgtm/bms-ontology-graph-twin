@@ -24,6 +24,8 @@ const STATUS: Record<Sketch["status"], [string, string]> = {
 };
 const REL: Record<string, string> = { feeds: "feeds", hasPart: "part of", isOnNetwork: "on network", controls: "controls" };
 const ORIGIN: Record<string, string> = { upload: "uploaded", photo: "photo", drawn: "drawn here", example: "test set" };
+// The drawing pad's own pixels: ink on paper, like a scan. Image content, not a page colour, so not a token.
+const PAPER = "rgb(255,255,255)", INK = "rgb(17,17,17)";
 
 // One item of the sketch, before or after it went to Review.
 type Item = {
@@ -113,7 +115,7 @@ export function Sketches() {
     <div className="page">
       <div className="page-head">
         <div className="grow">
-          <h2 style={{ fontSize: 18 }}>Sketches</h2>
+          <h1>Sketches</h1>
           <p>
             A hand sketch, single line or riser becomes units and links. Nothing goes into the graph until a person
             confirms it: each one waits here and in Review, with where on the image it was read.
@@ -226,7 +228,7 @@ function DrawPad({ busy, onDone }: { busy: boolean; onDone: (b: Blob, name: stri
   const drawing = useRef(false);
   const [dirty, setDirty] = useState(false);
   const ctx = () => ref.current!.getContext("2d")!;
-  const clear = () => { const c = ctx(); c.fillStyle = "#ffffff"; c.fillRect(0, 0, W, H); setDirty(false); undo.current = []; };
+  const clear = () => { const c = ctx(); c.fillStyle = PAPER; c.fillRect(0, 0, W, H); setDirty(false); undo.current = []; };
   useEffect(clear, []); // eslint-disable-line react-hooks/exhaustive-deps
   const at = (e: React.PointerEvent) => {
     const r = ref.current!.getBoundingClientRect();
@@ -239,14 +241,14 @@ function DrawPad({ busy, onDone }: { busy: boolean; onDone: (b: Blob, name: stri
     setDirty(true);
     const c = ctx();
     if (tool === "text") {
-      c.fillStyle = "#111111";
+      c.fillStyle = INK;
       c.font = "28px 'Bradley Hand', 'Noteworthy', 'Comic Sans MS', cursive";
       c.fillText(text, x, y);
       return;
     }
     drawing.current = true;
     (e.target as Element).setPointerCapture(e.pointerId);
-    c.strokeStyle = tool === "eraser" ? "#ffffff" : "#111111";
+    c.strokeStyle = tool === "eraser" ? PAPER : INK;
     c.lineWidth = tool === "eraser" ? 28 : 3;
     c.lineCap = "round"; c.lineJoin = "round";
     c.beginPath(); c.moveTo(x, y);
@@ -278,8 +280,8 @@ function DrawPad({ busy, onDone }: { busy: boolean; onDone: (b: Blob, name: stri
       </div>
       <div className="xs mute">Draw boxes or circles for units, write their tags (CH-1, CHWP-1, AHU-1, VAV-1), and lines between them. Arrows give the direction of flow.</div>
       <canvas ref={ref} width={W} height={H} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up}
-        style={{ width: "100%", aspectRatio: `${W} / ${H}`, border: "1px solid var(--line-strong)", borderRadius: 4, touchAction: "none",
-          cursor: tool === "text" ? "text" : "crosshair", background: "#ffffff" }} />
+        style={{ width: "100%", aspectRatio: `${W} / ${H}`, border: "1px solid var(--line-strong)", borderRadius: "var(--r)", touchAction: "none",
+          cursor: tool === "text" ? "text" : "crosshair" }} />
     </div>
   );
 }
@@ -334,7 +336,7 @@ function SketchView({ s, base, project, onChange, onGone }: {
   return (
     <div className="col" style={{ gap: 12 }}>
       <div className="row" style={{ gap: 10, alignItems: "baseline" }}>
-        <h3 style={{ fontSize: 15, fontWeight: 500 }}>{s.name}</h3>
+        <h3>{s.name}</h3>
         <span className={`badge ${STATUS[s.status][0]}`}>{STATUS[s.status][1]}</span>
         <span className="xs mute">{t.title || t.kind?.replace(/_/g, " ")}{t.read ? ` · read by ${t.read.model} in ${t.read.latency_s.toFixed(0)} s, $${t.read.cost_usd.toFixed(3)}` : ""} · {fmtWhen(s.created_at)}</span>
         <span className="grow" />
@@ -465,14 +467,14 @@ function SketchImage({ src, w, h, items, sel, onSel }: { src: string; w: number;
   const cur = items.find((i) => i.key === sel);
   return (
     <div style={{ position: "relative", lineHeight: 0, borderTop: "1px solid var(--line)" }}>
-      <img src={src} alt="The sketch" style={{ width: "100%", display: "block", background: "#fff" }} />
+      <img src={src} alt="The sketch" style={{ width: "100%", display: "block" }} />
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
         {units.map((i) => {
           const [x0, y0, x1, y1] = i.region!;
           const on = i.key === sel;
           return (
             <rect key={i.key} x={x0 * W} y={y0 * H} width={(x1 - x0) * W} height={(y1 - y0) * H} rx={4}
-              fill={on ? "rgba(20,120,212,0.12)" : "transparent"} stroke={on ? "var(--accent)" : "var(--violet)"}
+              fill={on ? "var(--accent-soft)" : "transparent"} stroke={on ? "var(--accent)" : "var(--violet)"}
               strokeOpacity={on ? 1 : 0.35} strokeWidth={on ? 3 : 1.5} vectorEffect="non-scaling-stroke"
               style={{ cursor: "pointer" }} onClick={() => onSel(on ? null : i.key)}>
               <title>{i.label} · {i.sub}</title>
@@ -482,7 +484,7 @@ function SketchImage({ src, w, h, items, sel, onSel }: { src: string; w: number;
         {cur && cur.kind === "link" && cur.region && (() => {
           const [x0, y0, x1, y1] = cur.region;
           return <rect x={x0 * W} y={y0 * H} width={Math.max((x1 - x0) * W, 6)} height={Math.max((y1 - y0) * H, 6)} rx={4}
-            fill="rgba(20,120,212,0.12)" stroke="var(--accent)" strokeWidth={3} vectorEffect="non-scaling-stroke" />;
+            fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth={3} vectorEffect="non-scaling-stroke" />;
         })()}
       </svg>
     </div>
