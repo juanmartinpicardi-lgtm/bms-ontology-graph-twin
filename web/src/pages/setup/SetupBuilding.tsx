@@ -88,7 +88,7 @@ export function SetupBuilding() {
 function Map({ lat, lng }: { lat: number; lng: number }) {
   const d = 0.004;
   const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d * 1.6},${lat - d},${lng + d * 1.6},${lat + d}&layer=mapnik&marker=${lat},${lng}`;
-  return <iframe title="Map" src={src} style={{ width: "100%", height: 300, border: 0, borderRadius: 10, background: "var(--sunken)" }} loading="lazy" />;
+  return <iframe title="Map" src={src} style={{ width: "100%", height: 300, border: 0, borderRadius: "var(--r)", background: "var(--sunken)" }} loading="lazy" />;
 }
 
 function Locate({ b, base, onDone }: { b: Building; base: string; onDone: (b: Building) => void }) {
@@ -175,7 +175,7 @@ function DocStep({ b, s, base, slug, set, refresh, next }: {
   return (
     <div className="col" style={{ gap: 16 }}>
       <div>
-        <div className="xs mute" style={{ textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600 }}>Step {s.n}</div>
+        <div className="xs mute" style={{ textTransform: "uppercase", letterSpacing: "var(--track-caps)", fontWeight: 500 }}>Step {s.n}</div>
         <h2>{s.title}</h2>
         <p className="mute small" style={{ maxWidth: 720 }}>{s.ask}{/[.?!]$/.test(s.ask.trim()) ? "" : "."} It looks for {s.looks_for}; it builds {s.builds}.</p>
         {s.needs.length > 0 && <p className="xs mute">Reads best after: {s.needs.join(", ")}.</p>}

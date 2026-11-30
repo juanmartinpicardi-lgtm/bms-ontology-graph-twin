@@ -1,0 +1,603 @@
+{
+ "job": "point_schedule",
+ "date": "2026-11-30",
+ "set": "troop_d",
+ "floor_pct": 85.0,
+ "models": [
+  "opus",
+  "argon"
+ ],
+ "vote": true,
+ "rules_only": {
+  "points": {
+   "truth": 847,
+   "predicted": 829,
+   "right": 829,
+   "recall_pct": 97.9,
+   "precision_pct": 100.0,
+   "io_type_agreement_pct": 100.0
+  },
+  "all_types_meet_floor": false,
+  "per_unit_type": {
+   "ahu": {
+    "truth": 54,
+    "predicted": 41,
+    "right": 41,
+    "recall_pct": 75.9,
+    "precision_pct": 100.0,
+    "meets_floor": false
+   },
+   "chiller": {
+    "truth": 24,
+    "predicted": 24,
+    "right": 24,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "ef": {
+    "truth": 16,
+    "predicted": 12,
+    "right": 12,
+    "recall_pct": 75.0,
+    "precision_pct": 100.0,
+    "meets_floor": false
+   },
+   "fvav": {
+    "truth": 270,
+    "predicted": 270,
+    "right": 270,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "pump": {
+    "truth": 8,
+    "predicted": 8,
+    "right": 8,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "split": {
+    "truth": 12,
+    "predicted": 12,
+    "right": 12,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "system": {
+    "truth": 7,
+    "predicted": 6,
+    "right": 6,
+    "recall_pct": 85.7,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "vav": {
+    "truth": 209,
+    "predicted": 209,
+    "right": 209,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "vave": {
+    "truth": 247,
+    "predicted": 247,
+    "right": 247,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   }
+  },
+  "bands": {
+   "0.9 and above (auto-accepted)": {
+    "rows": 722,
+    "right": 722,
+    "accuracy_pct": 100.0
+   },
+   "0.75 to 0.9": {
+    "rows": 95,
+    "right": 95,
+    "accuracy_pct": 100.0
+   },
+   "0.5 to 0.75": {
+    "rows": 12,
+    "right": 12,
+    "accuracy_pct": 100.0
+   },
+   "below 0.5": {
+    "rows": 0,
+    "right": 0,
+    "accuracy_pct": null
+   }
+  },
+  "by_source": {
+   "diagram": {
+    "rows": 95,
+    "right": 95,
+    "precision_pct": 100.0
+   },
+   "sequence": {
+    "rows": 473,
+    "right": 473,
+    "precision_pct": 100.0
+   },
+   "template": {
+    "rows": 261,
+    "right": 261,
+    "precision_pct": 100.0
+   }
+  },
+  "misses": [
+   {
+    "kind": "ahu",
+    "class": "Fan_Status",
+    "units": 1,
+    "missing": 9,
+    "example": "AHU01"
+   },
+   {
+    "kind": "ef",
+    "class": "Fan_Speed_Command",
+    "units": 2,
+    "missing": 2,
+    "example": "EF-LAB1"
+   },
+   {
+    "kind": "ef",
+    "class": "Exhaust_Air_Flow_Sensor",
+    "units": 2,
+    "missing": 2,
+    "example": "EF-LAB1"
+   },
+   {
+    "kind": "ahu",
+    "class": "Start_Stop_Command",
+    "units": 1,
+    "missing": 1,
+    "example": "AHU01"
+   },
+   {
+    "kind": "ahu",
+    "class": "Fan_Speed_Command",
+    "units": 1,
+    "missing": 1,
+    "example": "AHU01"
+   },
+   {
+    "kind": "ahu",
+    "class": "Supply_Air_Flow_Sensor",
+    "units": 1,
+    "missing": 1,
+    "example": "AHU01"
+   },
+   {
+    "kind": "ahu",
+    "class": "Damper_Position_Command",
+    "units": 1,
+    "missing": 1,
+    "example": "AHU01"
+   },
+   {
+    "kind": "system",
+    "class": "Setpoint",
+    "units": 1,
+    "missing": 1,
+    "example": "CHW SYSTEM"
+   }
+  ],
+  "extras": [],
+  "suggestions": {
+   "rows": 0,
+   "in_key": 0
+  }
+ },
+ "rules_only_lowest_pct": 75.0,
+ "estimate": {
+  "points": {
+   "truth": 847,
+   "predicted": 848,
+   "right": 846,
+   "recall_pct": 99.9,
+   "precision_pct": 99.8,
+   "io_type_agreement_pct": 100.0
+  },
+  "all_types_meet_floor": true,
+  "per_unit_type": {
+   "ahu": {
+    "truth": 54,
+    "predicted": 54,
+    "right": 54,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "chiller": {
+    "truth": 24,
+    "predicted": 26,
+    "right": 24,
+    "recall_pct": 100.0,
+    "precision_pct": 92.3,
+    "meets_floor": true
+   },
+   "ef": {
+    "truth": 16,
+    "predicted": 16,
+    "right": 16,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "fvav": {
+    "truth": 270,
+    "predicted": 270,
+    "right": 270,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "pump": {
+    "truth": 8,
+    "predicted": 8,
+    "right": 8,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "split": {
+    "truth": 12,
+    "predicted": 12,
+    "right": 12,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "system": {
+    "truth": 7,
+    "predicted": 6,
+    "right": 6,
+    "recall_pct": 85.7,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "vav": {
+    "truth": 209,
+    "predicted": 209,
+    "right": 209,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   },
+   "vave": {
+    "truth": 247,
+    "predicted": 247,
+    "right": 247,
+    "recall_pct": 100.0,
+    "precision_pct": 100.0,
+    "meets_floor": true
+   }
+  },
+  "bands": {
+   "0.9 and above (auto-accepted)": {
+    "rows": 722,
+    "right": 722,
+    "accuracy_pct": 100.0
+   },
+   "0.75 to 0.9": {
+    "rows": 114,
+    "right": 112,
+    "accuracy_pct": 98.2
+   },
+   "0.5 to 0.75": {
+    "rows": 12,
+    "right": 12,
+    "accuracy_pct": 100.0
+   },
+   "below 0.5": {
+    "rows": 0,
+    "right": 0,
+    "accuracy_pct": null
+   }
+  },
+  "by_source": {
+   "diagram": {
+    "rows": 95,
+    "right": 95,
+    "precision_pct": 100.0
+   },
+   "model": {
+    "rows": 19,
+    "right": 17,
+    "precision_pct": 89.5
+   },
+   "sequence": {
+    "rows": 473,
+    "right": 473,
+    "precision_pct": 100.0
+   },
+   "template": {
+    "rows": 261,
+    "right": 261,
+    "precision_pct": 100.0
+   }
+  },
+  "misses": [
+   {
+    "kind": "system",
+    "class": "Setpoint",
+    "units": 1,
+    "missing": 1,
+    "example": "CHW SYSTEM"
+   }
+  ],
+  "extras": [
+   {
+    "class": "Run_Status",
+    "source": "model",
+    "rows": 2,
+    "example": "CH01a"
+   }
+  ],
+  "suggestions": {
+   "rows": 12,
+   "in_key": 1,
+   "examples": [
+    {
+     "class": "Setpoint",
+     "source": "model",
+     "rows": 3,
+     "example": "CHW-PLANT"
+    },
+    {
+     "class": "Entering_Chilled_Water_Temperature_Sensor",
+     "source": "model",
+     "rows": 2,
+     "example": "CH01a"
+    },
+    {
+     "class": "Leaving_Chilled_Water_Temperature_Sensor",
+     "source": "model",
+     "rows": 2,
+     "example": "CH01a"
+    },
+    {
+     "class": "Chilled_Water_Differential_Pressure_Sensor",
+     "source": "model",
+     "rows": 2,
+     "example": "CWP01"
+    },
+    {
+     "class": "Air_Temperature_Sensor",
+     "source": "model",
+     "rows": 1,
+     "example": "AHU01"
+    },
+    {
+     "class": "Mixed_Air_Temperature_Sensor",
+     "source": "model",
+     "rows": 1,
+     "example": "AHU01"
+    },
+    {
+     "class": "Mixed_Air_Temperature_Setpoint",
+     "source": "model",
+     "rows": 1,
+     "example": "AHU01"
+    }
+   ]
+  },
+  "controllers": {
+   "riser": 65,
+   "ours": 65,
+   "diff_pct": 0.0,
+   "within_10_pct": true,
+   "riser_incl_third_party": 67,
+   "ours_incl_third_party": 67,
+   "profile": "jci-metasys"
+  }
+ },
+ "estimate_lowest_pct": 85.7,
+ "as_built": {
+  "points": {
+   "truth": 847,
+   "predicted": 847,
+   "right": 816,
+   "recall_pct": 96.3,
+   "precision_pct": 96.3,
+   "io_type_agreement_pct": 99.9
+  },
+  "lowest_pct": 28.6
+ },
+ "plan": {
+  "profile": "jci-metasys",
+  "profile_label": "Johnson Controls Metasys (FAC, IOM, VMA)",
+  "contractor": "Johnson Controls",
+  "points": 848,
+  "points_by_type": {
+   "AI": 246,
+   "AO": 108,
+   "AV": 286,
+   "BI": 44,
+   "BO": 72,
+   "BV": 58,
+   "MV": 2,
+   "NET": 32
+  },
+  "wired_points": 470,
+  "controllers": {
+   "terminal": 56,
+   "ahu": 1,
+   "remote_io": 6,
+   "plant": 1
+  },
+  "modules": 3,
+  "gateways": 1,
+  "spare_by_type": {
+   "AI": 5,
+   "AO": 6,
+   "BI": 9,
+   "BO": 8
+  },
+  "spare_pct": 10,
+  "network_devices": 65,
+  "third_party_devices": 2,
+  "trunk": {
+   "kind": "mstp",
+   "label": "BACnet MS/TP",
+   "max_devices": 32,
+   "devices": 67,
+   "trunks": 3
+  },
+  "supervisory": {
+   "existing": true,
+   "model": "Metasys network engine (NAE/SNE)"
+  },
+  "unplaced": 0,
+  "open_profiles": [
+   "jci-vma1930"
+  ]
+ },
+ "order": [
+  {
+   "item": "MS-FAC4911-0",
+   "profile": "jci-fac4911",
+   "manufacturer": "Johnson Controls",
+   "role": "ahu",
+   "qty": 1,
+   "for": [
+    "AHU01"
+   ]
+  },
+  {
+   "item": "MS-FAC2611-0",
+   "profile": "jci-fac2611",
+   "manufacturer": "Johnson Controls",
+   "role": "plant",
+   "qty": 1,
+   "for": [
+    "CH01a",
+    "CH01b",
+    "CHW-PLANT"
+   ]
+  },
+  {
+   "item": "MS-VMA1930-0",
+   "profile": "jci-vma1930",
+   "manufacturer": "Johnson Controls",
+   "role": "terminal",
+   "qty": 56,
+   "for": [
+    "VAV01",
+    "VAV02",
+    "VAV03",
+    "VAV04",
+    "VAV05",
+    "VAV06",
+    "VAV07",
+    "VAV08",
+    "VAV09",
+    "VAV10",
+    "VAV11",
+    "VAV12",
+    "VAV13",
+    "VAV14",
+    "VAV15",
+    "VAV16",
+    "VAV17",
+    "VAV18",
+    "VAV19",
+    "VAVE01",
+    "VAVE02",
+    "VAVE03",
+    "VAVE04",
+    "VAVE05",
+    "VAVE06",
+    "VAVE07",
+    "VAVE08",
+    "VAVE09",
+    "VAVE10",
+    "VAVE11",
+    "VAVE12",
+    "VAVE13",
+    "VAVE14",
+    "VAVE15",
+    "VAVE16",
+    "VAVE17",
+    "VAVE18",
+    "VAVE19",
+    "FVAV01",
+    "FVAV02",
+    "FVAV03",
+    "FVAV04",
+    "FVAV05",
+    "FVAV06",
+    "FVAV07",
+    "FVAV08",
+    "FVAV09",
+    "FVAV10",
+    "FVAV11",
+    "FVAV12",
+    "FVAV13",
+    "FVAV14",
+    "FVAV15",
+    "FVAV16",
+    "FVAV17",
+    "FVAV18"
+   ]
+  },
+  {
+   "item": "MS-IOM4711-0",
+   "profile": "jci-iom4711",
+   "manufacturer": "Johnson Controls",
+   "role": "remote_io",
+   "qty": 6,
+   "for": [
+    "CWP01",
+    "CWP02",
+    "EF-CONT",
+    "EF-LAB-1",
+    "EF-LAB-2",
+    "EF-RR"
+   ]
+  },
+  {
+   "item": "MS-IOM4711-0",
+   "profile": "jci-iom4711",
+   "manufacturer": "Johnson Controls",
+   "role": "module",
+   "qty": 3,
+   "for": [
+    "AHU01"
+   ]
+  },
+  {
+   "item": "BACnet gateway from the unit's maker",
+   "profile": "",
+   "manufacturer": "",
+   "role": "gateway",
+   "qty": 1,
+   "for": [
+    "MS01",
+    "MS02",
+    "MS03"
+   ]
+  }
+ ],
+ "model": {
+  "questions": 11,
+  "answers": 22,
+  "calls_now": 0,
+  "cost_usd": 1.4992,
+  "seconds": 160.4,
+  "cost_usd_per_1000_points": 1.7679,
+  "source": "saved answers (reports/iolist)"
+ },
+ "done_when": {
+  "per_type_floor_met": true,
+  "controllers_within_10_pct": true
+ },
+ "caveat": "Troop D is a dev set and its submittal is synthetic (troop_d.py); the point rules were written with its key in view, so these numbers are optimistic for a new building."
+}

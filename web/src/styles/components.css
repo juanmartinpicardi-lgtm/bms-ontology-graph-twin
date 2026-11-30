@@ -1,3 +1,6 @@
+/* Components in the app's design language (docs/design-language.md): flat outlined panels, one accent, 4px
+   corners, no shadows, regular weights. Class names are shared with pages from other sessions: keep them. */
+
 /* ---------------------------------------------------------------- shell */
 .shell {
   display: grid;
@@ -9,58 +12,102 @@
 .shell.menu-min {
   grid-template-columns: var(--menu-w-min) minmax(0, 1fr) auto;
 }
+/* The top bar: black in dark mode, white in light mode. The menu button fills the rail's width, then the app's
+   mark, a thin separator and its name; the tools on the right are plain icons in the bar's colours. */
 .topbar {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 0 12px 0 14px;
+  gap: 6px;
+  padding: 0 10px 0 0;
   background: var(--top-bg);
-  border-bottom: 1px solid var(--line);
+  color: var(--nav-fg);
+  border-bottom: 1px solid var(--nav-edge);
   z-index: 3;
+}
+.topbar .btn {
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--nav-fg);
+  letter-spacing: 0;
+}
+.topbar .btn:hover:not(:disabled) {
+  background: var(--menu-hover);
+  color: var(--nav-fg);
+}
+.topbar .btn:not(.ghost) {
+  background: var(--menu-on);
+}
+.topbar .btn.icon {
+  width: 36px;
+}
+.topbar > .btn.icon:first-child {
+  width: var(--menu-w-min);
+  height: var(--top-h);
+  border-radius: 0;
+  flex: none;
+}
+.topbar .kbd {
+  border-color: var(--menu-on);
+  color: var(--faint);
 }
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text);
+  gap: 14px;
+  margin-left: 2px;
+  font-size: 20px;
+  line-height: 1;
+  font-weight: var(--w);
+  letter-spacing: 0.3px;
+  color: var(--nav-fg);
   white-space: nowrap;
+}
+.brand:hover {
+  color: var(--nav-fg);
 }
 .brand-mark {
   width: 26px;
   height: 26px;
-  border-radius: 7px;
-  background: var(--text);
+  border-radius: var(--r);
+  background: var(--nav-mark);
   display: grid;
   place-items: center;
+  flex: none;
 }
 .brand-mark svg {
-  color: var(--bg);
+  color: var(--brand-red);
+}
+.brand-sep {
+  width: 1px;
+  height: 26px;
+  background: var(--nav-fg);
+  opacity: 0.9;
 }
 .brand small {
-  font-weight: 400;
+  font-weight: var(--w);
   color: var(--mute);
   margin-left: 2px;
 }
 .search-trigger {
   margin: 0 auto;
-  width: min(440px, 40vw);
-  height: 32px;
+  width: min(440px, 36vw);
+  height: 34px;
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--menu-on);
   border-radius: var(--r);
-  background: var(--surface-2);
-  color: var(--mute);
+  background: transparent;
+  color: var(--faint);
   cursor: pointer;
   transition: border-color var(--t-fast);
 }
 .search-trigger:hover {
-  border-color: var(--line-strong);
+  border-color: var(--faint);
+  color: var(--nav-fg);
 }
 .search-trigger .grow {
   text-align: left;
@@ -69,79 +116,98 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font: 500 10.5px/1 var(--font);
+  font: var(--w) 11px/1 var(--font);
   color: var(--mute);
   border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 4px;
+  background: transparent;
+  border-radius: var(--r);
   padding: 3px 5px;
 }
+/* The rail: the top bar's colour, thin outline icons; the open page is a grey tile with a blue bar on its left.
+   Collapsed (menu-min) it is Streamlit's 56px icon rail. */
 .menu {
   grid-row: 2;
   background: var(--menu-bg);
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--nav-edge);
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 10px 8px 16px;
+  padding: 6px 0 14px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
+  scrollbar-color: var(--menu-on) transparent;
 }
 .menu-group {
-  margin: 14px 10px 4px;
+  margin: 16px 18px 6px;
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: var(--w-strong);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--track-caps);
   color: var(--faint);
   white-space: nowrap;
 }
 .menu-group:first-child {
-  margin-top: 4px;
+  margin-top: 8px;
 }
 .menu-item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: var(--r-sm);
-  color: var(--text-2);
+  gap: 16px;
+  min-height: 36px;
+  padding: 0 12px 0 18px;
+  border-radius: 0;
+  color: var(--nav-fg);
   white-space: nowrap;
   font-size: var(--fs);
-  transition: background var(--t-fast), color var(--t-fast);
+  font-weight: var(--w);
+  transition: background var(--t-fast);
 }
 .menu-item svg {
   flex: none;
-  color: var(--mute);
+  color: var(--nav-fg);
 }
 .menu-item:hover {
   background: var(--menu-hover);
-  color: var(--text);
+  color: var(--nav-fg);
 }
-.menu-item.active {
+.menu-item.active,
+.menu-item.active:hover {
   background: var(--menu-on);
-  color: var(--text);
-  font-weight: 520;
+  color: var(--nav-fg);
+  font-weight: var(--w);
+}
+.menu-item.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--nav-bar);
 }
 .menu-item.active svg {
-  color: var(--accent);
+  color: var(--nav-fg);
 }
 .menu-item .later {
   margin-left: auto;
   color: var(--faint);
 }
 .menu-project {
-  margin: 6px 4px 2px;
+  margin: 8px 12px 4px;
   padding: 8px 10px;
   border-radius: var(--r);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: transparent;
+  border: 1px solid var(--menu-on);
+  color: var(--nav-fg);
   font-size: var(--fs-sm);
+}
+.menu-project .mute {
+  color: var(--faint);
 }
 .menu-project b {
   display: block;
-  font-weight: 560;
+  font-weight: var(--w-strong);
   font-size: var(--fs);
 }
 .shell.menu-min .menu-group,
@@ -153,15 +219,17 @@
 .shell.menu-min .menu-item {
   justify-content: center;
   padding: 0;
+  min-height: 48px;
 }
 .main {
   grid-row: 2;
   overflow: auto;
   min-width: 0;
   position: relative;
+  background: var(--bg);
 }
 .page {
-  padding: 22px 28px 40px;
+  padding: 18px 24px 40px;
   max-width: 1440px;
   margin: 0 auto;
 }
@@ -172,75 +240,121 @@
   flex-direction: column;
   padding-bottom: 16px;
 }
+/* A page opens with its title in a regular 28px face and its description in grey */
 .page-head {
   display: flex;
   align-items: flex-end;
   gap: 16px;
   margin-bottom: 18px;
 }
+.page-head h1 {
+  white-space: nowrap;
+  font-size: var(--fs-2xl);
+  line-height: 36px;
+  font-weight: var(--w);
+  letter-spacing: 0.2px;
+}
 .page-head p {
   color: var(--mute);
   margin-top: 4px;
 }
 
-/* ---------------------------------------------------------------- project header and tabs */
+/* ---------------------------------------------------------------- project header and folder tabs */
 .phead {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 28px 0;
+  padding: 14px 24px 0;
 }
 .phead h1 {
-  font-size: 22px;
+  font-size: var(--fs-2xl);
+  line-height: 36px;
+  font-weight: var(--w);
+}
+.phead .seg {
+  flex: none;
+  flex-wrap: nowrap;
 }
 .phead .meta {
   color: var(--mute);
-  font-size: var(--fs-sm);
+  font-size: var(--fs);
 }
+/* The project's pages as folder tabs: grey tabs, the open one in the colour of the band below it, a band that
+   fades from dark (white in light mode) into the page. */
 .tabs {
+  position: relative;
   display: flex;
+  align-items: flex-end;
   gap: 2px;
   padding: 0 24px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0;
   overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
 }
 .tab {
   display: flex;
   align-items: center;
-  gap: 7px;
-  height: 40px;
-  padding: 0 10px;
-  color: var(--mute);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  color: var(--text);
+  background: var(--tab);
+  border-radius: var(--r) var(--r) 0 0;
   white-space: nowrap;
-  font-size: var(--fs);
+  font-size: var(--fs-md);
+  font-weight: var(--w-strong);
+  letter-spacing: 0.2px;
+  transition: background var(--t-fast);
+}
+.tab svg {
+  display: none;
 }
 .tab:hover {
   color: var(--text);
+  background: var(--tab-hover);
 }
-.tab.active {
+.tab.active,
+.tab.active:hover {
   color: var(--text);
-  border-color: var(--accent);
-  font-weight: 520;
+  background: var(--band);
 }
+/* The band under the tabs: the first thing in the page area after them */
+.tabs + * {
+  background: linear-gradient(to bottom, var(--band), color-mix(in srgb, var(--band) 0%, transparent) 240px) no-repeat;
+}
+/* Count pills: the accent, round, regular weight (Streamlit's :blue-badge in a tab label) */
+.count,
 .tab .count {
-  font-size: var(--fs-xs);
-  padding: 1px 6px;
-  border-radius: 10px;
-  background: var(--surface-3);
-  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs);
+  font-weight: var(--w);
+  letter-spacing: 0.3px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------------------------------------------------------------- surfaces */
+/* Sections: flat panels with a thin grey outline, near-square corners, no shadow */
 .card {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
+}
+.card .card {
+  background: var(--bg);
+  border-color: var(--line);
 }
 .card.pad {
-  padding: 16px 18px;
+  padding: 16px 20px;
 }
 .card-head {
   display: flex;
@@ -249,9 +363,12 @@
   padding: 12px 16px;
   border-bottom: 1px solid var(--line);
 }
+/* Section titles: small caps, letter-spaced, like a form heading (Streamlit's .box-title) */
 .card-head h3 {
   font-size: var(--fs);
-  font-weight: 600;
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
 }
 .grid-cards {
   display: grid;
@@ -259,11 +376,11 @@
   gap: 14px;
 }
 .panel-title {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-size: var(--fs-sm);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-caps);
   text-transform: uppercase;
-  color: var(--mute);
+  color: var(--text-2);
 }
 .divider {
   height: 1px;
@@ -272,33 +389,33 @@
 }
 
 /* ---------------------------------------------------------------- controls */
+/* Buttons: 4px corners, letter-spaced labels. Primary is filled in the accent with dark text; the default
+   (secondary) is outlined in the accent on a faint tint; ghost is a plain label; danger is outlined in red. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 32px;
-  padding: 0 12px;
+  height: 36px;
+  padding: 0 16px;
   border-radius: var(--r);
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 500;
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent);
+  font-weight: var(--w-strong);
   font-size: var(--fs);
+  letter-spacing: 0.4px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast), transform 60ms;
+  transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
 }
-.btn:hover {
-  background: var(--surface-3);
-}
-.btn:active {
-  transform: translateY(0.5px);
+.btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border-color: var(--accent-hover);
 }
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
-  transform: none;
 }
 .btn.primary {
   background: var(--accent);
@@ -313,51 +430,81 @@
   border-color: transparent;
   background: transparent;
   color: var(--text-2);
+  letter-spacing: 0;
 }
 .btn.ghost:hover:not(:disabled) {
   background: var(--surface-3);
+  border-color: transparent;
   color: var(--text);
 }
 .btn.danger {
   color: var(--bad);
+  border-color: var(--bad);
+  background: transparent;
+}
+.btn.danger:hover:not(:disabled) {
+  background: var(--bad-soft);
+  border-color: var(--bad);
 }
 .btn.good {
   color: var(--good);
+  border-color: var(--good);
+  background: transparent;
+}
+.btn.good:hover:not(:disabled) {
+  background: var(--good-soft);
+  border-color: var(--good);
+}
+.btn.ghost.danger,
+.btn.ghost.good {
+  border-color: transparent;
 }
 .btn.sm {
-  height: 26px;
-  padding: 0 8px;
+  height: 28px;
+  padding: 0 10px;
   font-size: var(--fs-sm);
+  letter-spacing: 0.2px;
   border-radius: var(--r-sm);
 }
 .btn.icon {
-  width: 32px;
+  width: 36px;
   padding: 0;
 }
 .btn.icon.sm {
-  width: 26px;
+  width: 28px;
 }
 .btn .kbd {
   margin-left: 2px;
+  border-color: currentColor;
+  color: inherit;
+  opacity: 0.7;
 }
 .btn.primary .kbd {
   background: transparent;
   color: inherit;
-  border-color: rgba(255, 255, 255, 0.35);
 }
+/* Fields: a dark fill, a 1px grey outline that brightens on hover, the accent on focus */
 .input {
-  height: 32px;
+  height: 36px;
   padding: 0 10px;
   border-radius: var(--r);
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
+  border: 1px solid var(--input-line);
+  background: var(--input-bg);
   width: 100%;
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+.input:hover {
+  border-color: var(--input-hover);
 }
 .input:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: var(--focus);
+}
+.input::placeholder,
+textarea::placeholder {
+  font-style: italic;
+  color: var(--mute);
 }
 .input-icon {
   position: relative;
@@ -376,57 +523,76 @@ label.field {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: var(--fs-sm);
+  font-size: var(--fs);
   color: var(--text-2);
-  font-weight: 500;
+  font-weight: var(--w);
 }
+/* Segmented choices are sub-tabs: plain labels, the open one brighter and underlined in the accent */
 .seg {
   display: inline-flex;
-  padding: 2px;
-  border-radius: var(--r);
-  background: var(--surface-3);
-  gap: 2px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  gap: 20px;
+}
+/* In a toolbar row the sub-tabs leave room for what sits beside them, and scroll sideways when they don't fit */
+.row > .seg {
+  max-width: 60%;
 }
 .seg button {
-  height: 26px;
-  padding: 0 10px;
+  height: 32px;
+  padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--text-2);
   cursor: pointer;
-  font-size: var(--fs-sm);
+  font-size: var(--fs);
+  letter-spacing: 0.2px;
+  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  white-space: nowrap;
+}
+.seg button:hover {
+  color: var(--text);
 }
 .seg button.on {
-  background: var(--surface);
+  background: transparent;
   color: var(--text);
-  box-shadow: var(--shadow-sm);
-  font-weight: 520;
+  border-bottom-color: var(--accent);
+  box-shadow: none;
+  font-weight: var(--w-strong);
 }
+/* Tags: small outlined labels; a chosen one takes the accent */
 .chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 24px;
-  padding: 0 9px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  background: transparent;
   color: var(--text-2);
   font-size: var(--fs-sm);
   cursor: pointer;
   white-space: nowrap;
 }
 .chip:hover {
-  border-color: var(--line-strong);
+  border-color: var(--input-hover);
   color: var(--text);
 }
 .chip.on {
   background: var(--accent-soft);
-  border-color: var(--accent-line);
+  border-color: var(--accent);
   color: var(--accent);
 }
 .chip .n {
@@ -434,15 +600,17 @@ label.field {
 }
 
 /* ---------------------------------------------------------------- data */
+/* Badges (Streamlit's tags, "Dev set"): small tinted labels, 4px corners */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   height: 20px;
   padding: 0 7px;
-  border-radius: 10px;
+  border-radius: var(--r);
   font-size: var(--fs-xs);
-  font-weight: 520;
+  font-weight: var(--w-strong);
+  letter-spacing: 0.2px;
   background: var(--surface-3);
   color: var(--text-2);
   white-space: nowrap;
@@ -496,14 +664,14 @@ label.field {
 .conf-bar {
   width: 46px;
   height: 4px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--sunken);
   overflow: hidden;
 }
 .conf-bar i {
   display: block;
   height: 100%;
-  border-radius: 2px;
+  border-radius: 0;
 }
 .kpis {
   display: grid;
@@ -512,9 +680,9 @@ label.field {
 }
 .kpi b {
   display: block;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: var(--fs-xl);
+  line-height: 30px;
+  font-weight: var(--w);
   font-variant-numeric: tabular-nums;
 }
 .kpi span {
@@ -523,7 +691,7 @@ label.field {
 }
 .meter {
   height: 4px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--sunken);
   overflow: hidden;
 }
@@ -531,9 +699,10 @@ label.field {
   display: block;
   height: 100%;
   background: var(--accent);
-  border-radius: 2px;
+  border-radius: 0;
   transition: width 400ms var(--ease);
 }
+/* Tables: uppercase, letter-spaced headers; thin row lines; no zebra */
 table.plain {
   width: 100%;
   border-collapse: collapse;
@@ -541,16 +710,16 @@ table.plain {
 }
 table.plain th {
   text-align: left;
-  font-weight: 600;
+  font-weight: var(--w-strong);
   font-size: var(--fs-xs);
-  color: var(--mute);
+  color: var(--text);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--line);
+  letter-spacing: 0.8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-strong);
 }
 table.plain td {
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
@@ -571,6 +740,11 @@ table.plain tr:last-child td {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* The data grid (AG Grid, styles/grid.ts): the same table language */
+.ag-header-cell-text {
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
 
 /* ---------------------------------------------------------------- feedback */
 .empty {
@@ -588,7 +762,7 @@ table.plain tr:last-child td {
 }
 .empty b {
   color: var(--text);
-  font-weight: 560;
+  font-weight: var(--w-strong);
 }
 .note {
   display: flex;
@@ -630,7 +804,7 @@ table.plain tr:last-child td {
 }
 .skeleton {
   border-radius: var(--r);
-  background: linear-gradient(90deg, var(--surface-3), var(--sunken), var(--surface-3));
+  background: linear-gradient(90deg, var(--surface-3), var(--surface-2), var(--surface-3));
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -664,10 +838,11 @@ table.plain tr:last-child td {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 9px 14px;
-  border-radius: var(--r-lg);
-  background: var(--text);
-  color: var(--bg);
+  padding: 10px 14px;
+  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
   box-shadow: var(--shadow-lg);
   font-size: var(--fs);
   animation: fade 200ms var(--ease);
@@ -677,9 +852,8 @@ table.plain tr:last-child td {
   background: none;
   border: 0;
   color: var(--accent);
-  filter: brightness(1.3);
   cursor: pointer;
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 
 /* ---------------------------------------------------------------- viewer frames */
@@ -689,7 +863,7 @@ table.plain tr:last-child td {
   min-height: 420px;
   border-radius: var(--r-lg);
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--surface);
 }
 .viewer iframe {
@@ -724,7 +898,7 @@ table.plain tr:last-child td {
 .palette {
   width: min(640px, 92vw);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-xl);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
@@ -746,9 +920,9 @@ table.plain tr:last-child td {
 }
 .palette [cmdk-group-heading] {
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: var(--w-strong);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--track-caps);
   color: var(--faint);
   padding: 10px 10px 4px;
 }
@@ -800,10 +974,10 @@ table.plain tr:last-child td {
   max-height: 420px;
   overflow: auto;
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-lg);
-  padding: 5px;
+  padding: 4px;
   animation: fade 120ms var(--ease);
 }
 .pop-item {
@@ -811,7 +985,7 @@ table.plain tr:last-child td {
   align-items: center;
   gap: 9px;
   width: 100%;
-  padding: 7px 9px;
+  padding: 8px 10px;
   border: 0;
   background: none;
   border-radius: var(--r-sm);
@@ -870,11 +1044,12 @@ table.plain tr:last-child td {
   background: var(--surface-2);
   color: var(--text);
 }
+/* A selected row: a grey tile with the accent bar on its left, as the rail's open page */
 .eq-row.on,
 .tree-row.on {
-  background: var(--accent-soft);
+  background: var(--surface-3);
   color: var(--text);
-  box-shadow: inset 2px 0 0 var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .tree-row.rejected .ellipsis,
 .edge-row.rejected .ellipsis {
@@ -899,11 +1074,11 @@ table.plain tr:last-child td {
 
 /* project cards ---------------------------------------------------------------------------------------------- */
 .pcard {
-  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  transition: border-color var(--t-fast) var(--ease);
 }
 .pcard:hover {
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow);
+  border-color: var(--input-hover);
+  box-shadow: none;
 }
 
 /* the guided setup ------------------------------------------------------------------------------------------- */
@@ -933,7 +1108,7 @@ table.plain tr:last-child td {
   background: var(--surface-3);
   color: var(--text-2);
   font-size: var(--fs-xs);
-  font-weight: 600;
+  font-weight: var(--w-strong);
 }
 .step-n.done {
   background: var(--good-soft);
@@ -962,21 +1137,23 @@ table.plain tr:last-child td {
   background: var(--surface-2);
 }
 .step-item.on {
-  background: var(--accent-soft);
+  background: var(--surface-3);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .step-item.on .step-n:not(.done) {
   background: var(--accent);
   color: var(--on-accent);
 }
+/* Drop zones are dashed, like a place to put something */
 .drop {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 150px;
   padding: 18px;
-  border: 1.5px dashed var(--line-strong);
+  border: 1px dashed var(--input-line);
   border-radius: var(--r-lg);
-  background: var(--sunken);
+  background: transparent;
   transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
 }
 .drop.on,
@@ -988,7 +1165,7 @@ table.plain tr:last-child td {
   border: 0;
   background: none;
   padding: 0;
-  color: var(--accent);
+  color: var(--link);
   cursor: pointer;
   font: inherit;
   text-decoration: underline;
@@ -1026,4 +1203,19 @@ details > summary::before {
 }
 details[open] > summary::before {
   transform: rotate(90deg);
+}
+/* The signed-in person: a light-grey round tile with their initials, as Streamlit's top bar */
+.me {
+  width: 34px;
+  height: 34px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: #d0d0d0;
+  color: #202020;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: var(--w-strong);
+  letter-spacing: 0.3px;
+  flex: none;
 }

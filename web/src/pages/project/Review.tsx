@@ -5,38 +5,20 @@ import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AgGridReact } from "ag-grid-react";
-import { AllCommunityModule, ModuleRegistry, themeQuartz, type ColDef, type GridApi } from "ag-grid-community";
+import { AllCommunityModule, ModuleRegistry, type ColDef, type GridApi } from "ag-grid-community";
+import { gridTheme } from "../../styles/grid";
 import { Check, CheckCheck, CircleAlert, Search, Tag, X } from "lucide-react";
 import { get, pp, send } from "../../api/client";
 import type { QueueItem } from "../../api/types";
 import { useApp, useKeys, usePublishScreen } from "../../state";
 import { Confidence, Empty, ErrorNote, Loading, Method, Popover } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { ProposalsPanel } from "../../dock/ProposalsPanel";
 import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import "../../memory/memory.css";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
-
-// The grid takes its colours from the app's tokens, so it follows the light and dark themes.
-const theme = themeQuartz.withParams({
-  backgroundColor: "var(--surface)",
-  foregroundColor: "var(--text)",
-  headerBackgroundColor: "var(--surface-2)",
-  headerTextColor: "var(--text-2)",
-  borderColor: "var(--line)",
-  rowHoverColor: "var(--surface-2)",
-  selectedRowBackgroundColor: "var(--accent-soft)",
-  accentColor: "var(--accent)",
-  fontFamily: "inherit",
-  fontSize: 13,
-  headerFontSize: 12,
-  headerFontWeight: 600,
-  rowHeight: 34,
-  headerHeight: 34,
-  wrapperBorderRadius: 10,
-  spacing: 6,
-});
 
 type Queue = { items: QueueItem[]; total: number; agreed: number; conflicts: number; nodes: Record<string, number>; decided: number };
 const KINDS = [["all", "Everything"], ["point", "Points"], ["equipment", "Equipment"], ["edge", "Links"]] as const;
@@ -109,6 +91,7 @@ export function Review() {
 
   return (
     <div className="page full">
+      <ProposalsPanel project={project} />
       <div className="kpis" style={{ marginBottom: 12 }}>
         <div className="kpi"><small>Waiting</small><b className="num">{data.total.toLocaleString()}</b></div>
         <div className="kpi"><small>Sources disagree</small><b className="num" style={{ color: data.conflicts ? "var(--warn)" : undefined }}>{data.conflicts.toLocaleString()}</b></div>
@@ -148,7 +131,7 @@ export function Review() {
           {rule.asks.length > 0 && <div style={{ marginBottom: 10 }}><SaveAsRule asks={rule.asks} onDone={rule.done} /></div>}
           <div style={{ flex: 1, minHeight: 320 }}>
             <AgGridReact<QueueItem>
-              theme={theme}
+              theme={gridTheme}
               rowData={rows}
               columnDefs={cols}
               getRowId={(p) => p.data.id}

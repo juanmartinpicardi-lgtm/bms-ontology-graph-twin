@@ -27,7 +27,7 @@ The PDFs themselves are not in git. They are kept in `data/library/oem/<entry>/`
 2. **Read the documents (`library_seek` job).** For a make and model, it fetches the manufacturer's public documents, sorts them by type, and sends only the pages with point tables to a model, with a short list of our point classes. The check refuses any point that is not on the page it cites. The result is a proposed entry. Every model call is logged.
 3. **Approve (a person).** On the *Equipment library* page (Shared knowledge), a person opens the entry, checks it against the PDF, and approves or rejects it. Approving is done once; every later project reuses the entry at no model cost.
 
-Representative entries (`representative-<family>`) are ours. They are built by rule from the knowledge model's template, and they stand in for a unit whose documents name no make or model. They are good for controls diagrams and estimates, but not for field wiring.
+Representative entries (`representative-<family>`) are ours. They are built by rule from the knowledge model's template, and they stand in for a unit whose documents name no make or model. They are good for controls diagrams and estimates, but not for field wiring. Like every entry, they stay `proposed` until a person approves them. While proposed they can still be used, but outputs and screens mark them as unconfirmed. A rule never approves an entry: the library check refuses an approval that names a rule.
 
 ## Which model a unit is
 

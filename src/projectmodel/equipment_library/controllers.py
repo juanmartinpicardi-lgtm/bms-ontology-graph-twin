@@ -3,7 +3,8 @@ module offers, each count citing the OEM document and page it is read from. D3 (
 these: how many universal inputs, relays and analog outputs a unit's points need, and which modules give them.
 
     role         supervisory | field | io_module
-    io           counts by kind: ui (universal input), uio (universal in or out), di, do (relay), ao, triac, si (sensor)
+    io           counts by kind: ui (universal input), uio (universal in or out), di, do (relay), ao, triac, si (sensor),
+                 co (configurable output, analog or binary)
     expansion    modules or cards a controller takes, with their limits
     status       proposed until a person approves the profile
 """
@@ -18,7 +19,7 @@ from .catalog import ROOT, LibraryError
 
 DIR = ROOT / "knowledge_model" / "controllers"
 ROLES = ("supervisory", "field", "io_module")
-IO_KINDS = ("ui", "uio", "di", "do", "ao", "triac", "si")
+IO_KINDS = ("ui", "uio", "di", "do", "ao", "triac", "si", "co")  # co: configurable output (analog or binary, JCI)
 ROLE_CLASS = {"supervisory": "Supervisory_Controller", "field": "Field_Controller", "io_module": "IO_Module"}
 
 

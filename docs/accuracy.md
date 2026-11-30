@@ -80,4 +80,14 @@ Troop D's setup: point classes, its five sequences, and one building's floor pla
 
 The agent costs $0.08 a question on Opus, $0.06 on Argon. The page lists every model and vote per job.
 
+## Point schedule (D3)
+
+`scripts/eval.py point_schedule` (also in `all`) scores the Troop D estimate against the submittal's point list:
+recall and precision per unit type, each band's accuracy, and the controller count against the riser. It reads the
+models' saved answers (`reports/iolist/troop_d_model_answers.json`); `--fresh` asks Opus and Argon again. Its
+machine number is the lowest recall or precision over the unit types. On 2026-11-30: 85.7% (the chilled water
+system's recall; every other type is 92% or more), 722 auto-accepted rows at 100% right, 65 network devices against
+the riser's 65. The point rules were written with Troop D's key in view, so these numbers are optimistic for a new
+building.
+
 The held-out set (`liberty_boe`) is never read here.

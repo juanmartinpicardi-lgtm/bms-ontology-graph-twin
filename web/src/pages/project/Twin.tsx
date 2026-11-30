@@ -20,7 +20,7 @@ export function Twin() {
           {p.completeness.map((c) => (
             <div key={c.key} className="card" style={{ padding: "10px 12px" }} title={c.sub}>
               <div className="small mute ellipsis">{c.title}</div>
-              <div style={{ fontSize: 18, fontWeight: 600, color: TONE[c.tone] }} className="num">{Math.round(c.share * 100)}%</div>
+              <div style={{ fontSize: 20, fontWeight: 400, color: TONE[c.tone] }} className="num">{Math.round(c.share * 100)}%</div>
               <div className="xs mute ellipsis">{c.sub}</div>
               <div className="meter" style={{ marginTop: 7 }}><i style={{ width: `${c.share * 100}%`, background: TONE[c.tone] }} /></div>
             </div>

@@ -253,8 +253,41 @@ def test_seed_refuses_the_held_out_set(lib):
 
 def test_representatives_come_from_templates(lib, km):
     reps = {e.family: e for e in seed.representative_entries(lib, km)}
-    assert reps["vav"].template == "vav" and reps["vav"].points and reps["vav"].approved_by.startswith("rule:")
+    assert reps["vav"].template == "vav" and reps["vav"].points
     assert all(p.protocol == "template" for p in reps["vav"].points)
+    # a person approves stand-ins too: the seed proposes them, it never approves them
+    assert all(e.status == "proposed" and e.approved_by is None for e in reps.values())
+
+
+def test_stored_representatives_wait_for_a_person(lib):
+    reps = [e for e in lib.entries.values() if e.kind == "representative"]
+    assert len(reps) >= 19 and all(e.status != "approved" or not str(e.approved_by).startswith("rule") for e in reps)
+
+
+def test_a_rule_cannot_approve_an_entry(tmp_lib, km):
+    lib = load_library(tmp_lib, km=km)
+    rep = lib.entries["representative-vav"]
+    rep.status, rep.approved_by = "approved", "rule: built from knowledge model template vav"
+    write_entry(rep, tmp_lib)
+    with pytest.raises(LibraryError) as e:
+        load_library(tmp_lib, km=km)
+    assert any("approved by a rule" in p for p in e.value.problems)
+
+
+def test_unconfirmed_stand_in_is_used_and_says_so(tmp_lib, km):
+    lib = load_library(tmp_lib, km=km)
+    c = resolve("EF-9", "exhaust_fan", [], lib)
+    assert c.entry == "representative-exhaust-fan" and c.entry_status == "proposed"
+    assert "unconfirmed" in c.why and as_fact(c)["label"].endswith("(unconfirmed)")
+    api.review("representative-exhaust-fan", "approved", "Engineer", "template checked", root=tmp_lib, km=km)
+    c = resolve("EF-9", "exhaust_fan", [], load_library(tmp_lib, km=km))
+    assert c.entry_status == "approved" and "unconfirmed" not in c.why and "(unconfirmed)" not in as_fact(c)["label"]
+
+
+def test_a_rejected_stand_in_is_not_used(tmp_lib, km):
+    api.review("representative-pump", "rejected", "Engineer", "wrong template", root=tmp_lib, km=km)
+    c = resolve("P-9", "pump", [], load_library(tmp_lib, km=km))
+    assert c.representative and c.entry is None
 
 
 def test_review_approves_with_a_name(tmp_lib, km):
@@ -292,3 +325,13 @@ def test_library_page_runs():
     at = AppTest.from_file(str(ROOT / "src/projectmodel/app/views/equipment_library.py"), default_timeout=120).run()
     assert not at.exception
     assert at.button(key="el_ok").disabled  # the first entry is a proposal; no approver named yet
+
+
+def test_library_page_queues_the_stand_ins():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(ROOT / "src/projectmodel/app/views/equipment_library.py"), default_timeout=120).run()
+    at.radio(key="el_kind").set_value("Representative stand-ins").run()
+    assert not at.exception
+    assert at.selectbox(key="el_pick").value.startswith("representative-")
+    assert any("stand-in waiting for a person" in i.value for i in at.info)
+    assert at.button(key="el_ok").disabled  # no approver named yet

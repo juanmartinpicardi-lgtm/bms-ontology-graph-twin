@@ -1,0 +1,1554 @@
+{
+ "summary": {
+  "when": "2026-11-30 14:02",
+  "project": "alpha/names_paths",
+  "sessions": [
+   {
+    "mode": "audio",
+    "region": "us",
+    "model": "gemini-3.8-live"
+   },
+   {
+    "mode": "text",
+    "region": "us",
+    "model": "gemini-3.8-live"
+   }
+  ],
+  "commands": 46,
+  "ok": 46,
+  "done_when": {
+   "show me the 3D digital twin": true,
+   "go to floor 2": true,
+   "explode the AHU": true,
+   "X-ray": true,
+   "add a heat exchanger on the chilled water loop": true,
+   "swap the chillers for Carrier 30XV": true
+  },
+  "spoken_yes_confirms": true,
+  "latency_ms": {
+   "all": {
+    "n": 38,
+    "p50": 994,
+    "p95": 2619,
+    "under_2s": 33
+   },
+   "audio": {
+    "n": 19,
+    "p50": 1135,
+    "p95": 2702,
+    "under_2s": 16
+   },
+   "text": {
+    "n": 19,
+    "p50": 524,
+    "p95": 2232,
+    "under_2s": 17
+   },
+   "screen_already_loaded": {
+    "n": 31,
+    "p50": 805,
+    "p95": 1338,
+    "under_2s": 31
+   },
+   "model_part": {
+    "n": 38,
+    "p50": 730,
+    "p95": 1194,
+    "under_2s": 38
+   }
+  },
+  "live_sessions_logged": 4,
+  "live_cost_usd": 0.0662,
+  "console_errors": []
+ },
+ "runs": [
+  {
+   "mode": "audio",
+   "words": "show me the 3D digital twin",
+   "want": {
+    "screen": "navigate",
+    "path": "/twin"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 14.96,
+   "dropped_before": "",
+   "heard": "Show me the 3D digital twin.",
+   "said": "I've opened the 3D digital twin for you.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "twin"
+     },
+     "ok": true,
+     "ms": 77
+    }
+   ],
+   "latency_ms": 1283,
+   "ok": true,
+   "why": "",
+   "screen_ms": 77,
+   "model_ms": 1206
+  },
+  {
+   "mode": "audio",
+   "words": "go to floor 2",
+   "want": {
+    "screen": "show_floor"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 9.95,
+   "dropped_before": "",
+   "heard": "Go to floor two.",
+   "said": "Showing Level 2.",
+   "tools": [
+    {
+     "name": "show_floor",
+     "args": {
+      "floor": "2"
+     },
+     "ok": true,
+     "ms": 198
+    }
+   ],
+   "latency_ms": 1173,
+   "ok": true,
+   "why": "",
+   "screen_ms": 198,
+   "model_ms": 975
+  },
+  {
+   "mode": "audio",
+   "words": "explode the AHU",
+   "want": {
+    "screen": "set_view",
+    "target": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 12.46,
+   "dropped_before": "",
+   "heard": "Explode the ahu.",
+   "said": "I've exploded AHU two.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "target": "AHU",
+      "explode": 0.6
+     },
+     "ok": true,
+     "ms": 2875
+    }
+   ],
+   "latency_ms": 4254,
+   "ok": true,
+   "why": "",
+   "screen_ms": 2875,
+   "model_ms": 1379
+  },
+  {
+   "mode": "audio",
+   "words": "X-ray",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 8.34,
+   "dropped_before": "",
+   "heard": "X-ray.",
+   "said": "X ray is turned on.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "target": "Airside AHU-2",
+      "xray": true
+     },
+     "ok": true,
+     "ms": 169
+    }
+   ],
+   "latency_ms": 1352,
+   "ok": true,
+   "why": "",
+   "screen_ms": 169,
+   "model_ms": 1183
+  },
+  {
+   "mode": "audio",
+   "words": "add a heat exchanger on the chilled water loop",
+   "want": {
+    "propose": "add"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 13.22,
+   "dropped_before": "",
+   "heard": "Add a heat exchanger on the chilled water loop.",
+   "said": "This would add heat exchanger H X five to the chilled water loop. Shall I confirm?",
+   "tools": [
+    {
+     "name": "propose_add",
+     "args": {
+      "on": "chilled water loop",
+      "what": "heat exchanger"
+     },
+     "ok": true,
+     "ms": 59
+    }
+   ],
+   "latency_ms": null,
+   "proposal": {
+    "id": "prop-d2491eeec0",
+    "kind": "add",
+    "summary": "Add HX-5 (Heat Exchanger) on Waterside Chilled Water Plant",
+    "status": "proposed",
+    "ops": [
+     {
+      "op": "add_node",
+      "id": "eq:Waterside Chilled Water Plant/HX-5",
+      "kind": "equipment",
+      "class": "Heat_Exchanger",
+      "label": "HX-5",
+      "attrs": {
+       "added_by": "agent proposal"
+      }
+     },
+     {
+      "op": "add_edge",
+      "src": "eq:Waterside Chilled Water Plant",
+      "rel": "hasPart",
+      "dst": "eq:Waterside Chilled Water Plant/HX-5",
+      "attrs": {}
+     }
+    ],
+    "confidence": 0.6,
+    "method": "llm",
+    "source": "voice",
+    "project": "alpha/names_paths",
+    "created_at": "2026-11-30T12:56:58+00:00",
+    "decided_by": null,
+    "decided_via": null,
+    "heard": null,
+    "notes": [],
+    "asks": []
+   },
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "audio",
+   "words": "yes",
+   "want": {
+    "confirm": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 11.56,
+   "dropped_before": "",
+   "heard": "Yes.",
+   "said": "I've confirmed adding heat exchanger H X five.",
+   "tools": [
+    {
+     "name": "decide_proposal",
+     "args": {
+      "decision": "confirm"
+     },
+     "ok": true,
+     "ms": 49
+    }
+   ],
+   "latency_ms": null,
+   "decided": {
+    "id": "prop-d2491eeec0",
+    "status": "confirmed",
+    "decided_via": "voice",
+    "heard": "Yes."
+   },
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "audio",
+   "words": "swap the chillers for Carrier 30XV",
+   "want": {
+    "propose": "swap_model"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 16.21,
+   "dropped_before": "",
+   "heard": "Swap the chillers for Carrier 30XV.",
+   "said": "This would swap the chillers CH one, CH two, and CH three for Carrier thirty X V. Shall I confirm?",
+   "tools": [
+    {
+     "name": "propose_swap_model",
+     "args": {
+      "target": "the chillers",
+      "make": "Carrier",
+      "model": "30XV"
+     },
+     "ok": true,
+     "ms": 490
+    }
+   ],
+   "latency_ms": null,
+   "proposal": {
+    "id": "prop-5917f977e6",
+    "kind": "swap_model",
+    "summary": "Swap CH-1, CH-2, CH-3 to Carrier 30XV",
+    "status": "proposed",
+    "ops": [
+     {
+      "op": "set_attrs",
+      "id": "eq:Waterside Chilled Water Plant/CH-1",
+      "attrs": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": null
+      },
+      "before": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": null
+      }
+     },
+     {
+      "op": "set_attrs",
+      "id": "eq:Waterside Chilled Water Plant/CH-2",
+      "attrs": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": null
+      },
+      "before": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": null
+      }
+     },
+     {
+      "op": "set_attrs",
+      "id": "eq:Waterside Chilled Water Plant/CH-3",
+      "attrs": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": null
+      },
+      "before": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": null
+      }
+     }
+    ],
+    "confidence": 0.5,
+    "method": "llm",
+    "source": "voice",
+    "project": "alpha/names_paths",
+    "created_at": "2026-11-30T12:57:26+00:00",
+    "decided_by": null,
+    "decided_via": null,
+    "heard": null,
+    "notes": [
+     "Library: no Carrier 30XV in the library yet: confirming files it as a library entry to approve (D2's library_seek can then read its documents and point list)"
+    ],
+    "asks": []
+   },
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "audio",
+   "words": "yes",
+   "want": {
+    "confirm": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 8.77,
+   "dropped_before": "",
+   "heard": "Yes.",
+   "said": "I've confirmed the swap to Carrier thirty X V.",
+   "tools": [
+    {
+     "name": "decide_proposal",
+     "args": {
+      "decision": "confirm"
+     },
+     "ok": true,
+     "ms": 309
+    }
+   ],
+   "latency_ms": null,
+   "decided": {
+    "id": "prop-5917f977e6",
+    "status": "confirmed",
+    "decided_via": "voice",
+    "heard": "Yes."
+   },
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "audio",
+   "words": "open the tree",
+   "want": {
+    "screen": "navigate",
+    "path": "/tree"
+   },
+   "path": "/p/alpha/names_paths/tree",
+   "wall_s": 7.92,
+   "dropped_before": "",
+   "heard": "Open the tree.",
+   "said": "I've opened the tree view.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "tree"
+     },
+     "ok": true,
+     "ms": 156
+    }
+   ],
+   "latency_ms": 1010,
+   "ok": true,
+   "why": "",
+   "screen_ms": 156,
+   "model_ms": 854
+  },
+  {
+   "mode": "audio",
+   "words": "show me the 3D digital twin",
+   "want": {
+    "screen": "navigate",
+    "path": "/twin"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 7.81,
+   "dropped_before": "",
+   "heard": "Show me the 3D digital twin.",
+   "said": "Digital twin opened.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "twin"
+     },
+     "ok": true,
+     "ms": 51
+    }
+   ],
+   "latency_ms": 1058,
+   "ok": true,
+   "why": "",
+   "screen_ms": 51,
+   "model_ms": 1007
+  },
+  {
+   "mode": "audio",
+   "words": "top view",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 8.63,
+   "dropped_before": "",
+   "heard": "Top view.",
+   "said": "switching to the top view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "preset": "top"
+     },
+     "ok": true,
+     "ms": 95
+    }
+   ],
+   "latency_ms": 1190,
+   "ok": true,
+   "why": "",
+   "screen_ms": 95,
+   "model_ms": 1095
+  },
+  {
+   "mode": "audio",
+   "words": "explode the AHU",
+   "want": {
+    "screen": "set_view",
+    "target": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 9.28,
+   "dropped_before": "",
+   "heard": "Explode the AHU.",
+   "said": "I've exploded AHU two.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "target": "AHU",
+      "explode": 0.6
+     },
+     "ok": true,
+     "ms": 1429
+    }
+   ],
+   "latency_ms": 2407,
+   "ok": true,
+   "why": "",
+   "screen_ms": 1429,
+   "model_ms": 978
+  },
+  {
+   "mode": "audio",
+   "words": "turn off X-ray",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 7.88,
+   "dropped_before": "",
+   "heard": "Turn off X-ray.",
+   "said": "I've turned off X ray",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "target": "Airside AHU-2",
+      "xray": false
+     },
+     "ok": true,
+     "ms": 73
+    }
+   ],
+   "latency_ms": 965,
+   "ok": true,
+   "why": "",
+   "screen_ms": 73,
+   "model_ms": 892
+  },
+  {
+   "mode": "audio",
+   "words": "open the tree",
+   "want": {
+    "screen": "navigate",
+    "path": "/tree"
+   },
+   "path": "/p/alpha/names_paths/tree",
+   "wall_s": 6.86,
+   "dropped_before": "",
+   "heard": "Open the tree.",
+   "said": "I've opened the tree view.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "tree"
+     },
+     "ok": true,
+     "ms": 79
+    }
+   ],
+   "latency_ms": 1084,
+   "ok": true,
+   "why": "",
+   "screen_ms": 79,
+   "model_ms": 1005
+  },
+  {
+   "mode": "audio",
+   "words": "show me the 3D digital twin",
+   "want": {
+    "screen": "navigate",
+    "path": "/twin"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 8.29,
+   "dropped_before": "",
+   "heard": "Show me the 3D digital twin.",
+   "said": "The digital twin is now visible.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "twin"
+     },
+     "ok": true,
+     "ms": 52
+    }
+   ],
+   "latency_ms": 1002,
+   "ok": true,
+   "why": "",
+   "screen_ms": 52,
+   "model_ms": 950
+  },
+  {
+   "mode": "audio",
+   "words": "top view",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 7.17,
+   "dropped_before": "",
+   "heard": "Top view.",
+   "said": "I've switched to the top view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "preset": "top"
+     },
+     "ok": true,
+     "ms": 131
+    }
+   ],
+   "latency_ms": 1323,
+   "ok": true,
+   "why": "",
+   "screen_ms": 131,
+   "model_ms": 1192
+  },
+  {
+   "mode": "audio",
+   "words": "explode the AHU",
+   "want": {
+    "screen": "set_view",
+    "target": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 9.24,
+   "dropped_before": "",
+   "heard": "Explode the AHU.",
+   "said": "I've exploded AHU two.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "explode": 0.6,
+      "target": "AHU"
+     },
+     "ok": true,
+     "ms": 1347
+    }
+   ],
+   "latency_ms": 2530,
+   "ok": true,
+   "why": "",
+   "screen_ms": 1347,
+   "model_ms": 1183
+  },
+  {
+   "mode": "audio",
+   "words": "turn off X-ray",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 6.98,
+   "dropped_before": "",
+   "heard": "Turn off X-ray.",
+   "said": "I've turned off X ray.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "target": "Airside AHU-2",
+      "xray": false
+     },
+     "ok": true,
+     "ms": 87
+    }
+   ],
+   "latency_ms": 986,
+   "ok": true,
+   "why": "",
+   "screen_ms": 87,
+   "model_ms": 899
+  },
+  {
+   "mode": "audio",
+   "words": "open the tree",
+   "want": {
+    "screen": "navigate",
+    "path": "/tree"
+   },
+   "path": "/p/alpha/names_paths/tree",
+   "wall_s": 6.95,
+   "dropped_before": "",
+   "heard": "Open the tree.",
+   "said": "I've opened the tree view.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "tree"
+     },
+     "ok": true,
+     "ms": 59
+    }
+   ],
+   "latency_ms": 1135,
+   "ok": true,
+   "why": "",
+   "screen_ms": 59,
+   "model_ms": 1076
+  },
+  {
+   "mode": "audio",
+   "words": "show me the 3D digital twin",
+   "want": {
+    "screen": "navigate",
+    "path": "/twin"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 8.3,
+   "dropped_before": "",
+   "heard": "Show me the 3D digital twin.",
+   "said": "The digital twin is now on screen.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "twin"
+     },
+     "ok": true,
+     "ms": 52
+    }
+   ],
+   "latency_ms": 805,
+   "ok": true,
+   "why": "",
+   "screen_ms": 52,
+   "model_ms": 753
+  },
+  {
+   "mode": "audio",
+   "words": "top view",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 6.83,
+   "dropped_before": "",
+   "heard": "Top view.",
+   "said": "I've switched to the top view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "preset": "top"
+     },
+     "ok": true,
+     "ms": 99
+    }
+   ],
+   "latency_ms": 1055,
+   "ok": true,
+   "why": "",
+   "screen_ms": 99,
+   "model_ms": 956
+  },
+  {
+   "mode": "audio",
+   "words": "explode the AHU",
+   "want": {
+    "screen": "set_view",
+    "target": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 8.56,
+   "dropped_before": "",
+   "heard": "Explode the AHU.",
+   "said": "I've exploded AHU two.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "explode": 0.6,
+      "target": "AHU"
+     },
+     "ok": true,
+     "ms": 813
+    }
+   ],
+   "latency_ms": 1648,
+   "ok": true,
+   "why": "",
+   "screen_ms": 813,
+   "model_ms": 835
+  },
+  {
+   "mode": "audio",
+   "words": "turn off X-ray",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 7.04,
+   "dropped_before": "",
+   "heard": "Turn off X-ray.",
+   "said": "I've turned off X ray.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "xray": false,
+      "target": "Airside AHU-2"
+     },
+     "ok": true,
+     "ms": 89
+    }
+   ],
+   "latency_ms": 977,
+   "ok": true,
+   "why": "",
+   "screen_ms": 89,
+   "model_ms": 888
+  },
+  {
+   "mode": "text",
+   "words": "show me the 3D digital twin",
+   "want": {
+    "screen": "navigate",
+    "path": "/twin"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 5.46,
+   "dropped_before": "",
+   "heard": "show me the 3D digital twin",
+   "said": "Opening the digital twin.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "twin"
+     },
+     "ok": true,
+     "ms": 62
+    }
+   ],
+   "latency_ms": 391,
+   "ok": true,
+   "why": "",
+   "screen_ms": 62,
+   "model_ms": 329
+  },
+  {
+   "mode": "text",
+   "words": "go to floor 2",
+   "want": {
+    "screen": "show_floor"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 5.22,
+   "dropped_before": "",
+   "heard": "go to floor 2",
+   "said": "Showing Level two.",
+   "tools": [
+    {
+     "name": "show_floor",
+     "args": {
+      "floor": "2"
+     },
+     "ok": true,
+     "ms": 172
+    }
+   ],
+   "latency_ms": 524,
+   "ok": true,
+   "why": "",
+   "screen_ms": 172,
+   "model_ms": 352
+  },
+  {
+   "mode": "text",
+   "words": "explode the AHU",
+   "want": {
+    "screen": "set_view",
+    "target": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 7.21,
+   "dropped_before": "",
+   "heard": "explode the AHU",
+   "said": "Exploding A H U three.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "explode": 0.6,
+      "target": "AHU-3"
+     },
+     "ok": true,
+     "ms": 1778
+    }
+   ],
+   "latency_ms": 2133,
+   "ok": true,
+   "why": "",
+   "screen_ms": 1778,
+   "model_ms": 355
+  },
+  {
+   "mode": "text",
+   "words": "X-ray",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 5.38,
+   "dropped_before": "",
+   "heard": "X-ray",
+   "said": "Turning on X-ray view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "xray": true,
+      "target": "AHU-3"
+     },
+     "ok": true,
+     "ms": 197
+    }
+   ],
+   "latency_ms": 654,
+   "ok": true,
+   "why": "",
+   "screen_ms": 197,
+   "model_ms": 457
+  },
+  {
+   "mode": "text",
+   "words": "add a heat exchanger on the chilled water loop",
+   "want": {
+    "propose": "add"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 9.54,
+   "dropped_before": "",
+   "heard": "add a heat exchanger on the chilled water loop",
+   "said": "I propose to add a new heat exchanger, HX-six, to the chilled water loop. Shall I confirm?",
+   "tools": [
+    {
+     "name": "propose_add",
+     "args": {
+      "on": "chilled water loop",
+      "what": "heat exchanger"
+     },
+     "ok": true,
+     "ms": 43
+    }
+   ],
+   "latency_ms": null,
+   "proposal": {
+    "id": "prop-9495e10e22",
+    "kind": "add",
+    "summary": "Add HX-6 (Heat Exchanger) on Waterside Chilled Water Plant",
+    "status": "proposed",
+    "ops": [
+     {
+      "op": "add_node",
+      "id": "eq:Waterside Chilled Water Plant/HX-6",
+      "kind": "equipment",
+      "class": "Heat_Exchanger",
+      "label": "HX-6",
+      "attrs": {
+       "added_by": "agent proposal"
+      }
+     },
+     {
+      "op": "add_edge",
+      "src": "eq:Waterside Chilled Water Plant",
+      "rel": "hasPart",
+      "dst": "eq:Waterside Chilled Water Plant/HX-6",
+      "attrs": {}
+     }
+    ],
+    "confidence": 0.6,
+    "method": "llm",
+    "source": "voice",
+    "project": "alpha/names_paths",
+    "created_at": "2026-11-30T13:00:32+00:00",
+    "decided_by": null,
+    "decided_via": null,
+    "heard": null,
+    "notes": [],
+    "asks": []
+   },
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "text",
+   "words": "yes",
+   "want": {
+    "confirm": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 6.45,
+   "dropped_before": "",
+   "heard": "yes",
+   "said": "I have added the heat exchanger to the chilled water loop.",
+   "tools": [
+    {
+     "name": "decide_proposal",
+     "args": {
+      "decision": "confirm"
+     },
+     "ok": true,
+     "ms": 19
+    }
+   ],
+   "latency_ms": null,
+   "decided": {
+    "id": "prop-9495e10e22",
+    "status": "confirmed",
+    "decided_via": "voice",
+    "heard": "yes"
+   },
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "text",
+   "words": "swap the chillers for Carrier 30XV",
+   "want": {
+    "propose": "swap_model"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 9.31,
+   "dropped_before": "",
+   "heard": "swap the chillers for Carrier 30XV",
+   "said": "I propose to swap the chillers for the Carrier thirty X-V model. Shall I confirm?",
+   "tools": [
+    {
+     "name": "propose_swap_model",
+     "args": {
+      "make": "Carrier",
+      "model": "30XV",
+      "target": "the chillers"
+     },
+     "ok": true,
+     "ms": 413
+    }
+   ],
+   "latency_ms": null,
+   "proposal": {
+    "id": "prop-9105e8dcda",
+    "kind": "swap_model",
+    "summary": "Swap CH-1, CH-2, CH-3 to Carrier 30XV",
+    "status": "proposed",
+    "ops": [
+     {
+      "op": "set_attrs",
+      "id": "eq:Waterside Chilled Water Plant/CH-1",
+      "attrs": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": "carrier-30xv"
+      },
+      "before": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": null
+      }
+     },
+     {
+      "op": "set_attrs",
+      "id": "eq:Waterside Chilled Water Plant/CH-2",
+      "attrs": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": "carrier-30xv"
+      },
+      "before": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": null
+      }
+     },
+     {
+      "op": "set_attrs",
+      "id": "eq:Waterside Chilled Water Plant/CH-3",
+      "attrs": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": "carrier-30xv"
+      },
+      "before": {
+       "make": "Carrier",
+       "model": "30XV",
+       "library_entry": null
+      }
+     }
+    ],
+    "confidence": 0.8,
+    "method": "llm",
+    "source": "voice",
+    "project": "alpha/names_paths",
+    "created_at": "2026-11-30T13:00:51+00:00",
+    "decided_by": null,
+    "decided_via": null,
+    "heard": null,
+    "notes": [
+     "Library: carrier-30xv (proposed, 0 points)"
+    ],
+    "asks": []
+   },
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "text",
+   "words": "yes",
+   "want": {
+    "confirm": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 6.16,
+   "dropped_before": "",
+   "heard": "yes",
+   "said": "I have swapped the chillers to the Carrier model.",
+   "tools": [
+    {
+     "name": "decide_proposal",
+     "args": {
+      "decision": "confirm"
+     },
+     "ok": true,
+     "ms": 34
+    }
+   ],
+   "latency_ms": null,
+   "decided": {
+    "id": "prop-9105e8dcda",
+    "status": "confirmed",
+    "decided_via": "voice",
+    "heard": "yes"
+   },
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "text",
+   "words": "open the tree",
+   "want": {
+    "screen": "navigate",
+    "path": "/tree"
+   },
+   "path": "/p/alpha/names_paths/tree",
+   "wall_s": 5.18,
+   "dropped_before": "",
+   "heard": "open the tree",
+   "said": "Opening the tree view.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "tree"
+     },
+     "ok": true,
+     "ms": 183
+    }
+   ],
+   "latency_ms": 445,
+   "ok": true,
+   "why": "",
+   "screen_ms": 183,
+   "model_ms": 262
+  },
+  {
+   "mode": "text",
+   "words": "show me the 3D digital twin",
+   "want": {
+    "screen": "navigate",
+    "path": "/twin"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 5.14,
+   "dropped_before": "",
+   "heard": "show me the 3D digital twin",
+   "said": "Opening the digital twin.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "twin"
+     },
+     "ok": true,
+     "ms": 53
+    }
+   ],
+   "latency_ms": 436,
+   "ok": true,
+   "why": "",
+   "screen_ms": 53,
+   "model_ms": 383
+  },
+  {
+   "mode": "text",
+   "words": "top view",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 4.97,
+   "dropped_before": "",
+   "heard": "top view",
+   "said": "Showing the top view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "preset": "top"
+     },
+     "ok": true,
+     "ms": 85
+    }
+   ],
+   "latency_ms": 487,
+   "ok": true,
+   "why": "",
+   "screen_ms": 85,
+   "model_ms": 402
+  },
+  {
+   "mode": "text",
+   "words": "explode the AHU",
+   "want": {
+    "screen": "set_view",
+    "target": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 6.65,
+   "dropped_before": "",
+   "heard": "explode the AHU",
+   "said": "Exploding A H U three.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "explode": 0.6,
+      "target": "AHU-3"
+     },
+     "ok": true,
+     "ms": 1067
+    }
+   ],
+   "latency_ms": 1773,
+   "ok": true,
+   "why": "",
+   "screen_ms": 1067,
+   "model_ms": 706
+  },
+  {
+   "mode": "text",
+   "words": "turn off X-ray",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 5.35,
+   "dropped_before": "",
+   "heard": "turn off X-ray",
+   "said": "Turning off X-ray view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "target": "AHU-3",
+      "xray": false
+     },
+     "ok": true,
+     "ms": 97
+    }
+   ],
+   "latency_ms": 552,
+   "ok": true,
+   "why": "",
+   "screen_ms": 97,
+   "model_ms": 455
+  },
+  {
+   "mode": "text",
+   "words": "open the tree",
+   "want": {
+    "screen": "navigate",
+    "path": "/tree"
+   },
+   "path": "/p/alpha/names_paths/tree",
+   "wall_s": 5.08,
+   "dropped_before": "",
+   "heard": "open the tree",
+   "said": "Opening the tree view.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "tree"
+     },
+     "ok": true,
+     "ms": 56
+    }
+   ],
+   "latency_ms": 429,
+   "ok": true,
+   "why": "",
+   "screen_ms": 56,
+   "model_ms": 373
+  },
+  {
+   "mode": "text",
+   "words": "show me the 3D digital twin",
+   "want": {
+    "screen": "navigate",
+    "path": "/twin"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 5.22,
+   "dropped_before": "",
+   "heard": "show me the 3D digital twin",
+   "said": "Opening the digital twin.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "twin"
+     },
+     "ok": true,
+     "ms": 52
+    }
+   ],
+   "latency_ms": 445,
+   "ok": true,
+   "why": "",
+   "screen_ms": 52,
+   "model_ms": 393
+  },
+  {
+   "mode": "text",
+   "words": "top view",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 5.46,
+   "dropped_before": "",
+   "heard": "top view",
+   "said": "Showing the top view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "preset": "top"
+     },
+     "ok": true,
+     "ms": 95
+    }
+   ],
+   "latency_ms": 489,
+   "ok": true,
+   "why": "",
+   "screen_ms": 95,
+   "model_ms": 394
+  },
+  {
+   "mode": "text",
+   "words": "explode the AHU",
+   "want": {
+    "screen": "set_view",
+    "target": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 6.54,
+   "dropped_before": "",
+   "heard": "explode the AHU",
+   "said": "Exploding A H U three.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "target": "AHU-3",
+      "explode": 0.6
+     },
+     "ok": true,
+     "ms": 1078
+    }
+   ],
+   "latency_ms": 1508,
+   "ok": true,
+   "why": "",
+   "screen_ms": 1078,
+   "model_ms": 430
+  },
+  {
+   "mode": "text",
+   "words": "turn off X-ray",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 5.22,
+   "dropped_before": "",
+   "heard": "turn off X-ray",
+   "said": "Turning off X-ray view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "xray": false,
+      "target": "AHU-3"
+     },
+     "ok": true,
+     "ms": 115
+    }
+   ],
+   "latency_ms": 593,
+   "ok": true,
+   "why": "",
+   "screen_ms": 115,
+   "model_ms": 478
+  },
+  {
+   "mode": "text",
+   "words": "open the tree",
+   "want": {
+    "screen": "navigate",
+    "path": "/tree"
+   },
+   "path": "/p/alpha/names_paths/tree",
+   "wall_s": 5.33,
+   "dropped_before": "",
+   "heard": "open the tree",
+   "said": "Opening the tree view.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "tree"
+     },
+     "ok": true,
+     "ms": 68
+    }
+   ],
+   "latency_ms": 455,
+   "ok": true,
+   "why": "",
+   "screen_ms": 68,
+   "model_ms": 387
+  },
+  {
+   "mode": "text",
+   "words": "show me the 3D digital twin",
+   "want": {
+    "screen": "navigate",
+    "path": "/twin"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 5.73,
+   "dropped_before": "",
+   "heard": "show me the 3D digital twin",
+   "said": "Opening the digital twin.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "twin"
+     },
+     "ok": true,
+     "ms": 75
+    }
+   ],
+   "latency_ms": 494,
+   "ok": true,
+   "why": "",
+   "screen_ms": 75,
+   "model_ms": 419
+  },
+  {
+   "mode": "text",
+   "words": "top view",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 3.86,
+   "dropped_before": "",
+   "heard": "top view",
+   "said": "Showing the top view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "preset": "top"
+     },
+     "ok": true,
+     "ms": 100
+    }
+   ],
+   "latency_ms": 549,
+   "ok": true,
+   "why": "",
+   "screen_ms": 100,
+   "model_ms": 449
+  },
+  {
+   "mode": "text",
+   "words": "explode the AHU",
+   "want": {
+    "screen": "set_view",
+    "target": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 10.74,
+   "dropped_before": "",
+   "heard": "explode the AHU",
+   "said": "Exploding A H U three.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "explode": 0.6,
+      "target": "AHU-3"
+     },
+     "ok": true,
+     "ms": 2597
+    }
+   ],
+   "latency_ms": 3121,
+   "ok": true,
+   "why": "",
+   "screen_ms": 2597,
+   "model_ms": 524
+  },
+  {
+   "mode": "text",
+   "words": "turn off X-ray",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3",
+   "wall_s": 5.71,
+   "dropped_before": "",
+   "heard": "turn off X-ray",
+   "said": "Turning off X-ray view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "xray": false,
+      "target": "AHU-3"
+     },
+     "ok": true,
+     "ms": 219
+    }
+   ],
+   "latency_ms": 770,
+   "ok": true,
+   "why": "",
+   "screen_ms": 219,
+   "model_ms": 551
+  }
+ ]
+}

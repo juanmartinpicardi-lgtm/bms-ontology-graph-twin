@@ -247,6 +247,26 @@ def learning(reports: Path) -> list[dict]:
                    models=[], rules=o["before"]["pct"], extra={"fixed_points": r["runs"][0]["fixed_points"]})]
 
 
+def point_schedule(reports: Path) -> list[dict]:
+    """D3: the point schedule estimate on Troop D. Its measure is the lowest recall or precision over the unit types
+    (the done-when asks each to reach the floor); auto-accepted is the 0.9-and-above band (rule rows only)."""
+    r = _load("point_schedule", reports)
+    if not r:
+        return []
+    e = r["estimate"]
+    top = e["bands"].get("0.9 and above (auto-accepted)") or {}
+    below = [f"{t}: recall {v['recall_pct']}%, precision {v['precision_pct']}%"
+             for t, v in e["per_unit_type"].items() if v["truth"] and not v["meets_floor"]]
+    return [_entry("point_schedule", "Point schedule, estimate mode (D3)",
+                   "lowest recall or precision over the unit types, against the submittal's point list",
+                   [r["set"]], r["estimate_lowest_pct"], {"n": top.get("rows", 0), "right_pct": top.get("accuracy_pct")},
+                   best="rules + " + " and ".join(r["models"]) + (" vote" if r.get("vote") else ""),
+                   models=r["models"], rules=r["rules_only_lowest_pct"], why=below,
+                   extra={"recall_pct": e["points"]["recall_pct"], "precision_pct": e["points"]["precision_pct"],
+                          "controllers": e.get("controllers"), "suggestions": e["suggestions"],
+                          "caveat": r.get("caveat")})]
+
+
 # Before and after Opus ---------------------------------------------------------------------------------------------
 
 BASELINE = "accuracy_before_opus.json"  # the page of 2026-11-28, when only the two Gemini models answered
@@ -376,7 +396,7 @@ def _member_cost(job_costs: dict, model: str) -> float:
 def build(reports: Path = REPORTS, not_enabled: dict[str, str] | None = None) -> dict:
     """The accuracy page from the job reports in `reports`. `not_enabled`: models this GCP project cannot call."""
     jobs = [*point_classes(reports), *plan_meaning(reports), *sequence_read(reports), *point_bind(reports),
-            *agent(reports), *learning(reports)]
+            *agent(reports), *learning(reports), *point_schedule(reports)]
     base = _load(BASELINE.removesuffix(".json"), reports)
     before = {j["job"]: j for j in (base or {}).get("jobs", [])}
     for j in jobs:

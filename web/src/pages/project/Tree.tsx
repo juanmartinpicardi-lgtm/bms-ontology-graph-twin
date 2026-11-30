@@ -189,7 +189,7 @@ function NodePanel({ project, id, onGo }: { project: string; id: string; onGo: (
   return (
     <div className="fade-in" style={{ padding: "16px 18px 22px", display: "flex", flexDirection: "column", gap: 18 }}>
       <div>
-        <div className="row xs mute" style={{ textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 600 }}>{n.kind}</div>
+        <div className="row xs mute" style={{ textTransform: "uppercase", letterSpacing: "var(--track-caps)", fontWeight: 500 }}>{n.kind}</div>
         <h2 style={{ marginTop: 2, overflowWrap: "anywhere" }}>{n.label}</h2>
         <div className="row wrap" style={{ marginTop: 8, gap: 6 }}>
           {n.class && <span className="badge accent">{n.class}</span>}

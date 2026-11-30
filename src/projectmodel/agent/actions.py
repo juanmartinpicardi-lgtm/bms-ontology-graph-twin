@@ -1,0 +1,322 @@
+"""The agent's hands (plan-delivery D4, spec-agent §6): drive the screen, and propose edits a person confirms.
+
+One registry, given to both brains: the text agent (Claude Opus 5.5, agent/chat.py) and the voice model (Gemini Live,
+in the browser, `live_setup`). Three groups:
+
+    SCREEN_TOOLS   navigate, show_floor, select, highlight, focus, set_view, open_document, undo
+                   Run in the browser (web/src/dock/actions.ts): React routing plus the viewers' postMessage command
+                   API (docs/viewer-commands.md). Each returns a receipt; undo goes back. They never write anything.
+    PROPOSE_TOOLS  propose_add, propose_remove, propose_swap_model, propose_move_point, propose_rename,
+                   propose_add_point, and decide_proposal
+                   Run on the server (proposals.py). A proposal waits in Review and as a Confirm card in the dock;
+                   nothing changes until a person confirms with a click or a clear spoken or typed "yes".
+    VOICE_TOOLS    ask_expert: the voice model hands anything that needs reasoning to Claude Opus 5.5
+
+When the text agent calls a screen tool, `screen_action` checks the arguments, resolves names to ids where it can, and
+returns the action the dock runs (sent to the browser as a `ui` event); the agent is told what was sent. When the
+voice model calls one, the browser runs it directly (the fast path, no server hop) and only asks the server to
+resolve a name it cannot find on the screen.
+
+COVERAGE maps every control the React pages and the viewers show to the tool and arguments that drive it, so every
+screen option has a voice command (tests/test_agent_actions.py checks the viewers' command lists against it).
+"""
+from __future__ import annotations
+
+import json
+
+from .. import proposals as pr
+
+# The pages a person can open (web/src/nav.ts), by the key navigate takes.
+PAGES = {
+    # one project's pages
+    "twin": "Digital twin: the building in 3D, floor by floor", "location": "Location on a map",
+    "tree": "Tree: equipment, points and provenance", "graph": "Graph 3D: the knowledge graph in space",
+    "equipment": "Equipments: one unit at a time as a 3D model with its points pinned",
+    "plant": "Plant view: the water plant and the air side it serves, in 3D, every point pinned",
+    "review": "Review: accept, fix or reject proposals",
+    "graphics": "Graphics", "sequences": "Sequences of operation", "data": "Data tables",
+    "documents": "Documentation: every document of the project", "notes": "Notes",
+    "project-tribal": "This site's tribal knowledge",
+    "points": "Point schedule: points, controllers and what to order (I/O plan)",
+    "outputs": "Outputs: every file to ship, in the contractor's format, with what is still unconfirmed",
+    # the app
+    "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
+    "how": "How it works", "architecture": "Architecture", "ontology": "Ontology", "roadmap": "Roadmap",
+    "complete": "Complete graph", "tour": "Agent tour", "km": "Knowledge model", "tribal": "Shared tribal knowledge",
+    "equipment-library": "Equipment library",
+    "memory": "Memory: what applies here and what this project taught (the app-wide page when no project is open)",
+    "all-memory": "Memory for every project: what the app learned from your work",
+}  # the menu's pages (web/src/nav.ts); the coverage test keeps the two in step
+PRESETS = ["hero", "front", "top", "side", "back", "iso", "fit", "air", "water", "reset"]
+
+_T = {"type": "string"}
+_B = {"type": "boolean"}
+
+SCREEN_TOOLS = [
+    {"name": "navigate",
+     "description": "Open a page of the app, without reloading. With `equipment`, open that unit (on Equipments, or "
+                    "the page given). Pages: " + "; ".join(f"{k} = {v}" for k, v in PAGES.items()) + ". "
+                    "Use `step` next/previous to move through the equipment list, `search` and `filter` to filter it, "
+                    "`node` to open a node in the tree.",
+     "input_schema": {"type": "object", "properties": {
+         "page": {"type": "string", "enum": list(PAGES)},
+         "equipment": {"type": "string", "description": "Name, tag or id of a unit, e.g. AHU-2"},
+         "node": {"type": "string", "description": "A node to open in the tree"},
+         "step": {"type": "string", "enum": ["next", "previous"]},
+         "search": _T, "filter": {"type": "string", "description": "Equipment type filter, e.g. vav, ahu, all"},
+         "project": {"type": "string", "description": "Another project's id, only when the person names one"}},
+         "required": ["page"]}},
+    {"name": "show_floor",
+     "description": "Show one floor of the building in the digital twin (opens the twin if needed). `floor`: a number, "
+                    "a level name (L2, Level 2, roof, basement, ground) or 'all' for the whole building.",
+     "input_schema": {"type": "object", "properties": {"floor": _T}, "required": ["floor"]}},
+    {"name": "select",
+     "description": "Select one thing on screen and open its details: a unit, a point, a part or a room, by name. "
+                    "On Equipments a point or part of the unit; on the plant a unit; on the twin a unit or room.",
+     "input_schema": {"type": "object", "properties": {"target": _T}, "required": ["target"]}},
+    {"name": "highlight",
+     "description": "Make things glow on screen (points, parts or units by name), or clear the highlight.",
+     "input_schema": {"type": "object", "properties": {
+         "targets": {"type": "array", "items": _T}, "clear": _B}}},
+    {"name": "focus",
+     "description": "Fly the camera to a thing (point, part, unit) and frame it. `isolate` hides the rest (plant). "
+                    "No target: clear the focus.",
+     "input_schema": {"type": "object", "properties": {"target": _T, "isolate": _B}}},
+    {"name": "set_view",
+     "description": "Change how the current view looks or runs. Give only what changes. When the person names a unit "
+                    "or a kind of unit (explode the AHU, X-ray chiller 2), always pass it as `target`: without one, "
+                    "the change applies to the whole view on screen (on the digital twin, explode spreads the floors, "
+                    "and X-ray, flow and playback exist only on a unit's view). mode: 3d or 2d (floor plan); "
+                    "style: analysis or realistic (twin); preset: camera " + ", ".join(PRESETS) + "; explode: 0 to 1 "
+                    "(true = 0.6, false = 0); xray, section, labels, flow, tags, systems, surroundings, rotate: on/off; "
+                    "section_axis x|y|z and section_at 0-1; color_by: status|system|mapping (twin); quality: "
+                    "ultra|high|medium|low|auto; play: true to run the simulation, false to pause; speed 0.1-64; "
+                    "scenario: normal|hot|stuck|chw_warm; hour 0-24; theme: light|dark|system; dock: open|closed; cutaway: "
+                    "covers off to see inside; test: play a system test on the unit or plant on screen, by its name "
+                    "(\"stop\" to end one); seek_step / seek_t: move a playing test to a step or a time in seconds.",
+     "input_schema": {"type": "object", "properties": {
+         "target": {"type": "string", "description": "A unit to open first, when the person names one (explode the "
+                                                     "AHU, X-ray chiller 2)"},
+         "mode": {"type": "string", "enum": ["3d", "2d"]}, "style": {"type": "string", "enum": ["analysis", "realistic"]},
+         "preset": {"type": "string", "enum": PRESETS}, "explode": {"type": "number"}, "xray": _B, "section": _B,
+         "section_axis": {"type": "string", "enum": ["x", "y", "z"]}, "section_at": {"type": "number"},
+         "labels": _B, "flow": _B, "tags": _B, "systems": _B, "surroundings": _B, "rotate": _B, "cutaway": _B,
+         "test": {"type": "string", "description": "A system test's name in the person's words (e.g. chiller "
+                                                   "staging), or stop"},
+         "seek_step": {"type": "integer"}, "seek_t": {"type": "number"},
+         "color_by": {"type": "string", "enum": ["status", "system", "mapping"]},
+         "quality": {"type": "string", "enum": ["ultra", "high", "medium", "low", "auto"]},
+         "play": _B, "speed": {"type": "number"}, "scenario": {"type": "string", "enum": ["normal", "hot", "stuck", "chw_warm"]},
+         "hour": {"type": "number"}, "theme": {"type": "string", "enum": ["light", "dark", "system"]},
+         "dock": {"type": "string", "enum": ["open", "closed"]}}}},
+    {"name": "open_document",
+     "description": "Open a project document (by file name or words of its title), at a page when given.",
+     "input_schema": {"type": "object", "properties": {"file": _T, "page": {"type": "integer"},
+                                                        "box": {"type": "array", "items": {"type": "number"}}},
+                      "required": ["file"]}},
+    {"name": "undo",
+     "description": "Undo the last screen action(s) the agent took (go back).",
+     "input_schema": {"type": "object", "properties": {"steps": {"type": "integer"}}}},
+]
+
+_WHO = {"type": "string", "description": "The person's words for which ones: a name, tag or id, or a kind in the plural "
+                                         "for several ('the chillers', 'all VAVs'). Never 'all' on its own"}
+PROPOSE_TOOLS = [
+    {"name": "propose_add",
+     "description": "Propose a new piece of equipment (e.g. a heat exchanger) as part of a system, loop or unit. It is "
+                    "NOT added: it waits for the person to confirm (a Confirm card, or a spoken yes).",
+     "input_schema": {"type": "object", "properties": {
+         "what": {"type": "string", "description": "The kind of equipment, e.g. heat exchanger, pump"},
+         "on": {"type": "string", "description": "Where it goes: a system, loop or unit, e.g. chilled water loop"},
+         "label": {"type": "string", "description": "Its tag, when the person says one"}}, "required": ["what"]}},
+    {"name": "propose_remove",
+     "description": "Propose removing equipment or a point (it becomes rejected; nothing is deleted). Waits for a confirm.",
+     "input_schema": {"type": "object", "properties": {"target": _WHO}, "required": ["target"]}},
+    {"name": "propose_swap_model",
+     "description": "Propose a new make and model for equipment, checked against the equipment library "
+                    "(e.g. the chillers for Carrier 30XV). Waits for a confirm.",
+     "input_schema": {"type": "object", "properties": {"target": _WHO, "make": _T, "model": _T},
+                      "required": ["target", "make", "model"]}},
+    {"name": "propose_move_point",
+     "description": "Propose moving a point (or points) to another equipment. Waits for a confirm.",
+     "input_schema": {"type": "object", "properties": {"point": _WHO, "to": _T}, "required": ["point", "to"]}},
+    {"name": "propose_rename",
+     "description": "Propose a new name for equipment or a point. Waits for a confirm.",
+     "input_schema": {"type": "object", "properties": {"target": _T, "new_name": _T}, "required": ["target", "new_name"]}},
+    {"name": "propose_add_point",
+     "description": "Propose a new point on an equipment, of a kind (e.g. supply air temperature sensor). Waits for a "
+                    "confirm.",
+     "input_schema": {"type": "object", "properties": {"equipment": _T, "what": _T, "label": _T},
+                      "required": ["equipment", "what"]}},
+    {"name": "decide_proposal",
+     "description": "Confirm or reject a waiting proposal, ONLY right after the person clearly said yes (confirm) or "
+                    "no (reject) to it. Never confirm on your own. Without `id`, the latest waiting proposal.",
+     "input_schema": {"type": "object", "properties": {
+         "id": _T, "decision": {"type": "string", "enum": ["confirm", "reject"]}}, "required": ["decision"]}},
+]
+
+VOICE_TOOLS = [
+    {"name": "ask_expert",
+     "description": "Hand a question that needs reasoning (why, what if, root cause, comparing, checking documents, "
+                    "anything more than a lookup or a screen command) to the expert, Claude. Say a short filler first "
+                    "(\"Let me check\"). Its answer is shown on screen; read the gist aloud in two sentences.",
+     "input_schema": {"type": "object", "properties": {"question": _T}, "required": ["question"]}},
+]
+
+SCREEN_NAMES = {t["name"] for t in SCREEN_TOOLS}
+PROPOSE_NAMES = {t["name"] for t in PROPOSE_TOOLS}
+
+# Every control on the React pages and in the viewers -> the tool call that drives it. Keys are "where: control".
+COVERAGE = {
+    "menu: every page": ("navigate", {"page": "<key>"}),
+    "equipment: list search": ("navigate", {"page": "equipment", "search": "AHU"}),
+    "equipment: type chips": ("navigate", {"page": "equipment", "filter": "vav"}),
+    "equipment: previous / next": ("navigate", {"page": "equipment", "step": "next"}),
+    "equipment: fed by (go upstream)": ("navigate", {"page": "equipment", "equipment": "AHU-2"}),
+    "equipment: scenario select": ("set_view", {"scenario": "hot"}),
+    "tree: open a node": ("navigate", {"page": "tree", "node": "CH-1"}),
+    "documents: open a document": ("open_document", {"file": "mechanical schedule", "page": 2}),
+    "shell: theme": ("set_view", {"theme": "dark"}),
+    "shell: agent dock": ("set_view", {"dock": "closed"}),
+    # viewers (docs/viewer-commands.md; the twin's own commands in app/digital_twin/main.js)
+    "viewer: set_view view": ("set_view", {"preset": "top"}),
+    "viewer: set_view labels": ("set_view", {"labels": False}),
+    "viewer: set_view flow": ("set_view", {"flow": True}),
+    "viewer: set_view tags": ("set_view", {"tags": True}),
+    "viewer: set_view quality": ("set_view", {"quality": "high"}),
+    "viewer: set_view rotate": ("set_view", {"rotate": True}),
+    "viewer: explode": ("set_view", {"explode": 0.6}),
+    "viewer: explode a named unit": ("set_view", {"target": "AHU-2", "explode": 0.6}),
+    "viewer: xray": ("set_view", {"xray": True}),
+    "viewer: section": ("set_view", {"section": True, "section_axis": "x", "section_at": 0.5}),
+    "viewer: focus": ("focus", {"target": "Supply Fan"}),
+    "viewer: select": ("select", {"target": "Discharge Air Temp"}),
+    "viewer: highlight": ("highlight", {"targets": ["Supply Fan"]}),
+    "viewer: camera": ("set_view", {"preset": "iso"}),
+    "viewer: play": ("set_view", {"play": True, "speed": 4, "scenario": "hot", "hour": 14}),
+    "viewer: pause": ("set_view", {"play": False}),
+    "viewer: cutaway (covers off)": ("set_view", {"cutaway": True}),
+    "viewer: system test (play a scenario)": ("set_view", {"test": "chiller staging"}),
+    "viewer: system test stop": ("set_view", {"test": "stop"}),
+    "viewer: system test seek": ("set_view", {"seek_step": 3}),
+    "plant: open the plant view": ("navigate", {"page": "plant"}),
+    "viewer: undo": ("undo", {}),
+    "twin: floors": ("show_floor", {"floor": "2"}),
+    "twin: whole building": ("show_floor", {"floor": "all"}),
+    "twin: analysis / realistic": ("set_view", {"style": "realistic"}),
+    "twin: stacked / exploded": ("set_view", {"explode": 1}),
+    "twin: data overlay": ("set_view", {"color_by": "system"}),
+    "twin: surroundings": ("set_view", {"surroundings": False}),
+    "twin: systems": ("set_view", {"systems": False}),
+    "twin: labels": ("set_view", {"labels": False}),
+    "twin: section": ("set_view", {"section": True}),
+    "twin: floor plan (2D)": ("set_view", {"mode": "2d"}),
+    "twin: reset view": ("set_view", {"preset": "reset"}),
+    "twin: time of day": ("set_view", {"hour": 9}),
+    "twin: high quality": ("set_view", {"quality": "high"}),
+    "twin: pick a unit": ("select", {"target": "VAV-1-2-14"}),
+}
+# The viewers' own commands that a tool above sends (the rest, state/list/stats/camera/undo, are read-only or internal).
+VIEWER_COMMANDS_COVERED = {"set_view", "explode", "xray", "section", "focus", "select", "highlight", "play", "pause",
+                           "undo", "show_floor", "camera", "cutaway", "scenario", "seek"}
+
+
+def tool_defs(voice: bool = False) -> list[dict]:
+    """The screen and propose tools (and ask_expert for the voice model), Anthropic shape."""
+    return SCREEN_TOOLS + PROPOSE_TOOLS + (VOICE_TOOLS if voice else [])
+
+
+def live_declarations(tools: list[dict]) -> list[dict]:
+    """The same tools as Gemini Live function declarations (JSON schema in `parametersJsonSchema`)."""
+    return [{"name": t["name"], "description": t.get("description", ""),
+             "parametersJsonSchema": t.get("input_schema") or {"type": "object", "properties": {}}} for t in tools]
+
+
+# the text agent's side ------------------------------------------------------------------------------------------
+
+def screen_action(name: str, args: dict, tools=None, km=None) -> dict:
+    """A screen tool call from the text agent: the action for the dock to run, with names resolved to ids where the
+    graph can (`resolved`). The dock runs it and shows the receipt with Undo."""
+    args = {k: v for k, v in (args or {}).items() if v not in (None, "")}
+    if name == "navigate" and args.get("page") not in PAGES:
+        return {"error": f"no page {args.get('page')}; pages: {', '.join(PAGES)}"}
+    if name == "show_floor" and not args.get("floor"):
+        return {"error": "which floor?"}
+    resolved = {}
+    for key in ("equipment", "node", "target"):
+        if tools is not None and km is not None and isinstance(args.get(key), str):
+            try:
+                hits = pr.resolve(tools, km, args[key], "point" if key == "target" and args[key].startswith("pt:")
+                                  else "equipment")
+                resolved[key] = hits[0]
+            except pr.ProposalError as e:
+                if e.candidates:
+                    resolved[key + "_candidates"] = e.candidates[:5]
+    action = {"tool": name, "args": args, **({"resolved": resolved} if resolved else {})}
+    return {"sent_to_screen": True, "action": action,
+            "note": "The dock runs it now and shows a receipt with Undo; say what you opened in a few words."}
+
+
+def propose(store, km, tools, project: str, name: str, args: dict, person: str = "", source: str = "agent",
+            source_ref: str = "", heard: str = "") -> dict:
+    """A propose_* tool call (or decide_proposal), from either brain. Returns the proposal card, or an error with
+    candidates for the agent to ask about."""
+    if not project or tools is None:
+        return {"error": "open a project first: edits are proposed on one project's graph"}
+    kw = {"person": person, "source": source, "source_ref": source_ref}
+    a = {k: v for k, v in (args or {}).items() if v not in (None, "")}
+    try:
+        if name == "propose_add":
+            p = pr.propose_add(store, km, tools, project, a.get("what", ""), a.get("on", ""), a.get("label", ""), **kw)
+        elif name == "propose_remove":
+            p = pr.propose_remove(store, km, tools, project, a.get("target", ""), **kw)
+        elif name == "propose_swap_model":
+            p = pr.propose_swap_model(store, km, tools, project, a.get("target", ""), a.get("make", ""),
+                                      a.get("model", ""), **kw)
+        elif name == "propose_move_point":
+            p = pr.propose_move_point(store, km, tools, project, a.get("point", ""), a.get("to", ""), **kw)
+        elif name == "propose_rename":
+            p = pr.propose_rename(store, km, tools, project, a.get("target", ""),
+                                  a.get("new_name") or a.get("new_label", ""), **kw)
+        elif name == "propose_add_point":
+            p = pr.propose_add_point(store, km, tools, project, a.get("equipment", ""), a.get("what", ""),
+                                     a.get("label", ""), **kw)
+        elif name == "decide_proposal":
+            pid = a.get("id") or next((x["id"] for x in pr.listing(store, project)), None)
+            if not pid:
+                return {"error": "no proposal is waiting"}
+            via = "voice" if source == "voice" else "text"
+            if a.get("decision") == "confirm" and not pr.is_yes(heard):
+                return {"error": f"not confirmed: the person must say yes clearly (heard “{heard}”). Ask them."}
+            p = pr.decide(store, km, project, pid, a.get("decision", ""), person or "agent user", via=via, heard=heard)
+            return {"decided": card(p), "applied": p.get("applied", [])}
+        else:
+            return {"error": f"unknown tool {name}"}
+    except pr.ProposalError as e:
+        return {"error": str(e), "candidates": e.candidates[:8]}
+    return {"proposal": card(p), "note": "It is NOT applied. Tell the person what it would change and ask them to "
+                                         "confirm (the Confirm card, or a spoken yes)."}
+
+
+def card(p: dict) -> dict:
+    """What the dock's Confirm card shows and the agent is told."""
+    d = p.get("detail") or {}
+    out = {"id": p["id"], "kind": p["kind"], "summary": p["summary"], "status": p["status"], "ops": p["ops"],
+           "confidence": p["confidence"], "method": p["method"], "source": p["source"], "project": p["project"],
+           "created_at": p["created_at"], "decided_by": p.get("decided_by"), "decided_via": p.get("decided_via"),
+           "heard": p.get("heard")}
+    notes = []
+    if lib := d.get("library"):
+        notes.append(f"Library: {lib['entry']} ({lib.get('status')}, {lib.get('points', 0)} points)"
+                     if lib.get("entry") else f"Library: {lib.get('why')}")
+    if d.get("class_mismatch"):
+        notes.append("Class differs from the library entry for: " + ", ".join(d["class_mismatch"]))
+    if d.get("points_left_without_equipment"):
+        notes.append(f"{d['points_left_without_equipment']} points would be left without equipment")
+    out["notes"] = notes
+    out["asks"] = p.get("asks") or []  # D5 "Save this as a rule?" this decision touched (memory_hooks)
+    return out
+
+
+def as_text(out: dict) -> str:
+    return json.dumps(out, ensure_ascii=False, default=str)

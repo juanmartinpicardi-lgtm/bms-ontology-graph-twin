@@ -177,11 +177,17 @@ PACKAGES = [
     {"id": "D2", "name": "Equipment library", "wave": 4, "status": "doing",
      "plain": "Real makes and models with their manuals, protocols and point lists, found and read with page "
               "citations."},
-    {"id": "D3", "name": "Point schedule and I/O plan", "wave": 4, "status": "next",
+    {"id": "D3", "name": "Point schedule and I/O plan", "wave": 4, "status": "doing",
      "plain": "Every point each unit needs, the controllers to order, estimated from the design or read as built."},
-    {"id": "D4", "name": "Agent actions and voice commands", "wave": 4, "status": "next",
+    {"id": "D4", "name": "Agent actions and voice commands", "wave": 4, "status": "doing",
      "plain": "Say \"show me the 3D twin\" or \"swap the chillers\" and the screen changes; edits wait for your "
-              "confirm."},
+              "confirm.",
+     "parts": [("Screen actions with a receipt and Undo, every control covered", True),
+               ("Edit proposals with a Confirm card, waiting in Review", True),
+               ("Push-to-talk and a hands-free call, browser straight to Gemini Live", True),
+               ("The six done-when commands and a spoken yes, on the real Live API", True),
+               ("Within 2 s of speech: p50 1.0 s; p95 2.6 s (1.3 s when no 3D view loads)", False),
+               ("Plant view, covers off, system tests and the React 3D views by voice", True)]},
     {"id": "D5", "name": "Memory layer", "wave": 4, "status": "done",
      "plain": "Every action is remembered once you agree; a fix made twice can be saved as a rule for the next "
               "building. The Memory pages show every entry, who taught it and where it was used."},
