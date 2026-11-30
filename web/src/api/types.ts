@@ -184,3 +184,72 @@ export interface Turn {
   bad_cites?: string[];
   streaming?: boolean;
 }
+
+// D3: the point schedule and I/O plan (api/iolist.py)
+export interface PointRow {
+  id: string;
+  unit: string;
+  family: string;
+  key: string;
+  n: number;
+  name: string;
+  label: string;
+  brick_class: string;
+  io: string;
+  units: string;
+  source: string;
+  method: string;
+  confidence: number;
+  status: "confirmed" | "proposed" | "suggested" | "rejected";
+  confirmed_by?: string;
+  reason: string;
+  model: string;
+  vote?: string;
+  rules: string[];
+  revision: number;
+  controller: string;
+  terminal: string;
+  plan_note?: string;
+  evidence: { source: string; ref: string; text: string }[];
+  history?: { field: string; old: unknown; new: unknown; by: string; at: number }[];
+}
+
+export interface IOUnit { tag: string; family: string; class: string; floor: string; room: string; make: string; model: string; note: string; points: number }
+
+export interface IOPlanSummary {
+  profile: string; profile_label: string; contractor: string; points: number; points_by_type: Record<string, number>;
+  wired_points: number; controllers: Record<string, number>; modules: number; gateways: number;
+  spare_by_type: Record<string, number>; spare_pct: number; network_devices: number; third_party_devices: number;
+  trunk: { kind: string; label: string; max_devices: number | null; devices: number; trunks: number };
+  supervisory: { existing: boolean; model: string }; unplaced: number; open_profiles: string[];
+}
+
+export interface OrderLine { item: string; profile: string; manufacturer: string; role: string; qty: number; for: string[] }
+
+export interface IOAsk { id: string; question: string; payload: { title: string }; choices: { key: string; scope: string | null; label: string }[] }
+
+export interface IOListView {
+  doc: null | {
+    project: string; mode: "estimate" | "as_built"; profile: string; contractor: string; revision: number;
+    rows: PointRow[]; units: IOUnit[]; notes: Record<string, string>; key_site: string | null; built_at: number;
+    plan: { summary: IOPlanSummary; order: OrderLine[] };
+    rules_applied: { id: string; scope: string; says: string }[];
+    model: null | { questions: number; cached: number; calls: number; cost_usd: number; seconds: number; off: string; errors: string[]; vote: boolean };
+    lost_edits: unknown[];
+  };
+  analytics?: {
+    rows: number; suggested: number; rejected: number; by_source: Record<string, number>; by_method: Record<string, number>;
+    bands: { band: string; rows: number; proposed: number; confirmed_by_person: number; measured_pct: number | null; here_pct: number | null }[];
+    confirmed_by_person: number; unconfirmed: number; measured_on: string | null;
+    score: null | { set: string; points: { recall_pct: number; precision_pct: number }; per_unit_type: Record<string, { recall_pct: number | null; precision_pct: number | null; truth: number }>; controllers?: { riser: number; ours: number; diff_pct: number } };
+  };
+  outputs?: { output: string; file: string; unconfirmed: number }[];
+  profiles: { id: string; label: string }[];
+  bands: string[];
+  io_types: string[];
+  editable: string[];
+  asks?: IOAsk[];
+  before?: { network_devices: number; modules: number; profile: string };
+  after?: { network_devices: number; modules: number; profile: string };
+  changed?: number;
+}

@@ -21,6 +21,7 @@ import { Documents } from "./pages/project/Documents";
 
 // The data grid is large: it loads with the review page, not before.
 const Review = lazy(() => import("./pages/project/Review").then((m) => ({ default: m.Review })));
+const PointSchedule = lazy(() => import("./pages/project/PointSchedule").then((m) => ({ default: m.PointSchedule })));
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1, refetchOnWindowFocus: false } } });
 
@@ -67,6 +68,7 @@ const router = createBrowserRouter([
           { path: "graph", element: <Graph3D /> },
           { path: "equipment", element: <Equipment /> },
           { path: "review", element: <Suspense fallback={<Loading what="Opening the review" />}><Review /></Suspense> },
+          { path: "points", element: <Suspense fallback={<Loading what="Opening the point schedule" />}><PointSchedule /></Suspense> },
           { path: "documents", element: <Documents /> },
           { path: "later/:page", element: <Later /> },
         ],
