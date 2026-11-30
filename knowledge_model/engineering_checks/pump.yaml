@@ -1,0 +1,38 @@
+viewer: pump
+title: Circulating pump (end-suction or inline)
+basis: [HI, HB-SE, G36, TYP]
+items:
+  - id: pump.suction_discharge
+    check: Water enters at the suction, which is axial into the impeller eye on an end-suction pump, and leaves at the discharge, which comes off the volute. The pipes are connected that way round.
+    basis: HI
+  - id: pump.isolation
+    check: Isolation valves are on the suction and on the discharge.
+    basis: HI
+  - id: pump.check_valve
+    check: A check valve is on the discharge, between the pump and the discharge isolation valve.
+    basis: HI
+  - id: pump.strainer
+    check: A strainer or suction diffuser is on the suction side.
+    basis: HI
+  - id: pump.motor
+    check: The motor drives the pump through a coupling with a guard on a common base, or the pump is close-coupled to it.
+    basis: HI
+  - id: pump.vfd
+    check: The speed command sits on a variable frequency drive that is wired to the pump motor.
+    basis: TYP
+    when: [has:speed, vfd]
+  - id: pump.dp
+    check: The differential pressure point is shown measuring between two pipes (supply and return, or suction and discharge), not on a single pipe.
+    basis: G36
+    when: [has:dp, has:dp_sp]
+  - id: pump.iso_point
+    check: The isolation valve point sits on a valve on this pump's own piping.
+    basis: G36
+    when: has:iso_valve
+  - id: pump.medium
+    check: The pipes' colour and label match the medium the source names for this pump (chilled, hot or condenser water).
+    basis: TYP
+  - id: pump.motor_points
+    check: The command, status and power points sit on the motor, its starter or its drive.
+    basis: TYP
+    when: [has:cmd, has:status, has:power]
