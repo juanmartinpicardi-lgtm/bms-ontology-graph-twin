@@ -200,7 +200,7 @@ PACKAGES = [
      "plain": "Tags, a station skeleton, logic and graphics for Niagara; tags written back only when you ask. "
               "Steps 1 and 2 built: a tag file and a station .bog checked without Workbench, and tags written into "
               "a copy of an existing station after you see the diff, logged and undoable."},
-    {"id": "D9", "name": "Change impact on re-upload", "wave": 4, "status": "next",
+    {"id": "D9", "name": "Change impact on re-upload", "wave": 4, "status": "doing",
      "plain": "A revised document lists exactly which points, controllers, tests and outputs it changes."},
     {"id": "D10", "name": "Sketches, single lines and risers", "wave": 4, "status": "next",
      "plain": "A hand sketch or single line becomes a proposed layout; the agent asks if it does not look right."},

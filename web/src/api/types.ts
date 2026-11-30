@@ -381,3 +381,67 @@ export interface NiagaraPreview {
   base_sha: string; changes: NiagaraChange[]; skipped: NiagaraSkip[]; hash: string;
   summary: { tags: number; points: number; equipment: number; skipped: number; skipped_by_reason: Record<string, number> };
 }
+// Changes (D9): a revised document's diff of the graph and what it touches (api/changes.py).
+export type ChangeOp = "added" | "removed" | "changed" | "renamed";
+export interface ChangeField { field: string; before: string | null; after: string | null }
+export interface ChangeItem {
+  id: string;
+  n: number;
+  area: "graph" | "sequence";
+  element: "node" | "edge" | "sequence";
+  kind: string;
+  op: ChangeOp;
+  label: string;
+  fields: ChangeField[];
+  source_file: string | null;
+  source_ref: string | null;
+  row_change: boolean;
+  status: "proposed" | "accepted" | "rejected";
+  decided_by: string | null;
+  decided_at: string | null;
+}
+export interface ImpactEntry {
+  key: string;
+  op: ChangeOp | "stale";
+  label: string;
+  why?: string[];
+  fields?: ChangeField[];
+  unit?: string;
+  edited?: boolean;
+  qty_before?: number;
+  qty_after?: number;
+  system_label?: string;
+  package?: string;
+  file?: string | null;
+  files?: string[];
+}
+export type ImpactArea = "points" | "io_plan" | "order" | "tests" | "graphics" | "outputs";
+export interface ChangeRevisionSummary {
+  project: string;
+  revision: number;
+  step: string;
+  file: string;
+  replaced: string | null;
+  status: "proposed" | "accepted" | "partial" | "rejected" | "no_change";
+  base_revision: number | null;
+  uploaded_by: string | null;
+  uploaded_at: string;
+  decided_by: string | null;
+  decided_at: string | null;
+  counts: { items?: number; added?: number; removed?: number; changed?: number; renamed?: number; impact?: Partial<Record<ImpactArea, number>> };
+}
+export interface ChangeRevision extends ChangeRevisionSummary {
+  items: ChangeItem[];
+  impact: Record<ImpactArea, ImpactEntry[]> & { notes?: string[] };
+  decided: { proposed: number; accepted: number; rejected: number };
+  log: string[];
+  seconds: number | null;
+}
+export interface ChangesPage {
+  project: string;
+  available: boolean;
+  why: string | null;
+  steps: { id: string; title: string; types: string[]; files: string[]; tests: { id: string; title: string; what: string }[] }[];
+  revisions: ChangeRevisionSummary[];
+  open: number | null;
+}
