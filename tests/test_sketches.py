@@ -235,6 +235,7 @@ def test_confirming_puts_units_and_links_in_the_graph_as_human(s, km):
     assert not out["failed"], out["failed"]
     v = sp.view(s, out["sketch"])
     assert v["counts"]["proposed"] == 0 and v["counts"]["confirmed"] == len(made["proposals"])
+    assert v["topology"]["matched"] == made["matched"]  # the page shows them as already in the graph
     tags = {u["tag"] for u in KEYS["sl_air_side"]["units"]}
     rows = s.conn.execute("SELECT label, method, status FROM nodes WHERE project = ?", (P,)).fetchall()
     found = {r["label"]: r for r in rows if r["label"] in tags}

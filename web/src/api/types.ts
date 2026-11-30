@@ -379,6 +379,7 @@ export interface Sketch {
     kind?: string; title?: string; notes?: string[]; legend?: { style: string; label: string; medium: string | null }[];
     units: SketchUnit[]; links: SketchLink[]; problems: SketchProblem[]; rules_changed?: string[];
     system?: { id: string; label: string; class: string; new: boolean } | null;
+    matched?: string[];   // tags already in the graph when it went to Review: no proposal for them
     read?: { model: string; cost_usd: number; latency_s: number; image: { width: number; height: number } };
   };
   ask: string;

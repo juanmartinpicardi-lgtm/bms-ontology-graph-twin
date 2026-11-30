@@ -22,6 +22,9 @@ const STATUS: Record<Sketch["status"], [string, string]> = {
   failed: ["bad", "Could not read"],
   proposed: ["violet", "In Review"],
 };
+// In Review until every item of it is decided.
+const statusOf = (s: Sketch): [string, string] =>
+  s.status === "proposed" && s.proposal_rows.length && !s.counts.proposed ? ["good", "Decided"] : STATUS[s.status];
 const REL: Record<string, string> = { feeds: "feeds", hasPart: "part of", isOnNetwork: "on network", controls: "controls" };
 const ORIGIN: Record<string, string> = { upload: "uploaded", photo: "photo", drawn: "drawn here", example: "test set" };
 // The drawing pad's own pixels: ink on paper, like a scan. Image content, not a page colour, so not a token.
@@ -30,7 +33,7 @@ const PAPER = "rgb(255,255,255)", INK = "rgb(17,17,17)";
 // One item of the sketch, before or after it went to Review.
 type Item = {
   key: string; kind: "unit" | "link"; label: string; sub: string; region: Region | null; confidence: number;
-  method: string; why: string; assumed: boolean; status: "read" | "proposed" | "confirmed" | "rejected"; id?: string;
+  method: string; why: string; assumed: boolean; status: "read" | "matched" | "proposed" | "confirmed" | "rejected"; id?: string;
   tag?: string; src?: string; dst?: string; rel?: string; medium?: string | null;
 };
 const unitKey = (tag: string) => `u:${tag}`;
@@ -47,12 +50,13 @@ function items(s: Sketch): Item[] {
   const push = (it: Item) => { if (!seen.has(it.key)) { seen.add(it.key); out.push(it); } };
   const t = s.topology;
   const interpret = s.gaps?.choice === "interpret";
+  const matched = new Set(t.matched ?? []);
   const fixes = interpret ? (t.problems ?? []).map((p) => p.fix) : [];
   [...(t.units ?? []).map((u) => ({ ...u, assumed: false })), ...fixes.flatMap((f) => f.units)].forEach((u) => {
     const r = rows.get(unitKey(u.tag));
     push({ key: unitKey(u.tag), kind: "unit", label: u.tag, sub: (u.class ?? "?").replace(/_/g, " "),
       region: u.region ?? null, confidence: r?.confidence ?? u.confidence ?? 0.5, method: r?.method ?? u.method ?? "llm",
-      why: u.why ?? "", assumed: !!u.assumed, status: r?.status ?? "read", id: r?.id, tag: u.tag });
+      why: u.why ?? "", assumed: !!u.assumed, status: r?.status ?? (matched.has(u.tag) ? "matched" : "read"), id: r?.id, tag: u.tag });
   });
   [...(t.links ?? []).map((l) => ({ ...l, assumed: false })), ...fixes.flatMap((f) => f.links)].forEach((l) => {
     const k = linkKey(l.src, l.rel, l.dst);
@@ -139,7 +143,7 @@ export function Sketches() {
                 style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, textAlign: "left" }}>
                 <span className="ellipsis" style={{ maxWidth: "100%" }}>{s.name}</span>
                 <span className="row xs mute" style={{ gap: 6 }}>
-                  <span className={`badge ${STATUS[s.status][0]}`}>{STATUS[s.status][1]}</span>
+                  <span className={`badge ${statusOf(s)[0]}`}>{statusOf(s)[1]}</span>
                   {ORIGIN[s.origin] ?? s.origin}
                 </span>
               </button>
@@ -206,7 +210,7 @@ function AddSketch({ busy, onAdd }: { busy: boolean; onAdd: (a: { file?: Blob; n
                   <td className="num">{e.units}</td>
                   <td className="num">{e.links}</td>
                   <td>{e.works ? <span className="badge good">Yes</span> : <span className="badge warn">No</span>}</td>
-                  <td><button className="btn sm" disabled={busy} onClick={() => onAdd({ name: e.name, origin: "example", example: e.name })}>Add</button></td>
+                  <td><button className="btn sm" disabled={busy} onClick={() => { onAdd({ name: e.name, origin: "example", example: e.name }); setMode("upload"); }}>Add</button></td>
                 </tr>
               ))}
             </tbody>
@@ -337,7 +341,7 @@ function SketchView({ s, base, project, onChange, onGone }: {
     <div className="col" style={{ gap: 12 }}>
       <div className="row" style={{ gap: 10, alignItems: "baseline" }}>
         <h3>{s.name}</h3>
-        <span className={`badge ${STATUS[s.status][0]}`}>{STATUS[s.status][1]}</span>
+        <span className={`badge ${statusOf(s)[0]}`}>{statusOf(s)[1]}</span>
         <span className="xs mute">{t.title || t.kind?.replace(/_/g, " ")}{t.read ? ` · read by ${t.read.model} in ${t.read.latency_s.toFixed(0)} s, $${t.read.cost_usd.toFixed(3)}` : ""} · {fmtWhen(s.created_at)}</span>
         <span className="grow" />
         {s.status !== "proposed" && <button className="btn sm ghost" disabled={busy} onClick={() => reread.mutate()}>{reread.isPending ? <Spinner size={14} /> : <RotateCcw size={14} />} Read again</button>}
@@ -443,12 +447,13 @@ function SketchView({ s, base, project, onChange, onGone }: {
 
 function ItemStatus({ st }: { st: Item["status"] }) {
   if (st === "read") return <span className="badge">Not sent</span>;
+  if (st === "matched") return <span className="badge good" title="A unit with this tag was already in the graph: nothing to add">Already in the graph</span>;
   if (st === "proposed") return <span className="badge violet">Proposed</span>;
   if (st === "confirmed") return <span className="badge good">Confirmed</span>;
   return <span className="badge bad">Rejected</span>;
 }
 
-const tone = (i: Item) => i.status === "confirmed" ? "good" : i.status === "rejected" ? "faint" : i.status === "proposed" ? "violet" : "text-2";
+const tone = (i: Item) => i.status === "confirmed" || i.status === "matched" ? "good" : i.status === "rejected" ? "faint" : i.status === "proposed" ? "violet" : "text-2";
 
 function Legend() {
   return (
@@ -516,8 +521,14 @@ function ProposedGraph({ items, w, h, sel, onSel }: { items: Item[]; w: number; 
   const units = items.filter((i) => i.kind === "unit");
   const links = items.filter((i) => i.kind === "link" && pos.has(i.src!) && pos.has(i.dst!));
   if (!units.length) return <div style={{ padding: 18 }} className="small mute">Nothing read yet.</div>;
+  // Crop to the units, so a drawing that uses a strip of its page still reads at a legible size.
+  const xs = [...pos.values()].map((p) => p[0]), ys = [...pos.values()].map((p) => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const vw = Math.max(Math.max(...xs) - Math.min(...xs) + 200, 480);
+  const vh = Math.max(Math.max(...ys) - Math.min(...ys) + 110, vw * 0.45);
+  const k = Math.max(1, vw / 520); // glyphs grow with the crop, so they keep a legible size on screen
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", borderTop: "1px solid var(--line)", background: "var(--surface-2)" }}>
+    <svg viewBox={`${cx - vw / 2} ${cy - vh / 2} ${vw} ${vh}`} style={{ width: "100%", display: "block", borderTop: "1px solid var(--line)", background: "var(--surface-2)" }}>
       <defs>
         {["violet", "good", "faint", "text-2", "accent", "warn"].map((c) => (
           <marker key={c} id={`sk-arrow-${c}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -530,15 +541,22 @@ function ProposedGraph({ items, w, h, sel, onSel }: { items: Item[]; w: number; 
         const on = l.key === sel;
         const c = on ? "accent" : l.assumed ? "warn" : tone(l);
         const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1;
-        const end: [number, number] = [x2 - (dx / d) * 34, y2 - (dy / d) * 20];
+        // A link with a twin between the same two units (a return line, an assumed piece) bends, so both show.
+        const twin = links.some((o) => o !== l && ((o.src === l.src && o.dst === l.dst) || (o.src === l.dst && o.dst === l.src)));
+        const bend = l.assumed || twin ? 46 * k * (l.src! < l.dst! ? 1 : -1) : 0;
+        const mx = (x1 + x2) / 2 - (dy / d) * bend, my = (y1 + y2) / 2 + (dx / d) * bend;
+        // Stop the arrow at the box's edge, coming from the control point.
+        const ex = x2 - mx, ey = y2 - my, ed = Math.hypot(ex, ey) || 1;
+        const end: [number, number] = l.rel === "feeds" ? [x2 - (ex / ed) * 36 * k, y2 - (ey / ed) * 20 * k] : [x2, y2];
+        const path = `M${x1},${y1} Q${mx},${my} ${end[0]},${end[1]}`;
         const net = l.rel === "isOnNetwork" || l.rel === "controls";
         return (
           <g key={l.key} style={{ cursor: "pointer" }} onClick={() => onSel(on ? null : l.key)}>
-            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="transparent" strokeWidth={14} />
-            <line x1={x1} y1={y1} x2={l.rel === "feeds" ? end[0] : x2} y2={l.rel === "feeds" ? end[1] : y2}
-              stroke={`var(--${c})`} strokeWidth={on ? 3 : 1.6} strokeDasharray={l.assumed ? "6 5" : net ? "2 4" : l.rel === "hasPart" ? "1 3" : undefined}
+            <path d={path} fill="none" stroke="transparent" strokeWidth={14 * k} />
+            <path d={path} fill="none" stroke={`var(--${c})`} strokeWidth={(on ? 3 : 1.6) * k}
+              strokeDasharray={l.assumed ? `${6 * k} ${5 * k}` : net ? `${2 * k} ${4 * k}` : l.rel === "hasPart" ? `${1 * k} ${3 * k}` : undefined}
               markerEnd={l.rel === "feeds" ? `url(#sk-arrow-${c})` : undefined} opacity={l.status === "rejected" ? 0.5 : 1} />
-            {on && <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 6} textAnchor="middle" fontSize={14} fill="var(--accent)">{REL[l.rel!]}{l.medium ? ` · ${l.medium.toUpperCase()}` : ""}</text>}
+            {on && <text x={mx} y={my - 8 * k} textAnchor="middle" fontSize={14 * k} fill="var(--accent)">{REL[l.rel!]}{l.medium ? ` · ${l.medium.toUpperCase()}` : ""}</text>}
             <title>{l.label}{l.medium ? ` (${l.medium})` : ""}</title>
           </g>
         );
@@ -549,7 +567,7 @@ function ProposedGraph({ items, w, h, sel, onSel }: { items: Item[]; w: number; 
         const c = `var(--${on ? "accent" : u.assumed ? "warn" : tone(u)})`;
         const tw = Math.max(64, u.label.length * 9 + 18);
         return (
-          <g key={u.key} transform={`translate(${x},${y})`} style={{ cursor: "pointer" }} onClick={() => onSel(on ? null : u.key)} opacity={u.status === "rejected" ? 0.5 : 1}>
+          <g key={u.key} transform={`translate(${x},${y}) scale(${k})`} style={{ cursor: "pointer" }} onClick={() => onSel(on ? null : u.key)} opacity={u.status === "rejected" ? 0.5 : 1}>
             <rect x={-tw / 2} y={-17} width={tw} height={34} rx={4} fill="var(--surface)" stroke={c} strokeWidth={on ? 3 : 1.5}
               strokeDasharray={u.assumed ? "5 4" : undefined} />
             <text y={-1} textAnchor="middle" fontSize={14} fill="var(--text)" style={{ fontFamily: "var(--mono)" }}>{u.label}</text>

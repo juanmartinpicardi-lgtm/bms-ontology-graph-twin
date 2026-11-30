@@ -269,7 +269,7 @@ def to_proposals(store, km, tools, project: str, sid: str, person: str, *, as_sy
     ids: dict[str, str] = {}
     matched: set[str] = set()
     made += _plan(store, km, tools, project, s, person, topo["units"], topo["links"], system, False, ids, matched)
-    topo = {**topo, "system": system}
+    topo = {**topo, "system": system, "matched": sorted(matched)}  # units already in the graph: no proposal
     s = st.update(store, sid, read=topo, as_system=as_system or None)
     if probs and (s["gaps"] or {}).get("choice") == "interpret":
         made += _plan(store, km, tools, project, s, person, [u for p in probs for u in p["fix"]["units"]],
