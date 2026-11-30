@@ -131,7 +131,7 @@ async function run(v: NonNullable<ReturnType<typeof bus.current>>, steps: [strin
 function viewSteps(viewer: string, a: Record<string, any>): [string, Record<string, unknown>][] {
   if (viewer === "digital_twin") {
     if (a.xray !== undefined || a.flow !== undefined || a.play !== undefined || a.speed !== undefined)
-      throw new Error("the twin has no X-ray, flow or playback; open the unit (Equipments) or the plant view for those");
+      throw new Error("the twin has no X-ray, flow or playback; open the unit (Equipments) for those");
     const t = { ...a };
     delete t.theme; delete t.dock; delete t.target;
     return Object.keys(t).length ? [["set_view", t]] : [];

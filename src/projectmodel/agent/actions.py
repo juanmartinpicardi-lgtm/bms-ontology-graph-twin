@@ -32,7 +32,7 @@ PAGES = {
     "twin": "Digital twin: the building in 3D, floor by floor", "location": "Location on a map",
     "tree": "Tree: equipment, points and provenance", "graph": "Graph 3D: the knowledge graph in space",
     "equipment": "Equipments: one unit at a time as a 3D model with its points pinned",
-    "plant": "Plant view: the central plant in 3D", "review": "Review: accept, fix or reject proposals",
+    "review": "Review: accept, fix or reject proposals",
     "graphics": "Graphics", "sequences": "Sequences of operation", "data": "Data tables",
     "documents": "Documentation: every document of the project", "notes": "Notes",
     "project-tribal": "This site's tribal knowledge",
@@ -40,9 +40,8 @@ PAGES = {
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
     "how": "How it works", "architecture": "Architecture", "ontology": "Ontology", "roadmap": "Roadmap",
     "complete": "Complete graph", "tour": "Agent tour", "km": "Knowledge model", "tribal": "Shared tribal knowledge",
-    "equipment-library": "Equipment library", "memory": "Memory", "journal": "Journal", "outputs": "Outputs",
-    "point-schedule": "Point schedule",
-}
+    "equipment-library": "Equipment library",
+}  # the menu's pages (web/src/nav.ts); the plant view, memory, journal and outputs join when they have a React page
 PRESETS = ["hero", "front", "top", "side", "back", "iso", "fit", "air", "water", "reset"]
 
 _T = {"type": "string"}

@@ -217,7 +217,7 @@ export class LiveSession {
       // and a turn that only heard words (Live closes the input turn before it answers) is not over either
       if ((t.tools.length && !this.saidSinceTools) || (!t.said && !t.tools.length)) {
         clearTimeout(this.finishTimer);
-        this.finishTimer = window.setTimeout(() => this.finish(), 3000);
+        this.finishTimer = window.setTimeout(() => this.finish(), t.tools.length ? 3000 : 8000);
         return;
       }
       this.finish();
