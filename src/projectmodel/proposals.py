@@ -405,12 +405,46 @@ def decide(store: Store, km, project: str, pid: str, decision: str, person: str,
     with store.conn:
         store.conn.execute("UPDATE edit_proposals SET status = ?, decided_by = ?, decided_at = ?, decided_via = ?, heard = ?"
                            " WHERE id = ?", (status, person, _now(), via, heard or None, pid))
-    journal.record(store, "edit", person, f"{'Confirmed' if status == 'confirmed' else 'Rejected'}: {p['summary']}",
-                   {"proposal": pid, "kind": p["kind"], "via": via, "heard": heard, "applied": applied},
-                   project=project, action=decision)
+    # D5: the decision in the person's journal (once they agreed); a confirm is a signed edit, so the same edit
+    # confirmed twice in a project comes back as "Save this as a rule?" (memory_hooks, curator)
+    from . import memory_hooks
+    res = memory_hooks.action(store, "edit", person,
+                              f"{'Confirmed' if status == 'confirmed' else 'Rejected'}: {p['summary']}",
+                              project=project, action=decision, km=km,
+                              detail={"proposal": pid, "kind": p["kind"], "via": via, "heard": heard,
+                                      "applied": applied},
+                              rule=rule_of(p) if status == "confirmed" else None)
     out = get(store, pid)
     out["applied"] = applied
+    out["asks"] = res.get("asks") or []
     return out
+
+
+def rule_of(p: dict) -> dict | None:
+    """A confirmed proposal as a condition and a result, by class, so the same edit on another unit of the same kind
+    counts as the same edit ("chillers here are Carrier 30XV", "chilled water plants get a heat exchanger").
+    None when the proposal has no class to key on."""
+    d, k = p.get("detail") or {}, p["kind"]
+    cls = lambda n: (n or {}).get("class")  # noqa: E731
+    classes = lambda ns: sorted({cls(n) for n in ns or [] if cls(n)})  # noqa: E731
+    if k == "add" and d.get("class"):
+        return {"area": "agent_add", "when": {"part_of": cls(d.get("parent"))}, "then": {"add": d["class"]}}
+    if k == "add_point" and d.get("class") and cls(d.get("equipment")):
+        return {"area": "agent_add_point", "when": {"equipment": cls(d["equipment"])}, "then": {"add_point": d["class"]}}
+    if k == "swap_model" and classes(d.get("nodes")):
+        lib = d.get("library") or {}
+        asked = d.get("asked") or {}
+        return {"area": "equipment_model", "when": {"class": classes(d["nodes"])},
+                "then": {"make": lib.get("make") or asked.get("make"), "model": asked.get("model")}}
+    if k == "move_point" and classes(d.get("points")) and cls(d.get("to")):
+        return {"area": "point_equipment", "when": {"point_class": classes(d["points"])},
+                "then": {"equipment_class": cls(d["to"])}}
+    if k == "remove" and classes(d.get("nodes")):
+        return {"area": "agent_remove", "when": {"class": classes(d["nodes"])}, "then": {"remove": True}}
+    if k == "rename" and d.get("node"):
+        return {"area": "naming", "when": {"class": cls(d["node"]), "name": d["node"].get("name")},
+                "then": {"name": (d.get("asked") or {}).get("new_label")}}
+    return None
 
 
 def _review_attrs(person: str, p: dict, extra: dict | None = None) -> dict:

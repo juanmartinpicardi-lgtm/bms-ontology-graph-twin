@@ -50,7 +50,7 @@ OUT = ROOT / "reports/voice"
 SCRIPT = [
     ("show me the 3D digital twin", {"screen": "navigate", "path": "/twin"}),
     ("go to floor 2", {"screen": "show_floor"}),
-    ("explode the AHU", {"screen": "set_view"}),
+    ("explode the AHU", {"screen": "set_view", "target": True}),
     ("X-ray", {"screen": "set_view"}),
     ("add a heat exchanger on the chilled water loop", {"propose": "add"}),
     ("yes", {"confirm": True}),
@@ -62,7 +62,7 @@ EXTRA = [
     ("open the tree", {"screen": "navigate", "path": "/tree"}),
     ("show me the 3D digital twin", {"screen": "navigate", "path": "/twin"}),
     ("top view", {"screen": "set_view"}),
-    ("explode the AHU", {"screen": "set_view"}),
+    ("explode the AHU", {"screen": "set_view", "target": True}),
     ("turn off X-ray", {"screen": "set_view"}),
 ]
 
@@ -166,6 +166,8 @@ def run_pass(page, port: int, mode: str, script, cache: Path, log: list[dict]) -
             ok = bool(hit) and all(x["ok"] for x in hit)
             if not hit:
                 why.append(f"no {want['screen']} call")
+            if want.get("target") and not any(x["args"].get("target") for x in hit):
+                ok, _ = False, why.append("no unit named (the whole view changed instead)")
             if want.get("path") and not path.split("?")[0].endswith(want["path"]):
                 ok, _ = False, why.append(f"ended on {path}")
             if row["latency_ms"] is None:

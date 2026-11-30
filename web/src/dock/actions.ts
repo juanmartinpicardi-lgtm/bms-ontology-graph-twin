@@ -293,6 +293,13 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         const rest = { ...args };
         delete rest.theme; delete rest.dock;
         if (!Object.keys(rest).length) break;
+        // X-ray, flow and playback live on a unit's view: on the twin, the unit picked there is the one meant
+        if (!rest.target && /\/twin(\?|$)/.test(ctx.path()) &&
+            (rest.xray !== undefined || rest.flow !== undefined || rest.play !== undefined || rest.speed !== undefined)) {
+          const sc = ctx.screen();
+          const unit = [sc.focus, ...(sc.selection ?? [])].find((x) => x && x.kind === "equipment");
+          if (unit) rest.target = unit.id;
+        }
         let nav = false;
         const since = performance.now();
         if (rest.target) {

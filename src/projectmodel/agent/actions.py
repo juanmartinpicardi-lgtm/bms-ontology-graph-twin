@@ -78,7 +78,10 @@ SCREEN_TOOLS = [
                     "No target: clear the focus.",
      "input_schema": {"type": "object", "properties": {"target": _T, "isolate": _B}}},
     {"name": "set_view",
-     "description": "Change how the current view looks or runs. Give only what changes. mode: 3d or 2d (floor plan); "
+     "description": "Change how the current view looks or runs. Give only what changes. When the person names a unit "
+                    "or a kind of unit (explode the AHU, X-ray chiller 2), always pass it as `target`: without one, "
+                    "the change applies to the whole view on screen (on the digital twin, explode spreads the floors, "
+                    "and X-ray, flow and playback exist only on a unit's view). mode: 3d or 2d (floor plan); "
                     "style: analysis or realistic (twin); preset: camera " + ", ".join(PRESETS) + "; explode: 0 to 1 "
                     "(true = 0.6, false = 0); xray, section, labels, flow, tags, systems, surroundings, rotate: on/off; "
                     "section_axis x|y|z and section_at 0-1; color_by: status|system|mapping (twin); quality: "
@@ -296,6 +299,7 @@ def card(p: dict) -> dict:
     if d.get("points_left_without_equipment"):
         notes.append(f"{d['points_left_without_equipment']} points would be left without equipment")
     out["notes"] = notes
+    out["asks"] = p.get("asks") or []  # D5 "Save this as a rule?" this decision touched (memory_hooks)
     return out
 
 

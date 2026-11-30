@@ -261,11 +261,17 @@ export function Dock({ project }: { project: string | null }) {
       tool: async (name, args, turn) => {
         const m = voiceTurn();
         if (SCREEN_TOOLS.has(name)) {
-          const r = await runAction(name, args, ctx.current());
-          const at = performance.now();
           const end = s.speechEndedAt();
-          const rr = { ...r, latency_ms: end ? Math.round(at - end) : undefined };
-          addReceipt(m.agent, rr);
+          const run = runAction(name, args, ctx.current()).then((r) => {
+            const at = performance.now();
+            addReceipt(m.agent, { ...r, latency_ms: end ? Math.round(at - end) : undefined });
+            return { r, at };
+          });
+          // a 3D view loading from cold can take a while: the conversation does not wait for it (the receipt shows
+          // when the screen changes)
+          const done = await Promise.race([run, new Promise<null>((res) => setTimeout(() => res(null), 8000))]);
+          if (!done) return { result: { ok: true, still_loading: "The view is still loading; the screen changes when it is ready." } };
+          const { r, at } = done;
           await new Promise((res) => setTimeout(res, 50)); // the page publishes what it shows
           const sc = screenRef.current;
           const now = { page: sc.title, focus: sc.focus?.label, floor: sc.floor?.label, selection: sc.selection?.slice(0, 3).map((x) => x.label) };
