@@ -3,12 +3,13 @@ import { Link, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Building2, MapPin, Plus } from "lucide-react";
 import { get } from "../api/client";
-import type { Project } from "../api/types";
+import type { BuildingCost, Project } from "../api/types";
+import { CostButton, useAllCosts } from "../costs/Cost";
 import { useProjects } from "../shell/Shell";
 import { usePublishScreen } from "../state";
 import { Empty, ErrorNote, fmtWhen } from "../ui";
 
-function ProjectCard({ p }: { p: Project }) {
+function ProjectCard({ p, cost }: { p: Project; cost?: BuildingCost }) {
   const n = p.numbers;
   const total = n.points + n.equipment;
   const trusted = total ? n.confirmed / total : 0;
@@ -36,17 +37,26 @@ function ProjectCard({ p }: { p: Project }) {
         </div>
         <div className="meter"><i style={{ width: `${trusted * 100}%`, background: trusted >= 0.9 ? "var(--good)" : trusted >= 0.6 ? "var(--warn)" : "var(--accent)" }} /></div>
       </div>
-      <div className="row small" style={{ borderTop: "1px solid var(--line)", padding: "10px 18px", color: "var(--accent)" }}>
+      <div className="row small" style={{ borderTop: "1px solid var(--line)", padding: "6px 10px 6px 18px", color: "var(--accent)" }}>
         Open <ArrowRight size={14} />
+        <span className="grow" />
+        {cost?.per_1000 && <span className="xs mute" title="Model cost per 1,000 points">{cost.per_1000} / 1,000 pts</span>}
+        <CostButton c={cost ?? ZERO(p.site)} />
       </div>
     </Link>
   );
 }
 
+// A building with no row in the call log: no model was called for it.
+const ZERO = (b: string): BuildingCost => ({ building: b, calls: 0, failed: 0, cost_usd: 0, seconds: 0, points: null, per_1000_points: null,
+  per_1000: null, summary: "no model calls", cost: "$0.00", time: "0 s", by_step: [], by_job: [], by_model: [],
+  note: "No model call is logged for this building." });
+
 export function Projects() {
   usePublishScreen({ page: "projects", title: "All projects" });
   const { data, error, isLoading } = useProjects();
   const { data: setup } = useQuery({ queryKey: ["setup"], queryFn: () => get<{ buildings: { slug: string; name: string; updated: number }[] }>("/api/setup") });
+  const { data: costs } = useAllCosts(); // D1: model cost per building, from the call log
   const nav = useNavigate();
   const projectSites = new Set((data?.all ?? []).map((p) => p.split("/")[0]));
   const inProgress = (setup?.buildings ?? []).filter((b) => !projectSites.has(b.slug));
@@ -66,7 +76,7 @@ export function Projects() {
       {data && !data.projects.length && (
         <Empty icon={<Building2 size={28} />} title="No projects yet">Add a building from its documents to start.</Empty>
       )}
-      {data && data.projects.length > 0 && <div className="grid-cards">{data.projects.map((p) => <ProjectCard key={p.id} p={p} />)}</div>}
+      {data && data.projects.length > 0 && <div className="grid-cards">{data.projects.map((p) => <ProjectCard key={p.id} p={p} cost={costs?.buildings[p.site]} />)}</div>}
 
       {inProgress.length > 0 && (
         <>
@@ -76,6 +86,7 @@ export function Projects() {
               <Link key={b.slug} to={`/setup/${b.slug}`} className="row" style={{ padding: "12px 16px", color: "inherit", borderTop: i ? "1px solid var(--line)" : 0 }}>
                 <Building2 size={16} className="mute" />
                 <span className="grow">{b.name}</span>
+                <CostButton c={costs?.buildings[b.slug] ?? ZERO(b.slug)} />
                 <span className="mute small">{fmtWhen(b.updated)}</span>
                 <span className="small" style={{ color: "var(--accent)" }}>Continue <ArrowRight size={13} /></span>
               </Link>
