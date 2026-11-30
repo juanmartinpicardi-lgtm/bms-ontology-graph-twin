@@ -197,8 +197,9 @@ PACKAGES = [
      "plain": "A hand sketch or single line becomes a proposed layout; the agent asks if it does not look right."},
     {"id": "D11", "name": "Operations questions over an event log", "wave": 4, "status": "later",
      "plain": "Ask \"any anomalies since yesterday?\" over an alarm and event file. Waits for the twin state layer."},
-    {"id": "D12", "name": "Outputs hub", "wave": 4, "status": "next",
-     "plain": "One page per project to download every output and see how much of it is still unconfirmed."},
+    {"id": "D12", "name": "Outputs hub", "wave": 4, "status": "doing",
+     "plain": "One page per project to download every output and see how much of it is still unconfirmed, in the "
+              "contractor's own format. (D3 and D8 outputs join as they land.)"},
     {"id": "W12", "name": "Tool adapters", "wave": 5, "status": "later",
      "plain": "Niagara and CPO Studio exports, merged on device id, when access exists."},
 ]
