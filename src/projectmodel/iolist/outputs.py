@@ -248,6 +248,13 @@ def render(doc: dict, kind: str) -> tuple[str, bytes, str]:
     return f"{slug(doc['project'])}-{name}", data, ctype
 
 
+def listing(doc: dict) -> list[dict]:
+    """Each output's file name and its unconfirmed count, without rendering the files."""
+    un = unconfirmed(doc)
+    return [{"output": k, "file": f"{slug(doc['project'])}-{name}",
+             "unconfirmed": un["order"] if k == "order_csv" else un["schedule"]} for k, (name, _) in FILES.items()]
+
+
 def outputs(project: str, *, write: bool = True) -> list[dict]:
     """D12: each output of the project's point schedule, its file and how many of its facts are unconfirmed.
     `write`: store the files (data/iolist/<project>/… through db/blobs) and give their path."""
