@@ -196,8 +196,10 @@ PACKAGES = [
     {"id": "D7", "name": "Frontier 3D and plant view", "wave": 4, "status": "doing",
      "plain": "Better 3D equipment and a whole plant room built from the graph, in the new app with every view "
               "mode, point pins with provenance and system tests played on the model."},
-    {"id": "D8", "name": "Niagara output and write-back", "wave": 4, "status": "next",
-     "plain": "Tags, a station skeleton, logic and graphics for Niagara; tags written back only when you ask."},
+    {"id": "D8", "name": "Niagara output and write-back", "wave": 4, "status": "doing",
+     "plain": "Tags, a station skeleton, logic and graphics for Niagara; tags written back only when you ask. "
+              "Steps 1 and 2 built: a tag file and a station .bog checked without Workbench, and tags written into "
+              "a copy of an existing station after you see the diff, logged and undoable."},
     {"id": "D9", "name": "Change impact on re-upload", "wave": 4, "status": "doing",
      "plain": "A revised document lists exactly which points, controllers, tests and outputs it changes."},
     {"id": "D10", "name": "Sketches, single lines and risers", "wave": 4, "status": "doing",

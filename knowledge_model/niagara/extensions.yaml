@@ -1,0 +1,26 @@
+# Where a new station gets history and alarm extensions (src/projectmodel/niagara/skeleton.py, step 2).
+#
+# The I/O plan (D3) says which points exist and where they land; it says nothing about trends or alarms, so these
+# rules do, the way a controls spec (23 09 00, "trend every input and output; alarm critical temperatures") usually
+# reads. First matching rule wins; `class` matches the class or any subclass (Brick 1.4.4 + BA extension).
+# history: interval (minutes) for numeric points, cov for binary and multistate ones.
+# alarm: out_of_range with low/high limits (in the point's units), or change_of_state (alarm when true).
+# Which rule placed each extension is listed in the package's point list (points.csv), not in the station.
+
+history:
+  - {id: hist-sensor-15, class: Sensor, kind: numeric, interval: 15}
+  - {id: hist-binary-cov, class: Status, kind: boolean, cov: true}
+  - {id: hist-alarm-cov, class: Alarm, kind: boolean, cov: true}
+  - {id: hist-command-15, class: Command, kind: numeric, interval: 15}
+  - {id: hist-command-cov, class: Command, kind: boolean, cov: true}
+
+alarm:
+  - {id: alm-zone-temp, class: Zone_Air_Temperature_Sensor, out_of_range: {low: 60, high: 85}, units: "°F"}
+  - {id: alm-discharge-temp, class: Discharge_Air_Temperature_Sensor, out_of_range: {low: 45, high: 110}, units: "°F"}
+  - {id: alm-chw-temp, class: Leaving_Chilled_Water_Temperature_Sensor, out_of_range: {low: 36, high: 60}, units: "°F"}
+  - {id: alm-static, class: Supply_Air_Static_Pressure_Sensor, out_of_range: {low: 0.1, high: 3.0}, units: "in.wc"}
+  - {id: alm-freeze, class: Freeze_Status, change_of_state: true}
+  - {id: alm-smoke, class: Smoke_Detection_Alarm, change_of_state: true}
+  - {id: alm-alarm, class: Alarm, change_of_state: true}
+  - {id: alm-fault, class: Fault_Status, change_of_state: true}
+  - {id: alm-comm, class: Communication_Loss_Alarm, change_of_state: true}

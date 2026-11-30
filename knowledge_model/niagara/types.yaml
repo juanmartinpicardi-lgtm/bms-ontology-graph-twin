@@ -1,0 +1,101 @@
+# Niagara component types that Niagara 4 ships, and that D8's files may use (src/projectmodel/niagara/checks.py).
+# A generated .bog passes only if every type in it is listed here. Each type says where we know it from:
+#   seen   in a real station saved by Workbench (data/raw/niagara/, SOURCES.md)
+#   doc    Niagara's public documentation and open station tools: the Java type a module exports
+#          (javax.baja.<module>...B<Type>, used in github.com/Stefanbusai/StationCreation PointCreator.java) or the
+#          module:Type pair a station reader maps (github.com/sarvesh-sha/hub core/cli/niagara-import)
+# Module names are the Niagara module names (bacnet-rt -> bacnet). The colleague's Workbench test (§6.7 point 1) is the
+# final check for the "doc" ones: a type Workbench does not know shows as an error when the file opens.
+
+modules:
+  baja:
+    Station: seen
+    ServiceContainer: seen
+    Folder: seen
+    Component: seen
+    Marker: seen            # a direct tag: <p n="hs$3aequip" f="m" t="b:Marker" v="M"/>
+    String: seen
+    Boolean: seen
+    Double: seen
+    Integer: seen
+    Facets: seen
+    Format: seen
+    Ord: seen
+    OrdList: seen
+    TypeSpec: seen
+    RelTime: seen
+    AbsTime: seen
+    DynamicEnum: seen
+    Relation: seen
+    WsAnnotation: seen
+  control:
+    NumericPoint: seen
+    NumericWritable: seen
+    BooleanPoint: doc
+    BooleanWritable: seen
+    EnumPoint: doc
+    EnumWritable: seen
+    StringWritable: seen
+    TimeTrigger: seen
+    IntervalTriggerMode: seen
+  driver:
+    DriverContainer: seen
+  alarm:
+    AlarmService: seen
+    AlarmClass: seen
+    AlarmSourceInfo: seen
+    AlarmSourceExt: doc                     # javax.baja.alarm.ext.BAlarmSourceExt
+    OutOfRangeAlgorithm: doc                # javax.baja.alarm.ext.offnormal.BOutOfRangeAlgorithm
+    BooleanChangeOfStateAlgorithm: doc      # javax.baja.alarm.ext.offnormal.BBooleanChangeOfStateAlgorithm
+    OutOfRangeFaultAlgorithm: doc           # javax.baja.alarm.ext.fault.BOutOfRangeFaultAlgorithm
+  history:
+    HistoryService: seen
+    HistoryConfig: seen
+    NumericCovHistoryExt: seen
+    NumericIntervalHistoryExt: doc          # javax.baja.history.ext.BNumericIntervalHistoryExt
+    BooleanCovHistoryExt: doc               # javax.baja.history.ext.BBooleanCovHistoryExt
+    BooleanIntervalHistoryExt: doc
+    EnumCovHistoryExt: doc
+    Capacity: seen
+    FullPolicy: seen
+  bacnet:
+    BacnetNetwork: doc
+    BacnetDeviceFolder: doc
+    BacnetDevice: doc
+    BacnetConfigDeviceExt: doc
+    BacnetDeviceObject: doc
+    BacnetPointDeviceExt: doc
+    BacnetPointFolder: doc
+    BacnetNumericProxyExt: doc              # javax.baja.bacnet.point.BBacnetNumericProxyExt
+    BacnetBooleanProxyExt: doc
+    BacnetEnumProxyExt: doc
+  tagdictionary:
+    TagDictionaryService: seen
+    NiagaraTagDictionary: seen
+  haystack:
+    HsTagDictionary: seen
+  niagaraDriver:
+    NiagaraNetwork: seen
+    NiagaraStation: seen
+    NiagaraPointDeviceExt: seen
+    NiagaraProxyExt: seen
+  kitControl:
+    SineWave: seen
+
+# Modules Niagara 4 ships whose other types we only read, never write (a station we read may use any of them).
+shipped_modules: [baja, control, driver, alarm, history, bacnet, tagdictionary, haystack, niagaraDriver, kitControl,
+                  web, fox, box, search, program, platform, template, hierarchy, jetty, backup, app, basicDriver,
+                  niagaraVirtual, modbusTcp, modbusAsync, lonworks, schedule, hx, gx, bajaui, workbench, serial, net,
+                  ndriver, nrio, ioR, entityIo, analytics, provisioningNiagara, email, export, report, devkit]
+
+# Facet units, as Niagara's unit database encodes them (name;symbol;dimension;scale+offset;).
+# verified: seen in a real station; the others follow the same database and are checked by the colleague (§6.7 point 1).
+units:
+  "°F": {facet: "u:fahrenheit;°F;(K);*0.5555555555555556+255.37222222222223;", verified: true}
+  "psi": {facet: "u:pounds per square inch;psi;(m-1)(kg)(s-2);*6894.75729;", verified: true}
+  "psig": {facet: "u:pounds per square inch;psi;(m-1)(kg)(s-2);*6894.75729;", verified: true}
+  "%": {facet: "u:percent;%;;", verified: false}
+  "%RH": {facet: "u:percent relative humidity;%RH;;", verified: false}
+  "cfm": {facet: "u:cubic feet per minute;cfm;(m3)(s-1);*4.719474432E-4;", verified: false}
+  "gpm": {facet: "u:gallons per minute;gpm;(m3)(s-1);*6.309019640343866E-5;", verified: false}
+  "in.wc": {facet: "u:inches of water;in/wc;(m-1)(kg)(s-2);*249.08891;", verified: false}

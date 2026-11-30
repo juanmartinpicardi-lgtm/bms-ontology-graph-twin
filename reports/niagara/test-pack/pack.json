@@ -1,0 +1,58 @@
+{
+ "site": "troop_d",
+ "points": 722,
+ "left_out": 126,
+ "equipment": 68,
+ "devices": 67,
+ "trunks": [
+  "MSTP_1",
+  "MSTP_2",
+  "MSTP_3"
+ ],
+ "tags": 5194,
+ "histories": 434,
+ "alarms": 124,
+ "checks_ok": true,
+ "searches": [
+  {
+   "search": "Discharge air temperature sensors",
+   "neql": "hs:discharge and hs:air and hs:temp and hs:sensor",
+   "expected": 57
+  },
+  {
+   "search": "Zone air temperature sensors",
+   "neql": "hs:zone and hs:air and hs:temp and hs:sensor",
+   "expected": 56
+  },
+  {
+   "search": "VAV boxes (equipment folders)",
+   "neql": "hs:vav and hs:equip",
+   "expected": 56
+  },
+  {
+   "search": "Points with a Brick class of Damper_Position_Command",
+   "neql": "brick:class = 'Damper_Position_Command'",
+   "expected": 61
+  }
+ ],
+ "writeback": {
+  "owner_station": {
+   "tags": 3334,
+   "points": 479,
+   "equipment": 47,
+   "skipped": 368,
+   "original_sha": "6adae9da0d85cfb2efc15a28abdb936d3c48dc9478cb4211ca1f553a0216da6d",
+   "copy_sha": "868131cf13f0ff528045aadf22d21270f930a47692d20280c1822d2aaae9cfa1",
+   "write": "ba97f138a5d0"
+  },
+  "nhaystack_simple": {
+   "tags": 37,
+   "points": 10,
+   "equipment": 3,
+   "skipped": 0,
+   "original_sha": "86a8584ff2264716dca83481aa51e3e81e2b62c0a389aae48e830e8f5c6be92c",
+   "copy_sha": "a57165365ab438b99afcfea859a3733d6f7117f310bda5a65a5dcef64b962a1c",
+   "write": "cb05998e6cbe"
+  }
+ }
+}
