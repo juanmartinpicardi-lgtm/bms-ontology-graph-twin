@@ -22,6 +22,10 @@ import { Plant } from "./pages/project/Plant";
 import { Outputs } from "./pages/project/Outputs";
 import { Sketches } from "./pages/project/Sketches";
 import { Niagara } from "./pages/project/Niagara";
+import { Graphics } from "./pages/project/Graphics";
+import { Sequences } from "./pages/project/Sequences";
+import { Location } from "./pages/project/Location";
+import { Notes } from "./pages/project/Notes";
 import { MemoryPage } from "./memory/MemoryPage";
 import { ProjectMemory } from "./memory/ProjectMemory";
 import { ConsentAsk } from "./memory/Consent";
@@ -38,6 +42,7 @@ import { ProjectTribal } from "./pages/project/ProjectTribal";
 const Review = lazy(() => import("./pages/project/Review").then((m) => ({ default: m.Review })));
 const Changes = lazy(() => import("./pages/project/Changes").then((m) => ({ default: m.Changes })));
 const PointSchedule = lazy(() => import("./pages/project/PointSchedule").then((m) => ({ default: m.PointSchedule })));
+const DataTables = lazy(() => import("./pages/project/DataTables").then((m) => ({ default: m.DataTables })));
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1, refetchOnWindowFocus: false } } });
 
@@ -105,6 +110,11 @@ const router = createBrowserRouter([
           { path: "outputs", element: <Outputs /> },
           { path: "sketches", element: <Sketches /> },
           { path: "niagara", element: <Niagara /> },
+          { path: "location", element: <Location /> },
+          { path: "graphics", element: <Graphics /> },
+          { path: "sequences", element: <Sequences /> },
+          { path: "data", element: <Suspense fallback={<Loading what="Opening the data tables" />}><DataTables /></Suspense> },
+          { path: "notes", element: <Notes /> },
           { path: "changes", element: <Suspense fallback={<Loading what="Opening the changes" />}><Changes /></Suspense> },
           { path: "memory", element: <ProjectMemory /> },
           { path: "project-tribal", element: <ProjectTribal /> },
