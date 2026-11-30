@@ -158,7 +158,7 @@ const Plant = (() => {
         sg.quaternion.setFromUnitVectors(V(0, 1, 0), an.n);
         sg.position.copy(an.p);
         sg.name = `sensor:${slot.role}`;
-        group.add(sg);
+        (parts[a.part] || group).add(sg);  // on its pipe (drawn in the unit's frame): it rides with it when the view explodes
       }
       // ghosts: required parts (not pipes) with no point in the source. A part other points sit on (a pump motor
       // with a status but no command) stays solid; the missing slot still gets its ghost card.

@@ -149,6 +149,7 @@
     #panel { top: auto; left: 12px; right: 12px; width: auto; height: 45%; bottom: 84px; }
     .kpi { flex-basis: 120px; }
   }
+.tag .kind, .ucard .kind { font-weight: 500; opacity: 0.7; font-size: 0.85em; }
 </style>
 </head>
 <body>
@@ -263,10 +264,14 @@ const pinned = [...owner.values()].filter(o => o.labels.pinOf(Object.keys(o.unit
 
 // --- unit tags in the scene and cards in the strip ------------------------------------------------------------------
 const tags = new Map();
+// what a unit does, beside the source's own name (a pump the source calls CWP01 may move chilled water)
+const SHORT_MEDIUM = { chilled_water: "CHW", hot_water: "HW", condenser_water: "CW" };
+const kindOf = u => u.template !== "pump" ? null
+  : `${SHORT_MEDIUM[u.payload?.variant?.medium || DATA.system?.medium] || ""} pump`.trim();
 for (const u of plant.units) {
   const el = document.createElement("div");
   el.className = "tag";
-  el.innerHTML = `<span class="n"><span class="dotst"></span>${esc(u.label)}</span><span class="s">—</span>`;
+  el.innerHTML = `<span class="n"><span class="dotst"></span>${esc(u.label)}${kindOf(u) ? ` <span class="kind">${esc(kindOf(u))}</span>` : ""}</span><span class="s">—</span>`;
   el.onclick = () => focusUnit(u.id);
   const o = new CSS2DObject(el);
   const b = new THREE.Box3().setFromObject(u.model.group);
@@ -278,7 +283,7 @@ for (const u of plant.units) {
 }
 for (const a of plant.air) for (const b of a.boxes) b.tag.element.onclick = () => showTerminal(a, b);
 const strip = $("strip");
-strip.innerHTML = plant.units.map(u => `<div class="ucard" data-u="${esc(u.id)}"><div class="n"><span class="dotst"></span>${esc(u.label)}</div><div class="s">—</div></div>`).join("")
+strip.innerHTML = plant.units.map(u => `<div class="ucard" data-u="${esc(u.id)}"><div class="n"><span class="dotst"></span>${esc(u.label)}${kindOf(u) ? ` <span class="kind">${esc(kindOf(u))}</span>` : ""}</div><div class="s">—</div></div>`).join("")
   + `<div class="kpi"><span class="eyebrow">Supply / return</span><b id="kSR">—</b></div>`
   + `<div class="kpi"><span class="eyebrow">Plant load</span><b id="kLoad">—</b></div>`
   + `<div class="kpi"><span class="eyebrow">Points pinned</span><b id="kPins">—</b></div>`;

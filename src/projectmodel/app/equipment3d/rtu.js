@@ -42,8 +42,9 @@ const RTU = (() => {
     }
     K.group.add(box(V(0.05, yDeck, -D / 2 + 0.05), V(L - 1.25, ya, D / 2 - 0.05), MAT.frame, 0.01));  // curb
     // closed casing: access doors on the filter / coil, fan, heat and compressor compartments
-    const cs = VAV.casing(0, L, ya, yb, D, { doors: [[0.75, 1.85], [1.85, 2.75], [2.75, L - 1.3], [L - 1.25, L - 0.25]],
-                                             seams: [0.75, 1.85, 2.75, L - 1.28] });
+    // the condensing section has no door on the front: its condenser coil wraps round the end and the front
+    const cs = VAV.casing(0, L, ya, yb, D, { doors: [[0.75, 1.85], [1.85, 2.75], [2.75, L - 1.3]],
+                                             seams: [0.75, 1.85, 2.75], frontTo: L - 1.25 });
     add("casing", cs.group);
     // partition between the air side and the condensing section
     K.group.add(box(V(L - 1.3, ya, -D / 2), V(L - 1.25, yb, D / 2 - 0.05), MAT.skin));
@@ -187,6 +188,14 @@ const RTU = (() => {
     const grille = new THREE.Group(), GR = new THREE.MeshStandardMaterial({ color: 0x2c2f33, metalness: 0.5, roughness: 0.5 });
     for (let i = 0; i <= 12; i++) grille.add(box(V(L + 0.02, ya + 0.08 + i * (H - 0.16) / 12 - 0.004, -D / 2 + 0.06), V(L + 0.03, ya + 0.08 + i * (H - 0.16) / 12 + 0.004, D / 2 - 0.06), GR));
     for (let i = 0; i <= 14; i++) grille.add(box(V(L + 0.03, ya + 0.08, -D / 2 + 0.06 + i * (D - 0.12) / 14 - 0.004), V(L + 0.04, yb - 0.08, -D / 2 + 0.06 + i * (D - 0.12) / 14 + 0.004), GR));
+    // the coil's front leg along the condensing section's front, behind the same wire guard
+    const condFront = Parts.coil(H - 0.2, 1.05, { medium: "condenser_water", thick: 0.1, pitch: 0.05, stubs: false });
+    condFront.rotation.y = Math.PI / 2;
+    condFront.position.set(L - 0.7, yc, D / 2 - 0.09);
+    cond.add(condFront);
+    condFront.position.sub(cond.position);
+    for (let i = 0; i <= 12; i++) grille.add(box(V(L - 1.25, ya + 0.08 + i * (H - 0.16) / 12 - 0.004, D / 2 + 0.01), V(L - 0.05, ya + 0.08 + i * (H - 0.16) / 12 + 0.004, D / 2 + 0.02), GR));
+    for (let i = 0; i <= 16; i++) grille.add(box(V(L - 1.25 + i * 1.2 / 16 - 0.004, ya + 0.08, D / 2 + 0.02), V(L - 1.25 + i * 1.2 / 16 + 0.004, yb - 0.08, D / 2 + 0.03), GR));
     K.group.add(grille);
     // base rails under the cabinet, with lifting holes
     for (const z of [-D / 2 + 0.02, D / 2 - 0.02]) {

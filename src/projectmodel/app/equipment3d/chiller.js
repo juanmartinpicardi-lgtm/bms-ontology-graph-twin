@@ -200,7 +200,10 @@ const Chiller = (() => {
       pn.position.set(X1 + 0.54, 0.75, 0.1);
     }
     add("control_panel", pn);
-    if (water) K.group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(X1 - 0.4, 1.85, 0.8), V(X1 - 0.4, yc + 0.3, 0.6), V(1.0, yc + 0.45, zc + 0.2), V(0.75, yc + 0.3, zc + 0.1)]), 30, 0.035, 8), MAT.trim));
+    // power: rigid conduit straight up out of the starter cabinet, across above the shells and down into the motor's
+    // terminal box (square bends, straps; it never touches the refrigerant side)
+    if (water) K.group.add(Parts.pipeRun([V(X1 - 0.4, 1.85, 0.8), V(X1 - 0.4, yc + 0.62, 0.8), V(0.75, yc + 0.62, 0.8), V(0.75, yc + 0.62, zc + 0.18), V(0.75, yc + 0.42, zc + 0.18)],
+                                         "conduit", 0.03, { color: 0x8a8f96, markers: false, flanges: false }));
 
     // pipe stubs: CHW on the left end (leaving on top), CW on the right end
     const xl = X0 - 0.3, xr = X1 + 0.3, top = 3.1;

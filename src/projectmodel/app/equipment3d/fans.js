@@ -176,6 +176,19 @@ const ExhaustFan = (() => {
         d.position.set(1.7, 2.2, -0.82);
         add("fan.vfd", d);
       }
+      // power: liquid-tight conduit from the starter down its stand, across the deck on pipe supports, up into the
+      // motor's junction box under the hood (and through the drive when there is one)
+      const lt = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.6 });
+      const jb = box(V(1.04, yCurb + 0.38, 0.12), V(1.2, yCurb + 0.52, 0.24), MAT.skin, 0.01);
+      K.group.add(jb);
+      const runs = v.vfd ? [[V(-1.7, 1.86, -0.82), V(-1.7, yDeck + 0.12, -0.82), V(1.7, yDeck + 0.12, -0.82), V(1.7, 1.96, -0.82)],
+                            [V(1.7, 1.96, -0.7), V(1.7, yDeck + 0.12, -0.6), V(1.12, yDeck + 0.12, 0.18), V(1.12, yCurb + 0.38, 0.18)]]
+                         : [[V(-1.7, 1.86, -0.82), V(-1.7, yDeck + 0.12, -0.82), V(0.9, yDeck + 0.12, -0.82), V(1.12, yDeck + 0.12, 0.18), V(1.12, yCurb + 0.38, 0.18)]];
+      for (const pts of runs) {
+        K.group.add(Parts.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.05), 48, 0.022, 8), lt));
+        for (let i = 1; i < pts.length - 1; i++) if (Math.abs(pts[i].y - (yDeck + 0.12)) < 0.01)  // supports on the deck
+          K.group.add(box(V(pts[i].x - 0.06, yDeck, pts[i].z - 0.05), V(pts[i].x + 0.06, yDeck + 0.1, pts[i].z + 0.05), MAT.frame, 0.01));
+      }
       label("Exhaust fan (roof)", V(-0.9, yCurb + 1.45, 0.4));
       extra.pad = [V(-2.6, 0, 0), V(2.6, yCurb + 2.6, 0)];
     }

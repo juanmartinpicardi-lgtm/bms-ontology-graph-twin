@@ -63,7 +63,7 @@ const VAV = (() => {
   // Box casing from x0 to x1. Its front is a cover (Parts.frontPanel): closed in the normal view, ghosted in X-ray,
   // hidden by the cut-away toggle. `doors`: [x0, x1] spans with an access door; `seams`: x of panel joints.
   // `open`: leave the end walls off (an intake or discharge face that is all grille or louvers).
-  function casing(x0, x1, ya, yb, d, { doors, seams = [], open = false } = {}) {
+  function casing(x0, x1, ya, yb, d, { doors, seams = [], open = false, frontTo = x1 } = {}) {  // frontTo: the front panel stops there
     const g = new THREE.Group(), t = 0.05, zf = d / 2, zb = -d / 2;
     for (const [a, b] of [
       [V(x0, ya, zb), V(x1, ya + t, zf)], [V(x0, yb - t, zb), V(x1, yb, zf)], [V(x0, ya, zb), V(x1, yb, zb + t)],
@@ -79,7 +79,7 @@ const VAV = (() => {
       [V(x0 - e, ya, zf - 0.03), V(x0 + t + e, yb, zf + e)], [V(x1 - t - e, ya, zf - 0.03), V(x1 + e, yb, zf + e)],
     ]) g.add(box(a, b, MAT.trim, 0.008));
     g.children.forEach(m => { if (m.position.y > yb - t) m.castShadow = false; });  // keep the inside lit
-    const front = Parts.frontPanel(x0, x1, ya, yb, zf + 0.012, { t: t + 0.01, seams,
+    const front = Parts.frontPanel(x0, frontTo, ya, yb, zf + 0.012, { t: t + 0.01, seams,
                                    doors: doors ?? (x1 - x0 < 2.2 ? [[x0 + (x1 - x0) * 0.15, x1 - (x1 - x0) * 0.15]] : []) });
     g.add(front);
     return { group: g, front };

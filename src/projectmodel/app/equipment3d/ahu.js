@@ -96,7 +96,17 @@ const AHU = (() => {
     const GUARD = new THREE.MeshStandardMaterial({ color: 0xe0782a, metalness: 0.2, roughness: 0.55 });
     const beltGuard = (a, b, z) => {
       const g = new THREE.Group(), d = Math.hypot(b.x - a.x, b.y - a.y);
-      g.add(box(V(-0.16, -0.12, 0), V(d + 0.16, 0.12, 0.07), GUARD, 0.04));
+      // the guard is a cover (X-ray and the cut-away show the drive inside): motor sheave, fan sheave, the V-belt
+      const shell = box(V(-0.16, -0.12, 0), V(d + 0.16, 0.12, 0.07), GUARD, 0.04);
+      shell.name = "belt_guard";
+      g.add(Parts.cover(shell));
+      for (const [x, r] of [[0, 0.06], [d, 0.1]]) g.add(Parts.mesh(new THREE.CylinderGeometry(r, r, 0.035, 24), MAT.trim).rotateX(Math.PI / 2).translateY(0.035).translateX(x));
+      const ang = Math.asin((0.1 - 0.06) / Math.max(d, 0.01));
+      for (const sgn of [-1, 1]) {
+        const belt = box(V(0, -0.006, 0.025), V(d, 0.006, 0.045), new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.8 }));
+        belt.position.y = sgn * 0.08; belt.rotation.z = -sgn * ang;
+        g.add(belt);
+      }
       g.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
       g.position.set(a.x, a.y, z);
       return g;

@@ -175,6 +175,12 @@ const Labels = (() => {
       const free = (x, y, w, h) => x > 4 && y > 60 && x + w < W - 4 && y + h < H - 4 &&
         !placed.some(r => x < r.x + r.w + 6 && x + w + 6 > r.x && y < r.y + r.h + 4 && y + h + 4 > r.y);
       const occ = occupancy(viewer, W, H);
+      // leaders drawn so far: a new leader that crosses one reads as pointing at the wrong part, so it costs
+      const leaders = [];
+      const ccw = (ax, ay, bx, by, cx, cy) => (cy - ay) * (bx - ax) > (by - ay) * (cx - ax);
+      const crosses = (a, b) => ccw(a[0], a[1], b[0], b[1], b[2], b[3]) !== ccw(a[2], a[3], b[0], b[1], b[2], b[3]) &&
+                                ccw(a[0], a[1], a[2], a[3], b[0], b[1]) !== ccw(a[0], a[1], a[2], a[3], b[2], b[3]);
+      const leaderOf = (sx, sy, dx, dy, w, h) => [sx, sy, sx + (dx < 0 ? dx + w : dx), sy + (dy < 0 ? dy + h : dy)];
       for (const { p, sx, sy } of vis) {
         const { w, h } = p, cands = [];
         for (const k of [0, 1, 2, 3, 4, 5, 6]) {
@@ -188,7 +194,9 @@ const Labels = (() => {
         let spot = null, best = Infinity;
         for (const [dx, dy] of cands) {
           if (!free(sx + dx, sy + dy, w, h)) continue;
-          const cost = overMachine(occ, sx + dx, sy + dy, w, h) + Math.hypot(dx + w / 2, dy + h / 2) / 2500;
+          const seg = leaderOf(sx, sy, dx, dy, w, h);
+          const cost = overMachine(occ, sx + dx, sy + dy, w, h) + Math.hypot(dx + w / 2, dy + h / 2) / 2500
+            + 0.6 * leaders.filter(l => crosses(l, seg)).length;
           if (cost < best) { best = cost; spot = [dx, dy]; }
           if (cost < 0.02) break;  // off the machine and close: good enough
         }
@@ -198,6 +206,7 @@ const Labels = (() => {
         if (crowded) continue;
         const [dx, dy] = spot || cands[0];
         placed.push({ x: sx + dx, y: sy + dy, w, h });
+        leaders.push(leaderOf(sx, sy, dx, dy, w, h));
         p.card.style.transform = `translate(${dx}px, ${dy}px)`;
         // leader to the nearest corner of the card
         const lx = dx < 0 ? dx + w : dx, ly = dy < 0 ? dy + h : dy;
