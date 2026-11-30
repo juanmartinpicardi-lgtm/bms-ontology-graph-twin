@@ -213,7 +213,12 @@ const Split = (() => {
 
     // room: back wall, outside wall
     K.group.add(Parts.fabric(box(V(-2.4, 0, zw - 0.1), V(xOut, 3.0, zw), WALL, 0.01)));
-    K.group.add(Parts.fabric(box(V(xOut, 0, zw - 0.1), V(xOut + 0.18, 3.0, 1.1), WALL, 0.01)));
+    // the outside wall: full height at the corner, cut low in front of it (a section) so the line set shows outside
+    const CUT = new THREE.MeshStandardMaterial({ color: 0x3b3d41, roughness: 0.9 }), zCut = -0.4, hCut = 1.1;
+    K.group.add(Parts.fabric(box(V(xOut, 0, zw - 0.1), V(xOut + 0.18, 3.0, zCut), WALL, 0.01)));
+    K.group.add(Parts.fabric(box(V(xOut, 0, zCut), V(xOut + 0.18, hCut, 0.6), WALL, 0.01)));
+    K.group.add(Parts.fabric(box(V(xOut - 0.002, hCut, zCut), V(xOut + 0.212, hCut + 0.02, 0.6), CUT)));
+    K.group.add(Parts.fabric(box(V(xOut - 0.002, hCut, zCut), V(xOut + 0.212, 3.0, zCut + 0.012), CUT)));
 
     // indoor head: rounded white casing, front lower panel cut away to show the fan
     const yi = 2.35, hw = 1.0, hh = 0.32, hd = 0.26, zi = zw + hd / 2;
@@ -269,8 +274,9 @@ const Split = (() => {
          V(xE, yi - 0.17, zp - 0.07), V(xE, 0.15, zp - 0.07), V(xE + 0.15, 0.04, zp - 0.07)], DRAIN, 0.013);
     // covers: along the back wall, and down the outside face of the wall; a sleeve and escutcheons at the penetration
     const LSC = new THREE.MeshStandardMaterial({ color: 0xe6e8ea, roughness: 0.5 });
-    lines.add(box(V(0.25, yi - 0.24, zw + 0.0), V(1.3, yi + 0.04, zw + 0.2), LSC, 0.02));
-    lines.add(box(V(xE - 0.09, 0.75, zp - 0.12), V(xE + 0.09, yi - 0.25, zp + 0.17), LSC, 0.02));
+    // slim covers (the lines show at the bends and outside below the cover)
+    lines.add(box(V(0.3, yi - 0.2, zw + 0.0), V(1.3, yi + 0.03, zw + 0.15), LSC, 0.02));
+    lines.add(box(V(xE - 0.07, 1.2, zp - 0.1), V(xE + 0.07, yi - 0.22, zp + 0.14), LSC, 0.02));
     for (const x of [xOut - 0.01, xOut + 0.19]) {
       const es = Parts.mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.02, 24), LSC);
       es.rotation.z = Math.PI / 2; es.position.set(x, yi - 0.1, zp + 0.02); lines.add(es);
@@ -278,7 +284,9 @@ const Split = (() => {
     add("refrigerant_lines", lines);
     label("Refrigerant lines", V(0.8, yi + 0.35, zw + 0.3));
     // outside: brick on the wall's outer face, grass to the pad
-    K.group.add(Parts.fabric(box(V(xOut + 0.18, 0, zw - 0.1), V(xOut + 0.21, 3.0, 1.1), new THREE.MeshStandardMaterial({ color: 0x8e5b48, roughness: 0.9 }))));
+    const BRICK = new THREE.MeshStandardMaterial({ color: 0x8e5b48, roughness: 0.9 });
+    K.group.add(Parts.fabric(box(V(xOut + 0.18, 0, zw - 0.1), V(xOut + 0.21, 3.0, -0.4), BRICK)));
+    K.group.add(Parts.fabric(box(V(xOut + 0.18, 0, -0.4), V(xOut + 0.21, 1.1, 0.6), BRICK)));
     K.group.add(Parts.fabric(box(V(xOut + 0.21, 0, -1.2), V(xOut + 3.0, 0.015, 1.2), new THREE.MeshStandardMaterial({ color: 0x55684a, roughness: 1 }))));
     label("Inside", V(-1.9, 0.25, zw + 0.4));
     label("Outside", V(xOut + 2.6, 0.25, 0.9));

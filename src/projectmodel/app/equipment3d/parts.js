@@ -712,15 +712,37 @@ const Parts = (() => {
       g.add(box(V(da, ya, z - 0.002), V(db, yb, z + 0.012), mat, 0.01));                        // door leaf, proud
       g.add(box(V(da - 0.006, ya - 0.006, z - 0.003), V(db + 0.006, yb + 0.006, z + 0.004), MAT.seam));  // gasket line
       for (const f of [0.18, 0.82]) {                                                          // hinges
-        const k = mesh(new THREE.CylinderGeometry(0.016, 0.016, Math.min(0.12, h * 0.1), 10), MAT.trim);
-        k.position.set(da + 0.004, ya + (yb - ya) * f, z + 0.022);
+        const k = mesh(new THREE.CylinderGeometry(0.024, 0.024, Math.min(0.16, h * 0.12), 10), MAT.trim);
+        k.position.set(da + 0.004, ya + (yb - ya) * f, z + 0.026);
         g.add(k);
       }
       for (const f of yb - ya > 0.9 ? [0.3, 0.7] : [0.5]) {                                    // handles
-        g.add(box(V(db - 0.09, ya + (yb - ya) * f - 0.05, z + 0.012), V(db - 0.05, ya + (yb - ya) * f + 0.05, z + 0.042), HANDLE, 0.008));
+        g.add(box(V(db - 0.1, ya + (yb - ya) * f - 0.035, z + 0.012), V(db - 0.06, ya + (yb - ya) * f + 0.035, z + 0.03), HANDLE, 0.006));  // boss
+        g.add(box(V(db - 0.095, ya + (yb - ya) * f - 0.13, z + 0.03), V(db - 0.065, ya + (yb - ya) * f + 0.02, z + 0.052), HANDLE, 0.008));  // lever
       }
     }
     return cover(g);
+  }
+
+  // A printed plate facing +z (w x h): text on a flat colour, lines split on \n, shrunk to fit the width. Flat colour
+  // only where there is no DOM (node tests).
+  function plate(text, w, h, bg = "#e9ebee", fg = "#1d1f22") {
+    let m = new THREE.MeshBasicMaterial({ color: new THREE.Color(bg) });
+    if (typeof document !== "undefined") {
+      const cv = document.createElement("canvas"); cv.width = 256; cv.height = Math.max(16, Math.round(256 * h / w));
+      const x = cv.getContext("2d");
+      x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height);
+      x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle";
+      const lines = text.split("\n");
+      let fs = Math.min(cv.height / (lines.length + 0.6), 44);
+      x.font = `bold ${fs}px sans-serif`;
+      const wide = Math.max(...lines.map(t => x.measureText(t).width));
+      if (wide > 232) { fs *= 232 / wide; x.font = `bold ${fs}px sans-serif`; }
+      lines.forEach((t, i) => x.fillText(t, 128, cv.height / 2 + (i - (lines.length - 1) / 2) * fs * 1.1));
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      m = new THREE.MeshBasicMaterial({ map: tex });
+    }
+    return mesh(new THREE.PlaneGeometry(w, h), m);
   }
 
   // Flow measuring station: a grid of pitot tubes across the duct section (y-z plane).
@@ -733,5 +755,5 @@ const Parts = (() => {
   }
 
   return { V, MAT, C, MEDIUM, RETURN, mesh, box, duct, joint, flow, pleatedFilter, bagFilter, coil, valve, butterflyValve, fabric, damper, fan, motor,
-           vfd, sensor, flowStation, pipeRun, pipeStand, setPipeGlass, isoValve, checkValve, strainer, flexConnector, gauge, particles, frameAround, cover, wedge, frontPanel };
+           vfd, sensor, flowStation, plate, pipeRun, pipeStand, setPipeGlass, isoValve, checkValve, strainer, flexConnector, gauge, particles, frameAround, cover, wedge, frontPanel };
 })();

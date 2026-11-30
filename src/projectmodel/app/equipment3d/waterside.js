@@ -319,24 +319,7 @@ const Meter = (() => {
     const body = new THREE.Group();
     let pinAt = null;
     if (elec) {
-      const plate = (text, w, h, bg = "#f2c230", fg = "#1b1b1b") => {  // a printed plate (blank where there is no DOM)
-        let m = new THREE.MeshBasicMaterial({ color: new THREE.Color(bg) });
-        if (typeof document !== "undefined") {
-          const cv = document.createElement("canvas"); cv.width = 256; cv.height = Math.round(256 * h / w);
-          const x = cv.getContext("2d");
-          x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height);
-          x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle";
-          const lines = text.split("\n");
-          let fs = Math.min(cv.height / (lines.length + 0.6), 44);
-          x.font = `bold ${fs}px sans-serif`;
-          const wide = Math.max(...lines.map(t => x.measureText(t).width));
-          if (wide > 232) { fs *= 232 / wide; x.font = `bold ${fs}px sans-serif`; }  // fit the plate's width
-          lines.forEach((t, i) => x.fillText(t, 128, cv.height / 2 + (i - (lines.length - 1) / 2) * fs * 1.1));
-          const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-          m = new THREE.MeshBasicMaterial({ map: tex });
-        }
-        return Parts.mesh(new THREE.PlaneGeometry(w, h), m);
-      };
+      const plate = (text, w, h, bg = "#f2c230", fg = "#1b1b1b") => Parts.plate(text, w, h, bg, fg);
       // a block wall down to the floor, a 19 mm plywood backboard fixed to it
       K.group.add(Parts.fabric(box(V(-2.3, 0, -0.5), V(2.3, 3.0, -0.34), new THREE.MeshStandardMaterial({ color: 0x8f9396, roughness: 0.95 }))));
       K.group.add(Parts.fabric(box(V(-1.85, 0.35, -0.34), V(1.85, 2.6, -0.32), new THREE.MeshStandardMaterial({ color: 0xa8956f, roughness: 0.9 }))));

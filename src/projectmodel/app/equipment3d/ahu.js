@@ -180,6 +180,28 @@ const AHU = (() => {
       oa.position.set(t + 0.1, y0 + 1.1, 0);
       add("mixing_box.oa_damper", oa);
     }
+    // damper actuators on the outside, on each damper's shaft end, with a short linkage arm
+    const act = (p, ry = 0) => {
+      const g = new THREE.Group();
+      g.add(box(V(-0.12, -0.08, 0), V(0.12, 0.08, 0.12), Parts.C.actuator, 0.02));
+      g.add(box(V(-0.015, -0.2, 0.03), V(0.015, 0, 0.06), MAT.trim));
+      g.rotation.y = ry; g.position.copy(p);
+      return g;
+    };
+    if (v.mixing_box) {
+      group.add(act(V(0.45, y0 + 1.45, zf + 0.06)));
+      group.add(act(V(mid("mixing_box") - 0.4, top + 0.12, 0.85)));
+    }
+    {  // nameplates on the sections
+      const names = { mixing_box: "MIXING", pre_filter: "PRE-FILTER", bag_filter: "BAG FILTERS", cooling_coil: "CHW COIL",
+                      heating_coil: "HW COIL", supply_fan: "SUPPLY FAN" };
+      for (const [n, [a, b]] of Object.entries(at)) {
+        if (!names[n]) continue;
+        const pl = Parts.plate(names[n], Math.min(0.62, b - a - 0.12), 0.11, "#2c3036", "#dfe3e8");
+        pl.position.set((a + b) / 2, top - 0.22, zf + 0.03);
+        casing.add(pl);
+      }
+    }
     const ctl = new THREE.Group();
     ctl.add(box(V(-0.3, -0.35, -0.1), V(0.3, 0.35, 0.1), new THREE.MeshStandardMaterial({ color: 0xd3d6da, roughness: 0.5 }), 0.03));
     ctl.add(box(V(-0.2, 0.12, 0.098), V(0.2, 0.26, 0.104), Parts.C.screen));
@@ -236,10 +258,14 @@ const AHU = (() => {
         x0 = fx + 0.75;
       }
       ret.add(duct(V(x0, yR, 0), V(retEnd, yR, 0), 1.5, 1.0));
+      // the trunk's far end turns back through an elbow to the building (behind), clear of the supply riser
+      ret.add(joint(V(retEnd + 0.75, yR, 0), 1.5, 1.0, 1.5));
+      ret.add(duct(V(retEnd + 0.75, yR, -0.75), V(retEnd + 0.75, yR, -3.4), 1.5, 1.0));
       paths.return_duct = { pts: [V(retEnd, yR, 0), V(rx, yR, 0), V(rx, top, 0)], off: [0.5, 0.75] };
-      stream("return", [V(retEnd + 1.1, yR, zFace), V(rx + 0.5, yR, zFace)]);
+      stream("return", [V(retEnd + 0.75, yR + 0.55, -3.6), V(retEnd + 0.75, yR + 0.55, -0.2)], { spacing: 0.35, groups: 2 });
+      stream("return", [V(retEnd + 0.2, yR, zFace), V(rx + 0.5, yR, zFace)]);
       stream("return", [V(rx, yR - 0.55, 0.78), V(rx, top + 0.25, 0.78)], { spacing: 0.3, groups: 2 });
-      label("Return Air", V(retEnd + 0.7, yR + 0.85, zFace));
+      label("Return Air · from the building", V(retEnd + 0.75, yR + 0.95, -2.6));
       const ra = Parts.damper(1.5, 1.1, { stack: "x", open: 0.4 });
       ra.position.set(rx, top - t - 0.08, 0);
       add("mixing_box.ra_damper", ra);
@@ -252,6 +278,7 @@ const AHU = (() => {
         const rd = Parts.damper(1.2, 0.9, { stack: "x", open: 0.3 });
         rd.position.set(xr, yt - 0.35, 0);
         add("relief_outlet.damper", rd);
+        group.add(act(V(xr, yt - 0.35, 0.62)));
         stream("return", [V(xr, yR + 0.6, 0.64), V(xr, yt + 1.1, 0.64)], { spacing: 0.3, groups: 2 });
         label("Relief Air", V(xr + 0.95, yt + 0.5, 0.6));
       }
@@ -266,7 +293,7 @@ const AHU = (() => {
     const yS = y0 + 1.5, sx1 = L + 1.9, rxc = sx1 + 0.6;
     // In the plant view the air side draws every terminal itself: the riser goes up and out, no manifold here.
     const feeds = data.plant_mode ? [] : data.relations?.feeds || [];
-    const n = data.plant_mode ? 0 : Math.min(6, Math.max(1, feeds.length));
+    const n = data.plant_mode ? 0 : Math.min(4, Math.max(1, feeds.length));
     const lvl = i => y0 + 0.75 + i * 0.85;
     const riserTop = data.plant_mode ? yS + 3.2 : Math.max(yS + 0.9, lvl(n - 1) + 0.6);
     ports.supply_air = { p: V(rxc, riserTop, 0), dir: V(0, 1, 0), size: [1.2, 1.4] };
