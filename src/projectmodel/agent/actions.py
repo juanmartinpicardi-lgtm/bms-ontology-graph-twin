@@ -107,7 +107,8 @@ SCREEN_TOOLS = [
      "input_schema": {"type": "object", "properties": {"steps": {"type": "integer"}}}},
 ]
 
-_WHO = {"type": "string", "description": "A name, tag or id; a plural or 'all' for several (the chillers)"}
+_WHO = {"type": "string", "description": "The person's words for which ones: a name, tag or id, or a kind in the plural "
+                                         "for several ('the chillers', 'all VAVs'). Never 'all' on its own"}
 PROPOSE_TOOLS = [
     {"name": "propose_add",
      "description": "Propose a new piece of equipment (e.g. a heat exchanger) as part of a system, loop or unit. It is "

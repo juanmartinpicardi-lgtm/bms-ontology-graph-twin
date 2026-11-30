@@ -121,7 +121,7 @@ def is_yes(words: str | None) -> bool:
 # resolving names (rules, no model) --------------------------------------------------------------------------------
 
 _PLURAL = re.compile(r"(?i)(?<=[a-z])(es|s)$")
-_FILLER = re.compile(r"(?i)\b(the|all|every|each|of|on|a|an|this|that|these|those|new|one|unit|units)\b")
+_FILLER = re.compile(r"(?i)\b(the|all|every|everything|each|of|on|a|an|this|that|these|those|new|one|unit|units)\b")
 CLASS_WORDS = {  # spoken words that name a class differently from Brick
     "loop": "Water_System", "plant": "Water_System", "chw": "Chilled_Water_System", "hhw": "Hot_Water_System",
     "hx": "Heat_Exchanger", "ahu": "Air_Handling_Unit", "air handler": "Air_Handling_Unit", "vav": "VAV",
@@ -199,6 +199,8 @@ def resolve(tools, km, text: str, kind: str = "equipment", many: bool = False) -
         n = tools.tree.by_id[text]
         return [{"id": n.id, "name": n.label, "class": n.cls, "kind": n.kind}]
     plain = _words(text)
+    if not plain:  # "all", "the", "everything": never every node in the project
+        raise ProposalError(f"Which {kind}? Say a name or a kind, for example “the chillers”.")
     found = tools.find_nodes(plain, kind=kind if kind != "equipment" else "", limit=50)["nodes"]
     found = [f for f in found if f["kind"] in _kinds(kind)]
     if not found and (cls := class_of(km, plain, kind)):
@@ -358,6 +360,13 @@ def propose_swap_model(store, km, tools, project, target: str, make: str, model:
         raise ProposalError("Say the make and the model, for example Carrier 30XV.")
     nodes = resolve(tools, km, target, "equipment", many=many(target))
     lib = library_match(make, model)
+    if lib.get("brick_class") and len(nodes) > 1:  # a chiller model goes on chillers, not on everything that matched
+        fits = [n for n in nodes if n.get("class") and (km.is_a(n["class"], lib["brick_class"])
+                                                         or km.is_a(lib["brick_class"], n["class"]))]
+        if not fits:
+            raise ProposalError(f"{lib.get('make') or make} {model} is a {lib['brick_class'].replace('_', ' ')}, "
+                                f"and none of {', '.join(n['name'] for n in nodes[:4])} is one.", nodes[:8])
+        nodes = fits
     ops = []
     for n in nodes:
         data = tools.tree.by_id[n["id"]].attrs if n["id"] in tools.tree.by_id else {}

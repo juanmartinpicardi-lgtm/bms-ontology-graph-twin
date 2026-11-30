@@ -160,6 +160,8 @@ export class LiveSession {
     }
     if (m.toolCall?.functionCalls) {
       this.h.state("thinking");
+      clearTimeout(this.finishTimer);
+      this.finishTimer = 0;
       if (!this.speechEnd) this.speechEnd = this.endOfSpeech();
       const replies = [];
       for (const fc of m.toolCall.functionCalls) {
@@ -189,7 +191,7 @@ export class LiveSession {
     const sc = m.serverContent;
     if (!sc) return;
     if (sc.inputTranscription?.text) {
-      if (this.finishTimer) this.finish(); // the person speaks again: the last turn is over
+      if (this.finishTimer && this.answered()) this.finish(); // the person speaks again: the last turn is over
       this.turnNow.heard += sc.inputTranscription.text;
       this.h.heard(this.turnNow.heard.trim());
     }
@@ -212,7 +214,8 @@ export class LiveSession {
       if (!t.heard && !t.said && !t.tools.length) return;
       // a turn that ends with tool replies sent and nothing said since is not the end: the answer comes next
       // (or not: after 3 s it is over)
-      if (t.tools.length && !this.saidSinceTools) {
+      // and a turn that only heard words (Live closes the input turn before it answers) is not over either
+      if ((t.tools.length && !this.saidSinceTools) || (!t.said && !t.tools.length)) {
         clearTimeout(this.finishTimer);
         this.finishTimer = window.setTimeout(() => this.finish(), 3000);
         return;
@@ -222,6 +225,7 @@ export class LiveSession {
   }
 
   private saidSinceTools = true;
+  private answered() { return !!(this.turnNow.said || this.turnNow.tools.length); }
   private finishTimer = 0;
 
   private finish() {
@@ -376,6 +380,7 @@ export class LiveSession {
   /** Typed words into the same session (the Live API's text input). The end of speech is now. */
   sendText(text: string) {
     if (this.closed || !this.ws) throw new Error("the voice session has ended");
+    if (this.finishTimer && this.answered()) this.finish();
     this.lastVoice = performance.now();
     this.speechEnd = this.lastVoice;
     this.turnNow.heard = text;

@@ -161,6 +161,11 @@ def test_ambiguous_or_unknown_names_ask_instead_of_guessing(s, km, tools):
     assert "which one" in out["error"] and out["candidates"]
     out = actions.propose(s, km, tools, P, "decide_proposal", {"decision": "confirm"}, person=ME, heard="")
     assert "error" in out
+    # "all" on its own (a real Live API call did this for "swap the chillers") never means every node
+    for vague in ("all", "the", "everything all"):
+        out = actions.propose(s, km, tools, P, "propose_swap_model",
+                              {"target": vague, "make": "Carrier", "model": "30XV"}, person=ME)
+        assert "Which equipment" in out["error"], vague
 
 
 # the text agent ----------------------------------------------------------------------------------------------------
