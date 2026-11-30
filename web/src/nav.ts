@@ -1,7 +1,7 @@
 // The left menu: the same pages as the Streamlit app (src/projectmodel/app/main.py), in the same groups. Pages that
 // have moved open here; the others say so and open in the current app until they move (`later`).
 import {
-  Bot, BookOpen, Box, Building2, CheckCheck, CircleCheckBig, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
+  Bot, BookOpen, Box, Building2, Factory, CheckCheck, CircleCheckBig, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
   Network, Orbit, Package, Plus, Route, Shapes, Sparkles, StickyNote, Table2, Users, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
 
@@ -32,6 +32,7 @@ export const PROJECT_PAGES: Item[] = [
   { key: "tree", title: "Tree", icon: ListTree, hint: "Equipment, points and provenance" },
   { key: "graph", title: "Graph 3D", icon: Orbit, hint: "The knowledge graph in 3D" },
   { key: "equipment", title: "Equipments", icon: Box, hint: "One unit at a time, its points pinned" },
+  { key: "plant", title: "Plant view", icon: Factory, hint: "The water plant and the air side it serves, every point pinned" },
   { key: "review", title: "Review", icon: CheckCheck, hint: "Accept, fix or reject what the machine proposed" },
   { key: "graphics", title: "Graphics", icon: Gauge, later: "graphics" },
   { key: "sequences", title: "Sequences", icon: Workflow, later: "sequences" },

@@ -142,7 +142,8 @@
   body.embed #tools, body.embed #help, body.embed #modes, body.embed #legend, body.embed #perf { display: none !important; }
   /* In the React shell (?shell=1) the shell draws the header, tools, mode bar and the details. */
   body.shell #header, body.shell #tools, body.shell #modes, body.shell #help, body.shell #vcHelp, body.shell #panel { display: none !important; }
-  body.shell #legend { top: 12px; bottom: auto; }
+  body.shell #legend { top: 54px; bottom: auto; left: 10px; }
+  body.shell #strip { bottom: 58px; left: 10px; right: 10px; }
   @media (max-width: 760px) {
     #modes { bottom: 84px; max-width: calc(100% - 24px); } #legend, #help, #perf { display: none; }
     #panel { top: auto; left: 12px; right: 12px; width: auto; height: 45%; bottom: 84px; }
@@ -500,7 +501,7 @@ Commands.create({
       return { cleared: true };
     },
     select: a => {
-      if (a.unit) { const u = focusUnit(a.unit); return { unit: u.id }; }
+      if (a.unit && !(a.point || a.points)) { const u = focusUnit(a.unit); return { unit: u.id }; }
       const [id] = findPoints(a); selectPoint(id); return { point: id };
     },
     highlight: a => {

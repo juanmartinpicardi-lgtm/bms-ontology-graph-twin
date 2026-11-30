@@ -1,0 +1,294 @@
+// A 3D viewer (equipment or plant page, served by the API) in the shell: the frame, the shell's own controls for every
+// mode, the point drawer with provenance and the scenario player. Controls only send commands (channel.ts), so a
+// voice command or the agent changing the view shows here too.
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Box, Eye, FlaskConical, Layers, ListTree, MessageSquare, Pause, Play, Scissors, SkipBack, Tag, Waves, X,
+} from "lucide-react";
+import { get, pp } from "../api/client";
+import type { NodeDetail } from "../api/types";
+import { useApp } from "../state";
+import { Confidence, ErrorNote, Method, Spinner, StatusBadge } from "../ui";
+import { useViewerChannel, type PickedPoint, type ViewState, type ViewerEvent } from "./channel";
+import "./viewer3d.css";
+
+export type ViewPreset = { key: string; label: string; title?: string };
+export const EQUIPMENT_VIEWS: ViewPreset[] = [
+  { key: "hero", label: "Hero" }, { key: "front", label: "Front" }, { key: "top", label: "Top" },
+  { key: "side", label: "Side" }, { key: "back", label: "Back" }, { key: "iso", label: "Iso" },
+];
+export const PLANT_VIEWS: ViewPreset[] = [
+  { key: "hero", label: "Plant", title: "The whole plant from the front and above" }, { key: "top", label: "Plan" },
+  { key: "front", label: "Front" }, { key: "air", label: "Air side", title: "The AHU and the terminals it feeds" },
+  { key: "water", label: "Water side" },
+];
+const SPEEDS = [0.5, 1, 4, 16];
+const QUALITY = ["auto", "ultra", "high", "medium", "low"];
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
+
+export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, onOpenEquipment, toolbar, variant }: {
+  src: string;                       // the viewer page; ?shell=1 is added here
+  title: string;
+  project: string;
+  views: ViewPreset[];
+  scenarioQuery?: string | null;     // "equip=<id>" or "system=<id>": which system tests may play here
+  onSelect?: (e: ViewerEvent & { event: "select" }) => void;
+  onOpenEquipment?: (id: string) => void;
+  toolbar?: ReactNode;               // the page's own buttons, top right
+  variant?: "plant";                 // the plant page keeps a unit strip along the bottom
+}) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const url = src + (src.includes("?") ? "&" : "?") + "shell=1";
+  const [loaded, setLoaded] = useState(false);
+  const [point, setPoint] = useState<PickedPoint | null>(null);
+  const { patchScreen } = useApp();
+  const ch = useViewerChannel(frame, {
+    title, src: url, onOpenEquipment,
+    onEvent: (e) => {
+      if (e.event !== "select") return;
+      if (e.point) {
+        setPoint(e.point);
+        patchScreen({ selection: [{ kind: "point", id: e.point.id, label: e.point.label || e.point.id }] });
+      }
+      onSelect?.(e);
+    },
+  });
+  useEffect(() => { setLoaded(false); setPoint(null); }, [url]);
+  const s = ch.state;
+  // what the agent sees of the view (Screen.view)
+  const summary = s && JSON.stringify({ viewer: ch.viewer, view: s.view, xray: s.xray, explode: s.explode, section: s.section.on ? s.section : false,
+    flow: s.flow, playing: s.playing, scenario: s.scenario, playback: s.playback ? `${s.playback.title} on ${s.playback.unit}, step ${s.playback.step + 1} of ${s.playback.steps}` : null });
+  useEffect(() => { if (summary) patchScreen({ view: JSON.parse(summary) }); }, [summary, patchScreen]);
+
+  return (
+    <div className={`v3d${variant ? " v3d-" + variant : ""}`}>
+      <iframe ref={frame} src={url} title={title} allow="fullscreen" onLoad={() => setLoaded(true)} />
+      {!ch.ready && (
+        <div className="v3d-loading">
+          <div className="row"><Spinner /> {loaded ? "Drawing" : "Opening"} the {title.toLowerCase()}…</div>
+        </div>
+      )}
+      {ch.ready && s && (
+        <>
+          <div className="v3d-top">
+            <div className="seg v3d-glass" role="group" aria-label="Camera presets">
+              {views.map((v) => (
+                <button key={v.key} className={s.view === v.key ? "on" : ""} title={v.title} onClick={() => ch.run("set_view", { view: v.key })}>{v.label}</button>
+              ))}
+            </div>
+            <span className="grow" />
+            {toolbar}
+            <div className="v3d-glass row" style={{ gap: 2, padding: 2 }}>
+              <Toggle on={s.labels} onClick={() => ch.run("set_view", { labels: !s.labels })} title="Point pins (L)"><Tag size={14} /> Points</Toggle>
+              {s.tags !== undefined && <Toggle on={!!s.tags} onClick={() => ch.run("set_view", { tags: !s.tags })} title="Unit and terminal tags"><Layers size={14} /> Tags</Toggle>}
+              <Toggle on={s.flow} onClick={() => ch.run("set_view", { flow: !s.flow })} title="Animated flow in pipes and ducts"><Waves size={14} /> Flow</Toggle>
+              <select className="v3d-select" aria-label="Quality" title="Render quality: auto holds 60 fps"
+                onChange={(e) => ch.run("set_view", { quality: e.target.value })} defaultValue="auto">
+                {QUALITY.map((q) => <option key={q} value={q}>{q}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <ModeBar s={s} run={ch.run} />
+          {scenarioQuery !== undefined && <ScenarioPlayer project={project} query={scenarioQuery} s={s} run={ch.run} />}
+          {point && <PointDrawer project={project} point={point} s={s} onClose={() => { setPoint(null); ch.run("highlight", { clear: true }); }} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Toggle({ on, onClick, title, children }: { on: boolean; onClick: () => void; title?: string; children: ReactNode }) {
+  return <button className={`v3d-tog${on ? " on" : ""}`} aria-pressed={on} onClick={onClick} title={title}>{children}</button>;
+}
+
+/** Explode, X-ray, section (axis, position, flip), play / pause, speed. */
+function ModeBar({ s, run }: { s: ViewState; run: (c: string, a?: Record<string, unknown>) => Promise<unknown> }) {
+  // sliders send at most one command per frame; the viewer's answer (state) moves them back if it clamps
+  const [explode, setExplode] = useState(s.explode);
+  const [at, setAt] = useState(s.section.at);
+  useEffect(() => setExplode(s.explode), [s.explode]);
+  useEffect(() => setAt(s.section.at), [s.section.at]);
+  // one command per 40 ms at most while dragging (a timer, not an animation frame: those stop in a hidden tab)
+  const timer = useRef(0);
+  const later = (f: () => void) => { clearTimeout(timer.current); timer.current = window.setTimeout(f, 40); };
+  return (
+    <div className="v3d-modes v3d-glass" role="toolbar" aria-label="View modes">
+      <label className="v3d-slider" title="Pull the parts apart (E)">
+        <Box size={14} /> Explode
+        <input type="range" min={0} max={100} value={Math.round(explode * 100)} aria-label="Explode"
+          onChange={(e) => { const v = +e.target.value / 100; setExplode(v); later(() => run("explode", { amount: v })); }} />
+      </label>
+      <Toggle on={s.xray} onClick={() => run("xray", { on: !s.xray })} title="See through the casings; parts with points stay solid (X)">
+        <Eye size={14} /> X-ray
+      </Toggle>
+      <span className="v3d-sep" />
+      <Toggle on={s.section.on} onClick={() => run("section", { on: !s.section.on })} title="Cut the model with a plane (S)">
+        <Scissors size={14} /> Section
+      </Toggle>
+      {s.section.on && (
+        <>
+          <select className="v3d-select" value={s.section.axis} aria-label="Section axis" onChange={(e) => run("section", { on: true, axis: e.target.value })}>
+            <option value="x">across</option><option value="z">front to back</option><option value="y">height</option>
+          </select>
+          <input type="range" min={0} max={100} value={Math.round(at * 100)} aria-label="Section position"
+            onChange={(e) => { const v = +e.target.value / 100; setAt(v); later(() => run("section", { on: true, at: v })); }} />
+          <button className="v3d-tog" onClick={() => run("section", { on: true, flip: !s.section.flip })} title="Keep the other side">Flip</button>
+        </>
+      )}
+      <span className="v3d-sep" />
+      <Toggle on={s.playing} onClick={() => run(s.playing ? "pause" : "play")} title={s.playing ? "Pause the simulated values (P)" : "Play the simulated values (P)"}>
+        {s.playing ? <Pause size={14} /> : <Play size={14} />} {s.playing ? "Pause" : "Play"}
+      </Toggle>
+      <select className="v3d-select" value={String(s.speed)} aria-label="Playback speed" onChange={(e) => run("play", { speed: +e.target.value })}>
+        {(SPEEDS.includes(s.speed) ? SPEEDS : [...SPEEDS, s.speed].sort((a, b) => a - b)).map((x) => <option key={x} value={x}>{x === 0.5 ? "½" : x}×</option>)}
+      </select>
+      {!s.playback && <span className="v3d-clock mono" title="Simulated time of day">{clock(s.sim_hour * 60)}</span>}
+      <button className="v3d-tog" title="Undo the last view change" onClick={() => run("undo")}><SkipBack size={14} /></button>
+    </div>
+  );
+}
+
+type ScenarioList = { available: boolean; why?: string; label?: string; scenarios: { id: string; title: string; unit: string; system_label: string; applies: boolean; why: string | null }[] };
+type Playback = { id: string; title: string; unit: string; duration: number; status: string; label: string;
+  steps: { id: string; text: string; window: [number, number] | null; status: string; observed: string | null; cites: { text: string; file: string | null; page: number | null; status: string }[] }[] };
+
+/** System tests (D6) played on the view: pick a scenario, then a timeline with its steps, pass or fail. */
+function ScenarioPlayer({ project, query, s, run }: { project: string; query: string | null; s: ViewState; run: (c: string, a?: Record<string, unknown>) => Promise<any> }) {
+  const { data } = useQuery({ queryKey: ["scenarios", project, query], enabled: query !== null,
+    queryFn: () => get<ScenarioList>(`${pp(project)}/systest/scenarios?${query}`) });
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [pb, setPb] = useState<Playback | null>(null);
+  const live = s.playback;
+  useEffect(() => { if (!live) setPb(null); }, [live]);
+  const list = useMemo(() => (data?.scenarios ?? []).filter((x) => x.applies), [data]);
+  if (query === null || !data) return null;
+
+  const start = async (id: string, unit: string) => {
+    setBusy(id); setErr(null);
+    try {
+      const p = await get<Playback>(`${pp(project)}/systest/playback?scenario=${encodeURIComponent(id)}&unit=${encodeURIComponent(unit)}`);
+      const r = await run("scenario", { playback: p, step: 0 });
+      if (!r.ok) throw new Error(r.error);
+      setPb(p); setOpen(false);
+    } catch (e) { setErr(e instanceof Error ? e.message : String(e)); }
+    finally { setBusy(null); }
+  };
+
+  return (
+    <div className="v3d-scen v3d-glass">
+      {!live || !pb ? (
+        <>
+          <button className="v3d-tog" onClick={() => setOpen((o) => !o)} disabled={!data.available || !list.length}
+            title={data.available ? "Play a simulated system test on this view" : data.why}>
+            <FlaskConical size={14} /> System test{list.length ? ` · ${list.length}` : ""}
+          </button>
+          {!data.available && <span className="xs mute" style={{ maxWidth: 260 }}>{data.why}</span>}
+          {open && (
+            <div className="v3d-scen-list">
+              {list.map((x) => (
+                <button key={`${x.id}@${x.unit}`} className="pop-item" onClick={() => start(x.id, x.unit)} disabled={!!busy}>
+                  <div>{x.title}<small>{x.unit} · {x.system_label}</small></div>
+                  {busy === x.id && <Spinner size={13} />}
+                </button>
+              ))}
+            </div>
+          )}
+          {err && <span className="xs" style={{ color: "var(--bad)" }}>{err}</span>}
+        </>
+      ) : (
+        <div className="col" style={{ gap: 6, minWidth: 0 }}>
+          <div className="row" style={{ gap: 8 }}>
+            <FlaskConical size={14} />
+            <b className="ellipsis">{pb.title}</b>
+            <span className="mute xs">{pb.unit}</span>
+            <span className={`badge ${pb.status === "pass" ? "good" : "bad"}`}>{pb.status}</span>
+            <span className="badge" title={pb.label}>simulated</span>
+            <span className="grow" />
+            <button className="btn ghost icon sm" title="Stop the system test" onClick={() => run("scenario", { clear: true })}><X size={14} /></button>
+          </div>
+          <div className="row" style={{ gap: 8 }}>
+            <button className="v3d-tog" onClick={() => run(s.playing ? "pause" : "play")}>{s.playing ? <Pause size={13} /> : <Play size={13} />}</button>
+            <span className="mono xs">{clock(live.t)}</span>
+            <input type="range" style={{ flex: 1 }} min={0} max={Math.round(pb.duration)} value={live.t} aria-label="Scenario time"
+              onChange={(e) => run("seek", { t: +e.target.value })} />
+            <span className="mono xs mute">{clock(pb.duration)}</span>
+          </div>
+          <ol className="v3d-steps">
+            {pb.steps.map((st, i) => (
+              <li key={st.id} className={i === live.step ? "on" : ""} onClick={() => run("seek", { step: i })} title={st.cites.map((c) => c.text).join("\n")}>
+                <span className={`dot ${st.status === "pass" ? "good" : "bad"}`} />
+                <span>{st.text}</span>
+                {i === live.step && st.observed && <small className="mute">{st.observed}</small>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The picked point: its value now, where the pin sits and why, and its provenance from the graph. */
+function PointDrawer({ project, point, s, onClose }: { project: string; point: PickedPoint; s: ViewState; onClose: () => void }) {
+  const nav = useNavigate();
+  const { ask } = useApp();
+  const { data, error, isLoading } = useQuery({ queryKey: ["node", project, point.id],
+    queryFn: () => get<NodeDetail>(`${pp(project)}/nodes/${encodeURIComponent(point.id)}`) });
+  const pr = data?.prov;
+  const placed = point.role ? `template slot ${point.role}` : point.pinned_by === "pin rule" ? "name rule (anchors.yaml)"
+    : point.pinned_by === "fallback" ? "the unit's controller (no rule matched)" : point.part ? "anchor" : "not placed";
+  return (
+    <aside className="v3d-drawer v3d-glass" aria-label="Point details">
+      <div className="row" style={{ alignItems: "flex-start" }}>
+        <div className="grow" style={{ minWidth: 0 }}>
+          <div className="xs mute ellipsis">{point.equipment?.label}</div>
+          <h3 style={{ margin: "2px 0 6px", fontSize: "var(--fs-md)", wordBreak: "break-word" }}>{data?.node.label ?? point.label}</h3>
+        </div>
+        <button className="btn ghost icon sm" onClick={onClose} aria-label="Close"><X size={15} /></button>
+      </div>
+      <div className="row wrap" style={{ gap: 6 }}>
+        <span className="badge">{data?.node.class ?? point.cls ?? "no class"}</span>
+        {point.value && <span className="badge accent mono">{point.value.text}</span>}
+        <span className="badge" title={s.playback ? "Values from a simulated system test" : "Values are simulated: the sources have no live readings"}>simulated</span>
+      </div>
+      <div className="v3d-kv">
+        <span>On the model</span><b>{point.part ?? "—"}</b>
+        <span>Placed by</span><b>{placed}</b>
+      </div>
+      <div className="panel-title" style={{ marginTop: 12 }}>Provenance</div>
+      {error ? <ErrorNote error={error} /> : isLoading || !pr ? <div className="row mute small"><Spinner size={13} /> Reading the graph…</div> : (
+        <div className="v3d-kv">
+          <span>Method</span><b><Method m={pr.method} /></b>
+          <span>Confidence</span><b><Confidence value={pr.confidence} /></b>
+          <span>Status</span><b><StatusBadge status={pr.status} by={pr.confirmed_by} /></b>
+          <span>Source</span><b className="ellipsis" title={pr.source_file}>{pr.source_file || pr.source || "—"}</b>
+          <span>Row / path</span><b className="ellipsis" title={pr.source_ref}>{pr.source_ref || "—"}</b>
+          <span>Revision</span><b>{pr.revision}</b>
+          {data!.aliases.slice(0, 3).map((a) => <Fragment key={a.scheme + a.value}><span>{a.scheme}</span><b className="ellipsis">{a.value}</b></Fragment>)}
+        </div>
+      )}
+      {data && data.in.length + data.out.length > 0 && (
+        <>
+          <div className="panel-title" style={{ marginTop: 12 }}>Links</div>
+          <div className="col" style={{ gap: 3 }}>
+            {[...data.in.map((e) => ({ e, dir: "←" })), ...data.out.map((e) => ({ e, dir: "→" }))].slice(0, 6).map(({ e, dir }) => (
+              <div key={`${e.src}${e.rel}${e.dst}`} className="small ellipsis"><span className="mute">{e.rel} {dir}</span> {e.other_label}</div>
+            ))}
+          </div>
+        </>
+      )}
+      <div className="row" style={{ marginTop: 14, gap: 6 }}>
+        <button className="btn sm" onClick={() => nav(`/p/${project}/tree?node=${encodeURIComponent(point.id)}`)}><ListTree size={14} /> In the tree</button>
+        <button className="btn sm" onClick={() => ask(`What is the point ${data?.node.label ?? point.label} on ${point.equipment?.label}, and where does it come from?`)}>
+          <MessageSquare size={14} /> Ask
+        </button>
+      </div>
+    </aside>
+  );
+}
+

@@ -37,10 +37,17 @@ const Shell3D = (() => {
       while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (ts[mid] <= x) lo = mid; else hi = mid - 1; }
       return lo;
     };
+    // the step being watched at x: of the steps whose window has opened, the first not yet met (several open at the
+    // same event), else the last one that opened
     const stepAt = x => {
-      let k = -1;
-      pb.steps.forEach((s, i) => { if (s.window && s.window[0] <= x) k = i; });
-      return k;
+      let last = -1;
+      for (let i = 0; i < pb.steps.length; i++) {
+        const w = pb.steps[i].window;
+        if (!w || w[0] > x) continue;
+        last = i;
+        if (w[0] + (pb.steps[i].at_s ?? 0) > x) return i;
+      }
+      return last;
     };
     function update(force = false) {
       if (!pb) return;
