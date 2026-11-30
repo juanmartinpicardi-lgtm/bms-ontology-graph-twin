@@ -97,8 +97,8 @@ def resolve(unit: str, family: str | None, evidence: list[Evidence], lib: Librar
         return Choice(unit, family, None, None, rep.id if rep else None, True, False, rep.status if rep else None,
                       "none", RANKS["none"], candidates, CONF[("none", "representative")], "rule",
                       next((e.src for e in ev if e.src), {}),
-                      why=f"No make or model in the documents: representative {family or 'unit'}; candidates from "
-                          f"{why_c}.")
+                      why=f"No make or model in the documents: representative {family or 'unit'}"
+                          f"{_unconfirmed(rep)}; candidates from {why_c}.")
     man = lib.manufacturer(decide.manufacturer)
     make = man.name if man else decide.manufacturer
     model = decide.model
@@ -123,12 +123,17 @@ def resolve(unit: str, family: str | None, evidence: list[Evidence], lib: Librar
     elif needs_seek:
         why += ": no library entry yet, library_seek can propose one"
     else:
-        why += f": no model given, representative {family or 'unit'} until one is"
+        why += f": no model given, representative {family or 'unit'}{_unconfirmed(rep)} until one is"
     return Choice(unit, family, make, model, entry.id if entry else (rep.id if rep else None), entry is None,
                   needs_seek, (entry or rep).status if (entry or rep) else None, decide.kind, decide.rank,
                   candidates, round(conf, 3), decide.method, src, why=why,
                   field_wiring=bool(entry and entry.approved and entry.has_point_list), agree=agree,
                   pending=pending.id if pending else None)
+
+
+def _unconfirmed(rep) -> str:
+    """A stand-in still waiting for a person is usable, but says so."""
+    return "" if rep is None or rep.approved else " (unconfirmed: no person has approved this stand-in yet)"
 
 
 def _same(lib: Library, e: Evidence, make: str | None, model: str | None) -> bool:
@@ -142,7 +147,8 @@ def _same(lib: Library, e: Evidence, make: str | None, model: str | None) -> boo
 def as_fact(c: Choice, step: str = "library") -> dict:
     """The choice as a fact in the guided setup's shape, with its status: what the graph and the review list keep."""
     if c.representative and not c.manufacturer:
-        label = f"{c.unit} = representative {c.family or 'unit'}"
+        label = f"{c.unit} = representative {c.family or 'unit'}" + (
+            "" if c.entry_status == "approved" else " (unconfirmed)")
     else:
         label = f"{c.unit} = {c.manufacturer or '?'} {c.model or '(model unknown)'}"
     ask = None

@@ -9,12 +9,13 @@ model_codes: []
 capacity: {}
 protocols: []
 bacnet_vendor_id: null
-status: approved
-approved_by: 'rule: built from knowledge model template boiler'
+status: proposed
+approved_by: null
 proposed_by:
   method: template
   by: seed
-  date: '2026-11-28'
+  date: '2026-11-30'
+  template: boiler
 seen_in: []
 notes: Stands in for a unit with no make or model in its documents. Good for controls diagrams and estimates; not for field
-  wiring.
+  wiring. Built by rule from the knowledge model's template; a person approves it.
