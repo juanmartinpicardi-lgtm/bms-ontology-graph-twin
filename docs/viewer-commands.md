@@ -34,6 +34,7 @@ which returns the same receipt.
 | `set_view` | `view`: hero, front, top, side, back, iso, fit (plant also: air, water); `labels`, `flow`, `tags` (plant): true/false; `quality`: ultra, high, medium, low, auto; `rotate`: true/false; `animate` (default true) | Camera preset and display toggles |
 | `explode` | `amount` 0–1 | Pulls the parts apart (plant: the units and their parts) |
 | `xray` | `on`: true, false or omitted to toggle | See-through shells; parts with points stay solid |
+| `cutaway` | `on`: true, false or omitted to toggle | Takes the casing fronts (covers) off to show the inside; the normal view keeps them closed |
 | `section` | `on`; `axis`: x, y, z (or across, height, depth); `at` 0–1; `flip` | Cuts the model with a plane |
 | `focus` | `point` (id or label) or `part`/`parts` (equipment page) or `unit` (plant page, with `isolate`) ; nothing clears | Flies to it; a point's card opens |
 | `select` | `point` (id or label), or `unit` on the plant page | Opens the details panel without moving more than needed |
@@ -41,6 +42,8 @@ which returns the same receipt.
 | `camera` | `position` [x,y,z], `target` [x,y,z], `fov`, `animate` | Free camera |
 | `play` | `scenario` (normal, hot, …), `hour` 0–24 (equipment page), `speed` 0.1–64 | Runs the simulated values |
 | `pause` | — | Stops the simulated clock |
+| `scenario` | `playback`: a system test run from `GET /api/projects/{site}/{input}/systest/playback?scenario=&unit=`; `step` or `t` to start at; `play` (default true); or `clear: true` | Plays the run on the pins: each point the run reads shows its value, the current step's points are flagged, plant units run as the run says. Values are simulated |
+| `seek` | `t` (seconds into the run) or `step` (index or step id) | Moves a loaded run |
 | `stats` | — | Renderer (`webgpu` or `webgl`), quality, fps, draw calls, triangles; plant adds points, pinned, units, terminals |
 | `state` | — | The view state, nothing changes |
 | `list` | — | The commands this viewer knows |
@@ -48,6 +51,23 @@ which returns the same receipt.
 
 Point labels match without case; on the plant page add `unit` to pick the unit when two units share a point label
 (`{ point: "Leaving Temp", unit: "CH01b" }`).
+
+`play`, `pause` and `speed` drive a loaded run (60 simulated seconds per second at 1×; it loops). Scenarios for a
+unit or a plant: `GET /api/projects/{site}/{input}/systest/scenarios?equip=<node id>` or `?system=<plant node id>`
+(only projects published from a guided setup have them).
+
+## Events
+
+Besides receipts, the viewer posts events to its parent:
+
+```js
+{ pm: "viewer_event", viewer, event: "select", point: { id, label, cls, part, role, equipment: { id, label }, value } }
+{ pm: "viewer_event", viewer: "plant3d", event: "select", unit: { id, label, template, role, status } }   // or terminal
+{ pm: "viewer_event", viewer, event: "state", state: { ... } }   // the view changed inside the viewer (camera moves excluded)
+```
+
+In the React shell, `web/src/viewer3d/channel.ts` holds the channel: `activeViewer()?.run(cmd, args)` reaches the 3D
+view on screen (also `window.pmViewer`), so the shell's controls, the agent and voice change the same state.
 
 ## Digital twin (D4)
 
@@ -65,12 +85,14 @@ Its state: `{ floor, selected, mode, style, explode, labels, systems, surroundin
 ## State
 
 ```js
-{ camera: { position: [x,y,z], target: [x,y,z] }, view: "hero", xray: false, explode: 0,
+{ camera: { position: [x,y,z], target: [x,y,z] }, view: "hero", xray: false, cutaway: false, explode: 0,
   section: { on: false, axis: "x", at: 0.5, flip: false }, flow: true, labels: true, playing: true, speed: 1,
-  scenario: "normal", sim_hour: 9.5, selected: null }       // plant adds tags
+  scenario: "normal", sim_hour: 9.5, selected: null,
+  playback: null | { id, scenario, title, unit, t, duration, step, step_id, steps, status } }   // plant adds tags, unit
 ```
 
 ## Page options (query string)
 
-- `?theme=light|dark`, `?renderer=webgl` (skip WebGPU), `?embed=1` (no tool bars), `?seed=…&scenario=…&hour=…`
+- `?theme=light|dark`, `?renderer=webgl` (skip WebGPU), `?embed=1` (no tool bars), `?shell=1` (the React shell draws
+  the header, tool bars, mode bar and details; the view sends `select` events instead of opening its own panel), `?seed=…&scenario=…&hour=…`
   (simulated values the same on every load).

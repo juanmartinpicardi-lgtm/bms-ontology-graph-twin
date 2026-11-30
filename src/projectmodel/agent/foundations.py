@@ -76,12 +76,17 @@ PAGES = [
     ("Project", "Tree", "Equipment, parts and points, with the provenance of every node."),
     ("Project", "Graph 3D", "The whole graph in space."),
     ("Project", "Equipments", "One unit at a time as its 3D model, points pinned on it, simulated values."),
+    ("Project", "Plant view", "The water plant built from the graph's feeds edges and the air side it serves, every "
+                              "point pinned; system tests play on it."),
     ("Project", "Graphics", "Coverage per equipment type (3D model, points on anchors), floor graphics and system "
                             "graphics (water and air side)."),
     ("Project", "Sequences", "Sequences of operation linked to the graph: Read, or Simulate a step-by-step walk."),
     ("Project", "Data tables", "Points, equipment and links as tables."),
     ("Project", "Documentation", "Every document of the project by category: preview, download, replace, delete, add "
                                  "more; a model can say what a document is."),
+    ("Project", "Outputs", "Every file a contractor ships or a tool imports, rebuilt from the graph in the "
+                           "contractor's own format: readiness (what is still proposed), last build, stale after a "
+                           "change, download."),
     ("Project", "Notes", "Notes on the building and its equipment."),
     ("Project", "Tribal knowledge", "This site's conventions and habits."),
     ("Project", "Memory", "What applies to this project, from global down to its site, and what this project taught "

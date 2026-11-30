@@ -17,7 +17,16 @@ const Boiler = (() => {
     cs.add(Plant.shell(X0, X1, yc, 0, R, jacket, { cut: 0.7 }));
     for (const [x, s] of [[X0, -1], [X1, 1]]) cs.add(Plant.dish(x, yc, 0, R, s, MAT.skin));
     const refr = new THREE.MeshStandardMaterial({ color: 0x5a4a42, roughness: 0.9, side: THREE.DoubleSide });
-    cs.add(Plant.shell(X0 + 0.05, X1 - 0.1, yc - 0.12, 0, 0.3, refr, { cut: 1.1, inner: refr }));
+    // furnace (Morrison) tube the full length to the rear turnaround chamber, tube sheets at both ends
+    const furn = Parts.mesh(new THREE.CylinderGeometry(0.3, 0.3, X1 - X0 - 0.25, 40, 1, true), refr);
+    furn.rotation.z = Math.PI / 2; furn.position.set((X0 + X1) / 2 - 0.08, yc - 0.12, 0);
+    cs.add(furn);
+    for (const x of [X0 + 0.04, X1 - 0.18]) {
+      const ts = Parts.mesh(new THREE.CylinderGeometry(R - 0.04, R - 0.04, 0.03, 40), MAT.flange);
+      ts.rotation.z = Math.PI / 2; ts.position.set(x, yc, 0);
+      cs.add(ts);
+    }
+    cs.add(box(V(X1 - 0.17, yc - R + 0.08, -R + 0.15), V(X1 - 0.02, yc + R - 0.08, R - 0.15), refr));  // rear turnaround chamber
     const tubes = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03, 0.03, X1 - X0 - 0.1, 8), MAT.trim, 14), m = new THREE.Matrix4();
     const q = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2);
     for (let i = 0; i < 14; i++) {
@@ -62,13 +71,92 @@ const Boiler = (() => {
     add("burner", bn);
     label("Burner", V(X0 - 0.45, yc + 0.95, 0));
 
+    // gas train along the front of the burner: up from the floor, manual shutoff, regulator, two safety shutoff
+    // valves with low / high gas pressure switches, into the burner
+    const gt = new THREE.Group(), gy = yc - 0.3, gz = 0.6, gx0 = X0 - 2.2, gx1 = X0 - 0.45, gr = 0.045;
+    gt.add(Parts.pipeRun([V(gx0, 0.12, gz), V(gx0, gy, gz), V(gx1, gy, gz), V(gx1, gy, 0.36)], "gas", gr,
+                         { color: 0xe3b52b, markers: false, flanges: false }));
+    const gxa = f => gx0 + (gx1 - gx0) * f;
+    gt.add(Parts.isoValve(gr).translateX(gxa(0.12)).translateY(gy).translateZ(gz));
+    {  // regulator: body with a spring bonnet over a diaphragm bell
+      const rg = new THREE.Group(), grey = new THREE.MeshStandardMaterial({ color: 0x8b9096, metalness: 0.5, roughness: 0.4 });
+      rg.add(Parts.mesh(new THREE.SphereGeometry(0.075, 16, 12), grey));
+      rg.add(Parts.mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 24), grey).translateY(0.11));
+      rg.add(Parts.mesh(new THREE.ConeGeometry(0.13, 0.1, 24), grey).translateY(0.18));
+      rg.add(Parts.mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.12, 10), grey).translateY(0.27));
+      rg.position.set(gxa(0.3), gy, gz);
+      gt.add(rg);
+    }
+    const ssov = new THREE.MeshStandardMaterial({ color: 0x23262b, metalness: 0.3, roughness: 0.5 });
+    for (const f of [0.52, 0.72]) {  // safety shutoff valves: body and the actuator with its open indicator
+      const s = new THREE.Group();
+      s.add(box(V(-0.08, -0.07, -0.07), V(0.08, 0.07, 0.07), MAT.flange, 0.01));
+      s.add(Parts.mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.2, 18), ssov).translateY(0.17));
+      s.add(Parts.mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.02, 12), new THREE.MeshStandardMaterial({ color: 0xd9452b, emissive: 0xd9452b, emissiveIntensity: 0.3 })).translateY(0.28));
+      s.position.set(gxa(f), gy, gz);
+      gt.add(s);
+    }
+    for (const f of [0.42, 0.86]) {  // pressure switches on short nipples
+      const s = new THREE.Group();
+      s.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 8), C.brass).translateY(0.06));
+      s.add(box(V(-0.05, 0.1, -0.04), V(0.05, 0.19, 0.04), new THREE.MeshStandardMaterial({ color: 0x4a6fa5, roughness: 0.5 }), 0.008));
+      s.position.set(gxa(f), gy, gz);
+      gt.add(s);
+    }
+    const gp = Parts.gauge(0.05);
+    gp.position.set(gxa(0.4), gy, gz);
+    gp.rotation.x = Math.PI / 2;  // on the front of the pipe
+    gt.add(gp);
+    gt.name = "gas_train";
+    K.group.add(gt);
+    label("Gas train", V(gxa(0.5), gy + 0.55, gz));
+
     // flue stack from the rear top
     const fl = new THREE.Group();
     fl.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.9, 28), MAT.duct).translateX(X1 - 0.25).translateY(yc + R + 1.35));
     fl.add(Parts.mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 28), MAT.flange).translateX(X1 - 0.25).translateY(yc + R - 0.05));
-    fl.add(Parts.mesh(new THREE.ConeGeometry(0.34, 0.22, 28), MAT.frame).translateX(X1 - 0.25).translateY(yc + R + 2.95));
+    // rain cap lifted clear of the outlet on three struts
+    fl.add(Parts.mesh(new THREE.ConeGeometry(0.34, 0.22, 28), MAT.frame).translateX(X1 - 0.25).translateY(yc + R + 3.07));
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI * 2 / 3;
+      fl.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 6), MAT.frame)
+        .translateX(X1 - 0.25 + 0.17 * Math.cos(a)).translateY(yc + R + 2.88).translateZ(0.17 * Math.sin(a)));
+    }
+    // rear smokebox: a flanged box on the back of the shell top that collects the flue gas into the stack
+    fl.add(box(V(X1 - 0.6, yc + R - 0.3, -0.36), V(X1 + 0.08, yc + R + 0.08, 0.36), MAT.skin, 0.03));
+    fl.add(box(V(X1 - 0.64, yc + R + 0.06, -0.4), V(X1 + 0.12, yc + R + 0.11, 0.4), MAT.flange, 0.01));
+    fl.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.3, 0.2, 28), MAT.duct).translateX(X1 - 0.25).translateY(yc + R + 0.2));
     add("flue", fl);
-    label("Flue", V(X1 - 0.25, yc + R + 3.35, 0));
+    label("Flue", V(X1 - 0.25, yc + R + 3.45, 0));
+
+    // boiler trim: safety relief valve with its discharge pipe, pressure / temperature gauge by the supply nozzle,
+    // low-water cutoff column on the side, bottom drain valve
+    {
+      const trim = new THREE.Group();
+      trim.name = "trim";
+      const rv = new THREE.Group();
+      rv.add(Parts.mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.2, 16), C.brass).translateY(0.1));
+      rv.add(Parts.mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.2, 14), C.brass).translateY(0.3));
+      rv.add(box(V(0.02, 0.32, -0.015), V(0.14, 0.35, 0.015), MAT.trim));  // test lever
+      rv.position.set(0.15, yc + R - 0.03, 0);
+      trim.add(rv);
+      // discharge piped from the valve outlet over the back of the shell down to a drain by the floor
+      trim.add(Parts.pipeRun([V(0.15, yc + R + 0.3, 0), V(0.15, yc + R + 0.3, -R - 0.2), V(0.15, 0.2, -R - 0.2)], "relief", 0.03, { color: 0x6c7178, markers: false, flanges: false }));
+      const pt = Parts.gauge(0.07);
+      pt.position.set(-0.75, yc + R - 0.03, 0.0);
+      trim.add(pt);
+      const lw = new THREE.Group();  // LWCO: a float chamber piped to the shell's side, its switch head on top
+      lw.add(Parts.mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.45, 16), new THREE.MeshStandardMaterial({ color: 0x3d4248, metalness: 0.5, roughness: 0.5 })));
+      lw.add(box(V(-0.08, 0.22, -0.07), V(0.08, 0.36, 0.07), new THREE.MeshStandardMaterial({ color: 0xc23b2f, roughness: 0.5 }), 0.01));
+      for (const dy of [-0.15, 0.15]) lw.add(Parts.mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.2, 8), MAT.trim).rotateX(Math.PI / 2).translateZ(0).translateY(dy).translateX(0));
+      lw.children.slice(-2).forEach(c => { c.position.z = -0.12; });
+      lw.position.set(0.3, yc + 0.1, R + 0.17);
+      trim.add(lw);
+      const dv = Parts.isoValve(0.035);
+      dv.rotation.y = Math.PI / 2; dv.position.set(X1 - 0.5, yc - R + 0.02, R * 0.55);
+      trim.add(dv);
+      K.group.add(trim);
+    }
 
     // control panel on the front of the skid
     const pn = Plant.panel(0.55, 0.75, 0.22);
@@ -85,7 +173,7 @@ const Boiler = (() => {
     navLabel(pump ? `HW return · ${pump.label}` : "HW return", pump, V(2.45, 2.8, 0));
 
     return K.finish({
-      pad: [V(-2.9, 0, 0), V(2.9, 4.6, 0)],
+      pad: [V(X0 - 2.5, 0, 0), V(2.9, 4.6, 0)],
       setState: s => {
         const p = s.plant;
         if (!p) return;

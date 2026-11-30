@@ -1,6 +1,8 @@
 // The viewers on screen, for the agent's screen actions (D4). Each 3D viewer in an iframe announces itself with
 // {pm: "viewer_ready", viewer, commands} and answers {pm: "cmd"} with {pm: "receipt"} (docs/viewer-commands.md).
-// This listens for every viewer in the page, so no page has to hand its iframe to the dock.
+// This listens for every viewer in the page, so no page has to hand its iframe to the dock. Commands to a 3D view the
+// React shell hosts (web/src/viewer3d/channel.ts, D7) go through that channel instead.
+import { activeViewer } from "../viewer3d/channel";
 
 export type Receipt = { pm: "receipt"; id: string; cmd: string; ok: boolean; result?: any; error?: string; state?: any };
 type Viewer = { viewer: string; win: Window; commands: string[]; at: number };
@@ -58,6 +60,13 @@ export function waitFor(kind?: string, ms = 12000, since = 0): Promise<Viewer | 
 
 /** Send one command to a viewer; resolves with its receipt (or a failed one after `ms`). */
 export function command(v: Viewer, cmd: string, args: Record<string, unknown> = {}, ms = 6000): Promise<Receipt> {
+  // a 3D view in the React shell (D7): through its own channel, so the shell's buttons show what voice changed
+  const a = activeViewer();
+  if (a && a.viewer === v.viewer)
+    return Promise.race([
+      a.run(cmd, args).then((r) => ({ ...r, id: r.id ?? "", pm: "receipt" as const })),
+      new Promise<Receipt>((res) => setTimeout(() => res({ pm: "receipt", id: "", cmd, ok: false, error: `${v.viewer} did not answer ${cmd}` }), ms)),
+    ]);
   const id = `dock-${++seq}`;
   return new Promise((resolve) => {
     const t = setTimeout(() => {

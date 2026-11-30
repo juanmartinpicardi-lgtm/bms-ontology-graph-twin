@@ -37,6 +37,11 @@ from .llm import LLMProvider, LLMRequest, NoLLM, widen
 # Words that say where in the system a point sits; if a name has any, templates don't override it.
 POSITION_WORDS = {"supply", "discharge", "return", "mixed", "outside", "exhaust", "relief", "zone", "hot",
                   "cold", "deck", "entering", "leaving", "chilled", "condenser", "inlet", "outlet"}
+# Words a slot class must also have before a generic point class is narrowed to it (see refine_points): the
+# quantities (class_matching.yaml) plus subjects no water or air slot is about.
+SPECIFIC_WORDS = {"temperature", "pressure", "flow", "humidity", "enthalpy", "dewpoint", "co2", "power", "energy",
+                  "current", "voltage", "frequency", "speed", "runtime", "load", "efficiency", "refrigerant",
+                  "delta", "differential", "superheat", "subcool"}
 TEMPLATE_AGREEMENT_BOOST = 0.5  # share of the remaining confidence gained when a point fits a template slot
 HINT_CONFIDENCE = 0.95  # a class hint is a person's statement about this site's names
 # A model's answer is a proposal for review: kept below the auto-accept threshold (scoring.DEFAULT_ACCEPT = 0.8).
@@ -229,9 +234,13 @@ class Mapper:
             slot_classes = [c for s in t.slots for c in s.classes]
             # A slot lists its preferred class first; a name that says nothing about position
             # (no supply/discharge/hot deck...) gets the preferred, more specific class.
+            # The slot class must keep what the name says: a quantity or subject it names ("Efficiency (CC)",
+            # "Refrig Subcool Delta Temp") that the slot class lacks means the point is not that slot.
             if not (set(guess.words) & POSITION_WORDS):
+                said = set(guess.words) & SPECIFIC_WORDS
                 specific = next((s.classes[0] for s in t.slots
-                                 if s.classes[0] != cls and self.km.is_a(s.classes[0], cls)), None)
+                                 if s.classes[0] != cls and self.km.is_a(s.classes[0], cls)
+                                 and said <= set(self.km.class_matching.class_words(s.classes[0]) or ())), None)
                 if specific:
                     cls, conf, method = specific, conf * 0.9, "template"
             if cls in slot_classes:

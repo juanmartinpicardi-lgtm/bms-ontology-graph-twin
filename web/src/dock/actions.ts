@@ -113,6 +113,34 @@ function pageChip(label: string): string | null {
 
 // viewers ----------------------------------------------------------------------------------------------------------
 
+/** The system test (D6) whose title best matches the words, for the unit or plant on screen, with its playback. */
+async function systemTest(ctx: Ctx, words: string) {
+  if (!ctx.project) throw new Error("open a project first");
+  const path = ctx.path();
+  const qs = new URLSearchParams(path.split("?")[1] ?? "");
+  let query: string;
+  if (/\/plant(\?|$)/.test(path)) {
+    const sys = qs.get("system") ?? (await get<{ plants: { id: string }[] }>(`${pp(ctx.project)}/plant3d`)).plants[0]?.id;
+    if (!sys) throw new Error("no plant on this page");
+    query = `system=${encodeURIComponent(sys)}`;
+  } else {
+    const eq = qs.get("equip") ?? ctx.screen().focus?.id;
+    if (!eq) throw new Error("open a unit or the plant view first: system tests play on one of them");
+    query = `equip=${encodeURIComponent(eq)}`;
+  }
+  type List = { available: boolean; why?: string; scenarios: { id: string; title: string; unit: string; applies: boolean }[] };
+  const list = await get<List>(`${pp(ctx.project)}/systest/scenarios?${query}`);
+  if (!list.available) throw new Error(list.why ?? "no system tests here");
+  const ws = words.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !["test", "the", "run", "play"].includes(w));
+  const score = (t: string) => ws.filter((w) => t.toLowerCase().includes(w)).length;
+  const cands = list.scenarios.filter((x) => x.applies).sort((a, b) => score(b.title) - score(a.title));
+  const best = cands[0];
+  if (!best || (ws.length && !score(best.title)))
+    throw new Error(`no system test like “${words}” here; there are: ${cands.slice(0, 6).map((x) => x.title).join("; ")}`);
+  const playback = await get<unknown>(`${pp(ctx.project)}/systest/playback?scenario=${encodeURIComponent(best.id)}&unit=${encodeURIComponent(best.unit)}`);
+  return { title: best.title, unit: best.unit, playback };
+}
+
 async function viewerAfter(nav: boolean, since: number, kind?: string) {
   const v = nav ? await bus.waitFor(kind, 15000, since) : bus.current(kind) ?? (await bus.waitFor(kind, 4000));
   if (!v) throw new Error("no 3D view is on this page");
@@ -133,8 +161,9 @@ async function run(v: NonNullable<ReturnType<typeof bus.current>>, steps: [strin
 /** set_view's arguments as the viewer on screen understands them (docs/viewer-commands.md). */
 function viewSteps(viewer: string, a: Record<string, any>): [string, Record<string, unknown>][] {
   if (viewer === "digital_twin") {
-    if (a.xray !== undefined || a.flow !== undefined || a.play !== undefined || a.speed !== undefined)
-      throw new Error("the twin has no X-ray, flow or playback; open the unit (Equipments) for those");
+    if (a.xray !== undefined || a.flow !== undefined || a.play !== undefined || a.speed !== undefined ||
+        a.cutaway !== undefined || a.test !== undefined || a.seek_step !== undefined || a.seek_t !== undefined)
+      throw new Error("the twin has no X-ray, flow, cutaway, playback or system tests; open the unit (Equipments) or the plant view for those");
     const t = { ...a };
     delete t.theme; delete t.dock; delete t.target;
     return Object.keys(t).length ? [["set_view", t]] : [];
@@ -146,8 +175,11 @@ function viewSteps(viewer: string, a: Record<string, any>): [string, Record<stri
   if (Object.keys(sv).length) out.push(["set_view", sv]);
   if (a.explode !== undefined) out.push(["explode", { amount: typeof a.explode === "number" ? a.explode : a.explode ? 0.6 : 0 }]);
   if (a.xray !== undefined) out.push(["xray", { on: a.xray }]);
+  if (a.cutaway !== undefined) out.push(["cutaway", { on: a.cutaway }]);
   if (a.section !== undefined || a.section_at !== undefined || a.section_axis !== undefined)
     out.push(["section", { on: a.section ?? true, ...(a.section_axis ? { axis: a.section_axis } : {}), ...(a.section_at !== undefined ? { at: a.section_at } : {}) }]);
+  if (a.seek_step !== undefined) out.push(["seek", { step: a.seek_step }]);
+  else if (a.seek_t !== undefined) out.push(["seek", { t: a.seek_t }]);
   if (a.play === false) out.push(["pause", {}]);
   else if (a.play || a.speed !== undefined || a.scenario || a.hour !== undefined)
     out.push(["play", { ...(a.scenario ? { scenario: a.scenario } : {}), ...(a.hour !== undefined ? { hour: a.hour } : {}), ...(a.speed !== undefined ? { speed: a.speed } : {}) }]);
@@ -298,7 +330,7 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         if (!Object.keys(rest).length) break;
         // X-ray, flow and playback live on a unit's view: on the twin, the unit picked there is the one meant
         if (!rest.target && /\/twin(\?|$)/.test(ctx.path()) &&
-            (rest.xray !== undefined || rest.flow !== undefined || rest.play !== undefined || rest.speed !== undefined)) {
+            ["xray", "flow", "play", "speed", "cutaway", "test"].some((k) => rest[k] !== undefined)) {
           const sc = ctx.screen();
           const unit = [sc.focus, ...(sc.selection ?? [])].find((x) => x && x.kind === "equipment");
           if (unit) rest.target = unit.id;
@@ -315,6 +347,16 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         }
         delete rest.target;
         const v = await viewerAfter(nav, since);
+        if (rest.test !== undefined) { // a system test (D6) played on the view, found by its spoken name
+          const test = String(rest.test);
+          delete rest.test;
+          if (/^(stop|clear|off|none|false)$/i.test(test)) await run(v, [["scenario", { clear: true }]], undo);
+          else {
+            const t = await systemTest(ctx, test);
+            await run(v, [["scenario", { playback: t.playback, step: 0 }]], undo);
+            text = [text, `System test: ${t.title} (${t.unit})`].filter(Boolean).join(" · ");
+          }
+        }
         const steps = viewSteps(v.viewer, rest);
         await run(v, steps, undo);
         text = [text, describeView(rest)].filter(Boolean).join(" · ");
@@ -359,6 +401,9 @@ function describeView(a: Record<string, any>): string {
   if (a.explode !== undefined) parts.push(a.explode ? "exploded" : "assembled");
   if (a.xray !== undefined) parts.push(`X-ray ${a.xray ? "on" : "off"}`);
   if (a.section !== undefined) parts.push(`section ${a.section ? "on" : "off"}`);
+  if (a.cutaway !== undefined) parts.push(`covers ${a.cutaway ? "off" : "on"}`);
+  if (a.seek_step !== undefined) parts.push(`step ${a.seek_step}`);
+  else if (a.seek_t !== undefined) parts.push(`${a.seek_t} s into the run`);
   for (const k of ["labels", "flow", "tags", "systems", "surroundings", "rotate"]) if (a[k] !== undefined) parts.push(`${k} ${a[k] ? "on" : "off"}`);
   if (a.color_by) parts.push(`coloured by ${a.color_by}`);
   if (a.quality) parts.push(`${a.quality} quality`);

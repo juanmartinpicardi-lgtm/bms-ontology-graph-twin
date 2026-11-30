@@ -134,7 +134,11 @@ def test_conventions_change_alpha_score_and_report_says_so(km, alpha_run):
     Mapper(km).run(read_blind_export(ROOT / "data/blind/alpha/names_paths.csv"), blind, P)
     a, b = score_project(alpha_run, P, gt, km, 0.8), score_project(blind, P, gt, km, 0.8)
     assert (a["conventions"], b["conventions"]) == (["site/alpha"], [])
-    assert a["H2_exact_pct"] > b["H2_exact_pct"]
+    # The convention lifts the score: never lower on exact class, higher on compatible class, fewer points to review.
+    # (Exact class ties since the mapper stopped narrowing "Efficiency (CC)" to a slot class without its quantity.)
+    assert a["H2_exact_pct"] >= b["H2_exact_pct"]
+    assert a["H2_compatible_pct"] > b["H2_compatible_pct"]
+    assert a["review_pct"] < b["review_pct"]
 
 
 def rec(i, name, path):

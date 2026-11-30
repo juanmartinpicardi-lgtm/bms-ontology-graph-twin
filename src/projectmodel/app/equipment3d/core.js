@@ -183,7 +183,7 @@ const Core = (() => {
     const DIRS = { hero: [-0.3, 0.36, 1], front: [0, 0.08, 1], top: [0, 1, 0.02], side: [1, 0.12, 0.02],
                    back: [0.35, 0.4, -1], iso: [1, 0.8, 1], fit: [-0.3, 0.36, 1] };
     // Camera on `dir` from the bounds' centre, just far enough that every corner of the bounds is in view.
-    function preset(name, box = model.bounds) {
+    function preset(name, box = model.viewBounds?.[name] || model.bounds) {
       const c = box.getCenter(V(0, 0, 0));
       const dir = V(...(DIRS[name] || DIRS.hero)).normalize();
       const fwd = dir.clone().negate(), right = fwd.clone().cross(camera.up).normalize(), up = right.clone().cross(fwd);
@@ -303,7 +303,9 @@ const Core = (() => {
     const edgeCache = new Map();
     const swapped = new Map();  // mesh -> original material
     function solid(o) {
-      // what stays solid in X-ray / isolate: tagged functional, sensors, flow particles, pipes, and point parts
+      // what stays solid in X-ray / isolate: tagged functional, sensors, flow particles, pipes, and point parts;
+      // never a cover (the closed front of a casing: X-ray is how the inside shows)
+      if (o.userData.cover) return false;
       for (let n = o; n && n !== model.group; n = n.parent) {
         if (n.userData.functional || n.userData.keep) return true;
         if (n.name?.startsWith("sensor:")) return true;
@@ -343,7 +345,11 @@ const Core = (() => {
       model.group.traverse(o => { if (o.isMesh && !o.isLineSegments) (ghosting ? ghostMesh(o, keep) : restoreMesh(o)); });
       setQuality(qi);
     }
-    function setXray(on) { xrayOn = !!on; applyGhosts(); }
+    function setXray(on) {
+      xrayOn = !!on;
+      if (typeof Parts !== "undefined") Parts.setPipeGlass(xrayOn);  // pipe jackets turn to glass: the water shows
+      applyGhosts();
+    }
     // Isolate: only these objects stay solid (a component chapter, a unit in the plant); null shows everything.
     function isolate(objs) { isolated = objs && objs.length ? objs : null; applyGhosts(); }
 
@@ -375,19 +381,38 @@ const Core = (() => {
     let explodeBase = null;
     const SHELL = /casing|cabinet|enclosure|shell|housing_panel|front_wall|roof|door|panel_set|skin/;
     function explodeTargets() {
-      const out = [], c = model.bounds.getCenter(V(0, 0, 0)), size = model.bounds.getSize(V(0, 0, 0)).length();
+      const out = [];
+      let c = model.bounds.getCenter(V(0, 0, 0)), size = model.bounds.getSize(V(0, 0, 0)).length();
       const push = (o, shell) => {
         const b = new THREE.Box3().setFromObject(o);
         if (b.isEmpty()) return;
         const d = b.getCenter(V(0, 0, 0)).sub(c).multiply(V(1, 0.55, 1));
+        d.y = Math.max(d.y, 0);  // nothing goes down: parts stay above the floor and clear of the bottom toolbar
         if (d.length() < size * 0.02) d.set(0, shell ? size * 0.1 : 0, shell ? size * 0.06 : 0);
         out.push({ o, base: o.position.clone(), dir: o.parent.worldToLocal(o.getWorldPosition(V(0, 0, 0)).add(d)).sub(o.position), k: shell ? 1.6 : 1 });
       };
-      for (const unit of model.explodeRoots?.() || [model.group]) {
+      const roots = model.explodeRoots?.() || [model.group];
+      for (const unit of roots) {
+        if (roots.length > 1) {  // several units (the plant): each opens up round its own centre, in place
+          const ub = new THREE.Box3().setFromObject(unit);
+          c = ub.getCenter(V(0, 0, 0)); size = ub.getSize(V(0, 0, 0)).length() * 0.5;
+        }
+        const from = out.length;
         for (const o of unit.children) {
           if (o.isCSS2DObject || o.userData.noExplode) continue;
           if (SHELL.test(o.name || "") && o.children.length > 1) { for (const ch of o.children) if (!ch.isCSS2DObject) push(ch, true); }
           else push(o, false);
+        }
+        // a label rides with the part it names: the nearest part that is not a casing panel (else the nearest one)
+        const mine = out.slice(from).map(t => ({ t, b: new THREE.Box3().setFromObject(t.o) }));
+        for (const l of unit.children) {
+          if (!l.isCSS2DObject || l.userData.noExplode || !mine.length) continue;
+          const at = l.getWorldPosition(V(0, 0, 0));
+          const near = arr => arr.reduce((a, m) => { const d = m.b.distanceToPoint(at); return d < a.d ? { m, d } : a; }, { m: null, d: Infinity }).m;
+          const m = near(mine.filter(m => m.t.k === 1)) || near(mine);
+          if (!m) continue;
+          const o = m.t.o, w0 = o.parent.localToWorld(m.t.base.clone()), w1 = o.parent.localToWorld(m.t.base.clone().add(m.t.dir));
+          out.push({ o: l, base: l.position.clone(), dir: l.parent.worldToLocal(at.clone().add(w1.sub(w0))).sub(l.position), k: m.t.k });
         }
       }
       return out;
@@ -449,7 +474,24 @@ const Core = (() => {
       model?.update?.(t, dt);
       post.render();
       labels.render(scene, camera);
+      if (!(++nFrame % 6)) declutter();
       info = renderer.info?.render || {};
+    }
+    // Component names (the model's own labels) and the "no point in source" chip keep clear of each other: where
+    // two meet on screen, the later one fades until the view moves apart. Point cards place themselves round the
+    // ones shown (labels.js).
+    let nFrame = 0;
+    function declutter() {
+      const kept = [];
+      for (const el of labelLayer.querySelectorAll(".stream, .nopoint")) {  // the "no point" chip gives way last
+        if (el.style.display === "none") continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        const hit = kept.some(k => r.left < k.right + 4 && r.right + 4 > k.left && r.top < k.bottom + 2 && r.bottom + 2 > k.top);
+        el.dataset.crowd = hit ? "1" : "";
+        el.style.opacity = hit ? "0" : "";
+        if (!hit) kept.push(r);
+      }
     }
     renderer.setAnimationLoop(frame);
     // Pause rendering when the tab is hidden.

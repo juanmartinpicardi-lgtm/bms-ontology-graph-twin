@@ -183,6 +183,9 @@ def main():
                 r["load_s"] = round(p.wait_ready(settle=2.0), 2)
                 r["backend"] = p.backend()
                 r["fps"] = round(p.fps(2.0), 1)
+                cam = p.eval("window.viewerApi.run('state').then(r => r.result.camera.position)")
+                if not cam or any(c is None for c in cam):  # NaN in the geometry: the camera fit fails, the frame is blank
+                    raise RuntimeError(f"camera position is not a number ({cam}); some geometry has NaN coordinates")
                 hero = p.screenshot(OUT / f"{name}_hero.png")
                 p.command("explode", {"amount": 0.55})
                 p.command("xray", {"on": True})

@@ -13,7 +13,7 @@ const PlantView = (() => {
                          heat_exchanger: HeatExchanger.build });
   // Supply and return of the same medium: supply in the medium's colour, return lighter ("cold / warm").
   const RETURN = { chilled_water: 0x9f8cff, hot_water: 0xff9a7a, condenser_water: 0x8fe0cf, water: 0xb8c2cc };
-  const ROW_GAP = 5.5, UNIT_GAP = 1.4;
+  const ROW_GAP = 5.5, UNIT_GAP = 1.4, SOURCE = /chiller|boiler|heat_exchanger/;
 
   function build(data, viewer) {
     const group = new THREE.Group(), med = data.system.medium || "chilled_water";
@@ -50,7 +50,20 @@ const PlantView = (() => {
         x += u.size.x + UNIT_GAP;
       }
     }
-    for (const u of plantUnits) group.add(u.model.group);
+    // housekeeping pads: every plant unit stands on a concrete pad, as installed
+    const PAD = 0.15, padMat = new THREE.MeshStandardMaterial({ color: 0x9c9a94, roughness: 0.92, metalness: 0 });
+    const pads = new THREE.Group();
+    pads.name = "pads";
+    pads.userData.noExplode = true;
+    for (const u of plantUnits) {
+      u.model.group.position.y += PAD;
+      const p = u.model.group.position, m = 0.3;
+      const pad = box(V(p.x + u.local.min.x - m, 0, p.z + u.local.min.z - m), V(p.x + u.local.max.x + m, PAD, p.z + u.local.max.z + m), padMat, 0.02);
+      pad.castShadow = false;
+      pads.add(pad);
+      group.add(u.model.group);
+    }
+    group.add(pads);
     group.updateMatrixWorld(true);
     const plantBox = new THREE.Box3();
     for (const u of plantUnits) plantBox.expandByObject(u.model.group);
@@ -67,10 +80,19 @@ const PlantView = (() => {
 
     // ---- headers between the rows, mains to the consumers ----------------------------------------------------------
     const parts = {}, paths = {};
+    const stands = new THREE.Group();
+    stands.name = "pipe_stands";
+    stands.userData.noExplode = true;
     const pipe = (name, pts, color, r = 0.13, speed = 1) => {
-      const g = Parts.pipeRun(pts, med, r);
-      g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(color); o.material.opacity = 0.5; } });
+      const g = Parts.pipeRun(pts, med, r, { color });
       g.userData.functional = true;
+      // stands under the long horizontal runs, about every 3 m (a plant room's pipe supports)
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], len = a.distanceTo(b);
+        if (Math.abs(a.y - b.y) > 0.01 || len < 2.5 || a.y > 7) continue;
+        const n = Math.floor(len / 3);
+        for (let k = 0; k <= n; k++) stands.add(Parts.pipeStand(a.clone().lerp(b, (k + 0.5) / (n + 1)), r));
+      }
       const pr = Parts.particles(pts, color, { size: r * 0.42, spacing: r * 1.9 });
       pr.mesh.userData.functional = true;
       group.add(g, pr.mesh);
@@ -96,9 +118,12 @@ const PlantView = (() => {
       const hz = (rowZ[s] + rowZ[next]) / 2, y = y0 + 0.5 * i;
       const xs = [...from, ...to].map(p => p.p.x + p.dir.x * 0.35);
       const name = i === 0 ? "distribution_header" : `header_${i}`;
-      pipe(name, [V(Math.min(...xs) - 0.4, y, hz), V(Math.max(...xs) + 0.4, y, hz)], supplyColor, 0.16, 0.6);
-      for (const p of from) pipe(null, branch(p, y, hz), supplyColor, 0.1);
-      for (const p of to) pipe(null, branch(p, y, hz), supplyColor, 0.1);
+      // the water between two stages is supply only once a source (chiller, boiler, exchanger) is upstream of it
+      const sourced = stages.slice(0, i + 1).some(st => plantUnits.some(u => u.stage === st && SOURCE.test(u.template)));
+      const c = sourced ? supplyColor : returnColor;
+      pipe(name, [V(Math.min(...xs) - 0.4, y, hz), V(Math.max(...xs) + 0.4, y, hz)], c, 0.16, 0.6);
+      for (const p of from) pipe(null, branch(p, y, hz), c, 0.1);
+      for (const p of to) pipe(null, branch(p, y, hz), c, 0.1);
       headers.push(name);
     });
     // Supply header behind the last row; return header in front of the first.
@@ -274,9 +299,27 @@ const PlantView = (() => {
       return { a, u, g, boxes, body, strip, floors };
     }
 
+    group.add(stands);
+    // the plant room floor: a concrete slab under the plant and its consumers
+    group.updateMatrixWorld(true);
+    const room = new THREE.Box3();
+    for (const u of units) room.expandByObject(u.model.group);
+    for (const n of ["supply_header", "return_header"]) if (parts[n]) room.expandByObject(parts[n]);
+    if (!room.isEmpty()) {
+      const slab = box(V(room.min.x - 1.5, -0.06, room.min.z - 1.5), V(room.max.x + 1.5, 0.0, room.max.z + 1.5),
+                       new THREE.MeshStandardMaterial({ color: 0x5b5d61, roughness: 0.95, metalness: 0 }));
+      slab.castShadow = false;
+      slab.name = "floor_slab";
+      slab.userData.noExplode = true;
+      slab.userData.keep = true;
+      group.add(slab);
+    }
+
     // ---- bounds and the model API -----------------------------------------------------------------------------
     group.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(group);
+    // the plant room (units, headers, the consumers): what the hero view frames; the air side has its own view
+    const roomBox = room.isEmpty() ? bounds.clone() : room.clone().expandByVector(V(0.8, 0.6, 0.8));
     const plantModel = {  // the plant's own parts, for Labels (system points)
       group, parts, paths, bounds,
       pinPoint(part, at) {
@@ -317,6 +360,7 @@ const PlantView = (() => {
     };
     let flowRate = 1;
     return {
+      viewBounds: { hero: roomBox, fit: roomBox },
       setFocusUnit: id => { focusUnit = id; nf = 0; },
       group, bounds, units, consumers, plantUnits, air, parts, paths, plantModel, headers,
       explodeRoots: () => units.map(u => u.model.group),

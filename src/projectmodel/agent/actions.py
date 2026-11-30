@@ -32,10 +32,12 @@ PAGES = {
     "twin": "Digital twin: the building in 3D, floor by floor", "location": "Location on a map",
     "tree": "Tree: equipment, points and provenance", "graph": "Graph 3D: the knowledge graph in space",
     "equipment": "Equipments: one unit at a time as a 3D model with its points pinned",
+    "plant": "Plant view: the water plant and the air side it serves, in 3D, every point pinned",
     "review": "Review: accept, fix or reject proposals",
     "graphics": "Graphics", "sequences": "Sequences of operation", "data": "Data tables",
     "documents": "Documentation: every document of the project", "notes": "Notes",
     "project-tribal": "This site's tribal knowledge",
+    "outputs": "Outputs: every file to ship, in the contractor's format, with what is still unconfirmed",
     # the app
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
     "how": "How it works", "architecture": "Architecture", "ontology": "Ontology", "roadmap": "Roadmap",
@@ -43,7 +45,7 @@ PAGES = {
     "equipment-library": "Equipment library",
     "memory": "Memory: what applies here and what this project taught (the app-wide page when no project is open)",
     "all-memory": "Memory for every project: what the app learned from your work",
-}  # the menu's pages (web/src/nav.ts); the plant view and outputs join when they have a React page
+}  # the menu's pages (web/src/nav.ts); the coverage test keeps the two in step
 PRESETS = ["hero", "front", "top", "side", "back", "iso", "fit", "air", "water", "reset"]
 
 _T = {"type": "string"}
@@ -88,14 +90,19 @@ SCREEN_TOOLS = [
                     "(true = 0.6, false = 0); xray, section, labels, flow, tags, systems, surroundings, rotate: on/off; "
                     "section_axis x|y|z and section_at 0-1; color_by: status|system|mapping (twin); quality: "
                     "ultra|high|medium|low|auto; play: true to run the simulation, false to pause; speed 0.1-64; "
-                    "scenario: normal|hot|stuck|chw_warm; hour 0-24; theme: light|dark|system; dock: open|closed.",
+                    "scenario: normal|hot|stuck|chw_warm; hour 0-24; theme: light|dark|system; dock: open|closed; cutaway: "
+                    "covers off to see inside; test: play a system test on the unit or plant on screen, by its name "
+                    "(\"stop\" to end one); seek_step / seek_t: move a playing test to a step or a time in seconds.",
      "input_schema": {"type": "object", "properties": {
          "target": {"type": "string", "description": "A unit to open first, when the person names one (explode the "
                                                      "AHU, X-ray chiller 2)"},
          "mode": {"type": "string", "enum": ["3d", "2d"]}, "style": {"type": "string", "enum": ["analysis", "realistic"]},
          "preset": {"type": "string", "enum": PRESETS}, "explode": {"type": "number"}, "xray": _B, "section": _B,
          "section_axis": {"type": "string", "enum": ["x", "y", "z"]}, "section_at": {"type": "number"},
-         "labels": _B, "flow": _B, "tags": _B, "systems": _B, "surroundings": _B, "rotate": _B,
+         "labels": _B, "flow": _B, "tags": _B, "systems": _B, "surroundings": _B, "rotate": _B, "cutaway": _B,
+         "test": {"type": "string", "description": "A system test's name in the person's words (e.g. chiller "
+                                                   "staging), or stop"},
+         "seek_step": {"type": "integer"}, "seek_t": {"type": "number"},
          "color_by": {"type": "string", "enum": ["status", "system", "mapping"]},
          "quality": {"type": "string", "enum": ["ultra", "high", "medium", "low", "auto"]},
          "play": _B, "speed": {"type": "number"}, "scenario": {"type": "string", "enum": ["normal", "hot", "stuck", "chw_warm"]},
@@ -187,6 +194,11 @@ COVERAGE = {
     "viewer: camera": ("set_view", {"preset": "iso"}),
     "viewer: play": ("set_view", {"play": True, "speed": 4, "scenario": "hot", "hour": 14}),
     "viewer: pause": ("set_view", {"play": False}),
+    "viewer: cutaway (covers off)": ("set_view", {"cutaway": True}),
+    "viewer: system test (play a scenario)": ("set_view", {"test": "chiller staging"}),
+    "viewer: system test stop": ("set_view", {"test": "stop"}),
+    "viewer: system test seek": ("set_view", {"seek_step": 3}),
+    "plant: open the plant view": ("navigate", {"page": "plant"}),
     "viewer: undo": ("undo", {}),
     "twin: floors": ("show_floor", {"floor": "2"}),
     "twin: whole building": ("show_floor", {"floor": "all"}),
@@ -205,7 +217,7 @@ COVERAGE = {
 }
 # The viewers' own commands that a tool above sends (the rest, state/list/stats/camera/undo, are read-only or internal).
 VIEWER_COMMANDS_COVERED = {"set_view", "explode", "xray", "section", "focus", "select", "highlight", "play", "pause",
-                           "undo", "show_floor", "camera"}
+                           "undo", "show_floor", "camera", "cutaway", "scenario", "seek"}
 
 
 def tool_defs(voice: bool = False) -> list[dict]:
