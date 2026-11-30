@@ -39,6 +39,7 @@ PAGES = {
     "project-tribal": "This site's tribal knowledge",
     "points": "Point schedule: points, controllers and what to order (I/O plan)",
     "outputs": "Outputs: every file to ship, in the contractor's format, with what is still unconfirmed",
+    "changes": "Changes: a revised document's diff of the graph and what it touches, to accept or reject",
     # the app
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
     "how": "How it works", "architecture": "Architecture", "ontology": "Ontology", "roadmap": "Roadmap",
