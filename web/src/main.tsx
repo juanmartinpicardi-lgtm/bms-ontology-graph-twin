@@ -27,6 +27,7 @@ import { ConsentAsk } from "./memory/Consent";
 
 // The data grid is large: it loads with the review page, not before.
 const Review = lazy(() => import("./pages/project/Review").then((m) => ({ default: m.Review })));
+const Changes = lazy(() => import("./pages/project/Changes").then((m) => ({ default: m.Changes })));
 const PointSchedule = lazy(() => import("./pages/project/PointSchedule").then((m) => ({ default: m.PointSchedule })));
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1, refetchOnWindowFocus: false } } });
@@ -81,6 +82,7 @@ const router = createBrowserRouter([
           { path: "documents", element: <Documents /> },
           { path: "outputs", element: <Outputs /> },
           { path: "sketches", element: <Sketches /> },
+          { path: "changes", element: <Suspense fallback={<Loading what="Opening the changes" />}><Changes /></Suspense> },
           { path: "memory", element: <ProjectMemory /> },
           { path: "later/:page", element: <Later /> },
         ],

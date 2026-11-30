@@ -1,0 +1,158 @@
+# Design language
+
+The app has one look, in Streamlit and in React. Read this before you change a style, add a page or add a
+component. If a new page needs something this doesn't cover, use the nearest thing here and keep it plain. Don't
+invent a new style for one page.
+
+**Where it lives**
+
+| | Streamlit | React (`web/`) |
+|---|---|---|
+| Colours | `THEME`, `NAV_THEME` in `src/projectmodel/app/shell.py`; `.streamlit/config.toml` | `web/src/styles/tokens.css` |
+| Components | `chrome_css()` in `shell.py` | `web/src/styles/base.css`, `components.css` |
+| Data grid | `st.dataframe` (config.toml) | `web/src/styles/grid.ts` (AG Grid) |
+| 3D viewers, standalone views | `?theme=light|dark` on their URL | the same pages, same parameter |
+
+The two must agree. If you change a value on one side, change it on the other side too.
+
+## The name
+
+The app is called **Graph Builder**, in both apps and everywhere it names itself to the user or the agent. That
+covers the top bar (`APP_NAME` in `shell.py`, `Shell.tsx`), the browser tab (`st.set_page_config`, `index.html`,
+`state.tsx`), the agent's prompts (`ai/prompts/agent_*.md`, `agent/foundations.py`), the API title and the default
+author of generated files. In the top bar it's 20px regular, after the mark and a thin separator. "Project Model" is
+only the codebase's name (`projectmodel`, README); don't show it to users.
+
+## The rules
+
+1. **Dark first.** Dark is the default theme. Light is the same design with light values, not a different design.
+2. **A black top bar and rail.** In light mode both are white, with a thin grey line where they meet the page. On the
+   rail, the open page is a grey tile with a 4px blue bar on its left. Rail icons are thin outlines.
+3. **Flat, outlined panels.** Cards (`#252525`) sit on the page (`#202020`) with a 1px grey outline (`#585858`).
+   Panels have no shadow and no gradient. The only gradient is the band under the folder tabs.
+4. **One accent.** Light blue: `#7CC1FA` in dark, `#1792E5` in light. Use it for the selected tab's underline, links,
+   count pills, primary and secondary buttons, focus and the selected row. Don't add another accent colour.
+5. **Near-square corners.** Everything is 4px. Only pills (counts) and avatars are round.
+6. **No shadows.** The one exception is floating layers: popovers, the command palette and toasts. They use
+   `--shadow-lg`, as Streamlit's popover does. A card never gets a shadow, even on hover. On hover, the outline
+   brightens.
+7. **Roobert, regular weights.** The body is 14px/20px at 400. Headings, labels and the selected item use 500.
+   Nothing is heavier than 500. A page title is 28px at 400.
+8. **Thin line icons.** Lucide icons with `strokeWidth` 1.4–1.8, in the text colour. In the rail, use 20px at 1.4.
+9. **Tables.** Headers are uppercase and letter-spaced, in the rows' colour. Rows have thin lines between them, with
+   no stripes.
+10. **Count pills.** A number next to a tab label sits in an accent pill (`.count`).
+11. **Status colours mean status.** Good, warn and bad only mark data (confidence, review state, errors). Violet
+    only marks "the model proposed this" and the memory pages. None of them is used for decoration.
+
+## Tokens
+
+Use the CSS variables. Never write a hex value, a radius or a shadow in a component or a page. If a value is
+missing, add a token here and in `tokens.css`, for both themes.
+
+### Colour
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `--bg` | `#202020` | `#F0F0F0` | page |
+| `--surface` | `#252525` | `#FFFFFF` | cards, panels, the dock, the grid |
+| `--surface-2` | `#2A2A2A` | `#F7F7F7` | a row under the pointer |
+| `--surface-3` | `#303030` | `#E8E8E8` | grey tiles: badges, ghost-button hover, a selected row |
+| `--sunken` | `#101010` | `#E0E0E0` | meter tracks |
+| `--line` | `#454545` | `#D8D8D8` | row lines, dividers |
+| `--line-strong` | `#585858` | `#C0C0C0` | panel outlines |
+| `--text` | `#F0F0F0` | `#303030` | text |
+| `--text-2` | `#D0D0D0` | `#505050` | secondary text, labels |
+| `--mute` | `#B0B0B0` | `#707070` | descriptions, captions |
+| `--faint` | `#8A8A8A` | `#A0A0A0` | hints, group headings |
+| `--accent` | `#7CC1FA` | `#1792E5` | the one accent |
+| `--accent-hover` | `#A6D5FC` | `#005EAC` | accent under the pointer |
+| `--accent-soft` | accent at 12% | accent at 8% | tinted background of a selected item |
+| `--on-accent` | `#202020` | `#FFFFFF` | text on the accent |
+| `--link` | `#7CC1FA` | `#005EAC` | links |
+| `--good` | `#89B445` | `#007000` | confirmed, high confidence |
+| `--warn` | `#DA8A39` | `#C98A12` | proposed, medium confidence |
+| `--bad` | `#FF644C` | `#EE3124` | rejected, errors, destructive actions |
+| `--violet` | `#B79CF0` | `#6F4CB8` | the model proposed this; memory |
+| `--input-bg` / `--input-line` / `--input-hover` | `#202020` / `#8A8A8A` / `#C8C8C8` | `#FFF` / `#909090` / `#505050` | fields |
+| `--tab` / `--tab-hover` / `--band` | `#303030` / `#3A3A3A` / `#101010` | `#E0E0E0` / `#D4D4D4` / `#FFFFFF` | folder tabs and the band under them |
+| `--top-bg`, `--menu-bg` | `#000000` | `#FFFFFF` | top bar, rail |
+| `--menu-hover` / `--menu-on` | `#1C1C1C` / `#404040` | `#EDEDED` / `#E0E0E0` | rail item under the pointer / open |
+| `--nav-fg` / `--nav-bar` | `#FFFFFF` / `#60A5E5` | `#303030` / `#1792E5` | rail text and icons / the open page's bar |
+
+Each `-soft` status colour is the same colour at 9–16%, used behind its text in badges and notes.
+
+### Shape, type, spacing
+
+| Token | Value |
+|---|---|
+| `--r-sm`, `--r`, `--r-lg`, `--r-xl` | 4px (all of them) |
+| `--r-pill` | 999px, for count pills only |
+| `--shadow-sm`, `--shadow` | `none` |
+| `--shadow-lg` | `0 4px 14px rgba(0,0,0,.35)` in dark, `.14` in light. Floating layers only |
+| `--fs-xs` / `--fs-sm` / `--fs` | 12 / 13 / 14px (body) |
+| `--fs-md` / `--fs-lg` / `--fs-xl` / `--fs-2xl` | 16 (tabs, h3) / 20 (h2) / 24 (h1) / 28px (page title) |
+| `--w` / `--w-strong` | 400 / 500 |
+| `--track-caps` | 1.2px, for uppercase labels |
+| `--top-h` / `--menu-w-min` / `--menu-w` | 50 / 56 / 232px, the same as Streamlit's `TOP_H` and `RAIL_W` |
+
+## Components
+
+All of these are classes in `components.css`. Use them as they are, and don't restyle them inside a page.
+
+- **Top bar** (`.topbar`). The menu button fills the rail's width. Then come the app's mark on a light tile, a thin
+  separator and the name in a regular 20px face. Tools on the right are plain icons in the bar's colours.
+- **Rail** (`.menu`, `.menu-item`). Collapsed, it's the 56px icon rail. Open, it shows names. The open page is
+  `.active`: a grey tile with the blue bar.
+- **Page title** (`.page-head h1`, `.phead h1`). 28px regular, with its description in `--mute`.
+- **Folder tabs** (`.tabs`, `.tab`). These are a project's pages. The tabs are grey, and the open one takes the colour
+  of the band below it. The band fades into the page.
+- **Sub-tabs** (`.seg`). Plain labels. The open one is brighter and underlined in the accent. A count goes in a
+  `.count` pill.
+- **Cards** (`.card`, `.card.pad`, `.card-head`). Flat and outlined. A `.card-head h3` or `.panel-title` is a section
+  title in small caps, letter-spaced.
+- **Buttons** (`.btn`).
+  - The default (secondary) is outlined in the accent on a faint tint.
+  - `.primary` is filled with the accent, with dark text in dark mode.
+  - `.ghost` is a plain label.
+  - `.danger` and `.good` are outlined in their colour.
+  - All buttons use 500 weight, letter-spaced labels and 4px corners.
+- **Fields** (`.input`, `label.field`). A dark fill (white in light mode) with a 1px grey outline. The outline
+  brightens on hover and turns to the accent on focus. Placeholders are italic.
+- **Tags** (`.badge`, `.chip`).
+  - `.badge` is a small tinted label with 4px corners.
+  - `.chip` is a small outlined label. A chosen one takes the accent.
+- **Tables** (`table.plain`, the grid in `grid.ts`). Uppercase, letter-spaced headers in `--text`, thin row lines,
+  and no stripes.
+- **Selected row** (`.tree-row.on`, `.eq-row.on`, `.step-item.on`). A grey tile with a 3px accent bar on its left,
+  like the rail.
+- **Floating layers** (`.pop`, `.palette`, `.toast`). These are `--surface` with a `--line-strong` outline and
+  `--shadow-lg`.
+- **Agent dock** (`.dock`). A flat panel with a `--line-strong` border on its left. The composer is a field. The send
+  button is a 4px accent square.
+- **3D viewers.** Pass the theme on the URL: `?theme=${theme}` from `useApp()`. The page's controls sit over the
+  viewer on `.v3d-glass`: a flat panel at 86% opacity with no shadow.
+
+## Do and don't
+
+| Do | Don't |
+|---|---|
+| Use `var(--accent)` for the one thing that's selected or primary | Add a second brand colour, or use a status colour for decoration |
+| Outline panels with `--line-strong` | Use a shadow to lift a card, even on hover |
+| Use `var(--r)` (4px) | Write 6, 8, 10, 12 or 16px corners, or round a card |
+| Use 400 for text and 500 for headings and labels | Use 600 or 700 |
+| Use uppercase, letter-spaced table headers and section titles | Use bold, coloured or striped tables |
+| Put counts in a `.count` pill | Put counts in a grey bubble |
+| Reuse a class from `components.css` | Copy its rules into a page with a few values changed |
+| Pass `?theme=` to every embedded view | Let an iframe pick its own theme |
+| Add a token to `tokens.css` and to this page, for both themes | Write a hex value in a `.tsx` or a page's CSS |
+
+## Screens
+
+These show the change of 30 Nov 2026, when the React app came back to this language. The files are in
+`docs/design-language/`.
+
+| | Before | After | Streamlit |
+|---|---|---|---|
+| Dark | `before-dark-projects.jpg`, `before-dark-review.jpg` | `after-dark-projects.jpg`, `after-dark-review.jpg` | `streamlit-dark-projects.jpg` |
+| Light | `before-light-projects.jpg`, `before-light-review.jpg` | `after-light-projects.jpg`, `after-light-review.jpg` | `streamlit-light-data.jpg`, `streamlit-light-overview.jpg` |

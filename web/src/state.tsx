@@ -60,7 +60,7 @@ function systemDark() {
 }
 
 export function AppState({ children }: { children: ReactNode }) {
-  const [themePref, setPref] = useState<ThemePref>(() => store.get("pm.theme", "system") as ThemePref);
+  const [themePref, setPref] = useState<ThemePref>(() => store.get("pm.theme", "dark") as ThemePref);
   const [sysDark, setSysDark] = useState(systemDark);
   useEffect(() => {
     const m = matchMedia("(prefers-color-scheme: dark)");
@@ -125,7 +125,7 @@ export function usePublishScreen(s: Screen) {
   const key = JSON.stringify(s);
   useEffect(() => {
     setScreen(s);
-    document.title = s.title ? `${s.title} · Project Model` : "Project Model";
+    document.title = s.title ? `${s.title} · Graph Builder` : "Graph Builder";
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 }

@@ -41,6 +41,7 @@ PAGES = {
     "outputs": "Outputs: every file to ship, in the contractor's format, with what is still unconfirmed",
     "sketches": "Sketches: upload, photograph or draw a sketch, single line or riser; it becomes proposed units and "
                 "links",
+    "changes": "Changes: a revised document's diff of the graph and what it touches, to accept or reject",
     # the app
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
     "how": "How it works", "architecture": "Architecture", "ontology": "Ontology", "roadmap": "Roadmap",

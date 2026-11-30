@@ -85,6 +85,8 @@ PAGES = [
     ("Project", "Data tables", "Points, equipment and links as tables."),
     ("Project", "Documentation", "Every document of the project by category: preview, download, replace, delete, add "
                                  "more; a model can say what a document is."),
+    ("Project", "Changes", "A revised document re-read: the diff of the graph side by side, what it touches (point "
+                           "schedule rows, controllers, tests, graphics, outputs), accept or reject, the change list."),
     ("Project", "Outputs", "Every file a contractor ships or a tool imports, rebuilt from the graph in the "
                            "contractor's own format: readiness (what is still proposed), last build, stale after a "
                            "change, download."),
@@ -131,7 +133,7 @@ def foundations_text() -> str:
     ex = "\n".join(f"- {e.name} ({e.place}): {e.kind}. Documents for: "
                    + ", ".join(sorted(e.docs)) for e in EXAMPLES.values())
     words = "\n".join(f"- {w}: {d}" for w, d in VOCABULARY)
-    return f"""The app ("Graph and Ontology Builder") turns a building's engineering exports and documents into a
+    return f"""The app ("Graph Builder") turns a building's engineering exports and documents into a
 reviewed knowledge graph, using a shared knowledge model, and measures how good it is. It is a prototype: no login
 yet, no write-back to a tool built yet (it will only happen when the user asks, with a preview, a confirm and
 a log), values are simulated (no live BMS connection yet).

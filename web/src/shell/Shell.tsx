@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bot, ExternalLink, Monitor, Moon, PanelLeft, Search, Sun } from "lucide-react";
+import { Bot, ExternalLink, Menu, Monitor, Moon, Search, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
 import { OVERVIEW, PROJECTS, PROJECT_PAGES, SHARED, STREAMLIT, type Item } from "../nav";
@@ -34,7 +34,7 @@ function MenuLink({ to, item, end }: { to: string; item: Item; end?: boolean }) 
   const Icon = item.icon;
   return (
     <NavLink to={to} end={end} className={({ isActive }) => `menu-item${isActive ? " active" : ""}`} title={item.title}>
-      <Icon size={17} strokeWidth={1.7} />
+      <Icon size={20} strokeWidth={1.4} />
       <span>{item.title}</span>
       {item.later !== undefined && <ExternalLink size={12} className="later" />}
     </NavLink>
@@ -64,10 +64,7 @@ function Me() {
   if (!data) return null;
   const initials = data.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return (
-    <div title={`${data.email}${data.via === "dev" ? " (local run, no login)" : ""}`} style={{
-      width: 28, height: 28, borderRadius: "50%", background: "var(--surface-3)", border: "1px solid var(--line)",
-      display: "grid", placeItems: "center", fontSize: 11, fontWeight: 600, color: "var(--text-2)",
-    }}>{initials}</div>
+    <div className="me" title={`${data.email}${data.via === "dev" ? " (local run, no login)" : ""}`}>{initials}</div>
   );
 }
 
@@ -112,18 +109,19 @@ export function Shell() {
     <div className={`shell${menuMin ? " menu-min" : ""}`}>
       <header className="topbar">
         <button className="btn ghost icon" onClick={() => setMenuMin((m) => (prefs.set("pm.menu", m ? "full" : "min"), !m))} title="Menu (⌘\)" aria-label="Collapse the menu">
-          <PanelLeft size={17} />
+          <Menu size={24} strokeWidth={1.4} />
         </button>
         <NavLink to="/projects" className="brand">
           <span className="brand-mark">
-            <svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true">
               <circle cx="9" cy="10" r="3.4" fill="currentColor" />
               <circle cx="23" cy="10" r="3.4" fill="currentColor" />
               <circle cx="16" cy="23" r="3.8" fill="currentColor" />
               <path d="M9 10 L16 23 L23 10" stroke="currentColor" strokeWidth="2" fill="none" />
             </svg>
           </span>
-          Project Model
+          <span className="brand-sep" aria-hidden="true" />
+          Graph Builder
         </NavLink>
         <button className="search-trigger" onClick={() => setPaletteOpen(true)}>
           <Search size={15} />
@@ -158,7 +156,7 @@ export function Shell() {
         <div className="menu-group">Overview</div>
         {OVERVIEW.map((it) => <MenuLink key={it.key} item={it} to={`/later/${it.key}`} />)}
         <a className="menu-item" href={STREAMLIT} target="_blank" rel="noreferrer" style={{ marginTop: 12 }} title="The Streamlit app">
-          <ExternalLink size={16} strokeWidth={1.7} /> <span>Open the current app</span>
+          <ExternalLink size={20} strokeWidth={1.4} /> <span>Open the current app</span>
         </a>
       </nav>
 
