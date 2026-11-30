@@ -467,14 +467,20 @@ const findPoints = a => [].concat(a.point ?? [], a.points ?? []).map(String).map
 const unitOf = k => plant.units.find(u => u.id === k || u.label.toLowerCase() === String(k).toLowerCase());
 const state = () => ({ ...viewer.state(), flow: flowOn, tags: tagsOn, labels: pinsOn, playing, speed,
                        scenario: plantSim.scenario(), sim_hour: +plantState.h.toFixed(2), selected, unit: selectedUnit,
-                       playback: pbk.state() });
+                       playback: pbk.state(), cutaway: cutawayOn });
+// Cut-away: the units' casing fronts come off (closed in the normal view; X-ray ghosts them)
+let cutawayOn = false;
+function setCutaway(on) {
+  cutawayOn = !!on;
+  for (const u of plant.units) u.model.group.traverse(o => { if (o.userData.cover && !o.parent?.userData.cover) o.visible = !cutawayOn; });
+}
 Commands.create({
   viewer: "plant3d",
   state,
   restore: s => {
     viewer.setCamera({ position: s.camera.position, target: s.camera.target });
     ui.xray(s.xray); ui.explode(s.explode); ui.section(s.section); ui.flow(s.flow); ui.tags(s.tags); ui.pins(s.labels);
-    ui.play(s.playing); ui.speed(s.speed); viewer.isolate(null); viewer.highlight(null); pinSets.forEach(l => l.flag([]));
+    ui.play(s.playing); ui.speed(s.speed); setCutaway(s.cutaway); viewer.isolate(null); viewer.highlight(null); pinSets.forEach(l => l.flag([]));
   },
   handlers: {
     set_view: a => {
@@ -490,6 +496,7 @@ Commands.create({
     },
     explode: a => { ui.explode(Commands.num(a.amount ?? 1, "amount")); return { amount: viewer.state().explode }; },
     xray: a => { ui.xray(Commands.toggle(a.on, viewer.state().xray)); return { on: viewer.state().xray }; },
+    cutaway: a => { setCutaway(Commands.toggle(a.on, cutawayOn)); return { on: cutawayOn }; },
     section: a => ui.section({ on: Commands.toggle(a.on, viewer.state().section.on),
                                ...(a.axis ? { axis: ({ x: "x", y: "y", z: "z", across: "x", height: "y", depth: "z" })[a.axis] || (() => { throw new Error("axis must be x, y or z"); })() } : {}),
                                ...(a.at !== undefined ? { at: Commands.num(a.at, "at") } : {}),

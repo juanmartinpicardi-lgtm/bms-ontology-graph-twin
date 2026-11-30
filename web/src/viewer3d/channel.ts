@@ -14,7 +14,7 @@ export type PlaybackState = {
 };
 export type ViewState = {
   camera: { position: number[]; target: number[] };
-  view: string | null; xray: boolean; explode: number; section: Section;
+  view: string | null; xray: boolean; cutaway?: boolean; explode: number; section: Section;
   flow: boolean; labels: boolean; tags?: boolean; playing: boolean; speed: number;
   scenario: string; sim_hour: number; selected: string | null; unit?: string | null;
   playback?: PlaybackState | null;

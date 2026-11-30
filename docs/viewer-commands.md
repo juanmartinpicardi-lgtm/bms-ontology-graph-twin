@@ -33,6 +33,7 @@ which returns the same receipt.
 | `set_view` | `view`: hero, front, top, side, back, iso, fit (plant also: air, water); `labels`, `flow`, `tags` (plant): true/false; `quality`: ultra, high, medium, low, auto; `rotate`: true/false; `animate` (default true) | Camera preset and display toggles |
 | `explode` | `amount` 0–1 | Pulls the parts apart (plant: the units and their parts) |
 | `xray` | `on`: true, false or omitted to toggle | See-through shells; parts with points stay solid |
+| `cutaway` | `on`: true, false or omitted to toggle | Takes the casing fronts (covers) off to show the inside; the normal view keeps them closed |
 | `section` | `on`; `axis`: x, y, z (or across, height, depth); `at` 0–1; `flip` | Cuts the model with a plane |
 | `focus` | `point` (id or label) or `part`/`parts` (equipment page) or `unit` (plant page, with `isolate`) ; nothing clears | Flies to it; a point's card opens |
 | `select` | `point` (id or label), or `unit` on the plant page | Opens the details panel without moving more than needed |
@@ -70,7 +71,7 @@ view on screen (also `window.pmViewer`), so the shell's controls, the agent and 
 ## State
 
 ```js
-{ camera: { position: [x,y,z], target: [x,y,z] }, view: "hero", xray: false, explode: 0,
+{ camera: { position: [x,y,z], target: [x,y,z] }, view: "hero", xray: false, cutaway: false, explode: 0,
   section: { on: false, axis: "x", at: 0.5, flip: false }, flow: true, labels: true, playing: true, speed: 1,
   scenario: "normal", sim_hour: 9.5, selected: null,
   playback: null | { id, scenario, title, unit, t, duration, step, step_id, steps, status } }   // plant adds tags, unit

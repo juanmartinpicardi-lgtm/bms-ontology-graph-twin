@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
   Box, Eye, FlaskConical, Layers, ListTree, MessageSquare, Pause, Play, Scissors, SkipBack, Tag, Waves, X,
+  PanelTopOpen,
 } from "lucide-react";
 import { get, pp } from "../api/client";
 import type { NodeDetail } from "../api/types";
@@ -124,6 +125,11 @@ function ModeBar({ s, run }: { s: ViewState; run: (c: string, a?: Record<string,
       <Toggle on={s.xray} onClick={() => run("xray", { on: !s.xray })} title="See through the casings; parts with points stay solid (X)">
         <Eye size={14} /> X-ray
       </Toggle>
+      {s.cutaway !== undefined && (
+        <Toggle on={!!s.cutaway} onClick={() => run("cutaway", { on: !s.cutaway })} title="Take the casing fronts off to show the inside (W)">
+          <PanelTopOpen size={14} /> Cut-away
+        </Toggle>
+      )}
       <span className="v3d-sep" />
       <Toggle on={s.section.on} onClick={() => run("section", { on: !s.section.on })} title="Cut the model with a plane (S)">
         <Scissors size={14} /> Section
