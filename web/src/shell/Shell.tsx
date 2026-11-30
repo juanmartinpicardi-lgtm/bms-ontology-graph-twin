@@ -154,7 +154,7 @@ export function Shell() {
         <div className="menu-group">Shared knowledge</div>
         {SHARED.map((it) => <MenuLink key={it.key} item={it} to={it.later !== undefined ? `/later/${it.key}` : `/${it.key}`} />)}
         <div className="menu-group">Overview</div>
-        {OVERVIEW.map((it) => <MenuLink key={it.key} item={it} to={`/later/${it.key}`} />)}
+        {OVERVIEW.map((it) => <MenuLink key={it.key} item={it} to={it.later !== undefined ? `/later/${it.key}` : `/${it.key}`} />)}
         <a className="menu-item" href={STREAMLIT} target="_blank" rel="noreferrer" style={{ marginTop: 12 }} title="The Streamlit app">
           <ExternalLink size={20} strokeWidth={1.4} /> <span>Open the current app</span>
         </a>

@@ -1,0 +1,34 @@
+viewer: heat_exchanger
+title: Heat exchanger (water to water plate, or steam to hot water converter)
+basis: [HB-SE, G36, TYP]
+items:
+  - id: hx.circuits
+    check: The primary (heating source) and secondary (building hot water) fluids pass through separate circuits. Each side has its own inlet and outlet.
+    basis: HB-SE
+  - id: hx.counterflow
+    check: In a water-to-water exchanger the two fluids flow in opposite directions (counterflow).
+    basis: HB-SE
+    when: primary=water
+  - id: hx.steam
+    check: In a steam converter, steam enters at the top of the shell and condensate leaves at the bottom through a steam trap.
+    basis: HB-SE
+    when: primary=steam
+  - id: hx.control_valve
+    check: The control valve is on the primary (heating source) side, at its inlet.
+    basis: HB-SE
+    when: has:control_valve
+  - id: hx.temps
+    check: The secondary leaving water temperature sensor is on the secondary outlet pipe, and the entering one is on the secondary inlet pipe.
+    basis: G36
+    when: [has:hw_leaving_temp, has:hw_entering_temp]
+  - id: hx.flow
+    check: The secondary flow sensor is on the secondary water piping.
+    basis: TYP
+    when: has:hw_flow
+  - id: hx.isolation
+    check: Isolation valves are on the exchanger's connections.
+    basis: HB-SE
+  - id: hx.values
+    check: The values shown are physically consistent. Secondary leaving water is warmer than secondary entering water.
+    basis: HB-SE
+    when: [has:hw_leaving_temp, has:hw_entering_temp]

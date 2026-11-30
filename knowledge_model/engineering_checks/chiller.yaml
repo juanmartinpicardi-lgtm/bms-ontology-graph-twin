@@ -1,0 +1,52 @@
+viewer: chiller
+title: Chiller (water-cooled or air-cooled)
+basis: [G36, HB-SE, TYP]
+items:
+  - id: chiller.chw_evaporator
+    check: Chilled water connects to the evaporator. Chilled water return (entering, warmer) goes in, and chilled water supply (leaving, colder) comes out.
+    basis: HB-SE
+  - id: chiller.cw_condenser
+    check: Condenser water connects to the condenser. Water from the cooling tower enters, and water back to the tower leaves.
+    basis: HB-SE
+    when: water_cooled
+  - id: chiller.air_cooled
+    check: The air-cooled chiller rejects heat through condenser coils and fans to outdoor air. It has no condenser water connections, and the coils have free air around them.
+    basis: HB-SE
+    when: air_cooled
+  - id: chiller.refrigerant_cycle
+    check: The refrigerant circuit runs from the compressor to the condenser, then the expansion device, then the evaporator, and back to the compressor.
+    basis: HB-SE
+  - id: chiller.chw_temps
+    check: The leaving chilled water temperature sensor is on the evaporator's outlet pipe, and the entering one is on its inlet pipe.
+    basis: G36
+    when: [has:chw_leaving_temp, has:chw_entering_temp]
+  - id: chiller.cw_temps
+    check: The entering condenser water temperature sensor is on the condenser's inlet pipe, and the leaving one is on its outlet pipe.
+    basis: G36
+    when: [has:cw_entering_temp, has:cw_leaving_temp]
+  - id: chiller.chw_flow
+    check: The chilled water flow sensor or switch is on the evaporator's water piping.
+    basis: G36
+    when: has:chw_flow
+  - id: chiller.cw_flow
+    check: The condenser water flow sensor or switch is on the condenser's water piping.
+    basis: G36
+    when: has:cw_flow
+  - id: chiller.evap_iso
+    check: The chilled water isolation valve for this chiller is on its own chilled water piping at the chiller.
+    basis: G36
+    when: has:evap_iso_valve
+  - id: chiller.cond_iso
+    check: The condenser water isolation valve for this chiller is on its own condenser water piping at the chiller.
+    basis: G36
+    when: has:cond_iso_valve
+  - id: chiller.insulation
+    check: The cold side is insulated or drawn as insulated. That means the evaporator shell, the chilled water piping and the suction line.
+    basis: HB-SE
+  - id: chiller.power
+    check: The power and electrical points sit at the chiller's starter, drive or control panel, and that panel has an electrical feed.
+    basis: NEC
+    when: [has:power, has:enable, has:status]
+  - id: chiller.values
+    check: 'The values shown are physically consistent. Leaving chilled water is colder than entering. Leaving condenser water is warmer than entering. The evaporator refrigerant saturation is colder than the leaving chilled water. The condenser saturation is warmer than the leaving condenser water (or the outdoor air for an air-cooled chiller).'
+    basis: HB-SE

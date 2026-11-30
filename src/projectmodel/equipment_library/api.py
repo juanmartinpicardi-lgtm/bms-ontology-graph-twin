@@ -38,9 +38,10 @@ def review(entry_id: str, decision: str, by: str, why: str = "", root: Path = LI
     e = load_entry(folder)
     old = (e.status, e.approved_by, e.notes)
     e.status = decision
-    e.approved_by = f"{by} ({time.strftime('%Y-%m-%d')})" if decision == "approved" else None
-    if why:
-        e.notes = (e.notes + f"\n{decision.title()} by {by}: {why}").strip()
+    day = time.strftime('%Y-%m-%d')
+    e.approved_by = f"{by} ({day})" if decision == "approved" else None
+    # every decision is kept with who made it and how (a person: method human), with the reason when given
+    e.notes = (e.notes + f"\n{decision.title()} by {by} (method human, {day})" + (f": {why}" if why else "")).strip()
     write_entry(e, root)
     try:
         load_library(root, km=km)

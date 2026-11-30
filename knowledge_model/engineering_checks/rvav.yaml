@@ -1,0 +1,56 @@
+viewer: rvav
+title: VAV terminal unit with reheat (electric or hot water, possibly fan-powered)
+basis: [G36, HB-SE, NEC, TYP]
+items:
+  - id: rvav.order
+    check: Along the airflow the parts come in this order. First the supply duct from the air handler, then the inlet with its airflow sensor, then the damper, then the box, then the reheat coil or electric heater, then the discharge duct, then the diffuser into the zone.
+    basis: G36
+  - id: rvav.inlet_from_supply
+    check: The box inlet is connected to a supply air duct (from the air handler), not to a return.
+    basis: HB-SE
+  - id: rvav.flow_sensor
+    check: The airflow sensor (flow cross or pitot ring) is in the inlet, upstream of the damper.
+    basis: G36
+    when: [has:airflow, has:airflow_sp]
+  - id: rvav.damper
+    check: The damper actuator is on the damper's shaft at the box inlet, and the damper point sits on it.
+    basis: G36
+    when: has:damper
+  - id: rvav.heater_place
+    check: The reheat coil or electric heater is on the box's discharge, downstream of the damper.
+    basis: G36
+  - id: rvav.hw_valve
+    check: The hot water reheat valve is on the reheat coil's own piping. The coil has a hot water supply and a return, running back to hot water mains.
+    basis: G36
+    when: hot_water
+  - id: rvav.electric_power
+    check: The electric heater has its own power feed and a control panel with a disconnect and a contactor or SCR. The disconnect is at the heater.
+    basis: NEC
+    when: electric
+  - id: rvav.electric_interlock
+    check: The electric heater has an airflow proving switch or interlock in the airstream, so it can heat only while air flows.
+    basis: NEC
+    when: electric
+  - id: rvav.reheat_cmd
+    check: The reheat command or enable point sits on the heater, its control panel or its valve.
+    basis: TYP
+    when: [has:reheat_cmd, has:reheat_enable, has:reheat_valve]
+  - id: rvav.dat
+    check: The discharge air temperature sensor is downstream of the reheat coil or heater, in the discharge duct.
+    basis: G36
+    when: has:discharge_temp
+  - id: rvav.zone_temp
+    check: The zone temperature sensor is in the zone the box serves, on a wall below the ceiling. It is not on the box or in a duct.
+    basis: G36
+    when: has:zone_temp
+  - id: rvav.setpoints
+    check: Setpoints and occupancy points sit at the box controller or the zone sensor, not on a duct, coil or damper.
+    basis: TYP
+    when: [has:occ_cooling_sp, has:unocc_cooling_sp, has:occ_heating_sp, has:unocc_heating_sp, has:occupancy, has:setpoint_adjust]
+  - id: rvav.fan_powered
+    check: A fan-powered box's fan draws plenum air through its own inlet. A series fan is downstream of the primary damper. A parallel fan sits beside it and has a backdraft damper.
+    basis: G36
+    when: fan_powered
+  - id: rvav.zone
+    check: The diffuser discharges into the zone the box serves, below the ceiling line, and the zone is drawn as separate from the ceiling plenum above.
+    basis: TYP

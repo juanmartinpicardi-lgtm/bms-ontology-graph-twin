@@ -1,0 +1,52 @@
+viewer: rtu
+title: Packaged rooftop unit
+basis: [G36, HB-SE, NEC, TYP]
+items:
+  - id: rtu.air_order
+    check: Along the supply airflow the parts come in this order. First outside air (through the hood) and return air (up from the curb) meet in the mixing section, then the filters, then the evaporator (cooling) coil, then the supply fan and the heating section, then the supply air down into the curb. The heating section is downstream of the cooling coil.
+    basis: HB-SE
+  - id: rtu.curb
+    check: The supply and return openings go down through the roof curb to the building's ducts. They are side by side and separate.
+    basis: HB-SE
+  - id: rtu.condensing
+    check: The condenser coils, condenser fans and compressors are in a separate condensing section, out of the supply airstream, and the condenser fans discharge upward.
+    basis: HB-SE
+  - id: rtu.economizer
+    check: The economizer's outside air damper is behind the outside air hood, and its return air damper sits between the return opening and the mixing section.
+    basis: G36
+    when: economizer
+  - id: rtu.oat
+    check: The outside air temperature sensor is at the outside air hood or outdoors.
+    basis: G36
+    when: has:outside_temp
+  - id: rtu.rat
+    check: The return air temperature sensor is in the return air path, before the mixing section.
+    basis: G36
+    when: has:return_temp
+  - id: rtu.mat
+    check: The mixed air temperature sensor is downstream of the dampers and upstream of the cooling coil.
+    basis: G36
+    when: has:mixed_temp
+  - id: rtu.dat
+    check: The supply air temperature sensor is downstream of the fan, the cooling coil and the heating section, in the supply air.
+    basis: G36
+    when: has:supply_temp
+  - id: rtu.static
+    check: The supply duct static pressure sensor is in the supply duct, downstream of the fan.
+    basis: G36
+    when: has:static_pressure
+  - id: rtu.gas_heat
+    check: The gas heat section has a flue or vent outlet and a gas connection.
+    basis: HB-SE
+    when: heat=gas
+  - id: rtu.disconnect
+    check: A disconnect is mounted at the unit and fed by an electrical supply.
+    basis: NEC
+  - id: rtu.zone_temp
+    check: The zone temperature sensor is in the zone below, on a wall, not on the unit.
+    basis: TYP
+    when: [has:zone_temp, has:zone_sp]
+  - id: rtu.stage_points
+    check: The cooling stage points sit on the compressors or the condensing section, and the heating stage points on the heating section.
+    basis: TYP
+    when: [has:cooling_stage, has:heating_stage]

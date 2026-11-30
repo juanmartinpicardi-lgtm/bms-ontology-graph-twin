@@ -7,6 +7,10 @@ the *driver*: which signal of the equipment's simulated state it follows (sim.js
   answer key's would leak. Every spec says so (`unit_source: "inferred"`).
 - The behaviour comes from the slot role first (a `Valve_Command` in the cooling-valve slot follows the cooling
   load), then from the class family for points with no slot.
+- A chiller's refrigerant-cycle points have no slot and broad classes (`Temperature_Sensor`, `Pressure_Sensor`,
+  `Sensor`), so their name words pick the signal: saturation temperatures sit a few degrees off the water they
+  exchange with, pressures follow the R-134a pressure-temperature curve, and a "Load" point reads in tons, not gpm.
+  The name only chooses the simulated signal; the class shown is still the mapper's.
 - Anything unknown is a slow random walk labelled "generic".
 """
 
@@ -134,6 +138,30 @@ TEMPLATE_ROLES: dict[tuple[str, str], dict] = {
     ("meter", "flow"): _spec("analog", GPM, 40, (0, 300), "generic"),
 }
 
+# A chiller's refrigerant cycle, by the words of the point's name (first match wins): (words, spec).
+DTEMP = "Δ°F"
+REFRIGERANT = [
+    (("load",), _spec("analog", "tons", 300, (0, 600), "chw_load")),
+    (("evap", "sat"), _spec("analog", TEMP, 41, (30, 55), "evap_sat")),
+    (("cond", "sat"), _spec("analog", TEMP, 92, (70, 110), "cond_sat")),
+    (("evap", "pressure"), _spec("analog", PSI, 37, (10, 80), "evap_press")),
+    (("cond", "pressure"), _spec("analog", PSI, 115, (60, 200), "cond_press")),
+    (("compressor", "entering"), _spec("analog", TEMP, 49, (30, 70), "suction_temp")),
+    (("compressor", "leaving"), _spec("analog", TEMP, 125, (80, 180), "discharge_gas_temp")),
+    (("exp", "entering"), _spec("analog", TEMP, 84, (60, 110), "liquid_temp")),
+    (("subcool",), _spec("analog", DTEMP, 8, (0, 20), "subcool")),
+    (("superheat",), _spec("analog", DTEMP, 8, (0, 20), "superheat")),
+    (("evap", "efficiency"), _spec("analog", PCT, 92, (70, 100), "generic")),  # a heat exchanger's effectiveness
+    (("cond", "efficiency"), _spec("analog", PCT, 90, (70, 100), "generic")),
+    (("efficiency",), _spec("analog", "kW/ton", 0.6, (0.3, 1.5), "kw_per_ton")),
+]
+
+
+def refrigerant(label: str) -> dict | None:
+    words = label.lower()
+    return next((dict(spec) for keys, spec in REFRIGERANT if all(k in words for k in keys)), None)
+
+
 # Typical setpoints (°F unless said), by the words of the class.
 SETPOINTS = [
     (("Unoccupied", "Cooling"), 82), (("Unoccupied", "Heating"), 62),
@@ -186,10 +214,13 @@ def by_class(cls: str, template: str | None = None) -> dict:
 
 
 def describe(cls: str | None, role: str | None, part: str | None = None, deck: str | None = None,
-             template: str | None = None) -> dict:
+             template: str | None = None, label: str = "") -> dict:
     """How to simulate one point (see the module docstring)."""
     cls = cls or ""
-    if (template, role) in TEMPLATE_ROLES:
+    cycle = refrigerant(label) if template == "chiller" and role in (None, "chw_flow") else None
+    if cycle and (role is None or cycle["driver"] == "chw_load"):
+        spec = cycle
+    elif (template, role) in TEMPLATE_ROLES:
         spec = dict(TEMPLATE_ROLES[(template, role)])
     elif role in ROLES:
         spec = dict(ROLES[role])
@@ -212,7 +243,7 @@ def describe(cls: str | None, role: str | None, part: str | None = None, deck: s
     return spec
 
 
-DECIMALS = {TEMP: 1, INWC: 2, "Hz": 1, "kW": 1, PSI: 1, "kWh": 0, "$": 0}
+DECIMALS = {TEMP: 1, INWC: 2, "Hz": 1, "kW": 1, PSI: 1, "kWh": 0, "$": 0, DTEMP: 1, "tons": 0, "kW/ton": 2}
 
 
 def sample(spec: dict, key: str = "") -> dict:

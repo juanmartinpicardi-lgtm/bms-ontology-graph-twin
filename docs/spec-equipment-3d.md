@@ -13,8 +13,8 @@ speed up when the damper opens).
 It does two jobs:
 
 1. **Demo:** makes the knowledge graph tangible to people who are not BMS experts.
-2. **Review aid:** a missing required sensor shows as a ghost part; points the mapper couldn't place on the
-   model are listed beside it. An oddly built AHU is a hint the mapping is wrong.
+2. **Review aid:** a missing required sensor is listed in the page's source note ("expected, not in the source");
+   points the mapper couldn't place on the model are listed beside it. An oddly built AHU is a hint the mapping is wrong.
 
 Values are **simulated** for this phase; the public datasets have no readings (Haystack Alpha marks points
 `cur`/`his` but ships no values). Real values arrive with the Niagara adapter, behind the same interface (§6).
@@ -112,7 +112,9 @@ src/projectmodel/app/equipment3d/
 - The Python side inlines the JS modules into one HTML string (as `render_html` does today) so Streamlit's
   `st.iframe` and a standalone export both work with no server.
 - **Look and motion:** see §4.4. That section is the quality bar, not a nice-to-have.
-- **Missing required slot:** the part is drawn as a translucent **ghost** with a "expected, not found" pin.
+- **Missing required slot:** listed in the page's **source note** as "expected, not in the source", with the drawn
+  components that carry no source point listed there as "assumed". No ghost card in the scene: every card in the
+  drawing is a source point (since D7 realism round 3, engineering checks `trace.labels` and `trace.assumed`).
 
 **Since D7 (Nov 2026):** three.js `0.180.0`, WebGPU renderer (`three.webgpu.js`) with WebGL 2 fallback
 (`?renderer=webgl` forces it); post-processing in TSL (ambient occlusion, bloom, FXAA); auto quality that steps down
