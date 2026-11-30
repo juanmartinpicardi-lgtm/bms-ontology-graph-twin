@@ -2,12 +2,12 @@
 # for the first deploy. The substitutions come from the trigger; setup_gcp.sh fills them in.
 substitutions:
   _REGION: us-central1
-  _SERVICE: projectmodel
+  _SERVICE: graph-builder
   _IMAGE_REPO: ""      # us-central1-docker.pkg.dev/<project>/projectmodel
   _BUCKET: ""          # <project>-projectmodel-files
   _SQL: ""             # <project>:us-central1:projectmodel-db
   _RUN_SA: ""          # projectmodel-run@<project>.iam.gserviceaccount.com
-  _IAP_AUDIENCE: ""    # /projects/<number>/locations/us-central1/services/projectmodel
+  _IAP_AUDIENCE: ""    # /projects/<number>/locations/us-central1/services/graph-builder
   _RUN_TESTS: "1"
   _TAG: ${SHORT_SHA}   # the image tag: the commit on a push, "first" for the first deploy
 

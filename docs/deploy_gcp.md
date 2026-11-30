@@ -60,7 +60,8 @@ The script takes about 15 minutes, most of it making the database. It is safe to
 8. Lets IAP reach the app, and gives the people in `ACCESS` the right to open it.
 9. Makes the trigger: every push to `main` runs the tests, builds and deploys.
 
-At the end it prints the app's address.
+At the end it prints the app's address. The service is named `graph-builder`, so the address is
+`https://graph-builder-<project-number>.us-central1.run.app` (ours: `https://graph-builder-683110702152.us-central1.run.app`).
 
 ## The first start
 
@@ -91,7 +92,7 @@ These are in `infra/cloudbuild.yaml`, in the deploy step:
 ## Adding people later
 
 ```bash
-gcloud iap web add-iam-policy-binding --resource-type=cloud-run --service=projectmodel --region=us-central1 \
+gcloud iap web add-iam-policy-binding --resource-type=cloud-run --service=graph-builder --region=us-central1 \
   --member=user:new.person@yourcompany.com --role=roles/iap.httpsResourceAccessor
 ```
 
@@ -102,7 +103,7 @@ gcloud iap web add-iam-policy-binding --resource-type=cloud-run --service=projec
 - **403 from Google before the app shows**: the account is not in `ACCESS`. Add it (see above).
 - **The agent says the models are off**: turn the models on in Vertex AI Model Garden, or check that
   `projectmodel-run` has the Vertex AI User role.
-- **Logs**: Cloud Run → `projectmodel` → Logs. Each start logs the database, the bucket and how many files it restored.
+- **Logs**: Cloud Run → `graph-builder` → Logs. Each start logs the database, the bucket and how many files it restored.
 
 ## Local runs
 
