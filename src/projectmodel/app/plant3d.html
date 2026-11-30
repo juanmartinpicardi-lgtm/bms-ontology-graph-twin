@@ -49,6 +49,8 @@
   #header { top: 12px; left: 12px; padding: 12px 16px; max-width: min(560px, calc(100% - 24px)); }
   #header h1 { font-size: 20px; line-height: 28px; font-weight: 700; margin: 2px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   #header .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  #header .srcnote { max-width: 760px; }
+  #header .srcnote b { color: var(--text); font-weight: 600; }
   .badge { font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 2px 8px; border-radius: 4px;
     border: 1px solid var(--s-proposed); color: var(--s-proposed); }
   #tools { top: 12px; right: 12px; padding: 6px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -172,6 +174,7 @@
   <div class="eyebrow" id="eyebrow">Plant view</div>
   <h1><span id="plName"></span><span class="badge" title="Values are simulated: the sources have no live readings">SIMULATED</span></h1>
   <div class="sub" id="plSub"></div>
+  <div class="sub srcnote" id="plSource"></div>
   <div class="sub"><b>Simulated values</b> · <span id="simClock" class="mono"></span>
     <select id="scenario" aria-label="Scenario"></select></div>
 </div>
@@ -269,10 +272,25 @@ for (const u of plant.units) {
   for (const [id, p] of Object.entries(u.payload.points)) owner.set(id, { unit: u, point: p, labels: ls });
 }
 const sysPins = Labels.create(viewer, plant.plantModel, { points: DATA.points, slots: [] },
-                              { onSelect: id => selectPoint(id), value: valueOf, heroDistance: 14, dotFar: 2.6, board });
-pinSets.push(sysPins);
+                              { onSelect: id => selectPoint(id), value: valueOf, heroDistance: 14, dotFar: 6, board });
+pinSets.unshift(sysPins);  // the plant's own few points (header temperatures, flow) stay cards and are placed first
 for (const [id, p] of Object.entries(DATA.points)) owner.set(id, { unit: null, point: p, labels: sysPins });
 viewer.onFrame(() => { board.length = 0; pinSets.forEach(l => l.layout()); });
+{ // the source note, per group of like units: components drawn with no source point (assumed), points the template
+  // expects but the source lacks; and the plant's own drawn parts with no point
+  const rows = new Map(), keys = [];
+  plant.units.forEach((u, i) => {
+    const assumed = Labels.assumedParts(u.model.parts, u.payload.points), missing = pinSets[i].missing;
+    keys.push(...assumed.map(n => `${u.id}/${n}`));
+    const k = JSON.stringify([assumed, missing]);
+    if (!rows.has(k)) rows.set(k, { names: [], assumed, missing });
+    rows.get(k).names.push(u.label);
+  });
+  const own = Labels.assumedParts(plant.parts, DATA.points);
+  keys.push(...own);
+  Labels.sourceNote($("plSource"), [...[...rows.values()].map(r => ({ who: r.names.join(", "), assumed: r.assumed, missing: r.missing })),
+                                    { who: "Plant", assumed: own, missing: [] }], keys);
+}
 const pinned = [...owner.values()].filter(o => o.labels.pinOf(Object.keys(o.unit ? o.unit.payload.points : DATA.points).find(k => (o.unit ? o.unit.payload.points : DATA.points)[k] === o.point))).length;
 
 // --- unit tags in the scene and cards in the strip ------------------------------------------------------------------
@@ -551,6 +569,10 @@ Commands.create({
       return { scenario: plantSim.scenario(), hour: +plantState.h.toFixed(2) };
     },
     pause: () => { ui.play(false); return { hour: +plantState.h.toFixed(2) }; },
+    // the named parts of every unit and of the plant, and the source points on each (read only)
+    parts: () => [...plant.units.flatMap(u => Object.keys(u.model.parts).map(name => ({ unit: u.id, template: u.template, name,
+                    points: Object.entries(u.payload.points).filter(([, p]) => p.part && (p.part === name || p.part.startsWith(name + "."))).map(([id]) => id) }))),
+                  ...Object.keys(plant.parts).map(name => ({ unit: null, template: "plant", name, points: Object.entries(DATA.points).filter(([, p]) => p.part && (p.part === name || p.part.startsWith(name + "."))).map(([id]) => id) }))],
     stats: () => ({ ...viewer.stats(), points: allPoints, pinned: allPins, units: plant.units.length,
                     terminals: plant.air.reduce((n, a) => n + a.boxes.length, 0) }),
     ...Shell3D.commands(pbk, { play: ui.play, onLoad: () => { tick(); pinSets.forEach(l => l.flag(pbk.flagged())); } }),

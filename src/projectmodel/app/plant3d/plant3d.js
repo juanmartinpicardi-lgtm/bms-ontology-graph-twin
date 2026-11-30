@@ -113,7 +113,7 @@ const PlantView = (() => {
     stands.name = "pipe_stands";
     stands.userData.noExplode = true;
     const pipe = (name, pts, color, r = 0.13, speed = 1) => {
-      const g = Parts.pipeRun(pts, med, r, { color });
+      const g = Parts.pipeRun(pts, med, r, { color, arrow: 2.2 });
       g.userData.functional = true;
       // stands under the long horizontal runs, about every 3 m (a plant room's pipe supports)
       for (let i = 1; i < pts.length; i++) {
@@ -185,7 +185,14 @@ const PlantView = (() => {
       vl.position.copy(at);
       vl.userData.functional = true;
       group.add(vl);
+      vl.scale.setScalar(1.4);
+      // every branch valve tagged (the first on each unit in full): at plant scale the valve alone does not read
+      const l = viewer.label(isoTagged.has(port.unit) ? "Iso" : "Isolation valve", "note");
+      isoTagged.add(port.unit);
+      l.position.copy(at).add(V(0, 0.45, 0.2));
+      group.add(l);
     };
+    const isoTagged = new Set();
     const headers = [];
     const y0 = plantBox.max.y + 0.6;  // headers ride above the units
     stages.forEach((s, i) => {
@@ -328,6 +335,13 @@ const PlantView = (() => {
       group.add(pc);
       parts.plant_controller = pc;
     }
+    for (const u of plantUnits) {  // each pump's discharge check valve, tagged so it reads at plant scale
+      const cv = u.template === "pump" && u.model.group.getObjectByName("check_valve");
+      if (!cv) continue;
+      const l = viewer.label("Check valve", "note");
+      l.position.copy(cv.getWorldPosition(V(0, 0, 0))).add(V(0, 0.35, 0.25));
+      group.add(l);
+    }
     if (paths.supply_header && paths.return_header) {  // dp sensor and bypass only as places for points, when used
       const used = new Set(Object.values(data.points).map(p => p.part));
       if (used.has("dp_sensor")) {
@@ -341,6 +355,22 @@ const PlantView = (() => {
         vl.name = "bypass_valve";
         onPath("supply_header", 0.98, vl, false);
         parts.bypass_valve = vl;
+      } else {
+        // the source has no bypass point: a minimum-flow bypass is typical (G36), so it is drawn from the supply
+        // header over to the return header with its valve, and the page's source note lists it as assumed
+        const xb = plantBox.max.x + 1.2;
+        pipe(null, [V(xb, sY, sZ), V(xb, sY, rZ - 0.6), V(xb, rY, rZ - 0.6), V(xb, rY, rZ)], supplyColor, 0.1, 0.3);
+        const vl = Parts.valve(0.2, MAT.flange);
+        vl.name = "bypass_valve";
+        vl.position.set(xb, (sY + rY) / 2, rZ - 0.6);
+        vl.rotation.z = Math.PI / 2;
+        vl.scale.setScalar(2.2);
+        vl.userData.functional = true;
+        group.add(vl);
+        parts.bypass_valve = vl;
+        const l = viewer.label("Bypass · assumed", "note");
+        l.position.set(xb + 0.3, (sY + rY) / 2 + 0.4, rZ - 0.4);
+        group.add(l);
       }
     }
 
@@ -503,6 +533,12 @@ const PlantView = (() => {
         wall(V(rx0 - WT, -0.3, zw + WT), V(rx0, 0, zf));       // side walls
         wall(V(rx1, -0.3, zw + WT), V(rx1 + WT, 0, zf));
         group.add(yg);
+        // the two sides of the back wall, named: the chillers' yard is outdoors (the source says air-cooled)
+        for (const [t, z] of [["Outdoors · equipment yard (air-cooled chillers)", (z0 + zw) / 2], ["Plant room (indoors)", zw + 1.6]]) {
+          const l = viewer.label(t, "note");
+          l.position.set(rx0 + 0.6, 0.3, z);
+          group.add(l);
+        }
       }
     }
 

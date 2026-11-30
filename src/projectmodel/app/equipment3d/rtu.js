@@ -77,7 +77,11 @@ const RTU = (() => {
     const oa = Parts.damper(D - 0.3, H * 0.55, { stack: "y", open: 0.4 });
     oa.position.set(0.08, yc + 0.15, 0);
     add("economizer.oa_damper", oa);
-    eco.position.set(0.5, yc, 0);
+    eco.position.set(0.9, yc, 0);  // the mixing section: downstream of both dampers, before the filter
+    // the mixed air sensor there: an averaging element strung across the section, its head inside the front panel
+    for (const y of [-0.3, 0, 0.3]) eco.add(Parts.mesh(new THREE.CylinderGeometry(0.006, 0.006, D - 0.3, 6), C.copper).rotateX(Math.PI / 2).translateZ(-y));
+    eco.add(box(V(-0.05, -0.06, D / 2 - 0.2), V(0.05, 0.06, D / 2 - 0.12), C.sensor, 0.01));
+    eco.userData.functional = true;
     stream("outside", [V(-1.4, yc + 0.15, 0.2), V(0.4, yc + 0.15, 0.2)], { size: 0.55, spacing: 0.34, groups: 2, gap: 0.12 });
     label("Outside air", V(-1.0, yb + 0.25, 0.3));
 
@@ -93,7 +97,9 @@ const RTU = (() => {
     stream("return", [V(xr, 0.3, dw / 2 + 0.05), V(xr, ya + 0.3, dw / 2 + 0.05)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
     const rad = Parts.damper(dw, dw, { stack: "x", open: 0.6 });  // economizer return damper over the curb opening
     rad.position.set(xr, ya + 0.12, 0);
-    K.group.add(rad);
+    rad.userData.functional = true;
+    add("economizer.ra_damper", rad);  // no source point of its own: the page's source note marks it assumed
+    label("RA damper", V(xr - 0.25, ya + 0.2, D / 2 + 0.1), "note");
     stream("mixed", [V(0.7, yc, 0.45), V(1.6, yc, 0.45)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
     stream("supply", [V(2.0, yc, 0.45), V(xs - 0.1, yc, 0.45)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
     stream("supply", [V(xs, ya - 0.1, dw / 2 + 0.05), V(xs, 0.3, dw / 2 + 0.05)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
@@ -144,6 +150,16 @@ const RTU = (() => {
       gas.add(box(V(xh - 0.05, yb - 0.38, D / 2 + 0.02), V(xh + 0.25, yb - 0.1, D / 2 + 0.16), hoodM, 0.02));
       for (let i = 0; i < 4; i++) gas.add(box(V(xh - 0.03, yb - 0.36 + i * 0.06, D / 2 + 0.161), V(xh + 0.23, yb - 0.34 + i * 0.06, D / 2 + 0.17), MAT.frame));
       for (let i = 0; i < 6; i++) gas.add(box(V(xh - 0.18, ya + 0.12 + i * 0.05, D / 2 + 0.02), V(xh + 0.2, ya + 0.135 + i * 0.05, D / 2 + 0.045), MAT.frame).rotateX(-0.4));
+      // gas service: up from the roof on a pipe stand, through a shutoff valve, into the side of the heat compartment
+      // to the burner manifold
+      const zg = D / 2 + 0.35, gp = [V(xh + 0.45, yDeck + 0.02, zg), V(xh + 0.45, ya + 0.12, zg), V(xh - 0.14, ya + 0.12, zg), V(xh - 0.14, ya + 0.12, D / 2 - 0.15)];
+      gas.add(Parts.pipeRun(gp, "gas", 0.025, { color: 0xe3b52b, flanges: false, arrow: 2.5 }));
+      const gv = Parts.isoValve(0.025);
+      gv.position.set(xh + 0.15, ya + 0.12, zg);
+      gv.rotation.z = Math.PI / 2;
+      gas.add(gv);
+      label("Gas supply · shutoff", V(xh + 0.5, ya + 0.35, zg + 0.1), "note");
+      label("Flue", V(xh + 0.1, yb - 0.05, D / 2 + 0.25), "note");
       gas.name = "gas_heat_trim";
       K.group.add(gas);
     }
@@ -264,7 +280,11 @@ const RTU = (() => {
     disc.add(box(V(-0.07, -0.1, 0), V(0.07, 0.1, 0.02), MAT.frame));
     disc.add(box(V(-0.02, -0.07, 0.02), V(0.02, 0.07, 0.06), new THREE.MeshStandardMaterial({ color: 0xc23a2e, roughness: 0.5 })));
     disc.position.set(0.98, yb - 0.5, D / 2 + 0.02);
+    // its power feed: a conduit from the roof up into the bottom of the disconnect
+    disc.add(Parts.pipeRun([V(0, -(yb - 0.5 - yDeck) + 0.02, 0.06), V(0, -0.1, 0.06)], "conduit", 0.018, { color: 0x8a8f96, flanges: false }));
+    disc.userData.functional = true;
     K.group.add(disc);
+    label("Disconnect · power feed", V(1.25, ya + 0.1, D / 2 + 0.2), "note");
     K.group.add(Parts.fabric(box(V(-1.2, 0, -1.2), V(-0.3, yDeck - 0.57, -1.12), WALL, 0.01)));  // a wall of the zone below, under the joists
     const ts = new THREE.Group();
     ts.add(box(V(-0.15, -0.19, 0), V(0.15, 0.19, 0.06), C.sensor, 0.03));

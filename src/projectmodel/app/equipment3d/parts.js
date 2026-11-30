@@ -262,7 +262,9 @@ const Parts = (() => {
     };
     const hz = d / 2 + 0.12, med = new THREE.MeshStandardMaterial({ color: MEDIUM[medium] ?? 0x888888, metalness: 0.2, roughness: 0.5 });
     const ends = {};
-    for (const [k, x] of [["supply", -thick * 0.3], ["return", thick * 0.3]]) {
+    // counterflow: the supply enters on the air-leaving face (+x, air runs along +x), the return leaves on the
+    // air-entering face
+    for (const [k, x] of [["supply", thick * 0.3], ["return", -thick * 0.3]]) {
       g.add(pipe(V(x, -h / 2 + 0.05, hz), V(x, h / 2 - 0.05, hz), 0.04, C.copper));       // header
       const y = k === "supply" ? -h / 2 + 0.12 : -h / 2 + 0.32;
       if (stubs) g.add(pipe(V(x, y, hz), V(x, y, hz + 0.55), 0.05, med));                  // stub, insulated colour
@@ -491,7 +493,9 @@ const Parts = (() => {
     }
   }
   const MARK = new THREE.MeshStandardMaterial({ color: 0xaab0b7, roughness: 0.75, metalness: 0.1 });
-  function pipeRun(pts, medium, r = 0.05, { markers = true, flanges = true, color } = {}) {
+  // `arrow`: a scale for the flow arrows (above 1: larger, on top of the pipe, read at plant scale)
+  const ARROW = new THREE.MeshStandardMaterial({ color: 0xf2f4f6, roughness: 0.5, metalness: 0.05 });
+  function pipeRun(pts, medium, r = 0.05, { markers = true, flanges = true, color, arrow: big = 1 } = {}) {
     const g = new THREE.Group(), mat = pipeMat(medium, color), ins = mat.userData.pipe.ins;
     g.userData.pipe = true;
     const segs = [];
@@ -527,7 +531,13 @@ const Parts = (() => {
     // flanged joints every ~3 m on long runs, and pipe markers near the start and the end of each long segment
     const fl = new THREE.CylinderGeometry(r * 1.45, r * 1.45, Math.max(0.03, r * 0.35), 20);
     const band = new THREE.CylinderGeometry(r * 1.03, r * 1.03, r * 2.2, 18, 1, true);
-    const arrow = new THREE.ConeGeometry(r * 0.55, r * 1.1, 3);
+    // the arrow stays readable on small pipes (coil and terminal connections): at least ~6 cm long
+    // a full cone in a light colour on the side facing the viewer: it reads from any angle, on any pipe colour
+    const arrow = big > 1 ? new THREE.ConeGeometry(r * 0.75 * big, r * 1.6 * big, 4)
+                          : new THREE.ConeGeometry(Math.max(r * 0.8, 0.04), Math.max(r * 1.8, 0.11), 4);
+    let marked = 0;
+    // every run shows its direction: a run too short for markers gets one arrow on its longest segment
+    const longest = segs.reduce((m, s) => (!m || s.len > m.len ? s : m), null);
     for (const s of segs) {
       const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), s.dir);
       if (flanges && s.len > 3) for (let k = 1; k < Math.floor(s.len / 3) + 1 && k * 3 < s.len - 0.5; k++) {
@@ -537,8 +547,10 @@ const Parts = (() => {
         g.add(f);
       }
       // insulated lines carry a band every ~2.5 m (their colour is on the bands); painted lines one or two
-      const ats = !markers || s.len <= r * 14 ? [] : ins && s.len > 5 ? Array.from({ length: Math.round(s.len / 4) }, (_, k) => (k + 0.5) / Math.round(s.len / 4))
+      let ats = !markers || s.len <= r * 14 ? [] : ins && s.len > 5 ? Array.from({ length: Math.round(s.len / 4) }, (_, k) => (k + 0.5) / Math.round(s.len / 4))
                 : s.len > r * 40 ? [0.2, 0.8] : [0.5];
+      if (markers && !ats.length && s === longest && !segs.some(o => o.len > r * 14) && s.len > r * 3) ats = [0.5];
+      marked += ats.length;
       for (const at of ats) {
         const p = s.a.clone().addScaledVector(s.dir, s.len * at);
         const m = mesh(band, MARK, { cast: false });
@@ -546,10 +558,10 @@ const Parts = (() => {
         g.add(m);
         // arrow on the side facing the viewer (+z, or +x on a run along z)
         const side = Math.abs(s.dir.z) > 0.7 ? V(1, 0, 0) : Math.abs(s.dir.y) > 0.7 ? V(0, 0, 1) : V(0, 0, 1);
-        const ar = mesh(arrow, mat, { cast: false });
+        const ar = mesh(arrow, ARROW, { cast: false });
         ar.quaternion.copy(q);
-        ar.position.copy(p).addScaledVector(side, r * 1.02);
-        ar.scale.set(1, 1, 0.25);
+        if (big > 1) ar.position.copy(p).addScaledVector(V(0, 1, 0), Math.abs(s.dir.y) > 0.7 ? 0 : r * 1.05);  // on top
+        else ar.position.copy(p).addScaledVector(side, r + Math.max(r * 0.8, 0.04) * 0.5);
         g.add(ar);
       }
     }

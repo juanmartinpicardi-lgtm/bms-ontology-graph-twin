@@ -133,10 +133,15 @@ const AHU = (() => {
       // with water particles that run while the valve is open
       const color = Parts.MEDIUM[medium], zOut = zf + (medium === "chilled_water" ? 1.6 : 0.85);  // staggered, labels apart
       const ends = { supply: st, return: k.userData.stubs.return.clone().add(kp) };
+      // counterflow: water in on the air-leaving face, out on the air-entering face (the stubs, see Parts.coil)
+      label(`${medium === "chilled_water" ? "CHW" : "HW"} in on the leaving-air face · counterflow`, V(kp.x, y0 + 1.6, zf + 0.3), "note");
       for (const [side, e] of Object.entries(ends)) {
         const run = [e.clone(), V(e.x, 0.12 + (side === "return" ? 0.12 : 0), e.z), V(e.x, 0.12 + (side === "return" ? 0.12 : 0), zOut)];
         ports[`${medium}_${side}`] = { p: run[run.length - 1].clone(), dir: V(0, 0, 1), medium };
-        group.add(Parts.pipeRun(run, medium));
+        group.add(Parts.pipeRun(side === "supply" ? run.slice().reverse() : run, medium,  // arrows with the flow
+                                0.05, side === "return" ? { color: Parts.RETURN[medium] } : {}));
+        const tag = `${medium === "chilled_water" ? "CHW" : "HW"}${side === "supply" ? "S" : "R"}`;
+        label(tag, V(e.x + (side === "supply" ? 0.16 : -0.16), 0.55, zOut - 0.05), "note");
         const pr = Parts.particles(side === "supply" ? run.slice().reverse() : run, color);
         group.add(pr.mesh);
         water.push({ valve: `${c}.valve`, p: pr });
@@ -171,14 +176,22 @@ const AHU = (() => {
       const mp = V(at.supply_fan[1] - 0.42, y0 + t + 0.3, zc + 0.25);
       place("supply_fan", Parts.motor(), mp);
       place("supply_fan", beltGuard(mp, V(x, yc + 0.02, 0), 0), V(mp.x, mp.y, zc + 0.56));
-      const d = Parts.vfd();
-      d.position.set(mid("discharge"), y0 + 1.25, zb + t + 0.11);
+      // the drive on a floor stand in front of the discharge section, its load conduit over and down to the motor
+      const d = Parts.vfd(), dp = V(mid("discharge"), y0 + 1.0, zf + 0.5);
+      d.position.copy(dp);
       add("supply_fan.vfd", d);
+      for (const sx of [-0.15, 0.15]) group.add(box(V(dp.x + sx - 0.02, 0, dp.z - 0.12), V(dp.x + sx + 0.02, dp.y - 0.3, dp.z - 0.08), MAT.frame));
+      group.add(Parts.pipeRun([V(dp.x, dp.y + 0.3, dp.z - 0.05), V(dp.x, top + 0.18, dp.z - 0.05), V(dp.x, top + 0.18, mp.z),
+                               V(mp.x, top + 0.18, mp.z), V(mp.x, mp.y + 0.22, mp.z)],
+                              "conduit", 0.022, { color: 0x8a8f96, markers: false, flanges: false }));
+      label("SF VFD → motor", V(dp.x + 0.1, dp.y + 0.55, dp.z + 0.1), "note");
     }
     if (v.mixing_box) {
       const oa = Parts.damper(1.5, 1.2, { stack: "y", open: 0.6 });
       oa.position.set(t + 0.1, y0 + 1.1, 0);
+      oa.userData.functional = true;
       add("mixing_box.oa_damper", oa);
+      label("OA damper", V(t + 0.3, y0 + 0.35, zf + 0.1), "note");
     }
     // damper actuators on the outside, on each damper's shaft end, with a short linkage arm
     const act = (p, ry = 0) => {
@@ -268,7 +281,9 @@ const AHU = (() => {
       label("Return Air · from the building", V(retEnd + 0.75, yR + 0.95, -2.6));
       const ra = Parts.damper(1.5, 1.1, { stack: "x", open: 0.4 });
       ra.position.set(rx, top - t - 0.08, 0);
+      ra.userData.functional = true;  // solid in X-ray: where return air enters the mixing box
       add("mixing_box.ra_damper", ra);
+      label("RA damper", V(rx + 0.85, top - 0.45, zf + 0.05), "note");
       marker("building_ref", V(retEnd - 0.5, yR + 0.5, 0));
       if (v.relief_outlet) {
         const xr = rx + 2.0, yt = yR + 1.9;

@@ -4,7 +4,7 @@
 //   Pipes are coloured by the medium (variant.medium, from the pump's or its system's name).
 const Pump = (() => {
   const { V, MAT, C, box } = Parts;
-  const SHORT = { chilled_water: "CHW", hot_water: "HW", condenser_water: "CW" };
+  const SHORT = { chilled_water: "Chilled water", hot_water: "Hot water", condenser_water: "Condenser water" };  // spelled out: "CW" reads as chilled water too
 
   function build(data, viewer) {
     const K = Plant.kit(data, viewer), { add, label, navLabel, pipe, onPipe, sib, v } = K;
@@ -131,7 +131,9 @@ const Pump = (() => {
     K.group.add(onPipe("suction_pipe", 0.36, Parts.strainer(0.12)).rotateY(Math.PI));
     K.group.add(onPipe("suction_pipe", 0.64, Parts.isoValve(0.12)));
     K.group.add(onPipe("discharge_pipe", 0.07, Parts.flexConnector(0.1)));
-    K.group.add(onPipe("discharge_pipe", 0.15, Parts.checkValve(0.1)));
+    const cv = Parts.checkValve(0.1);
+    cv.name = "check_valve";  // the plant view labels it
+    K.group.add(onPipe("discharge_pipe", 0.15, cv));
     for (const [p, z] of [[V(-0.32, yc + 0.13, 0), 0], [V(0.12, yc + R + 0.06, ZN), 1]]) {
       const gg = Parts.gauge(0.06);
       if (z) gg.rotation.x = Math.PI / 2;  // off the side of the discharge nozzle

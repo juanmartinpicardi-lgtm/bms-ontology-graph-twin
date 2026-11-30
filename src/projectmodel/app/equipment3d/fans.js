@@ -90,6 +90,7 @@ const ExhaustFan = (() => {
       const st = starter();
       st.position.set(-0.9, 1.15, -0.84);
       add("controller", st);
+      K.group.add(Parts.pipeRun([V(-0.9, 1.9, -0.86), V(-0.9, 1.39, -0.86)], "conduit", 0.02, { color: 0x8a8f96, markers: false, flanges: false }));  // the feed into the disconnect
       lampOf.push(st.userData.lamp);
       if (v.vfd) {
         const d = Parts.vfd();
@@ -204,6 +205,9 @@ const ExhaustFan = (() => {
         for (let i = 1; i < pts.length - 1; i++) if (Math.abs(pts[i].y - (yDeck + 0.12)) < 0.01)  // supports on the deck
           K.group.add(box(V(pts[i].x - 0.06, yDeck, pts[i].z - 0.05), V(pts[i].x + 0.06, yDeck + 0.1, pts[i].z + 0.05), MAT.frame, 0.01));
       }
+      // the feed: up from the building's panel below, through a roof penetration into the disconnect's bottom
+      K.group.add(Parts.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-0.3, yDeck - 0.9, 0.9), V(-0.3, yDeck + 0.05, 0.9), V(-0.3, yDeck + 0.07, 0.76), V(-0.3, ys - 0.24, 0.76)], false, "catmullrom", 0.05), 32, 0.022, 8), lt));
+      label("Power feed", V(-0.75, yDeck - 0.55, 0.9), "note");
       label("Exhaust fan (roof)", V(-1.55, yCurb + 1.0, 0.3));
       extra.pad = [V(-2.6, 0, 0), V(2.6, yCurb + 2.6, 0)];
     }

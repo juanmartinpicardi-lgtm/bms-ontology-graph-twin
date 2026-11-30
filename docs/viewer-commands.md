@@ -45,6 +45,7 @@ which returns the same receipt.
 | `scenario` | `playback`: a system test run from `GET /api/projects/{site}/{input}/systest/playback?scenario=&unit=`; `step` or `t` to start at; `play` (default true); or `clear: true` | Plays the run on the pins: each point the run reads shows its value, the current step's points are flagged, plant units run as the run says. Values are simulated |
 | `seek` | `t` (seconds into the run) or `step` (index or step id) | Moves a loaded run |
 | `stats` | — | Renderer (`webgpu` or `webgl`), quality, fps, draw calls, triangles; plant adds points, pinned, units, terminals |
+| `parts` | — | The named parts and the source point ids on each (plant: per unit, plus the plant's own parts). Read only, used by the engineering check's traceability items |
 | `state` | — | The view state, nothing changes |
 | `list` | — | The commands this viewer knows |
 | `undo` | — | Puts the view back as it was before the last command (50 steps) |

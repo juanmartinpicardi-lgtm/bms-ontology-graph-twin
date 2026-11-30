@@ -112,6 +112,12 @@ def references(name: str) -> list[Path]:
 
 def pages(only: set[str] | None, troop_d: bool) -> dict[str, str]:
     """One page per builder: {name: html}. The first equipment of each template, in natural order."""
+    from projectmodel.plant_view import render_html as plant_html
+    return {n: (plant_html(p) if n == "plant" else render_html(p)) for n, p in payloads(only, troop_d).items()}
+
+
+def payloads(only: set[str] | None, troop_d: bool) -> dict[str, dict]:
+    """One payload per builder: {name: payload} (the plant's under "plant")."""
     km, anchors, s = load_knowledge_model(), load_anchors(), Store(":memory:")
     Mapper(km).run(read_blind_export(ROOT / "data/blind/alpha/names_paths.csv"), s, "alpha/names_paths")
     for d in ("fcu_demo", "rtu_demo"):
@@ -133,11 +139,10 @@ def pages(only: set[str] | None, troop_d: bool) -> dict[str, str]:
                 firsts[t] = n.id
         for t, eid in firsts.items():
             if only is None or t in only:
-                out[t] = render_html(equipment_payload(store, project, eid, km, anchors, tree, pin_all=True))
+                out[t] = equipment_payload(store, project, eid, km, anchors, tree, pin_all=True)
     if td and (only is None or "plant" in only):
         from projectmodel.plant_view import plant_payload
-        from projectmodel.plant_view import render_html as plant_html
-        out["plant"] = plant_html(plant_payload(td[0], td[1], km, anchors=anchors))
+        out["plant"] = plant_payload(td[0], td[1], km, anchors=anchors)
     return out
 
 

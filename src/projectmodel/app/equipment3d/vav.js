@@ -244,8 +244,18 @@ const VAV = (() => {
       scr.userData.lamp = l;
       scr.position.set(xh, yc - 0.02, (D - 0.2) / 2 + 0.1);
       add("reheat_coil.scr", scr);
-      group.add(Parts.mesh(new THREE.CylinderGeometry(0.014, 0.014, yb + 0.95 - (yc + 0.2), 8), MAT.trim)  // power feed from above
-        .translateX(xh + 0.12).translateY((yb + 0.95 + yc + 0.2) / 2).translateZ((D - 0.2) / 2 + 0.2));
+      // power feed: a conduit from above into the top of the heater's panel (the disconnect is on its door)
+      group.add(Parts.pipeRun([V(xh + 0.12, yb + 0.95, (D - 0.2) / 2 + 0.1), V(xh + 0.12, yc + 0.22, (D - 0.2) / 2 + 0.1)], "conduit", 0.02, { color: 0x8a8f96, flanges: false }));
+      label("Power feed → disconnect", V(xh + 0.35, yb + 0.7, (D - 0.2) / 2 + 0.2), "note");
+      // airflow proving switch: a pressure switch on the heater housing, its sensing tube through the top into the
+      // airstream; the heater runs only with air proven. No source point: the source note marks it assumed
+      const aps = new THREE.Group();
+      aps.add(box(V(-0.06, 0, -0.05), V(0.06, 0.1, 0.05), new THREE.MeshStandardMaterial({ color: 0x2f5d8a, roughness: 0.5 }), 0.01));
+      aps.add(Parts.mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 8), C.copper).translateY(-0.12));
+      aps.position.set(xh0 + 0.12, yb - 0.1, 0.1);
+      aps.userData.functional = true;
+      add("heater_box.airflow_switch", aps);
+      label("Airflow switch", V(xh0 + 0.05, yb + 0.15, 0.3), "note");
       label("Electric duct heater", V(xh, yb + 0.35, 0.6));
     } else if (v.reheat) {
       // a flanged hot-water coil section between the box outlet and the discharge duct; the coil's headers and
@@ -275,7 +285,8 @@ const VAV = (() => {
       for (const [side, e] of Object.entries(ends)) {
         const ret = side === "return", y = ya - 0.35 - (ret ? 0.16 : 0), col = ret ? Parts.RETURN.hot_water : undefined;
         const run = [e.clone(), V(e.x, y, e.z), V(e.x, y, zOut)];
-        group.add(Parts.pipeRun(run, "hot_water", 0.035, { color: col }));
+        group.add(Parts.pipeRun(ret ? run : run.slice().reverse(), "hot_water", 0.035, { color: col }));  // arrows with the flow
+        label(ret ? "HWR ← coil" : "HWS → coil", V(e.x + (ret ? 0.18 : -0.18), y + 0.12, zOut - 0.6), "note");
         const iv = Parts.isoValve(0.035);  // isolation valve near the branch
         iv.rotation.y = Math.PI / 2; iv.position.set(e.x, y, zOut - 0.35);
         group.add(iv);

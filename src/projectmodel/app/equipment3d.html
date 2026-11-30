@@ -49,6 +49,8 @@
   #header { top: 12px; left: 12px; padding: 12px 16px; max-width: calc(100% - 24px); }
   #header h1 { font-size: 20px; line-height: 30px; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   #header .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  #header .srcnote { max-width: 760px; }
+  #header .srcnote b { color: var(--text); font-weight: 600; }
   .badge { font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 2px 8px; border-radius: 4px;
     border: 1px solid var(--s-proposed); color: var(--s-proposed); }
   #tools { top: 12px; right: 12px; padding: 8px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -181,6 +183,7 @@
   <h1><span id="eqName"></span><span class="badge" title="Values are simulated: the public datasets have no readings">SIMULATED</span></h1>
   <div class="sub" id="eqSub"></div>
   <div class="sub" id="eqRel"></div>
+  <div class="sub srcnote" id="eqSource"></div>
   <div class="sub simbar"><b>Simulated values</b> · <span id="simClock"></span>
     <select id="scenario" aria-label="Scenario"></select></div>
 </div>
@@ -300,6 +303,10 @@ let simSeconds = 0, simState = sim.sample(sim.hourAt(0)), sinceTick = 1, playing
 const pbk = Shell3D.playback({ onChange: () => { tick(); labels?.flag(pbk.flagged()); } });
 const valueOf = id => pbk.value(id) || simState.values[id];
 labels = Labels.create(viewer, model, DATA, { onSelect: selectPoint, value: valueOf });
+{ // the source note: components drawn with no source point (assumed) and points the template expects but the source lacks
+  const assumed = Labels.assumedParts(model.parts, DATA.points);
+  Labels.sourceNote(document.getElementById("eqSource"), [{ who: "", assumed, missing: labels.missing }], assumed);
+}
 panels = Panels.create(DATA, { onSelectPoint: selectPoint, onOpenEquipment: openEquipment, value: valueOf });
 viewer.onFrame(labels.layout);
 const scenarioSel = document.getElementById("scenario");
@@ -448,6 +455,8 @@ Commands.create({
       return { scenario: sim.scenario(), hour: +simState.h.toFixed(2) };
     },
     pause: () => { ui.play(false); return { hour: +simState.h.toFixed(2) }; },
+    // the named parts and the source points on each (read only: for traceability checks)
+    parts: () => Object.keys(model.parts).map(name => ({ name, points: Object.entries(DATA.points).filter(([, p]) => p.part && (p.part === name || p.part.startsWith(name + "."))).map(([id]) => id) })),
     stats: () => ({ ...viewer.stats(), points: Object.keys(DATA.points).length, pinned: labels.pins.reduce((n, p) => n + p.ids.length, 0) }),
     ...Shell3D.commands(pbk, { play: ui.play, onLoad: () => { tick(); labels.flag(pbk.flagged()); } }),
   },

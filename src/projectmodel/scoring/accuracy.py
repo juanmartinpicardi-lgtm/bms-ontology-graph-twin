@@ -267,6 +267,33 @@ def point_schedule(reports: Path) -> list[dict]:
                           "caveat": r.get("caveat")})]
 
 
+def engineering_3d(reports: Path) -> list[dict]:
+    """D7: the 3D viewers judged on engineering correctness (scoring/engineering.py, scripts/engineering_check.py).
+    Its measure is the lowest share of checklist items passed over the viewers and both judges (each viewer must reach
+    the floor). Nothing is auto-accepted: the drawings are for people to read."""
+    r = _load("engineering_3d", reports)
+    if not r or not r.get("summary"):
+        return []
+    s = r["summary"]
+    lows = {m: v["lowest_pct"] for m, v in s.items() if v["lowest_pct"] is not None}
+    if not lows:
+        return []
+    worst = min(lows, key=lows.get)
+    below = [f"{m}: {n} {r['viewers'][n]['scores'][m]['pct']}%" for m, v in s.items() for n in v["below"]]
+    before = (r.get("before") or {}).get("summary") or {}
+    return [_entry("engineering_3d", "3D viewers, engineering checks (D7)",
+                   "lowest share of checklist items passed, over the viewers and both judges",
+                   ["alpha/names_paths", "troop_d", "demo"], lows[worst], {"n": 0, "right_pct": None},
+                   best=f"lowest with {worst}", models=sorted(lows), why=below,
+                   closes=["fix the failing items each judge names (reports/equipment3d/engineering/engineering_3d.md),"
+                           " or mark an item per source when the source data contradicts it"],
+                   extra={"judges": {m: {"machine_pct": lows[m], "mean_pct": s[m]["mean_pct"],
+                                       "at_floor": f"{s[m]['at_floor']}/{s[m]['viewers']}"} for m in lows},
+                          "before": {m: v.get("lowest_pct") for m, v in before.items()} or None,
+                          "per_viewer": {n: {m: sc["pct"] for m, sc in v["scores"].items()}
+                                         for n, v in r["viewers"].items()}})]
+
+
 # Before and after Opus ---------------------------------------------------------------------------------------------
 
 BASELINE = "accuracy_before_opus.json"  # the page of 2026-11-28, when only the two Gemini models answered
@@ -396,7 +423,7 @@ def _member_cost(job_costs: dict, model: str) -> float:
 def build(reports: Path = REPORTS, not_enabled: dict[str, str] | None = None) -> dict:
     """The accuracy page from the job reports in `reports`. `not_enabled`: models this GCP project cannot call."""
     jobs = [*point_classes(reports), *plan_meaning(reports), *sequence_read(reports), *point_bind(reports),
-            *agent(reports), *learning(reports), *point_schedule(reports)]
+            *agent(reports), *learning(reports), *point_schedule(reports), *engineering_3d(reports)]
     base = _load(BASELINE.removesuffix(".json"), reports)
     before = {j["job"]: j for j in (base or {}).get("jobs", [])}
     for j in jobs:

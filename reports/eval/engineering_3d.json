@@ -1,0 +1,4414 @@
+{
+  "date": "2026-11-30",
+  "floor_pct": 85.0,
+  "judges": [
+    "hydrogen",
+    "opus"
+  ],
+  "viewers": {
+    "ahu": {
+      "viewer": "ahu",
+      "title": "Air handling unit (multiple-zone VAV)",
+      "facts": [
+        "has:building_pressure",
+        "has:cooling_valve",
+        "has:economizer_damper",
+        "has:heating_valve",
+        "has:mixed_temp",
+        "has:occupancy",
+        "has:outside_temp",
+        "has:relief_damper",
+        "has:return_fan_speed",
+        "has:return_fan_status",
+        "has:return_temp",
+        "has:supply_fan_speed",
+        "has:supply_fan_status",
+        "has:supply_temp",
+        "has:supply_temp_sp",
+        "has:vfd_frequency",
+        "has:vfd_power",
+        "heating_coil",
+        "mixing_box",
+        "relief_outlet",
+        "return_fan"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "28 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "3 components with no source point, all marked assumed",
+            "assumed": [
+              "bag_filter",
+              "mixing_box.ra_damper",
+              "pre_filter"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Every visible point card matches a point in the source list."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Every visible card names a source point, including both Econ_Cmd entries, and none is invented."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "fail",
+              "why": "Flow arrows are missing on the chilled water and hot water pipes connected to the cooling and heating coils."
+            },
+            "opus": {
+              "verdict": "fail",
+              "why": "Air arrows are correct, but no flow arrows or particles can be seen on the CHW and HW coil piping."
+            }
+          }
+        },
+        {
+          "id": "ahu.air_order",
+          "check": "Along the supply airflow the parts come in this order. First the mixing box (or the outside air intake when there is no return), then the filters, then the coils, then the supply fan, then the supply duct leaving for the building.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Airflow passes sequentially through the mixing box, filters, coils, supply fan, and supply duct."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The X-ray shows mixing box, then filters, then coils, then supply fan, then the discharge duct to the VAVs."
+            }
+          }
+        },
+        {
+          "id": "ahu.filters_first",
+          "check": "The filters are upstream of every coil.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Both the pre-filter and bag filter are upstream of the cooling and heating coils."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The filters sit at the mixing-box end, upstream of both coils."
+            }
+          }
+        },
+        {
+          "id": "ahu.heating_coil",
+          "check": "The heating coil is in the same air path as the cooling coil, directly upstream (preheat) or directly downstream (reheat) of it, and inside the unit before the supply duct.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The heating coil sits directly downstream of the cooling coil in the same air path before the supply fan and duct."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The HW coil sits next to the CHW coil in the same air path, inside the unit."
+            }
+          }
+        },
+        {
+          "id": "ahu.dampers",
+          "check": "The outside air damper is at the outdoor air intake. The return air damper sits between the return air path and the mixing box. Both open into the mixing box.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The outside air damper is at the outdoor intake and the return air damper is between the return drop and mixing box, both opening into the mixing box."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The OA damper is at the fresh air intake and the RA damper is at the return drop; both open into the mixing box."
+            }
+          }
+        },
+        {
+          "id": "ahu.relief",
+          "check": "The relief (exhaust) damper takes air from the return path, upstream of the return air damper, and discharges it outdoors.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The relief damper branches off the return duct upstream of the return air damper and discharges outdoors."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The relief outlet comes off the return duct upstream of the return drop to the RA damper and discharges upward to outdoors."
+            }
+          }
+        },
+        {
+          "id": "ahu.return_fan",
+          "check": "The return fan is in the return air path, upstream of the relief and return air dampers.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The return fan sits in the return air duct upstream of both the relief and return air dampers."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The return fan is in the return duct, upstream of the relief outlet and the RA damper."
+            }
+          }
+        },
+        {
+          "id": "ahu.oat",
+          "check": "The outside air temperature sensor is at the outdoor air intake or outdoors, not in the mixed or supply air.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The OAT sensor is mounted on the fresh air intake duct upstream of the outside air damper."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The OAT sensor is on the fresh air intake duct."
+            }
+          }
+        },
+        {
+          "id": "ahu.rat",
+          "check": "The return air temperature sensor is in the return air path, before the mixing box.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The RAT sensor is mounted on the return air duct upstream of the mixing box."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The RAT sensor is on the return duct, before the mixing box."
+            }
+          }
+        },
+        {
+          "id": "ahu.mat",
+          "check": "The mixed air temperature sensor is downstream of the outside and return air dampers and upstream of the coils.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The MAT sensor is inside the mixing section downstream of both dampers and upstream of the coils."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The MAT sensor is just downstream of the dampers and ahead of the coils."
+            }
+          }
+        },
+        {
+          "id": "ahu.dat",
+          "check": "The supply (discharge) air temperature sensor is downstream of the supply fan and of every coil, in the supply air.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The SAT sensor is mounted on the supply duct downstream of the supply fan and all coils."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The SAT sensor is on the discharge duct, after the supply fan and both coils."
+            }
+          }
+        },
+        {
+          "id": "ahu.static",
+          "check": "The supply duct static pressure sensor is in the supply duct, downstream of the supply fan.",
+          "basis": "G36",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "ahu.filter_dp",
+          "check": "The filter differential pressure sensor or switch is across the filter bank.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "ahu.chw_valve",
+          "check": "The chilled water control valve is on the cooling coil's own piping, and the coil has a chilled water supply and a chilled water return connection.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Clg_Valve_Cmd sits on the valve of the cooling coil's chilled water supply and return piping."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The CHW valve is on the cooling coil's own piping, which has CHWS and CHWR connections."
+            }
+          }
+        },
+        {
+          "id": "ahu.hw_valve",
+          "check": "The hot water control valve is on the heating coil's own piping, and the coil has a hot water supply and a hot water return connection.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Htg_Valve_Cmd sits on the valve of the heating coil's hot water supply and return piping."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The HW valve is on the heating coil's own piping, which has HWS and HWR connections."
+            }
+          }
+        },
+        {
+          "id": "ahu.counterflow",
+          "check": "Water enters each coil on its air-leaving face and leaves on its air-entering face (counterflow piping).",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Both coils have water entering on the air-leaving face and leaving on the air-entering face."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The coils are labeled with water in on the leaving-air face, which is counterflow."
+            }
+          }
+        },
+        {
+          "id": "ahu.fan_vfd",
+          "check": "The supply fan's speed command sits on a variable frequency drive that is wired to the supply fan motor.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The supply fan speed commands sit on the VFD wired to the supply fan motor."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The SF VFD S/S and SF VFD Signal cards sit on the SF VFD box, which is wired to the motor."
+            }
+          }
+        },
+        {
+          "id": "ahu.fan_points",
+          "check": "The supply fan's command and status points sit on the supply fan, its motor or its starter or drive. They are not on the casing or a duct.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Supply fan command points sit on the VFD and status points sit on the supply fan assembly."
+            },
+            "opus": {
+              "verdict": "fail",
+              "why": "The SF Status and Supply Fan Status leaders end on the fan-section casing panel, not on the fan, motor or VFD."
+            }
+          }
+        },
+        {
+          "id": "ahu.supply_return",
+          "check": "The supply duct leaving the unit is the duct that carries air to the building or terminal units. The return air comes back to the unit on a separate duct. The two are not joined.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The supply duct feeds the building VAVs while the return duct brings air back separately without joining."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The supply duct feeds the VAVs and the return comes back on a separate upper duct; the two are not joined."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 19,
+          "scored": 20,
+          "pct": 95.0
+        },
+        "opus": {
+          "passed": 18,
+          "scored": 20,
+          "pct": 90.0
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 2,
+      "shots": [
+        "reports/equipment3d/engineering/ahu_hero.png",
+        "reports/equipment3d/engineering/ahu_front.png",
+        "reports/equipment3d/engineering/ahu_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 5,
+          "legibility": 3
+        },
+        "opus": {
+          "realism": 3,
+          "legibility": 3
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.040051,
+          "latency_s": 33.296,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.0709,
+          "latency_s": 22.238,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "vav": {
+      "viewer": "vav",
+      "title": "VAV terminal unit (cooling only, hot water reheat, dual duct or fan-powered)",
+      "facts": [
+        "has:airflow",
+        "has:airflow_sp",
+        "has:damper",
+        "has:discharge_temp",
+        "has:occ_cooling_sp",
+        "has:occ_heating_sp",
+        "has:occupancy",
+        "has:reheat_valve",
+        "has:unocc_cooling_sp",
+        "has:unocc_heating_sp",
+        "has:zone_temp",
+        "reheat"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "11 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "2 components with no source point, all marked assumed",
+            "assumed": [
+              "box",
+              "coil_section"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Every visible point card matches a point in the source list and none is invented."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "All visible point cards are source points; the other labels name components, not points."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "fail",
+              "why": "Flow arrows are missing on the rectangular primary air supply duct, the hot water supply riser to the reheat coil, and both horizontal hot water mains."
+            },
+            "opus": {
+              "verdict": "fail",
+              "why": "Air chevrons run the right way, but no flow arrows show on the HWS/HWR coil piping or the hot water mains."
+            }
+          }
+        },
+        {
+          "id": "vav.order",
+          "check": "Along the airflow the parts come in this order. First the supply duct from the air handler, then the inlet with its airflow sensor, then the damper, then the box, then the reheat coil when there is one, then the discharge duct, then the diffuser into the zone.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Components follow the exact airflow sequence from primary supply duct through inlet flow sensor, damper, box, reheat coil, discharge duct, and diffuser."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Order is supply duct, inlet with flow sensor, damper, box, reheat coil, discharge duct, diffuser into zone."
+            }
+          }
+        },
+        {
+          "id": "vav.inlet_from_supply",
+          "check": "The box inlet is connected to a supply air duct (from the air handler), not to a return.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The box inlet connects to the primary air supply duct from Airside AHU-2."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Inlet is fed by a duct labelled 'Primary air \u00b7 from Airside AHU-2'."
+            }
+          }
+        },
+        {
+          "id": "vav.flow_sensor",
+          "check": "The airflow sensor (flow cross or pitot ring) is in the inlet, upstream of the damper.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The airflow sensor ring is inside the round inlet upstream of the damper blade."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Current Airflow sensor sits in the inlet, upstream of the damper actuator."
+            }
+          }
+        },
+        {
+          "id": "vav.damper",
+          "check": "The damper actuator is on the damper's shaft at the box inlet, and the damper point sits on it.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The damper actuator sits on the damper shaft at the box inlet with the Damper Command point attached to it."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Damper actuator is on the inlet damper shaft and carries the Damper Command card."
+            }
+          }
+        },
+        {
+          "id": "vav.reheat_place",
+          "check": "The reheat coil is on the box's discharge, downstream of the damper.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The reheat coil is mounted on the box discharge downstream of the damper."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Reheat coil is on the box discharge, downstream of the damper."
+            }
+          }
+        },
+        {
+          "id": "vav.reheat_valve",
+          "check": "The hot water reheat valve is on the reheat coil's own piping. The coil has a hot water supply and a return, running back to hot water mains.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The reheat control valve is on the coil piping and separate HWS and HWR pipes run back to the hot water mains."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Valve with the Heating Valve Signal card is on the coil piping; HWS and HWR run to the HW mains."
+            }
+          }
+        },
+        {
+          "id": "vav.dat",
+          "check": "The discharge air temperature sensor is downstream of the reheat coil (or of the box outlet when there is no coil), in the discharge duct.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The Discharge Air Temp sensor probe is in the discharge duct downstream of the reheat coil."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Discharge Air Temp sensor is on the discharge duct downstream of the coil."
+            }
+          }
+        },
+        {
+          "id": "vav.zone_temp",
+          "check": "The zone temperature sensor is in the zone the box serves, on a wall below the ceiling. It is not on the box or in a duct.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The zone sensor is mounted on the zone wall below the ceiling grid and not on the box or in a duct."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Zone sensor is on the zone wall below the ceiling."
+            }
+          }
+        },
+        {
+          "id": "vav.setpoints",
+          "check": "Setpoints and occupancy points sit at the box controller or the zone sensor, not on a duct, coil or damper.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Desired Airflow sits on the box controller and the zone temperature setpoints and occupancy status sit on the zone wall sensor."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Setpoint and occupancy card leads to the zone sensor."
+            }
+          }
+        },
+        {
+          "id": "vav.fan_powered",
+          "check": "A fan-powered box's fan draws plenum air through its own inlet. A series fan is downstream of the primary damper. A parallel fan sits beside it and has a backdraft damper.",
+          "basis": "G36",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "vav.dual_duct",
+          "check": "A dual-duct box has a hot deck inlet and a cold deck inlet, each with its own damper and airflow sensor, and the two streams mix before the outlet.",
+          "basis": "G36",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "vav.zone",
+          "check": "The diffuser discharges into the zone the box serves, below the ceiling line, and the zone is drawn as separate from the ceiling plenum above.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The diffuser discharges below the tiled ceiling plane into the separate zone space below the ceiling plenum."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Diffuser discharges down below the ceiling grid into a zone drawn apart from the plenum."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 13,
+          "scored": 14,
+          "pct": 92.9
+        },
+        "opus": {
+          "passed": 13,
+          "scored": 14,
+          "pct": 92.9
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 2,
+      "shots": [
+        "reports/equipment3d/engineering/vav_hero.png",
+        "reports/equipment3d/engineering/vav_front.png",
+        "reports/equipment3d/engineering/vav_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 4,
+          "legibility": 4
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.049383,
+          "latency_s": 53.993,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.056948,
+          "latency_s": 33.063,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "exhaust_fan": {
+      "viewer": "exhaust_fan",
+      "title": "Exhaust fan (roof or inline)",
+      "facts": [
+        "has:status",
+        "roof"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "1 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "4 components with no source point, all marked assumed",
+            "assumed": [
+              "controller",
+              "damper",
+              "fan.vfd",
+              "housing"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Only EF-1 Status is shown, matching the source point list."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The only card is EF-1 Status, which is the single source point."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Flow chevrons in the exhaust duct and at the discharge both point upward in the exhaust direction."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Arrows run upward in the exhaust duct, through the curb and fan, and out the discharge, with none reversed or missing."
+            }
+          }
+        },
+        {
+          "id": "ef.direction",
+          "check": "Air flows from the building's exhaust duct through the fan and out to outdoors. It is not drawn into the building.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Air flows upward from the building exhaust duct through the roof fan to outdoors."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Exhaust air rises from the duct below the roof through the fan and discharges outdoors at the top."
+            }
+          }
+        },
+        {
+          "id": "ef.roof",
+          "check": "The roof fan sits on a curb over a roof opening, and the exhaust duct rises into the curb from below.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The fan sits on a roof curb over the roof opening with the exhaust duct rising into it from below."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The fan sits on a curb on the roof deck, and the exhaust duct rises into the curb from below."
+            }
+          }
+        },
+        {
+          "id": "ef.inline",
+          "check": "The inline fan sits in the duct, with duct connected on both sides.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "ef.damper",
+          "check": "A backdraft or motorised damper is in the airstream at the fan inlet or in the curb, where it closes against reverse flow.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A backdraft damper is shown in the airstream within the curb at the fan inlet."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A backdraft damper is labelled in the curb at the fan inlet, in the airstream."
+            }
+          }
+        },
+        {
+          "id": "ef.disconnect",
+          "check": "A disconnect switch or starter is at the fan, within sight of the motor, and fed by an electrical supply.",
+          "basis": "NEC",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A disconnect switch and starter box are mounted at the fan and connected to the power feed."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A disconnect or starter box with run/stop indicators is mounted on the curb at the fan, and a labelled power feed comes up to it."
+            }
+          }
+        },
+        {
+          "id": "ef.vfd",
+          "check": "The speed or frequency point sits on a variable frequency drive wired to the fan motor.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "ef.sensors",
+          "check": "The airflow and static pressure sensors are in the exhaust duct, upstream of the fan.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "ef.motor_points",
+          "check": "The command, status, power and alarm points sit on the fan motor, its starter or its drive.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "EF-1 Status is anchored directly on the internal fan motor assembly."
+            },
+            "opus": {
+              "verdict": "fail",
+              "why": "The EF-1 Status card is anchored to the fan housing or wheel centre, not to the motor, its starter or the side-mounted controller box."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 9,
+          "scored": 9,
+          "pct": 100.0
+        },
+        "opus": {
+          "passed": 8,
+          "scored": 9,
+          "pct": 88.9
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 3,
+      "shots": [
+        "reports/equipment3d/engineering/exhaust_fan_hero.png",
+        "reports/equipment3d/engineering/exhaust_fan_front.png",
+        "reports/equipment3d/engineering/exhaust_fan_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 4,
+          "legibility": 5
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.01798,
+          "latency_s": 10.515,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.042636,
+          "latency_s": 11.285,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "meter": {
+      "viewer": "meter",
+      "title": "Utility meter (electric, gas, water or thermal energy)",
+      "facts": [
+        "has:cost",
+        "has:energy",
+        "has:power",
+        "kind=electric"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "3 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "2 components with no source point, all marked assumed",
+            "assumed": [
+              "line",
+              "meter_body"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The point card displays Cost, Energy, and Power Peak, matching the three source points exactly with no extra points."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The cards show Cost, Energy and Power Peak, which match the three source points, and no extra card appears."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Flow arrows on the supply conduit, main feeder, and load conduit all point in the direction from utility supply to building load."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The supply arrow points up into the CT cabinet, the feeder arrow and particles run right to the disconnect, and the load drop leaves the disconnect toward the building."
+            }
+          }
+        },
+        {
+          "id": "meter.kind",
+          "check": "The meter drawn is the kind the source says (electric, gas, water or thermal energy).",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The drawing shows an electric socket meter with kWh display, CT cabinet, and fused disconnect matching kind=electric."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The drawing shows an electric socket meter with a kWh register and CT metering, which matches kind=electric."
+            }
+          }
+        },
+        {
+          "id": "meter.electric_ct",
+          "check": "The metered feeder runs from the supply to the load through the current transformers, or through the meter socket for self-contained metering. The meter reads the CT secondaries.",
+          "basis": "UTIL",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The main feeder passes through the three CTs shown inside the CT cabinet in the X-ray view, with CT secondaries routed to the electric meter."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The supply enters the CT cabinet, where the X-ray shows CT rings, the feeder continues to the load, and a CT secondaries conduit runs to the meter."
+            }
+          }
+        },
+        {
+          "id": "meter.electric_disconnect",
+          "check": "A disconnect is on the load side of the metering.",
+          "basis": "NEC",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The 400 A fused disconnect is located downstream on the load side of the CT metering cabinet."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The 400 A fused disconnect sits downstream of the CT cabinet, on the feeder going to the load."
+            }
+          }
+        },
+        {
+          "id": "meter.thermal",
+          "check": "The thermal (BTU) meter has a flow sensor on one pipe and temperature sensors on both the supply and the return pipes.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "meter.gas",
+          "check": "The gas meter is on the gas line with a shut-off valve and a pressure regulator upstream of it.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "meter.straight_run",
+          "check": "The flow meter has a straight run of pipe upstream of it, with no fitting right at its inlet.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "meter.direction",
+          "check": "The flow of energy or fluid is shown going from the supply side through the meter to the load.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Labels and flow indicators clearly show electrical flow from the utility supply through the CT cabinet and disconnect to the building load."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The labels and arrows show utility supply into the CT cabinet, then the main feeder, then the disconnect, then the load to the building."
+            }
+          }
+        },
+        {
+          "id": "meter.points",
+          "check": "The energy, power, flow and cost points sit on the meter, its register or its display.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The Cost, Energy, and Power Peak point card is attached directly to the electric meter."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The Cost, Energy and Power Peak card is anchored on the electric meter body."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 9,
+          "scored": 9,
+          "pct": 100.0
+        },
+        "opus": {
+          "passed": 9,
+          "scored": 9,
+          "pct": 100.0
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 3,
+      "shots": [
+        "reports/equipment3d/engineering/meter_hero.png",
+        "reports/equipment3d/engineering/meter_front.png",
+        "reports/equipment3d/engineering/meter_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 5,
+          "legibility": 5
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.015588,
+          "latency_s": 8.853,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.039416,
+          "latency_s": 8.436,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "chiller": {
+      "viewer": "chiller",
+      "title": "Chiller (water-cooled or air-cooled)",
+      "facts": [
+        "has:chw_entering_temp",
+        "has:chw_flow",
+        "has:chw_leaving_sp",
+        "has:chw_leaving_temp",
+        "has:cond_iso_valve",
+        "has:cw_entering_temp",
+        "has:cw_flow",
+        "has:cw_leaving_temp",
+        "has:enable",
+        "has:evap_iso_valve",
+        "has:power",
+        "has:status",
+        "water_cooled"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "32 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "0 components with no source point, all marked assumed",
+            "assumed": []
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Every visible point card corresponds to a point in the source list."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Every card names a point from the source list, and none is invented."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Flow arrows on the chilled water, condenser water, and refrigerant piping all point in the correct flow directions."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Arrows and particles run down the return/from-tower pipes and up the supply/to-tower pipes, which is consistent."
+            }
+          }
+        },
+        {
+          "id": "chiller.chw_evaporator",
+          "check": "Chilled water connects to the evaporator. Chilled water return (entering, warmer) goes in, and chilled water supply (leaving, colder) comes out.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Chilled water return enters and chilled water supply leaves the evaporator shell."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The green CHW return and blue CHW supply pipes both connect to the evaporator (lower shell) end."
+            }
+          }
+        },
+        {
+          "id": "chiller.cw_condenser",
+          "check": "Condenser water connects to the condenser. Water from the cooling tower enters, and water back to the tower leaves.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Condenser water from the cooling tower enters and condenser water to the tower leaves the condenser shell."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The CW from-tower and to-tower pipes connect to the condenser end at the right."
+            }
+          }
+        },
+        {
+          "id": "chiller.air_cooled",
+          "check": "The air-cooled chiller rejects heat through condenser coils and fans to outdoor air. It has no condenser water connections, and the coils have free air around them.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "chiller.refrigerant_cycle",
+          "check": "The refrigerant circuit runs from the compressor to the condenser, then the expansion device, then the evaporator, and back to the compressor.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The refrigerant circuit runs from the compressor through the discharge line to the condenser, down the liquid line through the expansion valve to the evaporator, and back through the suction line to the compressor."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Discharge, condenser, liquid line, expansion valve, evaporator and suction back to the compressor are drawn and labeled."
+            }
+          }
+        },
+        {
+          "id": "chiller.chw_temps",
+          "check": "The leaving chilled water temperature sensor is on the evaporator's outlet pipe, and the entering one is on its inlet pipe.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The entering chilled water temperature sensor is on the evaporator inlet pipe and the leaving sensor is on the outlet pipe."
+            },
+            "opus": {
+              "verdict": "fail",
+              "why": "Sensor placement is inconsistent: in the front and X-ray views the Entering CHW temp leads to the blue supply pipe and the Leaving temp leads toward the green return pipe."
+            }
+          }
+        },
+        {
+          "id": "chiller.cw_temps",
+          "check": "The entering condenser water temperature sensor is on the condenser's inlet pipe, and the leaving one is on its outlet pipe.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The entering condenser water temperature sensor is on the condenser inlet pipe and the leaving sensor is on the outlet pipe."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Cond Inlet is on the from-tower pipe and Cond Outlet is on the to-tower pipe."
+            }
+          }
+        },
+        {
+          "id": "chiller.chw_flow",
+          "check": "The chilled water flow sensor or switch is on the evaporator's water piping.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The chilled water flow sensor is mounted on the evaporator's chilled water supply pipe."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The CHW flow sensor sits on the blue chilled water pipe."
+            }
+          }
+        },
+        {
+          "id": "chiller.cw_flow",
+          "check": "The condenser water flow sensor or switch is on the condenser's water piping.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The condenser water flow sensor is mounted on the condenser's leaving water pipe."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The Cond Water Flow sensor sits on the condenser water riser."
+            }
+          }
+        },
+        {
+          "id": "chiller.evap_iso",
+          "check": "The chilled water isolation valve for this chiller is on its own chilled water piping at the chiller.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The evaporator isolation valve is located on the chiller's own chilled water return piping at the evaporator."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The gold isolation valve is on the chiller's own CHW pipe at the evaporator."
+            }
+          }
+        },
+        {
+          "id": "chiller.cond_iso",
+          "check": "The condenser water isolation valve for this chiller is on its own condenser water piping at the chiller.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The condenser isolation valve is located on the chiller's own condenser water inlet piping at the condenser."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The gold isolation valve is on the chiller's own CW pipe at the condenser."
+            }
+          }
+        },
+        {
+          "id": "chiller.insulation",
+          "check": "The cold side is insulated or drawn as insulated. That means the evaporator shell, the chilled water piping and the suction line.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The evaporator shell, suction line, and chilled water piping are drawn and labeled as insulated."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The evaporator shell is drawn insulated, and the suction line and CHW piping are labeled insulated."
+            }
+          }
+        },
+        {
+          "id": "chiller.power",
+          "check": "The power and electrical points sit at the chiller's starter, drive or control panel, and that panel has an electrical feed.",
+          "basis": "NEC",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Power and motor current points are attached to the chiller starter, which is fed by a 480 V electrical feed."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Power and current cards sit at the starter, which has a 480 V power feed."
+            }
+          }
+        },
+        {
+          "id": "chiller.values",
+          "check": "The values shown are physically consistent. Leaving chilled water is colder than entering. Leaving condenser water is warmer than entering. The evaporator refrigerant saturation is colder than the leaving chilled water. The condenser saturation is warmer than the leaving condenser water (or the outdoor air for an air-cooled chiller).",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "All temperatures are physically consistent across the chilled water, condenser water, and refrigerant saturation states."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "LCHW 44.1 < ECHW 55.2; LCW 79.6 > ECW 70.5; evap sat 40.4 < 44.1; cond sat 82.9 > 79.6."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 16,
+          "scored": 16,
+          "pct": 100.0
+        },
+        "opus": {
+          "passed": 15,
+          "scored": 16,
+          "pct": 93.8
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 1,
+      "shots": [
+        "reports/equipment3d/engineering/chiller_hero.png",
+        "reports/equipment3d/engineering/chiller_front.png",
+        "reports/equipment3d/engineering/chiller_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 5,
+          "legibility": 4
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 3
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.051249,
+          "latency_s": 38.853,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.07986,
+          "latency_s": 25.369,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "cooling_tower": {
+      "viewer": "cooling_tower",
+      "title": "Cooling tower (open circuit)",
+      "facts": [
+        "has:cmd",
+        "has:fan_freq",
+        "has:iso_valve",
+        "has:power",
+        "has:status",
+        "vfd"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "6 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "4 components with no source point, all marked assumed",
+            "assumed": [
+              "basin",
+              "control_panel",
+              "drift_eliminator",
+              "fill"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "All six point cards match the six points in the source list with no extra or invented points."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "All six cards (CT-1 S/S, CT-1 Status, Elec Power, Fan Frequency, CT-1 ISO Valve, CT-1 ISO Valve OPEN) match the source list, and none is invented."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Water arrows enter at CW from chillers, exit at CW to chillers, enter at make-up water, air enters both side louvers, and fan exhaust exits upward."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Arrows show CW entering from the chillers and leaving to the chillers, air going in at the louvers and up out of the fan, and water falling through the fill."
+            }
+          }
+        },
+        {
+          "id": "tower.water_path",
+          "check": "Warm condenser water from the chillers enters at the top distribution, falls through the fill and collects in the basin. It leaves from the basin back toward the condenser pumps and chillers.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "CW from chillers enters the top distribution header, falls through the fill into the basin, and exits via CW to chillers from the basin."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "CW from the chillers enters high, above the fill, falls through the fill to the basin, and leaves from the basin as CW to the chillers."
+            }
+          }
+        },
+        {
+          "id": "tower.air_path",
+          "check": "Air enters through the side louvers or inlets and leaves through the fan. With an induced-draft fan the air leaves upward out of the fan stack on top.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Air arrows enter through the side louvers on both sides and exhaust upward through the induced-draft fan stack on top."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Air enters through the side louvers and leaves upward out of the induced-draft fan stack."
+            }
+          }
+        },
+        {
+          "id": "tower.outdoors",
+          "check": "The tower is outdoors, with free air around its inlets and above its fan discharge.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The cooling tower sits in an open outdoor space with unobstructed air around its side inlets and above the fan discharge."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The tower stands in open space with nothing obstructing its inlets or the fan discharge."
+            }
+          }
+        },
+        {
+          "id": "tower.temps",
+          "check": "The entering condenser water temperature sensor is on the hot inlet pipe, and the leaving one is on the basin outlet pipe.",
+          "basis": "G36",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "tower.iso",
+          "check": "The tower's isolation valve point sits on a valve on the tower's own condenser water piping.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "CT-1 ISO Valve and CT-1 ISO Valve OPEN point directly to the isolation valve on the tower's CW from chillers piping."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Both ISO valve cards are anchored to the valve on the CW-from-chillers inlet pipe."
+            }
+          }
+        },
+        {
+          "id": "tower.fan_vfd",
+          "check": "The fan speed or frequency point sits on a variable frequency drive wired to the fan motor.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Fan Frequency sits on the variable frequency drive enclosure, which is wired via conduit to the fan motor."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Fan Frequency sits on the drive box, which is cabled up to the fan motor."
+            }
+          }
+        },
+        {
+          "id": "tower.makeup",
+          "check": "Make-up water feeds the basin, and an overflow or drain leaves it.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Make-up water feeds into the basin on the right side and an overflow/drain pipe leaves from the basin."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A make-up water line with a float valve and an overflow/drain line are both piped at the basin."
+            }
+          }
+        },
+        {
+          "id": "tower.values",
+          "check": "The values shown are physically consistent. Leaving condenser water is colder than entering.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "tower.fan_points",
+          "check": "The command, status and power points sit on the fan motor, its starter or its drive.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "CT-1 S/S and CT-1 Status sit on the fan motor assembly and Elec Power sits on the fan's VFD."
+            },
+            "opus": {
+              "verdict": "fail",
+              "why": "S/S and Status are anchored on the fan stack shroud, not on the fan motor, starter or VFD; only Elec Power sits on the drive."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 11,
+          "scored": 11,
+          "pct": 100.0
+        },
+        "opus": {
+          "passed": 10,
+          "scored": 11,
+          "pct": 90.9
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 2,
+      "shots": [
+        "reports/equipment3d/engineering/cooling_tower_hero.png",
+        "reports/equipment3d/engineering/cooling_tower_front.png",
+        "reports/equipment3d/engineering/cooling_tower_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 4,
+          "legibility": 4
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.028488,
+          "latency_s": 19.207,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.053924,
+          "latency_s": 15.929,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "pump": {
+      "viewer": "pump",
+      "title": "Circulating pump (end-suction or inline)",
+      "facts": [
+        "has:iso_valve",
+        "has:power",
+        "has:speed",
+        "has:status",
+        "medium=condenser_water",
+        "vfd"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "5 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "1 components with no source point, all marked assumed",
+            "assumed": [
+              "volute"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "All five points shown on the point cards match the source points list and no extra points are invented."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "All five cards (ISO Valve, ISO Valve OPEN, Status, Power, Frequency) match source points and none are invented."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Flow arrows on both the suction and discharge pipes point in the direction of flow into the suction and out of the discharge."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Suction arrows point into the pump and discharge arrows and particles run up the riser and out toward CH-1."
+            }
+          }
+        },
+        {
+          "id": "pump.suction_discharge",
+          "check": "Water enters at the suction, which is axial into the impeller eye on an end-suction pump, and leaves at the discharge, which comes off the volute. The pipes are connected that way round.",
+          "basis": "HI",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The suction pipe enters axially into the impeller eye and the discharge pipe leaves upward from the volute."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Suction enters axially into the impeller eye and discharge leaves the top of the volute."
+            }
+          }
+        },
+        {
+          "id": "pump.isolation",
+          "check": "Isolation valves are on the suction and on the discharge.",
+          "basis": "HI",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A manual isolation valve is on the suction pipe and an actuated isolation valve is on the discharge pipe."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A handle-operated valve is on the suction line and an actuated isolation valve is at the top of the discharge riser."
+            }
+          }
+        },
+        {
+          "id": "pump.check_valve",
+          "check": "A check valve is on the discharge, between the pump and the discharge isolation valve.",
+          "basis": "HI",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A check valve is installed on the vertical discharge pipe between the pump volute and the discharge isolation valve."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A disc-type check valve sits in the discharge riser between the volute and the discharge isolation valve."
+            }
+          }
+        },
+        {
+          "id": "pump.strainer",
+          "check": "A strainer or suction diffuser is on the suction side.",
+          "basis": "HI",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A Y-strainer is installed on the suction piping between the suction isolation valve and the pump."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A Y-strainer with an angled basket leg is on the suction line."
+            }
+          }
+        },
+        {
+          "id": "pump.motor",
+          "check": "The motor drives the pump through a coupling with a guard on a common base, or the pump is close-coupled to it.",
+          "basis": "HI",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The motor drives the pump through a coupling with an orange guard mounted on a common base."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The motor drives the pump through a coupling with an orange guard, on a common base."
+            }
+          }
+        },
+        {
+          "id": "pump.vfd",
+          "check": "The speed command sits on a variable frequency drive that is wired to the pump motor.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The frequency point sits on the VFD, which is wired via conduit to the pump motor terminal box."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The Frequency point sits on the VFD, which is cabled to the motor terminal box."
+            }
+          }
+        },
+        {
+          "id": "pump.dp",
+          "check": "The differential pressure point is shown measuring between two pipes (supply and return, or suction and discharge), not on a single pipe.",
+          "basis": "G36",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "pump.iso_point",
+          "check": "The isolation valve point sits on a valve on this pump's own piping.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Both isolation valve points sit on the actuated isolation valve on the pump discharge piping."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Both ISO valve cards point to the actuated valve on this pump's discharge riser."
+            }
+          }
+        },
+        {
+          "id": "pump.medium",
+          "check": "The pipes' colour and label match the medium the source names for this pump (chilled, hot or condenser water).",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The pipes are colored for condenser water and labeled Condenser water suction and Condenser water discharge."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Pipes are labelled condenser water suction and discharge, with consistent green-teal colouring."
+            }
+          }
+        },
+        {
+          "id": "pump.motor_points",
+          "check": "The command, status and power points sit on the motor, its starter or its drive.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The status and power points sit on the motor and the frequency point sits on the VFD, with no command point in the source."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Status and Power sit on the motor and Frequency sits on the VFD."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 13,
+          "scored": 13,
+          "pct": 100.0
+        },
+        "opus": {
+          "passed": 13,
+          "scored": 13,
+          "pct": 100.0
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 1,
+      "shots": [
+        "reports/equipment3d/engineering/pump_hero.png",
+        "reports/equipment3d/engineering/pump_front.png",
+        "reports/equipment3d/engineering/pump_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 4,
+          "legibility": 5
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.019255,
+          "latency_s": 11.419,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.04722,
+          "latency_s": 11.302,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "boiler": {
+      "viewer": "boiler",
+      "title": "Hot water boiler",
+      "facts": [
+        "has:enable",
+        "has:firing_rate",
+        "has:status"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "3 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "1 components with no source point, all marked assumed",
+            "assumed": [
+              "flue"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "All three point cards match the source points list and no unrequested points are shown."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The only cards are B-1 Fire Rate, Boiler 1 S/S and Boiler 1 Status, all from the source list; nothing is invented."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Flow arrows on the HW supply, HW return, and flue all point in the correct flow directions."
+            },
+            "opus": {
+              "verdict": "fail",
+              "why": "Supply, return and flue arrows run the right way, but the gas supply pipe to the burner has no flow arrows or particles."
+            }
+          }
+        },
+        {
+          "id": "boiler.water",
+          "check": "Hot water return (entering, cooler) goes into the boiler, and hot water supply (leaving, warmer) comes out of it, each on its own nozzle.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Cooler HW return enters its own right-hand nozzle and warmer HW supply leaves from its own left-hand nozzle."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "HW return enters on the rear top nozzle and HW supply leaves the front top nozzle to the building, each on its own nozzle."
+            }
+          }
+        },
+        {
+          "id": "boiler.temps",
+          "check": "The leaving hot water temperature sensor is on the supply (outlet) pipe, and the entering one is on the return (inlet) pipe.",
+          "basis": "G36",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "boiler.flue",
+          "check": "A flue or vent leaves the boiler's combustion side and runs to outdoors.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The flue rises from the boiler's combustion exhaust box to the outdoors cap."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A flue stack rises from the rear smoke box with a rain cap and is labelled to outdoors."
+            }
+          }
+        },
+        {
+          "id": "boiler.fuel",
+          "check": "A fuel supply (a gas train with shut-off valves and a regulator) feeds the burner.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A gas train with a pressure regulator and shut-off valves feeds directly into the burner."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A gas train with a regulator, shut-off valves and two safety shut-off valves feeds the burner."
+            }
+          }
+        },
+        {
+          "id": "boiler.relief",
+          "check": "A pressure relief valve is on the boiler (outlet side), and its discharge is piped down toward a drain.",
+          "basis": "ASME IV",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A pressure relief valve is mounted on the boiler outlet side with its discharge piped down to a floor drain."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The relief valve sits on top next to the supply nozzle, with its discharge piped down to a drain funnel."
+            }
+          }
+        },
+        {
+          "id": "boiler.isolation",
+          "check": "Isolation valves are on the boiler's supply and return connections.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Isolation valves with red handles are installed on both the supply and return nozzles."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Flanged isolation valves with handles are on both the supply and return nozzles."
+            }
+          }
+        },
+        {
+          "id": "boiler.firing_rate",
+          "check": "The firing rate point sits on the burner or its control.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The B-1 Fire Rate point card points directly to the burner control housing."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The B-1 Fire Rate card is anchored on the burner housing."
+            }
+          }
+        },
+        {
+          "id": "boiler.control_points",
+          "check": "The enable, status and setpoint points sit at the boiler's control panel or burner, not on a pipe.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Boiler 1 S/S and Boiler 1 Status are both anchored to the boiler's front control panel."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "S/S and Status are anchored at the boiler control panel; no setpoint is in the source and none is shown."
+            }
+          }
+        },
+        {
+          "id": "boiler.values",
+          "check": "The values shown are physically consistent. Leaving hot water is warmer than entering hot water.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 11,
+          "scored": 11,
+          "pct": 100.0
+        },
+        "opus": {
+          "passed": 10,
+          "scored": 11,
+          "pct": 90.9
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 2,
+      "shots": [
+        "reports/equipment3d/engineering/boiler_hero.png",
+        "reports/equipment3d/engineering/boiler_front.png",
+        "reports/equipment3d/engineering/boiler_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 5,
+          "legibility": 5
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.021636,
+          "latency_s": 14.002,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.046316,
+          "latency_s": 10.698,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "heat_exchanger": {
+      "viewer": "heat_exchanger",
+      "title": "Heat exchanger (water to water plate, or steam to hot water converter)",
+      "facts": [
+        "has:control_valve",
+        "primary=steam"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "2 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "2 components with no source point, all marked assumed",
+            "assumed": [
+              "control_panel",
+              "shell"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Point card shows 1/3 Steam Valve Signal and 2/3 Steam Valve Signal matching the source list."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The only cards are 1/3 and 2/3 Steam Valve Signal, both in the source list; no invented points."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Flow arrows on steam in, condensate, HW return, and HW supply all point in the correct flow directions."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Arrows show steam in toward the shell, condensate out away from it, HW return into the head and HW supply out."
+            }
+          }
+        },
+        {
+          "id": "hx.circuits",
+          "check": "The primary (heating source) and secondary (building hot water) fluids pass through separate circuits. Each side has its own inlet and outlet.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Primary steam/condensate shell circuit and secondary HW tube circuit are separate with their own inlets and outlets."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Steam passes through the shell and HW through the tube bundle and channel head, each with its own inlet and outlet."
+            }
+          }
+        },
+        {
+          "id": "hx.counterflow",
+          "check": "In a water-to-water exchanger the two fluids flow in opposite directions (counterflow).",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "hx.steam",
+          "check": "In a steam converter, steam enters at the top of the shell and condensate leaves at the bottom through a steam trap.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Steam enters at the top of the shell and condensate leaves at the bottom through a steam trap."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Steam enters at the shell top and condensate leaves at the bottom through an inline trap body on the condensate line."
+            }
+          }
+        },
+        {
+          "id": "hx.control_valve",
+          "check": "The control valve is on the primary (heating source) side, at its inlet.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The control valve is located on the primary steam inlet pipe."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The actuated brass valve is on the steam inlet line upstream of the shell."
+            }
+          }
+        },
+        {
+          "id": "hx.temps",
+          "check": "The secondary leaving water temperature sensor is on the secondary outlet pipe, and the entering one is on the secondary inlet pipe.",
+          "basis": "G36",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "hx.flow",
+          "check": "The secondary flow sensor is on the secondary water piping.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "hx.isolation",
+          "check": "Isolation valves are on the exchanger's connections.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Isolation valves are present on all four exchanger pipe connections."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Handled isolation valves are shown on the steam in, condensate, HW supply and HW return connections."
+            }
+          }
+        },
+        {
+          "id": "hx.values",
+          "check": "The values shown are physically consistent. Secondary leaving water is warmer than secondary entering water.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 8,
+          "scored": 8,
+          "pct": 100.0
+        },
+        "opus": {
+          "passed": 8,
+          "scored": 8,
+          "pct": 100.0
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 4,
+      "shots": [
+        "reports/equipment3d/engineering/heat_exchanger_hero.png",
+        "reports/equipment3d/engineering/heat_exchanger_front.png",
+        "reports/equipment3d/engineering/heat_exchanger_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 5,
+          "legibility": 5
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.014133,
+          "latency_s": 7.43,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.041348,
+          "latency_s": 10.278,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "fcu": {
+      "viewer": "fcu",
+      "title": "Fan coil unit (two-pipe or four-pipe)",
+      "facts": [
+        "cooling_coil",
+        "four_pipe",
+        "has:cooling_valve",
+        "has:discharge_temp",
+        "has:fan_cmd",
+        "has:fan_status",
+        "has:heating_valve",
+        "has:occ_cooling_sp",
+        "has:occ_heating_sp",
+        "has:zone_temp",
+        "heating_coil"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "8 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "3 components with no source point, all marked assumed",
+            "assumed": [
+              "controller",
+              "filter",
+              "return_grille"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "All eight point cards match the source points list and no unrequested points are shown."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "All eight cards match the source points, and there are no extra cards."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Airflow chevrons and pipe flow arrows on CHWS, CHWR, HWS, HWR, and condensate drain all point in the correct flow directions."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Air arrows run from return to supply. CHWS/HWS arrows point up into the coils, returns point down, and the condensate drain points down."
+            }
+          }
+        },
+        {
+          "id": "fcu.air_path",
+          "check": "Room air enters through a return grille, passes the filter, then the fan and the coil(s) in one air path, and leaves through a supply outlet back to the same room.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Air enters from the room through the return grille, passes the filter, fan, and coils in series, and exits via the supply outlet to the same space."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Air goes return grille \u2192 filter \u2192 fan \u2192 coils \u2192 supply duct, then discharges to the same zone."
+            }
+          }
+        },
+        {
+          "id": "fcu.filter_first",
+          "check": "The filter is upstream of the fan and of every coil.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The filter sits directly behind the return grille, upstream of the fan and both coils."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The X-ray shows the filter at the inlet, upstream of the fan and both coils."
+            }
+          }
+        },
+        {
+          "id": "fcu.drain_pan",
+          "check": "A drain pan sits under the cooling coil, with a condensate drain line leaving it.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A drain pan sits beneath the cooling coil with the condensate drain line leaving from the bottom."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A drain pan is labelled under the coil section, and a condensate drain line leaves it."
+            }
+          }
+        },
+        {
+          "id": "fcu.chw_valve",
+          "check": "The chilled water control valve is on the cooling coil's own piping, which has a chilled water supply and a return.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "FCU-1 Clg Valve Cmd is mounted on the cooling coil's blue CHWS and green CHWR piping."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The Clg Valve Cmd card is on the actuator on the blue CHWS line, which has a green return."
+            }
+          }
+        },
+        {
+          "id": "fcu.hw_valve",
+          "check": "The hot water control valve is on the heating coil's own piping, which has a hot water supply and a return.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "FCU-1 Htg Valve Cmd is mounted on the heating coil's red HWS and orange HWR piping."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The Htg Valve Cmd card is on the actuator on the red HWS line, which has an orange HWR return."
+            }
+          }
+        },
+        {
+          "id": "fcu.four_pipe",
+          "check": "A four-pipe unit has a chilled water coil and a hot water coil (or two separate circuits), each with its own supply and return pair. Four pipes in all.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Separate cooling and heating coils each have their own supply and return pipe pair, making four water pipes total."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "There are separate CHWS/CHWR and HWS/HWR pairs, four pipes in all plus the drain."
+            }
+          }
+        },
+        {
+          "id": "fcu.two_pipe",
+          "check": "A two-pipe unit has one coil with one supply and one return pipe.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "fcu.dat",
+          "check": "The discharge air temperature sensor is at the supply outlet, downstream of the fan and of every coil.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "FCU-1 DA Temp is located on the supply air duct downstream of the fan and both coils."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The DA Temp sensor is in the supply duct, downstream of the fan and both coils."
+            }
+          }
+        },
+        {
+          "id": "fcu.zone_temp",
+          "check": "The zone temperature sensor is in the room on a wall, or in the return air at the unit's inlet. It is not in the supply air.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "FCU-1 Zone Temp is located on the zone wall sensor in the room."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The Zone Temp point is on the wall sensor in the room."
+            }
+          }
+        },
+        {
+          "id": "fcu.fan_points",
+          "check": "The fan command and status points sit on the fan or its motor.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "FCU-1 Fan Cmd and FCU-1 Fan Status are attached directly to the fan wheel/motor."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The Fan Cmd/Status cards point to the fan wheel (visible in the X-ray)."
+            }
+          }
+        },
+        {
+          "id": "fcu.setpoints",
+          "check": "Setpoints and occupancy points sit at the unit's controller or the zone sensor, not on a pipe or coil.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "FCU-1 Occ Clg Setpoint and FCU-1 Occ Htg Setpoint are located on the zone wall sensor."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The occupied setpoints are on the wall zone sensor."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 14,
+          "scored": 14,
+          "pct": 100.0
+        },
+        "opus": {
+          "passed": 14,
+          "scored": 14,
+          "pct": 100.0
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 1,
+      "shots": [
+        "reports/equipment3d/engineering/fcu_hero.png",
+        "reports/equipment3d/engineering/fcu_front.png",
+        "reports/equipment3d/engineering/fcu_xray.png"
+      ],
+      "info": {
+        "opus": {
+          "realism": 4,
+          "legibility": 4
+        },
+        "hydrogen": {
+          "realism": 4,
+          "legibility": 5
+        }
+      },
+      "calls": {
+        "opus": {
+          "cost_usd": 0.056012,
+          "latency_s": 15.083,
+          "error": null,
+          "retried": "output is not valid JSON: Expecting ',' delimiter: line 1 column 1452 (char 1451)"
+        },
+        "hydrogen": {
+          "cost_usd": 0.032661,
+          "latency_s": 21.731,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "rtu": {
+      "viewer": "rtu",
+      "title": "Packaged rooftop unit",
+      "facts": [
+        "economizer",
+        "has:alarm",
+        "has:cooling_stage",
+        "has:economizer_damper",
+        "has:filter_status",
+        "has:heating_stage",
+        "has:mixed_temp",
+        "has:occupancy",
+        "has:outside_temp",
+        "has:return_temp",
+        "has:supply_fan_cmd",
+        "has:supply_fan_status",
+        "has:supply_temp",
+        "has:supply_temp_sp",
+        "has:zone_sp",
+        "has:zone_temp",
+        "heat=gas"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "18 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "5 components with no source point, all marked assumed",
+            "assumed": [
+              "condenser_coil",
+              "condenser_fan",
+              "economizer.ra_damper",
+              "evaporator_coil",
+              "supply_fan.vfd"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "All 18 cards match source points and none are invented."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "fail",
+              "why": "The yellow gas supply pipe entering the gas heat section has no flow arrow or moving particles."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "OA chevrons point inward, return arrow points up, supply arrow points down, and internal chevrons run toward the fan."
+            }
+          }
+        },
+        {
+          "id": "rtu.air_order",
+          "check": "Along the supply airflow the parts come in this order. First outside air (through the hood) and return air (up from the curb) meet in the mixing section, then the filters, then the evaporator (cooling) coil, then the supply fan and the heating section, then the supply air down into the curb. The heating section is downstream of the cooling coil.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "X-ray shows hood/damper, then filter, DX coil, fan, gas heat, then supply drop, with heat downstream of the coil."
+            }
+          }
+        },
+        {
+          "id": "rtu.curb",
+          "check": "The supply and return openings go down through the roof curb to the building's ducts. They are side by side and separate.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Separate return and supply openings sit side by side and go down through the roof to ducts."
+            }
+          }
+        },
+        {
+          "id": "rtu.condensing",
+          "check": "The condenser coils, condenser fans and compressors are in a separate condensing section, out of the supply airstream, and the condenser fans discharge upward.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Condenser coil, compressor and top-mounted fans are in a separate end section out of the airstream."
+            }
+          }
+        },
+        {
+          "id": "rtu.economizer",
+          "check": "The economizer's outside air damper is behind the outside air hood, and its return air damper sits between the return opening and the mixing section.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "OA damper is just behind the hood and the RA damper is at the return opening below the mixing section."
+            }
+          }
+        },
+        {
+          "id": "rtu.oat",
+          "check": "The outside air temperature sensor is at the outside air hood or outdoors.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "OAT sensor is on the outside air hood."
+            }
+          }
+        },
+        {
+          "id": "rtu.rat",
+          "check": "The return air temperature sensor is in the return air path, before the mixing section.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "RAT sensor is in the return duct before mixing."
+            }
+          }
+        },
+        {
+          "id": "rtu.mat",
+          "check": "The mixed air temperature sensor is downstream of the dampers and upstream of the cooling coil.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "fail",
+              "why": "In the X-ray view, RTU-1 Mixed Air Temp points to the outside air damper rather than downstream of the dampers in the mixed air section."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "MAT sensor is after the dampers and ahead of the DX coil."
+            }
+          }
+        },
+        {
+          "id": "rtu.dat",
+          "check": "The supply air temperature sensor is downstream of the fan, the cooling coil and the heating section, in the supply air.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "SAT sensor is in the supply duct below the unit, downstream of fan, coil and heat."
+            }
+          }
+        },
+        {
+          "id": "rtu.static",
+          "check": "The supply duct static pressure sensor is in the supply duct, downstream of the fan.",
+          "basis": "G36",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "rtu.gas_heat",
+          "check": "The gas heat section has a flue or vent outlet and a gas connection.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Flue outlet and gas supply pipe with shutoff are shown at the gas heat section."
+            }
+          }
+        },
+        {
+          "id": "rtu.disconnect",
+          "check": "A disconnect is mounted at the unit and fed by an electrical supply.",
+          "basis": "NEC",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Disconnect is on the unit with a power feed conduit rising to it."
+            }
+          }
+        },
+        {
+          "id": "rtu.zone_temp",
+          "check": "The zone temperature sensor is in the zone below, on a wall, not on the unit.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Zone sensor is on a wall in the zone below the roof."
+            }
+          }
+        },
+        {
+          "id": "rtu.stage_points",
+          "check": "The cooling stage points sit on the compressors or the condensing section, and the heating stage points on the heating section.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "the judge gave no answer for this check"
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Cooling stage cards are on the compressor/condensing section and the heating stage card is on the gas heat section."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 14,
+          "scored": 16,
+          "pct": 87.5
+        },
+        "opus": {
+          "passed": 16,
+          "scored": 16,
+          "pct": 100.0
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 1,
+      "shots": [
+        "reports/equipment3d/engineering/rtu_hero.png",
+        "reports/equipment3d/engineering/rtu_front.png",
+        "reports/equipment3d/engineering/rtu_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 4,
+          "legibility": 4
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.064845,
+          "latency_s": 49.332,
+          "error": null,
+          "retried": "Gemini 4 Hydrogen hit max_tokens (16000); the answer is cut off"
+        },
+        "opus": {
+          "cost_usd": 0.060568,
+          "latency_s": 15.947,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "rvav": {
+      "viewer": "rvav",
+      "title": "VAV terminal unit with reheat (electric or hot water, possibly fan-powered)",
+      "facts": [
+        "electric",
+        "fan_powered",
+        "has:airflow",
+        "has:airflow_sp",
+        "has:damper",
+        "has:discharge_temp",
+        "has:fan_cmd",
+        "has:fan_status",
+        "has:occ_cooling_sp",
+        "has:occ_heating_sp",
+        "has:occupancy",
+        "has:reheat_cmd",
+        "has:reheat_enable",
+        "has:setpoint_adjust",
+        "has:unocc_cooling_sp",
+        "has:unocc_heating_sp",
+        "has:zone_temp",
+        "reheat"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "15 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "4 components with no source point, all marked assumed",
+            "assumed": [
+              "box",
+              "heater_box",
+              "heater_box.airflow_switch",
+              "plenum_inlet"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Every visible point card names a point from the source list."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "All visible cards (SA-F, DPR-O, SAFLOW-SP, FAN-C, FAN-S, HTG-E, HTG-O, DA-T, OCC-CLG-SP, OCC-HTG-SP, OCC-SCHEDULE) are source points; none is invented."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "All flow arrows on the primary inlet, plenum inlet, box, discharge duct, and diffuser point in the correct direction of airflow."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Arrows run from the AHU duct through the box and discharge duct, then down into the zone, with a down chevron at the plenum inlet."
+            }
+          }
+        },
+        {
+          "id": "rvav.order",
+          "check": "Along the airflow the parts come in this order. First the supply duct from the air handler, then the inlet with its airflow sensor, then the damper, then the box, then the reheat coil or electric heater, then the discharge duct, then the diffuser into the zone.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Components appear in exact sequence from supply duct and inlet with flow sensor, to damper, fan box, electric heater, discharge duct, and diffuser."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Supply duct, inlet with flow sensor, damper, box, electric heater, discharge duct and diffuser into the zone appear in that order."
+            }
+          }
+        },
+        {
+          "id": "rvav.inlet_from_supply",
+          "check": "The box inlet is connected to a supply air duct (from the air handler), not to a return.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The box inlet connects to the supply duct labeled Primary air from AHU01."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The inlet is labeled 'Primary air \u00b7 from AHU01'."
+            }
+          }
+        },
+        {
+          "id": "rvav.flow_sensor",
+          "check": "The airflow sensor (flow cross or pitot ring) is in the inlet, upstream of the damper.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The flow cross sensor with SA-F is mounted in the inlet duct upstream of the damper."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The SA-F flow sensor sits in the inlet duct upstream of the damper blade (Image 3)."
+            }
+          }
+        },
+        {
+          "id": "rvav.damper",
+          "check": "The damper actuator is on the damper's shaft at the box inlet, and the damper point sits on it.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The damper actuator with DPR-O is mounted on the damper shaft at the box inlet."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The actuator is on the damper shaft at the box inlet, and DPR-O points to it."
+            }
+          }
+        },
+        {
+          "id": "rvav.heater_place",
+          "check": "The reheat coil or electric heater is on the box's discharge, downstream of the damper.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The electric duct heater is installed on the box discharge downstream of the damper."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The electric duct heater is on the box discharge, downstream of the damper."
+            }
+          }
+        },
+        {
+          "id": "rvav.hw_valve",
+          "check": "The hot water reheat valve is on the reheat coil's own piping. The coil has a hot water supply and a return, running back to hot water mains.",
+          "basis": "G36",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "rvav.electric_power",
+          "check": "The electric heater has its own power feed and a control panel with a disconnect and a contactor or SCR. The disconnect is at the heater.",
+          "basis": "NEC",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The heater has a dedicated power feed to its control panel with a disconnect switch and internal contactor."
+            },
+            "opus": {
+              "verdict": "fail",
+              "why": "A power feed and disconnect are labeled at the heater, but no contactor or SCR can be identified in the heater panel."
+            }
+          }
+        },
+        {
+          "id": "rvav.electric_interlock",
+          "check": "The electric heater has an airflow proving switch or interlock in the airstream, so it can heat only while air flows.",
+          "basis": "NEC",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "An airflow proving switch is mounted on the airstream at the electric duct heater."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "An airflow switch is shown and labeled at the heater in the airstream."
+            }
+          }
+        },
+        {
+          "id": "rvav.reheat_cmd",
+          "check": "The reheat command or enable point sits on the heater, its control panel or its valve.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "HTG-E and HTG-O point directly to the electric duct heater control panel."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "HTG-E and HTG-O point to the heater control panel."
+            }
+          }
+        },
+        {
+          "id": "rvav.dat",
+          "check": "The discharge air temperature sensor is downstream of the reheat coil or heater, in the discharge duct.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "DA-T is mounted on the discharge duct downstream of the electric duct heater."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The DA-T sensor is on the discharge duct downstream of the heater."
+            }
+          }
+        },
+        {
+          "id": "rvav.zone_temp",
+          "check": "The zone temperature sensor is in the zone the box serves, on a wall below the ceiling. It is not on the box or in a duct.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The zone sensor is mounted on the zone wall below the ceiling grid."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The zone sensor is on the zone wall below the ceiling, not on the box or duct."
+            }
+          }
+        },
+        {
+          "id": "rvav.setpoints",
+          "check": "Setpoints and occupancy points sit at the box controller or the zone sensor, not on a duct, coil or damper.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "SAFLOW-SP sits on the box controller and the zone setpoints and occupancy points sit on the zone wall sensor."
+            },
+            "opus": {
+              "verdict": "fail",
+              "why": "The OCC setpoint and schedule card leaders end on the ceiling grid (Image 2), not on the zone sensor or the box controller."
+            }
+          }
+        },
+        {
+          "id": "rvav.fan_powered",
+          "check": "A fan-powered box's fan draws plenum air through its own inlet. A series fan is downstream of the primary damper. A parallel fan sits beside it and has a backdraft damper.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The series fan is downstream of the primary damper and draws plenum air through its dedicated plenum inlet."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The plenum inlet on the box draws ceiling-plenum air downstream of the primary damper, consistent with a series fan box."
+            }
+          }
+        },
+        {
+          "id": "rvav.zone",
+          "check": "The diffuser discharges into the zone the box serves, below the ceiling line, and the zone is drawn as separate from the ceiling plenum above.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The diffuser discharges below the ceiling tile grid into the zone separated from the ceiling plenum above."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The diffuser discharges downward into a zone drawn below and separate from the ceiling plenum."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 17,
+          "scored": 17,
+          "pct": 100.0
+        },
+        "opus": {
+          "passed": 15,
+          "scored": 17,
+          "pct": 88.2
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 1,
+      "shots": [
+        "reports/equipment3d/engineering/rvav_hero.png",
+        "reports/equipment3d/engineering/rvav_front.png",
+        "reports/equipment3d/engineering/rvav_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 5,
+          "legibility": 5
+        },
+        "opus": {
+          "realism": 3,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.027999,
+          "latency_s": 17.949,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.066596,
+          "latency_s": 17.689,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "split_system": {
+      "viewer": "split_system",
+      "title": "Split system (indoor unit and outdoor condensing unit)",
+      "facts": [
+        "has:fault",
+        "has:mode",
+        "has:status",
+        "has:zone_temp"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "4 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "3 components with no source point, all marked assumed",
+            "assumed": [
+              "gateway",
+              "outdoor_unit.compressor",
+              "refrigerant_lines"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "All four point cards (ZN-T, MODE, RUN-S, FLT-A) match the source points list and no extra points are shown."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Cards show only ZN-T, MODE, RUN-S and FLT-A, all of which are in the source list."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "fail",
+              "why": "Flow arrows or moving particles are missing on the liquid line and condensate drain pipe."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The suction arrow points toward the outdoor unit and the liquid arrow toward the indoor unit; condensate and air particles move the right way."
+            }
+          }
+        },
+        {
+          "id": "split.two_units",
+          "check": "The indoor unit is inside the conditioned space (or its plenum), and the outdoor condensing unit is outside. A wall or roof separates them.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The indoor unit is inside the conditioned space and the outdoor unit is outside, separated by a wall."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The indoor unit is on the inside face of the wall and the condensing unit sits on an outside pad, with the wall between them."
+            }
+          }
+        },
+        {
+          "id": "split.lineset",
+          "check": "Two refrigerant lines run between the indoor and outdoor units, a larger suction (vapour) line and a smaller liquid line, through the wall or roof.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A larger suction line and a smaller liquid line run between the indoor and outdoor units through the wall."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A larger insulated suction line and a smaller copper liquid line run through the wall between the units."
+            }
+          }
+        },
+        {
+          "id": "split.insulation",
+          "check": "The suction line is insulated.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The suction line is covered with grey insulation and labeled as insulated."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The suction line is drawn insulated and labelled 'Suction \u00b7 insulated'."
+            }
+          }
+        },
+        {
+          "id": "split.drain",
+          "check": "The indoor unit has a condensate drain line leaving it.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A condensate drain line leaves the indoor unit and exits through the wall."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A condensate drain line leaves the indoor unit pan and runs out with the lineset."
+            }
+          }
+        },
+        {
+          "id": "split.outdoor_air",
+          "check": "The outdoor unit has free air to its coil, and its fan discharge is not blocked.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The outdoor unit sits in open air with unobstructed coil intake and fan discharge."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The outdoor unit stands clear of the wall and its front fan discharge is unobstructed."
+            }
+          }
+        },
+        {
+          "id": "split.power",
+          "check": "The outdoor unit has a power feed and a disconnect within sight of it.",
+          "basis": "NEC",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A power feed and electrical disconnect box are mounted right beside the outdoor unit within sight."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A disconnect with a power feed is mounted on the wall right beside the outdoor unit."
+            }
+          }
+        },
+        {
+          "id": "split.ducted",
+          "check": "The ducted indoor unit has a supply duct and a return.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "split.zone_temp",
+          "check": "The zone temperature sensor or thermostat is on a wall in the room the unit serves.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The ZN-T zone temperature sensor sits on the zone controller mounted on the inside wall."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "ZN-T is on the zone controller on the inside wall of the served room."
+            }
+          }
+        },
+        {
+          "id": "split.control_points",
+          "check": "The status, mode, fan speed and fault points sit on the indoor unit, its controller or the outdoor unit, not on a pipe.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "MODE and RUN-S sit on the indoor unit and FLT-A sits on the outdoor unit, with none placed on a pipe."
+            },
+            "opus": {
+              "verdict": "fail",
+              "why": "In the X-ray view (Image 3) the MODE and RUN-S anchors float near the wall, away from the exploded indoor unit, and FLT-A anchors on the disconnect box rather than the outdoor unit."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 11,
+          "scored": 12,
+          "pct": 91.7
+        },
+        "opus": {
+          "passed": 11,
+          "scored": 12,
+          "pct": 91.7
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 1,
+      "shots": [
+        "reports/equipment3d/engineering/split_system_hero.png",
+        "reports/equipment3d/engineering/split_system_front.png",
+        "reports/equipment3d/engineering/split_system_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 4,
+          "legibility": 5
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.038081,
+          "latency_s": 26.269,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.051128,
+          "latency_s": 13.625,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "unit_heater": {
+      "viewer": "unit_heater",
+      "title": "Unit heater (hot water or electric)",
+      "facts": [
+        "electric"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "0 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "6 components with no source point, all marked assumed",
+            "assumed": [
+              "controller",
+              "fan",
+              "heater",
+              "heater.valve",
+              "louvers",
+              "thermostat"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "No BAS point cards are shown in the drawing, matching the empty source points list."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The source has no points, and no point cards are shown; the labels (Room air, Warm air, Thermostat, Disconnect, Electric heat) are component and flow tags only."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Room air arrows enter the rear fan and warm air arrows pass over the elements and exit through the front louvers."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Blue intake chevrons point into the fan side and orange discharge chevrons point out from the louvers; no arrow runs backwards."
+            }
+          }
+        },
+        {
+          "id": "uh.air_path",
+          "check": "Room air is drawn in at the back (fan side), passes over the coil or elements, and is discharged through the front louvers, aimed down toward the occupied zone.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Room air enters the fan at the back, passes over the internal electric heating elements, and discharges downward through the front louvers."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Air enters at the rear fan, passes the electric elements (visible in the X-ray) and leaves through the downward-angled front louvers."
+            }
+          }
+        },
+        {
+          "id": "uh.mount",
+          "check": "The heater is hung high, on a wall or from the structure, above head height.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The heater is suspended high from the overhead slab by hanger rods well above head height."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The unit hangs from structure on rods near the ceiling, high on the wall and well above the thermostat."
+            }
+          }
+        },
+        {
+          "id": "uh.hot_water",
+          "check": "The hot water coil has a hot water supply and a return pipe, and the control valve sits on that piping.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "uh.electric",
+          "check": "The electric heater has a power feed and a disconnect at the heater.",
+          "basis": "NEC",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A power conduit feeds a wall-mounted disconnect switch near the unit, with conduit continuing into the heater junction box."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A conduit feed runs from above to a wall disconnect beside the heater, with conduit continuing to the unit."
+            }
+          }
+        },
+        {
+          "id": "uh.zone_temp",
+          "check": "The thermostat or zone temperature sensor is on a wall in the heated space, at about 1.5 m, not on the heater.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "uh.dat",
+          "check": "The discharge air temperature sensor is at the discharge louvers.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "uh.fan_points",
+          "check": "The fan command and status points sit on the fan or its motor.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "uh.heat_points",
+          "check": "The heat command, enable and valve points sit on the heater's valve, its elements or its control.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "not applicable"
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 7,
+          "scored": 7,
+          "pct": 100.0
+        },
+        "opus": {
+          "passed": 7,
+          "scored": 7,
+          "pct": 100.0
+        }
+      },
+      "per_source": 0,
+      "not_applicable": 5,
+      "shots": [
+        "reports/equipment3d/engineering/unit_heater_hero.png",
+        "reports/equipment3d/engineering/unit_heater_front.png",
+        "reports/equipment3d/engineering/unit_heater_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 4,
+          "legibility": 5
+        },
+        "opus": {
+          "realism": 3,
+          "legibility": 4
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.013657,
+          "latency_s": 6.51,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.038988,
+          "latency_s": 8.874,
+          "error": null,
+          "retried": null
+        }
+      }
+    },
+    "plant": {
+      "viewer": "plant",
+      "title": "Chilled water plant (with its air side)",
+      "facts": [
+        "chiller:air_cooled",
+        "unit:ahu",
+        "unit:chiller",
+        "unit:pump"
+      ],
+      "items": [
+        {
+          "id": "trace.points",
+          "check": "Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "93 points, each with source file, row or path and method"
+          }
+        },
+        {
+          "id": "trace.assumed",
+          "check": "Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).",
+          "basis": "TYP",
+          "how": "data",
+          "status": "scored",
+          "data": {
+            "verdict": "pass",
+            "why": "11 components with no source point, all marked assumed",
+            "assumed": [
+              "bypass_valve",
+              "unit:AHU1/mixing_box.ra_damper",
+              "unit:AHU1/pre_filter",
+              "unit:CH1A/compressor",
+              "unit:CH1A/expansion_valve",
+              "unit:CH1A/starter",
+              "unit:CH1B/compressor",
+              "unit:CH1B/expansion_valve",
+              "unit:CH1B/starter",
+              "unit:CWP1/volute",
+              "unit:CWP2/volute"
+            ]
+          }
+        },
+        {
+          "id": "trace.labels",
+          "check": "Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "All visible point cards (CH-LEAD, CWP-LEAD, LAG-OFF-SP, CWS-T, CW-F, CWR-T, CHWR-T, CHWS-T) and equipment tags match the source points list."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Visible point cards (CWS-T, CW-F, CWR-T, CH-LEAD, CWP-LEAD, LAG-OFF-SP, CHWR-/CHWS- at the AHU) are all source points; no invented point card is seen."
+            }
+          }
+        },
+        {
+          "id": "flow.arrows",
+          "check": "Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Flow arrows on all chilled water pipes and air ducts point in the correct direction of flow without missing or reversed paths."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Supply-header arrows run from the chillers toward AHU01, and return-main arrows run back toward the pumps; no reversed or missing main-path arrow is seen."
+            }
+          }
+        },
+        {
+          "id": "plant.chw_loop",
+          "check": "Chilled water leaves the chillers' evaporators, goes into the supply header, then to the loads (the air handler coils), then back through the return header to the pumps and chillers. It is one closed loop.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Chilled water forms one closed loop from the chiller evaporators through the supply header to AHU01 and back via the return header and pumps to the chillers."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Chiller risers feed the blue supply header to the AHU01 coil, and the green return comes back through the pumps into the chillers as one closed loop."
+            }
+          }
+        },
+        {
+          "id": "plant.headers",
+          "check": "The supply and return headers are separate pipes, and every chiller is connected to both.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Supply and return headers are separate pipes and both CH01a and CH01b connect to both."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The blue supply header and green return header are separate pipes, and both CH01a and CH01b tie into each."
+            }
+          }
+        },
+        {
+          "id": "plant.pumps",
+          "check": "The chilled water pumps are in the loop. Their suction comes from the return side and their discharge goes to the chillers (pump-into-chiller) or to the supply.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Pumps CWP01 and CWP02 draw from the chilled water return header and discharge into the chillers in a pump-into-chiller arrangement."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "CWP01 and CWP02 draw from the green return main and discharge into the chillers (pump-into-chiller)."
+            }
+          }
+        },
+        {
+          "id": "plant.check_valves",
+          "check": "Each pump in a parallel set has a check valve on its discharge.",
+          "basis": "HI",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Both parallel pumps CWP01 and CWP02 have a check valve on their discharge."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "A check valve is labelled on the discharge of each of the two pumps."
+            }
+          }
+        },
+        {
+          "id": "plant.isolation",
+          "check": "Each chiller and each pump can be isolated, with valves on its branch connections.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Both chillers and both pumps have isolation valves on their supply and return or suction and discharge branch connections."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Iso and isolation valve labels are shown on the branch connections of both chillers and both pumps."
+            }
+          }
+        },
+        {
+          "id": "plant.expansion",
+          "check": "An expansion tank and an air separator are on the closed loop, with the expansion tank connected near the pumps' suction.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "An air separator is inline on the return header and an expansion tank connects to it near the pump suction."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The air separator and expansion tank sit on the return main upstream of the pump suction."
+            }
+          }
+        },
+        {
+          "id": "plant.bypass",
+          "check": "A minimum-flow bypass with a valve, or a decoupler pipe, connects the supply and return headers.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "A bypass pipe with a valve connects the chilled water supply header to the return header."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "An assumed bypass pipe with a valve connects the supply header down to the return main."
+            }
+          }
+        },
+        {
+          "id": "plant.air_cooled",
+          "check": "The air-cooled chillers are outdoors with free air to their condenser coils, and chilled water piping runs from them to the plant.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "Both air-cooled chillers CH01a and CH01b are located outdoors with free air to their condensers and chilled water piping running indoors to the plant."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The chillers are labelled as being in the outdoor equipment yard (air-cooled), have open condenser fans on top, and CHW piping runs from them to the plant."
+            }
+          }
+        },
+        {
+          "id": "plant.condenser_loop",
+          "check": "The water-cooled chillers have a condenser water loop to a cooling tower, with condenser water pumps.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "plant.temps",
+          "check": "The plant's chilled water supply and return temperature sensors are on the supply and return headers or common pipes, not on a single chiller's branch.",
+          "basis": "G36",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "CWS-T is on the common supply header downstream of both chillers and CWR-T is on the common return header upstream of the pumps."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "CWS-T is on the common supply header and CWR-T is on the common return main, not on a single chiller branch."
+            }
+          }
+        },
+        {
+          "id": "plant.dp",
+          "check": "The chilled water differential pressure sensor measures between supply and return, either across the headers or remote at the loads.",
+          "basis": "G36",
+          "how": "render",
+          "status": "per source",
+          "per_source": {
+            "reason": "The source has no chilled water differential pressure point, so there is no sensor to place. Drawing one would invent a point; the plant's pumps are commanded lead/lag (CWP-LEAD) with flow staging (LAG-ON-SP, LAG-OFF-SP), not on a DP setpoint.",
+            "evidence": "Troop D controls submittal (4_controls_submittal.pdf): the plant's points are CH-LEAD, CW-F, CWP-LEAD, CWR-T, CWS-T, LAG-OFF-SP and LAG-ON-SP; the chillers (CH01a, CH01b) and pumps (CWP01, CWP02) carry no differential pressure point either. The only DP point in the system is AHU01 FLT-DP, the filter's, on the air side."
+          }
+        },
+        {
+          "id": "plant.ahu_coil",
+          "check": "The air handler's cooling coil is connected to the chilled water supply and to the return.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "pass",
+              "why": "The cooling coil in AHU01 is connected to both the chilled water supply drop and the chilled water return header."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "The AHU01 cooling coil has a blue supply drop and a green return connection, with CHWR/CHWS cards."
+            }
+          }
+        },
+        {
+          "id": "plant.hw_loop",
+          "check": "The boilers have their own hot water loop, separate from the chilled water loop, with its own pumps.",
+          "basis": "HB-SE",
+          "how": "render",
+          "status": "not applicable"
+        },
+        {
+          "id": "plant.services",
+          "check": "Each pipe's colour and label match its service (chilled water supply or return, hot water supply or return, condenser water), and supply is not swapped with return anywhere.",
+          "basis": "TYP",
+          "how": "render",
+          "status": "scored",
+          "verdicts": {
+            "hydrogen": {
+              "verdict": "fail",
+              "why": "The pump discharge header behind CWP01 and CWP02 is colored blue (chilled water supply) even though it carries return water into the chillers' green return header."
+            },
+            "opus": {
+              "verdict": "pass",
+              "why": "Blue is used for CHW supply and green for CHW return consistently, matching the legend, with no swap seen."
+            }
+          }
+        }
+      ],
+      "scores": {
+        "hydrogen": {
+          "passed": 14,
+          "scored": 15,
+          "pct": 93.3
+        },
+        "opus": {
+          "passed": 15,
+          "scored": 15,
+          "pct": 100.0
+        }
+      },
+      "per_source": 1,
+      "not_applicable": 2,
+      "shots": [
+        "reports/equipment3d/engineering/plant_hero.png",
+        "reports/equipment3d/engineering/plant_air.png",
+        "reports/equipment3d/engineering/plant_xray.png"
+      ],
+      "info": {
+        "hydrogen": {
+          "realism": 5,
+          "legibility": 4
+        },
+        "opus": {
+          "realism": 4,
+          "legibility": 3
+        }
+      },
+      "calls": {
+        "hydrogen": {
+          "cost_usd": 0.092653,
+          "latency_s": 71.18,
+          "error": null,
+          "retried": null
+        },
+        "opus": {
+          "cost_usd": 0.064096,
+          "latency_s": 15.554,
+          "error": null,
+          "retried": null
+        }
+      }
+    }
+  },
+  "summary": {
+    "hydrogen": {
+      "lowest_pct": 87.5,
+      "mean_pct": 97.4,
+      "at_floor": 15,
+      "viewers": 15,
+      "below": []
+    },
+    "opus": {
+      "lowest_pct": 88.2,
+      "mean_pct": 95.2,
+      "at_floor": 15,
+      "viewers": 15,
+      "below": []
+    }
+  },
+  "before": {
+    "date": "2026-11-30",
+    "summary": {
+      "hydrogen": {
+        "lowest_pct": 62.5,
+        "mean_pct": 73.5,
+        "at_floor": 2,
+        "viewers": 15,
+        "below": [
+          "ahu",
+          "boiler",
+          "chiller",
+          "cooling_tower",
+          "exhaust_fan",
+          "heat_exchanger",
+          "meter",
+          "pump",
+          "rtu",
+          "rvav",
+          "split_system",
+          "unit_heater",
+          "vav"
+        ]
+      },
+      "opus": {
+        "lowest_pct": 50.0,
+        "mean_pct": 72.6,
+        "at_floor": 4,
+        "viewers": 15,
+        "below": [
+          "ahu",
+          "boiler",
+          "chiller",
+          "cooling_tower",
+          "fcu",
+          "heat_exchanger",
+          "meter",
+          "plant",
+          "rtu",
+          "rvav",
+          "split_system"
+        ]
+      }
+    },
+    "per_viewer": {
+      "ahu": {
+        "hydrogen": 75.0,
+        "opus": 65.0
+      },
+      "vav": {
+        "hydrogen": 78.6,
+        "opus": 85.7
+      },
+      "exhaust_fan": {
+        "hydrogen": 66.7,
+        "opus": 88.9
+      },
+      "meter": {
+        "hydrogen": 66.7,
+        "opus": 66.7
+      },
+      "chiller": {
+        "hydrogen": 81.2,
+        "opus": 75.0
+      },
+      "cooling_tower": {
+        "hydrogen": 81.8,
+        "opus": 81.8
+      },
+      "pump": {
+        "hydrogen": 69.2,
+        "opus": 92.3
+      },
+      "boiler": {
+        "hydrogen": 63.6,
+        "opus": 63.6
+      },
+      "heat_exchanger": {
+        "hydrogen": 62.5,
+        "opus": 62.5
+      },
+      "fcu": {
+        "hydrogen": 85.7,
+        "opus": 64.3
+      },
+      "rtu": {
+        "hydrogen": 68.8,
+        "opus": 68.8
+      },
+      "rvav": {
+        "hydrogen": 76.5,
+        "opus": 82.4
+      },
+      "split_system": {
+        "hydrogen": 66.7,
+        "opus": 50.0
+      },
+      "unit_heater": {
+        "hydrogen": 71.4,
+        "opus": 85.7
+      },
+      "plant": {
+        "hydrogen": 87.5,
+        "opus": 56.2
+      }
+    }
+  }
+}

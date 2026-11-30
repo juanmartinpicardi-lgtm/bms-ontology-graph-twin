@@ -32,7 +32,9 @@ const FCU = (() => {
     add("return_grille", rg);
     const flt = Parts.pleatedFilter(BH - 0.12, D - 0.12, { depth: 0.08, pitch: 0.05 });
     flt.position.set(0.18, yc, 0);
+    flt.userData.functional = true;  // solid in X-ray: the filter's place before the fan is the point
     add("filter", flt);
+    label("Filter", V(0.18, yb + 0.12, 0.3), "note");
     stream("return", [V(-1.4, yc, 0.2), V(0.1, yc, 0.2)], { size: 0.5, spacing: 0.32, groups: 2, gap: 0.11 });
     label("Return air", V(-0.9, yb + 0.3, 0.3));
 
@@ -56,7 +58,9 @@ const FCU = (() => {
     for (const z of [-D / 2 + 0.06, D / 2 - 0.08]) pan.add(box(V(px0, py, z), V(px1, py + 0.07, z + 0.02), SS));
     for (const x of [px0, px1 - 0.02]) pan.add(box(V(x, py, -D / 2 + 0.06), V(x + 0.02, py + 0.07, D / 2 - 0.06), SS));
     pan.name = "drain_pan";
+    pan.userData.functional = true;
     K.group.add(pan);
+    label("Drain pan", V(px1 - 0.25, ya - 0.06, D / 2 + 0.05), "note");
     // drain nipple out of the pan's low corner, under the cooling coil, then the trap
     const xdr = px0 + 0.05;
     const nip = Parts.mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 12), SS);
@@ -84,7 +88,7 @@ const FCU = (() => {
         // out in front of the unit, then down the risers to the floor below (they carry on through it)
         const run = [e.clone(), V(e.x, y, e.z), V(e.x, y, zOut), V(e.x, 0, zOut)];
         const ret = side === "return", col = ret ? Parts.RETURN[medium] : undefined;
-        K.group.add(Parts.pipeRun(run, medium, 0.03, { color: col }));
+        K.group.add(Parts.pipeRun(ret ? run : run.slice().reverse(), medium, 0.03, { color: col }));  // arrows with the flow: supply up into the coil
         const iv = Parts.isoValve(0.03);  // isolation (and balancing on the return) on each line
         iv.rotation.y = Math.PI / 2; iv.position.set(e.x, y, zOut - 0.3);
         K.group.add(iv);

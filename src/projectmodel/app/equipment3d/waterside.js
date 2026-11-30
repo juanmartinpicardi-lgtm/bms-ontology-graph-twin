@@ -146,6 +146,24 @@ const CoolingTower = (() => {
       }
     }
     add("drift_eliminator", de);
+    // make-up water into the basin through a float valve, and the overflow and drain out of it to the floor drain
+    {
+      const DOM = { color: 0x5aa469, flanges: false };
+      const mk = [V(W / 2 + 1.2, 0.05, Dd / 2 - 0.3), V(W / 2 + 1.2, y0 + 0.28, Dd / 2 - 0.3), V(W / 2 - 0.25, y0 + 0.28, Dd / 2 - 0.3)];
+      K.group.add(Parts.pipeRun(mk, "domestic_water", 0.03, DOM));
+      const fv = new THREE.Group();  // float valve: the ball on its arm on the water surface
+      fv.add(Parts.mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.1, 12), C.brass).rotateZ(Math.PI / 2));
+      fv.add(Parts.mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 6), MAT.trim).rotateZ(Math.PI / 2).translateY(0.15));
+      fv.add(Parts.mesh(new THREE.SphereGeometry(0.07, 14, 10), MAT.duct).translateX(-0.3).translateY(0.02));
+      fv.position.set(W / 2 - 0.3, y0 + 0.3, Dd / 2 - 0.3);
+      fv.userData.functional = true;
+      K.group.add(fv);
+      label("Make-up water · float valve", V(W / 2 + 1.25, y0 + 0.62, Dd / 2 - 0.2), "note");
+      const DR = { color: 0x7f868e, flanges: false };
+      K.group.add(Parts.pipeRun([V(W / 2 - 0.5, y0 + 0.3, -Dd / 2 + 0.3), V(W / 2 - 0.5, 0.15, -Dd / 2 + 0.3), V(W / 2 + 0.9, 0.15, -Dd / 2 + 0.3), V(W / 2 + 0.9, 0.02, -Dd / 2 + 0.3)], "drain", 0.04, DR));  // overflow standpipe
+      K.group.add(Parts.pipeRun([V(0.2, y0, -Dd / 2 + 0.3), V(0.2, 0.08, -Dd / 2 + 0.3), V(W / 2 + 0.9, 0.08, -Dd / 2 + 0.3)], "drain", 0.035, DR));  // basin drain
+      label("Overflow · drain", V(W / 2 + 1.0, 0.45, -Dd / 2 + 0.3), "note");
+    }
     navLabel("CW from chillers", null, V(W / 2 + 1.4, y1 - 0.05, 0));
     navLabel("CW to chillers", null, V(-W / 2 - 1.4, y0 + 0.55, 0.4));
 
@@ -277,6 +295,14 @@ const HeatExchanger = (() => {
       cv = st;
     }
     add("primary_in_pipe.valve", onPipe("primary_in_pipe", 0.7, cv));
+    // isolation valves on all four connections, out past the control valve and the trap
+    for (const [name, r, at] of [["primary_in_pipe", steam ? 0.1 : 0.07, 0.92], ["primary_out_pipe", steam ? 0.04 : 0.05, 0.88],
+                                 ["hw_leaving_pipe", 0.08, 0.85], ["hw_entering_pipe", 0.08, 0.85]]) {
+      const iv = Parts.isoValve(r);
+      iv.userData.functional = true;
+      K.group.add(onPipe(name, at, iv));
+    }
+    label("Isolation valves on every connection", V(X1 + 1.0, 1.45, 0.3), "note");
     navLabel(steam ? "Steam in" : "Primary in", null, V(X0 - 1.2, 2.95, 0));
     navLabel(steam ? "Condensate" : "Primary out", null, V(X0 - 1.2, 0.65, 0.15));
     navLabel("HW supply", null, V(X1 + 1.5, 2.65, 0));
@@ -314,7 +340,7 @@ const Meter = (() => {
     // CT secondaries over the top into the meter socket (no load current through the meter); the load conduit leaves
     // the disconnect's bottom through an LB into the wall
     const line = pipe("line", elec ? [V(-1.2, 0.02, lz), V(-1.2, yc - 0.55, lz)]
-                                   : [V(-2.2, yc, lz), V(2.2, yc, lz)], `meter_${kind}`, { r: elec ? 0.045 : 0.08, markers: !elec });
+                                   : [V(-2.2, yc, lz), V(2.2, yc, lz)], `meter_${kind}`, { r: elec ? 0.045 : 0.08 });  // arrows: supply -> meter -> load
     const GREY = new THREE.MeshStandardMaterial({ color: 0xb9bdc2, metalness: 0.35, roughness: 0.45 });
     const body = new THREE.Group();
     let pinAt = null;
@@ -329,12 +355,14 @@ const Meter = (() => {
       const load = [V(1.12, yc - 0.6, lz), V(1.12, yc - 0.86, lz), V(1.12, yc - 0.86, -0.36)];
       K.group.add(Parts.pipeRun(sec, C1, cr, { markers: false, flanges: false }));
       for (const pts of [feed, load]) {
-        K.group.add(Parts.pipeRun(pts, C1, 0.045, { markers: false, flanges: false }));
+        K.group.add(Parts.pipeRun(pts, C1, 0.045, { flanges: false }));  // arrows: the energy's way
         const pr = Parts.particles(pts, 0xf2c230, { size: 0.025, spacing: 0.09 });
         K.group.add(pr.mesh); K.water.push(pr);
       }
       label("CT secondaries", V(-0.75, yc + 1.5, 0.0), "note");
-      label("Main feeder", V(0.02, yc - 0.42, 0.1), "note");
+      label("Main feeder →", V(0.02, yc - 0.42, 0.1), "note");
+      label("Supply · utility service ↑", V(-1.2, 0.3, 0.25), "note");
+      label("Load · to the building →", V(1.45, yc - 1.05, 0.1), "note");
       // inside (seen in X-ray): three window CTs on the bus bars in the CT cabinet, three fuses in the disconnect
       const CU = new THREE.MeshStandardMaterial({ color: 0xc27a43, metalness: 0.6, roughness: 0.4 });
       const CTM = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.6 });
