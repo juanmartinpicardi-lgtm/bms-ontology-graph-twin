@@ -66,7 +66,7 @@ export function Niagara() {
       <section style={{ marginTop: 18 }}>
         <div className="panel-title row wrap" style={{ marginBottom: 8, gap: 8 }}>
           <span className="grow" style={{ minWidth: 260 }}>Existing station: tags written back into a copy</span>
-          <select className="input sm" value="" disabled={example.isPending} onChange={(e) => e.target.value && example.mutate(e.target.value)}
+          <select className="input" value="" disabled={example.isPending} onChange={(e) => e.target.value && example.mutate(e.target.value)}
             title="Add a station to try the write-back without your own file">
             <option value="">{example.isPending ? "Adding…" : "Try an example station…"}</option>
             {data.examples.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
@@ -223,7 +223,7 @@ function StationPanel({ base, station, history }: { base: string; station: Niaga
             <div className="note good small"><CheckCircle2 size={14} /> <span>Nothing to write: every confirmed point already has its tags.</span></div>
           ) : (
             <>
-              <div style={{ maxHeight: 420, overflow: "auto", border: "1px solid var(--line)", borderRadius: 8 }}>
+              <div style={{ maxHeight: 420, overflow: "auto", border: "1px solid var(--line-strong)", borderRadius: "var(--r)" }}>
                 <table className="plain">
                   <thead>
                     <tr><th>Slot</th><th>Class</th><th>Tags</th></tr>
