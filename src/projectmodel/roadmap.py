@@ -196,14 +196,14 @@ PACKAGES = [
      "parts": [("Recall and precision per unit type at 85% or more (lowest 85.7%)", True),
                ("Controllers within 10% of the riser (65 of 65)", True),
                ("Edits stored as human, can become a rule", True)]},
-    {"id": "D4", "name": "Agent actions and voice commands", "wave": 4, "status": "doing",
+    {"id": "D4", "name": "Agent actions and voice commands", "wave": 4, "status": "done",
      "plain": "Say \"show me the 3D twin\" or \"swap the chillers\" and the screen changes; edits wait for your "
               "confirm.",
      "parts": [("Screen actions with a receipt and Undo, every control covered", True),
                ("Edit proposals with a Confirm card, waiting in Review", True),
                ("Push-to-talk and a hands-free call, browser straight to Gemini Live", True),
                ("The six done-when commands and a spoken yes, on the real Live API", True),
-               ("Within 2 s of speech: p50 1.0 s; p95 2.6 s (1.3 s when no 3D view loads)", False),
+               ("Within 2 s of speech: p50 1.0 s; p95 1.4 s, 38 of 38 (warm 3D unit viewers; explode the AHU 0.7-1.5 s)", True),
                ("Plant view, covers off, system tests and the React 3D views by voice", True)]},
     {"id": "D5", "name": "Memory layer", "wave": 4, "status": "done",
      "plain": "Every action is remembered once you agree; a fix made twice can be saved as a rule for the next "
