@@ -78,7 +78,7 @@ const Boiler = (() => {
     // valves with low / high gas pressure switches, into the burner
     const gt = new THREE.Group(), gy = yc - 0.3, gz = 0.6, gx0 = X0 - 2.2, gx1 = X0 - 0.45, gr = 0.045;
     gt.add(Parts.pipeRun([V(gx0, 0.12, gz), V(gx0, gy, gz), V(gx1, gy, gz), V(gx1, gy, 0.36)], "gas", gr,
-                         { color: 0xe3b52b, markers: false, flanges: false }));
+                         { color: 0xe3b52b, flanges: false, arrow: 2 }));  // arrows: gas from the floor into the burner
     const gxa = f => gx0 + (gx1 - gx0) * f;
     gt.add(Parts.isoValve(gr).translateX(gxa(0.12)).translateY(gy).translateZ(gz));
     {  // regulator: body with a spring bonnet over a diaphragm bell
@@ -130,7 +130,12 @@ const Boiler = (() => {
     fl.add(box(V(X1 - 0.64, yc + R + 0.06, -0.4), V(X1 + 0.12, yc + R + 0.11, 0.4), MAT.flange, 0.01));
     fl.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.3, 0.2, 28), MAT.duct).translateX(X1 - 0.25).translateY(yc + R + 0.2));
     add("flue", fl);
-    label("Flue", V(X1 - 0.25, yc + R + 3.45, 0));
+    label("Flue · to outdoors", V(X1 - 0.25, yc + R + 3.45, 0));
+    {  // flue gas rising up the stack, drawn in front of it
+      const fg = Parts.flow([V(X1 - 0.25, yc + R + 0.5, 0.26), V(X1 - 0.25, yc + R + 2.8, 0.26)], 0x9aa0a8, { size: 0.55, spacing: 0.35, groups: 2, gap: 0.12 });
+      K.group.add(fg.mesh);
+      K.movers.push((t, dt) => fg.update(t, dt));
+    }
 
     // boiler trim: safety relief valve with its discharge pipe, pressure / temperature gauge by the supply nozzle,
     // low-water cutoff column on the side, bottom drain valve
@@ -141,12 +146,21 @@ const Boiler = (() => {
       rv.add(Parts.mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.2, 16), C.brass).translateY(0.1));
       rv.add(Parts.mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.2, 14), C.brass).translateY(0.3));
       rv.add(box(V(0.02, 0.32, -0.015), V(0.14, 0.35, 0.015), MAT.trim));  // test lever
-      rv.position.set(0.15, yc + R - 0.03, 0);
+      const xv = -0.72;  // on the outlet side, beside the supply nozzle (ASME IV: on the boiler, at the outlet)
+      rv.position.set(xv, yc + R - 0.03, 0);
       trim.add(rv);
       // discharge piped from the valve outlet over the back of the shell down to a drain by the floor
-      trim.add(Parts.pipeRun([V(0.15, yc + R + 0.3, 0), V(0.15, yc + R + 0.3, -R - 0.2), V(0.15, 0.2, -R - 0.2)], "relief", 0.03, { color: 0x6c7178, markers: false, flanges: false }));
+      // to the front, down the boiler's front face to an open drain funnel by the floor (seen from the front)
+      const xr = xv, zr = R + 0.22;
+      trim.add(Parts.pipeRun([V(xv, yc + R + 0.3, 0), V(xr, yc + R + 0.3, zr), V(xr, 0.22, zr)], "relief", 0.03, { color: 0x6c7178, flanges: false }));
+      const fun = Parts.mesh(new THREE.CylinderGeometry(0.09, 0.04, 0.12, 16, 1, true), MAT.trim);
+      fun.material = MAT.trim.clone(); fun.material.side = THREE.DoubleSide;
+      fun.position.set(xr, 0.1, zr);
+      trim.add(fun);
+      rv.userData.functional = true;
+      label("Relief valve (outlet side) → drain", V(xr - 0.2, 0.45, zr + 0.15), "note");
       const pt = Parts.gauge(0.07);
-      pt.position.set(-0.75, yc + R - 0.03, 0.0);
+      pt.position.set(-1.05, yc + R - 0.03, 0.0);
       trim.add(pt);
       const lw = new THREE.Group();  // LWCO: a float chamber piped to the shell's side, its switch head on top
       lw.add(Parts.mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.45, 16), new THREE.MeshStandardMaterial({ color: 0x3d4248, metalness: 0.5, roughness: 0.5 })));

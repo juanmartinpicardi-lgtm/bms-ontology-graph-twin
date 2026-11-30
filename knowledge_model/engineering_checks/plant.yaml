@@ -1,0 +1,50 @@
+viewer: plant
+title: Chilled water plant (with its air side)
+basis: [G36, HB-SE, HI, TYP]
+items:
+  - id: plant.chw_loop
+    check: Chilled water leaves the chillers' evaporators, goes into the supply header, then to the loads (the air handler coils), then back through the return header to the pumps and chillers. It is one closed loop.
+    basis: HB-SE
+  - id: plant.headers
+    check: The supply and return headers are separate pipes, and every chiller is connected to both.
+    basis: HB-SE
+  - id: plant.pumps
+    check: The chilled water pumps are in the loop. Their suction comes from the return side and their discharge goes to the chillers (pump-into-chiller) or to the supply.
+    basis: HB-SE
+  - id: plant.check_valves
+    check: Each pump in a parallel set has a check valve on its discharge.
+    basis: HI
+  - id: plant.isolation
+    check: Each chiller and each pump can be isolated, with valves on its branch connections.
+    basis: G36
+  - id: plant.expansion
+    check: An expansion tank and an air separator are on the closed loop, with the expansion tank connected near the pumps' suction.
+    basis: HB-SE
+  - id: plant.bypass
+    check: A minimum-flow bypass with a valve, or a decoupler pipe, connects the supply and return headers.
+    basis: G36
+  - id: plant.air_cooled
+    check: The air-cooled chillers are outdoors with free air to their condenser coils, and chilled water piping runs from them to the plant.
+    basis: HB-SE
+    when: chiller:air_cooled
+  - id: plant.condenser_loop
+    check: The water-cooled chillers have a condenser water loop to a cooling tower, with condenser water pumps.
+    basis: HB-SE
+    when: chiller:water_cooled
+  - id: plant.temps
+    check: The plant's chilled water supply and return temperature sensors are on the supply and return headers or common pipes, not on a single chiller's branch.
+    basis: G36
+  - id: plant.dp
+    check: The chilled water differential pressure sensor measures between supply and return, either across the headers or remote at the loads.
+    basis: G36
+  - id: plant.ahu_coil
+    check: The air handler's cooling coil is connected to the chilled water supply and to the return.
+    basis: HB-SE
+    when: unit:ahu
+  - id: plant.hw_loop
+    check: The boilers have their own hot water loop, separate from the chilled water loop, with its own pumps.
+    basis: HB-SE
+    when: unit:boiler
+  - id: plant.services
+    check: Each pipe's colour and label match its service (chilled water supply or return, hot water supply or return, condenser water), and supply is not swapped with return anywhere.
+    basis: TYP

@@ -117,3 +117,23 @@ def test_current_and_water_side_pressure_units():
     assert describe("Current_Sensor", None)["unit"] == "A"
     assert describe("Pressure_Sensor", None, None, None, "chiller")["unit"] == "psi"
     assert describe("Pressure_Sensor", None, None, None, "ahu")["unit"] == "inH₂O"
+
+
+@pytest.mark.parametrize("label, role, driver, unit", [
+    ("Chilled Water Load (CC)", "chw_flow", "chw_load", "tons"),
+    ("Chilled Water Flow (CC)", "chw_flow", "chw_flow", "gpm"),
+    ("Evap Refrig Saturation Temp (CC)", None, "evap_sat", "°F"),
+    ("Cond Refrig Saturation Temp (CC)", None, "cond_sat", "°F"),
+    ("Evap Refrig Pressure", None, "evap_press", "psi"),
+    ("Compressor Refrig Leaving Temp (CC)", None, "discharge_gas_temp", "°F"),
+    ("Exp Valve Refrig Entering Temp (CC)", None, "liquid_temp", "°F"),
+    ("Refrig Suction Superheat Delta Temp (CC)", None, "superheat", "Δ°F"),
+    ("Refrig Cycle Efficiency (CC)", None, "kw_per_ton", "kW/ton"),
+])
+def test_chiller_refrigerant_points_follow_their_name(label, role, driver, unit):
+    cls = "Chilled_Water_Flow_Sensor" if role else "Temperature_Sensor"
+    spec = describe(cls, role, None, None, "chiller", label)
+    assert (spec["driver"], spec["unit"]) == (driver, unit)
+    assert spec["from_class"] == cls  # the class shown stays the mapper's
+    # only on a chiller: the same name elsewhere keeps its class family
+    assert describe(cls, role, None, None, "ahu", label)["driver"] != driver or driver == "chw_flow"

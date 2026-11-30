@@ -327,7 +327,7 @@ def equipment_payload(store: Store, project: str, equip_id: str, km: KnowledgeMo
     for p in points.values():
         del p["context"]
         p["sim"] = describe(p["cls"], p["role"], p["part"], p["at"] if p["part"] in DECK_PARTS else None,
-                            template.id)
+                            template.id, p["label"])
 
     required = [s for s in template.slots if s.required]
     def _rel(nid):
