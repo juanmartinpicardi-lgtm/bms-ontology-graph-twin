@@ -224,3 +224,80 @@ function impact(src, ids = []) {
   IMPACT.src = src; IMPACT.ids = new Set(ids); S.color = src ? "impact" : "status"; update();
 }
 window.__twin = { S, viewer, select, selectFloor, update, impact };
+
+// ---------- command API (docs/viewer-commands.md): the React shell, the agent and voice drive the twin ----------
+// Same protocol and receipts as the 3D viewers (equipment3d/commands.js, inlined by twin_view.render_html).
+const norm = s => String(s ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10,
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+function floorOf(text) {
+  const t = String(text ?? "").trim().toLowerCase();
+  if (!t || /^(all|whole|building|whole building|none|everything)$/.test(t)) return null;
+  const exact = FLOORS.find(f => [f.id, f.name, f.long].some(x => norm(x) === norm(t)));
+  if (exact) return exact.id;
+  if (/roof|penthouse|top/.test(t)) { const f = FLOORS.find(f => f.kind === "roof"); if (f) return f.id; }
+  if (/basement|plant|cellar|below/.test(t)) { const f = FLOORS.find(f => /^B/.test(f.id) || f.kind === "plant"); if (f) return f.id; }
+  if (/ground/.test(t)) { const f = FLOORS.find(f => /^(L1|GF|G|1)$/i.test(f.id)); if (f) return f.id; }
+  const word = Object.keys(ORD).find(w => new RegExp(`\\b${w}\\b`).test(t)), m = t.match(/-?\d+/);
+  const n = m ? +m[0] : word ? ORD[word] : null;
+  if (n != null) {
+    const f = FLOORS.find(f => new RegExp(`^(L|F|LEVEL ?|FLOOR ?)0*${n}$`, "i").test(f.id) || new RegExp(`\\b0*${n}\\b`).test(f.name));
+    if (f) return f.id;
+  }
+  throw new Error(`no floor “${text}”; floors: ${FLOORS.map(f => `${f.id} (${f.name})`).join(", ")}`);
+}
+function equipOf(text) {
+  const t = norm(text);
+  if (!t) throw new Error("say which unit");
+  const hit = byId.get(text) || equip.find(e => norm(e.label || e.name) === t) || equip.find(e => norm(e.name) === t)
+    || equip.find(e => norm(e.label || e.name).endsWith(t)) || equip.find(e => norm(e.label || e.name).includes(t));
+  if (!hit) throw new Error(`no unit or room “${text}” in the twin`);
+  return hit;
+}
+function twinState() {
+  return { floor: S.floor, selected: S.sel, mode: S.plan ? "2d" : "3d", style: S.mode, explode: S.exploded ? 1 : 0,
+    labels: S.labels, systems: S.systems, surroundings: S.surroundings, overlay: S.overlay, color: S.color, q: S.q,
+    section: { on: S.cut != null, at: S.cut == null ? null : (S.cut + 36) / 72 }, hour: S.hours, quality: S.hq ? "high" : "low" };
+}
+function twinRestore(st) {
+  Object.assign(S, { floor: st.floor, sel: st.selected, plan: st.mode === "2d", mode: st.style, exploded: !!st.explode,
+    labels: st.labels, systems: st.systems, surroundings: st.surroundings, overlay: st.overlay, color: st.color, q: st.q,
+    cut: st.section.on ? st.section.at * 72 - 36 : null, hours: st.hour, hq: st.quality !== "low" });
+  update({ mode: S.mode, exploded: S.exploded, labels: S.labels, systems: S.systems, surroundings: S.surroundings,
+    overlay: S.overlay, cut: S.cut, hours: S.hours, hq: S.hq });
+}
+const bool = (v, cur) => (v === undefined || v === null || v === "toggle") ? !cur : !!v;
+if (window.Commands) window.Commands.create({
+  viewer: "digital_twin", state: twinState, restore: twinRestore,
+  handlers: {
+    show_floor: ({ floor }) => { const f = floorOf(floor); S.sel = null; selectFloor(f); return { floor: f, label: f ? floorById(f).long : "Whole building" }; },
+    select: ({ target, unit, id }) => { const e = equipOf(target ?? unit ?? id); select(e.id); return { id: e.id, label: e.label || e.name, floor: e.floor }; },
+    focus: ({ target, unit, id }) => {
+      if (!(target ?? unit ?? id)) { select(null); return { cleared: true }; }
+      const e = equipOf(target ?? unit ?? id); select(e.id); return { id: e.id, label: e.label || e.name, floor: e.floor };
+    },
+    highlight: ({ targets, target, clear }) => {
+      if (clear) { S.q = ""; update(); return { cleared: true }; }
+      const list = targets ?? (target ? [target] : []);
+      if (!list.length) throw new Error("say what to highlight");
+      S.q = String(list[0]); update(); return { q: S.q, matches: equip.filter(matches).length };
+    },
+    set_view: (a) => {
+      const v = {};
+      if (a.mode) { if (!["2d", "3d"].includes(a.mode)) throw new Error("mode is 2d or 3d"); S.plan = a.mode === "2d"; }
+      if (a.style) { if (!["analysis", "realistic"].includes(a.style)) throw new Error("style is analysis or realistic"); S.mode = a.style; v.mode = S.mode; }
+      if ("explode" in a) { S.exploded = typeof a.explode === "number" ? a.explode > 0.05 : bool(a.explode, S.exploded); v.exploded = S.exploded; }
+      for (const k of ["labels", "systems", "surroundings", "overlay"]) if (k in a) { S[k] = bool(a[k], S[k]); v[k] = S[k]; }
+      if ("section" in a || "section_at" in a) {
+        const on = "section" in a ? bool(a.section, S.cut != null) : true;
+        S.cut = on ? ("section_at" in a ? window.Commands.num(a.section_at, "section_at") * 72 - 36 : (S.cut ?? 6)) : null; v.cut = S.cut;
+      }
+      if (a.color_by) { if (!["status", "system", "mapping"].includes(a.color_by)) throw new Error("color_by is status, system or mapping"); S.color = a.color_by; }
+      if ("hour" in a) { S.hours = window.Commands.num(a.hour, "hour", 5, 21.5); v.hours = S.hours; $("#timeRange").value = S.hours; $("#timeLbl").textContent = fmt(S.hours); }
+      if (a.quality) { S.hq = a.quality !== "low" && a.quality !== "medium"; v.hq = S.hq; }
+      update(v);
+      if (a.preset || a.view) viewer.resetCamera();
+      return twinState();
+    },
+  },
+});

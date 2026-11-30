@@ -58,7 +58,10 @@ def truth(store, project: str, gt) -> dict[str, str]:
     """Point node id -> the answer key's class (labelled points only)."""
     out = {}
     for n in store.nodes(project, "point"):
-        row = gt.points[gt.key[json.loads(n["attrs"])["source_id"]]["point_id"]]
+        sid = json.loads(n["attrs"] or "{}").get("source_id")
+        if sid not in gt.key:  # added by a person (D4 proposal): no answer to score against
+            continue
+        row = gt.points[gt.key[sid]["point_id"]]
         if row["brick_class"]:
             out[n["id"]] = row["brick_class"]
     return out

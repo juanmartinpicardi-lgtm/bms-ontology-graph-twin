@@ -77,7 +77,8 @@ def score_project(store: Store, project: str, gt: GroundTruth, km: KnowledgeMode
     nodes = [dict(n) | ({"class": None} if n["status"] == "rejected" else {}) for n in store.nodes(project)]
     if not nodes:
         raise ValueError(f"project {project!r} has no nodes; run the mapper first")
-    points = [n for n in nodes if n["kind"] == "point"]
+    # a point a person added (a confirmed edit proposal, D4) has no export record and no answer: not scored
+    points = [n for n in nodes if n["kind"] == "point" and json.loads(n["attrs"] or "{}").get("source_id") in gt.key]
     equip = {n["id"]: n for n in nodes if n["kind"] == "equipment"}
     point_of = {n["id"]: gt.key[json.loads(n["attrs"])["source_id"]]["point_id"] for n in points}
     name_source = {n["id"]: gt.key[json.loads(n["attrs"])["source_id"]]["name_source"] for n in points}

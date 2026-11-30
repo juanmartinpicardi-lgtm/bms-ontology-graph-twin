@@ -1,6 +1,7 @@
 # Viewer commands
 
-The 3D viewers (equipment page `equipment3d.html`, plant page `plant3d.html`) take commands from the page that
+The 3D viewers (equipment page `equipment3d.html`, plant page `plant3d.html`, and the digital twin
+`digital_twin.html`, added for D4) take commands from the page that
 embeds them. Voice (D4), the agent and the React shell (F1) drive the view this way. Commands only change the view:
 camera, modes, selection and the simulated playback. They never write to the graph or to a source.
 
@@ -22,7 +23,7 @@ The viewer answers its parent with a receipt:
 - A failed command changes nothing and says why in `error` (unknown point, bad value, unknown view).
 - Only the parent window, the opener or the page itself may send commands.
 
-When it has drawn, the viewer posts `{ pm: "viewer_ready", viewer: "equipment3d" | "plant3d", version: 1, commands: [...] }`
+When it has drawn, the viewer posts `{ pm: "viewer_ready", viewer: "equipment3d" | "plant3d" | "digital_twin", version: 1, commands: [...] }`
 to its parent. In the same window (tests, `scripts/render_check.py`) use `await window.viewerApi.run(cmd, args)`,
 which returns the same receipt.
 
@@ -67,6 +68,19 @@ Besides receipts, the viewer posts events to its parent:
 
 In the React shell, `web/src/viewer3d/channel.ts` holds the channel: `activeViewer()?.run(cmd, args)` reaches the 3D
 view on screen (also `window.pmViewer`), so the shell's controls, the agent and voice change the same state.
+
+## Digital twin (D4)
+
+The twin uses the same channel, receipts and `undo` (50 steps), with its own commands:
+
+| Command | Arguments | What it does |
+|---|---|---|
+| `show_floor` | `floor`: an id (L2), a name (Level 2), a number (2), an ordinal (second), roof, basement, ground; all or nothing for the whole building | Opens that floor, as a click on the floor list |
+| `select` / `focus` | `target`: a unit or room by id, tag or name (VAV-1-2-14); `focus` with nothing clears | Selects it and flies to it, opening its floor |
+| `highlight` | `targets` (the first is used as the filter), or `clear: true` | Filters the view to what matches, as the search box |
+| `set_view` | `mode` 3d / 2d (floor plan), `style` analysis / realistic, `explode` (number > 0 or true: exploded), `labels`, `systems`, `surroundings`, `overlay`, `section` with `section_at` 0–1, `color_by` status / system / mapping, `hour` 5–21.5, `quality`, `preset` (any: reset view) | The toolbar |
+
+Its state: `{ floor, selected, mode, style, explode, labels, systems, surroundings, overlay, color, q, section: { on, at }, hour, quality }`.
 
 ## State
 
