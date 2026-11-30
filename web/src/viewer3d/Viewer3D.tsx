@@ -1,7 +1,7 @@
 // A 3D viewer (equipment or plant page, served by the API) in the shell: the frame, the shell's own controls for every
 // mode, the point drawer with provenance and the scenario player. Controls only send commands (channel.ts), so a
 // voice command or the agent changing the view shows here too.
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -13,6 +13,7 @@ import type { NodeDetail } from "../api/types";
 import { useApp } from "../state";
 import { Confidence, ErrorNote, Method, Spinner, StatusBadge } from "../ui";
 import { useViewerChannel, type PickedPoint, type ViewState, type ViewerEvent } from "./channel";
+import * as pool from "./pool";
 import "./viewer3d.css";
 
 export type ViewPreset = { key: string; label: string; title?: string };
@@ -29,7 +30,7 @@ const SPEEDS = [0.5, 1, 4, 16];
 const QUALITY = ["auto", "ultra", "high", "medium", "low"];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 
-export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, onOpenEquipment, toolbar, variant }: {
+export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, onOpenEquipment, toolbar, variant, keep }: {
   src: string;                       // the viewer page; ?shell=1 is added here
   title: string;
   project: string;
@@ -39,14 +40,33 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
   onOpenEquipment?: (id: string) => void;
   toolbar?: ReactNode;               // the page's own buttons, top right
   variant?: "plant";                 // the plant page keeps a unit strip along the bottom
+  keep?: boolean;                    // keep the viewer warm when the page closes, and use a warm one (pool.ts)
 }) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const url = src + (src.includes("?") ? "&" : "?") + "shell=1";
+  const frame = useRef<HTMLIFrameElement | null>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const att = useRef<pool.Attached | null>(null);
+  const url = pool.withShell(src);
   const [loaded, setLoaded] = useState(false);
+  // The frame is made here, not in JSX, so a warm one (preloaded, or kept from the last visit) can be moved in alive.
+  // Layout effect: it is in place before the channel below looks for it, and goes back before the page is removed.
+  useLayoutEffect(() => {
+    const a = pool.attach(url, host.current!, title, !!keep);
+    att.current = a;
+    frame.current = a.frame;
+    setLoaded(a.loaded());
+    const on = () => setLoaded(true);
+    a.frame.addEventListener("load", on);
+    return () => {
+      a.frame.removeEventListener("load", on);
+      if (att.current === a) att.current = null;
+      frame.current = null;
+      a.detach();
+    };
+  }, [url, title, keep]);
   const [point, setPoint] = useState<PickedPoint | null>(null);
   const { patchScreen } = useApp();
   const ch = useViewerChannel(frame, {
-    title, src: url, onOpenEquipment,
+    title, src: url, onOpenEquipment, readyNow: () => att.current?.ready() ?? null,
     onEvent: (e) => {
       if (e.event !== "select") return;
       if (e.point) {
@@ -56,7 +76,7 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
       onSelect?.(e);
     },
   });
-  useEffect(() => { setLoaded(false); setPoint(null); }, [url]);
+  useEffect(() => { setPoint(null); }, [url]);
   const s = ch.state;
   // what the agent sees of the view (Screen.view)
   const summary = s && JSON.stringify({ viewer: ch.viewer, view: s.view, xray: s.xray, explode: s.explode, section: s.section.on ? s.section : false,
@@ -65,7 +85,7 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
 
   return (
     <div className={`v3d${variant ? " v3d-" + variant : ""}`}>
-      <iframe ref={frame} src={url} title={title} allow="fullscreen" onLoad={() => setLoaded(true)} />
+      <div ref={host} className="v3d-frame" />
       {!ch.ready && (
         <div className="v3d-loading">
           <div className="row"><Spinner /> {loaded ? "Drawing" : "Opening"} the {title.toLowerCase()}…</div>

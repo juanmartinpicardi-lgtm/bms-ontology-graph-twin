@@ -333,6 +333,8 @@ export function Dock({ project }: { project: string | null }) {
         await liveRef.current?.feed(new Int16Array(u.buffer), silenceMs);
       },
       text: (t: string) => liveRef.current?.sendText(t),
+      // one screen action as the voice model would call it, without a call: for timing the screen part alone
+      act: (name: string, args: Record<string, unknown> = {}) => runAction(name, args, ctx.current()),
       stop: () => stopVoice(),
       turns: () => liveRef.current?.turns ?? [],
       state: () => voice?.state ?? "closed",

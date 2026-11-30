@@ -74,32 +74,43 @@ and writes `reports/voice/voice_harness.md` and `.json`.
 Latency is the dock's own number: from the end of speech (the last loud audio chunk sent, or the moment the words
 were typed) to the moment the screen action finished.
 
-Last run (30 Nov 2026, after merging D5 and D7 wave 5; Alpha names + folders, `gemini-3.8-live` in `us`,
-46 commands, $0.066 for 4 sessions):
+Last run (30 Nov 2026, D4 speed: warm 3D unit viewers, after merging D7 realism round 3; Alpha names + folders,
+`gemini-3.8-live` in `us`, 46 commands, `--repeat 3`, $0.041 for 2 sessions):
 
-- **46 of 46 did what they should**: the six done-when commands, spoken and typed; the heat exchanger and the
-  Carrier 30XV swap each waited in Review as a proposal until the spoken "yes" confirmed it (via voice, words kept).
-- **Latency, end of speech to screen change** (38 screen commands):
+- **Latency, end of speech to screen change** (38 screen commands), before and after warm viewers, same command:
 
-  | | n | p50 | p95 | within 2 s |
-  |---|---|---|---|---|
-  | all | 38 | 0.99 s | 2.62 s | 33 |
-  | spoken | 19 | 1.14 s | 2.70 s | 16 |
-  | typed | 19 | 0.52 s | 2.23 s | 17 |
-  | no 3D view loading | 31 | 0.81 s | 1.34 s | 31 |
-  | the voice model's part | 38 | 0.73 s | 1.19 s | 38 |
+  | | n | p50 before | p95 before | p50 after | p95 after | within 2 s after |
+  |---|---|---|---|---|---|---|
+  | all | 38 | 1.03 s | 2.15 s | 0.98 s | 1.36 s | 38 |
+  | spoken | 19 | 1.10 s | 2.36 s | 1.14 s | 1.40 s | 19 |
+  | typed | 19 | 0.57 s | 1.64 s | 0.59 s | 1.31 s | 19 |
+  | the voice model's part | 38 | 0.73 s | 1.10 s | 0.82 s | 1.20 s | 38 |
 
-- **What goes over 2 s**: only "explode the AHU" from the twin (5 runs, 2.1 to 4.3 s), because the 3D unit view
-  loads (1.3 to 2.9 s of screen work after a 0.4 to 1.4 s model turn). The first spoken "explode" of a session can
-  load the viewer from cold (over 8 s in headless Chrome): the call does not wait for it (the model is told the view
-  is still loading) and the receipt shows when the screen changes. Earlier runs also saw one slow model turn (8.5 s).
-- So: every command that does not load a 3D view is within the 2 s target, and so is the median overall; p95 overall
-  is 2.6 s. The next step to bring it down is loading the unit view ahead of the command.
+  "Before" is the same harness on the code just before this change, the same afternoon (the run of record earlier
+  that day had p50 0.99 s, p95 2.62 s).
+- **"explode the AHU" from the twin**: 0.74 to 1.53 s after (8 runs; 0.24 to 0.65 s of screen work), against 1.38 to
+  3.91 s before (0.79 to 2.95 s of screen work). The unit's viewer is no longer loaded when the command comes: the
+  twin loads the likely units in hidden, paused viewers while the browser is idle, and the Equipments page keeps its
+  viewer when it closes (`web/src/viewer3d/pool.ts`, docs/viewer-commands.md). Its server-side name index is built
+  then too, so the first `resolve` does not cost up to 1 s.
+- **45 of 46 did what they should**: once, the spoken "swap the chillers for Carrier 30XV" got a spoken offer but no
+  `propose_swap_model` call, so nothing waited in Review (a model turn, not the screen; the typed one worked).
+  Before this change the same afternoon: 46 of 46.
+- Two other runs of the same build before the merge: p95 1.74 s (one "explode" took 7.7 s, cause not pinned down; it
+  came right after the two confirmed edits, when the server rebuilds its indexes) and p95 1.55 s (32 screen commands:
+  three times the model asked "which AHU?" instead of acting). A unit the twin did not guess still loads from cold,
+  about 1 to 3 s.
+- **Plant view frame rate** (headless Chrome, a loaded machine, 3 rounds of 15 s): 53.1 fps mean and 59.8 steady
+  before; 51.5 and 57.3 with nothing warm; 51.4 and 59.1 with two warm viewers waiting. Within the noise: a waiting
+  viewer draws nothing.
+- `window.pmVoice.act(tool, args)` runs one screen action as the voice model would, without a call, to time the
+  screen part alone (`tests/test_viewer_pool.py`, PM_HEADLESS=1, checks a warm "explode" under 1 s).
 
 ## Known limits
 
-- The first "explode the AHU" from another page loads the 3D unit view from cold; that load, not the voice model,
-  is what goes over 2 s. Once the viewer is open, the same command is within the target.
+- A unit the twin did not warm (not picked there, not opened last, not one of the first two air handlers) still loads
+  its 3D view from cold, 1 to 3 s. Warm viewers need `Element.moveBefore` (Chrome 133+); other browsers load the view
+  each time, as before.
 - The voice model sometimes leaves the unit out of `set_view` ("explode the Ahu" exploded the twin's floors). The tool
   description now insists on `target`, and when the person's words name a unit or a tag and the target is missing,
   the dock uses those words (logged as `target_from: words`).

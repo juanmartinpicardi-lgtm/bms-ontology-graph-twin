@@ -1,11 +1,56 @@
 // The digital twin: how complete the graph is, then the building in 3D (app/digital_twin.html, unchanged).
-import { useState } from "react";
-import { pp } from "../../api/client";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { get, pp } from "../../api/client";
 import { useApp, usePublishScreen, type Ref } from "../../state";
 import { ViewerFrame } from "../../ui";
+import { lastUnit, preload, unitViewerSrc, withShell } from "../../viewer3d/pool";
 import { useProject, useProjectId } from "./ProjectLayout";
 
 const TONE: Record<string, string> = { good: "var(--good)", warn: "var(--warn)", bad: "var(--bad)" };
+
+/**
+ * While the twin is on screen and the browser is idle, load the two units most likely asked for next ("explode the
+ * AHU") in hidden, paused 3D viewers (viewer3d/pool.ts), one after the other, so that command changes the screen at
+ * once instead of loading the unit's viewer from cold. Likely, in order: the unit picked on the twin, the unit last
+ * opened on Equipments in this project, then the air handlers with a model in list order ("the AHU" resolves to the
+ * first). The equipment list fetched here is the Equipments page's own query.
+ */
+function useWarmUnit(project: string, theme: string, focus: string | null) {
+  const qc = useQueryClient();
+  useEffect(() => {
+    let off = false;
+    const w = window as any;
+    const idle = (f: () => void): number => (w.requestIdleCallback ? w.requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 1200));
+    const stop = (h: number) => (w.cancelIdleCallback ? w.cancelIdleCallback(h) : clearTimeout(h));
+    let h = 0;
+    h = idle(async () => {
+      try {
+        type Eq = { id: string; label: string; type: string };
+        const list = await qc.fetchQuery({
+          queryKey: ["equipment3d", project], staleTime: 60_000,
+          queryFn: () => get<{ equipment: Eq[] }>(`${pp(project)}/equipment3d`),
+        });
+        const units = list.equipment ?? [];
+        const has = new Set(units.map((e) => e.id));
+        const likely = [focus, lastUnit(project), ...units.filter((e) => e.type === "ahu").map((e) => e.id), units[0]?.id]
+          .filter((id, i, a): id is string => !!id && has.has(id) && a.indexOf(id) === i).slice(0, 2);
+        // the server's name resolver ("the AHU" -> a unit) builds its index on first use, up to 1 s: build it now
+        const first = units.find((e) => e.id === likely[0]);
+        if (first) get(`${pp(project)}/resolve?q=${encodeURIComponent(first.label)}&kind=equipment`).catch(() => undefined);
+        for (const id of likely) {
+          if (off) return;
+          await new Promise<void>((go) => { h = idle(() => go()); });
+          if (off) return;
+          await preload(withShell(unitViewerSrc(project, theme, id)), "Equipment 3D");
+        }
+      } catch {
+        /* no list, no warm unit: the page opens it from cold, as before */
+      }
+    });
+    return () => { off = true; stop(h); };
+  }, [project, theme, focus, qc]);
+}
 
 export function Twin() {
   const project = useProjectId();
@@ -13,6 +58,7 @@ export function Twin() {
   const { theme } = useApp();
   const [picked, setPicked] = useState<{ floor?: Ref | null; focus?: Ref | null }>({});
   usePublishScreen({ page: "digital-twin", title: "Digital twin", project, ...picked });
+  useWarmUnit(project, theme, picked.focus?.id ?? null);
   return (
     <div className="page full">
       {p?.completeness && (
