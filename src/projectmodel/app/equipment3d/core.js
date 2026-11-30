@@ -97,6 +97,12 @@ const Core = (() => {
     key.shadow.radius = 5;
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.03;
+    // The shadow map is drawn only when the scene changes (a model, explode, X-ray, a section, quality, a command),
+    // not every frame: it is most of the draw calls and almost everything in it stands still. Fan wheels and flow
+    // particles keep the shadow they had.
+    key.shadow.autoUpdate = false;
+    let shadowFrames = 2;
+    const shadowDirty = (n = 2) => { shadowFrames = Math.max(shadowFrames, n); };
     scene.add(key, key.target);
     const rim = new THREE.DirectionalLight(0xbcd2ff, 0.7);
     rim.position.set(14, 8, -12);
@@ -150,6 +156,7 @@ const Core = (() => {
       const q = QUALITY[qi];
       renderer.setPixelRatio(Math.min(q.dpr, devicePixelRatio));
       key.castShadow = q.shadows;
+      shadowDirty();
       buildGraph({ ao: q.ao && !xrayOn && P.ao !== false, bloom: q.bloom && P.bloom > 0 });
       resize();
     }
@@ -264,6 +271,7 @@ const Core = (() => {
       Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 0.5, far: r * 5 });
       key.shadow.camera.updateProjectionMatrix();
       key.shadow.mapSize.setScalar(r > 18 ? 4096 : 2048);
+      shadowDirty();
       grid.scale.set(r * 2.6, r * 2.6, 1);
       grid.position.set(c.x, 0.002, c.z);
       aoPass.radius.value = THREE.MathUtils.clamp(s.length() * 0.02, 0.25, 0.9);
@@ -343,7 +351,7 @@ const Core = (() => {
       const keep = isoSet ? (o => inIso(o)) : (o => solid(o));
       const ghosting = xrayOn || !!isoSet;
       model.group.traverse(o => { if (o.isMesh && !o.isLineSegments) (ghosting ? ghostMesh(o, keep) : restoreMesh(o)); });
-      setQuality(qi);
+      setQuality(qi);  // marks the shadow for a redraw
     }
     function setXray(on) {
       xrayOn = !!on;
@@ -423,6 +431,7 @@ const Core = (() => {
       if (!explodeBase) { if (!explodeF) return; explodeBase = explodeTargets(); }
       const e = explodeF * explodeF * (3 - 2 * explodeF) * 1.1;  // smoothstep
       for (const t of explodeBase) t.o.position.copy(t.base).addScaledVector(t.dir, e * t.k);
+      shadowDirty();
       if (!explodeF) { explodeBase = null; }
       model.onExplode?.(explodeF);
     }
@@ -438,6 +447,7 @@ const Core = (() => {
       cutPlane.normal.copy(n);
       cutPlane.constant = section.flip ? -pos : pos;
       root.enabled = !!section.on;
+      shadowDirty();
       return section;
     }
     const clipped = p => root.enabled && cutPlane.distanceToPoint(p) < 0;
@@ -472,6 +482,8 @@ const Core = (() => {
       controls.update();
       for (const f of frameFns) f(t, dt);
       model?.update?.(t, dt);
+      key.shadow.needsUpdate = shadowFrames > 0;
+      if (shadowFrames > 0) shadowFrames--;
       post.render();
       labels.render(scene, camera);
       if (!(++nFrame % 6)) declutter();
@@ -508,6 +520,7 @@ const Core = (() => {
       setXray, isolate, highlight, setExplode, setSection, clipped,
       onFrame: f => frameFns.push(f),
       frames: () => frames,
+      shadowDirty,
       theme: () => P,
       views: () => Object.keys(DIRS).filter(k => !k.startsWith("_")),
       setQuality: (name) => {

@@ -392,6 +392,7 @@ const state = () => ({ ...viewer.state(), labels: labels.visible(), flow: flowOn
                        scenario: sim.scenario(), sim_hour: +simState.h.toFixed(2), selected: selectedPoint,
                        playback: pbk.state(), cutaway: cutawayOn });
 Commands.create({
+  onChange: () => viewer.shadowDirty(45),  // a command may move the scene (explode, cut-away, a scenario)
   viewer: "equipment3d",
   state,
   restore: s => {
@@ -488,6 +489,7 @@ function setCutaway(on) {
   cutawayOn = !!on;
   document.getElementById("frontWall").setAttribute("aria-pressed", cutawayOn);
   model.group.traverse(o => { if (o.userData.cover && !o.parent?.userData.cover) o.visible = !cutawayOn; });
+  viewer.shadowDirty();
 }
 document.getElementById("frontWall").onclick = () => setCutaway(!cutawayOn);
 // Standalone page: follow the system theme as it changes (the app passes its theme instead).

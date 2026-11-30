@@ -473,8 +473,10 @@ let cutawayOn = false;
 function setCutaway(on) {
   cutawayOn = !!on;
   for (const u of plant.units) u.model.group.traverse(o => { if (o.userData.cover && !o.parent?.userData.cover) o.visible = !cutawayOn; });
+  viewer.shadowDirty();
 }
 Commands.create({
+  onChange: () => viewer.shadowDirty(45),  // a command may move the scene (explode, cut-away, a scenario)
   viewer: "plant3d",
   state,
   restore: s => {

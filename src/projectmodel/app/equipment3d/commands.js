@@ -11,7 +11,7 @@
 const Commands = (() => {
   const VERSION = 1;
 
-  function create({ viewer, handlers, state, restore }) {
+  function create({ viewer, handlers, state, restore, onChange }) {
     const history = [];
     const all = {
       ...handlers,
@@ -32,6 +32,7 @@ const Commands = (() => {
       const before = READ_ONLY.has(cmd) ? null : state();
       try {
         const result = await fn(args || {});
+        if (!READ_ONLY.has(cmd)) onChange?.(cmd);  // e.g. the scene may move for a while: its shadow is redrawn
         if (before) { history.push(before); if (history.length > 50) history.shift(); }
         return { pm: "receipt", cmd, ok: true, result: result ?? null, state: state() };
       } catch (e) {
