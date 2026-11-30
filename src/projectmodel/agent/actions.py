@@ -41,7 +41,8 @@ PAGES = {
     "outputs": "Outputs: every file to ship, in the contractor's format, with what is still unconfirmed",
     "sketches": "Sketches: upload, photograph or draw a sketch, single line or riser; it becomes proposed units and "
                 "links",
-    "niagara": "Niagara: a new station built from the I/O plan, and tags written into a copy of an existing station",
+    "niagara": "Niagara: a new station built from the I/O plan with its wiresheet logic and graphics per unit, and "
+               "tags written into a copy of an existing station",
     "changes": "Changes: a revised document's diff of the graph and what it touches, to accept or reject",
     # the app
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
@@ -67,7 +68,8 @@ SCREEN_TOOLS = [
          "equipment": {"type": "string", "description": "Name, tag or id of a unit, e.g. AHU-2"},
          "node": {"type": "string", "description": "A node to open in the tree"},
          "step": {"type": "string", "enum": ["next", "previous"]},
-         "search": _T, "filter": {"type": "string", "description": "Equipment type filter, e.g. vav, ahu, all"},
+         "search": _T, "filter": {"type": "string", "description": "Equipment type filter, e.g. vav, ahu, all; "
+                                                                "or a chip on the page, e.g. a unit on Niagara"},
          "project": {"type": "string", "description": "Another project's id, only when the person names one"}},
          "required": ["page"]}},
     {"name": "show_floor",
@@ -215,6 +217,12 @@ COVERAGE = {
     "viewer: system test stop": ("set_view", {"test": "stop"}),
     "viewer: system test seek": ("set_view", {"seek_step": 3}),
     "plant: open the plant view": ("navigate", {"page": "plant"}),
+    "niagara: existing station chips": ("navigate", {"page": "niagara", "filter": "nhaystack_simple"}),
+    "niagara: steps 3 and 4 unit chips (logic and graphic of a unit)": ("navigate", {"page": "niagara",
+                                                                                     "filter": "AHU01"}),
+    "niagara: steps 3 and 4 find a unit": ("navigate", {"page": "niagara", "search": "VAV"}),
+    "niagara: steps 3 and 4 graphic chips (a unit with two folders)": ("navigate", {"page": "niagara",
+                                                                                    "filter": "CH01a_2"}),
     "sketches: open the page": ("navigate", {"page": "sketches"}),
     "sketches: add to the graph (as a system)": ("propose_from_sketch", {"as_system": "chilled water plant"}),
     "sketches: interpret or keep as drawn": ("propose_from_sketch", {"gaps": "interpret"}),

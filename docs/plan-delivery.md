@@ -268,6 +268,15 @@ one-page checklist) and a form for the results:
 
 Their screenshots and the station diff come back as files; we turn each failure into a test before fixing it.
 
+**Steps 3 and 4 (built, Workbench proof still to come).** The logic is made by rules (`knowledge_model/niagara/logic.yaml`)
+from the same sequence facts the system test reads (D6). Each block carries the statement it came from (`pm:cite`) and
+is listed with its source in a sidecar map. An existing station has no sequence, so its logic rests on Guideline 36 and
+library defaults, and each block says so. The graphics are built from W9's equipment templates and bound to the
+station's point ords. Our checks run in the test suite on Troop D and on the real nhaystack station. They confirm the
+`.bog` unzips and parses, every link joins existing slots, reading it back gives the same logic, the rest of the
+station is unchanged, and every graphic ord is a point of the station. The colleague's point 6 confirms the kitControl
+and kitPx names, which come from the documentation.
+
 ### 6.8 Q1 Accuracy: at least 85%, aiming for 100%
 
 No model gets every fact right on its own, so 100% comes from the whole system: the machine gets as much right as the

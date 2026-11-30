@@ -6,6 +6,7 @@ failure becomes a test before it is fixed.
 
 Built offline from the dev sets only: Troop D's confirmed I/O plan (step 1 tag file, step 2 station), the stand-in
 owner station built from Troop D's BMS export, and a real Niagara 4 station (nhaystack_simple) for the write-back test.
+Steps 3 and 4 (wiresheet logic, graphics) on Troop D's station, from its sequences, and on nhaystack_simple.
 """
 from __future__ import annotations
 
@@ -68,7 +69,36 @@ def _writeback(km: KnowledgeModel, name: str, data: bytes, confirm_all: bool) ->
             blobs.get_blobs = old
 
 
-def build(doc: dict, km: KnowledgeModel, out: Path = OUT) -> dict:
+def _steps34(files: Path, km: KnowledgeModel, host, targets) -> dict:
+    """Step 3 (wiresheet logic) and step 4 (graphics) on one station: the files and what our checks said."""
+    from . import graphics as G
+    from . import wiresheet as W
+    lg = W.build(host, targets, km)
+    gx = G.build(host, km, lg["bog"])   # the graphics bind to the points of the station that holds the logic
+    n = host.name
+    (files / f"{n}_logic.bog").write_bytes(lg["bog"])
+    (files / f"{n}_logic_map.json").write_text(json.dumps(lg["map"], default=str, ensure_ascii=False))
+    (files / f"{n}_logic_blocks.csv").write_bytes(_csv(lg["rows"], W.MAP_COLUMNS))
+    (files / f"{n}_graphics.zip").write_bytes(G.zip_files(gx["files"], f"{n}_graphics"))
+    # what to open first: the biggest unit of each system, the first graphic of each template
+    first: dict = {}
+    for u in sorted(lg["map"]["units"], key=lambda u: -len(u["blocks"])):
+        first.setdefault(u["system"], u)
+    shown: dict = {}
+    for u in gx["units"]:
+        shown.setdefault(u["template"] or "", u["file"])
+    return {"logic": lg["summary"], "graphics": gx["summary"],
+            "checks": {"logic": lg["checks"], "graphics": gx["checks"]},
+            "examples": [{"unit": u["tag"], "system": u["system"], "blocks": len(u["blocks"]), "folder": u["folder"]}
+                         for u in first.values()],
+            "graphics_units": list(shown.values())[:4]}
+
+
+def build(doc: dict, km: KnowledgeModel, out: Path = OUT, logic_site=None) -> dict:
+    """`logic_site`: (site, statuses) of the system test (wiresheet.site_from_package), the sequences step 3 turns into
+    logic. Without it the logic rests on the library defaults alone."""
+    from . import host as H
+    from . import wiresheet as W
     out = Path(out)
     files = out / "files"
     files.mkdir(parents=True, exist_ok=True)
@@ -109,11 +139,25 @@ def build(doc: dict, km: KnowledgeModel, out: Path = OUT) -> dict:
                      "equipment": r["preview"]["summary"]["equipment"], "skipped": r["preview"]["summary"]["skipped"],
                      "original_sha": wb.sha(data), "copy_sha": wb.sha(r["copy"]), "write": r["write"]["id"]}
 
+    # steps 3 and 4: on our skeleton (logic from Troop D's sequences) and on the real station (library defaults)
+    host = H.from_skeleton(st, doc)
+    targets = W.targets_from_site(*logic_site) if logic_site else W.targets_by_class(host)
+    real_host = H.mapped(km, "nhaystack_simple", real_bog, person=PERSON)
+    s34 = {site: _steps34(files, km, host, targets),
+           "nhaystack_simple": _steps34(files, km, real_host, W.targets_by_class(real_host))}
+    s34[site]["from"] = "Troop D's sequences of operation" if logic_site else "library defaults (no sequence given)"
+    s34["nhaystack_simple"]["from"] = "library defaults (an existing station has no sequence)"
+    (files / "steps34_checks.json").write_text(json.dumps({k: v["checks"] for k, v in s34.items()}, indent=1,
+                                                          default=str))
+    for v in s34.values():
+        del v["checks"]
+
     summary = {"site": site, "points": len(st.rows), "left_out": len(st.left_out), "equipment": len(st.equipment),
                "devices": len(st.devices), "trunks": sorted({d["trunk"] for d in st.devices}),
                "tags": pk["checks"]["tags"], "histories": sum(bool(r["history"]) for r in st.rows),
                "alarms": sum(bool(r["alarm"]) for r in st.rows), "checks_ok": pk["checks"]["ok"],
-               "searches": searches, "writeback": wbs}
+               "searches": searches, "writeback": wbs, "steps34": s34,
+               "steps34_ok": all(v["logic"]["checks_ok"] and v["graphics"]["checks_ok"] for v in s34.values())}
     (out / "pack.json").write_text(json.dumps(summary, indent=1))
     (out / "CHECKLIST.md").write_text(checklist(summary))
     (out / "RESULTS.md").write_text(results_form(summary))
@@ -124,9 +168,10 @@ def build(doc: dict, km: KnowledgeModel, out: Path = OUT) -> dict:
 
 def readme(s: dict) -> str:
     site = s["site"]
-    return f"""# Niagara test pack (D8, steps 1 and 2)
+    t, r = s["steps34"][site], s["steps34"]["nhaystack_simple"]
+    return f"""# Niagara test pack (D8, steps 1 to 4)
 
-For a colleague with Niagara Workbench (4.10 or later), on their own machine. About 30 minutes. Follow
+For a colleague with Niagara Workbench (4.10 or later), on their own machine. About 45 minutes. Follow
 `CHECKLIST.md`, write the outcome in `RESULTS.md`, and put screenshots and the station diff in `returned/`.
 Nothing here needs our app: every file opens in Workbench on its own.
 
@@ -139,6 +184,11 @@ Nothing here needs our app: every file opens in Workbench on its own.
 | `checks.json` | Our own checks, run without Workbench: unzips and parses, only types Niagara ships, every point and tag present, reads back as the same graph |
 | `writeback_owner_station_original.bog` / `_tagged_copy.bog` / `_diff.csv` | Write-back test on a stand-in owner station (built from Troop D's BMS export, no tags): the original, the copy after the tags were written, and the diff that was confirmed |
 | `writeback_nhaystack_simple_original.bog` / `_tagged_copy.bog` / `_diff.csv` | The same on a real Niagara 4 station (the nhaystack test station, data/raw/SOURCES.md) |
+| `{site}_logic.bog` | Step 3: the station skeleton plus a `Logic` folder: {t['logic']['blocks']:,} kitControl blocks and {t['logic']['links']:,} links for {t['logic']['units']} units, made from {t['from']}. Each block carries the sequence statement it came from in its `pm:cite` tag |
+| `{site}_logic_map.json` / `_logic_blocks.csv` | Every block, the facts it rests on, their source and citation (file, page, section); the inputs left open and why |
+| `{site}_graphics.zip` | Step 4: one Px graphic (`px/`) and one HTML5 page (`html/`) per unit, {t['graphics']['units']} units, {t['graphics']['points']} bound points, each value bound to the point's ord in the station; `index.html` lists them |
+| `nhaystack_simple_logic.bog` / `_logic_map.json` / `_logic_blocks.csv` / `_graphics.zip` | Steps 3 and 4 on the real Niagara 4 station: {r['logic']['blocks']} blocks for its AHU from the library defaults (it has no sequence), graphics for {r['graphics']['units']} folders |
+| `steps34_checks.json` | Our checks on steps 3 and 4, run without Workbench: unzips, parses, only known types, every link joins existing slots, reads back as the same logic, the station is otherwise unchanged, every block cites its source; every graphic ord is a point of the station |
 
 Why these stations: the Reflow demo station named in `CLAUDE.md` §5 needs a sign-in to download, so the write-back is
 tested on the stand-in and on a real public station instead. If you have the Reflow demo or any real station you may
@@ -146,6 +196,10 @@ share, add it to `returned/` and we will run the write-back on it too.
 
 The station `.bog` is a skeleton to start programming from, not a running station: it has no users, no platform
 settings and no device addresses yet. Open it as a file, or paste its `Drivers/BacnetNetwork` into a new station.
+
+The logic and graphics are generated outputs to check and finish, not a commissioned program. Block and slot names
+follow the kitControl and kitPx documentation; we have not opened them in Workbench ourselves, which is what point 6
+is for. Blocks from a sequence not yet confirmed carry `pm:status = proposed`.
 """
 
 
@@ -153,7 +207,10 @@ def checklist(s: dict) -> str:
     site = s["site"]
     rows = "\n".join(f"| {x['search']} | `{x['neql']}` | {x['expected']} |" for x in s["searches"])
     o, r = s["writeback"]["owner_station"], s["writeback"]["nhaystack_simple"]
-    return f"""# Checklist (one page): Niagara package, steps 1 and 2
+    t = s["steps34"][site]
+    ex = ", ".join(f"`{x['folder']}` ({x['system']}, {x['blocks']} blocks)" for x in t["examples"])
+    gx = ", ".join(f"`{u}`" for u in t["graphics_units"])
+    return f"""# Checklist (one page): Niagara package, steps 1 to 4
 
 Follows plan-delivery §6.7. Tick each box in `RESULTS.md`; a screenshot for every point marked 📷.
 
@@ -192,7 +249,22 @@ Follows plan-delivery §6.7. Tick each box in `RESULTS.md`; a screenshot for eve
 - Undo: the original file is the undo (our app keeps it and restores the copy to it byte for byte). Open the original
   again and confirm it has no `hs:` tags.
 
-**6. Later steps.** Wiresheet logic and HTML5 graphics are not in this pack (steps 3 and 4 come next). Skip.
+**6. Wiresheet logic runs; graphics show live values.** 📷
+- Logic: open `files/{site}_logic.bog` > `Logic`. Open the wiresheet of {ex}. Note any block shown as an unknown
+  type (red), any link Workbench drops, and whether the block and slot names are right (kitControl `LoopPoint`,
+  `Reset`, `And`, `Or`, `GreaterThan`, `LessThan`, `NumericSwitch`, `BooleanSwitch`, `Maximum`, `Minimum`,
+  `Multiply`, `BooleanDelay`: names taken from the documentation, to confirm).
+- On one block, Edit Tags: `pm:cite` shows the sequence statement; compare with `{site}_logic_blocks.csv`.
+- Optional, in simulation: paste `Drivers` and `Logic` into a new station; the proxy points have no device, so set
+  one loop's input point to a test value (override, or replace the link with a constant) and check the loop output
+  moves the way the sequence says. Note what the station log says.
+- Graphics: unzip `{site}_graphics.zip`. Open `px/` files {gx} in Workbench (Px editor): widgets show, no unknown type
+  (kitPx `BoundLabel`, converters `ObjectToString`, to confirm). Bindings resolve when the station with the points
+  is open.
+- HTML5: put `html/` in that station's file space (for example `^graphics/`) and open one page in a browser through
+  the station (`https://<station>/ord/file:^graphics/html/<unit>.html`): the header says connected and values show.
+  Opened from disk, the page says it is not connected; that is expected.
+- The same, quickly, on `nhaystack_simple_logic.bog` and `nhaystack_simple_graphics.zip` (a real Niagara 4 station).
 
 Return: `RESULTS.md` filled in, screenshots named `1-open.png`, `2-tree.png`… and the station diff, all in
 `returned/`.
@@ -200,7 +272,7 @@ Return: `RESULTS.md` filled in, screenshots named `1-open.png`, `2-tree.png`… 
 
 
 def results_form(s: dict) -> str:
-    lines = ["# Results form: Niagara package, steps 1 and 2", "",
+    lines = ["# Results form: Niagara package, steps 1 to 4", "",
              "Tester: ______________________  Date: ____________  Workbench / Niagara version: ______________", "",
              "| # | Check | Pass / Fail | What you saw (errors, counts, notes) | Screenshot file |",
              "|---|---|---|---|---|",
@@ -218,7 +290,13 @@ def results_form(s: dict) -> str:
               "| 5a | Owner station: original vs tagged copy differ only by tags | | | |",
               "| 5b | Real station: original vs tagged copy differ only by tags | | | |",
               "| 5c | Original has no hs: tags (undo restores it) | | | |",
-              "| 6 | Later steps (wiresheet, graphics) | n/a | not in this pack | |", "",
+              "| 6a | Logic station opens; wiresheets show blocks and links, no unknown types | | | |",
+              "| 6b | kitControl block and slot names right (note any we got wrong) | | | |",
+              "| 6c | A block's pm:cite matches the sequence statement in logic_blocks.csv | | | |",
+              "| 6d | (optional) In simulation, one loop's output moves as the sequence says | | | |",
+              "| 6e | Px graphics open in Workbench, no unknown widget types | | | |",
+              "| 6f | HTML5 page opened through the station shows live values | | | |",
+              "| 6g | nhaystack_simple logic and graphics open the same way | | | |", "",
               "Anything else we should know:", "", "", "",
               "Return this file, the screenshots and the station diff in `returned/`."]
     return "\n".join(lines) + "\n"

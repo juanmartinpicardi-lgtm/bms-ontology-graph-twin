@@ -1,4 +1,4 @@
-# Results form: Niagara package, steps 1 and 2
+# Results form: Niagara package, steps 1 to 4
 
 Tester: ______________________  Date: ____________  Workbench / Niagara version: ______________
 
@@ -20,7 +20,13 @@ Tester: ______________________  Date: ____________  Workbench / Niagara version:
 | 5a | Owner station: original vs tagged copy differ only by tags | | | |
 | 5b | Real station: original vs tagged copy differ only by tags | | | |
 | 5c | Original has no hs: tags (undo restores it) | | | |
-| 6 | Later steps (wiresheet, graphics) | n/a | not in this pack | |
+| 6a | Logic station opens; wiresheets show blocks and links, no unknown types | | | |
+| 6b | kitControl block and slot names right (note any we got wrong) | | | |
+| 6c | A block's pm:cite matches the sequence statement in logic_blocks.csv | | | |
+| 6d | (optional) In simulation, one loop's output moves as the sequence says | | | |
+| 6e | Px graphics open in Workbench, no unknown widget types | | | |
+| 6f | HTML5 page opened through the station shows live values | | | |
+| 6g | nhaystack_simple logic and graphics open the same way | | | |
 
 Anything else we should know:
 
