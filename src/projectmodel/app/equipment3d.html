@@ -63,8 +63,11 @@
   #vc, #vcHelp { transition: transform .25s ease; }
   body.panel-open #vc, body.panel-open #vcHelp { transform: translateX(-372px); }
   /* Labels drawn in the scene (CSS2D) */
-  .stream { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap;
-    text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
+  /* scene labels sit on a dark pill so they read over bright geometry (both judges flagged white-on-white) */
+  .stream { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; padding: 1px 6px; border-radius: 4px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent); border: 1px solid var(--line); }
+  .note { font-size: 11px; color: var(--muted); white-space: nowrap; padding: 1px 6px; border-radius: 4px; pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 72%, transparent); border: 1px solid var(--line); }
   .stream.vav { font-size: 12px; transform-origin: left; }
   .tag { font-size: 11px; color: var(--muted); white-space: nowrap; text-shadow: 0 0 4px var(--bg); }
   .nav { color: var(--accent); cursor: pointer; pointer-events: auto; }

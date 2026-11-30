@@ -66,6 +66,20 @@ const Labels = (() => {
     return n ? on / n : 0;
   }
 
+  // Pixels of a leader (pin -> card corner) that run over the machine, past the first few round its own pin: a
+  // long leader drawn across the unit reads as pointing at whatever it crosses.
+  function leaderOver(o, [x0, y0, x1, y1]) {
+    const len = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(len / (CELL / 2));
+    let on = 0;
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      if (t * len < 16) continue;
+      const c = Math.floor((x0 + (x1 - x0) * t) / CELL), r = Math.floor((y0 + (y1 - y0) * t) / CELL);
+      if (c >= 0 && r >= 0 && c < o.cols && r < o.rows) on += o.g[r * o.cols + c];
+    }
+    return on * CELL / 2;
+  }
+
   function create(viewer, model, data, { onSelect, value = () => null, heroDistance = null, dotFar = 2.4, board = null } = {}) {
     const pins = [], byPoint = new Map();
     // Group placed points by their (possibly sub-equipment-shifted) anchor.
@@ -196,7 +210,7 @@ const Labels = (() => {
           if (!free(sx + dx, sy + dy, w, h)) continue;
           const seg = leaderOf(sx, sy, dx, dy, w, h);
           const cost = overMachine(occ, sx + dx, sy + dy, w, h) + Math.hypot(dx + w / 2, dy + h / 2) / 2500
-            + 0.6 * leaders.filter(l => crosses(l, seg)).length;
+            + leaderOver(occ, seg) / 500 + 0.6 * leaders.filter(l => crosses(l, seg)).length;
           if (cost < best) { best = cost; spot = [dx, dy]; }
           if (cost < 0.02) break;  // off the machine and close: good enough
         }

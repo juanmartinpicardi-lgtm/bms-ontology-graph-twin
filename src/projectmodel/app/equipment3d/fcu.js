@@ -15,9 +15,9 @@ const FCU = (() => {
     const cs = VAV.casing(0, BL, ya, yb, D);
     add("casing", cs.group);
     // hung on four threaded rods from a strut channel under the deck above
-    const deck = box(V(-1.6, yb + 0.55, -1.3), V(BL + 1.6, yb + 0.65, 1.0), new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.9 }));
+    // (the slab runs over the zone wall; X-ray ghosts it like the casing)
+    const deck = box(V(-1.6, yb + 0.55, -1.3), V(BL + 3.0, yb + 0.65, 1.0), new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.9 }));
     deck.castShadow = false;
-    deck.userData.keep = true;
     Parts.fabric(deck);
     K.group.add(deck);
     for (const z of [-D / 2 + 0.12, D / 2 - 0.12]) {
@@ -63,7 +63,8 @@ const FCU = (() => {
     nip.rotation.x = Math.PI / 2; nip.position.set(xdr, py + 0.03, D / 2 - 0.08);
     K.group.add(nip);
     K.group.add(Parts.pipeRun([V(xdr, py + 0.03, D / 2 - 0.1), V(xdr, py + 0.03, D / 2 + 0.25), V(xdr, ya - 0.25, D / 2 + 0.25), V(xdr, ya - 0.25, D / 2 + 0.42), V(xdr, ya - 0.1, D / 2 + 0.42), V(xdr, ya - 0.1, D / 2 + 0.8), V(xdr, 0, D / 2 + 0.8)],  // down the drain riser to the floor
-                              "condensate", 0.022, { color: 0xe8e9eb, markers: false, flanges: false }));
+                              "condensate", 0.022, { color: 0x7f868e, markers: false, flanges: false }));
+    label("Condensate drain", V(xdr - 0.1, 0.45, D / 2 + 0.8));
 
     // coil(s), each with its valve and pipes down and out towards the viewer
     const water = [];
@@ -82,15 +83,19 @@ const FCU = (() => {
         const y = ya - 0.3 - (side === "return" ? 0.1 : 0) - 0.22 * i;
         // out in front of the unit, then down the risers to the floor below (they carry on through it)
         const run = [e.clone(), V(e.x, y, e.z), V(e.x, y, zOut), V(e.x, 0, zOut)];
-        K.group.add(Parts.pipeRun(run, medium, 0.03));
+        const ret = side === "return", col = ret ? Parts.RETURN[medium] : undefined;
+        K.group.add(Parts.pipeRun(run, medium, 0.03, { color: col }));
         const iv = Parts.isoValve(0.03);  // isolation (and balancing on the return) on each line
         iv.rotation.y = Math.PI / 2; iv.position.set(e.x, y, zOut - 0.3);
         K.group.add(iv);
-        const pr = Parts.particles(side === "supply" ? run.slice().reverse() : run, Parts.MEDIUM[medium], { size: 0.018, spacing: 0.09 });
+        const pr = Parts.particles(side === "supply" ? run.slice().reverse() : run, col ?? Parts.MEDIUM[medium], { size: 0.018, spacing: 0.09 });
         K.group.add(pr.mesh);
         water.push({ pr, name });
       }
-      navLabel(medium === "hot_water" ? "HW" : "CHW", null, V(st.x + 0.15 * i, ya - 0.55 - 0.22 * i, zOut + 0.25));
+      const tag = medium === "hot_water" ? "HW" : "CHW";
+      navLabel(`${tag}S`, null, V(ends.supply.x - 0.1, 0.3 + 0.25 * i, zOut + 0.1));
+      navLabel(`${tag}R`, null, V(ends.return.x + 0.1, 0.3 + 0.25 * i, zOut + 0.1));
+      label(name === "cooling_coil" ? "Cooling coil" : "Heating coil", V(kp.x, ya - 0.12, D / 2 + 0.05));
     });
     if (v.two_pipe && coils.length === 1) label("2-pipe", V(1.1, yb + 0.3, 0.3));
 
@@ -116,14 +121,14 @@ const FCU = (() => {
     label("Supply Air", V(dEnd - 0.3, yb + 0.35, 0.3));
 
     // zone wall with the thermostat
-    const wx0 = dEnd + 0.4, wx1 = wx0 + 1.4, zw = -0.6;
-    K.group.add(box(V(wx0, 0, zw - 0.08), V(wx1, 2.0, zw), new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.85 }), 0.01));
+    const wx0 = dEnd + 0.5, wx1 = wx0 + 0.9, zw = -0.6;  // a partition from the floor up to the slab
+    K.group.add(Parts.fabric(box(V(wx0, 0, zw - 0.08), V(wx1, yb + 0.55, zw), new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.85 }), 0.01)));
     const ts = new THREE.Group();
     ts.add(box(V(-0.15, -0.19, 0), V(0.15, 0.19, 0.06), C.sensor, 0.03));
     ts.add(box(V(-0.1, 0.02, 0.059), V(0.1, 0.13, 0.064), C.screen));
     ts.position.set((wx0 + wx1) / 2, 1.25, zw);
     add("zone_sensor", ts);
-    label("Zone", V((wx0 + wx1) / 2, 2.25, zw));
+    label("Zone", V((wx0 + wx1) / 2, 1.7, zw + 0.05));
 
     return K.finish({
       front: cs.front,

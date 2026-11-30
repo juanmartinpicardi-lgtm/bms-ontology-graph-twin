@@ -119,12 +119,15 @@ const ExhaustFan = (() => {
       curb.add(box(V(-0.66, yDeck, -0.66), V(0.66, yDeck + 0.2, 0.66), new THREE.MeshStandardMaterial({ color: 0x2e3135, roughness: 0.95 }), 0.01));  // membrane flashing up the curb
       curb.add(box(V(-0.7, yCurb - 0.04, -0.7), V(0.7, yCurb, 0.7), MAT.trim, 0.01));
       add("curb", curb);
-      // backdraft / motorised damper in the curb, its actuator on the curb's side with the linkage through the wall
-      const dm = Parts.damper(dw - 0.08, dw - 0.08, { stack: "x", open: 0.8 });
-      dm.position.set(0, yDeck + 0.3, 0);
+      // backdraft damper across the top of the curb (its blades stay solid in X-ray), its actuator on the curb's side
+      // with the linkage through the wall
+      const dm = Parts.damper(dw + 0.12, dw + 0.12, { stack: "x", open: 0.8 });
+      dm.position.set(0, yCurb - 0.1, 0);
+      dm.userData.functional = true;
       dm.add(box(V(0.63, -0.09, -0.12), V(0.75, 0.09, 0.12), C.actuator, 0.015));
       dm.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 8), MAT.trim).rotateZ(Math.PI / 2).translateY(-0.5));
       add("damper", dm);
+      label("Backdraft damper", V(1.05, yCurb - 0.25, 0.3));
       damper = dm;
       // fan: shaft vertical, inlet facing down into the curb
       // backward-inclined wheel turning in the windband over a spun inlet cone, its shaft up to the drive
@@ -155,7 +158,14 @@ const ExhaustFan = (() => {
       for (let i = 1; i <= 4; i++) housing.add(Parts.mesh(new THREE.TorusGeometry(0.19 * i, 0.006, 6, 40), MAT.frame).rotateX(Math.PI / 2).translateZ(-(yCurb + 1.42)));
       for (let i = 0; i < 6; i++) { const bar = new THREE.Group(); bar.add(box(V(-0.006, yCurb + 1.415, 0), V(0.006, yCurb + 1.425, 0.94), MAT.frame)); bar.rotation.y = i * Math.PI / 3; housing.add(bar); }
       add("housing", housing);
-      // motor in a weather hood on the side of the windband, a belt guard down to the fan shaft
+      // the fan shaft in two bearings on a pair of bars across the windband; its pulley belted to the motor's through
+      // a belt tube in the windband wall
+      const yd = yCurb + 0.98;
+      for (const z of [-0.09, 0.09]) K.group.add(box(V(-0.78, yd - 0.1, z - 0.02), V(0.78, yd - 0.06, z + 0.02), MAT.frame));
+      for (const y of [yd - 0.13, yd - 0.03]) { const br = Parts.mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 16), MAT.flange); br.position.set(0, y, 0); K.group.add(br); }
+      for (const [x, z, r] of [[0, 0, 0.11], [1.0, -0.1, 0.07]]) { const pl = Parts.mesh(new THREE.CylinderGeometry(r, r, 0.05, 20), MAT.trim); pl.position.set(x, yd + 0.04, z); K.group.add(pl); }
+      K.group.add(box(V(-0.15, yd, -0.25), V(1.1, yd + 0.09, 0.15), new THREE.MeshStandardMaterial({ color: 0xd8b13a, roughness: 0.55 }), 0.02));  // belt guard
+      // motor in a weather hood on the side of the windband
       const mot = Parts.motor(0.45, 0.16);
       mot.rotation.x = Math.PI / 2;
       mot.position.set(1.0, yCurb + 0.62, -0.1);
@@ -169,10 +179,9 @@ const ExhaustFan = (() => {
       stream("return", [V(0, yCurb + 0.7, 0.55), V(0, yCurb + 2.3, 0.55)], { size: 0.65, spacing: 0.32, groups: 2, gap: 0.12, normal: V(0, 0, 1) });
       label("Exhaust air", V(0.75, 0.6, 0.6));
       label("Discharge", V(0, yCurb + 2.55, 0.5));
-      // starter and drive on stands on the roof
-      K.group.add(stand(-1.7, -0.9, 2.2));
+      // the disconnect on the curb's face; a drive (when there is one) on a stand on the roof
       const st = starter();
-      st.position.set(-1.7, 2.1, -0.82);
+      st.position.set(-0.3, yDeck + 0.33, 0.74);
       add("controller", st);
       lampOf.push(st.userData.lamp);
       if (v.vfd) {
@@ -186,15 +195,16 @@ const ExhaustFan = (() => {
       const lt = new THREE.MeshStandardMaterial({ color: 0x3a3d42, roughness: 0.6 });
       const jb = box(V(1.04, yCurb + 0.38, 0.12), V(1.2, yCurb + 0.52, 0.24), MAT.skin, 0.01);
       K.group.add(jb);
-      const runs = v.vfd ? [[V(-1.7, 1.86, -0.82), V(-1.7, yDeck + 0.12, -0.82), V(1.7, yDeck + 0.12, -0.82), V(1.7, 1.96, -0.82)],
+      const ys = yDeck + 0.33;  // out of the disconnect's side, along the curb face and up into the motor's junction box
+      const runs = v.vfd ? [[V(-0.12, ys, 0.74), V(1.4, ys, 0.74), V(1.7, ys, 0.2), V(1.7, 1.96, -0.7)],
                             [V(1.7, 1.96, -0.7), V(1.7, yDeck + 0.12, -0.6), V(1.12, yDeck + 0.12, 0.18), V(1.12, yCurb + 0.38, 0.18)]]
-                         : [[V(-1.7, 1.86, -0.82), V(-1.7, yDeck + 0.12, -0.82), V(0.9, yDeck + 0.12, -0.82), V(1.12, yDeck + 0.12, 0.18), V(1.12, yCurb + 0.38, 0.18)]];
+                         : [[V(-0.12, ys, 0.74), V(0.85, ys, 0.74), V(1.12, ys, 0.4), V(1.12, yCurb + 0.38, 0.18)]];
       for (const pts of runs) {
         K.group.add(Parts.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.05), 48, 0.022, 8), lt));
         for (let i = 1; i < pts.length - 1; i++) if (Math.abs(pts[i].y - (yDeck + 0.12)) < 0.01)  // supports on the deck
           K.group.add(box(V(pts[i].x - 0.06, yDeck, pts[i].z - 0.05), V(pts[i].x + 0.06, yDeck + 0.1, pts[i].z + 0.05), MAT.frame, 0.01));
       }
-      label("Exhaust fan (roof)", V(-0.9, yCurb + 1.45, 0.4));
+      label("Exhaust fan (roof)", V(-1.55, yCurb + 1.0, 0.3));
       extra.pad = [V(-2.6, 0, 0), V(2.6, yCurb + 2.6, 0)];
     }
 

@@ -47,7 +47,7 @@ const Chiller = (() => {
       ev.add(Parts.cover(ins));
     }
     add("evaporator", ev);
-    label("Evaporator", V(0, E.y - E.r - 0.25, E.z + E.r + 0.2));
+    label("Evaporator", V(-0.5, E.y - 0.1, E.z + E.r + 0.12));  // on the insulated lower barrel
 
     // condenser
     if (water) {
@@ -127,7 +127,7 @@ const Chiller = (() => {
       xv.position.set(1.05, E.y - E.r - 0.05, E.z);
       add("expansion_valve", xv);
     }
-    label(water ? "Condenser" : "Air-cooled condenser", water ? V(X1 - 0.3, Cd.y + Cd.r + 0.3, Cd.z) : V(0, 3.05, -0.15));
+    label(water ? "Condenser" : "Air-cooled condenser", water ? V(1.25, Cd.y + 0.12, Cd.z + Cd.r + 0.08) : V(0, 3.05, -0.15));
 
     // compressor and motor on top, suction from the evaporator, discharge to the condenser
     const yc = water ? 2.1 : 0.62, zc = water ? -0.15 : -0.55;
@@ -162,8 +162,9 @@ const Chiller = (() => {
     K.group.add(Parts.pipeRun([V(xs, E.y + E.r - 0.05, E.z), V(xs, yc, E.z), V(xs, yc, zc), V(-0.98, yc, zc)], "refrigerant", 0.11, gas));
     if (water) K.group.add(Parts.pipeRun([V(-0.62, yc + 0.44, zc), V(-0.62, yc + 0.72, zc), V(0.3, yc + 0.72, zc), V(0.3, yc + 0.72, Cd.z), V(0.3, Cd.y + Cd.r - 0.05, Cd.z)], "refrigerant", 0.09, gas));
     // motor terminal box where the power conduit lands
-    cp.add(box(V(0.6, yc + 0.26, zc + 0.05), V(0.9, yc + 0.42, zc + 0.3), MAT.frame, 0.02));
-    label("Compressor", V(-0.35, yc + 0.6, zc));
+    cp.add(box(V(0.6, yc + 0.02, zc - 0.44), V(0.9, yc + 0.26, zc - 0.22), MAT.frame, 0.02));  // on the motor's back
+    label("Compressor", V(-0.62, yc + 0.55, zc + 0.2));
+    label("Motor", V(0.85, yc + 0.5, zc + 0.2));
     } else {
       // two semi-hermetic screw compressors on the base behind the evaporator: rotor housing, motor end, oil
       // separator; suction from the evaporator's top, discharge up into the coil headers at the far end
@@ -189,10 +190,12 @@ const Chiller = (() => {
     const CABM = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.2, roughness: 0.5 });
     const pn = Plant.panel(0.5, 0.6, 0.08);
     if (water) {
-      K.group.add(box(V(X1 - 0.75, 0.12, 0.62), V(X1 - 0.05, 1.85, 1.05), CABM, 0.03));
-      for (const x of [X1 - 0.6, X1 - 0.2]) K.group.add(box(V(x - 0.02, 1.2, 1.05), V(x + 0.02, 1.4, 1.08), MAT.frame));  // door handles
-      K.group.add(box(V(X1 - 0.75, 0.0, 0.62), V(X1 - 0.05, 0.12, 1.05), MAT.frame));
-      pn.position.set(X1 - 0.4, 0.75, 1.09);
+      // the starter stands behind the skid (out of the way of the water boxes); the control panel hangs on two
+      // brackets off the evaporator's front, at eye height
+      K.group.add(box(V(X1 - 0.75, 0.12, -1.75), V(X1 - 0.05, 1.85, -1.32), CABM, 0.03));
+      K.group.add(box(V(X1 - 0.75, 0.0, -1.75), V(X1 - 0.05, 0.12, -1.32), MAT.frame));
+      for (const y of [0.55, 1.0]) K.group.add(box(V(X1 - 0.95, y - 0.02, E.z + E.r - 0.05), V(X1 - 0.35, y + 0.02, E.z + E.r + 0.16), MAT.frame));
+      pn.position.set(X1 - 0.65, 0.78, E.z + E.r + 0.2);
     } else {  // on the packaged unit's far end, under the coil section, its door facing out
       K.group.add(box(V(X1 + 0.1, 0.12, -0.55), V(X1 + 0.5, 1.3, 0.75), CABM, 0.03));
       K.group.add(box(V(X1 + 0.5, 0.55, 0.45), V(X1 + 0.53, 0.75, 0.5), MAT.frame));  // door handle
@@ -200,13 +203,19 @@ const Chiller = (() => {
       pn.position.set(X1 + 0.54, 0.75, 0.1);
     }
     add("control_panel", pn);
-    // power: rigid conduit straight up out of the starter cabinet, across above the shells and down into the motor's
-    // terminal box (square bends, straps; it never touches the refrigerant side)
-    if (water) K.group.add(Parts.pipeRun([V(X1 - 0.4, 1.85, 0.8), V(X1 - 0.4, yc + 0.62, 0.8), V(0.75, yc + 0.62, 0.8), V(0.75, yc + 0.62, zc + 0.18), V(0.75, yc + 0.42, zc + 0.18)],
+    // power: rigid conduit up out of the starter cabinet behind the skid, over the condenser and into the terminal
+    // box on the motor's back (square bends; it never touches the refrigerant side)
+    if (water) K.group.add(Parts.pipeRun([V(X1 - 0.4, 1.85, -1.5), V(X1 - 0.4, yc + 0.14, -1.5), V(0.75, yc + 0.14, -1.5), V(0.75, yc + 0.14, zc - 0.44)],
                                          "conduit", 0.03, { color: 0x8a8f96, markers: false, flanges: false }));
 
     // pipe stubs: CHW on the left end (leaving on top), CW on the right end
-    const xl = X0 - 0.3, xr = X1 + 0.3, top = 3.1;
+    const xl = X0 - 0.14, xr = X1 + 0.14, top = 3.1;  // the pipes start inside the water boxes (seen in X-ray)
+    for (const [x, y, z] of [[X0 - 0.36, E.y + 0.2, E.z], [X0 - 0.36, E.y - 0.22, E.z],
+                             ...(water ? [[X1 + 0.36, Cd.y - 0.2, Cd.z], [X1 + 0.36, Cd.y + 0.2, Cd.z]] : [])]) {
+      const nz = Parts.mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 24), MAT.flange);  // nozzle flange pair
+      nz.rotation.z = Math.PI / 2; nz.position.set(x, y, z); K.group.add(nz);
+      const nz2 = nz.clone(); nz2.position.x += x < 0 ? -0.06 : 0.06; K.group.add(nz2);
+    }
     const chwPump = sib(/CHW|PCH|SCH/i), cwPump = sib(/^C(ond)?W|CWP/i);
     const flows = {
       chw: [pipe("chw_leaving_pipe", [V(xl, E.y + 0.2, E.z), V(-2.55, E.y + 0.2, E.z), V(-2.55, top, E.z)], "chilled_water"),

@@ -12,7 +12,7 @@ const RTU = (() => {
     const K = Plant.kit(data, viewer), { add, label, navLabel, v } = K;
     const streams = [];
     const stream = (key, pts, opts) => { const f = flow(pts, viewer.theme().air[key], opts); f.key = key; streams.push(f); K.group.add(f.mesh); return f; };
-    const yDeck = 1.5, ya = yDeck + 0.35, H = 1.3, yb = ya + H, yc = (ya + yb) / 2, D = 1.5, L = 4.6;
+    const yDeck = 1.5, ya = yDeck + 0.5, H = 1.3, yb = ya + H, yc = (ya + yb) / 2, D = 1.5, L = 4.6;
 
     {  // the roof, cut at its edges: membrane over insulation board over a ribbed metal deck, on steel bar joists
       // (top and bottom chords, a zig-zag web) to two beams on columns down to the floor below
@@ -40,7 +40,20 @@ const RTU = (() => {
       }
       K.group.add(Parts.fabric(roof));
     }
-    K.group.add(box(V(0.05, yDeck, -D / 2 + 0.05), V(L - 1.25, ya, D / 2 - 0.05), MAT.frame, 0.01));  // curb
+    {  // a galvanised perimeter roof curb under the whole cabinet: wood nailer on top, membrane flashed up its sides
+      const yt = ya - 0.13, GALV = new THREE.MeshStandardMaterial({ color: 0xa9aeb4, metalness: 0.55, roughness: 0.45 });
+      const curb = new THREE.Group(), c0 = 0.06, c1 = L - 0.06, w = D / 2 - 0.06, t = 0.05;
+      for (const [a, b] of [[V(c0, yDeck, -w), V(c1, yt, -w + t)], [V(c0, yDeck, w - t), V(c1, yt, w)],
+                            [V(c0, yDeck, -w), V(c0 + t, yt, w)], [V(c1 - t, yDeck, -w), V(c1, yt, w)]]) curb.add(box(a, b, GALV, 0.005));
+      const WOOD = new THREE.MeshStandardMaterial({ color: 0xa8875a, roughness: 0.85 });
+      for (const [a, b] of [[V(c0, yt - 0.04, -w - 0.01), V(c1, yt, -w + t)], [V(c0, yt - 0.04, w - t), V(c1, yt, w + 0.01)]]) curb.add(box(a, b, WOOD));
+      curb.add(box(V(c0 - 0.04, yDeck, -w - 0.04), V(c1 + 0.04, yDeck + 0.12, -w + 0.01), DECK));  // flashing
+      curb.add(box(V(c0 - 0.04, yDeck, w - 0.01), V(c1 + 0.04, yDeck + 0.12, w + 0.04), DECK));
+      curb.add(box(V(c0 - 0.04, yDeck, -w), V(c0 + 0.01, yDeck + 0.12, w), DECK));
+      curb.add(box(V(c1 - 0.01, yDeck, -w), V(c1 + 0.04, yDeck + 0.12, w), DECK));
+      curb.name = "roof_curb";
+      K.group.add(Parts.fabric(curb));
+    }
     // closed casing: access doors on the filter / coil, fan, heat and compressor compartments
     // the condensing section has no door on the front: its condenser coil wraps round the end and the front
     const cs = VAV.casing(0, L, ya, yb, D, { doors: [[0.75, 1.85], [1.85, 2.75], [2.75, L - 1.3]],
@@ -84,8 +97,8 @@ const RTU = (() => {
     stream("mixed", [V(0.7, yc, 0.45), V(1.6, yc, 0.45)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
     stream("supply", [V(2.0, yc, 0.45), V(xs - 0.1, yc, 0.45)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
     stream("supply", [V(xs, ya - 0.1, dw / 2 + 0.05), V(xs, 0.3, dw / 2 + 0.05)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
-    label("Return air", V(xr - 0.9, 0.9, 0.4));
-    label("Supply air", V(xs + 0.9, 0.9, 0.4));
+    label("Return air", V(xr + 0.05, 0.55, 0.55));
+    label("Supply air", V(xs + 0.05, 0.55, 0.55));
 
     // filter, evaporator coil
     const flt = Parts.pleatedFilter(H - 0.16, D - 0.16, { depth: 0.1, pitch: 0.06 });
@@ -138,7 +151,7 @@ const RTU = (() => {
     // condensing section: compressor inside, condenser coil on the end, fan on top
     const xc = L - 0.65;
     const comp = new THREE.Group();
-    const cm = new THREE.MeshStandardMaterial({ color: 0x2b2d31, metalness: 0.5, roughness: 0.4 });
+    const cm = new THREE.MeshStandardMaterial({ color: 0x46505c, metalness: 0.5, roughness: 0.4 });
     for (const dz of [0, -0.5]) {  // tandem scroll compressors on rubber feet, terminal box on each
       const c1 = new THREE.Group();
       c1.add(Parts.mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.55, 24), cm));
@@ -149,6 +162,7 @@ const RTU = (() => {
       comp.add(c1);
     }
     comp.position.set(xc - 0.2, ya + 0.35, 0.2);
+    comp.userData.functional = true;  // solid in X-ray: the cooling stages run these
     add("compressor", comp);
     const cl = Plant.lamp(0.035);
     cl.position.set(xc - 0.2, ya + 0.85, 0.2);
@@ -161,8 +175,9 @@ const RTU = (() => {
     const props = [];
     const cfan = z => {
       const g = new THREE.Group();
-      // a raised orifice ring (venturi) on the cabinet top, the wire guard over it, blades inside, motor below
-      const yG = 0.22;
+      // the fan orifice in the top panel: a low venturi lip, the opening dark below, blades just under the wire guard
+      const yG = 0.07;
+      g.add(Parts.mesh(new THREE.CircleGeometry(0.37, 40), new THREE.MeshBasicMaterial({ color: 0x0c0d0f })).rotateX(-Math.PI / 2).translateZ(0.004));
       const guard = new THREE.Group();
       guard.add(Parts.mesh(new THREE.TorusGeometry(0.37, 0.022, 8, 40), MAT.frame).rotateX(Math.PI / 2));
       for (let i = 0; i < 4; i++) guard.add(Parts.mesh(new THREE.TorusGeometry(0.08 + i * 0.07, 0.005, 6, 32), MAT.trim).rotateX(Math.PI / 2));
@@ -171,10 +186,10 @@ const RTU = (() => {
       g.add(guard);
       const pr = new THREE.Group();
       for (let i = 0; i < 4; i++) { const b = new THREE.Group(); b.add(box(V(0.04, -0.01, -0.06), V(0.33, 0.01, 0.06), MAT.frame)); b.rotation.y = i * Math.PI / 2; pr.add(b); }
-      pr.position.y = 0.1;
+      pr.position.y = 0.035;
       g.add(pr);
       g.add(Parts.mesh(new THREE.CylinderGeometry(0.37, 0.4, yG, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a3d42, metalness: 0.4, roughness: 0.5, side: THREE.DoubleSide })).translateY(yG / 2));
-      g.add(Parts.mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 16), MAT.frame).translateY(0.02));
+      g.add(Parts.mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.04, 16), MAT.frame).translateY(0.03));
       g.position.z = z;
       props.push(pr);
       return g;
@@ -183,7 +198,7 @@ const RTU = (() => {
     cf.add(cfan(-0.37), cfan(0.37));
     const prop = { rotation: { y: 0 }, speed: 0 };  // both fans turn together
     K.movers.push((t2, dt) => { for (const p of props) p.rotation.y -= dt * 10 * (prop.speed || 0); });
-    cf.position.set(xc, yb + 0.03, 0);
+    cf.position.set(xc, yb, 0);
     // condenser coil guards: wire grille over the coil on the end and the front of the condensing section
     const grille = new THREE.Group(), GR = new THREE.MeshStandardMaterial({ color: 0x2c2f33, metalness: 0.5, roughness: 0.5 });
     for (let i = 0; i <= 12; i++) grille.add(box(V(L + 0.02, ya + 0.08 + i * (H - 0.16) / 12 - 0.004, -D / 2 + 0.06), V(L + 0.03, ya + 0.08 + i * (H - 0.16) / 12 + 0.004, D / 2 - 0.06), GR));
@@ -257,7 +272,7 @@ const RTU = (() => {
     ts.scale.setScalar(0.7);
     ts.position.set(-0.75, 0.5, -1.12);
     add("zone_sensor", ts);
-    label("Zone (below the roof)", V(-0.75, 0.15, -0.9));
+    label("Zone (below the roof)", V(-0.95, 1.05, -1.0));
     for (const rel of (data.relations?.feeds || []).slice(0, 1)) navLabel(`Feeds ${rel.label}`, rel, V(xs + 0.9, 0.5, 0.4));
 
     return K.finish({

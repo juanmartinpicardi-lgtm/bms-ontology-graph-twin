@@ -658,7 +658,8 @@ const Parts = (() => {
       L += len;
     }
     const n = Math.max(2, Math.floor(L / spacing));
-    const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.4, roughness: 0.4, transparent: true });
+    // a soft glow (bright enough to read as moving water through the glass in X-ray, not a neon tube under bloom)
+    const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.65, roughness: 0.4, transparent: true });
     const inst = new THREE.InstancedMesh(new THREE.SphereGeometry(size, 10, 8), mat, n);
     inst.frustumCulled = false;
     const m = new THREE.Matrix4(), p = V(0, 0, 0);
@@ -673,7 +674,7 @@ const Parts = (() => {
       inst.instanceMatrix.needsUpdate = true;
     }
     update(0, 0);
-    return { mesh: inst, update, setSpeed: r => { rate = r; mat.opacity = r > 0 ? 1 : 0.3; mat.emissiveIntensity = r > 0 ? 1.4 : 0.1; } };
+    return { mesh: inst, update, setSpeed: r => { rate = r; mat.opacity = r > 0 ? 1 : 0.3; mat.emissiveIntensity = r > 0 ? 0.65 : 0.1; } };
   }
 
   // --- closed casings ----------------------------------------------------------------------------------

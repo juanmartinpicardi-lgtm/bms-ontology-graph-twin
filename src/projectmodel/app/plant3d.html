@@ -80,9 +80,10 @@
   #legend i { display: inline-block; width: 22px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
   #perf { position: absolute; right: 14px; bottom: 120px; z-index: 3; color: var(--muted); pointer-events: none; }
   /* scene labels */
-  .stream { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
+  .stream { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; padding: 1px 6px; border-radius: 4px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent); border: 1px solid var(--line); }
   .floorTag { font-size: 12px; font-weight: 700; color: var(--muted); }
-  .note { font-size: 11px; color: var(--text); white-space: nowrap; padding: 2px 7px; border-radius: 5px; pointer-events: none;
+  .note { font-size: 11px; color: var(--text); white-space: nowrap; padding: 2px 7px; border-radius: 4px; pointer-events: none;
     background: color-mix(in srgb, var(--bg) 80%, transparent); border: 1px solid var(--line); }
   body.tags-off .note { display: none; }
   .tag { pointer-events: auto; cursor: pointer; padding: 4px 9px; border-radius: 6px; white-space: nowrap; font-size: 12px;
