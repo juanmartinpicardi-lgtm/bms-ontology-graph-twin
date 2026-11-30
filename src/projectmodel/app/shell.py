@@ -92,7 +92,8 @@ def set_project(project: str) -> None:
 # with its title in a regular 28px face, then its pages as folder tabs: grey tabs, the open one in the colour of the
 # band below it, a band that fades from dark into the page. Sub-tabs are plain labels underlined in the accent, with
 # their count in a pill. Sections are flat panels with a thin grey outline; tables have uppercase, letter-spaced
-# headers and thin row lines.
+# headers and thin row lines. Written down in docs/design-language.md; the React app (web/src/styles/tokens.css) uses
+# the same values, so change both together.
 THEME = {
     "dark": {"accent": "#7CC1FA", "accent_hover": "#A6D5FC", "text": "#F0F0F0", "text2": "#D0D0D0",
              "mute": "#B0B0B0", "line": "#454545", "panel_line": "#585858", "card": "#252525", "card2": "#202020",

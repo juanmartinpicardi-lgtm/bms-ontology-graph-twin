@@ -248,6 +248,7 @@
   margin-bottom: 18px;
 }
 .page-head h1 {
+  white-space: nowrap;
   font-size: var(--fs-2xl);
   line-height: 36px;
   font-weight: var(--w);
@@ -529,11 +530,19 @@ label.field {
 /* Segmented choices are sub-tabs: plain labels, the open one brighter and underlined in the accent */
 .seg {
   display: inline-flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 0;
   border-radius: 0;
   background: transparent;
-  gap: 4px 24px;
+  gap: 20px;
+}
+/* In a toolbar row the sub-tabs leave room for what sits beside them, and scroll sideways when they don't fit */
+.row > .seg {
+  max-width: 60%;
 }
 .seg button {
   height: 32px;
@@ -544,8 +553,9 @@ label.field {
   background: transparent;
   color: var(--text-2);
   cursor: pointer;
-  font-size: var(--fs-md);
+  font-size: var(--fs);
   letter-spacing: 0.2px;
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
