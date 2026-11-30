@@ -187,7 +187,7 @@ PACKAGES = [
                ("Push-to-talk and a hands-free call, browser straight to Gemini Live", True),
                ("The six done-when commands and a spoken yes, on the real Live API", True),
                ("Within 2 s of the end of speech: median yes; not yet when a 3D view loads from cold", False),
-               ("Plant view and the 3D views in the React shell (after D7 wave 5)", False)]},
+               ("Plant view, covers off, system tests and the React 3D views by voice", True)]},
     {"id": "D5", "name": "Memory layer", "wave": 4, "status": "done",
      "plain": "Every action is remembered once you agree; a fix made twice can be saved as a rule for the next "
               "building. The Memory pages show every entry, who taught it and where it was used."},

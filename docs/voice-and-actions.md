@@ -14,8 +14,9 @@ once in `src/projectmodel/agent/actions.py`; both the text agent (Claude Opus 5.
   `ui` events on its stream; the voice model's calls run in the browser directly, with no server hop.
 - **Receipts and Undo.** Each action shows a receipt line in the dock ("Showed Level 2 · 0.5 s after you spoke") with
   an Undo button: back to the page, floor, selection and view state from before.
-- **`set_view`** covers 3D/2D, explode, X-ray, section, labels, flow, tags, quality, camera presets, play/pause,
-  speed, scenario and time of day on the 3D unit view and the plant view, and floors, styles, overlays and layers on
+- **`set_view`** covers 3D/2D, explode, X-ray, section, covers off (cutaway), labels, flow, tags, quality, camera
+  presets, play/pause, speed, scenario, time of day and system tests (play one by name, move to a step, stop) on the
+  3D unit view and the plant view, and floors, styles, overlays and layers on
   the digital twin. With a `target` ("explode the AHU") it opens that unit first.
 - **Every control has a voice command.** `COVERAGE` in `agent/actions.py` maps each control the React pages and the
   viewers show to the tool call that drives it; `tests/test_agent_actions.py` checks it against the viewers' command
@@ -92,7 +93,7 @@ Last run (30 Nov 2026, Alpha names + folders, `gemini-3.8-live` in `us`, 46 comm
   first spoken "explode" of a session loads the viewer from cold (over 8 s in headless Chrome): the call does not wait
   for it (the model is told the view is still loading) and the receipt shows when the screen changes.
 - So: the median is within the 2 s target, and so is p95 when no 3D view has to load. p95 over everything is 3.5 s;
-  the next step to bring it down is loading the unit view ahead (D7's React viewer, below).
+  the next step to bring it down is loading the unit view ahead of the command.
 
 ## Known limits
 
@@ -103,9 +104,9 @@ Last run (30 Nov 2026, Alpha names + folders, `gemini-3.8-live` in `us`, 46 comm
   the dock uses those words (logged as `target_from: words`).
 - Seen once on the real API: the voice model passed "all" as the target for "swap the chillers". The server now
   refuses a bare "all" and the tool description says so; the next runs passed "the chillers".
-- The plant view and the outputs hub have no React page yet, so `navigate` does not list them. D7 wave 5
-  (branch `claude/d7-shell-realism-1e9365`) moves the 3D views into React with `activeViewer().run(...)` and a Plant
-  view page: once merged, add `plant` to `PAGES` (the coverage test will ask for it) and point the executor at
-  `activeViewer()` where it uses the postMessage bus today.
+- The 3D views live in the React shell (D7 wave 5): the dock sends their commands through the shell's channel
+  (`activeViewer().run`), so the shell's own buttons show what a voice command changed. The twin and the graph view
+  still answer the postMessage bus directly.
+- System tests play only on projects published from a guided setup; elsewhere the receipt says why.
 - Gemini Live closes a session that receives `clientContent` mid-call, so the screen state reaches the voice model in
   each screen tool's result (`screen_now`) instead of as context updates.
