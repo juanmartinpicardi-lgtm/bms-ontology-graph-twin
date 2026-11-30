@@ -14,6 +14,8 @@ The events, as Agent.run emits them (the AG-UI pattern of spec-agent §7):
     step_done   {name, text, summary, error}
     text        {delta}                        answer text as it streams
     reset       {why}                          the answer so far is replaced (the citation check asked for a rewrite)
+    ui          {tool, args, resolved}         a screen action for the dock to run (agent/actions.py), with Undo
+    proposal    {id, summary, ops, status…}    an edit proposal: a Confirm card in the dock (proposals.py)
     done        {turn}                         the finished turn, as stored in the conversation
 
 `screen` is what the person is looking at: {page, title, project, project_label, focus: {kind, id, label},
@@ -29,6 +31,7 @@ from functools import lru_cache
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from ..agent.actions import SCREEN_NAMES
 from ..agent.chat import Agent, Event, model_label, pick_model
 from ..agent.context import Ref, ScreenState, chips_for, context_packet
 from ..ai.calls import default_router
@@ -51,7 +54,18 @@ STEP_WORDS = {"find_nodes": ("Searching the graph", "Searched the graph"), "desc
               "run_check": ("Running the checks on", "Ran the checks on"),
               "show_graphic": ("Opening the graphic of", "Opened the graphic of"),
               "diagnose": ("Checking the design of", "Checked the design of"),
-              "skill_view": ("Reading the skill", "Read the skill")}
+              "skill_view": ("Reading the skill", "Read the skill"),
+              "navigate": ("Opening", "Opened"), "show_floor": ("Showing the floor", "Showed the floor"),
+              "select": ("Selecting", "Selected"), "highlight": ("Highlighting", "Highlighted"),
+              "focus": ("Focusing on", "Focused on"), "set_view": ("Changing the view", "Changed the view"),
+              "open_document": ("Opening the document", "Opened the document"), "undo": ("Undoing", "Undid"),
+              "propose_add": ("Proposing to add", "Proposed to add"),
+              "propose_remove": ("Proposing to remove", "Proposed to remove"),
+              "propose_swap_model": ("Proposing a model swap for", "Proposed a model swap for"),
+              "propose_move_point": ("Proposing to move", "Proposed to move"),
+              "propose_rename": ("Proposing to rename", "Proposed to rename"),
+              "propose_add_point": ("Proposing a point on", "Proposed a point on"),
+              "decide_proposal": ("Recording your decision", "Recorded your decision")}
 ROUTE_EFFORT = {"auto": None, "quick": "low", "thorough": "high"}
 PICKS = ["auto", "argon", "hydrogen", "opus"]  # Opus 5.5 is the only Claude model we use (ai/models.py)
 PICK_NOTE = {"argon": "Steady: 4 to 9 s a step", "hydrogen": "Cheaper; speed varies a lot",
@@ -83,7 +97,9 @@ def step_text(name: str, args: dict, tools, done: bool = False) -> str:
     if node := args.get("node_id"):
         n = tools.tree.by_id.get(str(node)) if tools is not None else None
         return f"{verb} {n.label if n else node}"
-    if what := args.get("query") or args.get("cls") or args.get("name"):
+    if what := (args.get("query") or args.get("cls") or args.get("name") or args.get("page") or args.get("floor")
+                or args.get("target") or args.get("what") or args.get("equipment") or args.get("point")
+                or args.get("file")):
         return f"{verb} for “{what}”" if name == "find_nodes" else f"{verb} {what}"
     return verb
 
@@ -170,6 +186,7 @@ class Ask(BaseModel):
     screen: Screen = Field(default_factory=Screen)
     model: str | None = None   # a key of PICKS; auto or None lets the job decide
     route: str = "auto"        # auto | quick | thorough
+    via: str = "text"          # text | voice (ask_expert from a voice session: proposals say they came by voice)
 
 
 def screen_state(sc: Screen, projects: list[str]) -> ScreenState:
@@ -232,16 +249,23 @@ def ask(a: Ask, request: Request, user: User = Depends(current_user)):
                 emit("model", {"model": ev.data["model"], "label": label_of(ev.data["model"])})
             elif ev.type == "reset":
                 emit("reset", ev.data)
+            elif ev.type == "ui":
+                emit("ui", ev.data)
+            elif ev.type == "proposal":
+                emit("proposal", ev.data)
 
         model = None if a.model in (None, "", "auto") or a.model not in PICKS else a.model
         agent = make_agent(s, tools, project, user, agent_router)
+        agent.source, agent.source_ref = ("voice" if a.via == "voice" else "agent"), chat_id
         if not agent.router.ready:
             res_turn = {"role": "assistant", "text": "", "error": agent.router.why_not_ready(), "steps": []}
         else:
             res = agent.run(api, question, packet, emit=on, model=model, effort=ROUTE_EFFORT.get(a.route))
             res_turn = {"role": "assistant", "text": res.text, "model": res.model, "model_label": label_of(res.model),
                         "cost": res.cost_usd, "seconds": res.seconds, "error": res.error, "cited": res.cited,
-                        "bad_cites": res.bad_cites, "note": res.note,
+                        "bad_cites": res.bad_cites, "note": res.note, "via": a.via,
+                        "actions": [st["input"] | {"tool": st["name"]} for st in res.steps
+                                    if st["name"] in SCREEN_NAMES],
                         "steps": [dict(st, text=step_text(st["name"], st["input"], tools, done=True))
                                   for st in res.steps]}
         log.append(res_turn)

@@ -208,7 +208,11 @@ def render_html(payload: dict, theme: str | None = None) -> str:
     `theme` ("light" / "dark") pins the colours to the host app's theme; without it the page follows the system."""
     modules = {m: (APP / "digital_twin" / m).read_text() for m in MODULES}
     safe = lambda obj: json.dumps(obj, separators=(",", ":")).replace("</", "<\\/")  # noqa: E731
+    # The viewers' shared command API (docs/viewer-commands.md): main.js registers the twin's commands with it.
+    commands = (APP / "equipment3d" / "commands.js").read_text().replace("</", "<\\/")
     boot = f"""<script>window.TWIN = {safe(payload)};</script>
+<script>{commands}
+window.Commands = Commands;</script>
 <script type="application/json" id="twin-modules">{safe(modules)}</script>
 <script type="module">
 const src = JSON.parse(document.getElementById("twin-modules").textContent), urls = {{}};
