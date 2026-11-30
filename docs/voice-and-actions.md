@@ -74,26 +74,27 @@ and writes `reports/voice/voice_harness.md` and `.json`.
 Latency is the dock's own number: from the end of speech (the last loud audio chunk sent, or the moment the words
 were typed) to the moment the screen action finished.
 
-Last run (30 Nov 2026, Alpha names + folders, `gemini-3.8-live` in `us`, 46 commands, $0.056 for 3 sessions):
+Last run (30 Nov 2026, after merging D5 and D7 wave 5; Alpha names + folders, `gemini-3.8-live` in `us`,
+46 commands, $0.066 for 4 sessions):
 
 - **46 of 46 did what they should**: the six done-when commands, spoken and typed; the heat exchanger and the
   Carrier 30XV swap each waited in Review as a proposal until the spoken "yes" confirmed it (via voice, words kept).
-- **Latency, end of speech to screen change** (37 screen commands):
+- **Latency, end of speech to screen change** (38 screen commands):
 
   | | n | p50 | p95 | within 2 s |
   |---|---|---|---|---|
-  | all | 37 | 1.10 s | 3.45 s | 30 |
-  | spoken | 18 | 1.23 s | 2.36 s | 15 |
-  | typed | 19 | 0.60 s | 4.13 s | 15 |
-  | view already loaded | 30 | 0.98 s | 1.78 s | 29 |
-  | the voice model's part | 37 | 0.86 s | 1.54 s | 36 |
+  | all | 38 | 0.99 s | 2.62 s | 33 |
+  | spoken | 19 | 1.14 s | 2.70 s | 16 |
+  | typed | 19 | 0.52 s | 2.23 s | 17 |
+  | no 3D view loading | 31 | 0.81 s | 1.34 s | 31 |
+  | the voice model's part | 38 | 0.73 s | 1.19 s | 38 |
 
-- **What goes over 2 s**: "explode the AHU" from the twin (6 of the 7), because the 3D unit view loads (1.0 to 2.8 s
-  of screen work after a 0.5 to 1.5 s model turn); and one typed "open the tree" where the model took 8.5 s. The
-  first spoken "explode" of a session loads the viewer from cold (over 8 s in headless Chrome): the call does not wait
-  for it (the model is told the view is still loading) and the receipt shows when the screen changes.
-- So: the median is within the 2 s target, and so is p95 when no 3D view has to load. p95 over everything is 3.5 s;
-  the next step to bring it down is loading the unit view ahead of the command.
+- **What goes over 2 s**: only "explode the AHU" from the twin (5 runs, 2.1 to 4.3 s), because the 3D unit view
+  loads (1.3 to 2.9 s of screen work after a 0.4 to 1.4 s model turn). The first spoken "explode" of a session can
+  load the viewer from cold (over 8 s in headless Chrome): the call does not wait for it (the model is told the view
+  is still loading) and the receipt shows when the screen changes. Earlier runs also saw one slow model turn (8.5 s).
+- So: every command that does not load a 3D view is within the 2 s target, and so is the median overall; p95 overall
+  is 2.6 s. The next step to bring it down is loading the unit view ahead of the command.
 
 ## Known limits
 
