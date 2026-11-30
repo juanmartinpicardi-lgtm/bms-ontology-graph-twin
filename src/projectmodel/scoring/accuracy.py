@@ -267,12 +267,46 @@ def point_schedule(reports: Path) -> list[dict]:
                           "caveat": r.get("caveat")})]
 
 
+def sketch_read(reports: Path) -> list[dict]:
+    """D10: units and links read from sketches, single lines and risers, against the drawn key. Its measure is the
+    lowest of unit recall, unit precision, link recall and link precision (the done-when asks each to reach the
+    floor). Nothing is auto-accepted: every unit and link waits in Review for a person."""
+    r = _load("sketch_read", reports)
+    if not r or not r.get("rows"):
+        return []
+    rows = [x for x in r["rows"] if x["mode"] == "rules"]
+    best = next((x for x in rows if x["label"] == r.get("best")), rows[0] if rows else None)
+    if not best:
+        return []
+    why, closes = [], []
+    if (best["lowest_pct"] or 0) < FLOOR:
+        why.append(f"Units {best['unit_recall_pct']}% found, {best['unit_precision_pct']}% right; links "
+                   f"{best['link_recall_pct']}% found, {best['link_precision_pct']}% right ({best['label']}).")
+        closes.append("More legend and line-style rules, and real sketches from projects in the test set.")
+    if best["not_working_caught_pct"] is not None and best["not_working_caught_pct"] < 100:
+        why.append(f"Caught {best['not_working_caught']} of the sketches that do not form a working system.")
+    return [_entry("sketch_read", "Sketches, single lines and risers (D10)",
+                   "lowest of unit and link recall and precision, against the drawn key", [r["set"]],
+                   best["lowest_pct"], {"n": 0, "right_pct": None, "note": "every unit and link waits in Review for "
+                                        "a person"}, best=best["label"], models=_models(r),
+                   why=why, closes=closes,
+                   extra={"units": {"recall_pct": best["unit_recall_pct"], "precision_pct": best["unit_precision_pct"]},
+                          "links": {"recall_pct": best["link_recall_pct"], "precision_pct": best["link_precision_pct"]},
+                          "region_pct": best["region_pct"], "not_working_caught": best["not_working_caught"],
+                          "false_alarms": best["false_alarms"], "fixed_by_interpret": best["fixed_by_interpret"],
+                          "cost_per_sketch_usd": best["cost_per_sketch_usd"], "sketches": r["sketches"],
+                          "caveat": "Drawn for this test; the photos are simulated (perspective, light, blur, JPEG).",
+                          # by model key (with rules), so the Opus-or-Gemini line can name what the app runs
+                          "rows": {**{x["model"]: x["lowest_pct"] for x in rows},
+                                   **{x["label"]: x["lowest_pct"] for x in r["rows"] if x["mode"] != "rules"}}})]
+
+
 # Before and after Opus ---------------------------------------------------------------------------------------------
 
 BASELINE = "accuracy_before_opus.json"  # the page of 2026-11-28, when only the two Gemini models answered
 SWITCH_MARGIN = 1.0  # points: Opus must beat the best Gemini setup by this much to become the default
 APP_JOB = {"point_class": "point_class", "plan_meaning": "plan_meaning", "sequence_read": "sequence_read",
-           "point_bind": "point_bind", "agent": "agent_chat"}
+           "point_bind": "point_bind", "agent": "agent_chat", "sketch_read": "sketch_read"}
 
 
 def _metric(v) -> float | None:
@@ -379,6 +413,10 @@ def costs(reports: Path) -> dict:
     for r in ag.get("rows", []):
         if r["kind"] == "model" and r.get("usd_per_question") is not None:
             out.setdefault("agent (10 questions)", {})[r["model"]] = round(10 * r["usd_per_question"], 4)
+    sk = _load("sketch_read", reports) or {}
+    for r in sk.get("rows", []):
+        if r["mode"] == "rules" and r.get("cost_per_sketch_usd") is not None:
+            out.setdefault("sketch_read (per sketch)", {})[r["model"]] = r["cost_per_sketch_usd"]
     setup = ("point_class:troop_d", "sequence_read", "plan_meaning")
     models = sorted({m for j in setup for m in out.get(j, {})})
     totals = {m: round(sum(out[j].get(m, _member_cost(out[j], m)) for j in setup if j in out), 4) for m in models}
@@ -396,7 +434,7 @@ def _member_cost(job_costs: dict, model: str) -> float:
 def build(reports: Path = REPORTS, not_enabled: dict[str, str] | None = None) -> dict:
     """The accuracy page from the job reports in `reports`. `not_enabled`: models this GCP project cannot call."""
     jobs = [*point_classes(reports), *plan_meaning(reports), *sequence_read(reports), *point_bind(reports),
-            *agent(reports), *learning(reports), *point_schedule(reports)]
+            *agent(reports), *learning(reports), *point_schedule(reports), *sketch_read(reports)]
     base = _load(BASELINE.removesuffix(".json"), reports)
     before = {j["job"]: j for j in (base or {}).get("jobs", [])}
     for j in jobs:

@@ -193,7 +193,7 @@ export interface Turn {
 
 export interface ProposalCard {
   id: string;
-  kind: "add" | "remove" | "swap_model" | "move_point" | "rename" | "add_point";
+  kind: "add" | "remove" | "swap_model" | "move_point" | "rename" | "add_point" | "sketch_unit" | "sketch_link";
   summary: string;
   status: "proposed" | "confirmed" | "rejected";
   ops: { op: string; [k: string]: any }[];
@@ -207,6 +207,8 @@ export interface ProposalCard {
   decided_via?: string | null;
   heard?: string | null;
   asks?: import("../memory/api").Ask[];   // D5 "Save this as a rule?" the decision touched
+  sketch?: string | null;                 // D10: the sketch a sketch_unit / sketch_link came from
+  sketch_name?: string | null;
 }
 
 // D3: the point schedule and I/O plan (api/iolist.py)
@@ -349,6 +351,42 @@ export interface ProfilePreview {
   date: string;
 }
 
+// D10: sketches, single lines and risers (api/sketches.py)
+export type Region = [number, number, number, number]; // x0, y0, x1, y1 as shares of the image
+export interface SketchUnit {
+  tag: string; written?: string; class: string | null; model_class?: string | null; kind: string; words: string;
+  region: Region | null; confidence: number; method: string; why: string; attrs: Record<string, any>;
+}
+export interface SketchLink {
+  src: string; rel: "feeds" | "hasPart" | "isOnNetwork" | "controls"; dst: string; medium: string | null;
+  medium_from?: string; style?: string | null; label?: string; region: Region | null; confidence: number;
+  method: string; why: string;
+}
+export interface SketchFix { units: (Partial<SketchUnit> & { tag: string; class: string; assumed: boolean })[]; links: (Partial<SketchLink> & { src: string; rel: string; dst: string; assumed: boolean })[] }
+export interface SketchProblem { kind: string; units: string[]; message: string; fix: SketchFix }
+export interface SketchProposalRow {
+  id: string; kind: "sketch_unit" | "sketch_link"; summary: string; status: "proposed" | "confirmed" | "rejected";
+  confidence: number; method: string; decided_by?: string | null;
+  detail: { tag?: string; class?: string; kind?: string; src?: string; rel?: string; dst?: string; medium?: string;
+            region: Region | null; assumed: boolean; why: string; node?: string; system_node?: boolean };
+}
+export interface Sketch {
+  id: string; project: string; name: string; mime: string; width: number; height: number; origin: string;
+  status: "uploaded" | "read" | "failed" | "proposed"; error?: string | null; as_system?: string | null;
+  created_by: string; created_at: string; updated_at: string; proposals: string[];
+  gaps: { choice?: "interpret" | "keep"; by?: string; at?: string; rule?: string; via?: string };
+  topology: {
+    kind?: string; title?: string; notes?: string[]; legend?: { style: string; label: string; medium: string | null }[];
+    units: SketchUnit[]; links: SketchLink[]; problems: SketchProblem[]; rules_changed?: string[];
+    system?: { id: string; label: string; class: string; new: boolean } | null;
+    matched?: string[];   // tags already in the graph when it went to Review: no proposal for them
+    read?: { model: string; cost_usd: number; latency_s: number; image: { width: number; height: number } };
+  };
+  ask: string;
+  proposal_rows: SketchProposalRow[];
+  counts: { proposed: number; confirmed: number; rejected: number };
+}
+export interface SketchExample { name: string; title: string; style: string; kind: string; works: boolean; units: number; links: number }
 // Niagara (D8): the package, existing stations and tag write-back into a copy (api/niagara.py)
 export interface NiagaraCheck { id: string; title: string; ok: boolean; problems: string[]; count: number }
 export interface NiagaraPackage {

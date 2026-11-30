@@ -39,6 +39,8 @@ PAGES = {
     "project-tribal": "This site's tribal knowledge",
     "points": "Point schedule: points, controllers and what to order (I/O plan)",
     "outputs": "Outputs: every file to ship, in the contractor's format, with what is still unconfirmed",
+    "sketches": "Sketches: upload, photograph or draw a sketch, single line or riser; it becomes proposed units and "
+                "links",
     "niagara": "Niagara: a new station built from the I/O plan, and tags written into a copy of an existing station",
     "changes": "Changes: a revised document's diff of the graph and what it touches, to accept or reject",
     # the app
@@ -150,6 +152,17 @@ PROPOSE_TOOLS = [
                     "confirm.",
      "input_schema": {"type": "object", "properties": {"equipment": _T, "what": _T, "label": _T},
                       "required": ["equipment", "what"]}},
+    {"name": "propose_from_sketch",
+     "description": "Turn a sketch, single line or riser the person gave (the one open on the Sketches page, else the "
+                    "newest one read) into proposals: its units and links wait in Review. `as_system`: the system its "
+                    "units belong to, in the person's words ('add this sketch as the chilled water plant'). When the "
+                    "result has `ask`, the sketch does not look like a working system: read the question to the "
+                    "person and call again with `gaps` = interpret or keep, as THEY answer. Never pick for them.",
+     "input_schema": {"type": "object", "properties": {
+         "sketch": {"type": "string", "description": "The sketch's id or words of its name; empty for this one"},
+         "as_system": {"type": "string", "description": "e.g. chilled water plant"},
+         "gaps": {"type": "string", "enum": ["interpret", "keep"],
+                  "description": "Only the person's own answer to the question in `ask`"}}}},
     {"name": "decide_proposal",
      "description": "Confirm or reject a waiting proposal, ONLY right after the person clearly said yes (confirm) or "
                     "no (reject) to it. Never confirm on your own. Without `id`, the latest waiting proposal.",
@@ -202,6 +215,9 @@ COVERAGE = {
     "viewer: system test stop": ("set_view", {"test": "stop"}),
     "viewer: system test seek": ("set_view", {"seek_step": 3}),
     "plant: open the plant view": ("navigate", {"page": "plant"}),
+    "sketches: open the page": ("navigate", {"page": "sketches"}),
+    "sketches: add to the graph (as a system)": ("propose_from_sketch", {"as_system": "chilled water plant"}),
+    "sketches: interpret or keep as drawn": ("propose_from_sketch", {"gaps": "interpret"}),
     "viewer: undo": ("undo", {}),
     "twin: floors": ("show_floor", {"floor": "2"}),
     "twin: whole building": ("show_floor", {"floor": "all"}),
@@ -283,6 +299,8 @@ def propose(store, km, tools, project: str, name: str, args: dict, person: str =
         elif name == "propose_add_point":
             p = pr.propose_add_point(store, km, tools, project, a.get("equipment", ""), a.get("what", ""),
                                      a.get("label", ""), **kw)
+        elif name == "propose_from_sketch":
+            return sketch_proposals(store, km, tools, project, a, person, source, heard)
         elif name == "decide_proposal":
             pid = a.get("id") or next((x["id"] for x in pr.listing(store, project)), None)
             if not pid:
@@ -300,13 +318,45 @@ def propose(store, km, tools, project: str, name: str, args: dict, person: str =
                                          "confirm (the Confirm card, or a spoken yes)."}
 
 
+def sketch_proposals(store, km, tools, project: str, a: dict, person: str, source: str, heard: str) -> dict:
+    """propose_from_sketch (D10): the sketch's units and links as proposals, or the question to ask first."""
+    from ..sketch import checks
+    from ..sketch import propose as sp
+    from ..sketch import store as st
+    s = st.find(store, project, a.get("sketch", "")) or st.latest(store, project) or st.latest(store, project,
+                                                                                                waiting=False)
+    if not s:
+        return {"error": "no sketch in this project yet: upload, photograph or draw one on the Sketches page"}
+    if s["status"] == "proposed":
+        v = sp.view(store, s)
+        return {"sketch": {"id": s["id"], "name": s["name"]}, "already": True, "counts": v["counts"],
+                "note": f"{s['name']} is already in Review: {v['counts']['proposed']} waiting."}
+    try:
+        out = sp.to_proposals(store, km, tools, project, s["id"], person or "agent user",
+                              as_system=a.get("as_system", ""), gaps=a.get("gaps"),
+                              via="voice" if source == "voice" else "text", heard=heard)
+    except sp.NeedsAnswer as e:
+        return {"sketch": {"id": s["id"], "name": s["name"]}, "ask": str(e), "choices": ["interpret", "keep"],
+                "problems": [p["message"] for p in (s["read"] or {}).get("problems") or []],
+                "note": "Ask the person this question, word for word, and call again with their answer as `gaps`."}
+    except pr.ProposalError as e:
+        return {"error": str(e)}
+    probs = (out["sketch"]["read"] or {}).get("problems") or []
+    return {"sketch": {"id": s["id"], "name": s["name"]}, "summary": out["summary"],
+            "proposals": len(out["proposals"]), "matched": out["matched"], "rule": out["rule"],
+            "gaps": (out["sketch"]["gaps"] or {}).get("choice"), "still_open": checks.ask_text(probs) if probs and
+            (out["sketch"]["gaps"] or {}).get("choice") == "keep" else "",
+            "note": "Nothing is in the graph yet: each unit and link waits in Review (and on the Sketches page) "
+                    "for the person to confirm."}
+
+
 def card(p: dict) -> dict:
     """What the dock's Confirm card shows and the agent is told."""
     d = p.get("detail") or {}
     out = {"id": p["id"], "kind": p["kind"], "summary": p["summary"], "status": p["status"], "ops": p["ops"],
            "confidence": p["confidence"], "method": p["method"], "source": p["source"], "project": p["project"],
            "created_at": p["created_at"], "decided_by": p.get("decided_by"), "decided_via": p.get("decided_via"),
-           "heard": p.get("heard")}
+           "heard": p.get("heard"), "sketch": d.get("sketch"), "sketch_name": d.get("sketch_name")}
     notes = []
     if lib := d.get("library"):
         notes.append(f"Library: {lib['entry']} ({lib.get('status')}, {lib.get('points', 0)} points)"

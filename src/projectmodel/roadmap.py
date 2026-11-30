@@ -202,8 +202,9 @@ PACKAGES = [
               "a copy of an existing station after you see the diff, logged and undoable."},
     {"id": "D9", "name": "Change impact on re-upload", "wave": 4, "status": "doing",
      "plain": "A revised document lists exactly which points, controllers, tests and outputs it changes."},
-    {"id": "D10", "name": "Sketches, single lines and risers", "wave": 4, "status": "next",
-     "plain": "A hand sketch or single line becomes a proposed layout; the agent asks if it does not look right."},
+    {"id": "D10", "name": "Sketches, single lines and risers", "wave": 4, "status": "doing",
+     "plain": "A hand sketch, single line or riser, uploaded, photographed or drawn, becomes proposed units and links "
+              "beside the image; the agent asks whether to interpret a drawing that cannot work or keep it as drawn."},
     {"id": "D11", "name": "Operations questions over an event log", "wave": 4, "status": "later",
      "plain": "Ask \"any anomalies since yesterday?\" over an alarm and event file. Waits for the twin state layer."},
     {"id": "D12", "name": "Outputs hub", "wave": 4, "status": "doing",

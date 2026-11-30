@@ -37,6 +37,7 @@ from ..db.blobs import get_blobs, restore_all
 from ..db.store import Store
 from ..projects import list_projects
 from . import actions, agent, changes, documents, graph, iolist, memory, niagara, outputs, review, setup, viewer3d
+from . import sketches
 from .auth import User, current_user, mode
 from .deps import DB
 
@@ -100,7 +101,8 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
 
     for r in (graph.router, review.router, documents.router, setup.router, agent.router, actions.router,
               memory.router, outputs.router, outputs.shared, viewer3d.router, iolist.router, changes.router,
-              niagara.router):
+              niagara.router,
+              sketches.router):
         app.include_router(r, dependencies=[Depends(current_user)])
 
     @app.exception_handler(HTTPException)
