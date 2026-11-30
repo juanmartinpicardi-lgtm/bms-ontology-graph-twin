@@ -177,7 +177,7 @@ PACKAGES = [
     {"id": "D2", "name": "Equipment library", "wave": 4, "status": "doing",
      "plain": "Real makes and models with their manuals, protocols and point lists, found and read with page "
               "citations."},
-    {"id": "D3", "name": "Point schedule and I/O plan", "wave": 4, "status": "next",
+    {"id": "D3", "name": "Point schedule and I/O plan", "wave": 4, "status": "doing",
      "plain": "Every point each unit needs, the controllers to order, estimated from the design or read as built."},
     {"id": "D4", "name": "Agent actions and voice commands", "wave": 4, "status": "next",
      "plain": "Say \"show me the 3D twin\" or \"swap the chillers\" and the screen changes; edits wait for your "

@@ -1,11 +1,11 @@
 {
- "date": "2026-11-29",
+ "date": "2026-11-30",
  "floor_pct": 85.0,
  "auto_target_pct": 98.0,
  "summary": {
-  "jobs": 8,
-  "meet_floor": 5,
-  "auto_meets_target": 8,
+  "jobs": 9,
+  "meet_floor": 6,
+  "auto_meets_target": 9,
   "below": [
    "point_class:alpha/names_paths",
    "point_class:alpha/names_only",
@@ -714,6 +714,92 @@
      "right_pct": 98.8
     }
    }
+  },
+  {
+   "job": "point_schedule",
+   "title": "Point schedule, estimate mode (D3)",
+   "metric": "lowest recall or precision over the unit types, against the submittal's point list",
+   "sets": [
+    "troop_d"
+   ],
+   "best": "rules + opus and argon vote",
+   "models": [
+    "opus",
+    "argon"
+   ],
+   "machine_pct": 85.7,
+   "rules_alone_pct": 75.0,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 722,
+    "right_pct": 100.0
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "recall_pct": 99.9,
+   "precision_pct": 99.8,
+   "controllers": {
+    "riser": 65,
+    "ours": 65,
+    "diff_pct": 0.0,
+    "within_10_pct": true,
+    "riser_incl_third_party": 67,
+    "ours_incl_third_party": 67,
+    "profile": "jci-metasys"
+   },
+   "suggestions": {
+    "rows": 12,
+    "in_key": 1,
+    "examples": [
+     {
+      "class": "Setpoint",
+      "source": "model",
+      "rows": 3,
+      "example": "CHW-PLANT"
+     },
+     {
+      "class": "Entering_Chilled_Water_Temperature_Sensor",
+      "source": "model",
+      "rows": 2,
+      "example": "CH01a"
+     },
+     {
+      "class": "Leaving_Chilled_Water_Temperature_Sensor",
+      "source": "model",
+      "rows": 2,
+      "example": "CH01a"
+     },
+     {
+      "class": "Chilled_Water_Differential_Pressure_Sensor",
+      "source": "model",
+      "rows": 2,
+      "example": "CWP01"
+     },
+     {
+      "class": "Air_Temperature_Sensor",
+      "source": "model",
+      "rows": 1,
+      "example": "AHU01"
+     },
+     {
+      "class": "Mixed_Air_Temperature_Sensor",
+      "source": "model",
+      "rows": 1,
+      "example": "AHU01"
+     },
+     {
+      "class": "Mixed_Air_Temperature_Setpoint",
+      "source": "model",
+      "rows": 1,
+      "example": "AHU01"
+     }
+    ]
+   },
+   "caveat": "Troop D is a dev set and its submittal is synthetic (troop_d.py); the point rules were written with its key in view, so these numbers are optimistic for a new building."
   }
  ],
  "cost_per_building": {
