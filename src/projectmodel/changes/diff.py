@@ -229,9 +229,9 @@ def graph_items(old: dict, new: dict, prefer: str | None = None) -> list[dict]:
         b, a = r["before"], r["after"]
         if k[0] == "node":
             v = a or b
-            flds = fields(b, a) if r["op"] == "changed" else []
+            flds = fields(b, a)  # an added or removed node: what it says, shown all on one side
             # only its name changed (its label, or the name a source gives it): a rename
-            op = "renamed" if flds and all(f["field"] == "label" or f["field"] in NAME_SCHEMES.values()
+            op = "renamed" if r["op"] == "changed" and flds and all(f["field"] == "label" or f["field"] in NAME_SCHEMES.values()
                                             for f in flds) else r["op"]
             items.append(_item([k], "node", v["kind"], op, labels.get(k[1], v["label"]), b, a, flds, prov=r["prov"]))
         else:

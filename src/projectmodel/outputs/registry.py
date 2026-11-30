@@ -38,7 +38,8 @@ if TYPE_CHECKING:
     from .context import BuildContext
 
 # The modules that register outputs, imported once by `outputs()`. A new package adds its module here.
-MODULES = ["projectmodel.outputs.builtin", "projectmodel.iolist.d12"]   # D3: point schedule, I/O plan, order
+MODULES = ["projectmodel.outputs.builtin", "projectmodel.iolist.d12",  # D3: point schedule, I/O plan, order
+           "projectmodel.changes.d12"]                                     # D9: the change list
 
 # Facets a builder can depend on (state.fingerprint computes each one):
 #   nodes:<kind>   the project's nodes of a kind (point, equipment, location, controller, network)
@@ -48,7 +49,8 @@ MODULES = ["projectmodel.outputs.builtin", "projectmodel.iolist.d12"]   # D3: po
 #   intake         the guided setup's saved state for the building (sequences, schedules)
 FACET_LABELS = {"nodes:point": "points", "nodes:equipment": "equipment", "nodes:location": "locations",
                 "nodes:controller": "controllers", "nodes:network": "networks", "edges": "links",
-                "llm_calls": "model calls", "intake": "the guided setup", "table:library_choices": "make and model"}
+                "llm_calls": "model calls", "intake": "the guided setup", "table:library_choices": "make and model",
+                "table:change_revisions": "revisions", "table:change_items": "revision decisions"}
 
 
 @dataclass

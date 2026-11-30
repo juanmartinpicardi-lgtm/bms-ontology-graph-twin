@@ -192,7 +192,7 @@ PACKAGES = [
               "mode, point pins with provenance and system tests played on the model."},
     {"id": "D8", "name": "Niagara output and write-back", "wave": 4, "status": "next",
      "plain": "Tags, a station skeleton, logic and graphics for Niagara; tags written back only when you ask."},
-    {"id": "D9", "name": "Change impact on re-upload", "wave": 4, "status": "next",
+    {"id": "D9", "name": "Change impact on re-upload", "wave": 4, "status": "doing",
      "plain": "A revised document lists exactly which points, controllers, tests and outputs it changes."},
     {"id": "D10", "name": "Sketches, single lines and risers", "wave": 4, "status": "next",
      "plain": "A hand sketch or single line becomes a proposed layout; the agent asks if it does not look right."},
