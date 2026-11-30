@@ -127,8 +127,9 @@ const RTU = (() => {
     const cl = Plant.lamp(0.035);
     cl.position.set(xc - 0.2, ya + 0.85, 0.2);
     K.group.add(cl);
-    const cond = Parts.coil(H - 0.2, D - 0.2, { medium: "condenser_water", thick: 0.12, pitch: 0.05, stubs: false });
-    cond.position.set(L - 0.1, yc, 0);
+    // its copper headers stay inside the cabinet (behind the front wall)
+    const cond = Parts.coil(H - 0.2, D - 0.45, { medium: "condenser_water", thick: 0.12, pitch: 0.05, stubs: false });
+    cond.position.set(L - 0.1, yc, -0.08);
     add("condenser_coil", cond);
     // two condenser fans side by side on top: shroud, guard, motor, blades
     const props = [];
@@ -191,9 +192,25 @@ const RTU = (() => {
     K.group.add(ref);
 
     // controls: panel on the casing front, zone sensor on a wall below the roof
-    const ctl = Plant.panel(0.5, 0.6, 0.18);
-    ctl.position.set(0.55, yb - 0.4, D / 2 + 0.1);
+    // the unit's control compartment door, flush in the cabinet skin: a small window onto the unit controller's
+    // display, quarter-turn latches, and the unit disconnect handle beside it
+    const ctl = new THREE.Group();
+    ctl.add(box(V(-0.3, -0.36, -0.015), V(0.3, 0.36, 0.015), MAT.skin, 0.01));
+    ctl.add(box(V(-0.17, 0.08, 0.012), V(0.13, 0.26, 0.02), new THREE.MeshStandardMaterial({ color: 0x1a1c1f, roughness: 0.3 })));
+    ctl.add(box(V(-0.14, 0.11, 0.019), V(0.1, 0.23, 0.023), C.screen));
+    for (const y of [-0.24, 0.3]) ctl.add(Parts.mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.02, 12), MAT.trim).rotateX(Math.PI / 2).translateX(0.24).translateY(y).translateZ(0.02));
+    ctl.add(box(V(-0.26, -0.3, 0.012), V(-0.06, -0.2, 0.018), new THREE.MeshBasicMaterial({ color: 0xf2c230 })));  // warning label
+    const lmp = Plant.lamp(0.025);
+    lmp.position.set(0.2, 0.17, 0.03);
+    ctl.add(lmp);
+    ctl.userData.lamp = lmp;
+    ctl.position.set(0.55, yb - 0.5, D / 2 + 0.03);
     add("controller", ctl);
+    const disc = new THREE.Group();  // disconnect: a rotary handle on a small plate
+    disc.add(box(V(-0.07, -0.1, 0), V(0.07, 0.1, 0.02), MAT.frame));
+    disc.add(box(V(-0.02, -0.07, 0.02), V(0.02, 0.07, 0.06), new THREE.MeshStandardMaterial({ color: 0xc23a2e, roughness: 0.5 })));
+    disc.position.set(0.98, yb - 0.5, D / 2 + 0.02);
+    K.group.add(disc);
     K.group.add(box(V(-1.5, 0, -1.2), V(-0.3, yDeck - 0.2, -1.12), WALL, 0.01));
     const ts = new THREE.Group();
     ts.add(box(V(-0.15, -0.19, 0), V(0.15, 0.19, 0.06), C.sensor, 0.03));

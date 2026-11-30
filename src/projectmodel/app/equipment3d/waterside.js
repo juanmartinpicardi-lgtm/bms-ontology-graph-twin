@@ -229,12 +229,26 @@ const Meter = (() => {
     const kind = v.kind || "electric", yc = 1.2;
     Parts.MEDIUM[`meter_${kind}`] = LINE[kind] ?? 0x888888;
     const elec = kind === "electric", lz = elec ? -0.12 : 0;
-    const line = pipe("line", [V(-2.2, yc, lz), V(2.2, yc, lz)], `meter_${kind}`, { r: elec ? 0.04 : 0.08, markers: !elec });
+    // electric: the service conduit rises from the floor into the CT cabinet, a nipple joins it to the fused disconnect,
+    // and the load conduit drops out of the disconnect; the cabinets hide the conductors inside them
+    const line = pipe("line", elec ? [V(-1.2, 0, lz), V(-1.2, yc - 0.2, lz), V(1.12, yc - 0.2, lz), V(1.12, 0, lz)]
+                                   : [V(-2.2, yc, lz), V(2.2, yc, lz)], `meter_${kind}`, { r: elec ? 0.04 : 0.08, markers: !elec });
     const GREY = new THREE.MeshStandardMaterial({ color: 0xb9bdc2, metalness: 0.35, roughness: 0.45 });
     const body = new THREE.Group();
     if (elec) {
       // on a plywood backboard: CT cabinet, meter socket with the round meter, fused disconnect, joined by the conduit
-      K.group.add(box(V(-2.3, 0.2, -0.32), V(2.3, 2.5, -0.28), new THREE.MeshStandardMaterial({ color: 0xc8a979, roughness: 0.85 })));
+      K.group.add(box(V(-1.85, 0.3, -0.32), V(1.85, 2.35, -0.28), new THREE.MeshStandardMaterial({ color: 0xa8956f, roughness: 0.9 })));
+      // CT cabinet to the meter socket: a short conduit from the cabinet top into the socket's side, locknut rings
+      const sec = Parts.pipeRun([V(-1.3, yc + 0.55, -0.14), V(-1.3, yc + 0.75, -0.14), V(-0.3, yc + 0.75, -0.14)], `meter_${kind}`, 0.025, { markers: false, flanges: false });
+      K.group.add(sec);
+      for (const [p, rx, rz] of [[V(-1.3, yc + 0.56, -0.14), 0, 0], [V(-0.31, yc + 0.75, -0.14), 0, Math.PI / 2],
+                                 [V(-1.2, yc - 0.54, lz), 0, 0], [V(1.12, yc - 0.39, lz), 0, 0],
+                                 [V(-0.86, yc - 0.2, lz), 0, Math.PI / 2], [V(0.86, yc - 0.2, lz), 0, Math.PI / 2]]) {
+        const ln = Parts.mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.025, 6), MAT.flange);
+        ln.rotation.set(rx, 0, rz); ln.position.copy(p); K.group.add(ln);
+      }
+      // straps holding the risers to the board
+      for (const [x, y] of [[-1.2, 0.35], [1.12, 0.35]]) K.group.add(box(V(x - 0.07, y - 0.02, -0.28), V(x + 0.07, y + 0.02, -0.06), MAT.trim));
       body.add(box(V(-0.3, -0.42, -0.2), V(0.3, 0.42, 0.1), GREY, 0.02));
       const ring = Parts.mesh(new THREE.TorusGeometry(0.21, 0.025, 10, 40), MAT.trim);
       ring.position.set(0, 0.05, 0.11); body.add(ring);
@@ -262,7 +276,7 @@ const Meter = (() => {
     }
     body.position.set(0, elec ? yc + 0.75 : yc, elec ? -0.05 : 0);
     add("meter_body", body);
-    const disp = box(V(-0.1, -0.04, 0), V(0.1, 0.04, 0.01), C.screen);
+    const disp = box(V(-0.07, -0.025, 0), V(0.07, 0.025, 0.01), C.screen);
     disp.position.set(0, elec ? yc + 0.72 : yc + 0.36, elec ? 0.07 : 0.17);
     add("display", disp);
     label({ electric: "Electric meter", gas: "Gas meter", water: "Water meter", chilled_water: "Thermal meter (CHW)", hot_water: "Thermal meter (HW)" }[kind] || "Meter", V(0, yc + 1.4, 0.3));

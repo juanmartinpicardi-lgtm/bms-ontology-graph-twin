@@ -12,6 +12,16 @@ const Labels = (() => {
   // moves a unit into place. `heroDistance` sets the detail levels (the plant view passes the unit's own size).
   // board: an array shared by several pin sets on one page (the plant view): the caller empties it before each
   // frame's layouts, so the sets keep clear of each other's cards.
+  // A busy anchor (a chiller's compressor carries a dozen points) shows its first rows and "+N more" until it is
+  // close, hovered or selected, so the cards leave the machine visible at the overview.
+  const FOLD = 3;
+  if (!document.getElementById("pm-fold-css")) {
+    const st = document.createElement("style");
+    st.id = "pm-fold-css";
+    st.textContent = '.pin:not([data-mode="near"]) .pextra { display: none; } .pin[data-mode="near"] .pmore { display: none; }'
+      + " .pmore { opacity: 0.7; font-size: 0.92em; justify-content: center; }";
+    document.head.appendChild(st);
+  }
   function create(viewer, model, data, { onSelect, value = () => null, heroDistance = null, dotFar = 2.4, board = null } = {}) {
     const pins = [], byPoint = new Map();
     // Group placed points by their (possibly sub-equipment-shifted) anchor.
@@ -42,12 +52,13 @@ const Labels = (() => {
       const card = el.querySelector(".pcard"), line = el.querySelector("line");
       card.innerHTML = g.ghost
         ? ghostRow(g.ghost)
-        : g.ids.map(id => {
+        : g.ids.map((id, i) => {
             const p = data.points[id];
-            return `<div class="prow" data-id="${esc(id)}"><span class="sdot s-${esc(p.status)}" title="${esc(p.status)}"></span>` +
+            return `<div class="prow${i >= FOLD ? " pextra" : ""}" data-id="${esc(id)}"><span class="sdot s-${esc(p.status)}" title="${esc(p.status)}"></span>` +
                    `<span class="pname">${esc(p.label)}</span>${chip(id, value(id))}` +
                    `<span class="pcls">${esc(p.cls)} · ${(p.confidence ?? 0).toFixed(2)}</span></div>`;
-          }).join("") + (g.missing || []).map(ghostRow).join("");
+          }).join("") + (g.ids.length > FOLD ? `<div class="prow pmore">+${g.ids.length - FOLD} more</div>` : "")
+          + (g.missing || []).map(ghostRow).join("");
       const obj = new CSS2DObject(el);
       const host = model.parts[g.part] || model.parts[g.part.split(".")[0]] || model.group;
       host.updateMatrixWorld(true);
@@ -92,7 +103,7 @@ const Labels = (() => {
       }
       // screen chrome (details panel, component dock) and the model's own labels (air streams, links) are taken
       for (const el of [...["panel", "dock", "tools", "header", "modes", "strip", "legend", "help"].map(id => document.getElementById(id)),
-                        ...viewer.labelLayer.querySelectorAll(".stream, .morechip")]) {
+                        ...viewer.labelLayer.querySelectorAll('.stream:not([data-crowd="1"]), .morechip')]) {
         const r = el?.getBoundingClientRect();
         if (r?.width) placed.push({ x: r.left, y: r.top, w: r.width, h: r.height });
       }

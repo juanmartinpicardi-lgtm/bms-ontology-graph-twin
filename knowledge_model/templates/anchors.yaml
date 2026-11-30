@@ -69,7 +69,7 @@ ahu:
     oa_flow:            {part: outside_air_inlet, at: 0.5}
 
 vav:
-  parts: [inlet_duct, inlet_duct_2, damper, flow_cross, box, reheat_coil, reheat_coil.valve, fan,
+  parts: [inlet_duct, inlet_duct_2, damper, flow_cross, box, reheat_coil, reheat_coil.valve, fan, plenum_inlet,
           discharge_duct, zone_sensor, controller]
   sub_equipment: {}
   anchors:
@@ -163,8 +163,8 @@ pump:
 # --- W9: every template the graph writes has anchors, drawn in 3D (app/equipment3d/*.js) and 2D (graphics/) ----
 
 rvav:
-  parts: [inlet_duct, damper, flow_cross, box, reheat_coil, reheat_coil.valve, reheat_coil.scr, fan,
-          discharge_duct, zone_sensor, controller]
+  parts: [inlet_duct, damper, flow_cross, box, heater_box, reheat_coil, reheat_coil.valve, reheat_coil.scr, fan,
+          plenum_inlet, discharge_duct, zone_sensor, controller]
   sub_equipment: {}
   anchors:
     zone_temp:          {part: zone_sensor}

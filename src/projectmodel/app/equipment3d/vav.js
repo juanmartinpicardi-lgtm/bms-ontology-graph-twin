@@ -121,7 +121,9 @@ const VAV = (() => {
     if (dd) for (const n of ["flow_cross", "damper"]) parts[n] = parts[`${n}@cold`];
 
     // --- box -------------------------------------------------------------------------------------------
-    const cs = casing(0, BL, ya, yb, D);
+    // electric reheat sits in its own flanged duct heater after the box; a hot-water coil stays inside the box
+    const ductHeater = !!(v.reheat && v.electric), BLb = ductHeater ? BL - 0.5 : BL;
+    const cs = casing(0, BLb, ya, yb, D);
     add("box", cs.group);
     for (const x of [0.25, BL - 0.25]) group.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.88, 8), MAT.trim).translateX(x).translateY(yb + 0.44).translateZ(-D / 2 + 0.15));
     const ctl = new THREE.Group();
@@ -151,13 +153,18 @@ const VAV = (() => {
       f.group.position.set(fx, yc, -0.1);
       fan = f;
       add("fan", f.group);
-      // plenum inlet on the roof: induced room air drawn in over the fan
-      const gr = new THREE.Group();
-      gr.add(box(V(-0.38, 0, -0.4), V(0.38, 0.05, 0.4), MAT.frame));
-      for (let i = 0; i < 6; i++) gr.add(box(V(-0.34 + i * 0.13, 0.05, -0.36), V(-0.3 + i * 0.13, 0.08, 0.36), MAT.trim));
+      // plenum inlet on the roof over the fan: a raised collar with a filter and a bar grille; induced room air is
+      // drawn down into it from the ceiling plenum
+      const gr = new THREE.Group(), FILT = new THREE.MeshStandardMaterial({ color: 0xd8cfae, roughness: 0.95 });
+      for (const [a, b] of [[V(-0.4, 0, -0.42), V(0.4, 0.14, -0.38)], [V(-0.4, 0, 0.38), V(0.4, 0.14, 0.42)],
+                            [V(-0.4, 0, -0.42), V(-0.36, 0.14, 0.42)], [V(0.36, 0, -0.42), V(0.4, 0.14, 0.42)]]) gr.add(box(a, b, MAT.skin, 0.008));
+      gr.add(box(V(-0.36, 0.02, -0.38), V(0.36, 0.08, 0.38), FILT));
+      for (let i = 0; i < 12; i++) gr.add(box(V(-0.35 + i * 0.062, 0.08, -0.37), V(-0.33 + i * 0.062, 0.1, 0.37), MAT.seam));  // pleats
+      for (let i = 0; i < 9; i++) gr.add(box(V(-0.36, 0.115, -0.36 + i * 0.09), V(0.36, 0.135, -0.34 + i * 0.09), MAT.trim));  // grille bars
       gr.position.set(fx, yb, 0);
-      group.add(gr);
-      stream("return", [V(fx, yb + 1.2, 0.48), V(fx, yb + 0.15, 0.48)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 }).tag = "induced";
+      add("plenum_inlet", gr);
+      label("Plenum inlet", V(fx - 0.2, yb + 0.5, 0.5));
+      stream("return", [V(fx, yb + 0.85, 0), V(fx, yb + 0.1, 0)], { size: 0.5, spacing: 0.25, groups: 2, gap: 0.11 }).tag = "induced";
       xIn = 0.2 + fanLen;
     }
     let heatGlow = null;
@@ -165,7 +172,16 @@ const VAV = (() => {
       // electric reheat (RVAV): open-coil elements in a frame across the box, an SCR panel on top; they glow with
       // the heat %. No water.
       heatGlow = new THREE.MeshStandardMaterial({ color: 0x5a2a1e, emissive: 0xff5a1f, emissiveIntensity: 0, metalness: 0.4, roughness: 0.5 });
-      const el = new THREE.Group(), h = BH - 0.2, d = D - 0.3;
+      // the duct heater housing: a short casing with bolted flanges at both ends, its access door on the front
+      const xh0 = BLb + 0.04, xh = (xh0 + BL) / 2, hs = casing(xh0, BL, ya + 0.1, yb - 0.1, D - 0.2, { doors: [] });
+      add("heater_box", hs.group);
+      for (const x of [xh0, BL - 0.02]) {
+        const fl = new THREE.Group();
+        Parts.frameAround(fl, 0.03, BH - 0.13, D - 0.13, 0.07);
+        fl.position.set(x + 0.01, yc, 0);
+        group.add(fl);
+      }
+      const el = new THREE.Group(), h = BH - 0.45, d = D - 0.5;
       Parts.frameAround(el, 0.08, h, d, 0.04);
       for (let i = 0; i < 3; i++) for (let j = 0; j < 7; j++) {
         const sp = Parts.mesh(new THREE.TorusGeometry(0.035, 0.008, 6, 16), heatGlow);
@@ -175,7 +191,7 @@ const VAV = (() => {
         el.add(sp);
       }
       for (let i = 0; i < 3; i++) el.add(box(V(-0.01, -h / 2 + 0.1 + i * (h - 0.2) / 2 - 0.006, -d / 2), V(0.01, -h / 2 + 0.1 + i * (h - 0.2) / 2 + 0.006, d / 2), MAT.trim));
-      el.position.set(BL - 0.3, yc, 0);
+      el.position.set(xh, yc, 0);
       add("reheat_coil", el);
       const scr = new THREE.Group();
       scr.add(box(V(-0.2, -0.14, -0.12), V(0.2, 0.14, 0.12), new THREE.MeshStandardMaterial({ color: 0x9aa1a8, metalness: 0.4, roughness: 0.45 }), 0.02));
@@ -184,9 +200,12 @@ const VAV = (() => {
       l.position.set(0.12, 0.0, 0.125);
       scr.add(l);
       scr.userData.lamp = l;
-      scr.position.set(BL - 0.3, yb + 0.14, 0.15);
+      scr.rotation.x = Math.PI / 2;  // the SCR panel on the heater's side, heat sink fins out
+      scr.position.set(xh, yc + 0.05, (D - 0.2) / 2 + 0.2);
       add("reheat_coil.scr", scr);
-      label("Electric reheat", V(BL - 0.3, yb + 0.55, 0.3));
+      group.add(Parts.mesh(new THREE.CylinderGeometry(0.014, 0.014, yb + 0.95 - (yc + 0.2), 8), MAT.trim)  // power feed from above
+        .translateX(xh + 0.12).translateY((yb + 0.95 + yc + 0.2) / 2).translateZ((D - 0.2) / 2 + 0.2));
+      label("Electric duct heater", V(xh, yb + 0.35, 0.6));
     } else if (v.reheat) {
       const k = Parts.coil(BH - 0.2, D - 0.35, { medium: "hot_water", thick: 0.2, pitch: 0.04 });
       const kp = V(BL - 0.3, yc, -0.1);

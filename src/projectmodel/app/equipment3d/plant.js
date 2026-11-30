@@ -93,6 +93,7 @@ const Plant = (() => {
     }
   }
 
+  const RETURN_COLOR = { chilled_water: 0x9f8cff, hot_water: 0xff9a7a };
   function kit(data, viewer) {
     const group = new THREE.Group(), parts = {}, paths = {}, water = [], movers = [], ports = {};
     const add = (name, obj) => { obj.name = name; parts[name] = obj; group.add(obj); return obj; };
@@ -102,7 +103,10 @@ const Plant = (() => {
 
     // A pipe from the unit outwards (`pts[0]` at the unit); `into` runs the water towards the unit.
     function pipe(name, pts, medium, { r = 0.09, into = false, markers = true } = {}) {
-      const g = Parts.pipeRun(pts, medium, r, { markers });
+      // the water coming back to a source (a chiller's or boiler's entering pipe) in the lighter "return" shade of its
+      // medium, as in the plant view's legend
+      const color = /return|entering/.test(name || "") ? RETURN_COLOR[medium] : undefined;
+      const g = Parts.pipeRun(pts, medium, r, { markers, color });
       for (const p of [pts[0], pts[pts.length - 1]]) {  // flanges at the ends
         const d = along(pts, p === pts[0] ? 0 : 1).dir;
         const f = Parts.mesh(new THREE.CylinderGeometry(r * 1.45, r * 1.45, 0.05, 24), MAT.flange);
@@ -111,7 +115,7 @@ const Plant = (() => {
         g.add(f);
       }
       if (name) add(name, g); else group.add(g);
-      const pr = Parts.particles(into ? pts.slice().reverse() : pts, Parts.MEDIUM[medium] ?? 0x9aa3ad, { size: r * 0.42, spacing: r * 1.7 });
+      const pr = Parts.particles(into ? pts.slice().reverse() : pts, color ?? Parts.MEDIUM[medium] ?? 0x9aa3ad, { size: r * 0.42, spacing: r * 1.7 });
       group.add(pr.mesh);
       water.push(pr);
       if (name) {

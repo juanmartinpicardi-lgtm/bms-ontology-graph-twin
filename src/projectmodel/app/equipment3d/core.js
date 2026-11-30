@@ -387,6 +387,7 @@ const Core = (() => {
         const b = new THREE.Box3().setFromObject(o);
         if (b.isEmpty()) return;
         const d = b.getCenter(V(0, 0, 0)).sub(c).multiply(V(1, 0.55, 1));
+        d.y = Math.max(d.y, 0);  // nothing goes down: parts stay above the floor and clear of the bottom toolbar
         if (d.length() < size * 0.02) d.set(0, shell ? size * 0.1 : 0, shell ? size * 0.06 : 0);
         out.push({ o, base: o.position.clone(), dir: o.parent.worldToLocal(o.getWorldPosition(V(0, 0, 0)).add(d)).sub(o.position), k: shell ? 1.6 : 1 });
       };
@@ -396,10 +397,22 @@ const Core = (() => {
           const ub = new THREE.Box3().setFromObject(unit);
           c = ub.getCenter(V(0, 0, 0)); size = ub.getSize(V(0, 0, 0)).length() * 0.5;
         }
+        const from = out.length;
         for (const o of unit.children) {
           if (o.isCSS2DObject || o.userData.noExplode) continue;
           if (SHELL.test(o.name || "") && o.children.length > 1) { for (const ch of o.children) if (!ch.isCSS2DObject) push(ch, true); }
           else push(o, false);
+        }
+        // a label rides with the part it names: the nearest part that is not a casing panel (else the nearest one)
+        const mine = out.slice(from).map(t => ({ t, b: new THREE.Box3().setFromObject(t.o) }));
+        for (const l of unit.children) {
+          if (!l.isCSS2DObject || l.userData.noExplode || !mine.length) continue;
+          const at = l.getWorldPosition(V(0, 0, 0));
+          const near = arr => arr.reduce((a, m) => { const d = m.b.distanceToPoint(at); return d < a.d ? { m, d } : a; }, { m: null, d: Infinity }).m;
+          const m = near(mine.filter(m => m.t.k === 1)) || near(mine);
+          if (!m) continue;
+          const o = m.t.o, w0 = o.parent.localToWorld(m.t.base.clone()), w1 = o.parent.localToWorld(m.t.base.clone().add(m.t.dir));
+          out.push({ o: l, base: l.position.clone(), dir: l.parent.worldToLocal(at.clone().add(w1.sub(w0))).sub(l.position), k: m.t.k });
         }
       }
       return out;
@@ -461,7 +474,23 @@ const Core = (() => {
       model?.update?.(t, dt);
       post.render();
       labels.render(scene, camera);
+      if (!(++nFrame % 6)) declutter();
       info = renderer.info?.render || {};
+    }
+    // Component names (the model's own labels) keep clear of each other: where two meet on screen, the later one
+    // fades until the view moves apart. Point cards do their own placement (labels.js) round the ones shown.
+    let nFrame = 0;
+    function declutter() {
+      const kept = [];
+      for (const el of labelLayer.querySelectorAll(".stream")) {
+        if (el.style.display === "none") continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        const hit = kept.some(k => r.left < k.right + 4 && r.right + 4 > k.left && r.top < k.bottom + 2 && r.bottom + 2 > k.top);
+        el.dataset.crowd = hit ? "1" : "";
+        el.style.opacity = hit ? "0" : "";
+        if (!hit) kept.push(r);
+      }
     }
     renderer.setAnimationLoop(frame);
     // Pause rendering when the tab is hidden.

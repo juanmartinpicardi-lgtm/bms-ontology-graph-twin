@@ -115,9 +115,19 @@ const Boiler = (() => {
     const fl = new THREE.Group();
     fl.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.9, 28), MAT.duct).translateX(X1 - 0.25).translateY(yc + R + 1.35));
     fl.add(Parts.mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.08, 28), MAT.flange).translateX(X1 - 0.25).translateY(yc + R - 0.05));
-    fl.add(Parts.mesh(new THREE.ConeGeometry(0.34, 0.22, 28), MAT.frame).translateX(X1 - 0.25).translateY(yc + R + 2.95));
+    // rain cap lifted clear of the outlet on three struts
+    fl.add(Parts.mesh(new THREE.ConeGeometry(0.34, 0.22, 28), MAT.frame).translateX(X1 - 0.25).translateY(yc + R + 3.07));
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI * 2 / 3;
+      fl.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 6), MAT.frame)
+        .translateX(X1 - 0.25 + 0.17 * Math.cos(a)).translateY(yc + R + 2.88).translateZ(0.17 * Math.sin(a)));
+    }
+    // rear smokebox: a flanged box on the back of the shell top that collects the flue gas into the stack
+    fl.add(box(V(X1 - 0.6, yc + R - 0.3, -0.36), V(X1 + 0.08, yc + R + 0.08, 0.36), MAT.skin, 0.03));
+    fl.add(box(V(X1 - 0.64, yc + R + 0.06, -0.4), V(X1 + 0.12, yc + R + 0.11, 0.4), MAT.flange, 0.01));
+    fl.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.3, 0.2, 28), MAT.duct).translateX(X1 - 0.25).translateY(yc + R + 0.2));
     add("flue", fl);
-    label("Flue", V(X1 - 0.25, yc + R + 3.35, 0));
+    label("Flue", V(X1 - 0.25, yc + R + 3.45, 0));
 
     // boiler trim: safety relief valve with its discharge pipe, pressure / temperature gauge by the supply nozzle,
     // low-water cutoff column on the side, bottom drain valve
@@ -128,9 +138,10 @@ const Boiler = (() => {
       rv.add(Parts.mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.2, 16), C.brass).translateY(0.1));
       rv.add(Parts.mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.2, 14), C.brass).translateY(0.3));
       rv.add(box(V(0.02, 0.32, -0.015), V(0.14, 0.35, 0.015), MAT.trim));  // test lever
-      rv.position.set(0.95, yc + R - 0.03, 0);
+      rv.position.set(0.15, yc + R - 0.03, 0);
       trim.add(rv);
-      trim.add(Parts.pipeRun([V(0.95, yc + R + 0.12, 0), V(1.25, yc + R + 0.12, 0), V(1.25, 0.2, 0.0)], "relief", 0.03, { color: 0x6c7178, markers: false, flanges: false }));
+      // discharge piped from the valve outlet over the back of the shell down to a drain by the floor
+      trim.add(Parts.pipeRun([V(0.15, yc + R + 0.3, 0), V(0.15, yc + R + 0.3, -R - 0.2), V(0.15, 0.2, -R - 0.2)], "relief", 0.03, { color: 0x6c7178, markers: false, flanges: false }));
       const pt = Parts.gauge(0.07);
       pt.position.set(-0.75, yc + R - 0.03, 0.0);
       trim.add(pt);
