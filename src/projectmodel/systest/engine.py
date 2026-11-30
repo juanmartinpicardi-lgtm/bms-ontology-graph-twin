@@ -139,7 +139,7 @@ def run_scenario(system: dict, sc: dict, lg: logic_mod.Logic, unit: Unit, *, dt:
     out = head | {"status": status, "steps": steps, "duration_s": duration, "dt_s": dt,
                   "sim_seconds": round(sim_s, 3)}
     if trace:
-        out["trace"] = trace_of(system, sc, ts, rows)
+        out["trace"] = trace_of(system, sc, ts, rows, all_signals=trace == "all")
     return out
 
 
@@ -211,9 +211,11 @@ def judge(system, st, lg, unit, ts, rows, w0, w1, hold, at) -> dict:
                    "observed": f"true {when(hit)} ({show(values(hit))})"}
 
 
-def trace_of(system: dict, sc: dict, ts: list, rows: list, every: float = 10.0) -> dict:
-    """The signals the steps read, sampled every `every` seconds, for playback on a view."""
-    used = sorted({n for st in sc["steps"] for n in names(st["expect"]) if n in system["signals"]})
+def trace_of(system: dict, sc: dict, ts: list, rows: list, every: float = 10.0, all_signals: bool = False) -> dict:
+    """The signals the steps read (every signal the model gives with `all_signals`, as the 3D playback wants),
+    sampled every `every` seconds, for playback on a view. run(..., trace="all") asks for every signal."""
+    used = sorted({n for st in sc["steps"] for n in names(st["expect"]) if n in system["signals"]}
+                  | ({n for n in system["signals"] if rows and n in rows[0]} if all_signals else set()))
     keep = [i for i, t in enumerate(ts) if abs(t / every - round(t / every)) < 1e-6]
     return {"t": [ts[i] for i in keep], "signals": {s: [round(float(rows[i][s]), 3) for i in keep] for s in used}}
 

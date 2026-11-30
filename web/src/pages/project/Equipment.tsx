@@ -1,4 +1,5 @@
-// Equipments: one unit at a time as its 3D model (app/equipment3d.html, unchanged), with every point pinned.
+// Equipments: one unit at a time as its 3D model (app/equipment3d.html in Viewer3D: the shell's controls for every
+// mode, a point drawer with provenance, system tests played on the pins), with every point pinned.
 // Left: every unit with a model, by type and name. ↑/↓ or J/K move through the list; the address is a deep link.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
@@ -6,7 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowUp, Box, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { get, pp } from "../../api/client";
 import { useApp, useKeys, usePublishScreen } from "../../state";
-import { Empty, ErrorNote, Loading, ViewerFrame } from "../../ui";
+import { Empty, ErrorNote, Loading } from "../../ui";
+import { EQUIPMENT_VIEWS, Viewer3D } from "../../viewer3d/Viewer3D";
 import { useProjectId } from "./ProjectLayout";
 
 type Eq = { id: string; label: string; type: string; type_label: string; points: number; fed_by: { id: string; label: string }[] };
@@ -100,9 +102,13 @@ export function Equipment() {
           </select>
         </div>
         {current && (
-          <ViewerFrame
+          <Viewer3D
+            key={current.id}
             src={`${pp(project)}/views/equipment?theme=${theme}&equip=${encodeURIComponent(current.id)}&scenario=${scenario}&started=${started}`}
             title="Equipment 3D"
+            project={project}
+            views={EQUIPMENT_VIEWS}
+            scenarioQuery={`equip=${encodeURIComponent(current.id)}`}
             onOpenEquipment={(id) => byId.has(id) && go(id)}
           />
         )}

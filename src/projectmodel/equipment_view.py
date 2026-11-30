@@ -31,7 +31,7 @@ IMPORTMAP = ('<script type="importmap">\n{ "imports": {\n'
              f'  "three/tsl": "{CDN}/build/three.tsl.js",\n'
              f'  "three/addons/": "{CDN}/examples/jsm/"\n'
              '} }\n</script>')
-MODULES = ("core.js", "commands.js", "parts.js", "sim.js", "ahu.js", "vav.js", "plant.js", "fcu.js", "chiller.js", "boiler.js", "pump.js",
+MODULES = ("core.js", "commands.js", "shell.js", "parts.js", "sim.js", "ahu.js", "vav.js", "plant.js", "fcu.js", "chiller.js", "boiler.js", "pump.js",
            "fans.js", "rtu.js", "terminal.js", "waterside.js",
            "labels.js", "panels.js")  # inlined in this order into equipment3d.html
 

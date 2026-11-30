@@ -75,11 +75,16 @@ const AHU = (() => {
       casing.add(box(V(x - 0.04, y0 + t, zb + t), V(x + 0.04, y0 + t + 0.12, zf - 0.02), MAT.frame));
       casing.add(box(V(x - 0.014, top, zb + 0.02), V(x + 0.014, top + 0.008, zf - 0.02), MAT.seam));
     }
-    // front wall: hidden (cut away); the toggle shows it translucent
-    const front = box(V(0, y0, zf - t), V(L, top, zf), MAT.glass);
-    front.castShadow = false;
-    front.visible = false;
+    // front wall: closed, an access door on every section that needs one (filters, coils, fans); X-ray ghosts it
+    // and the cut-away toggle hides it, so the inside shows in those modes
+    const doorFor = /filter|coil|fan|mixing|economizer/;
+    const front = Parts.frontPanel(0, L, y0, top, zf + 0.014, { t: t + 0.012,
+      seams: Object.values(at).slice(1).map(([x]) => x),
+      doors: Object.entries(at).filter(([n, [a, b]]) => doorFor.test(n) && b - a > 0.6).map(([, s]) => s) });
     casing.add(front);
+    // base rail: steel channel under the casing, lifting lugs at the ends
+    for (const z of [zb + 0.06, zf - 0.06]) casing.add(box(V(-0.04, y0 - 0.16, z - 0.07), V(L + 0.04, y0, z + 0.07), MAT.frame, 0.01));
+    for (const x of [0.1, L - 0.1]) for (const z of [zb + 0.06, zf - 0.06]) casing.add(box(V(x - 0.06, y0 - 0.12, z - 0.09), V(x + 0.06, y0 - 0.02, z + 0.09), MAT.trim));
     for (const [name, [a, b]] of Object.entries(at)) if (name !== "discharge") marker(name, V((a + b) / 2, y0 + H / 2, 0));
 
     // --- internals ----------------------------------------------------------------------------------
@@ -87,6 +92,15 @@ const AHU = (() => {
     const mid = name => (at[name][0] + at[name][1]) / 2;
     const place = (name, obj, p) => { obj.position.copy(p).sub(parts[name].position); parts[name].add(obj); return obj; };
     const fans = {}, water = [];
+    // belt guard: a flat orange housing over the belt from the motor pulley (a) to the fan shaft (b), on face z
+    const GUARD = new THREE.MeshStandardMaterial({ color: 0xe0782a, metalness: 0.2, roughness: 0.55 });
+    const beltGuard = (a, b, z) => {
+      const g = new THREE.Group(), d = Math.hypot(b.x - a.x, b.y - a.y);
+      g.add(box(V(-0.16, -0.12, 0), V(d + 0.16, 0.12, 0.07), GUARD, 0.04));
+      g.rotation.z = Math.atan2(b.y - a.y, b.x - a.x);
+      g.position.set(a.x, a.y, z);
+      return g;
+    };
     // the upstream plant for a coil, from the fed-by links ("Waterside Chilled Water Plant")
     const plantFor = medium => (data.relations?.fed_by || []).find(r => r.template !== "ahu" &&
       (medium === "chilled_water" ? /chill|chw/i : /hot|hw|boiler/i).test(`${r.label} ${r.cls}`));
@@ -116,6 +130,23 @@ const AHU = (() => {
         const pr = Parts.particles(side === "supply" ? run.slice().reverse() : run, color);
         group.add(pr.mesh);
         water.push({ valve: `${c}.valve`, p: pr });
+        // isolation valve on each riser just outside the casing, a union-style strainer on the supply
+        const iv = Parts.isoValve(0.05);
+        iv.rotation.z = Math.PI / 2;
+        iv.position.set(e.x, y0 + 0.55, e.z);
+        group.add(iv);
+        if (side === "supply") { const sr = Parts.strainer(0.05); sr.rotation.y = Math.PI / 2; sr.position.set(e.x, 0.12, (e.z + zOut) / 2); group.add(sr); }
+      }
+      if (medium === "chilled_water") {  // drain pan under the cooling coil, condensate line out through a P-trap
+        const pan = new THREE.Group(), SS = new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: 0.8, roughness: 0.3 });
+        const x0p = at[c][0] + 0.08, x1p = at[c][1] - 0.08, yp = y0 + t + 0.02;
+        pan.add(box(V(x0p, yp, zb + t + 0.05), V(x1p, yp + 0.02, zf - 0.08), SS));
+        for (const z of [zb + t + 0.05, zf - 0.1]) pan.add(box(V(x0p, yp, z), V(x1p, yp + 0.1, z + 0.02), SS));
+        for (const x of [x0p, x1p - 0.02]) pan.add(box(V(x, yp, zb + t + 0.05), V(x + 0.02, yp + 0.1, zf - 0.08), SS));
+        place(c, pan, V(0, 0, 0));
+        const xd = x1p - 0.15, yd = yp + 0.03;
+        group.add(Parts.pipeRun([V(xd, yd, zf - 0.1), V(xd, yd, zf + 0.25), V(xd, 0.08, zf + 0.25), V(xd, 0.08, zf + 0.45), V(xd, 0.22, zf + 0.45), V(xd, 0.22, zf + 0.7)],
+                                "condensate", 0.025, { color: 0xe8e9eb, markers: false, flanges: false }));
       }
       const plant = plantFor(medium);
       const pl = label(`${medium === "chilled_water" ? "CHW" : "HW"}${plant ? " · " + plant.label : ""}`,
@@ -127,7 +158,9 @@ const AHU = (() => {
       const f = Parts.fan({ r: 0.66, width: 0.9, housing: [1.75, 1.9, 1.5] });
       place("supply_fan", f.group, V(x, yc + 0.02, zc - 0.2));
       fans.supply = f;
-      place("supply_fan", Parts.motor(), V(at.supply_fan[1] - 0.42, y0 + t + 0.3, zc + 0.25));
+      const mp = V(at.supply_fan[1] - 0.42, y0 + t + 0.3, zc + 0.25);
+      place("supply_fan", Parts.motor(), mp);
+      place("supply_fan", beltGuard(mp, V(x, yc + 0.02, 0), 0), V(mp.x, mp.y, zc + 0.56));
       const d = Parts.vfd();
       d.position.set(mid("discharge"), y0 + 1.25, zb + t + 0.11);
       add("supply_fan.vfd", d);
@@ -166,6 +199,11 @@ const AHU = (() => {
         rf.group.position.set(fx, yR, 0);
         fans.return = rf;
         add("return_fan", rf.group);
+        // its motor on top of the housing, belted down to the shaft on the near side
+        const rm = Parts.motor(0.5, 0.17);
+        rm.position.set(0.15, 0.72 + 0.25, 0.45);
+        rf.group.add(rm);
+        rf.group.add(beltGuard(V(0.15, 0.97, 0), V(0, 0, 0), 0.96));
         const d = Parts.vfd();
         d.position.set(fx + 1.25, yR - 0.05, 0.75 + 0.1);
         add("return_fan.vfd", d);

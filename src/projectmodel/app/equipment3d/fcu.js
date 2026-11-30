@@ -14,7 +14,16 @@ const FCU = (() => {
 
     const cs = VAV.casing(0, BL, ya, yb, D);
     add("casing", cs.group);
-    for (const x of [0.2, BL - 0.2]) K.group.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 8), MAT.trim).translateX(x).translateY(yb + 0.25).translateZ(-D / 2 + 0.15));
+    // hung on four threaded rods from a strut channel under the deck above
+    const deck = box(V(-1.6, yb + 0.55, -1.3), V(BL + 1.6, yb + 0.65, 1.0), new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.9 }));
+    deck.castShadow = false;
+    deck.userData.keep = true;
+    Parts.fabric(deck);
+    K.group.add(deck);
+    for (const z of [-D / 2 + 0.12, D / 2 - 0.12]) {
+      K.group.add(box(V(0.05, yb + 0.49, z - 0.035), V(BL - 0.05, yb + 0.55, z + 0.035), MAT.frame));
+      for (const x of [0.2, BL - 0.2]) K.group.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.49, 8), MAT.trim).translateX(x).translateY(yb + 0.245).translateZ(z));
+    }
 
     // return grille on the inlet end, then a panel filter
     const rg = new THREE.Group();
@@ -31,6 +40,30 @@ const FCU = (() => {
     const f = Parts.fan({ r: 0.2, width: 0.32, housing: [0.52, 0.5, 0.48] });
     f.group.position.set(0.62, yc, -0.18);
     add("fan", f.group);
+
+    // bulkhead between the fan and the coils: the blower discharges through its opening only
+    const bh = new THREE.Group(), xb = 0.9;
+    bh.add(box(V(xb - 0.015, ya + 0.05, -D / 2 + 0.05), V(xb + 0.015, yc - 0.2, D / 2 - 0.05), MAT.liner));
+    bh.add(box(V(xb - 0.015, yc + 0.2, -D / 2 + 0.05), V(xb + 0.015, yb - 0.05, D / 2 - 0.05), MAT.liner));
+    bh.add(box(V(xb - 0.015, yc - 0.2, -D / 2 + 0.05), V(xb + 0.015, yc + 0.2, -0.42), MAT.liner));
+    bh.add(box(V(xb - 0.015, yc - 0.2, 0.06), V(xb + 0.015, yc + 0.2, D / 2 - 0.05), MAT.liner));
+    K.group.add(bh);
+    // sloped stainless drain pan under the coils and the valves, condensate out through a P-trap
+    const SS = new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: 0.8, roughness: 0.3 });
+    const px0 = 0.95, px1 = BL - 0.05, py = ya + 0.055;
+    const pan = new THREE.Group();
+    pan.add(box(V(px0, py, -D / 2 + 0.06), V(px1, py + 0.015, D / 2 - 0.06), SS).rotateZ(0.02));  // low end under the cooling coil
+    for (const z of [-D / 2 + 0.06, D / 2 - 0.08]) pan.add(box(V(px0, py, z), V(px1, py + 0.07, z + 0.02), SS));
+    for (const x of [px0, px1 - 0.02]) pan.add(box(V(x, py, -D / 2 + 0.06), V(x + 0.02, py + 0.07, D / 2 - 0.06), SS));
+    pan.name = "drain_pan";
+    K.group.add(pan);
+    // drain nipple out of the pan's low corner, under the cooling coil, then the trap
+    const xdr = px0 + 0.05;
+    const nip = Parts.mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 12), SS);
+    nip.rotation.x = Math.PI / 2; nip.position.set(xdr, py + 0.03, D / 2 - 0.08);
+    K.group.add(nip);
+    K.group.add(Parts.pipeRun([V(xdr, py + 0.03, D / 2 - 0.1), V(xdr, py + 0.03, D / 2 + 0.25), V(xdr, ya - 0.25, D / 2 + 0.25), V(xdr, ya - 0.25, D / 2 + 0.42), V(xdr, ya - 0.1, D / 2 + 0.42), V(xdr, ya - 0.1, D / 2 + 0.8)],
+                              "condensate", 0.022, { color: 0xe8e9eb, markers: false, flanges: false }));
 
     // coil(s), each with its valve and pipes down and out towards the viewer
     const water = [];
@@ -49,6 +82,9 @@ const FCU = (() => {
         const y = ya - 0.3 - (side === "return" ? 0.1 : 0) - 0.22 * i;
         const run = [e.clone(), V(e.x, y, e.z), V(e.x, y, zOut)];
         K.group.add(Parts.pipeRun(run, medium, 0.03));
+        const iv = Parts.isoValve(0.03);  // isolation (and balancing on the return) on each line
+        iv.rotation.y = Math.PI / 2; iv.position.set(e.x, y, zOut - 0.3);
+        K.group.add(iv);
         const pr = Parts.particles(side === "supply" ? run.slice().reverse() : run, Parts.MEDIUM[medium], { size: 0.018, spacing: 0.09 });
         K.group.add(pr.mesh);
         water.push({ pr, name });
