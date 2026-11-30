@@ -14,6 +14,9 @@ export type LiveMode = "call" | "push";
 export type LiveState = "connecting" | "listening" | "thinking" | "speaking" | "closed" | "error";
 type Endpoint = { region: string; url: string; model: string };
 type Config = { model: string; label: string; endpoints: Endpoint[]; token: string; expires_at: number; token_kind: string; system: string; prompt: string; tools: any[]; price: { in_per_m: number; out_per_m: number } };
+/** What was said, without anything from a code fence on (the model sometimes reads tool JSON out). */
+const spoken = (t: string) => t.split("```")[0].trim();
+
 export type LiveTurn = { heard: string; said: string; tools: { name: string; args: any; ok: boolean; ms: number }[]; latency_ms?: number; ended_at?: number };
 
 export type LiveHandlers = {
@@ -163,11 +166,13 @@ export class LiveSession {
       clearTimeout(this.finishTimer);
       this.finishTimer = 0;
       if (!this.speechEnd) this.speechEnd = this.endOfSpeech();
+      const turn = this.turnNow, end = this.speechEnd; // the turn may not close while its tools run (finish waits)
+      this.inflight++;
       const replies = [];
       for (const fc of m.toolCall.functionCalls) {
         const t0 = performance.now();
         const key = fc.name + JSON.stringify(fc.args ?? {});
-        const same = this.turnNow.tools.find((x) => x.ok && x.name + JSON.stringify(x.args) === key);
+        const same = turn.tools.find((x) => x.ok && x.name + JSON.stringify(x.args) === key);
         if (same && SCREEN.has(fc.name)) { // the model repeats a screen call: done already, no second change
           replies.push({ id: fc.id, name: fc.name, response: { output: { ok: true, already_done: true } } });
           continue;
@@ -175,18 +180,23 @@ export class LiveSession {
         let result: any;
         let screenAt: number | undefined;
         try {
-          ({ result, screenAt } = await this.h.tool(fc.name, fc.args ?? {}, this.turnNow));
+          ({ result, screenAt } = await this.h.tool(fc.name, fc.args ?? {}, turn));
         } catch (e) {
           result = { error: (e as Error).message };
         }
         const ok = !(result && typeof result === "object" && "error" in result);
-        this.turnNow.tools.push({ name: fc.name, args: fc.args ?? {}, ok, ms: Math.round(performance.now() - t0) });
-        if (screenAt && this.turnNow.latency_ms === undefined && this.speechEnd)
-          this.turnNow.latency_ms = Math.round(screenAt - this.speechEnd);
+        turn.tools.push({ name: fc.name, args: fc.args ?? {}, ok, ms: Math.round(performance.now() - t0) });
+        if (screenAt && turn.latency_ms === undefined && end) turn.latency_ms = Math.round(screenAt - end);
         replies.push({ id: fc.id, name: fc.name, response: { output: result } });
       }
-      this.sendJson({ toolResponse: { functionResponses: replies } });
+      this.inflight--;
+      if (!this.closed) this.sendJson({ toolResponse: { functionResponses: replies } });
       this.saidSinceTools = false;
+      if (this.finishWanted && !this.inflight) { // the model finished its turn while the tools ran
+        this.finishWanted = false;
+        clearTimeout(this.finishTimer);
+        this.finishTimer = window.setTimeout(() => this.finish(), 3000);
+      }
     }
     const sc = m.serverContent;
     if (!sc) return;
@@ -200,7 +210,7 @@ export class LiveSession {
       this.finishTimer = 0;
       this.saidSinceTools = true;
       this.turnNow.said += sc.outputTranscription.text;
-      this.h.said(this.turnNow.said.trim());
+      this.h.said(spoken(this.turnNow.said));
     }
     if (sc.interrupted) this.stopPlayback();
     for (const p of sc.modelTurn?.parts ?? []) {
@@ -228,15 +238,22 @@ export class LiveSession {
   private answered() { return !!(this.turnNow.said || this.turnNow.tools.length); }
   private finishTimer = 0;
 
+  private inflight = 0;
+  private finishWanted = false;
+
   private finish() {
     clearTimeout(this.finishTimer);
     this.finishTimer = 0;
+    if (this.inflight) { // tools still running: this turn closes after them
+      this.finishWanted = true;
+      return;
+    }
     {
       const t = this.turnNow;
       if (!t.heard && !t.said && !t.tools.length) return;
       t.ended_at = performance.now();
       t.heard = t.heard.trim();
-      t.said = t.said.trim();
+      t.said = spoken(t.said);
       this.turns.push(t);
       this.h.turn(t);
       this.turnNow = { heard: "", said: "", tools: [] };
