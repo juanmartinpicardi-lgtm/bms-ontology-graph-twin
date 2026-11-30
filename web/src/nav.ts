@@ -28,7 +28,7 @@ export const PROJECTS: Item[] = [
 // One project's pages, in the Streamlit order; Review is new here (it was inside the setup and the tree).
 export const PROJECT_PAGES: Item[] = [
   { key: "twin", title: "Digital twin", icon: Layers, hint: "The building in 3D" },
-  { key: "location", title: "Location", icon: MapPin, later: "location" },
+  { key: "location", title: "Location", icon: MapPin, hint: "Where the building is, on a map, and who confirmed it" },
   { key: "tree", title: "Tree", icon: ListTree, hint: "Equipment, points and provenance" },
   { key: "graph", title: "Graph 3D", icon: Orbit, hint: "The knowledge graph in 3D" },
   { key: "equipment", title: "Equipments", icon: Box, hint: "One unit at a time, its points pinned" },
@@ -36,14 +36,14 @@ export const PROJECT_PAGES: Item[] = [
   { key: "sketches", title: "Sketches", icon: PenTool, hint: "A hand sketch, single line or riser, read as units and links" },
   { key: "review", title: "Review", icon: CheckCheck, hint: "Accept, fix or reject what the machine proposed" },
   { key: "points", title: "Point schedule", icon: Cpu, hint: "Points, controllers and what to order (I/O plan)" },
-  { key: "graphics", title: "Graphics", icon: Gauge, later: "graphics" },
-  { key: "sequences", title: "Sequences", icon: Workflow, later: "sequences" },
-  { key: "data", title: "Data tables", icon: Table2, later: "data" },
+  { key: "graphics", title: "Graphics", icon: Gauge, hint: "Graphics made from the graph: coverage, floors, water and air side" },
+  { key: "sequences", title: "Sequences", icon: Workflow, hint: "Sequences of operation linked to the graph, read or simulated" },
+  { key: "data", title: "Data tables", icon: Table2, hint: "Points, equipment and links, flat, with their provenance" },
   { key: "documents", title: "Documentation", icon: FolderOpen, hint: "Every document of the project" },
   { key: "changes", title: "Changes", icon: GitCompare, hint: "A revised document: what it changes and what it touches" },
   { key: "outputs", title: "Outputs", icon: FileOutput, hint: "Every file to ship, in the contractor's format, with what is still unconfirmed" },
   { key: "niagara", title: "Niagara", icon: Server, hint: "A new station from the I/O plan; tags written into a copy of an existing one, only when you confirm" },
-  { key: "notes", title: "Notes", icon: StickyNote, later: "Notes" },
+  { key: "notes", title: "Notes", icon: StickyNote, hint: "Tribal knowledge on the building, its units and points" },
   { key: "project-tribal", title: "Tribal knowledge", icon: Users, later: "project-tribal-knowledge" },
   { key: "memory", title: "Memory", icon: Brain, hint: "What applies here and what this project taught" },
 ];

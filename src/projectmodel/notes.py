@@ -29,7 +29,8 @@ def _check(name: str, value: str, allowed: tuple) -> None:
 
 
 def add_note(store: Store, project: str, target_kind: str, target_id: str, target_label: str, topic: str,
-             body: str, author: str, source: str = "manual", source_ref: str = "") -> int:
+             body: str, author: str, source: str = "manual", source_ref: str = "", record: bool = True) -> int:
+    """A new active note. `record=False`: the caller records the episode itself (the API, through memory_hooks)."""
     _check("target_kind", target_kind, TARGET_KINDS)
     _check("topic", topic, TOPICS)
     _check("source", source, SOURCES)
@@ -44,6 +45,8 @@ def add_note(store: Store, project: str, target_kind: str, target_id: str, targe
             "INSERT INTO notes (project, target_kind, target_id, target_label, topic, body, author, source,"
             " source_ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (project, target_kind, target_id, target_label, topic, body.strip(), author.strip(), source, source_ref))
+    if not record:
+        return cur.lastrowid
     from . import journal  # the author's journal, when they agreed to be recorded (memory learns from notes)
     journal.record(store, "note", author, f"Note on {target_label or project} ({topic}): {body.strip()[:160]}",
                    {"note": cur.lastrowid, "target": [target_kind, target_id], "topic": topic, "source": source},
