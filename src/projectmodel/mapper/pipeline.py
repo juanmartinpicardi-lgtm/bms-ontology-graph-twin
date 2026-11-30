@@ -47,6 +47,10 @@ HINT_CONFIDENCE = 0.95  # a class hint is a person's statement about this site's
 # A model's answer is a proposal for review: kept below the auto-accept threshold (scoring.DEFAULT_ACCEPT = 0.8).
 # Chosen on Alpha (dev): Gemini 4 Argon said ~0.98 on the leftover points and had 3 of 23 right.
 LLM_CAP = 0.75
+# Names only: a name on this many points or more, none with a folder or an equipment id, is read as a typical terminal
+# unit's point (typical_points). Few buildings have ten of anything but terminal units and meters, and a meter's names
+# fill no terminal unit's slots. Chosen on Alpha (dev).
+TYPICAL_MIN = 10
 EQUIP_ID = re.compile(r"\b([A-Za-z]{1,6})[-_ ]?(\d{1,3}[A-Za-z]?)\b")
 
 
@@ -254,6 +258,44 @@ class Mapper:
             out[pid] = (cls, round(conf, 4), method)
         return out
 
+    def typical_points(self, records: list[RawRecord], member: dict[str, str], guesses: dict[str, ClassGuess]
+                       ) -> tuple[dict[str, tuple[str, float, str]], dict[str, dict]]:
+        """Names only, no equipment: read the names that repeat as the points of a typical terminal unit.
+
+        A building has dozens or hundreds of terminal units and few of anything else, so a name that sits on
+        TYPICAL_MIN points or more, none of which carries a folder or an equipment id, is a typical's point ("Current
+        Airflow" on 105 boxes). When those names fill every required slot of a terminal-unit template (the one they
+        fit best: VAV when zone temperature, airflow and damper are among them), each is read in that template's
+        context as `refine_points` reads a folder's points: a name that says no position gets the slot's class ("Current
+        Airflow" on a box is its discharge airflow). Only a change of class is taken; other points keep theirs.
+        Returns point_id -> (class, confidence, "template") and point_id -> evidence for the point's attrs."""
+        from collections import Counter
+
+        alone = [r for r in records if not r.path and f"pt:{r.source_id}" not in member]
+        counts = Counter(r.name for r in alone)
+        typical = {n for n, c in counts.items() if c >= TYPICAL_MIN}
+        if not typical:
+            return {}, {}
+        first = {}
+        for r in alone:
+            first.setdefault(r.name, f"pt:{r.source_id}")
+        classes = [guesses[first[n]].cls for n in sorted(typical)]
+        fills = [(self._slot_fill(t, classes), t.id, t) for t in self.km.templates.values()
+                 if self.km.is_a(t.brick_class, "Terminal_Unit")]
+        full = [(fits, len([s for s in t.slots if s.required]), tid, t) for (fill, fits), tid, t in fills if fill == 1.0]
+        if not full:
+            return {}, {}
+        t = max(full)[3]  # most names fitting a slot, then most required slots, then the id
+        name_of = {f"pt:{r.source_id}": r.name for r in alone if r.name in typical}
+        g = EquipGroup("typical", t.id, "", "typical", 0.0, template=t, points=list(name_of))
+        out, why = {}, {}
+        for pid, (cls, conf, method) in self.refine_points(g, guesses).items():
+            if cls != guesses[pid].cls:
+                out[pid] = (cls, conf, method)
+                why[pid] = {"template": t.id, "name_count": counts[name_of[pid]], "min_count": TYPICAL_MIN,
+                            "rule": "a name repeated on many points with no equipment: a typical terminal unit's point"}
+        return out, why
+
     def infer_feeds(self, groups: dict[str, EquipGroup],
                     point_cls: dict[str, str | None] | None = None) -> list[tuple[str, str, float, str | None]]:
         """(source, target, confidence, medium) feeds links, from two rules:
@@ -325,6 +367,8 @@ class Mapper:
         for g in groups.values():
             self.type_equipment(g, guesses)
             final.update(self.refine_points(g, guesses))
+        typical, typical_why = self.typical_points(records, member, guesses)  # names only: repeated names
+        final.update(typical)
         final.update(self.scoped_hints(records, groups, member, final, guesses))  # learned conventions (W10)
         final = calibrate_points(final, guesses, records)  # W5: raw rule/template confidence -> measured accuracy
 
@@ -376,6 +420,8 @@ class Mapper:
                 attrs["convention"] = used
             if rule := self.ignore_rule(r.name):
                 attrs["ignore"] = {"reason": rule.reason, "convention": rule.origin}
+            if pid in typical_why and method == "template":  # the typical's template decided the class
+                attrs["typical"] = typical_why[pid]
             attrs.update(point_unit(r.units))  # {} when the export carries none (Alpha's blind exports)
             nodes.append(Node(pid, "point", r.name, cls, source_file, str(r.source_row), method, conf, attrs,
                               aliases=_point_aliases(r)))

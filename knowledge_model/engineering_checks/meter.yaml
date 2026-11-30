@@ -1,0 +1,33 @@
+viewer: meter
+title: Utility meter (electric, gas, water or thermal energy)
+basis: [UTIL, NEC, HB-SE, TYP]
+items:
+  - id: meter.kind
+    check: The meter drawn is the kind the source says (electric, gas, water or thermal energy).
+    basis: TYP
+  - id: meter.electric_ct
+    check: The metered feeder runs from the supply to the load through the current transformers, or through the meter socket for self-contained metering. The meter reads the CT secondaries.
+    basis: UTIL
+    when: kind=electric
+  - id: meter.electric_disconnect
+    check: A disconnect is on the load side of the metering.
+    basis: NEC
+    when: kind=electric
+  - id: meter.thermal
+    check: The thermal (BTU) meter has a flow sensor on one pipe and temperature sensors on both the supply and the return pipes.
+    basis: HB-SE
+    when: [kind=chilled_water, kind=hot_water]
+  - id: meter.gas
+    check: The gas meter is on the gas line with a shut-off valve and a pressure regulator upstream of it.
+    basis: HB-SE
+    when: kind=gas
+  - id: meter.straight_run
+    check: The flow meter has a straight run of pipe upstream of it, with no fitting right at its inlet.
+    basis: HB-SE
+    when: [kind=water, kind=chilled_water, kind=hot_water, kind=gas]
+  - id: meter.direction
+    check: The flow of energy or fluid is shown going from the supply side through the meter to the load.
+    basis: TYP
+  - id: meter.points
+    check: The energy, power, flow and cost points sit on the meter, its register or its display.
+    basis: TYP

@@ -1,0 +1,34 @@
+viewer: unit_heater
+title: Unit heater (hot water or electric)
+basis: [HB-SE, NEC, TYP]
+items:
+  - id: uh.air_path
+    check: Room air is drawn in at the back (fan side), passes over the coil or elements, and is discharged through the front louvers, aimed down toward the occupied zone.
+    basis: HB-SE
+  - id: uh.mount
+    check: The heater is hung high, on a wall or from the structure, above head height.
+    basis: HB-SE
+  - id: uh.hot_water
+    check: The hot water coil has a hot water supply and a return pipe, and the control valve sits on that piping.
+    basis: HB-SE
+    when: hot_water
+  - id: uh.electric
+    check: The electric heater has a power feed and a disconnect at the heater.
+    basis: NEC
+    when: electric
+  - id: uh.zone_temp
+    check: The thermostat or zone temperature sensor is on a wall in the heated space, at about 1.5 m, not on the heater.
+    basis: TYP
+    when: has:zone_temp
+  - id: uh.dat
+    check: The discharge air temperature sensor is at the discharge louvers.
+    basis: TYP
+    when: has:discharge_temp
+  - id: uh.fan_points
+    check: The fan command and status points sit on the fan or its motor.
+    basis: TYP
+    when: [has:fan_cmd, has:fan_status]
+  - id: uh.heat_points
+    check: The heat command, enable and valve points sit on the heater's valve, its elements or its control.
+    basis: TYP
+    when: [has:heat_cmd, has:heat_enable, has:heating_valve]

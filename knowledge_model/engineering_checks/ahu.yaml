@@ -1,0 +1,73 @@
+viewer: ahu
+title: Air handling unit (multiple-zone VAV)
+basis: [G36, HB-SE, TYP]
+items:
+  - id: ahu.air_order
+    check: Along the supply airflow the parts come in this order. First the mixing box (or the outside air intake when there is no return), then the filters, then the coils, then the supply fan, then the supply duct leaving for the building.
+    basis: HB-SE
+  - id: ahu.filters_first
+    check: The filters are upstream of every coil.
+    basis: HB-SE
+  - id: ahu.heating_coil
+    check: The heating coil is in the same air path as the cooling coil, directly upstream (preheat) or directly downstream (reheat) of it, and inside the unit before the supply duct.
+    basis: HB-SE
+    when: heating_coil
+  - id: ahu.dampers
+    check: The outside air damper is at the outdoor air intake. The return air damper sits between the return air path and the mixing box. Both open into the mixing box.
+    basis: G36
+    when: mixing_box
+  - id: ahu.relief
+    check: The relief (exhaust) damper takes air from the return path, upstream of the return air damper, and discharges it outdoors.
+    basis: G36
+    when: relief_outlet
+  - id: ahu.return_fan
+    check: The return fan is in the return air path, upstream of the relief and return air dampers.
+    basis: G36
+    when: return_fan
+  - id: ahu.oat
+    check: The outside air temperature sensor is at the outdoor air intake or outdoors, not in the mixed or supply air.
+    basis: G36
+    when: has:outside_temp
+  - id: ahu.rat
+    check: The return air temperature sensor is in the return air path, before the mixing box.
+    basis: G36
+    when: has:return_temp
+  - id: ahu.mat
+    check: The mixed air temperature sensor is downstream of the outside and return air dampers and upstream of the coils.
+    basis: G36
+    when: has:mixed_temp
+  - id: ahu.dat
+    check: The supply (discharge) air temperature sensor is downstream of the supply fan and of every coil, in the supply air.
+    basis: G36
+    when: has:supply_temp
+  - id: ahu.static
+    check: The supply duct static pressure sensor is in the supply duct, downstream of the supply fan.
+    basis: G36
+    when: has:static_pressure
+  - id: ahu.filter_dp
+    check: The filter differential pressure sensor or switch is across the filter bank.
+    basis: HB-SE
+    when: [has:filter_dp, has:filter_status]
+  - id: ahu.chw_valve
+    check: The chilled water control valve is on the cooling coil's own piping, and the coil has a chilled water supply and a chilled water return connection.
+    basis: HB-SE
+    when: has:cooling_valve
+  - id: ahu.hw_valve
+    check: The hot water control valve is on the heating coil's own piping, and the coil has a hot water supply and a hot water return connection.
+    basis: HB-SE
+    when: has:heating_valve
+  - id: ahu.counterflow
+    check: Water enters each coil on its air-leaving face and leaves on its air-entering face (counterflow piping).
+    basis: HB-SE
+    when: [has:cooling_valve, has:heating_valve]
+  - id: ahu.fan_vfd
+    check: The supply fan's speed command sits on a variable frequency drive that is wired to the supply fan motor.
+    basis: TYP
+    when: [has:supply_fan_speed, has:vfd_frequency]
+  - id: ahu.fan_points
+    check: The supply fan's command and status points sit on the supply fan, its motor or its starter or drive. They are not on the casing or a duct.
+    basis: TYP
+    when: [has:supply_fan_cmd, has:supply_fan_status]
+  - id: ahu.supply_return
+    check: The supply duct leaving the unit is the duct that carries air to the building or terminal units. The return air comes back to the unit on a separate duct. The two are not joined.
+    basis: HB-SE

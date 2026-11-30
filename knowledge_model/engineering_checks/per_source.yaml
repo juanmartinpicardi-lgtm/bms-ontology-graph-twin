@@ -1,0 +1,16 @@
+# Items that cannot pass because the source data contradicts them. Each is left out of the viewer's score and listed
+# with its reason. An entry needs the evidence in the source (a file, a point, or the lack of points the check needs);
+# it is never a way to skip a check the drawing could meet.
+#
+# viewer:
+#   <item id>: {reason: ..., evidence: ...}
+plant:
+  plant.dp:
+    reason: >-
+      The source has no chilled water differential pressure point, so there is no sensor to place. Drawing one would
+      invent a point; the plant's pumps are commanded lead/lag (CWP-LEAD) with flow staging (LAG-ON-SP, LAG-OFF-SP),
+      not on a DP setpoint.
+    evidence: >-
+      Troop D controls submittal (4_controls_submittal.pdf): the plant's points are CH-LEAD, CW-F, CWP-LEAD, CWR-T,
+      CWS-T, LAG-OFF-SP and LAG-ON-SP; the chillers (CH01a, CH01b) and pumps (CWP01, CWP02) carry no differential
+      pressure point either. The only DP point in the system is AHU01 FLT-DP, the filter's, on the air side.

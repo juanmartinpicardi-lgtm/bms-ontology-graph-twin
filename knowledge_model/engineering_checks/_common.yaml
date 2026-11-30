@@ -1,0 +1,16 @@
+# Checks that apply to every viewer. `how: data`: checked by code from the page itself, not by a judge.
+items:
+  - id: trace.points
+    check: Every point drawn on the unit is a source point. It carries the source file and row or path it came from, and the method that placed it (parsed, rule, llm or human).
+    basis: TYP
+    how: data
+  - id: trace.assumed
+    check: Every drawn component with no source point on it is marked in the view as assumed (typical of this type, not from the source).
+    basis: TYP
+    how: data
+  - id: trace.labels
+    check: Every point card shown in the drawing names a point from the source list, and no card shows a point that is not in it.
+    basis: TYP
+  - id: flow.arrows
+    check: Flow arrows or moving particles on every duct and pipe point the way the medium actually flows. None runs backwards and none is missing on a main flow path.
+    basis: TYP

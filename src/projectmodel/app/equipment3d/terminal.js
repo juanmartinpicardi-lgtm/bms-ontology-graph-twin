@@ -117,11 +117,14 @@ const UnitHeater = (() => {
     add("louvers", lv);
     // a heater: cool room air in (blue), warm air out (red), down along the louvers' angle
     // room air drawn in behind the fan, in free air in front of the wall; warm air starts clear of the louver blades
-    stream("supply", [V(-0.95, yc, 0.3), V(-0.32, yc, 0.15)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
+    // room air drawn straight into the fan guard (on its axis, and in from the side); warm air out of the louver
+    // face, down at the blades' angle
+    stream("supply", [V(-1.05, yc, 0), V(-0.3, yc, 0)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
+    stream("supply", [V(-0.75, yc - 0.55, 0.35), V(-0.32, yc - 0.12, 0.08)], { size: 0.4, spacing: 0.3, groups: 1, gap: 0.1 });
     stream("return", [V(0.3, yc, D / 2 - 0.08), V(L - 0.05, yc, D / 2 - 0.08)], { size: 0.45, spacing: 0.28, groups: 2, gap: 0.1 });
-    stream("return", [V(L + 0.3, yc - 0.2, 0.1), V(L + 0.9, yc - 0.55, 0.1), V(L + 1.6, yc - 1.4, 0.1)], { size: 0.6, spacing: 0.3, groups: 2, gap: 0.12 });
-    label("Room air", V(-0.7, yc + 0.3, 0.3));
-    label("Warm air", V(L + 0.95, yc - 0.3, 0.35));
+    stream("return", [V(L + 0.08, yc, 0), V(L + 0.55, yc - 0.27, 0), V(L + 1.1, yc - 0.58, 0)], { size: 0.55, spacing: 0.28, groups: 2, gap: 0.12 });
+    label("Room air", V(-0.95, yc + 0.28, 0));
+    label("Warm air", V(L + 0.8, yc - 0.05, 0.3));
 
     // wall with the thermostat and the disconnect
     const zw = -1.5;
@@ -143,10 +146,13 @@ const UnitHeater = (() => {
     dc.position.set(-1.35, 1.6, zw);  // beside the unit, in reach, clear of it and below the air it draws in
     add("controller", dc);
     label("Disconnect", V(-1.35, 1.25, zw + 0.1));
-    // feed down the wall into the disconnect, then a conduit from it across under the deck to the unit's end
-    K.group.add(box(V(-1.37, 1.75, zw), V(-1.33, yD, zw + 0.04), MAT.trim));
-    K.group.add(Parts.pipeRun([V(-1.25, 1.75, zw + 0.07), V(-1.25, yb + 0.2, zw + 0.07), V(-1.25, yb + 0.2, 0.15), V(-0.3, yb + 0.2, 0.15), V(0.05, yb + 0.2, 0.15), V(0.05, yb - 0.05, 0.15)],
-                              "conduit", 0.018, { color: 0x8a8f96, markers: false, flanges: false }));
+    // the feed comes down the wall from the deck into the disconnect's top; the load conduit leaves its side, runs
+    // along the wall, up, and over to the junction box on the unit's top at its back end
+    const CON = { color: 0x8a8f96, markers: false, flanges: false };
+    K.group.add(Parts.pipeRun([V(-1.35, yD, zw + 0.06), V(-1.35, 1.75, zw + 0.06)], "conduit", 0.018, CON));
+    K.group.add(Parts.pipeRun([V(-1.22, 1.6, zw + 0.06), V(-0.55, 1.6, zw + 0.06), V(-0.55, yb + 0.12, zw + 0.06), V(-0.55, yb + 0.12, -0.12), V(0.12, yb + 0.12, -0.12), V(0.12, yb, -0.12)],
+                              "conduit", 0.018, CON));
+    K.group.add(box(V(0.04, yb, -0.2), V(0.2, yb + 0.08, -0.04), MAT.frame, 0.01));  // junction box
 
     const model = K.finish({
       front: cs.front,
@@ -184,7 +190,6 @@ const Split = (() => {
   const { V, MAT, C, box, flow } = Parts;
   const WHITE = new THREE.MeshStandardMaterial({ color: 0xeef0f2, metalness: 0.05, roughness: 0.35 });
   const WALL = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.85 });
-  const INSUL = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: 0.8 });
 
   function crossFlow(len, r) {  // tangential fan wheel along x
     const g = new THREE.Group();
@@ -207,7 +212,12 @@ const Split = (() => {
 
     // room: back wall, outside wall
     K.group.add(Parts.fabric(box(V(-2.4, 0, zw - 0.1), V(xOut, 3.0, zw), WALL, 0.01)));
-    K.group.add(Parts.fabric(box(V(xOut, 0, zw - 0.1), V(xOut + 0.18, 3.0, 1.1), WALL, 0.01)));
+    // the outside wall: full height at the corner, cut low in front of it (a section) so the line set shows outside
+    const CUT = new THREE.MeshStandardMaterial({ color: 0x3b3d41, roughness: 0.9 }), zCut = -0.4, hCut = 1.1;
+    K.group.add(Parts.fabric(box(V(xOut, 0, zw - 0.1), V(xOut + 0.18, 3.0, zCut), WALL, 0.01)));
+    K.group.add(Parts.fabric(box(V(xOut, 0, zCut), V(xOut + 0.18, hCut, 0.6), WALL, 0.01)));
+    K.group.add(Parts.fabric(box(V(xOut - 0.002, hCut, zCut), V(xOut + 0.212, hCut + 0.02, 0.6), CUT)));
+    K.group.add(Parts.fabric(box(V(xOut - 0.002, hCut, zCut), V(xOut + 0.212, 3.0, zCut + 0.012), CUT)));
 
     // indoor head: rounded white casing, front lower panel cut away to show the fan
     const yi = 2.35, hw = 1.0, hh = 0.32, hd = 0.26, zi = zw + hd / 2;
@@ -238,29 +248,41 @@ const Split = (() => {
     const supply = stream("supply", [V(-0.4, yi - 0.25, zi + 0.25), V(-0.4, yi - 0.7, zi + 0.9), V(-0.4, 0.8, zi + 1.4)], { size: 0.6, spacing: 0.3, groups: 2, gap: 0.12, normal: V(1, 0, 0) });
     stream("return", [V(-0.4, yi + 0.9, zi + 0.35), V(-0.4, yi + 0.2, zi + 0.35)], { size: 0.5, spacing: 0.28, groups: 2, gap: 0.11, normal: V(1, 0, 0) });
 
-    // refrigerant lines along the wall and through it
-    // line set: down the wall, through it, behind the outdoor unit and round to its service valves (suction, insulated,
-    // on the upper valve; liquid, bare copper, on the lower)
-    const lines = new THREE.Group(), xV = xOut + 1.4 + 0.54, xR = xOut + 2.1;
-    for (const [dz, mat, r, yv, dx] of [[0, INSUL, 0.035, 0.44, 0.1], [0.08, C.copper, 0.02, 0.34, 0]]) {
-      const run = [V(0.12, yi - 0.05, zw + 0.06 + dz), V(1.2, yi - 0.05, zw + 0.06 + dz), V(1.2, 0.6, zw + 0.06 + dz),
-        V(xOut + 0.6, 0.6, zw + 0.06 + dz), V(xOut + 0.6, 0.6, -0.35 + dz), V(xR + dx, 0.6, -0.35 + dz),
-        V(xR + dx, yv, -0.35 + dz), V(xR + dx, yv, 0.05), V(xV, yv, 0.05)];
-      for (let i = 1; i < run.length; i++) {
-        const a = run[i - 1], b = run[i];
-        const c = Parts.mesh(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 12), mat);
-        c.position.copy(a).add(b).multiplyScalar(0.5);
-        c.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
-        lines.add(c);
-        if (i < run.length - 1) lines.add(Parts.mesh(new THREE.SphereGeometry(r, 12, 8), mat).translateX(b.x).translateY(b.y).translateZ(b.z));
-      }
+    // the line set: suction (larger, insulated) and liquid lines, with the condensate drain bundled under them.
+    // Along the back wall in a cover from the indoor unit, through the outside wall high up, down its outside face in a
+    // second cover, then along the pad's back to the outdoor unit's service valves
+    const lines = new THREE.Group(), xV = xOut + 1.4 + 0.54, xR = xOut + 2.1, xE = xOut + 0.32, zp = zw + 0.35;
+    // suction: the larger line, insulated (black), indoor coil -> compressor; liquid: the smaller bare copper line,
+    // outdoor coil -> indoor coil. Arrows with the flow in cooling (a heat pump reverses them in heating)
+    // the suction line in front (towards the room), the liquid line behind it and lower, so both show
+    for (const [dz, dy, r, yv, suction] of [[0.09, 0, 0.04, 0.44, true], [0, -0.1, 0.016, 0.34, false]]) {
+      const y = yi - 0.05 + dy, z = zw + 0.06 + dz, ze = zp + dz;
+      const run = [V(0.12, y, z), V(1.45, y, z), V(1.45, y, ze), V(xE, y, ze), V(xE, 0.6 + dz, ze), V(xR, 0.6 + dz, ze),
+                   V(xR, yv, ze), V(xR, yv, 0.05), V(xV, yv, 0.05)];
+      lines.add(Parts.pipeRun(suction ? run : run.slice().reverse(), "refrigerant", r, { color: suction ? 0x1d1f22 : 0xc27a43, flanges: false }));
     }
-    // line-set cover along the wall over the vertical and the long horizontal runs
+    label("Suction · insulated →", V(0.8, yi + 0.12, zw + 0.25), "note");  // indoors, where both lines run open
+    label("← Liquid line", V(0.8, yi - 0.25, zw + 0.3), "note");
+    // condensate: from the indoor unit's drain pan, under the line set, out through the wall and down to grade
+    lines.add(Parts.pipeRun([V(0.0, yi - 0.17, zw + 0.06), V(0.12, yi - 0.17, zw + 0.06), V(1.45, yi - 0.17, zw + 0.06), V(1.45, yi - 0.17, zp - 0.07),
+         V(xE, yi - 0.17, zp - 0.07), V(xE, 0.15, zp - 0.07), V(xE + 0.15, 0.04, zp - 0.07)], "condensate", 0.016, { color: 0x8b9198, flanges: false }));
+    label("Condensate drain · from the pan", V(1.0, yi - 0.42, zw + 0.3), "note");
+    // no line-set covers: both lines and the drain run open on the wall, so their sizes and insulation read; a
+    // sleeve and escutcheons at the penetration
     const LSC = new THREE.MeshStandardMaterial({ color: 0xe6e8ea, roughness: 0.5 });
-    lines.add(box(V(1.2 - 0.07, 0.75, zw + 0.0), V(1.2 + 0.07, yi - 0.2, zw + 0.2), LSC, 0.02));
-    lines.add(box(V(1.35, 0.6 - 0.07, zw + 0.0), V(xOut + 0.45, 0.6 + 0.07, zw + 0.2), LSC, 0.02));
+    for (const x of [xOut - 0.01, xOut + 0.19]) {
+      const es = Parts.mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.02, 24), LSC);
+      es.rotation.z = Math.PI / 2; es.position.set(x, yi - 0.1, zp + 0.02); lines.add(es);
+    }
     add("refrigerant_lines", lines);
-    label("Refrigerant lines", V(1.0, 1.4, zw + 0.3));
+    label("Refrigerant lines", V(0.8, yi + 0.35, zw + 0.3));
+    // outside: brick on the wall's outer face, grass to the pad
+    const BRICK = new THREE.MeshStandardMaterial({ color: 0x8e5b48, roughness: 0.9 });
+    K.group.add(Parts.fabric(box(V(xOut + 0.18, 0, zw - 0.1), V(xOut + 0.21, 3.0, -0.4), BRICK)));
+    K.group.add(Parts.fabric(box(V(xOut + 0.18, 0, -0.4), V(xOut + 0.21, 1.1, 0.6), BRICK)));
+    K.group.add(Parts.fabric(box(V(xOut + 0.21, 0, -1.2), V(xOut + 3.0, 0.015, 1.2), new THREE.MeshStandardMaterial({ color: 0x55684a, roughness: 1 }))));
+    label("Inside", V(-1.9, 0.25, zw + 0.4));
+    label("Outside", V(xOut + 2.6, 0.25, 0.9));
 
     // outdoor condensing unit on a pad, side panel cut away to show the compressor
     const xo = xOut + 1.4, wo = 1.0, ho = 0.8, dO = 0.4;
@@ -315,6 +337,19 @@ const Split = (() => {
     oc.position.set(xo - 0.15, 0.16 + ho / 2, -dO / 2 + 0.07);
     K.group.add(oc);
     add("outdoor_unit.compressor", comp);
+    {  // the outdoor unit's disconnect on a post beside it, within sight, fed through the wall; a whip to the unit
+      const CON = { color: 0x8a8f96, flanges: false }, xd = xOut + 0.55, zd = 0.3;
+      const dsc = new THREE.Group();
+      dsc.add(box(V(-0.12, -0.16, -0.05), V(0.12, 0.16, 0.05), new THREE.MeshStandardMaterial({ color: 0x6f767e, metalness: 0.35, roughness: 0.5 }), 0.01));
+      dsc.add(box(V(0.05, -0.06, 0.05), V(0.09, 0.06, 0.08), new THREE.MeshStandardMaterial({ color: 0xc23a2e, roughness: 0.5 })));
+      dsc.position.set(xd, 0.75, zd);
+      dsc.userData.functional = true;
+      K.group.add(dsc);
+      K.group.add(box(V(xd - 0.025, 0, zd - 0.1), V(xd + 0.025, 0.95, zd - 0.05), MAT.frame));  // the post
+      K.group.add(Parts.pipeRun([V(xOut + 0.21, 1.0, zd), V(xd, 1.0, zd), V(xd, 0.91, zd)], "conduit", 0.018, CON));
+      K.group.add(Parts.pipeRun([V(xd, 0.59, zd), V(xd, 0.3, zd), V(xo - wo / 2 - 0.02, 0.3, zd)], "conduit", 0.014, CON));
+      label("Disconnect · power feed", V(xd - 0.1, 1.3, zd + 0.3), "note");
+    }
     label("Outdoor unit", V(xo, ho + 0.45, 0.3));
     stream("outside", [V(xo - 0.12, 0.16 + ho / 2, dO / 2 + 0.1), V(xo - 0.12, 0.16 + ho / 2, dO / 2 + 1.2)], { size: 0.5, spacing: 0.28, groups: 2, gap: 0.1, normal: V(0, 1, 0) });
 

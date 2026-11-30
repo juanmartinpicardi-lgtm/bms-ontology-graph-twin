@@ -13,7 +13,7 @@
     --bg: #ffffff; --panel: rgba(255, 255, 255, 0.95); --line: #d0d0d0; --text: #303030; --muted: #606060;
     --accent: #1792e5; --chip: #f7f7f7;
     --s-proposed: #bf8700; --s-confirmed: #007000; --s-rejected: #ee3124;
-    --air-outside: #1f9d55; --air-return: #d1453b; --air-mixed: #c98a12; --air-supply: #0aa6c2;
+    --air-outside: #8a9a12; --air-return: #d1453b; --air-mixed: #c98a12; --air-supply: #0aa6c2;
     --pill: #303030; --pill-text: #f0f0f0; --ok: #1f9d55; --warn: #c98a12; --off: #8a8f96;
     --shadow: 0.16; --bloom: 0; --exposure: 1.0; --xray: #1f6fd1;
   }
@@ -23,7 +23,7 @@
       --bg: #1e1e1e; --panel: rgba(40, 40, 40, 0.94); --line: #4a4a4a; --text: #f0f0f0; --muted: #b0b0b0;
       --accent: #64c3ff; --chip: #272727;
       --s-proposed: #d29922; --s-confirmed: #68d560; --s-rejected: #ff644c;
-      --air-outside: #3fd17a; --air-return: #ff5a4e; --air-mixed: #f2b134; --air-supply: #6ee7f9;
+      --air-outside: #d4e157; --air-return: #ff5a4e; --air-mixed: #f2b134; --air-supply: #6ee7f9;
       --pill: #272727; --pill-text: #f0f0f0; --ok: #3fd17a; --warn: #f2b134; --off: #8a8f96;
       --shadow: 0.55; --bloom: 0.55; --exposure: 1.05; --xray: #5fb8ff;
     }
@@ -33,7 +33,7 @@
     --bg: #1e1e1e; --panel: rgba(40, 40, 40, 0.94); --line: #4a4a4a; --text: #f0f0f0; --muted: #b0b0b0;
     --accent: #64c3ff; --chip: #272727;
     --s-proposed: #d29922; --s-confirmed: #68d560; --s-rejected: #ff644c;
-    --air-outside: #3fd17a; --air-return: #ff5a4e; --air-mixed: #f2b134; --air-supply: #6ee7f9;
+    --air-outside: #d4e157; --air-return: #ff5a4e; --air-mixed: #f2b134; --air-supply: #6ee7f9;
     --pill: #272727; --pill-text: #f0f0f0; --ok: #3fd17a; --warn: #f2b134; --off: #8a8f96;
     --shadow: 0.55; --bloom: 0.55; --exposure: 1.05; --xray: #5fb8ff;
   }
@@ -49,6 +49,8 @@
   #header { top: 12px; left: 12px; padding: 12px 16px; max-width: min(560px, calc(100% - 24px)); }
   #header h1 { font-size: 20px; line-height: 28px; font-weight: 700; margin: 2px 0 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   #header .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  #header .srcnote { max-width: 760px; }
+  #header .srcnote b { color: var(--text); font-weight: 600; }
   .badge { font-size: 10px; font-weight: 700; letter-spacing: .06em; padding: 2px 8px; border-radius: 4px;
     border: 1px solid var(--s-proposed); color: var(--s-proposed); }
   #tools { top: 12px; right: 12px; padding: 6px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -80,8 +82,12 @@
   #legend i { display: inline-block; width: 22px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
   #perf { position: absolute; right: 14px; bottom: 120px; z-index: 3; color: var(--muted); pointer-events: none; }
   /* scene labels */
-  .stream { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg); }
+  .stream { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; padding: 1px 6px; border-radius: 4px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent); border: 1px solid var(--line); }
   .floorTag { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .note { font-size: 11px; color: var(--text); white-space: nowrap; padding: 2px 7px; border-radius: 4px; pointer-events: none;
+    background: color-mix(in srgb, var(--bg) 80%, transparent); border: 1px solid var(--line); }
+  body.tags-off .note { display: none; }
   .tag { pointer-events: auto; cursor: pointer; padding: 4px 9px; border-radius: 6px; white-space: nowrap; font-size: 12px;
     background: color-mix(in srgb, var(--bg) 78%, transparent); border: 1px solid var(--line); display: grid; gap: 1px; }
   .tag:hover, .tag.sel { border-color: var(--accent); background: var(--panel); }
@@ -92,7 +98,16 @@
   .ttag { font-size: 9.5px; color: var(--muted); white-space: nowrap; pointer-events: auto; cursor: pointer;
     text-shadow: 0 0 4px var(--bg); opacity: .85; }
   .ttag:hover { color: var(--accent); opacity: 1; }
-  body.tags-off .tag, body.tags-off .ttag { display: none; }
+  body.tags-off .tag, body.tags-off .ttag, body.tags-off .tagw { display: none; }
+  /* a unit's card stands off the unit on a stem (above it; a pump's below, on the floor in front), clear of its pipes */
+  .tagw { width: 0; height: 0; position: relative; pointer-events: none; }
+  .tagw > .tag { position: absolute; left: 0; transform: translateX(-50%); }
+  .tagw.up > .tag { bottom: 30px; }
+  .tagw.down > .tag { top: 30px; }
+  .tagw::before { content: ""; position: absolute; left: -0.5px; width: 1px; height: 30px; background: color-mix(in srgb, var(--muted) 75%, transparent); }
+  .tagw.up::before { bottom: 0; }
+  .tagw.down::before { top: 0; }
+  .tagw::after { content: ""; position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
   /* point pins (labels.js) */
   .pin { width: 0; height: 0; position: relative; }
   .pin .dot { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%;
@@ -111,7 +126,7 @@
   .pin[data-mode="far"] .pval { display: none; }
   .pin[data-mode="dot"] .pcard, .pin[data-mode="dot"] .leader { display: none; }
   .pin.crowded .pcard, .pin.crowded .leader { visibility: hidden; }
-  .pin[data-mode="dot"] .dot { width: 6px; height: 6px; left: -3px; top: -3px; background: var(--accent); box-shadow: 0 0 0 1.5px var(--bg), 0 0 6px var(--accent); }
+  .pin[data-mode="dot"] .dot { width: 5px; height: 5px; left: -2.5px; top: -2.5px; background: var(--accent); opacity: .72; box-shadow: 0 0 0 1px var(--bg); }
   .pin.flagged .pcard { outline: 2px solid var(--accent); background: var(--panel); }
   .pin.ghost .dot { background: transparent; border: 1.5px dashed var(--muted); box-shadow: none; }
   .pin.ghost .pname { color: var(--muted); }
@@ -159,6 +174,7 @@
   <div class="eyebrow" id="eyebrow">Plant view</div>
   <h1><span id="plName"></span><span class="badge" title="Values are simulated: the sources have no live readings">SIMULATED</span></h1>
   <div class="sub" id="plSub"></div>
+  <div class="sub srcnote" id="plSource"></div>
   <div class="sub"><b>Simulated values</b> · <span id="simClock" class="mono"></span>
     <select id="scenario" aria-label="Scenario"></select></div>
 </div>
@@ -230,9 +246,9 @@ $("plSub").innerHTML = [
   esc(DATA.project),
 ].filter(Boolean).join(" · ");
 const legend = [[Parts.MEDIUM[sys.medium] ?? 0x2f80d8, `${MED[sys.medium] || "Water"} supply`],
-                [{ chilled_water: 0x9f8cff, hot_water: 0xf2b24a }[sys.medium] ?? 0xb8c2cc, `${MED[sys.medium] || "Water"} return`]];
+                [Parts.RETURN[sys.medium] ?? 0xb8c2cc, `${MED[sys.medium] || "Water"} return`]];
 $("legend").innerHTML = legend.map(([c, l]) => `<div><i style="background:#${new THREE.Color(c).getHexString()}"></i>${l}</div>`).join("")
-  + (terms ? `<div><i style="background:var(--air-supply)"></i>Supply air</div>` : "")
+  + (terms ? ["supply", "return", "outside"].map(k => `<div><i style="background:var(--air-${k})"></i>${k[0].toUpperCase() + k.slice(1)} air</div>`).join("") : "")
   + `<div><span class="dotst" style="background:var(--accent);margin:0 9px 0 7px"></span>Point (dot far, card near)</div>`;
 
 // --- simulation: one simulator per unit (same seed, same day), plus the plant's own points ---------------------
@@ -251,15 +267,30 @@ const owner = new Map();  // point id -> {unit, point}
 const pinSets = [], board = [];
 for (const u of plant.units) {
   const size = u.size.length();
-  const ls = Labels.create(viewer, u.model, u.payload, { onSelect: id => selectPoint(id), value: valueOf, heroDistance: size * 1.5, dotFar: 1.9, board });
+  const ls = Labels.create(viewer, u.model, u.payload, { onSelect: id => selectPoint(id), value: valueOf, heroDistance: size * 1.5, dotFar: 1.25, board });  // cards open when a unit is focused, dots in the whole-plant view
   pinSets.push(ls);
   for (const [id, p] of Object.entries(u.payload.points)) owner.set(id, { unit: u, point: p, labels: ls });
 }
 const sysPins = Labels.create(viewer, plant.plantModel, { points: DATA.points, slots: [] },
-                              { onSelect: id => selectPoint(id), value: valueOf, heroDistance: 14, dotFar: 2.6, board });
-pinSets.push(sysPins);
+                              { onSelect: id => selectPoint(id), value: valueOf, heroDistance: 14, dotFar: 6, board });
+pinSets.unshift(sysPins);  // the plant's own few points (header temperatures, flow) stay cards and are placed first
 for (const [id, p] of Object.entries(DATA.points)) owner.set(id, { unit: null, point: p, labels: sysPins });
 viewer.onFrame(() => { board.length = 0; pinSets.forEach(l => l.layout()); });
+{ // the source note, per group of like units: components drawn with no source point (assumed), points the template
+  // expects but the source lacks; and the plant's own drawn parts with no point
+  const rows = new Map(), keys = [];
+  plant.units.forEach((u, i) => {
+    const assumed = Labels.assumedParts(u.model.parts, u.payload.points), missing = pinSets[i].missing;
+    keys.push(...assumed.map(n => `${u.id}/${n}`));
+    const k = JSON.stringify([assumed, missing]);
+    if (!rows.has(k)) rows.set(k, { names: [], assumed, missing });
+    rows.get(k).names.push(u.label);
+  });
+  const own = Labels.assumedParts(plant.parts, DATA.points);
+  keys.push(...own);
+  Labels.sourceNote($("plSource"), [...[...rows.values()].map(r => ({ who: r.names.join(", "), assumed: r.assumed, missing: r.missing })),
+                                    { who: "Plant", assumed: own, missing: [] }], keys);
+}
 const pinned = [...owner.values()].filter(o => o.labels.pinOf(Object.keys(o.unit ? o.unit.payload.points : DATA.points).find(k => (o.unit ? o.unit.payload.points : DATA.points)[k] === o.point))).length;
 
 // --- unit tags in the scene and cards in the strip ------------------------------------------------------------------
@@ -273,11 +304,15 @@ for (const u of plant.units) {
   el.className = "tag";
   el.innerHTML = `<span class="n"><span class="dotst"></span>${esc(u.label)}${kindOf(u) ? ` <span class="kind">${esc(kindOf(u))}</span>` : ""}</span><span class="s">—</span>`;
   el.onclick = () => focusUnit(u.id);
-  const o = new CSS2DObject(el);
+  const w = document.createElement("div");
+  w.className = `tagw ${u.role === "pump" ? "down" : "up"}`;
+  w.appendChild(el);
+  const o = new CSS2DObject(w);
   const b = new THREE.Box3().setFromObject(u.model.group);
-  // pumps sit in the front row, low: their tag goes on the floor in front of them, not up over the chillers behind
-  if (u.role === "pump") o.position.set((b.min.x + b.max.x) / 2, b.min.y + 0.1, b.max.z + 0.9);
-  else o.position.set((b.min.x + b.max.x) / 2, b.max.y + 0.7, (b.min.z + b.max.z) / 2);
+  // pumps sit in the front row, low: their card hangs below a point on the floor in front of them; other units'
+  // cards stand above the unit's top
+  if (u.role === "pump") o.position.set((b.min.x + b.max.x) / 2, 0.05, b.max.z + 0.5);
+  else o.position.set((b.min.x + b.max.x) / 2, b.max.y + 0.1, (b.min.z + b.max.z) / 2);
   plant.group.add(o);
   tags.set(u.id, { el, o });
 }
@@ -434,9 +469,9 @@ function showTerminal(a, b) {
 }
 const airBox = () => { const bx = new THREE.Box3(); for (const a of plant.air) { bx.expandByObject(a.g); bx.expandByObject(a.u.model.group); } return bx; };
 const waterBox = () => { const bx = new THREE.Box3(); for (const u of plant.plantUnits) bx.expandByObject(u.model.group); for (const n of ["supply_header", "return_header"]) if (plant.parts[n]) bx.expandByObject(plant.parts[n]); return bx; };
-$("airBtn").onclick = () => plant.air.length && viewer.focusBox(airBox(), "hero");
-$("waterBtn").onclick = () => viewer.focusBox(waterBox(), "hero");
-for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => { viewer.isolate(null); plant.setFocusUnit(null); viewer.view(b.dataset.view); };
+$("airBtn").onclick = () => { if (!plant.air.length) return; plant.showAir(true); viewer.focusBox(airBox(), "hero"); };
+$("waterBtn").onclick = () => { plant.showAir(false); viewer.focusBox(waterBox(), "hero"); };
+for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => { viewer.isolate(null); plant.setFocusUnit(null); plant.showAir(false); viewer.view(b.dataset.view); };
 
 // --- modes and commands -------------------------------------------------------------------------------------------
 const pressed = (id, on) => $(id).setAttribute("aria-pressed", on);
@@ -491,9 +526,9 @@ Commands.create({
   },
   handlers: {
     set_view: a => {
-      if (a.view === "air") { if (!plant.air.length) throw new Error("this plant has no air side"); viewer.focusBox(airBox(), "hero"); }
-      else if (a.view === "water") viewer.focusBox(waterBox(), "hero");
-      else if (a.view) { viewer.isolate(null); viewer.view(a.view, a.animate !== false); }
+      if (a.view === "air") { if (!plant.air.length) throw new Error("this plant has no air side"); plant.showAir(true); viewer.focusBox(airBox(), "hero"); }
+      else if (a.view === "water") { plant.showAir(false); viewer.focusBox(waterBox(), "hero"); }
+      else if (a.view) { viewer.isolate(null); plant.showAir(false); viewer.view(a.view, a.animate !== false); }
       if (a.labels !== undefined) ui.pins(!!a.labels);
       if (a.tags !== undefined) ui.tags(!!a.tags);
       if (a.flow !== undefined) ui.flow(!!a.flow);
@@ -534,6 +569,10 @@ Commands.create({
       return { scenario: plantSim.scenario(), hour: +plantState.h.toFixed(2) };
     },
     pause: () => { ui.play(false); return { hour: +plantState.h.toFixed(2) }; },
+    // the named parts of every unit and of the plant, and the source points on each (read only)
+    parts: () => [...plant.units.flatMap(u => Object.keys(u.model.parts).map(name => ({ unit: u.id, template: u.template, name,
+                    points: Object.entries(u.payload.points).filter(([, p]) => p.part && (p.part === name || p.part.startsWith(name + "."))).map(([id]) => id) }))),
+                  ...Object.keys(plant.parts).map(name => ({ unit: null, template: "plant", name, points: Object.entries(DATA.points).filter(([, p]) => p.part && (p.part === name || p.part.startsWith(name + "."))).map(([id]) => id) }))],
     stats: () => ({ ...viewer.stats(), points: allPoints, pinned: allPins, units: plant.units.length,
                     terminals: plant.air.reduce((n, a) => n + a.boxes.length, 0) }),
     ...Shell3D.commands(pbk, { play: ui.play, onLoad: () => { tick(); pinSets.forEach(l => l.flag(pbk.flagged())); } }),

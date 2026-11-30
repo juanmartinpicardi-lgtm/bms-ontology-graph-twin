@@ -1,0 +1,35 @@
+viewer: boiler
+title: Hot water boiler
+basis: [G36, HB-SE, ASME IV, TYP]
+items:
+  - id: boiler.water
+    check: Hot water return (entering, cooler) goes into the boiler, and hot water supply (leaving, warmer) comes out of it, each on its own nozzle.
+    basis: HB-SE
+  - id: boiler.temps
+    check: The leaving hot water temperature sensor is on the supply (outlet) pipe, and the entering one is on the return (inlet) pipe.
+    basis: G36
+    when: [has:hw_leaving_temp, has:hw_entering_temp]
+  - id: boiler.flue
+    check: A flue or vent leaves the boiler's combustion side and runs to outdoors.
+    basis: HB-SE
+  - id: boiler.fuel
+    check: A fuel supply (a gas train with shut-off valves and a regulator) feeds the burner.
+    basis: HB-SE
+  - id: boiler.relief
+    check: A pressure relief valve is on the boiler (outlet side), and its discharge is piped down toward a drain.
+    basis: ASME IV
+  - id: boiler.isolation
+    check: Isolation valves are on the boiler's supply and return connections.
+    basis: HB-SE
+  - id: boiler.firing_rate
+    check: The firing rate point sits on the burner or its control.
+    basis: TYP
+    when: has:firing_rate
+  - id: boiler.control_points
+    check: The enable, status and setpoint points sit at the boiler's control panel or burner, not on a pipe.
+    basis: TYP
+    when: [has:enable, has:status, has:hw_leaving_sp]
+  - id: boiler.values
+    check: The values shown are physically consistent. Leaving hot water is warmer than entering hot water.
+    basis: HB-SE
+    when: [has:hw_leaving_temp, has:hw_entering_temp]

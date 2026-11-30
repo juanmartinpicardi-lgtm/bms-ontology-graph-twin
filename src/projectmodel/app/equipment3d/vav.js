@@ -107,13 +107,14 @@ const VAV = (() => {
     const dd = !!v.dual_duct, r = dd ? 0.3 : 0.36, BH = dd ? 1.6 : 1.1;
     const fanLen = v.fan_powered ? 1.0 : 0, BL = 1.5 + fanLen + (v.reheat ? 0.45 : 0);
     const ya = yc - BH / 2, yb = yc + BH / 2;
+    const hwCoil = !!(v.reheat && !v.electric), KS = 0.34;  // a hot-water reheat coil's own section after the box
     const ahu = (data.relations?.fed_by || []).find(r => r.template === "ahu");
     const plant = (data.relations?.fed_by || []).find(r => r.template !== "ahu");
 
     // --- inlets: flow cross, then damper, then the box -------------------------------------------------
     // round branch duct (spiral seams) up to a short inlet collar on the box; the flow cross and the damper sit in
     // the collar, the damper's actuator on the side by the controller
-    const x0 = -2.4, xCol = -0.6, xFlow = -0.47, xDmp = -0.2;
+    const x0 = -1.8, xCol = -0.6, xFlow = -0.47, xDmp = -0.2, xt = x0 - 0.42;  // xt: the supply main the branch leaves
     const decks = dd ? [["cold", yc + 0.42, "inlet_duct", "supply"], ["hot", yc - 0.42, "inlet_duct_2", "return"]]
                      : [[null, yc, "inlet_duct", "supply"]];
     for (const [deck, y, name, air] of decks) {
@@ -125,6 +126,13 @@ const VAV = (() => {
       const bead = Parts.mesh(new THREE.TorusGeometry(r + 0.02, 0.028, 8, 48), MAT.flange);  // collar joint
       bead.rotation.y = Math.PI / 2; bead.position.set(xCol, y, 0); rd.add(bead);
       add(name, rd);
+      // the AHU's rectangular supply main across the end, the round branch leaving its side through a spin-in fitting
+      const tr = duct(V(xt, y, -1.7), V(xt, y, 1.5), 0.8, 2 * r + (dd ? 0.1 : 0.22));
+      tr.name = `${name}_main`;
+      Parts.fabric(tr);
+      group.add(tr);
+      const spin = Parts.mesh(new THREE.CylinderGeometry(r + 0.05, r + 0.05, 0.06, 40), MAT.flange);
+      spin.rotation.z = Math.PI / 2; spin.position.set(x0 + 0.01, y, 0); rd.add(spin);
       const key = n => deck ? `${n}@${deck}` : n;
       const fc = flowCross(r);
       fc.position.set(xFlow, y, 0);
@@ -133,9 +141,9 @@ const VAV = (() => {
       dm.rotation.x = Math.PI / 2;  // shaft across, actuator on the near side
       dm.position.set(xDmp, y, 0);
       add(key("damper"), dm);
-      stream(air, [V(x0 - 1.2, y, 0), V(0.3, y, 0)], { size: dd ? 0.55 : 0.65, spacing: 0.36, groups: 2, gap: 0.12 }).tag = deck || "primary";
+      stream(air, [V(xt, y, 0), V(0.3, y, 0)], { size: dd ? 0.55 : 0.65, spacing: 0.36, groups: 2, gap: 0.12 }).tag = deck || "primary";
       const what = deck ? `${deck === "cold" ? "Cold" : "Hot"} deck` : "Primary air";
-      navLabel(ahu ? `${what} · from ${ahu.label}` : what, ahu, V(x0 - 0.3, y + r + 0.32, 0));
+      navLabel(ahu ? `${what} · from ${ahu.label}` : what, ahu, V(xt, y + r + 0.35, -0.9));
     }
     // aliases so un-decked anchors (and ghosts) resolve on a dual-duct box
     if (dd) for (const n of ["flow_cross", "damper"]) parts[n] = parts[`${n}@cold`];
@@ -220,78 +228,112 @@ const VAV = (() => {
       for (let i = 0; i < 3; i++) el.add(box(V(-0.01, -h / 2 + 0.1 + i * (h - 0.2) / 2 - 0.006, -d / 2), V(0.01, -h / 2 + 0.1 + i * (h - 0.2) / 2 + 0.006, d / 2), MAT.trim));
       el.position.set(xh, yc, 0);
       add("reheat_coil", el);
-      const scr = new THREE.Group();
-      scr.add(box(V(-0.2, -0.14, -0.12), V(0.2, 0.14, 0.12), new THREE.MeshStandardMaterial({ color: 0x9aa1a8, metalness: 0.4, roughness: 0.45 }), 0.02));
-      for (let i = 0; i < 4; i++) scr.add(box(V(-0.16 + i * 0.1, 0.14, -0.1), V(-0.13 + i * 0.1, 0.2, 0.1), MAT.frame));  // heat sink fins
-      const l = Plant.lamp(0.025);
-      l.position.set(0.12, 0.0, 0.125);
+      // the heater's control panel on its side: a hinged door (seam, latch), the door-interlocked disconnect handle,
+      // a status lamp; the SCR's heat sink fins under it
+      const scr = new THREE.Group(), PNL = new THREE.MeshStandardMaterial({ color: 0x6f767e, metalness: 0.35, roughness: 0.5 });
+      scr.add(box(V(-0.26, -0.24, -0.09), V(0.26, 0.24, 0.09), PNL, 0.015));
+      scr.add(box(V(-0.235, -0.215, 0.09), V(0.235, 0.215, 0.096), new THREE.MeshStandardMaterial({ color: 0x7c838b, metalness: 0.35, roughness: 0.5 })));  // door
+      scr.add(box(V(0.18, -0.03, 0.096), V(0.205, 0.05, 0.12), MAT.frame));  // latch
+      scr.add(box(V(-0.17, -0.12, 0.096), V(-0.05, 0.0, 0.11), MAT.frame));  // disconnect handle base
+      scr.add(box(V(-0.125, -0.14, 0.11), V(-0.095, 0.02, 0.135), new THREE.MeshStandardMaterial({ color: 0xc23a2e, roughness: 0.5 })));
+      scr.add(box(V(-0.2, 0.1, 0.096), V(0.05, 0.17, 0.1), new THREE.MeshBasicMaterial({ color: 0xf2c230 })));  // warning label
+      for (let i = 0; i < 5; i++) scr.add(box(V(-0.2 + i * 0.09, -0.3, -0.07), V(-0.18 + i * 0.09, -0.24, 0.07), MAT.frame));  // SCR fins
+      const l = Plant.lamp(0.022);
+      l.position.set(0.12, 0.13, 0.1);
       scr.add(l);
       scr.userData.lamp = l;
-      scr.rotation.x = Math.PI / 2;  // the SCR panel on the heater's side, heat sink fins out
-      scr.position.set(xh, yc + 0.05, (D - 0.2) / 2 + 0.2);
+      scr.position.set(xh, yc - 0.02, (D - 0.2) / 2 + 0.1);
       add("reheat_coil.scr", scr);
-      group.add(Parts.mesh(new THREE.CylinderGeometry(0.014, 0.014, yb + 0.95 - (yc + 0.2), 8), MAT.trim)  // power feed from above
-        .translateX(xh + 0.12).translateY((yb + 0.95 + yc + 0.2) / 2).translateZ((D - 0.2) / 2 + 0.2));
+      // power feed: a conduit from above into the top of the heater's panel (the disconnect is on its door)
+      group.add(Parts.pipeRun([V(xh + 0.12, yb + 0.95, (D - 0.2) / 2 + 0.1), V(xh + 0.12, yc + 0.22, (D - 0.2) / 2 + 0.1)], "conduit", 0.02, { color: 0x8a8f96, flanges: false }));
+      label("Power feed → disconnect", V(xh + 0.35, yb + 0.7, (D - 0.2) / 2 + 0.2), "note");
+      // airflow proving switch: a pressure switch on the heater housing, its sensing tube through the top into the
+      // airstream; the heater runs only with air proven. No source point: the source note marks it assumed
+      const aps = new THREE.Group();
+      aps.add(box(V(-0.06, 0, -0.05), V(0.06, 0.1, 0.05), new THREE.MeshStandardMaterial({ color: 0x2f5d8a, roughness: 0.5 }), 0.01));
+      aps.add(Parts.mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 8), C.copper).translateY(-0.12));
+      aps.position.set(xh0 + 0.12, yb - 0.1, 0.1);
+      aps.userData.functional = true;
+      add("heater_box.airflow_switch", aps);
+      label("Airflow switch", V(xh0 + 0.05, yb + 0.15, 0.3), "note");
       label("Electric duct heater", V(xh, yb + 0.35, 0.6));
     } else if (v.reheat) {
-      const k = Parts.coil(BH - 0.2, D - 0.35, { medium: "hot_water", thick: 0.2, pitch: 0.04 });
-      const kp = V(BL - 0.3, yc, -0.1);
+      // a flanged hot-water coil section between the box outlet and the discharge duct; the coil's headers and
+      // U-bends stand outside its near side, where the piping connects
+      const sw = 0.9 + 0.12, sh = 0.55 + 0.12, x1 = BL + KS;
+      const sec = casing(BL, x1, yc - sh / 2, yc + sh / 2, sw, { doors: [] });
+      add("coil_section", sec.group);
+      for (const x of [BL + 0.01, x1 - 0.01]) {
+        const fl = new THREE.Group();
+        Parts.frameAround(fl, 0.03, sh + 0.06, sw + 0.06, 0.05);
+        fl.position.set(x, yc, 0);
+        group.add(fl);
+      }
+      const k = Parts.coil(0.55 - 0.04, 0.9 - 0.06 + 0.12, { medium: "hot_water", thick: 0.18, pitch: 0.035 });
+      const kp = V(BL + KS / 2, yc, 0);
       k.position.copy(kp);
       add("reheat_coil", k);
+      label("Reheat coil", V(BL + KS / 2, yc + sh / 2 + 0.25, sw / 2));
       const st = k.userData.stubs.supply.clone().add(kp);
       const vl = Parts.valve(0.5, k.userData.medium);
       vl.rotation.y = Math.PI / 2;
       vl.position.copy(st).add(V(0, 0, -0.2));
       add("reheat_coil.valve", vl);
       // plant connection: hot water pipes down under the box and out towards the viewer, particles while open
+      // branches down under the box and out to the hot water mains, which run across in front of the unit
       const zOut = 1.7, ends = { supply: st, return: k.userData.stubs.return.clone().add(kp) };
       for (const [side, e] of Object.entries(ends)) {
-        const y = ya - 0.35 - (side === "return" ? 0.12 : 0);
+        const ret = side === "return", y = ya - 0.35 - (ret ? 0.16 : 0), col = ret ? Parts.RETURN.hot_water : undefined;
         const run = [e.clone(), V(e.x, y, e.z), V(e.x, y, zOut)];
-        group.add(Parts.pipeRun(run, "hot_water", 0.035));
+        group.add(Parts.pipeRun(ret ? run : run.slice().reverse(), "hot_water", 0.035, { color: col }));  // arrows with the flow
+        label(ret ? "HWR ← coil" : "HWS → coil", V(e.x + (ret ? 0.18 : -0.18), y + 0.12, zOut - 0.6), "note");
         const iv = Parts.isoValve(0.035);  // isolation valve near the branch
         iv.rotation.y = Math.PI / 2; iv.position.set(e.x, y, zOut - 0.35);
         group.add(iv);
-        const cap = Parts.mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 16), MAT.flange);
-        cap.rotation.x = Math.PI / 2; cap.position.set(e.x, y, zOut);
-        group.add(cap);
-        const pr = Parts.particles(side === "supply" ? run.slice().reverse() : run, Parts.MEDIUM.hot_water, { size: 0.02, spacing: 0.1 });
+        const main = Parts.pipeRun([V(e.x - 1.6, y, zOut + 0.08), V(e.x + 1.4, y, zOut + 0.08)], "hot_water", 0.055, { color: col, markers: false });
+        Parts.fabric(main);
+        group.add(main);
+        const tee = Parts.mesh(new THREE.SphereGeometry(0.065, 14, 10), MAT.flange);
+        tee.position.set(e.x, y, zOut + 0.08); group.add(tee);
+        const pr = Parts.particles(ret ? run : run.slice().reverse(), col ?? Parts.MEDIUM.hot_water, { size: 0.02, spacing: 0.1 });
         group.add(pr.mesh);
         water.push(pr);
       }
-      navLabel(plant ? `HW · ${plant.label}` : "HW", plant, V(st.x, ya - 0.6, zOut + 0.3));
+      navLabel(plant ? `HW mains · ${plant.label}` : "HW mains", plant, V(st.x - 1.2, ya - 0.2, zOut + 0.1));
     }
     stream("supply", [V(xIn, yc, 0.42), V(BL - (v.reheat ? 0.5 : 0.1), yc, 0.42)], { size: 0.55, spacing: 0.32, groups: 2, gap: 0.11 });
 
     // --- discharge duct, diffuser, zone -----------------------------------------------------------------
-    const dw = 0.9, dh = 0.55, dEnd = BL + 1.7, xd = dEnd + 0.3;
+    const dw = 0.9, dh = 0.55, xs = BL + (hwCoil ? KS : 0), dEnd = xs + 1.7, xd = dEnd + 0.3;
     const dis = new THREE.Group();
     add("discharge_duct", dis);
-    dis.add(duct(V(BL, yc, 0), V(dEnd, yc, 0), dw, dh));
+    dis.add(duct(V(xs, yc, 0), V(dEnd, yc, 0), dw, dh));
     dis.add(joint(V(xd, yc, 0), 0.6, dh, dw));
-    dis.add(duct(V(xd, yc - dh / 2, 0), V(xd, yc - 0.85, 0), 0.6, dw));
+    dis.add(duct(V(xd, yc - dh / 2, 0), V(xd, yc - 0.85, 0), 0.46, 0.46));  // neck down to a 600 mm diffuser
     const dif = new THREE.Group();
-    dif.add(box(V(-0.55, -0.03, -0.6), V(0.55, 0.03, 0.6), MAT.trim, 0.01));
-    for (const s of [0.42, 0.3, 0.18]) dif.add(box(V(-s, -0.05, -s), V(s, -0.03, s), MAT.frame).translateY(-0.002 * s));
+    dif.add(box(V(-0.29, -0.03, -0.29), V(0.29, 0.03, 0.29), MAT.trim, 0.01));
+    for (const s of [0.23, 0.16, 0.09]) dif.add(box(V(-s, -0.05, -s), V(s, -0.03, s), MAT.frame).translateY(-0.002 * s));
     dif.position.set(xd, yc - 0.88, 0);
     dis.add(dif);
-    paths.discharge_duct = { pts: [V(BL, yc, 0), V(dEnd, yc, 0)], off: [dh / 2], size: [dh, dw] };
-    stream("supply", [V(BL + 0.15, yc, dw / 2 + 0.02), V(dEnd - 0.1, yc, dw / 2 + 0.02)], { size: 0.6, spacing: 0.36, groups: 2, gap: 0.12 });
+    paths.discharge_duct = { pts: [V(xs, yc, 0), V(dEnd, yc, 0)], off: [dh / 2], size: [dh, dw] };
+    stream("supply", [V(xs + 0.15, yc, dw / 2 + 0.02), V(dEnd - 0.1, yc, dw / 2 + 0.02)], { size: 0.6, spacing: 0.36, groups: 2, gap: 0.12 });
     stream("supply", [V(xd, yc - 1.0, 0.65), V(xd, yc - 1.9, 0.65)], { size: 0.6, spacing: 0.3, groups: 2, gap: 0.12 });
-    label("Supply Air", V(BL + 1.1, yc + 0.75, dw / 2));
+    label("Supply Air", V(xs + 1.1, yc + 0.75, dw / 2));
 
     // suspended ceiling the diffuser sits in: a faint tile plane on a T-bar grid
     const yCeil = yc - 0.86, ceil = new THREE.Group();
-    const tile = box(V(xd - 1.8, yCeil - 0.01, -1.2), V(xd + 2.6, yCeil, 1.2), new THREE.MeshStandardMaterial({ color: 0xd9dbde, roughness: 0.9, transparent: true, opacity: 0.28, depthWrite: false }));
+    const gx0 = xd - 2.1, gx1 = xd + 2.7, gz = 1.5;  // T-bars every 600 mm, the diffuser centred in a tile
+    const tile = box(V(gx0, yCeil - 0.01, -gz), V(gx1, yCeil, gz), new THREE.MeshStandardMaterial({ color: 0xd9dbde, roughness: 0.9, transparent: true, opacity: 0.28, depthWrite: false }));
     tile.castShadow = false;
+    tile.receiveShadow = false;
     ceil.add(tile);
-    for (let x = xd - 1.8; x <= xd + 2.61; x += 0.6) ceil.add(box(V(x - 0.012, yCeil - 0.02, -1.2), V(x + 0.012, yCeil + 0.005, 1.2), MAT.trim));
-    for (let z = -1.2; z <= 1.21; z += 0.6) ceil.add(box(V(xd - 1.8, yCeil - 0.02, z - 0.012), V(xd + 2.6, yCeil + 0.005, z + 0.012), MAT.trim));
+    for (let x = gx0; x <= gx1 + 0.01; x += 0.6) ceil.add(box(V(x - 0.012, yCeil - 0.02, -gz), V(x + 0.012, yCeil + 0.005, gz), MAT.trim));
+    for (let z = -gz; z <= gz + 0.01; z += 0.6) ceil.add(box(V(gx0, yCeil - 0.02, z - 0.012), V(gx1, yCeil + 0.005, z + 0.012), MAT.trim));
     ceil.userData.keep = true;
     Parts.fabric(ceil);
     group.add(ceil);
-    const wx0 = xd + 0.75, wx1 = wx0 + 1.6, zw = -0.6;
-    const wall = box(V(wx0, 0, zw - 0.08), V(wx1, yCeil, zw), ROOM, 0.01);
+    const wx0 = xd + 0.75, wx1 = wx0 + 1.6, zw = -0.66;  // stops just under the ceiling grid, between T-bars
+    const wall = box(V(wx0, 0, zw - 0.08), V(wx1, yCeil - 0.03, zw), ROOM, 0.01);
     wall.castShadow = true;
     group.add(wall);
     const ts = new THREE.Group();

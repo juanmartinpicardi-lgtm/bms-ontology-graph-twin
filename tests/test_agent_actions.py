@@ -237,7 +237,7 @@ def test_screen_action_resolves_names(km, tools):
 def test_every_viewer_command_and_control_is_covered():
     doc = (ROOT / "docs/viewer-commands.md").read_text()
     table = re.findall(r"^\| `(\w+)` \|", doc, re.M)
-    read_only = {"stats", "state", "list"}
+    read_only = {"stats", "state", "list", "parts"}
     assert set(table) - read_only <= actions.VIEWER_COMMANDS_COVERED, set(table) - read_only
     # the twin's toolbar buttons (app/digital_twin.html) each map to a COVERAGE row
     twin = (ROOT / "src/projectmodel/app/digital_twin.html").read_text()

@@ -183,6 +183,9 @@ const Parts = (() => {
                                              opacity: 0.5, depthWrite: false }),
   };
   const MEDIUM = { chilled_water: 0x2f80d8, hot_water: 0xd6493f, condenser_water: 0x2fb39c };
+  // The water coming back, in a hue clearly apart from its supply (and from the yellow gas train): chilled water
+  // return green, hot water return orange. One table for the equipment views, the plant and the legends.
+  const RETURN = { chilled_water: 0x35b97c, hot_water: 0xe8772e, condenser_water: 0x8fe0cf, water: 0xb8c2cc };
 
   function frameAround(g, w, h, d, t = 0.05) {  // rectangular frame in the y-z plane: h along y, d along z
     for (const s of [-1, 1]) {
@@ -259,7 +262,9 @@ const Parts = (() => {
     };
     const hz = d / 2 + 0.12, med = new THREE.MeshStandardMaterial({ color: MEDIUM[medium] ?? 0x888888, metalness: 0.2, roughness: 0.5 });
     const ends = {};
-    for (const [k, x] of [["supply", -thick * 0.3], ["return", thick * 0.3]]) {
+    // counterflow: the supply enters on the air-leaving face (+x, air runs along +x), the return leaves on the
+    // air-entering face
+    for (const [k, x] of [["supply", thick * 0.3], ["return", -thick * 0.3]]) {
       g.add(pipe(V(x, -h / 2 + 0.05, hz), V(x, h / 2 - 0.05, hz), 0.04, C.copper));       // header
       const y = k === "supply" ? -h / 2 + 0.12 : -h / 2 + 0.32;
       if (stubs) g.add(pipe(V(x, y, hz), V(x, y, hz + 0.55), 0.05, med));                  // stub, insulated colour
@@ -413,7 +418,8 @@ const Parts = (() => {
 
   function motor(len = 0.55, r = 0.2) {
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 28), new THREE.MeshStandardMaterial({ color: 0x2f5d8c, metalness: 0.5, roughness: 0.45 })).rotateX(Math.PI / 2));
+    // TEFC motor frame in machinery grey-green (a blue frame read as chilled water supply)
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 28), new THREE.MeshStandardMaterial({ color: 0x55605a, metalness: 0.5, roughness: 0.45 })).rotateX(Math.PI / 2));
     for (let i = 0; i < 10; i++) {  // cooling fins
       const a = i / 10 * Math.PI * 2;
       g.add(box(V(Math.cos(a) * r - 0.01, Math.sin(a) * r - 0.01, -len / 2 + 0.05), V(Math.cos(a) * r + 0.01, Math.sin(a) * r + 0.01, len / 2 - 0.05), MAT.frame));
@@ -463,23 +469,34 @@ const Parts = (() => {
   // colour (as plants paint or band their lines), long-radius elbows at the bends, flanged joints on long runs and
   // pipe markers (a band with an arrow pointing with the flow, from pts[0] to the end). In X-ray the jacket turns to
   // glass (setPipeGlass, called by core) so the water particles inside show.
-  const PIPE_MATS = new Map();  // medium -> jacket material
+  // Insulated lines (chilled and hot water, steam) carry a pipe marker (band and arrow) every ~4 m; the jacket has a
+  // PVC sheen. In X-ray it turns to a glass still tinted in the line's colour, so supply and return read apart.
+  const INSULATED = new Set(["chilled_water", "hot_water", "steam", "condensate"]);
+  const PIPE_MATS = new Map();  // medium|colour -> jacket material
   function pipeMat(medium, color) {
     const k = `${medium}|${color ?? ""}`;
     if (!PIPE_MATS.has(k)) {
-      const c = new THREE.Color(color ?? MEDIUM[medium] ?? 0x9aa0a6).lerp(new THREE.Color(0xb8bcc2), 0.18);
-      PIPE_MATS.set(k, new THREE.MeshStandardMaterial({ color: c, metalness: 0.15, roughness: 0.55 }));
+      const tint = new THREE.Color(color ?? MEDIUM[medium] ?? 0x9aa0a6), ins = INSULATED.has(medium);
+      // the jacket in its service colour (judges and operators trace the circuits by colour), with a PVC sheen
+      const base = tint.clone().lerp(new THREE.Color(0xb8bcc2), 0.18);
+      const m = new THREE.MeshStandardMaterial({ color: base, metalness: ins ? 0.3 : 0.15, roughness: ins ? 0.42 : 0.55 });
+      m.userData.pipe = { base, tint: tint.clone().lerp(new THREE.Color(0xb8bcc2), 0.12), ins };
+      PIPE_MATS.set(k, m);
     }
     return PIPE_MATS.get(k);
   }
   function setPipeGlass(on) {
     for (const m of PIPE_MATS.values()) {
-      m.transparent = on; m.opacity = on ? 0.32 : 1; m.depthWrite = !on; m.needsUpdate = true;
+      m.transparent = on; m.opacity = on ? 0.32 : 1; m.depthWrite = !on;
+      m.color.copy(on ? m.userData.pipe.tint : m.userData.pipe.base);
+      m.needsUpdate = true;
     }
   }
-  const MARK = new THREE.MeshStandardMaterial({ color: 0xf1f2f4, roughness: 0.6 });
-  function pipeRun(pts, medium, r = 0.05, { markers = true, flanges = true, color } = {}) {
-    const g = new THREE.Group(), mat = pipeMat(medium, color);
+  const MARK = new THREE.MeshStandardMaterial({ color: 0xaab0b7, roughness: 0.75, metalness: 0.1 });
+  // `arrow`: a scale for the flow arrows (above 1: larger, on top of the pipe, read at plant scale)
+  const ARROW = new THREE.MeshStandardMaterial({ color: 0xf2f4f6, roughness: 0.5, metalness: 0.05 });
+  function pipeRun(pts, medium, r = 0.05, { markers = true, flanges = true, color, arrow: big = 1 } = {}) {
+    const g = new THREE.Group(), mat = pipeMat(medium, color), ins = mat.userData.pipe.ins;
     g.userData.pipe = true;
     const segs = [];
     for (let i = 1; i < pts.length; i++) {
@@ -514,7 +531,13 @@ const Parts = (() => {
     // flanged joints every ~3 m on long runs, and pipe markers near the start and the end of each long segment
     const fl = new THREE.CylinderGeometry(r * 1.45, r * 1.45, Math.max(0.03, r * 0.35), 20);
     const band = new THREE.CylinderGeometry(r * 1.03, r * 1.03, r * 2.2, 18, 1, true);
-    const arrow = new THREE.ConeGeometry(r * 0.55, r * 1.1, 3);
+    // the arrow stays readable on small pipes (coil and terminal connections): at least ~6 cm long
+    // a full cone in a light colour on the side facing the viewer: it reads from any angle, on any pipe colour
+    const arrow = big > 1 ? new THREE.ConeGeometry(r * 0.75 * big, r * 1.6 * big, 4)
+                          : new THREE.ConeGeometry(Math.max(r * 0.8, 0.04), Math.max(r * 1.8, 0.11), 4);
+    let marked = 0;
+    // every run shows its direction: a run too short for markers gets one arrow on its longest segment
+    const longest = segs.reduce((m, s) => (!m || s.len > m.len ? s : m), null);
     for (const s of segs) {
       const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), s.dir);
       if (flanges && s.len > 3) for (let k = 1; k < Math.floor(s.len / 3) + 1 && k * 3 < s.len - 0.5; k++) {
@@ -523,17 +546,22 @@ const Parts = (() => {
         f.position.copy(s.a).addScaledVector(s.dir, k * 3);
         g.add(f);
       }
-      if (markers && s.len > r * 14) for (const at of s.len > r * 40 ? [0.2, 0.8] : [0.5]) {
+      // insulated lines carry a band every ~2.5 m (their colour is on the bands); painted lines one or two
+      let ats = !markers || s.len <= r * 14 ? [] : ins && s.len > 5 ? Array.from({ length: Math.round(s.len / 4) }, (_, k) => (k + 0.5) / Math.round(s.len / 4))
+                : s.len > r * 40 ? [0.2, 0.8] : [0.5];
+      if (markers && !ats.length && s === longest && !segs.some(o => o.len > r * 14) && s.len > r * 3) ats = [0.5];
+      marked += ats.length;
+      for (const at of ats) {
         const p = s.a.clone().addScaledVector(s.dir, s.len * at);
         const m = mesh(band, MARK, { cast: false });
         m.quaternion.copy(q); m.position.copy(p);
         g.add(m);
         // arrow on the side facing the viewer (+z, or +x on a run along z)
         const side = Math.abs(s.dir.z) > 0.7 ? V(1, 0, 0) : Math.abs(s.dir.y) > 0.7 ? V(0, 0, 1) : V(0, 0, 1);
-        const ar = mesh(arrow, mat, { cast: false });
+        const ar = mesh(arrow, ARROW, { cast: false });
         ar.quaternion.copy(q);
-        ar.position.copy(p).addScaledVector(side, r * 1.02);
-        ar.scale.set(1, 1, 0.25);
+        if (big > 1) ar.position.copy(p).addScaledVector(V(0, 1, 0), Math.abs(s.dir.y) > 0.7 ? 0 : r * 1.05);  // on top
+        else ar.position.copy(p).addScaledVector(side, r + Math.max(r * 0.8, 0.04) * 0.5);
         g.add(ar);
       }
     }
@@ -642,7 +670,8 @@ const Parts = (() => {
       L += len;
     }
     const n = Math.max(2, Math.floor(L / spacing));
-    const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.4, roughness: 0.4, transparent: true });
+    // a soft glow (bright enough to read as moving water through the glass in X-ray, not a neon tube under bloom)
+    const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.65, roughness: 0.4, transparent: true });
     const inst = new THREE.InstancedMesh(new THREE.SphereGeometry(size, 10, 8), mat, n);
     inst.frustumCulled = false;
     const m = new THREE.Matrix4(), p = V(0, 0, 0);
@@ -657,7 +686,7 @@ const Parts = (() => {
       inst.instanceMatrix.needsUpdate = true;
     }
     update(0, 0);
-    return { mesh: inst, update, setSpeed: r => { rate = r; mat.opacity = r > 0 ? 1 : 0.3; mat.emissiveIntensity = r > 0 ? 1.4 : 0.1; } };
+    return { mesh: inst, update, setSpeed: r => { rate = r; mat.opacity = r > 0 ? 1 : 0.3; mat.emissiveIntensity = r > 0 ? 0.65 : 0.1; } };
   }
 
   // --- closed casings ----------------------------------------------------------------------------------
@@ -695,15 +724,37 @@ const Parts = (() => {
       g.add(box(V(da, ya, z - 0.002), V(db, yb, z + 0.012), mat, 0.01));                        // door leaf, proud
       g.add(box(V(da - 0.006, ya - 0.006, z - 0.003), V(db + 0.006, yb + 0.006, z + 0.004), MAT.seam));  // gasket line
       for (const f of [0.18, 0.82]) {                                                          // hinges
-        const k = mesh(new THREE.CylinderGeometry(0.016, 0.016, Math.min(0.12, h * 0.1), 10), MAT.trim);
-        k.position.set(da + 0.004, ya + (yb - ya) * f, z + 0.022);
+        const k = mesh(new THREE.CylinderGeometry(0.024, 0.024, Math.min(0.16, h * 0.12), 10), MAT.trim);
+        k.position.set(da + 0.004, ya + (yb - ya) * f, z + 0.026);
         g.add(k);
       }
       for (const f of yb - ya > 0.9 ? [0.3, 0.7] : [0.5]) {                                    // handles
-        g.add(box(V(db - 0.09, ya + (yb - ya) * f - 0.05, z + 0.012), V(db - 0.05, ya + (yb - ya) * f + 0.05, z + 0.042), HANDLE, 0.008));
+        g.add(box(V(db - 0.1, ya + (yb - ya) * f - 0.035, z + 0.012), V(db - 0.06, ya + (yb - ya) * f + 0.035, z + 0.03), HANDLE, 0.006));  // boss
+        g.add(box(V(db - 0.095, ya + (yb - ya) * f - 0.13, z + 0.03), V(db - 0.065, ya + (yb - ya) * f + 0.02, z + 0.052), HANDLE, 0.008));  // lever
       }
     }
     return cover(g);
+  }
+
+  // A printed plate facing +z (w x h): text on a flat colour, lines split on \n, shrunk to fit the width. Flat colour
+  // only where there is no DOM (node tests).
+  function plate(text, w, h, bg = "#e9ebee", fg = "#1d1f22") {
+    let m = new THREE.MeshBasicMaterial({ color: new THREE.Color(bg) });
+    if (typeof document !== "undefined") {
+      const cv = document.createElement("canvas"); cv.width = 256; cv.height = Math.max(16, Math.round(256 * h / w));
+      const x = cv.getContext("2d");
+      x.fillStyle = bg; x.fillRect(0, 0, cv.width, cv.height);
+      x.fillStyle = fg; x.textAlign = "center"; x.textBaseline = "middle";
+      const lines = text.split("\n");
+      let fs = Math.min(cv.height / (lines.length + 0.6), 44);
+      x.font = `bold ${fs}px sans-serif`;
+      const wide = Math.max(...lines.map(t => x.measureText(t).width));
+      if (wide > 232) { fs *= 232 / wide; x.font = `bold ${fs}px sans-serif`; }
+      lines.forEach((t, i) => x.fillText(t, 128, cv.height / 2 + (i - (lines.length - 1) / 2) * fs * 1.1));
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      m = new THREE.MeshBasicMaterial({ map: tex });
+    }
+    return mesh(new THREE.PlaneGeometry(w, h), m);
   }
 
   // Flow measuring station: a grid of pitot tubes across the duct section (y-z plane).
@@ -715,6 +766,6 @@ const Parts = (() => {
     return g;
   }
 
-  return { V, MAT, C, MEDIUM, mesh, box, duct, joint, flow, pleatedFilter, bagFilter, coil, valve, butterflyValve, fabric, damper, fan, motor,
-           vfd, sensor, flowStation, pipeRun, pipeStand, setPipeGlass, isoValve, checkValve, strainer, flexConnector, gauge, particles, frameAround, cover, wedge, frontPanel };
+  return { V, MAT, C, MEDIUM, RETURN, mesh, box, duct, joint, flow, pleatedFilter, bagFilter, coil, valve, butterflyValve, fabric, damper, fan, motor,
+           vfd, sensor, flowStation, plate, pipeRun, pipeStand, setPipeGlass, isoValve, checkValve, strainer, flexConnector, gauge, particles, frameAround, cover, wedge, frontPanel };
 })();

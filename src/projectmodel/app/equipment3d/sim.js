@@ -169,6 +169,21 @@ const Sim = (() => {
              power: run ? 18 * (speed / 100) ** 3 : 0 };
   }
 
+  // R-134a saturation pressure (psig) at a temperature (°F), from its pressure-temperature table.
+  const R134A = [[20, 18.4], [30, 26.1], [40, 35.0], [50, 45.4], [60, 57.4], [70, 71.1], [80, 86.7], [90, 104.3],
+                 [100, 124.1], [110, 146.3], [120, 171.1]];
+  function r134a(t) {
+    const i = Math.max(0, Math.min(R134A.length - 2, Math.floor((t - 20) / 10)));
+    const [[t0, p0], [t1, p1]] = [R134A[i], R134A[i + 1]];
+    return p0 + (p1 - p0) * (t - t0) / (t1 - t0);
+  }
+  // The cycle's temperatures from the chiller's water side; a stopped chiller settles towards its water.
+  function refr(pl) {
+    if (!pl) return { evap: 41, cond: 92, sh: 8, sc: 8 };
+    return pl.run ? { evap: pl.chwS - 2.5 - 1.5 * pl.plr, cond: pl.cwR + 2 + 1.5 * pl.plr, sh: 7 + 3 * pl.plr, sc: 6 + 4 * pl.plr }
+                  : { evap: pl.chwS - 0.5, cond: pl.cwS + 0.5, sh: 0, sc: 0 };
+  }
+
   // Per point: the driver's signal, plus a little sensor noise seeded by the point id.
   function pointValue(id, sp, s, h) {
     const a = s.ahu, v = s.vav || s.fcu || s.unit, n = (scale) => scale * noise(hash(id), h * 4), pl = s.plant;
@@ -180,6 +195,19 @@ const Sim = (() => {
       case "cw_supply": return pl ? pl.cwS + n(0.05) : 80;
       case "cw_return": return pl ? pl.cwR + n(0.05) : 90;
       case "chw_flow": return pl?.chwFlow ?? 0;
+      // the refrigerant cycle (R-134a): evaporating a few degrees under the leaving chilled water, condensing a few
+      // over the leaving condenser water, the suction superheated and the liquid subcooled by about 8 °F
+      case "chw_load": return pl ? (pl.chwFlow * (pl.chwR - pl.chwS)) / 24 : 0;
+      case "evap_sat": return refr(pl).evap + n(0.05);
+      case "cond_sat": return refr(pl).cond + n(0.05);
+      case "evap_press": return r134a(refr(pl).evap) + n(0.1);
+      case "cond_press": return r134a(refr(pl).cond) + n(0.2);
+      case "suction_temp": return refr(pl).evap + refr(pl).sh + n(0.1);
+      case "discharge_gas_temp": return refr(pl).cond + (pl?.run ? 28 + 6 * pl.plr : 0) + n(0.2);
+      case "liquid_temp": return refr(pl).cond - refr(pl).sc + n(0.1);
+      case "superheat": return refr(pl).sh + n(0.05);
+      case "subcool": return refr(pl).sc + n(0.05);
+      case "kw_per_ton": { const t = pl ? (pl.chwFlow * (pl.chwR - pl.chwS)) / 24 : 0; return t > 1 ? pl.power / t : 0; }
       case "cw_flow": return pl?.cwFlow ?? 0;
       case "hw_supply": return pl ? pl.hwS + n(0.1) : 160;
       case "hw_return": return pl ? pl.hwR + n(0.1) : 140;
@@ -237,7 +265,7 @@ const Sim = (() => {
     }
   }
 
-  const DECIMALS = { "°F": 1, "inH₂O": 2, "Hz": 1, "kW": 1, "psi": 1, kWh: 0, $: 0 };
+  const DECIMALS = { "°F": 1, "inH₂O": 2, "Hz": 1, "kW": 1, "psi": 1, kWh: 0, $: 0, "Δ°F": 1, tons: 0, "kW/ton": 2 };
   function format(sp, x) {
     if (sp.kind === "binary") {
       const t = sp.states[x ? 1 : 0];

@@ -4,16 +4,21 @@
 //   Pipes are coloured by the medium (variant.medium, from the pump's or its system's name).
 const Pump = (() => {
   const { V, MAT, C, box } = Parts;
-  const SHORT = { chilled_water: "CHW", hot_water: "HW", condenser_water: "CW" };
+  const SHORT = { chilled_water: "Chilled water", hot_water: "Hot water", condenser_water: "Condenser water" };  // spelled out: "CW" reads as chilled water too
 
   function build(data, viewer) {
     const K = Plant.kit(data, viewer), { add, label, navLabel, pipe, onPipe, sib, v } = K;
-    const yc = 0.8, R = 0.46, med = v.medium || "water";
+    const yc = 0.8, R = 0.46, ZN = R * 0.55, med = v.medium || "water";  // ZN: the discharge nozzle's offset
 
-    K.group.add(box(V(-0.9, 0, -0.65), V(2.1, 0.14, 0.65), MAT.frame, 0.02));
+    // a pump has nothing inside to show but its impeller (through the cut volute): in X-ray its base, bearing frame
+    // and motor stay solid, so it does not vanish from the plant
+    const base = box(V(-0.9, 0, -0.65), V(2.1, 0.14, 0.65), MAT.frame, 0.02);
+    base.userData.keep = true;
+    K.group.add(base);
 
     // volute and impeller
-    const casing = new THREE.MeshStandardMaterial({ color: 0x2f5d8c, metalness: 0.45, roughness: 0.45 });
+    // cast-iron casing in a dark machinery grey (blue would read as chilled water supply)
+    const casing = new THREE.MeshStandardMaterial({ color: 0x4a5058, metalness: 0.45, roughness: 0.5 });
     const vo = new THREE.Group();
     vo.add(Plant.shell(-0.2, 0.2, yc, 0, R, casing, { cut: 1.0 }));
     for (const x of [-0.2, 0.2]) {
@@ -25,6 +30,18 @@ const Pump = (() => {
       vo.add(x < 0 ? Parts.cover(side) : side);  // the suction face: X-ray shows the impeller through it
     }
     vo.add(box(V(-0.22, 0.14, -0.3), V(0.22, yc - R + 0.08, 0.3), casing));  // foot
+    // the volute's discharge neck: it leaves the scroll tangentially, off to one side of the top, widening into the
+    // casing, with the discharge flange on top
+    const neck = Parts.mesh(new THREE.CylinderGeometry(0.13, 0.2, R + 0.1, 28), casing);
+    neck.position.set(0, yc + (R + 0.1) / 2 + 0.02, ZN);
+    neck.scale.x = 0.9;
+    vo.add(neck);
+    vo.add(Parts.mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.04, 28), MAT.flange).translateY(yc + R + 0.12).translateZ(ZN));
+    // cutwater lip and a casing rib round the scroll
+    const rib = Parts.mesh(new THREE.TorusGeometry(R + 0.005, 0.025, 8, 48, Math.PI * 1.6), casing);
+    rib.rotateY(Math.PI / 2).rotateZ(-Math.PI * 0.35);
+    rib.position.set(0, yc, 0);
+    vo.add(rib);
     const imp = new THREE.Group();
     imp.add(Parts.mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.3, 20), MAT.trim).rotateZ(Math.PI / 2));
     for (let i = 0; i < 6; i++) {
@@ -49,6 +66,7 @@ const Pump = (() => {
     frame.add(box(V(0.3, 0.14, -0.18), V(0.56, yc - 0.12, 0.18), casing, 0.02));  // foot
     frame.add(Parts.mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.14, 12), MAT.trim).rotateZ(Math.PI / 2).translateY(-0.67));  // shaft out to the coupling
     for (const c of frame.children) if (c.geometry?.type === "CylinderGeometry") c.position.y += yc;
+    frame.userData.keep = true;
     K.group.add(frame);
     const coupling = new THREE.Group();
     coupling.add(Parts.mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.1, 24), MAT.trim));
@@ -70,9 +88,10 @@ const Pump = (() => {
     const mot = Parts.motor(1.0, 0.34);
     mot.rotation.y = Math.PI / 2;
     mot.position.set(1.35, yc, 0);
+    mot.userData.keep = true;
     add("motor", mot);
     // terminal box and conduit on the motor
-    const tb = box(V(1.2, yc + 0.3, -0.12), V(1.45, yc + 0.48, 0.12), new THREE.MeshStandardMaterial({ color: 0x2f5d8c, metalness: 0.5, roughness: 0.45 }), 0.015);
+    const tb = box(V(1.2, yc + 0.3, -0.12), V(1.45, yc + 0.48, 0.12), new THREE.MeshStandardMaterial({ color: 0x4a5058, metalness: 0.5, roughness: 0.45 }), 0.015);
     K.group.add(tb);
     K.group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(1.33, yc + 0.48, 0), V(1.33, yc + 0.8, -0.1), V(1.9, 1.2, -0.3), V(2.45, 1.15, 0.0)]), 24, 0.022, 8), MAT.trim));
     const lmp = Plant.lamp(0.05);
@@ -97,7 +116,7 @@ const Pump = (() => {
     // a pump feeding a chiller moves the water coming back to it: both its pipes in the return shade
     const chiller = med !== "hot_water" && sib(/^CH[-_ ]?\d/i), ret = !!chiller;
     const flows = [pipe("suction_pipe", [V(-0.21, yc, 0), V(-2.2, yc, 0)], med, { r: 0.12, into: true, ret }),
-                   pipe("discharge_pipe", [V(0, yc + R - 0.02, 0), V(0, 2.55, 0), V(-2.2, 2.55, 0)], med, { r: 0.1, ret })];
+                   pipe("discharge_pipe", [V(0, yc + R + 0.14, ZN), V(0, 2.55, ZN), V(-2.2, 2.55, ZN)], med, { r: 0.1, ret })];
     const vl = Parts.butterflyValve(0.1, 1);  // line-size motorised isolation valve
     add("discharge_pipe.valve", onPipe("discharge_pipe", 0.25, vl));
     // pump trim: flexible connectors at both nozzles, suction isolation valve and strainer, discharge check valve,
@@ -112,13 +131,17 @@ const Pump = (() => {
     K.group.add(onPipe("suction_pipe", 0.36, Parts.strainer(0.12)).rotateY(Math.PI));
     K.group.add(onPipe("suction_pipe", 0.64, Parts.isoValve(0.12)));
     K.group.add(onPipe("discharge_pipe", 0.07, Parts.flexConnector(0.1)));
-    K.group.add(onPipe("discharge_pipe", 0.15, Parts.checkValve(0.1)));
-    for (const [p, z] of [[V(-0.32, yc + 0.13, 0), 0], [V(0, yc + R + 0.06, 0.1), 1]]) {
+    const cv = Parts.checkValve(0.1);
+    cv.name = "check_valve";  // the plant view labels it
+    K.group.add(onPipe("discharge_pipe", 0.15, cv));
+    for (const [p, z] of [[V(-0.32, yc + 0.13, 0), 0], [V(0.12, yc + R + 0.06, ZN), 1]]) {
       const gg = Parts.gauge(0.06);
       if (z) gg.rotation.x = Math.PI / 2;  // off the side of the discharge nozzle
       gg.position.copy(p);
       K.group.add(gg);
     }
+    // supports under the horizontal runs
+    K.group.add(Parts.pipeStand(V(-1.7, yc, 0), 0.12), Parts.pipeStand(V(-1.7, 2.55, ZN), 0.1));
     const what = SHORT[med] || "Water";
     navLabel(`${what} suction`, null, V(-2.0, yc + 0.4, 0));
     navLabel(chiller ? `${what} discharge · to ${chiller.label}` : `${what} discharge`, chiller || null, V(-1.9, 2.9, 0));
