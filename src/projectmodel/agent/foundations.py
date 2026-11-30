@@ -82,6 +82,9 @@ PAGES = [
     ("Project", "Data tables", "Points, equipment and links as tables."),
     ("Project", "Documentation", "Every document of the project by category: preview, download, replace, delete, add "
                                  "more; a model can say what a document is."),
+    ("Project", "Outputs", "Every file a contractor ships or a tool imports, rebuilt from the graph in the "
+                           "contractor's own format: readiness (what is still proposed), last build, stale after a "
+                           "change, download."),
     ("Project", "Notes", "Notes on the building and its equipment."),
     ("Project", "Tribal knowledge", "This site's conventions and habits."),
     ("Shared knowledge", "Knowledge model", "The classes, templates and rules shared by every project."),

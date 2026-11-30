@@ -18,6 +18,7 @@ import { Tree } from "./pages/project/Tree";
 import { Graph3D } from "./pages/project/Graph3D";
 import { Equipment } from "./pages/project/Equipment";
 import { Documents } from "./pages/project/Documents";
+import { Outputs } from "./pages/project/Outputs";
 
 // The data grid is large: it loads with the review page, not before.
 const Review = lazy(() => import("./pages/project/Review").then((m) => ({ default: m.Review })));
@@ -68,6 +69,7 @@ const router = createBrowserRouter([
           { path: "equipment", element: <Equipment /> },
           { path: "review", element: <Suspense fallback={<Loading what="Opening the review" />}><Review /></Suspense> },
           { path: "documents", element: <Documents /> },
+          { path: "outputs", element: <Outputs /> },
           { path: "later/:page", element: <Later /> },
         ],
       },

@@ -43,6 +43,7 @@ def test_roadmap_lists_the_delivery_wave():
     status = {i: roadmap.BY_ID[i]["status"] for i in want}
     assert status["D0"] == "done"
     assert all(status[i] == "doing" for i in ("F1", "Q1", "D1", "D2", "D5", "D6", "D7"))
-    assert all(status[i] in ("next", "later") for i in ("D3", "D4", "D8", "D9", "D10", "D11", "D12"))
+    assert all(status[i] in ("next", "later") for i in ("D3", "D4", "D8", "D9", "D10", "D11"))
+    assert status["D12"] in ("doing", "done")  # D12 outputs hub: built in wave 5
     assert all(roadmap.BY_ID[i]["plain"] for i in want)
     assert {p["wave"] for p in roadmap.PACKAGES} <= set(roadmap.WAVES)
