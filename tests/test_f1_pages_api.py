@@ -1,0 +1,273 @@
+"""F1 part 2: the pages that moved from Streamlit to the React app, through their API, over a store with Alpha mapped:
+the Overview pages (api/overview.py), the knowledge model (km.py), tribal knowledge shared and per project (tribal.py),
+the equipment library with a person's approve and reject (library.py), and the accuracy page (accuracy.py, Q1).
+
+Every action that changes data is checked for its trace: who (the signed-in person), how (method human) and the
+journal episode (memory_hooks.action, D5). The library and knowledge/ are copies; the repo's files never change."""
+import json
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from projectmodel.adapters.haystack import read_blind_export
+from projectmodel.api import accuracy, library
+from projectmodel.api.main import create_app
+from projectmodel.conventions import scopes_for
+from projectmodel.db.store import Store
+from projectmodel.equipment_library.catalog import LIBRARY_DIR
+from projectmodel.intake import state
+from projectmodel.knowledge_model import load_knowledge_model
+from projectmodel.mapper.pipeline import Mapper
+from projectmodel.memory import KNOWLEDGE_DIR
+from projectmodel.story_html import ROUTES, route
+
+ROOT = Path(__file__).resolve().parents[1]
+P = "alpha/names_paths"
+API = f"/api/projects/{P}"
+ME = "dev@localhost"
+
+
+@pytest.fixture(scope="module")
+def env(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("f1")
+    shutil.copytree(KNOWLEDGE_DIR, tmp / "knowledge")
+    shutil.copytree(LIBRARY_DIR, tmp / "library")
+    mp = pytest.MonkeyPatch()
+    mp.setenv("PM_KNOWLEDGE_DIR", str(tmp / "knowledge"))
+    mp.setenv("PM_DEV_USER", ME)
+    mp.setattr(library, "LIBRARY", tmp / "library")
+    mp.setattr(state, "INTAKE_DIR", tmp / "intake")
+    mp.setattr(state.Intake.__init__, "__defaults__", (tmp / "intake",))
+    mp.delenv("PM_BUCKET", raising=False)
+    yield tmp
+    mp.undo()
+
+
+@pytest.fixture(scope="module")
+def client(env):
+    db = env / "kg.sqlite"
+    s = Store(db)
+    Mapper(load_knowledge_model(conventions=scopes_for(P))).run(
+        read_blind_export(ROOT / "data/blind/alpha/names_paths.csv"), s, P)
+    s.conn.close()
+    app = create_app(db, seed=False, serve_web=False)
+    with TestClient(app) as c:
+        c.post("/api/memory/consent", json={"recording": True})
+        yield c
+    from projectmodel.db import backend
+    backend.SQLITE_ANY_THREAD = False
+
+
+def journal(c, **params) -> list[dict]:
+    return c.get("/api/memory/journal", params=params).json()["episodes"]
+
+
+# Overview ------------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("key,title", [("why", "Buildings can"), ("how", "Exports go in"),
+                                       ("architecture", "Six steps"), ("ontology", "Brick at the core"),
+                                       ("roadmap", "Where we are"), ("idea", "")])
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_overview_pages_are_documents_in_both_themes(client, key, title, theme):
+    r = client.get(f"/api/overview/{key}/page", params={"theme": theme})
+    assert r.status_code == 200, r.text
+    html = r.text
+    assert html.startswith("<!doctype html>") and f'data-theme="{theme}"' in html and title.replace("'", "&#x27;") in html
+    # every link opens a page of the React app (data-to), never a Streamlit file
+    for to in re.findall(r'data-to="([^"]+)"', html):
+        assert to.startswith("/") and ".py" not in to, to
+
+
+def test_overview_page_list_and_unknown_page(client):
+    keys = {p["key"] for p in client.get("/api/overview").json()["pages"]}
+    assert keys == {"idea", "why", "how", "architecture", "ontology", "roadmap", "complete", "tour"}
+    assert client.get("/api/overview/nope/page").status_code == 404
+
+
+def test_links_route_to_the_react_app():
+    assert route("views/how.py") == "/how"
+    assert route("views/equipment_3d.py", {"project": P, "equip": "eq:Airside AHU-2", "scenario": "chw_warm"}) == \
+        "/p/alpha/names_paths/equipment?equip=eq%3AAirside+AHU-2&scenario=chw_warm"
+    assert route("tree_app.py") == "/p/{project}/tree"
+    nav = (ROOT / "web/src/nav.ts").read_text()
+    keys = set(re.findall(r'\{ key: "([\w-]+)"', nav))
+    for page, to in ROUTES.items():   # each target is a page of the menu
+        assert to.strip("/") in keys | {"projects", "setup"}, page
+
+
+def test_how_reads_the_graph(client):
+    html = client.get("/api/overview/how/page").text
+    assert "Clg_Valve_Cmd" in html and "One record per point" in html  # one real point, as stored
+
+
+def test_complete_graph(client):
+    d = client.get("/api/overview/complete").json()
+    assert d["project"] == P and d["mapped"]
+    for rep in d["reports"]:
+        for sc in rep["scopes"]:
+            assert {"nodes", "edges", "rules", "brick_violations"} <= set(sc)
+            assert all(r["fail"] == 0 or "failing" in r for r in sc["rules"])
+    r = client.get("/api/overview/complete/page", params={"theme": "light"})
+    assert r.status_code == 200 and 'data-theme="light"' in r.text
+
+
+def test_agent_tours(client):
+    d = client.get("/api/overview/tour").json()
+    assert d["mapped"] and [c["key"] for c in d["cases"]] == ["root", "test", "impact", "tribal"]
+    r = client.get("/api/overview/tour/page", params={"case": "impact", "theme": "dark"})
+    assert r.status_code == 200 and 'data-theme="dark"' in r.text
+    assert client.get("/api/overview/tour/page", params={"case": "nope"}).status_code == 404
+
+
+# Knowledge model -----------------------------------------------------------------------------------------------------
+
+def test_knowledge_model_explorer(client):
+    s = client.get("/api/km").json()
+    assert s["classes"] > 100 and s["templates"] >= 6 and s["project"] == P and s["ground_truth"]
+    e = client.get("/api/km/explore", params={"project": P, "accept": 0.8}).json()
+    vav = next(c for c in e["classes"] if c["class"] == "VAV")
+    assert vav["instances"] > 0 and vav["kind"] == "equipment"
+    assert any(t["template"] == "vav" for t in e["templates"]) and e["relations"] and e["missing"] is not None
+    d = client.get("/api/km/classes/VAV", params={"project": P}).json()
+    assert d["ancestors"][0] == "Terminal_Unit" and "RVAV" in d["children"] and d["examples"]
+    assert client.get("/api/km/classes/Not_A_Class").status_code == 404
+    c = client.get("/api/km/conventions", params={"project": P}).json()
+    assert c["scopes"] == [x for x in c["configured"] if x in c["available"]] and not c["problems"]
+    assert client.get("/api/km/explore", params={"project": "nope/x"}).status_code == 404
+
+
+# Equipment library ---------------------------------------------------------------------------------------------------
+
+def test_library_lists_and_opens_entries(client):
+    d = client.get("/api/library").json()
+    assert d["entries"] and d["counts"]["waiting"] == sum(r["status"] == "proposed" for r in d["entries"])
+    one = d["entries"][0]["id"]
+    e = client.get(f"/api/library/entries/{one}").json()
+    assert e["entry"]["id"] == one and "points" in e and "documents" in e
+    assert client.get("/api/library/entries/..%2F..%2Fetc").status_code == 404
+    assert client.get("/api/library/controllers").json()["controllers"]
+
+
+def test_a_person_approves_and_rejects_library_entries(client, env):
+    rows = client.get("/api/library").json()["entries"]
+    stand_in = next(r["id"] for r in rows if r["kind"] == "representative" and r["status"] == "proposed")
+    r = client.post(f"/api/library/entries/{stand_in}/review", json={"decision": "approved", "why": "template checked"})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["entry"]["status"] == "approved" and d["entry"]["approved_by"].startswith(ME)
+    assert f"Approved by {ME} (method human" in d["entry"]["notes"] and "template checked" in d["entry"]["notes"]
+    assert d["episode"]
+    ep = next(e for e in journal(client, kind="review") if e["id"] == d["episode"])
+    detail = ep["detail"] if isinstance(ep["detail"], dict) else json.loads(ep["detail"])
+    assert ep["action"] == "library_approved" and detail["method"] == "human" and detail["entry"] == stand_in
+    # decided once: a second decision is refused; the file under the library copy holds it
+    assert client.post(f"/api/library/entries/{stand_in}/review", json={"decision": "rejected"}).status_code == 409
+    assert "status: approved" in (env / "library/entries" / stand_in / "entry.yaml").read_text()
+    other = next(r["id"] for r in rows if r["status"] == "proposed" and r["id"] != stand_in)
+    d = client.post(f"/api/library/entries/{other}/review", json={"decision": "rejected"}).json()
+    assert "entry" in d, (other, d)
+    assert d["entry"]["status"] == "rejected" and d["entry"]["approved_by"] is None
+    assert f"Rejected by {ME} (method human" in d["entry"]["notes"]
+    assert client.post(f"/api/library/entries/{other}/review", json={"decision": "maybe"}).status_code == 422
+    # the repo's library is untouched
+    assert (LIBRARY_DIR / "entries" / stand_in / "entry.yaml").read_text().count("status: proposed") == 1
+
+
+# Tribal knowledge ----------------------------------------------------------------------------------------------------
+
+def _fix_twice(c, label: str, cls: str):
+    pts = c.get(f"{API}/nodes", params={"kind": "point", "q": label, "limit": 50}).json()["nodes"]
+    ids = [x["id"] for x in pts if x["label"] == label][:2]
+    for i in ids:
+        c.post(f"{API}/review/decide", json={"action": "fix", "ids": [i], "class": cls})
+    return ids
+
+
+def test_shared_tribal_knowledge_approve_and_reject(client, env):
+    _fix_twice(client, "Occupied status", "Occupancy_Command")
+    _fix_twice(client, "Clg Dmpr Pos. %", "Damper_Command")
+    d = client.get("/api/tribal").json()
+    assert d["where"] and d["min_fixes"] == 2 and any(r["project"] == P for r in d["captured"])
+    props = {p["rule"]["class"]: p for p in d["proposals"]}
+    assert {"Occupancy_Command", "Damper_Command"} <= set(props)
+    occ = props["Occupancy_Command"]
+    assert len(occ["evidence"]) >= 2 and all(e["by"] == ME for e in occ["evidence"])
+    r = client.post(f"/api/tribal/proposals/{occ['id']}/reject", json={"why": "the key is wrong here"})
+    assert r.status_code == 200 and r.json()["episode"]
+    flow = props["Damper_Command"]
+    r = client.post(f"/api/tribal/proposals/{flow['id']}/approve")
+    assert r.status_code == 200, r.text
+    assert "learned-conventions" in r.json()["saved"] and not r.json()["saved"].startswith(str(KNOWLEDGE_DIR))
+    left = {p["id"] for p in client.get("/api/tribal").json()["proposals"]}
+    assert occ["id"] not in left and flow["id"] not in left
+    assert any(x.get("id") == flow["id"] or flow["id"] in json.dumps(x) for x in client.get("/api/tribal").json()["learned"])
+    acts = {e["action"] for e in journal(client, kind="rule")}
+    assert {"approve", "reject"} <= acts
+    assert client.post("/api/tribal/proposals/nope/approve").status_code == 404
+    assert client.post("/api/tribal/scan").json()["waiting"] >= 0
+
+
+def test_project_tribal_knowledge_and_interview(client):
+    d = client.get(f"{API}/tribal").json()
+    assert d["project"] == P and [q["id"] for q in d["questions"]][:2] == ["contractor", "abbreviations"]
+    r = client.post(f"{API}/tribal/interview", json={"person": "Sam, facilities lead",
+                                                      "answers": {"contractor": "Acme Controls; they use CC for "
+                                                                                "chiller condenser."}})
+    assert r.status_code == 200, r.text
+    assert r.json()["notes"] == 1 and r.json()["episode"]
+    d = client.get(f"{API}/tribal").json()
+    note = next(n for n in d["notes"] if n["source"] == "interview")
+    assert note["author"] == "Sam, facilities lead" and "Acme Controls" in note["body"]
+    assert client.post(f"{API}/tribal/interview", json={"person": " ", "answers": {}}).status_code == 422
+    assert client.get("/api/projects/nope/x/tribal").status_code == 404
+
+
+# Accuracy (Q1) -------------------------------------------------------------------------------------------------------
+
+def test_accuracy_reads_the_report_as_is(client):
+    d = client.get("/api/accuracy").json()
+    raw = json.loads((ROOT / "reports/eval/accuracy.json").read_text())
+    assert [j["job"] for j in d["jobs"]] == [j["job"] for j in raw["jobs"]] and d["floor_pct"] == raw["floor_pct"]
+    for j, r in zip(d["jobs"], raw["jobs"]):
+        assert j["machine_pct"] == r["machine_pct"] and j["auto"]["n"] == r["auto"].get("n")
+        assert j["below_floor"] == (r["machine_pct"] < r["floor_pct"]) and bool(j["note"]) == j["below_floor"]
+        assert j["model_label"]
+
+
+def test_accuracy_model_cost_and_floor_note(client, monkeypatch, tmp_path):
+    rep = {"date": "2026-11-30", "floor_pct": 85.0, "auto_target_pct": 98.0, "summary": {"jobs": 3},
+           "cost_per_building": {"per_job": {"point_class:x": {"opus": 0.25, "vote:opus+argon": 0.37},
+                                             "sketch_read (per sketch)": {"opus": 0.03}}},
+           "jobs": [
+               {"job": "point_class:x", "title": "X", "best": "x · rules + vote:opus+argon", "machine_pct": 97.2,
+                "floor_pct": 85.0, "models": ["opus", "argon", "vote:opus+argon"],
+                "auto": {"threshold": 0.9, "n": 811, "share_pct": 95.7, "right_pct": 98.2},
+                "opus": {"default_today": "vote:opus+argon"}},
+               {"job": "point_class:y", "title": "Y", "best": "y · rules alone", "machine_pct": 71.0, "floor_pct": 85.0,
+                "models": ["opus"], "auto": {"n": 195, "share_pct": 11.6, "right_pct": 99.0}},
+               {"job": "sketch_read", "title": "S", "best": "opus + rules", "machine_pct": 100.0, "floor_pct": 85.0,
+                "models": ["opus"], "auto": {"n": 0, "note": "every unit waits in Review"}}]}
+    f = tmp_path / "accuracy.json"
+    f.write_text(json.dumps(rep))
+    monkeypatch.setattr(accuracy, "REPORT", f)
+    x, y, s = client.get("/api/accuracy").json()["jobs"]
+    assert x["model"] == "vote:opus+argon" and x["cost_usd"] == 0.37 and x["cost_unit"] == "per building"
+    assert x["model_label"] == "Vote: Claude Opus 5.5 + Gemini 4 Argon (price unconfirmed)" and not x["below_floor"]
+    assert y["model"] is None and y["model_label"] == "Rules alone" and y["below_floor"]
+    assert "Below the 85% floor" in y["note"] and "71.0%" in y["note"]
+    assert s["model"] == "opus" and s["cost_usd"] == 0.03 and s["cost_unit"] == "per sketch"
+    assert accuracy.model_of("rules + opus and argon vote", ["opus", "argon"]) == "vote:opus+argon"
+    monkeypatch.setattr(accuracy, "REPORT", tmp_path / "none.json")
+    assert client.get("/api/accuracy").status_code == 404
+
+
+# The Streamlit pages still draw the same pages ------------------------------------------------------------------------
+
+@pytest.mark.parametrize("view", ["why", "how", "ontology", "architecture", "pitch"])
+def test_streamlit_overview_views_run(view):
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(str(ROOT / f"src/projectmodel/app/views/{view}.py"), default_timeout=120).run()
+    assert not at.exception
