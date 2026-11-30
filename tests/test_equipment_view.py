@@ -111,7 +111,8 @@ def test_ahu2_places_return_fan_and_relief_points(store, km, anchors):
     assert pts["Clg_Valve_Cmd"]["part"] == "cooling_coil.valve" and pts["Htg_Valve_Cmd"]["part"] == "heating_coil.valve"
     placed = {i for s in p["slots"] for i in s["points"]}
     assert placed.isdisjoint(p["unplaced"]) and placed | set(p["unplaced"]) == set(p["points"])
-    assert len(p["unplaced"]) <= 3
+    # unplaced: two building static setpoints, the RF speed, and "Enthalpy" (outside air; its slot is not drawn)
+    assert len(p["unplaced"]) <= 4
     assert len(p["relations"]["feeds"]) == 88 and all(r["template"] == "vav" for r in p["relations"]["feeds"])
     assert [r["label"] for r in p["relations"]["feeds"][:2]] == ["VAV 1-2-1", "VAV 1-2-3"]  # natural order
     assert p["value_source"] == "simulated"
@@ -182,5 +183,5 @@ def test_render_html_inlines_modules_and_data(store, km, anchors):
                   "const UnitHeater", "const Split", "const CoolingTower", "const HeatExchanger", "const Meter"):
         assert const in html
     assert html.count("</script>") == 2  # import map and the one module script: nothing inlined closes it early
-    assert "three@0.180.0/build/three.webgpu.js" in html and len(MODULES) == 17 and "const Commands" in html
+    assert "three@0.180.0/build/three.webgpu.js" in html and len(MODULES) == 18 and "const Shell3D" in html and "const Commands" in html
     assert '<html lang="en" data-theme="dark">' in render_html(p, theme="dark")

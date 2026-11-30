@@ -23,6 +23,10 @@ WARN = {"ALARM", "FAULT", "TRIPPED"}
 ROLE = re.compile(r"^(lead|lag|duty_pump|standby_pump|unit(\d+)|pump(\d+))\.")
 
 
+class NoSystemTests(LookupError):
+    """The project has no guided setup, so no building to run system tests on."""
+
+
 def _intakes(root: Path | None = None):
     from .intake.state import INTAKE_DIR, Intake
     root = root or INTAKE_DIR
@@ -107,7 +111,7 @@ def playback(project: str, scenario: str, unit: str | None = None, site=None, ro
     with their windows, expected text, citations and pass/fail, and per unit tag whether it runs."""
     site = site or site_for(project, root)
     if site is None:
-        raise LookupError("this project has no guided setup, so no system tests")
+        raise NoSystemTests("this project has no guided setup, so no system tests")
     res = systest.run(site, scenario=scenario, unit=unit, trace="all")
     run = next((r for r in res["runs"] if r.get("trace")), None)
     if run is None:

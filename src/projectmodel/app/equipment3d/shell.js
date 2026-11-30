@@ -136,7 +136,7 @@ const Shell3D = (() => {
         const s = pbk.load(a.playback);
         if (a.step !== undefined || a.t !== undefined) pbk.seek(a);
         onLoad?.(s);
-        if (a.play !== false) play(true);
+        play(a.play !== false);  // play: false loads it paused
         return pbk.state();
       },
       seek: a => pbk.seek(a),

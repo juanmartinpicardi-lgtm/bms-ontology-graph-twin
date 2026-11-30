@@ -74,7 +74,7 @@ def playback(site: str, input: str, scenario: str, unit: str | None = None, s: S
     p = require_project(s, project_id(site, input))
     try:
         return viewer_playback.playback(p, scenario, unit)
-    except LookupError as e:
+    except viewer_playback.NoSystemTests as e:
         raise HTTPException(404, str(e))
     except (KeyError, ValueError) as e:
         raise HTTPException(422, str(e).strip("'\""))
