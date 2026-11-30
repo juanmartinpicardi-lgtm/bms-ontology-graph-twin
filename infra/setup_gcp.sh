@@ -19,7 +19,7 @@ set -euo pipefail
 
 : "${PROJECT_ID:?Set PROJECT_ID to the GCP project id}"
 REGION="${REGION:-us-central1}"
-SERVICE="${SERVICE:-projectmodel}"
+SERVICE="${SERVICE:-graph-builder}"  # the address: https://graph-builder-<project-number>.us-central1.run.app
 REPO="${REPO:-projectmodel}"
 BUCKET="${BUCKET:-${PROJECT_ID}-projectmodel-files}"
 SQL_INSTANCE="${SQL_INSTANCE:-projectmodel-db}"

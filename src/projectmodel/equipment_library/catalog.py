@@ -11,8 +11,9 @@ make and model, and write a proposed entry.
         points.yaml           the point list template: BACnet object or Modbus register, Brick class, units, page
         variant.yaml          what the 3D builder needs: shape, fans, compressors, coils
 
-An entry is `proposed` until a person approves it (`approved_by`). Representative entries (kind: representative)
-stand in for a family when no make or model is known: they are ours, built from the knowledge model's template.
+An entry is `proposed` until a person approves it (`approved_by`), representative ones too. Representative entries
+(kind: representative) stand in for a family when no make or model is known: built by rule from the knowledge model's
+template, usable while proposed, but shown as unconfirmed until a person approves them.
 Every fact in a point list keeps the document and page it was read from.
 """
 from __future__ import annotations
@@ -165,7 +166,10 @@ class Library:
                      and e.manufacturer == m.name and e.family == family and e.status != "rejected"), None)
 
     def representative(self, family: str | None) -> Entry | None:
-        return next((e for e in self.entries.values() if e.kind == "representative" and e.family == family), None)
+        """The family's stand-in: approved first, else the one still waiting for a person; never a rejected one."""
+        reps = [e for e in self.entries.values()
+                if e.kind == "representative" and e.family == family and e.status != "rejected"]
+        return min(reps, key=lambda e: not e.approved, default=None)
 
     def family_of_title(self, title: str) -> str | None:
         """The family a schedule title names: the longest matching word wins ("FAN COIL" over "FAN")."""
@@ -294,6 +298,8 @@ def _check_entry(e: Entry, eid: str, lib: Library, km) -> list[str]:
         out.append(f"status {e.status!r} not in {STATUSES}")
     if e.status == "approved" and not e.approved_by:
         out.append("approved but no approved_by")
+    elif e.status == "approved" and str(e.approved_by).lower().startswith("rule"):
+        out.append("approved by a rule: a person approves an entry, representative ones too")
     if e.family not in lib.families:
         out.append(f"unknown family {e.family!r}")
     info = km.classes.get(e.brick_class)

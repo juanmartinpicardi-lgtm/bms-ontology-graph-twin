@@ -72,11 +72,13 @@ def representative_entries(lib: Library, km) -> list[Entry]:
                   for s in (tmpl.slots if tmpl else [])]
         out.append(Entry(
             f"representative-{fam.replace('_', '-')}", "representative", "", fam, f"Representative {fam.replace('_', ' ')}",
-            info["brick_class"], info.get("template"), [], {}, [], None, "approved",
-            f"rule: built from knowledge model template {info['template']}" if tmpl else "rule: family with no template",
-            {"method": "template", "by": "seed", "date": time.strftime("%Y-%m-%d")}, [],
+            info["brick_class"], info.get("template"), [], {}, [], None, "proposed", None,
+            {"method": "template", "by": "seed", "date": time.strftime("%Y-%m-%d"),
+             "template": info.get("template") if tmpl else None}, [],
             "Stands in for a unit with no make or model in its documents. Good for controls diagrams and estimates; "
-            "not for field wiring.", [], points, {}))
+            "not for field wiring. Built by rule from the knowledge model's template; a person approves it."
+            if tmpl else "Stands in for a unit with no make or model in its documents. This family has no template "
+            "yet, so no points; a person approves it.", [], points, {}))
     return out
 
 
@@ -168,7 +170,8 @@ def seed(sets: list[str] = tuple(DEV_SETS), root: Path | None = None, km=None, w
     if write:
         for e in reps.values():
             old = lib.entries.get(e.id)
-            if old is None or old.proposed_by.get("method") == "template":
+            # A person's decision (approved or rejected) is kept; a stand-in still waiting is rebuilt from its template.
+            if old is None or (old.status == "proposed" and old.proposed_by.get("method") == "template"):
                 write_entry(e, lib.root)
         for e in props.values():
             old = lib.entries.get(e.id)
@@ -211,6 +214,8 @@ def report(results: dict[str, SetResult], lib: Library) -> dict:
         "entries": {"model": sum(e.kind == "model" for e in entries),
                     "representative": sum(e.kind == "representative" for e in entries),
                     "approved": sum(e.approved for e in entries),
+                    "representative_proposed": sum(e.kind == "representative" and e.status == "proposed"
+                                                   for e in entries),
                     "proposed": sum(e.status == "proposed" for e in entries)},
         "point_templates": [{"entry": e.id, "points": len(e.points),
                              "protocols": sorted({p.protocol for p in e.points})} for e in lib.point_templates()],
@@ -234,7 +239,8 @@ def markdown(rep: dict) -> str:
     e = rep["entries"]
     lines += ["## Library", "",
               f"- Entries: {e['model']} model, {e['representative']} representative. "
-              f"Approved: {e['approved']} (the representatives, built by rule from templates). Proposed: {e['proposed']}.",
+              f"Approved by a person: {e['approved']}. Waiting for a person: {e['proposed']} "
+              f"({e['representative_proposed']} of them representative stand-ins, still usable but unconfirmed).",
               f"- Point-list templates (BACnet or Modbus, page-cited): {len(rep['point_templates'])}: "
               + ", ".join(f"{t['entry']} ({t['points']} points)" for t in rep["point_templates"]) + ".", ""]
     return "\n".join(lines)
