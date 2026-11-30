@@ -349,3 +349,25 @@ def test_the_outputs_hub_builds_the_niagara_package(tmp_blobs, doc, km, monkeypa
     names = {f["name"] for f in c["built"]["files"]}
     assert {"troop_d_station.bog", "niagara_tags.csv", "niagara_points.csv", "niagara_checks.json"} <= names
     assert any("left out of the station" in n for n in c["built"]["notes"])
+
+
+def test_the_colleague_test_pack_builds(tmp_blobs, doc, km):
+    from projectmodel.niagara import testpack
+    out = tmp_blobs / "pack"
+    s = testpack.build(doc, km, out)
+    names = {p.name for p in (out / "files").iterdir()}
+    assert {"troop_d_station.bog", "troop_d_tags.csv", "troop_d_points.csv", "troop_d_folder_counts.csv",
+            "checks.json"} <= names
+    for st in ("owner_station", "nhaystack_simple"):
+        assert {f"writeback_{st}_original.bog", f"writeback_{st}_tagged_copy.bog", f"writeback_{st}_diff.csv"} <= names
+        a = bog.read(out / "files" / f"writeback_{st}_original.bog")[0]
+        b = bog.read(out / "files" / f"writeback_{st}_tagged_copy.bog")[0]
+        assert bog.same_tree(without_tags(a), without_tags(b)) == []  # the copy differs only by tags
+        assert s["writeback"][st]["tags"] > 0
+    assert s["checks_ok"] and s["points"] == 722 and s["left_out"] == 126
+    assert all(x["expected"] > 0 for x in s["searches"])
+    checklist = (out / "CHECKLIST.md").read_text()
+    for n in range(1, 7):
+        assert f"**{n}." in checklist  # follows plan-delivery §6.7 points 1 to 6
+    assert "| 5c |" in (out / "RESULTS.md").read_text() and (out / "returned").is_dir()
+    assert checks.check_bog((out / "files/troop_d_station.bog").read_bytes())["ok"]
