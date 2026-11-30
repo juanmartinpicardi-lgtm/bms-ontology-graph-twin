@@ -14,7 +14,7 @@ a change: "exactly the rows, tests and outputs it touches, with nothing missed a
                unit's schedule data or capabilities change
     graphics   D7 views: the digital twin's floors, the plant view's water and air sides, the equipment pages, and
                the graphics output's files, from the graph items
-    outputs    D12 outputs: D3's three from the D3 areas, the system test from the tests area, the others from the
+    outputs    D12 outputs: D3's three and D8's Niagara package from the D3 areas, the system test from the tests area, the others from the
                graph facets their `depends` names (an item of that kind or relation)
 """
 from __future__ import annotations
@@ -28,6 +28,8 @@ ROW_FIELDS = ("unit", "name", "label", "brick_class", "io", "units", "controller
 DEVICE_FIELDS = ("role", "model", "manufacturer", "units", "parent", "trunk", "used", "free", "spare")
 TEXT_KEYS = {"title", "text", "about", "why", "note", "id", "kind"}
 D3_OUTPUTS = {"point_schedule": "points", "io_plan": "io_plan", "controllers_to_order": "order"}
+# Outputs built from D3's point schedule and I/O plan: stale when either changes (D8: the Niagara station and tag file)
+FROM_D3 = {"niagara_package": ("points", "io_plan")}
 AREAS = [("points", "Point schedule rows"), ("io_plan", "Controllers and modules (I/O plan)"),
          ("order", "Controllers and modules to order"), ("tests", "System-test scenarios"),
          ("graphics", "Graphics and 3D"), ("outputs", "Outputs")]
@@ -320,6 +322,10 @@ def outputs_impact(items: list[dict], d3: dict, tests: list[dict], graphics: lis
             n = len(d3.get(D3_OUTPUTS[o.id]) or [])
             if n:
                 why.append(f"{n} {dict(AREAS)[D3_OUTPUTS[o.id]].lower()} change")
+        elif o.id in FROM_D3:
+            for area in FROM_D3[o.id]:
+                if n := len(d3.get(area) or []):
+                    why.append(f"{n} {dict(AREAS)[area].lower()} change")
         elif o.id == "systest":
             if tests:
                 why.append(f"{len(tests)} scenario runs change")

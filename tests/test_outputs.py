@@ -87,11 +87,12 @@ def text_of_pdf(data: bytes) -> str:
 
 # --------------------------------------------------------------------------------------------- registry
 
-def test_the_outputs_on_main_are_registered_and_d8_shows_as_planned():
+def test_the_outputs_on_main_are_registered_and_none_is_planned():
     ids = {o.id for o in O.outputs()}
     assert {"data_tables", "equipment_list", "brick", "systest", "graphics", "model_cost"} <= ids
     assert {"point_schedule", "io_plan", "controllers_to_order"} <= ids   # D3 (iolist/d12.py)
-    assert {p.package for p in O.planned()} == {"D8"}
+    assert "niagara_package" in ids                                        # D8 (niagara/d12.py)
+    assert O.planned() == []
     for o in O.outputs():
         assert o.depends and o.formats and o.description
         for d in o.depends:  # every facet is one the hub can fingerprint
@@ -119,7 +120,7 @@ def test_a_package_that_registers_its_output_replaces_its_planned_card(env, km):
         assert (c["status"], c["built"]["unconfirmed"], c["built"]["total"]) == ("fresh", 1, 2)
     finally:
         O.unregister("niagara_tags")
-    assert {p.package for p in O.planned()} == {"D8"}
+    assert O.planned() == []   # D8's real output (niagara_package) still stands for the package
 
 
 # ------------------------------------------------------------------------------------- readiness, marks
@@ -336,7 +337,7 @@ def client(tmp_path, monkeypatch):
 def test_api_lists_builds_downloads_and_switches_profile(client):
     base = "/api/projects/demo/documents/outputs"
     page = client.get(base).json()
-    assert {c["id"] for c in page["outputs"]} >= {"data_tables", "point_schedule", "planned:D8"}
+    assert {c["id"] for c in page["outputs"]} >= {"data_tables", "point_schedule", "niagara_package"}
     assert page["profile"]["scope"] == "neutral" and page["settings"] == {"profile": None, "auto_rebuild": False}
 
     c = client.post(f"{base}/data_tables/build").json()

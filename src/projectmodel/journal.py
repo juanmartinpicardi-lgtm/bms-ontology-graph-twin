@@ -43,7 +43,8 @@ from datetime import datetime, timezone
 
 from .db.store import Store
 
-KINDS = ("review", "setup_answer", "setup_published", "agent", "rule", "memory", "note", "teach", "io_plan", "edit")
+KINDS = ("review", "setup_answer", "setup_published", "agent", "rule", "memory", "note", "teach", "io_plan", "edit",
+         "niagara")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS journal_consent (

@@ -23,6 +23,8 @@ data/examples/
 data/library/
 data/iolist/
 data/outputs/
+# Niagara stations kept for write-back: original, copy, backups (src/projectmodel/niagara/writeback.py)
+data/niagara/
 # system test: the PDF is kept as a sample; JSON and CSV are rebuilt by scripts/systest.py
 reports/systest/*.json
 reports/systest/*.csv
