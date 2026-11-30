@@ -76,7 +76,7 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
             threading.Thread(target=_seed, args=(app,), daemon=True).start()
         yield
 
-    app = FastAPI(title="Project Model API", version="0.1", lifespan=lifespan,
+    app = FastAPI(title="Graph Builder API", version="0.1", lifespan=lifespan,
                   description="The knowledge graph of a building project, from its documents and exports.")
     app.state.db = str(db)
     app.state.version = 0

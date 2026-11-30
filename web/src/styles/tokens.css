@@ -1,5 +1,13 @@
-/* Design tokens. One accent (the app's blue), neutral greys, quiet borders. Light and dark share every name, so
-   components never ask which theme is on. The 3D viewers get the same theme through ?theme= on their URL. */
+/* Design tokens: the app's design language, the same as the Streamlit app's (THEME and NAV_THEME in
+   src/projectmodel/app/shell.py, .streamlit/config.toml). Read docs/design-language.md before changing anything
+   here or adding a colour, a radius, a shadow or a font size anywhere.
+
+   In short: dark first; a black top bar and rail (white in light mode); flat outlined panels on a #202020 page;
+   one light-blue accent; 4px corners; no shadows; Roobert at regular weights, 14px body.
+
+   Light and dark share every name, so components never ask which theme is on. Dark is the default (:root); light
+   is [data-theme="light"]. The 3D viewers get the same theme through ?theme= on their URL. Keep the names stable:
+   pages from other sessions use them. */
 
 @font-face {
   font-family: "Roobert";
@@ -13,108 +21,152 @@
   --font: "Roobert", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
 
-  --r-sm: 6px;
-  --r: 8px;
-  --r-lg: 12px;
-  --r-xl: 16px;
+  /* Corners: near square. Pills and avatars are round (999px / 50%), nothing else. */
+  --r-sm: 4px;
+  --r: 4px;
+  --r-lg: 4px;
+  --r-xl: 4px;
+  --r-pill: 999px;
 
-  --top-h: 48px;
-  --menu-w: 236px;
-  --menu-w-min: 60px;
+  /* The shell: as Streamlit's (TOP_H, RAIL_W) */
+  --top-h: 50px;
+  --menu-w: 232px;
+  --menu-w-min: 56px;
   --dock-w: 420px;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --t-fast: 120ms;
   --t: 180ms;
 
-  --fs-xs: 11.5px;
-  --fs-sm: 12.5px;
-  --fs: 13.5px;
-  --fs-md: 15px;
-  --fs-lg: 18px;
-  --fs-xl: 24px;
-  --fs-2xl: 30px;
+  /* Type: 14px body, regular weights (400; 500 for headings, labels and the selected item). Nothing heavier. */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs: 14px;
+  --fs-md: 16px;   /* tabs, sub-tabs, heading 3 */
+  --fs-lg: 20px;   /* heading 2 */
+  --fs-xl: 24px;   /* heading 1 */
+  --fs-2xl: 28px;  /* page title */
+  --w: 400;
+  --w-strong: 500;
+  --track-caps: 1.2px; /* uppercase labels: table headers, section titles */
 }
 
+/* Dark: the default */
 :root,
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f6f7f8;
-  --surface: #ffffff;
-  --surface-2: #f9fafb;
-  --surface-3: #f1f3f5;
-  --sunken: #eef0f2;
-  --line: #e4e7eb;
-  --line-strong: #cfd4da;
-  --text: #16191d;
-  --text-2: #49515b;
-  --mute: #737c87;
-  --faint: #a3abb4;
-
-  --accent: #1478d4;
-  --accent-hover: #0f63b0;
-  --accent-soft: #e8f2fc;
-  --accent-line: #b8d8f6;
-  --on-accent: #ffffff;
-  --focus: 0 0 0 3px rgba(20, 120, 212, 0.25);
-
-  --good: #1a7f37;
-  --good-soft: #e6f4ea;
-  --warn: #b26b00;
-  --warn-soft: #fdf3e1;
-  --bad: #c9312b;
-  --bad-soft: #fdecea;
-  --violet: #7a4cc2;
-  --violet-soft: #f2edfb;
-
-  --top-bg: #ffffff;
-  --menu-bg: #fbfbfc;
-  --menu-hover: #eef0f3;
-  --menu-on: #e6ebf1;
-
-  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.06);
-  --shadow-lg: 0 12px 40px rgba(16, 24, 40, 0.16), 0 2px 6px rgba(16, 24, 40, 0.06);
-  --scrim: rgba(15, 18, 22, 0.32);
-}
-
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0e1013;
-  --surface: #15181c;
-  --surface-2: #191c21;
-  --surface-3: #1e2228;
-  --sunken: #0b0d10;
-  --line: #262b32;
-  --line-strong: #353b44;
-  --text: #eef0f2;
-  --text-2: #c2c8cf;
-  --mute: #8d96a0;
-  --faint: #5f6873;
+  --bg: #202020;          /* page */
+  --surface: #252525;     /* cards, panels */
+  --surface-2: #2a2a2a;   /* a row or item under the pointer, a field on a card */
+  --surface-3: #303030;   /* grey tiles: badges, ghost-button hover, folder tabs */
+  --sunken: #101010;      /* tracks of meters, the band under the folder tabs */
+  --line: #454545;        /* row lines, dividers */
+  --line-strong: #585858; /* panel outlines */
+  --text: #f0f0f0;
+  --text-2: #d0d0d0;
+  --mute: #b0b0b0;
+  --faint: #8a8a8a;
 
-  --accent: #6fb6f5;
-  --accent-hover: #9acdfa;
-  --accent-soft: rgba(111, 182, 245, 0.12);
-  --accent-line: rgba(111, 182, 245, 0.35);
-  --on-accent: #0b1520;
-  --focus: 0 0 0 3px rgba(111, 182, 245, 0.3);
+  --accent: #7cc1fa;
+  --accent-hover: #a6d5fc;
+  --accent-soft: rgba(124, 193, 250, 0.12);
+  --accent-line: rgba(124, 193, 250, 0.5);
+  --on-accent: #202020;
+  --link: #7cc1fa;
+  --focus: 0 0 0 1px #7cc1fa;
 
-  --good: #63c174;
-  --good-soft: rgba(99, 193, 116, 0.13);
-  --warn: #e3a547;
-  --warn-soft: rgba(227, 165, 71, 0.13);
-  --bad: #f07067;
-  --bad-soft: rgba(240, 112, 103, 0.13);
-  --violet: #b593f0;
-  --violet-soft: rgba(181, 147, 240, 0.13);
+  --good: #89b445;
+  --good-soft: rgba(137, 180, 69, 0.16);
+  --warn: #da8a39;
+  --warn-soft: rgba(218, 138, 57, 0.16);
+  --bad: #ff644c;
+  --bad-soft: rgba(255, 100, 76, 0.16);
+  /* A data colour, not an accent: "the model proposed this" (method = llm) and the memory pages */
+  --violet: #b79cf0;
+  --violet-soft: rgba(183, 156, 240, 0.14);
 
-  --top-bg: #0b0d10;
-  --menu-bg: #0b0d10;
-  --menu-hover: #171a1f;
-  --menu-on: #1f242b;
+  /* Fields: a dark fill, a grey outline that brightens on hover, the accent on focus */
+  --input-bg: #202020;
+  --input-line: #8a8a8a;
+  --input-hover: #c8c8c8;
+  /* Folder tabs and the band under them; table footers; the grey search button */
+  --tab: #303030;
+  --tab-hover: #3a3a3a;
+  --band: #101010;
+  --foot: #303030;
+  --search-btn: #707070;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+  /* The top bar and the rail (NAV_THEME): black in dark mode */
+  --top-bg: #000000;
+  --menu-bg: #000000;
+  --menu-hover: #1c1c1c;
+  --menu-on: #404040;
+  --nav-fg: #ffffff;
+  --nav-bar: #60a5e5;
+  --nav-mark: #ffffff;
+  --nav-edge: #000000;
+  --brand-red: #ee3124;
+
+  /* No shadows. --shadow-lg is kept for floating layers only (menus, the palette, toasts), as Streamlit's popover. */
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: 0 4px 14px rgba(0, 0, 0, 0.35);
   --scrim: rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f0f0f0;
+  --surface: #ffffff;
+  --surface-2: #f7f7f7;
+  --surface-3: #e8e8e8;
+  --sunken: #e0e0e0;
+  --line: #d8d8d8;
+  --line-strong: #c0c0c0;
+  --text: #303030;
+  --text-2: #505050;
+  --mute: #707070;
+  --faint: #a0a0a0;
+
+  --accent: #1792e5;
+  --accent-hover: #005eac;
+  --accent-soft: rgba(23, 146, 229, 0.08);
+  --accent-line: rgba(23, 146, 229, 0.45);
+  --on-accent: #ffffff;
+  --link: #005eac;
+  --focus: 0 0 0 1px #1792e5;
+
+  --good: #007000;
+  --good-soft: rgba(0, 112, 0, 0.09);
+  --warn: #c98a12;
+  --warn-soft: rgba(201, 138, 18, 0.12);
+  --bad: #ee3124;
+  --bad-soft: rgba(238, 49, 36, 0.09);
+  --violet: #6f4cb8;
+  --violet-soft: rgba(111, 76, 184, 0.09);
+
+  --input-bg: #ffffff;
+  --input-line: #909090;
+  --input-hover: #505050;
+  --tab: #e0e0e0;
+  --tab-hover: #d4d4d4;
+  --band: #ffffff;
+  --foot: #f0f0f0;
+  --search-btn: #b0b0b0;
+
+  /* The top bar and the rail: white in light mode, a thin grey line where they meet the page */
+  --top-bg: #ffffff;
+  --menu-bg: #ffffff;
+  --menu-hover: #ededed;
+  --menu-on: #e0e0e0;
+  --nav-fg: #303030;
+  --nav-bar: #1792e5;
+  --nav-mark: #f0f0f0;
+  --nav-edge: #d8d8d8;
+  --brand-red: #ee3124;
+
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: 0 4px 14px rgba(0, 0, 0, 0.14);
+  --scrim: rgba(0, 0, 0, 0.32);
 }

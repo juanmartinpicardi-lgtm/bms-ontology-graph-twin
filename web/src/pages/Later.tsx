@@ -15,7 +15,7 @@ export function Later() {
   return (
     <div className="page fade-in">
       <div className="card pad" style={{ maxWidth: 560, margin: "8vh auto", textAlign: "center", padding: "40px 32px" }}>
-        <div style={{ width: 48, height: 48, borderRadius: 14, background: "var(--surface-3)", display: "grid", placeItems: "center", margin: "0 auto 16px" }}>
+        <div style={{ width: 48, height: 48, borderRadius: "var(--r)", background: "var(--surface-3)", display: "grid", placeItems: "center", margin: "0 auto 16px" }}>
           <Icon size={22} color="var(--mute)" />
         </div>
         <h2>{item.title}</h2>

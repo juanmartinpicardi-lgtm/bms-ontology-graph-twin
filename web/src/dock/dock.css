@@ -1,10 +1,11 @@
+/* The agent dock: a flat panel beside the page, in the app's design language (docs/design-language.md) */
 .dock {
   grid-row: 2;
   grid-column: 3;
   width: var(--dock-w);
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--line-strong);
   background: var(--surface);
   min-height: 0;
   animation: slide 180ms var(--ease);
@@ -47,7 +48,7 @@
   animation: spin 0.9s linear infinite;
 }
 .dock-title {
-  font-weight: 600;
+  font-weight: var(--w-strong);
   line-height: 1.2;
 }
 .dock-sub {
@@ -76,16 +77,16 @@
   justify-content: space-between;
   gap: 8px;
   padding: 9px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r);
-  background: var(--surface-2);
+  background: transparent;
   cursor: pointer;
   text-align: left;
   color: var(--text-2);
   transition: border-color var(--t-fast), color var(--t-fast);
 }
 .dock-sugg:hover:not(:disabled) {
-  border-color: var(--accent-line);
+  border-color: var(--accent);
   color: var(--text);
 }
 .dock-sugg svg {
@@ -103,7 +104,7 @@
 .turn.user .bubble {
   background: var(--surface-3);
   padding: 8px 12px;
-  border-radius: 14px 14px 4px 14px;
+  border-radius: var(--r);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -211,7 +212,7 @@
 .md code {
   background: var(--surface-3);
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
 }
 .cite {
   display: inline-flex;
@@ -221,12 +222,12 @@
   padding: 0 6px;
   margin: 0 1px;
   vertical-align: 1px;
-  border-radius: 5px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: transparent;
   color: var(--text-2);
-  font-size: 11.5px;
-  font-weight: 500;
+  font-size: var(--fs-xs);
+  font-weight: var(--w-strong);
   cursor: pointer;
 }
 .cite:hover {
@@ -269,7 +270,7 @@
 .dchip {
   font-size: 11px;
   padding: 2px 7px;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   background: var(--surface-3);
   color: var(--text-2);
   max-width: 180px;
@@ -286,11 +287,14 @@
   display: flex;
   align-items: flex-end;
   gap: 6px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-lg);
+  border: 1px solid var(--input-line);
+  border-radius: var(--r);
   padding: 6px 6px 6px 12px;
-  background: var(--surface);
+  background: var(--input-bg);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+.composer:hover {
+  border-color: var(--input-hover);
 }
 .composer:focus-within {
   border-color: var(--accent);
@@ -309,7 +313,7 @@
 .send {
   width: 30px;
   height: 30px;
-  border-radius: 50%;
+  border-radius: var(--r);
   border: 0;
   display: grid;
   place-items: center;
@@ -330,7 +334,7 @@
 .pick {
   border: 0;
   background: var(--surface-3);
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   padding: 3px 6px;
   font-size: var(--fs-xs);
   color: var(--text-2);
@@ -344,10 +348,10 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--accent);
   background: var(--surface);
   color: var(--accent);
-  box-shadow: var(--shadow-lg);
+  box-shadow: none;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -355,7 +359,7 @@
   transition: transform var(--t) var(--ease);
 }
 .dock-fab:hover {
-  transform: scale(1.06);
+  background: var(--accent-soft);
 }
 @media (max-width: 1100px) {
   .dock {
@@ -404,18 +408,22 @@
   height: 30px;
   display: grid;
   place-items: center;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border-radius: var(--r);
+  border: 1px solid var(--line-strong);
+  background: transparent;
   color: var(--text-2);
   cursor: pointer;
   touch-action: none;
 }
-.voice-btn:hover { border-color: var(--accent-line); color: var(--accent); }
+.voice-btn:hover { border-color: var(--accent); color: var(--accent); }
 .voice-btn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .voice-btn.on.listening { animation: pm-pulse 1.4s ease-in-out infinite; }
 .voice-btn.on.connecting { opacity: 0.7; }
-@keyframes pm-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(20, 120, 212, 0.35); } 50% { box-shadow: 0 0 0 6px rgba(20, 120, 212, 0); } }
+/* listening: an accent outline that breathes (an outline, not a shadow: docs/design-language.md) */
+@keyframes pm-pulse {
+  0%, 100% { outline: 2px solid var(--accent-line); outline-offset: 0; }
+  50% { outline: 2px solid transparent; outline-offset: 5px; }
+}
 .voice-bar {
   display: flex;
   align-items: center;
@@ -443,7 +451,7 @@
   background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-lg);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-lg); /* a floating layer */
   overflow: hidden;
 }
 .doc-overlay iframe { flex: 1; border: 0; width: 100%; background: var(--surface-2); }
