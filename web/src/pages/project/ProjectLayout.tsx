@@ -7,6 +7,7 @@ import type { Project } from "../../api/types";
 import { PROJECT_PAGES } from "../../nav";
 import { useProjects } from "../../shell/Shell";
 import { ErrorNote, Popover } from "../../ui";
+import { CostButton, useBuildingCost } from "../../costs/Cost";
 
 export function useProjectId() {
   const { site, input } = useParams();
@@ -22,6 +23,7 @@ export function ProjectLayout() {
   const id = useProjectId();
   const { data: p, error } = useProject();
   const { data: list } = useProjects();
+  const { data: cost } = useBuildingCost(id.split("/")[0]); // D1: what the models cost for this building
   const nav = useNavigate();
   const moved = PROJECT_PAGES.filter((i) => i.later === undefined);
   return (
@@ -51,6 +53,7 @@ export function ProjectLayout() {
           </div>
         )}
         <span className="grow" />
+        <CostButton c={cost} />
         {p && p.inputs && p.inputs.length > 1 && (
           <div className="seg" title="The input this building was mapped from">
             {p.inputs.map((i) => (
