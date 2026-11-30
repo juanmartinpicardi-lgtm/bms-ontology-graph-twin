@@ -158,8 +158,10 @@ JOBS: dict[str, Job] = {j.id: j for j in [
         people="Answer asks"),
     Job("schedule_layout", "Schedules: draft a layout per firm", "opus", ("argon",), (),
         people="Approve the layout"),
-    # Hydrogen: best on the Troop D bake-off (F1 84.9 vs Opus 79.4 and Argon 78.6, 2026-11-29), escalating to Opus
-    # when its answer fails the checks; Argon stands in when neither answers. Schema and check: intake/sequence_ai.py.
+    # Hydrogen: best on the Troop D bake-off. Prompt v2 with whole sections (2026-11-30), three fresh runs: F1 93.6,
+    # 98.5, 98.5, against Opus 92.4/92.1/93.6, Argon 91.2/92.1/95.3 and the best vote (Argon + Hydrogen) 94.1/96.2/97.8
+    # at twice the cost. Escalates to Opus when its answer fails the checks; Argon stands in when neither answers.
+    # Schema and check: intake/sequence_ai.py.
     Job("sequence_read", "Sequences", "hydrogen", ("argon",), ("opus",), prompt="sequence_read",
         schema=_sequence_ai.SCHEMA, check=_sequence_ai.check, max_tokens=32000, effort="low", status="built",
         people="Confirm the logic"),

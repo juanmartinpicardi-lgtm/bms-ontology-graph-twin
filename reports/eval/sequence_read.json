@@ -8,20 +8,20 @@
  "band_n": 30,
  "tolerance": 5.0,
  "budget_usd_per_1000": null,
- "prompt": "sequence_read@1",
- "calibration_before": "sequence_read@3",
+ "prompt": "sequence_read@2",
+ "calibration_before": "sequence_read@4",
  "rows": [
   {
    "label": "troop_d \u00b7 rules",
    "kind": "rules",
-   "tp": 13,
+   "tp": 14,
    "fp": 7,
    "dup": 0,
    "required": 67,
-   "found": 13,
-   "precision_pct": 65.0,
-   "recall_pct": 19.4,
-   "f1": 29.9,
+   "found": 14,
+   "precision_pct": 66.7,
+   "recall_pct": 20.9,
+   "f1": 31.8,
    "by_kind": {
     "loop": {
      "key": 31,
@@ -30,8 +30,8 @@
     },
     "interlock": {
      "key": 28,
-     "found": 6,
-     "recall_pct": 21.4
+     "found": 7,
+     "recall_pct": 25.0
     },
     "reset": {
      "key": 0,
@@ -44,7 +44,7 @@
      "recall_pct": 0.0
     }
    },
-   "relations": 20,
+   "relations": 21,
    "gaps": {
     "key": 16,
     "found": 4
@@ -64,11 +64,11 @@
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 11,
+     "tp": 12,
      "fp": 6,
      "dup": 0,
      "required": 36,
-     "found": 11,
+     "found": 12,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -77,8 +77,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 5,
-       "answered": 5
+       "found": 6,
+       "answered": 6
       },
       "reset": {
        "key": 0,
@@ -121,7 +121,6 @@
       "L AHU.LT-A requires AHU.CHWV-O",
       "L AHU.LT-A requests/requires CWP.C",
       "L AHU.HSP-A requires AHU.EF1-C",
-      "L AHU.LEAK-A requires AHU.CHWV-O",
       "M AHU.SF-C requires AHU.SF-O",
       "M AHU.EF1-C requires AHU.EF1-O",
       "C AHU.OCC-SCHEDULE switches AHU.SF-C",
@@ -345,24 +344,24 @@
   {
    "label": "troop_d \u00b7 opus",
    "kind": "model",
-   "tp": 58,
-   "fp": 12,
-   "dup": 8,
+   "tp": 72,
+   "fp": 4,
+   "dup": 11,
    "required": 67,
-   "found": 51,
-   "precision_pct": 82.9,
-   "recall_pct": 76.1,
-   "f1": 79.4,
+   "found": 62,
+   "precision_pct": 94.7,
+   "recall_pct": 92.5,
+   "f1": 93.6,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 23,
-     "recall_pct": 74.2
+     "found": 26,
+     "recall_pct": 83.9
     },
     "interlock": {
      "key": 28,
-     "found": 21,
-     "recall_pct": 75.0
+     "found": 28,
+     "recall_pct": 100.0
     },
     "reset": {
      "key": 0,
@@ -371,37 +370,37 @@
     },
     "mode": {
      "key": 8,
-     "found": 7,
-     "recall_pct": 87.5
+     "found": 8,
+     "recall_pct": 100.0
     }
    },
-   "relations": 78,
+   "relations": 87,
    "gaps": {
     "key": 16,
-    "found": 12
+    "found": 15
    },
    "conflicts": {
     "key": 2,
-    "found": 0
+    "found": 1
    },
-   "usd_per_sequence": 0.063,
-   "usd_per_1000": 4.0359,
-   "seconds_per_sequence": 12.8,
+   "usd_per_sequence": 0.0566,
+   "usd_per_1000": 3.2506,
+   "seconds_per_sequence": 13.7,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 5,
-    "usd": 0.3148,
-    "seconds": 64.0,
-    "logged": 0
+    "usd": 0.2828,
+    "seconds": 68.7,
+    "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 32,
-     "fp": 2,
-     "dup": 7,
+     "tp": 37,
+     "fp": 1,
+     "dup": 8,
      "required": 36,
-     "found": 30,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -410,8 +409,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 15,
-       "answered": 24
+       "found": 20,
+       "answered": 28
       },
       "reset": {
        "key": 0,
@@ -420,36 +419,28 @@
       },
       "mode": {
        "key": 3,
-       "found": 2,
-       "answered": 2
+       "found": 3,
+       "answered": 3
       }
      },
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 8
+      "said": 6
      },
      "conflicts": {
       "key": 2,
-      "found": 0,
+      "found": 1,
       "said": 3
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LT-A requests/requires CWP.C",
-      "L AHU.LEAK-A requires AHU.CHWV-O",
-      "M AHU.SF-C requires AHU.SF-O",
-      "M AHU.EF1-C requires AHU.EF1-O",
-      "C AHU.OCC-SCHEDULE switches AHU.EF1-C"
-     ],
+     "missed": [],
      "false": [
-      "L AHU.CHWV-O requests unit:CWP",
-      "L AHU.SYS-RESET requires AHU.SF-C"
+      "K AHU.CHWV-O requests unit:CWP"
      ]
     },
     "vav-terminal-units": {
-     "tp": 7,
-     "fp": 2,
+     "tp": 10,
+     "fp": 0,
      "dup": 0,
      "required": 8,
      "found": 6,
@@ -462,7 +453,7 @@
       "interlock": {
        "key": 0,
        "found": 0,
-       "answered": 1
+       "answered": 2
       },
       "reset": {
        "key": 0,
@@ -483,49 +474,46 @@
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
      "missed": [
       "G VAV.OCC-HTG-SP drives VAV.HTG-E",
       "G VAV.ZN-T feedback VAV.HTG-E"
      ],
-     "false": [
-      "D VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O"
-     ]
+     "false": []
     },
     "fvav-terminal-units": {
-     "tp": 7,
-     "fp": 5,
+     "tp": 10,
+     "fp": 1,
      "dup": 0,
      "required": 9,
-     "found": 5,
+     "found": 7,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 3,
-       "answered": 3
+       "found": 5,
+       "answered": 5
       },
       "interlock": {
        "key": 1,
        "found": 1,
-       "answered": 6
+       "answered": 4
       },
       "reset": {
        "key": 0,
        "found": 0,
-       "answered": 2
+       "answered": 0
       },
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 1
+       "answered": 2
       }
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 5
+      "found": 3,
+      "said": 4
      },
      "conflicts": {
       "key": 0,
@@ -533,35 +521,29 @@
       "said": 1
      },
      "missed": [
-      "F FVAV.OCC-CLG-SP drives FVAV.DPR-O",
-      "F FVAV.ZN-T feedback FVAV.DPR-O",
       "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
       "G FVAV.ZN-T feedback FVAV.HTG-E"
      ],
      "false": [
-      "F FVAV.OCC-CLG-SP resets FVAV.SAFLOW-SP",
-      "F FVAV.ZN-T resets FVAV.SAFLOW-SP",
-      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
-      "G FVAV.OCC-HTG-SP requires FVAV.FAN-C",
-      "G FVAV.FAN-S requires FVAV.FAN-C"
+      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E"
      ]
     },
     "chilled-water-system": {
-     "tp": 10,
-     "fp": 2,
-     "dup": 0,
+     "tp": 13,
+     "fp": 1,
+     "dup": 2,
      "required": 12,
-     "found": 9,
+     "found": 12,
      "by_kind": {
       "loop": {
        "key": 3,
-       "found": 2,
+       "found": 3,
        "answered": 3
       },
       "interlock": {
        "key": 6,
-       "found": 4,
-       "answered": 6
+       "found": 6,
+       "answered": 10
       },
       "reset": {
        "key": 0,
@@ -576,22 +558,17 @@
      },
      "gaps": {
       "key": 3,
-      "found": 1,
-      "said": 3
+      "found": 3,
+      "said": 4
      },
      "conflicts": {
       "key": 0,
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
-     ],
+     "missed": [],
      "false": [
-      "A CHW-PLANT.CW-F feedback CWP.O",
-      "A CWP.S requires CWP.C"
+      "A CWP.C requires CWP.O"
      ]
     },
     "exhaust-fans": {
@@ -625,7 +602,7 @@
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 4
+      "said": 6
      },
      "conflicts": {
       "key": 0,
@@ -659,35 +636,35 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 10,
-     "mean_conf_pct": 48.5,
-     "accuracy_pct": 30.0,
-     "gap": 18.5
+     "n": 11,
+     "mean_conf_pct": 47.3,
+     "accuracy_pct": 72.7,
+     "gap": 25.5
     },
     {
      "band": "0.6-0.7",
-     "n": 18,
-     "mean_conf_pct": 60.6,
-     "accuracy_pct": 77.8,
-     "gap": 17.2
+     "n": 13,
+     "mean_conf_pct": 60.4,
+     "accuracy_pct": 100.0,
+     "gap": 39.6
     },
     {
      "band": "0.7-0.8",
-     "n": 18,
-     "mean_conf_pct": 73.6,
+     "n": 25,
+     "mean_conf_pct": 71.8,
      "accuracy_pct": 100.0,
-     "gap": 26.4
+     "gap": 28.2
     },
     {
      "band": "0.8-0.9",
-     "n": 28,
-     "mean_conf_pct": 83.0,
+     "n": 33,
+     "mean_conf_pct": 82.9,
      "accuracy_pct": 100.0,
-     "gap": 17.0
+     "gap": 17.1
     },
     {
      "band": "0.9-1.0",
-     "n": 3,
+     "n": 4,
      "mean_conf_pct": 90.0,
      "accuracy_pct": 100.0,
      "gap": 10.0
@@ -696,17 +673,17 @@
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 4,
-     "mean_conf_pct": 2.5,
-     "accuracy_pct": 25.0,
-     "gap": 22.5
+     "n": 2,
+     "mean_conf_pct": 0.0,
+     "accuracy_pct": 50.0,
+     "gap": 50.0
     },
     {
      "band": "0.2-0.4",
      "n": 3,
-     "mean_conf_pct": 28.9,
-     "accuracy_pct": 66.7,
-     "gap": 37.8
+     "mean_conf_pct": 33.3,
+     "accuracy_pct": 0.0,
+     "gap": 33.3
     },
     {
      "band": "0.4-0.6",
@@ -717,37 +694,37 @@
     },
     {
      "band": "0.6-0.7",
-     "n": 9,
-     "mean_conf_pct": 60.0,
-     "accuracy_pct": 66.7,
-     "gap": 6.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
-     "n": 1,
-     "mean_conf_pct": 73.3,
-     "accuracy_pct": 100.0,
-     "gap": 26.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
-     "n": 12,
-     "mean_conf_pct": 83.5,
-     "accuracy_pct": 58.3,
-     "gap": 25.1
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.9-1.0",
-     "n": 49,
+     "n": 82,
      "mean_conf_pct": 100.0,
      "accuracy_pct": 100.0,
      "gap": 0.0
     }
    ],
-   "raw_worst_gap": null,
+   "raw_worst_gap": 17.1,
    "calibrated_worst_gap": 0.0,
-   "model_relations": 78,
-   "rules_f1": 29.9,
+   "model_relations": 87,
+   "rules_f1": 31.8,
    "verdict": {
     "says": "model alone, for reference (the setup uses model + rules)"
    }
@@ -755,24 +732,24 @@
   {
    "label": "troop_d \u00b7 opus + rules",
    "kind": "model+rules",
-   "tp": 58,
-   "fp": 12,
-   "dup": 8,
+   "tp": 72,
+   "fp": 4,
+   "dup": 11,
    "required": 67,
-   "found": 51,
-   "precision_pct": 82.9,
-   "recall_pct": 76.1,
-   "f1": 79.4,
+   "found": 62,
+   "precision_pct": 94.7,
+   "recall_pct": 92.5,
+   "f1": 93.6,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 23,
-     "recall_pct": 74.2
+     "found": 26,
+     "recall_pct": 83.9
     },
     "interlock": {
      "key": 28,
-     "found": 21,
-     "recall_pct": 75.0
+     "found": 28,
+     "recall_pct": 100.0
     },
     "reset": {
      "key": 0,
@@ -781,37 +758,37 @@
     },
     "mode": {
      "key": 8,
-     "found": 7,
-     "recall_pct": 87.5
+     "found": 8,
+     "recall_pct": 100.0
     }
    },
-   "relations": 78,
+   "relations": 87,
    "gaps": {
     "key": 16,
-    "found": 12
+    "found": 15
    },
    "conflicts": {
     "key": 2,
-    "found": 0
+    "found": 1
    },
-   "usd_per_sequence": 0.063,
-   "usd_per_1000": 4.0359,
-   "seconds_per_sequence": 12.8,
+   "usd_per_sequence": 0.0566,
+   "usd_per_1000": 3.2506,
+   "seconds_per_sequence": 13.7,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 5,
-    "usd": 0.3148,
-    "seconds": 64.0,
-    "logged": 0
+    "usd": 0.2828,
+    "seconds": 68.7,
+    "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 32,
-     "fp": 2,
-     "dup": 7,
+     "tp": 37,
+     "fp": 1,
+     "dup": 8,
      "required": 36,
-     "found": 30,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -820,8 +797,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 15,
-       "answered": 24
+       "found": 20,
+       "answered": 28
       },
       "reset": {
        "key": 0,
@@ -830,36 +807,28 @@
       },
       "mode": {
        "key": 3,
-       "found": 2,
-       "answered": 2
+       "found": 3,
+       "answered": 3
       }
      },
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 8
+      "said": 6
      },
      "conflicts": {
       "key": 2,
-      "found": 0,
+      "found": 1,
       "said": 3
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LT-A requests/requires CWP.C",
-      "L AHU.LEAK-A requires AHU.CHWV-O",
-      "M AHU.SF-C requires AHU.SF-O",
-      "M AHU.EF1-C requires AHU.EF1-O",
-      "C AHU.OCC-SCHEDULE switches AHU.EF1-C"
-     ],
+     "missed": [],
      "false": [
-      "L AHU.CHWV-O requests unit:CWP",
-      "L AHU.SYS-RESET requires AHU.SF-C"
+      "K AHU.CHWV-O requests unit:CWP"
      ]
     },
     "vav-terminal-units": {
-     "tp": 7,
-     "fp": 2,
+     "tp": 10,
+     "fp": 0,
      "dup": 0,
      "required": 8,
      "found": 6,
@@ -872,7 +841,7 @@
       "interlock": {
        "key": 0,
        "found": 0,
-       "answered": 1
+       "answered": 2
       },
       "reset": {
        "key": 0,
@@ -893,49 +862,46 @@
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
      "missed": [
       "G VAV.OCC-HTG-SP drives VAV.HTG-E",
       "G VAV.ZN-T feedback VAV.HTG-E"
      ],
-     "false": [
-      "D VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O"
-     ]
+     "false": []
     },
     "fvav-terminal-units": {
-     "tp": 7,
-     "fp": 5,
+     "tp": 10,
+     "fp": 1,
      "dup": 0,
      "required": 9,
-     "found": 5,
+     "found": 7,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 3,
-       "answered": 3
+       "found": 5,
+       "answered": 5
       },
       "interlock": {
        "key": 1,
        "found": 1,
-       "answered": 6
+       "answered": 4
       },
       "reset": {
        "key": 0,
        "found": 0,
-       "answered": 2
+       "answered": 0
       },
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 1
+       "answered": 2
       }
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 5
+      "found": 3,
+      "said": 4
      },
      "conflicts": {
       "key": 0,
@@ -943,35 +909,29 @@
       "said": 1
      },
      "missed": [
-      "F FVAV.OCC-CLG-SP drives FVAV.DPR-O",
-      "F FVAV.ZN-T feedback FVAV.DPR-O",
       "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
       "G FVAV.ZN-T feedback FVAV.HTG-E"
      ],
      "false": [
-      "F FVAV.OCC-CLG-SP resets FVAV.SAFLOW-SP",
-      "F FVAV.ZN-T resets FVAV.SAFLOW-SP",
-      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
-      "G FVAV.OCC-HTG-SP requires FVAV.FAN-C",
-      "G FVAV.FAN-S requires FVAV.FAN-C"
+      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E"
      ]
     },
     "chilled-water-system": {
-     "tp": 10,
-     "fp": 2,
-     "dup": 0,
+     "tp": 13,
+     "fp": 1,
+     "dup": 2,
      "required": 12,
-     "found": 9,
+     "found": 12,
      "by_kind": {
       "loop": {
        "key": 3,
-       "found": 2,
+       "found": 3,
        "answered": 3
       },
       "interlock": {
        "key": 6,
-       "found": 4,
-       "answered": 6
+       "found": 6,
+       "answered": 10
       },
       "reset": {
        "key": 0,
@@ -986,22 +946,17 @@
      },
      "gaps": {
       "key": 3,
-      "found": 1,
-      "said": 3
+      "found": 3,
+      "said": 4
      },
      "conflicts": {
       "key": 0,
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
-     ],
+     "missed": [],
      "false": [
-      "A CHW-PLANT.CW-F feedback CWP.O",
-      "A CWP.S requires CWP.C"
+      "A CWP.C requires CWP.O"
      ]
     },
     "exhaust-fans": {
@@ -1035,7 +990,7 @@
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 4
+      "said": 6
      },
      "conflicts": {
       "key": 0,
@@ -1069,35 +1024,35 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 10,
-     "mean_conf_pct": 48.5,
-     "accuracy_pct": 30.0,
-     "gap": 18.5
+     "n": 11,
+     "mean_conf_pct": 47.3,
+     "accuracy_pct": 72.7,
+     "gap": 25.5
     },
     {
      "band": "0.6-0.7",
-     "n": 18,
-     "mean_conf_pct": 60.6,
-     "accuracy_pct": 77.8,
-     "gap": 17.2
+     "n": 13,
+     "mean_conf_pct": 60.4,
+     "accuracy_pct": 100.0,
+     "gap": 39.6
     },
     {
      "band": "0.7-0.8",
-     "n": 18,
-     "mean_conf_pct": 73.6,
+     "n": 25,
+     "mean_conf_pct": 71.8,
      "accuracy_pct": 100.0,
-     "gap": 26.4
+     "gap": 28.2
     },
     {
      "band": "0.8-0.9",
-     "n": 28,
-     "mean_conf_pct": 83.0,
+     "n": 33,
+     "mean_conf_pct": 82.9,
      "accuracy_pct": 100.0,
-     "gap": 17.0
+     "gap": 17.1
     },
     {
      "band": "0.9-1.0",
-     "n": 3,
+     "n": 4,
      "mean_conf_pct": 90.0,
      "accuracy_pct": 100.0,
      "gap": 10.0
@@ -1106,17 +1061,17 @@
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 4,
-     "mean_conf_pct": 2.5,
-     "accuracy_pct": 25.0,
-     "gap": 22.5
+     "n": 2,
+     "mean_conf_pct": 0.0,
+     "accuracy_pct": 50.0,
+     "gap": 50.0
     },
     {
      "band": "0.2-0.4",
      "n": 3,
-     "mean_conf_pct": 28.9,
-     "accuracy_pct": 66.7,
-     "gap": 37.8
+     "mean_conf_pct": 33.3,
+     "accuracy_pct": 0.0,
+     "gap": 33.3
     },
     {
      "band": "0.4-0.6",
@@ -1127,37 +1082,37 @@
     },
     {
      "band": "0.6-0.7",
-     "n": 9,
-     "mean_conf_pct": 60.0,
-     "accuracy_pct": 66.7,
-     "gap": 6.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
-     "n": 1,
-     "mean_conf_pct": 73.3,
-     "accuracy_pct": 100.0,
-     "gap": 26.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
-     "n": 12,
-     "mean_conf_pct": 83.5,
-     "accuracy_pct": 58.3,
-     "gap": 25.1
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.9-1.0",
-     "n": 49,
+     "n": 82,
      "mean_conf_pct": 100.0,
      "accuracy_pct": 100.0,
      "gap": 0.0
     }
    ],
-   "raw_worst_gap": null,
+   "raw_worst_gap": 17.1,
    "calibrated_worst_gap": 0.0,
-   "model_relations": 78,
-   "rules_f1": 29.9,
+   "model_relations": 87,
+   "rules_f1": 31.8,
    "verdict": {
     "default_ok": true,
     "checks": {
@@ -1171,24 +1126,24 @@
   {
    "label": "troop_d \u00b7 argon",
    "kind": "model",
-   "tp": 66,
-   "fp": 23,
-   "dup": 13,
+   "tp": 74,
+   "fp": 5,
+   "dup": 14,
    "required": 67,
-   "found": 56,
-   "precision_pct": 74.2,
-   "recall_pct": 83.6,
-   "f1": 78.6,
+   "found": 65,
+   "precision_pct": 93.7,
+   "recall_pct": 97.0,
+   "f1": 95.3,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 25,
-     "recall_pct": 80.6
+     "found": 30,
+     "recall_pct": 96.8
     },
     "interlock": {
      "key": 28,
-     "found": 24,
-     "recall_pct": 85.7
+     "found": 27,
+     "recall_pct": 96.4
     },
     "reset": {
      "key": 0,
@@ -1197,37 +1152,37 @@
     },
     "mode": {
      "key": 8,
-     "found": 7,
-     "recall_pct": 87.5
+     "found": 8,
+     "recall_pct": 100.0
     }
    },
-   "relations": 102,
+   "relations": 93,
    "gaps": {
     "key": 16,
-    "found": 12
+    "found": 10
    },
    "conflicts": {
     "key": 2,
-    "found": 2
+    "found": 1
    },
-   "usd_per_sequence": 0.0499,
-   "usd_per_1000": 2.4451,
-   "seconds_per_sequence": 33.6,
+   "usd_per_sequence": 0.0394,
+   "usd_per_1000": 2.1204,
+   "seconds_per_sequence": 36.0,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 5,
-    "usd": 0.2494,
-    "seconds": 168.0,
+    "usd": 0.1972,
+    "seconds": 180.1,
     "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
      "tp": 38,
-     "fp": 4,
-     "dup": 12,
+     "fp": 0,
+     "dup": 11,
      "required": 36,
-     "found": 34,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -1236,8 +1191,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 18,
-       "answered": 34
+       "found": 20,
+       "answered": 30
       },
       "reset": {
        "key": 0,
@@ -1247,154 +1202,79 @@
       "mode": {
        "key": 3,
        "found": 3,
-       "answered": 5
+       "answered": 4
       }
      },
      "gaps": {
       "key": 3,
-      "found": 3,
-      "said": 10
+      "found": 2,
+      "said": 6
      },
      "conflicts": {
       "key": 2,
-      "found": 2,
-      "said": 4
+      "found": 1,
+      "said": 2
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LEAK-A requires AHU.CHWV-O"
-     ],
-     "false": [
-      "C AHU.ECON-O requires AHU.MOA-O",
-      "L AHU.SYS-RESET requires AHU.SF-C",
-      "L AHU.LEAK-A requires AHU.SF-C",
-      "M AHU.SF-C requires AHU.CHWV-O"
-     ]
+     "missed": [],
+     "false": []
     },
     "vav-terminal-units": {
-     "tp": 6,
-     "fp": 10,
+     "tp": 11,
+     "fp": 0,
      "dup": 0,
      "required": 8,
-     "found": 5,
+     "found": 8,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 5,
+       "found": 7,
        "answered": 8
       },
       "interlock": {
        "key": 0,
        "found": 0,
-       "answered": 2
+       "answered": 1
       },
       "reset": {
        "key": 0,
        "found": 0,
-       "answered": 3
+       "answered": 0
       },
       "mode": {
        "key": 1,
-       "found": 0,
-       "answered": 3
+       "found": 1,
+       "answered": 2
       }
      },
      "gaps": {
       "key": 4,
-      "found": 4,
-      "said": 10
+      "found": 3,
+      "said": 7
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
-     "missed": [
-      "G VAV.OCC-HTG-SP drives VAV.HTG-E",
-      "G VAV.ZN-T feedback VAV.HTG-E",
-      "D VAV.OCC-SCHEDULE switches VAV.SAFLOW-SP"
-     ],
-     "false": [
-      "B VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-E",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-O",
-      "F VAV.OCC-CLG-SP resets VAV.SAFLOW-SP",
-      "F VAV.ZN-T resets VAV.SAFLOW-SP",
-      "D VAV.UNOCC-CLG-SP drives VAV.DPR-O",
-      "D VAV.UNOCC-HTG-SP drives VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O",
-      "G VAV.OCC-HTG-SP resets VAV.SAFLOW-SP",
-      "G VAV.OCC-HTG-SP requires VAV.HTG-E"
-     ]
+     "missed": [],
+     "false": []
     },
     "fvav-terminal-units": {
-     "tp": 9,
-     "fp": 7,
+     "tp": 10,
+     "fp": 2,
      "dup": 0,
      "required": 9,
-     "found": 7,
+     "found": 8,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 5,
-       "answered": 5
+       "found": 7,
+       "answered": 9
       },
       "interlock": {
        "key": 1,
-       "found": 1,
-       "answered": 4
-      },
-      "reset": {
-       "key": 0,
        "found": 0,
-       "answered": 2
-      },
-      "mode": {
-       "key": 1,
-       "found": 1,
-       "answered": 5
-      }
-     },
-     "gaps": {
-      "key": 3,
-      "found": 2,
-      "said": 3
-     },
-     "conflicts": {
-      "key": 0,
-      "found": 0,
-      "said": 1
-     },
-     "missed": [
-      "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
-      "G FVAV.ZN-T feedback FVAV.HTG-E"
-     ],
-     "false": [
-      "B FVAV.OCC-SCHEDULE switches FVAV.DPR-O",
-      "B FVAV.OCC-SCHEDULE switches FVAV.FAN-C",
-      "B FVAV.OCC-SCHEDULE switches FVAV.HTG-E",
-      "F FVAV.OCC-CLG-SP resets FVAV.SAFLOW-SP",
-      "F FVAV.ZN-T resets FVAV.SAFLOW-SP",
-      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
-      "G FVAV.OCC-HTG-SP requires FVAV.FAN-C"
-     ]
-    },
-    "chilled-water-system": {
-     "tp": 11,
-     "fp": 2,
-     "dup": 1,
-     "required": 12,
-     "found": 9,
-     "by_kind": {
-      "loop": {
-       "key": 3,
-       "found": 2,
-       "answered": 3
-      },
-      "interlock": {
-       "key": 6,
-       "found": 4,
-       "answered": 8
+       "answered": 1
       },
       "reset": {
        "key": 0,
@@ -1402,14 +1282,14 @@
        "answered": 0
       },
       "mode": {
-       "key": 3,
-       "found": 3,
-       "answered": 3
+       "key": 1,
+       "found": 1,
+       "answered": 2
       }
      },
      "gaps": {
       "key": 3,
-      "found": 1,
+      "found": 2,
       "said": 2
      },
      "conflicts": {
@@ -1418,13 +1298,56 @@
       "said": 0
      },
      "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
+      "G FVAV.HTG-E requires FVAV.FAN-C"
      ],
      "false": [
-      "A CWP.S requires CWP.C",
-      "A CHW-PLANT.CW-F feedback CWP.O"
+      "G FVAV.OCC-HTG-SP drives FVAV.FAN-C",
+      "G FVAV.ZN-T feedback FVAV.FAN-C"
+     ]
+    },
+    "chilled-water-system": {
+     "tp": 13,
+     "fp": 3,
+     "dup": 3,
+     "required": 12,
+     "found": 12,
+     "by_kind": {
+      "loop": {
+       "key": 3,
+       "found": 3,
+       "answered": 4
+      },
+      "interlock": {
+       "key": 6,
+       "found": 6,
+       "answered": 12
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 2,
+      "said": 2
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [],
+     "false": [
+      "A AHU.CHWV-O requires CWP.O",
+      "B CHW-PLANT.LAG-ON-SP requires CH.ISOV-C",
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
      ]
     },
     "exhaust-fans": {
@@ -1457,8 +1380,8 @@
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 2
+      "found": 1,
+      "said": 1
      },
      "conflicts": {
       "key": 0,
@@ -1490,10 +1413,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 1,
-     "mean_conf_pct": 40.0,
-     "accuracy_pct": 0.0,
-     "gap": 40.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
@@ -1504,81 +1427,81 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 3,
+     "mean_conf_pct": 73.3,
+     "accuracy_pct": 100.0,
+     "gap": 26.7
     },
     {
      "band": "0.8-0.9",
-     "n": 20,
-     "mean_conf_pct": 83.5,
-     "accuracy_pct": 40.0,
-     "gap": 43.5
+     "n": 9,
+     "mean_conf_pct": 85.0,
+     "accuracy_pct": 88.9,
+     "gap": 3.9
     },
     {
      "band": "0.9-1.0",
      "n": 81,
-     "mean_conf_pct": 93.3,
-     "accuracy_pct": 87.7,
-     "gap": 5.7
+     "mean_conf_pct": 92.8,
+     "accuracy_pct": 95.1,
+     "gap": 2.3
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 5,
-     "mean_conf_pct": 0.0,
-     "accuracy_pct": 80.0,
-     "gap": 80.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.2-0.4",
-     "n": 5,
-     "mean_conf_pct": 31.9,
-     "accuracy_pct": 40.0,
-     "gap": 8.1
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.4-0.6",
-     "n": 11,
-     "mean_conf_pct": 49.3,
-     "accuracy_pct": 18.2,
-     "gap": 31.1
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 8,
-     "mean_conf_pct": 68.4,
-     "accuracy_pct": 100.0,
-     "gap": 31.6
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
-     "n": 16,
-     "mean_conf_pct": 77.1,
-     "accuracy_pct": 81.2,
-     "gap": 4.2
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
-     "n": 19,
-     "mean_conf_pct": 89.2,
-     "accuracy_pct": 84.2,
-     "gap": 4.9
+     "n": 29,
+     "mean_conf_pct": 86.9,
+     "accuracy_pct": 96.6,
+     "gap": 9.6
     },
     {
      "band": "0.9-1.0",
-     "n": 38,
-     "mean_conf_pct": 94.1,
-     "accuracy_pct": 89.5,
-     "gap": 4.6
+     "n": 64,
+     "mean_conf_pct": 97.7,
+     "accuracy_pct": 93.8,
+     "gap": 4.0
     }
    ],
-   "raw_worst_gap": 5.7,
-   "calibrated_worst_gap": 4.6,
-   "model_relations": 102,
-   "rules_f1": 29.9,
+   "raw_worst_gap": 2.3,
+   "calibrated_worst_gap": 4.0,
+   "model_relations": 93,
+   "rules_f1": 31.8,
    "verdict": {
     "says": "model alone, for reference (the setup uses model + rules)"
    }
@@ -1586,24 +1509,24 @@
   {
    "label": "troop_d \u00b7 argon + rules",
    "kind": "model+rules",
-   "tp": 66,
-   "fp": 23,
-   "dup": 13,
+   "tp": 74,
+   "fp": 5,
+   "dup": 14,
    "required": 67,
-   "found": 56,
-   "precision_pct": 74.2,
-   "recall_pct": 83.6,
-   "f1": 78.6,
+   "found": 65,
+   "precision_pct": 93.7,
+   "recall_pct": 97.0,
+   "f1": 95.3,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 25,
-     "recall_pct": 80.6
+     "found": 30,
+     "recall_pct": 96.8
     },
     "interlock": {
      "key": 28,
-     "found": 24,
-     "recall_pct": 85.7
+     "found": 27,
+     "recall_pct": 96.4
     },
     "reset": {
      "key": 0,
@@ -1612,37 +1535,37 @@
     },
     "mode": {
      "key": 8,
-     "found": 7,
-     "recall_pct": 87.5
+     "found": 8,
+     "recall_pct": 100.0
     }
    },
-   "relations": 102,
+   "relations": 93,
    "gaps": {
     "key": 16,
-    "found": 12
+    "found": 10
    },
    "conflicts": {
     "key": 2,
-    "found": 2
+    "found": 1
    },
-   "usd_per_sequence": 0.0499,
-   "usd_per_1000": 2.4451,
-   "seconds_per_sequence": 33.6,
+   "usd_per_sequence": 0.0394,
+   "usd_per_1000": 2.1204,
+   "seconds_per_sequence": 36.0,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 5,
-    "usd": 0.2494,
-    "seconds": 168.0,
+    "usd": 0.1972,
+    "seconds": 180.1,
     "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
      "tp": 38,
-     "fp": 4,
-     "dup": 12,
+     "fp": 0,
+     "dup": 11,
      "required": 36,
-     "found": 34,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -1651,8 +1574,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 18,
-       "answered": 34
+       "found": 20,
+       "answered": 30
       },
       "reset": {
        "key": 0,
@@ -1662,154 +1585,79 @@
       "mode": {
        "key": 3,
        "found": 3,
-       "answered": 5
+       "answered": 4
       }
      },
      "gaps": {
       "key": 3,
-      "found": 3,
-      "said": 10
+      "found": 2,
+      "said": 6
      },
      "conflicts": {
       "key": 2,
-      "found": 2,
-      "said": 4
+      "found": 1,
+      "said": 2
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LEAK-A requires AHU.CHWV-O"
-     ],
-     "false": [
-      "C AHU.ECON-O requires AHU.MOA-O",
-      "L AHU.SYS-RESET requires AHU.SF-C",
-      "L AHU.LEAK-A requires AHU.SF-C",
-      "M AHU.SF-C requires AHU.CHWV-O"
-     ]
+     "missed": [],
+     "false": []
     },
     "vav-terminal-units": {
-     "tp": 6,
-     "fp": 10,
+     "tp": 11,
+     "fp": 0,
      "dup": 0,
      "required": 8,
-     "found": 5,
+     "found": 8,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 5,
+       "found": 7,
        "answered": 8
       },
       "interlock": {
        "key": 0,
        "found": 0,
-       "answered": 2
+       "answered": 1
       },
       "reset": {
        "key": 0,
        "found": 0,
-       "answered": 3
+       "answered": 0
       },
       "mode": {
        "key": 1,
-       "found": 0,
-       "answered": 3
+       "found": 1,
+       "answered": 2
       }
      },
      "gaps": {
       "key": 4,
-      "found": 4,
-      "said": 10
+      "found": 3,
+      "said": 7
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
-     "missed": [
-      "G VAV.OCC-HTG-SP drives VAV.HTG-E",
-      "G VAV.ZN-T feedback VAV.HTG-E",
-      "D VAV.OCC-SCHEDULE switches VAV.SAFLOW-SP"
-     ],
-     "false": [
-      "B VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-E",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-O",
-      "F VAV.OCC-CLG-SP resets VAV.SAFLOW-SP",
-      "F VAV.ZN-T resets VAV.SAFLOW-SP",
-      "D VAV.UNOCC-CLG-SP drives VAV.DPR-O",
-      "D VAV.UNOCC-HTG-SP drives VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O",
-      "G VAV.OCC-HTG-SP resets VAV.SAFLOW-SP",
-      "G VAV.OCC-HTG-SP requires VAV.HTG-E"
-     ]
+     "missed": [],
+     "false": []
     },
     "fvav-terminal-units": {
-     "tp": 9,
-     "fp": 7,
+     "tp": 10,
+     "fp": 2,
      "dup": 0,
      "required": 9,
-     "found": 7,
+     "found": 8,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 5,
-       "answered": 5
+       "found": 7,
+       "answered": 9
       },
       "interlock": {
        "key": 1,
-       "found": 1,
-       "answered": 4
-      },
-      "reset": {
-       "key": 0,
        "found": 0,
-       "answered": 2
-      },
-      "mode": {
-       "key": 1,
-       "found": 1,
-       "answered": 5
-      }
-     },
-     "gaps": {
-      "key": 3,
-      "found": 2,
-      "said": 3
-     },
-     "conflicts": {
-      "key": 0,
-      "found": 0,
-      "said": 1
-     },
-     "missed": [
-      "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
-      "G FVAV.ZN-T feedback FVAV.HTG-E"
-     ],
-     "false": [
-      "B FVAV.OCC-SCHEDULE switches FVAV.DPR-O",
-      "B FVAV.OCC-SCHEDULE switches FVAV.FAN-C",
-      "B FVAV.OCC-SCHEDULE switches FVAV.HTG-E",
-      "F FVAV.OCC-CLG-SP resets FVAV.SAFLOW-SP",
-      "F FVAV.ZN-T resets FVAV.SAFLOW-SP",
-      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
-      "G FVAV.OCC-HTG-SP requires FVAV.FAN-C"
-     ]
-    },
-    "chilled-water-system": {
-     "tp": 11,
-     "fp": 2,
-     "dup": 1,
-     "required": 12,
-     "found": 9,
-     "by_kind": {
-      "loop": {
-       "key": 3,
-       "found": 2,
-       "answered": 3
-      },
-      "interlock": {
-       "key": 6,
-       "found": 4,
-       "answered": 8
+       "answered": 1
       },
       "reset": {
        "key": 0,
@@ -1817,14 +1665,14 @@
        "answered": 0
       },
       "mode": {
-       "key": 3,
-       "found": 3,
-       "answered": 3
+       "key": 1,
+       "found": 1,
+       "answered": 2
       }
      },
      "gaps": {
       "key": 3,
-      "found": 1,
+      "found": 2,
       "said": 2
      },
      "conflicts": {
@@ -1833,13 +1681,56 @@
       "said": 0
      },
      "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
+      "G FVAV.HTG-E requires FVAV.FAN-C"
      ],
      "false": [
-      "A CWP.S requires CWP.C",
-      "A CHW-PLANT.CW-F feedback CWP.O"
+      "G FVAV.OCC-HTG-SP drives FVAV.FAN-C",
+      "G FVAV.ZN-T feedback FVAV.FAN-C"
+     ]
+    },
+    "chilled-water-system": {
+     "tp": 13,
+     "fp": 3,
+     "dup": 3,
+     "required": 12,
+     "found": 12,
+     "by_kind": {
+      "loop": {
+       "key": 3,
+       "found": 3,
+       "answered": 4
+      },
+      "interlock": {
+       "key": 6,
+       "found": 6,
+       "answered": 12
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 2,
+      "said": 2
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [],
+     "false": [
+      "A AHU.CHWV-O requires CWP.O",
+      "B CHW-PLANT.LAG-ON-SP requires CH.ISOV-C",
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
      ]
     },
     "exhaust-fans": {
@@ -1872,8 +1763,8 @@
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 2
+      "found": 1,
+      "said": 1
      },
      "conflicts": {
       "key": 0,
@@ -1905,10 +1796,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 1,
-     "mean_conf_pct": 40.0,
-     "accuracy_pct": 0.0,
-     "gap": 40.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
@@ -1919,81 +1810,81 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 3,
+     "mean_conf_pct": 73.3,
+     "accuracy_pct": 100.0,
+     "gap": 26.7
     },
     {
      "band": "0.8-0.9",
-     "n": 20,
-     "mean_conf_pct": 83.5,
-     "accuracy_pct": 40.0,
-     "gap": 43.5
+     "n": 9,
+     "mean_conf_pct": 85.0,
+     "accuracy_pct": 88.9,
+     "gap": 3.9
     },
     {
      "band": "0.9-1.0",
      "n": 81,
-     "mean_conf_pct": 93.3,
-     "accuracy_pct": 87.7,
-     "gap": 5.7
+     "mean_conf_pct": 92.8,
+     "accuracy_pct": 95.1,
+     "gap": 2.3
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 5,
-     "mean_conf_pct": 0.0,
-     "accuracy_pct": 80.0,
-     "gap": 80.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.2-0.4",
-     "n": 5,
-     "mean_conf_pct": 31.9,
-     "accuracy_pct": 40.0,
-     "gap": 8.1
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.4-0.6",
-     "n": 11,
-     "mean_conf_pct": 49.3,
-     "accuracy_pct": 18.2,
-     "gap": 31.1
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 8,
-     "mean_conf_pct": 68.4,
-     "accuracy_pct": 100.0,
-     "gap": 31.6
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
-     "n": 16,
-     "mean_conf_pct": 77.1,
-     "accuracy_pct": 81.2,
-     "gap": 4.2
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
-     "n": 19,
-     "mean_conf_pct": 89.2,
-     "accuracy_pct": 84.2,
-     "gap": 4.9
+     "n": 29,
+     "mean_conf_pct": 86.9,
+     "accuracy_pct": 96.6,
+     "gap": 9.6
     },
     {
      "band": "0.9-1.0",
-     "n": 38,
-     "mean_conf_pct": 94.1,
-     "accuracy_pct": 89.5,
-     "gap": 4.6
+     "n": 64,
+     "mean_conf_pct": 97.7,
+     "accuracy_pct": 93.8,
+     "gap": 4.0
     }
    ],
-   "raw_worst_gap": 5.7,
-   "calibrated_worst_gap": 4.6,
-   "model_relations": 102,
-   "rules_f1": 29.9,
+   "raw_worst_gap": 2.3,
+   "calibrated_worst_gap": 4.0,
+   "model_relations": 93,
+   "rules_f1": 31.8,
    "verdict": {
     "default_ok": true,
     "checks": {
@@ -2007,24 +1898,24 @@
   {
    "label": "troop_d \u00b7 hydrogen",
    "kind": "model",
-   "tp": 60,
-   "fp": 12,
-   "dup": 8,
+   "tp": 73,
+   "fp": 1,
+   "dup": 13,
    "required": 67,
-   "found": 58,
-   "precision_pct": 83.3,
-   "recall_pct": 86.6,
-   "f1": 84.9,
+   "found": 66,
+   "precision_pct": 98.6,
+   "recall_pct": 98.5,
+   "f1": 98.5,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 29,
-     "recall_pct": 93.5
+     "found": 30,
+     "recall_pct": 96.8
     },
     "interlock": {
      "key": 28,
-     "found": 21,
-     "recall_pct": 75.0
+     "found": 28,
+     "recall_pct": 100.0
     },
     "reset": {
      "key": 0,
@@ -2037,43 +1928,43 @@
      "recall_pct": 100.0
     }
    },
-   "relations": 80,
+   "relations": 87,
    "gaps": {
     "key": 16,
-    "found": 11
+    "found": 9
    },
    "conflicts": {
     "key": 2,
     "found": 0
    },
-   "usd_per_sequence": 0.0327,
-   "usd_per_1000": 2.0425,
-   "seconds_per_sequence": 22.6,
+   "usd_per_sequence": 0.0321,
+   "usd_per_1000": 1.846,
+   "seconds_per_sequence": 22.5,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 5,
-    "usd": 0.1634,
-    "seconds": 113.1,
+    "usd": 0.1606,
+    "seconds": 112.5,
     "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 33,
-     "fp": 1,
-     "dup": 8,
+     "tp": 39,
+     "fp": 0,
+     "dup": 11,
      "required": 36,
-     "found": 32,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
        "found": 13,
-       "answered": 16
+       "answered": 15
       },
       "interlock": {
        "key": 20,
-       "found": 16,
-       "answered": 22
+       "found": 20,
+       "answered": 30
       },
       "reset": {
        "key": 0,
@@ -2083,7 +1974,7 @@
       "mode": {
        "key": 3,
        "found": 3,
-       "answered": 4
+       "answered": 5
       }
      },
      "gaps": {
@@ -2096,19 +1987,12 @@
       "found": 0,
       "said": 1
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LEAK-A requires AHU.CHWV-O",
-      "M AHU.SF-C requires AHU.SF-O",
-      "M AHU.EF1-C requires AHU.EF1-O"
-     ],
-     "false": [
-      "G AHU.MA-SP drives AHU.ECON-O"
-     ]
+     "missed": [],
+     "false": []
     },
     "vav-terminal-units": {
-     "tp": 9,
-     "fp": 5,
+     "tp": 10,
+     "fp": 0,
      "dup": 0,
      "required": 8,
      "found": 8,
@@ -2121,7 +2005,7 @@
       "interlock": {
        "key": 0,
        "found": 0,
-       "answered": 3
+       "answered": 0
       },
       "reset": {
        "key": 0,
@@ -2131,7 +2015,7 @@
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 3
+       "answered": 2
       }
      },
      "gaps": {
@@ -2145,30 +2029,24 @@
       "said": 0
      },
      "missed": [],
-     "false": [
-      "C VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "D VAV.OCC-SCHEDULE switches AHU.MOA-O",
-      "F VAV.OCC-SCHEDULE requires VAV.DPR-O",
-      "G VAV.OCC-SCHEDULE requires VAV.HTG-E",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O"
-     ]
+     "false": []
     },
     "fvav-terminal-units": {
-     "tp": 8,
-     "fp": 5,
+     "tp": 10,
+     "fp": 0,
      "dup": 0,
      "required": 9,
-     "found": 8,
+     "found": 9,
      "by_kind": {
       "loop": {
        "key": 7,
        "found": 7,
-       "answered": 9
+       "answered": 7
       },
       "interlock": {
        "key": 1,
-       "found": 0,
-       "answered": 0
+       "found": 1,
+       "answered": 1
       },
       "reset": {
        "key": 0,
@@ -2178,7 +2056,7 @@
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 4
+       "answered": 2
       }
      },
      "gaps": {
@@ -2191,33 +2069,25 @@
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "G FVAV.HTG-E requires FVAV.FAN-C"
-     ],
-     "false": [
-      "C FVAV.OCC-SCHEDULE switches FVAV.DPR-O",
-      "G FVAV.OCC-HTG-SP drives FVAV.FAN-C",
-      "G FVAV.ZN-T feedback FVAV.FAN-C",
-      "G FVAV.OCC-SCHEDULE switches FVAV.HTG-E",
-      "G FVAV.OCC-SCHEDULE switches FVAV.FAN-C"
-     ]
+     "missed": [],
+     "false": []
     },
     "chilled-water-system": {
-     "tp": 9,
+     "tp": 13,
      "fp": 1,
-     "dup": 0,
+     "dup": 2,
      "required": 12,
-     "found": 9,
+     "found": 12,
      "by_kind": {
       "loop": {
        "key": 3,
-       "found": 2,
+       "found": 3,
        "answered": 3
       },
       "interlock": {
        "key": 6,
-       "found": 4,
-       "answered": 4
+       "found": 6,
+       "answered": 10
       },
       "reset": {
        "key": 0,
@@ -2232,21 +2102,17 @@
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 2
+      "found": 1,
+      "said": 1
      },
      "conflicts": {
       "key": 0,
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
-     ],
+     "missed": [],
      "false": [
-      "A CHW-PLANT.CW-F feedback CWP.O"
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
      ]
     },
     "exhaust-fans": {
@@ -2279,8 +2145,8 @@
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 2
+      "found": 1,
+      "said": 1
      },
      "conflicts": {
       "key": 0,
@@ -2326,61 +2192,61 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 2,
-     "mean_conf_pct": 72.5,
-     "accuracy_pct": 0.0,
-     "gap": 72.5
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
-     "n": 2,
+     "n": 9,
      "mean_conf_pct": 85.0,
      "accuracy_pct": 100.0,
      "gap": 15.0
     },
     {
      "band": "0.9-1.0",
-     "n": 76,
-     "mean_conf_pct": 93.8,
-     "accuracy_pct": 86.8,
-     "gap": 6.9
+     "n": 78,
+     "mean_conf_pct": 93.0,
+     "accuracy_pct": 98.7,
+     "gap": 5.7
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 1,
-     "mean_conf_pct": 0.0,
-     "accuracy_pct": 0.0,
-     "gap": 0.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.2-0.4",
-     "n": 1,
-     "mean_conf_pct": 26.2,
-     "accuracy_pct": 0.0,
-     "gap": 26.2
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.4-0.6",
-     "n": 13,
-     "mean_conf_pct": 57.8,
-     "accuracy_pct": 76.9,
-     "gap": 19.2
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 1,
-     "mean_conf_pct": 60.0,
-     "accuracy_pct": 100.0,
-     "gap": 40.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
-     "n": 7,
-     "mean_conf_pct": 78.6,
-     "accuracy_pct": 28.6,
-     "gap": 50.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
@@ -2391,16 +2257,16 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 57,
-     "mean_conf_pct": 96.6,
-     "accuracy_pct": 96.5,
+     "n": 87,
+     "mean_conf_pct": 98.8,
+     "accuracy_pct": 98.9,
      "gap": 0.1
     }
    ],
-   "raw_worst_gap": 6.9,
+   "raw_worst_gap": 5.7,
    "calibrated_worst_gap": 0.1,
-   "model_relations": 80,
-   "rules_f1": 29.9,
+   "model_relations": 87,
+   "rules_f1": 31.8,
    "verdict": {
     "says": "model alone, for reference (the setup uses model + rules)"
    }
@@ -2408,24 +2274,24 @@
   {
    "label": "troop_d \u00b7 hydrogen + rules",
    "kind": "model+rules",
-   "tp": 60,
-   "fp": 12,
-   "dup": 8,
+   "tp": 73,
+   "fp": 1,
+   "dup": 13,
    "required": 67,
-   "found": 58,
-   "precision_pct": 83.3,
-   "recall_pct": 86.6,
-   "f1": 84.9,
+   "found": 66,
+   "precision_pct": 98.6,
+   "recall_pct": 98.5,
+   "f1": 98.5,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 29,
-     "recall_pct": 93.5
+     "found": 30,
+     "recall_pct": 96.8
     },
     "interlock": {
      "key": 28,
-     "found": 21,
-     "recall_pct": 75.0
+     "found": 28,
+     "recall_pct": 100.0
     },
     "reset": {
      "key": 0,
@@ -2438,43 +2304,43 @@
      "recall_pct": 100.0
     }
    },
-   "relations": 80,
+   "relations": 87,
    "gaps": {
     "key": 16,
-    "found": 11
+    "found": 9
    },
    "conflicts": {
     "key": 2,
     "found": 0
    },
-   "usd_per_sequence": 0.0327,
-   "usd_per_1000": 2.0425,
-   "seconds_per_sequence": 22.6,
+   "usd_per_sequence": 0.0321,
+   "usd_per_1000": 1.846,
+   "seconds_per_sequence": 22.5,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 5,
-    "usd": 0.1634,
-    "seconds": 113.1,
+    "usd": 0.1606,
+    "seconds": 112.5,
     "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 33,
-     "fp": 1,
-     "dup": 8,
+     "tp": 39,
+     "fp": 0,
+     "dup": 11,
      "required": 36,
-     "found": 32,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
        "found": 13,
-       "answered": 16
+       "answered": 15
       },
       "interlock": {
        "key": 20,
-       "found": 16,
-       "answered": 22
+       "found": 20,
+       "answered": 30
       },
       "reset": {
        "key": 0,
@@ -2484,7 +2350,7 @@
       "mode": {
        "key": 3,
        "found": 3,
-       "answered": 4
+       "answered": 5
       }
      },
      "gaps": {
@@ -2497,19 +2363,12 @@
       "found": 0,
       "said": 1
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LEAK-A requires AHU.CHWV-O",
-      "M AHU.SF-C requires AHU.SF-O",
-      "M AHU.EF1-C requires AHU.EF1-O"
-     ],
-     "false": [
-      "G AHU.MA-SP drives AHU.ECON-O"
-     ]
+     "missed": [],
+     "false": []
     },
     "vav-terminal-units": {
-     "tp": 9,
-     "fp": 5,
+     "tp": 10,
+     "fp": 0,
      "dup": 0,
      "required": 8,
      "found": 8,
@@ -2522,7 +2381,7 @@
       "interlock": {
        "key": 0,
        "found": 0,
-       "answered": 3
+       "answered": 0
       },
       "reset": {
        "key": 0,
@@ -2532,7 +2391,7 @@
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 3
+       "answered": 2
       }
      },
      "gaps": {
@@ -2546,30 +2405,24 @@
       "said": 0
      },
      "missed": [],
-     "false": [
-      "C VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "D VAV.OCC-SCHEDULE switches AHU.MOA-O",
-      "F VAV.OCC-SCHEDULE requires VAV.DPR-O",
-      "G VAV.OCC-SCHEDULE requires VAV.HTG-E",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O"
-     ]
+     "false": []
     },
     "fvav-terminal-units": {
-     "tp": 8,
-     "fp": 5,
+     "tp": 10,
+     "fp": 0,
      "dup": 0,
      "required": 9,
-     "found": 8,
+     "found": 9,
      "by_kind": {
       "loop": {
        "key": 7,
        "found": 7,
-       "answered": 9
+       "answered": 7
       },
       "interlock": {
        "key": 1,
-       "found": 0,
-       "answered": 0
+       "found": 1,
+       "answered": 1
       },
       "reset": {
        "key": 0,
@@ -2579,7 +2432,7 @@
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 4
+       "answered": 2
       }
      },
      "gaps": {
@@ -2592,33 +2445,25 @@
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "G FVAV.HTG-E requires FVAV.FAN-C"
-     ],
-     "false": [
-      "C FVAV.OCC-SCHEDULE switches FVAV.DPR-O",
-      "G FVAV.OCC-HTG-SP drives FVAV.FAN-C",
-      "G FVAV.ZN-T feedback FVAV.FAN-C",
-      "G FVAV.OCC-SCHEDULE switches FVAV.HTG-E",
-      "G FVAV.OCC-SCHEDULE switches FVAV.FAN-C"
-     ]
+     "missed": [],
+     "false": []
     },
     "chilled-water-system": {
-     "tp": 9,
+     "tp": 13,
      "fp": 1,
-     "dup": 0,
+     "dup": 2,
      "required": 12,
-     "found": 9,
+     "found": 12,
      "by_kind": {
       "loop": {
        "key": 3,
-       "found": 2,
+       "found": 3,
        "answered": 3
       },
       "interlock": {
        "key": 6,
-       "found": 4,
-       "answered": 4
+       "found": 6,
+       "answered": 10
       },
       "reset": {
        "key": 0,
@@ -2633,21 +2478,17 @@
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 2
+      "found": 1,
+      "said": 1
      },
      "conflicts": {
       "key": 0,
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
-     ],
+     "missed": [],
      "false": [
-      "A CHW-PLANT.CW-F feedback CWP.O"
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
      ]
     },
     "exhaust-fans": {
@@ -2680,8 +2521,8 @@
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 2
+      "found": 1,
+      "said": 1
      },
      "conflicts": {
       "key": 0,
@@ -2727,61 +2568,61 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 2,
-     "mean_conf_pct": 72.5,
-     "accuracy_pct": 0.0,
-     "gap": 72.5
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
-     "n": 2,
+     "n": 9,
      "mean_conf_pct": 85.0,
      "accuracy_pct": 100.0,
      "gap": 15.0
     },
     {
      "band": "0.9-1.0",
-     "n": 76,
-     "mean_conf_pct": 93.8,
-     "accuracy_pct": 86.8,
-     "gap": 6.9
+     "n": 78,
+     "mean_conf_pct": 93.0,
+     "accuracy_pct": 98.7,
+     "gap": 5.7
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 1,
-     "mean_conf_pct": 0.0,
-     "accuracy_pct": 0.0,
-     "gap": 0.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.2-0.4",
-     "n": 1,
-     "mean_conf_pct": 26.2,
-     "accuracy_pct": 0.0,
-     "gap": 26.2
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.4-0.6",
-     "n": 13,
-     "mean_conf_pct": 57.8,
-     "accuracy_pct": 76.9,
-     "gap": 19.2
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 1,
-     "mean_conf_pct": 60.0,
-     "accuracy_pct": 100.0,
-     "gap": 40.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
-     "n": 7,
-     "mean_conf_pct": 78.6,
-     "accuracy_pct": 28.6,
-     "gap": 50.0
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
@@ -2792,16 +2633,16 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 57,
-     "mean_conf_pct": 96.6,
-     "accuracy_pct": 96.5,
+     "n": 87,
+     "mean_conf_pct": 98.8,
+     "accuracy_pct": 98.9,
      "gap": 0.1
     }
    ],
-   "raw_worst_gap": 6.9,
+   "raw_worst_gap": 5.7,
    "calibrated_worst_gap": 0.1,
-   "model_relations": 80,
-   "rules_f1": 29.9,
+   "model_relations": 87,
+   "rules_f1": 31.8,
    "verdict": {
     "default_ok": true,
     "checks": {
@@ -2815,24 +2656,24 @@
   {
    "label": "troop_d \u00b7 vote:opus+argon",
    "kind": "model",
-   "tp": 56,
-   "fp": 9,
-   "dup": 7,
+   "tp": 68,
+   "fp": 0,
+   "dup": 10,
    "required": 67,
-   "found": 50,
-   "precision_pct": 86.2,
-   "recall_pct": 74.6,
-   "f1": 80.0,
+   "found": 60,
+   "precision_pct": 100.0,
+   "recall_pct": 89.6,
+   "f1": 94.5,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 23,
-     "recall_pct": 74.2
+     "found": 26,
+     "recall_pct": 83.9
     },
     "interlock": {
      "key": 28,
-     "found": 21,
-     "recall_pct": 75.0
+     "found": 26,
+     "recall_pct": 92.9
     },
     "reset": {
      "key": 0,
@@ -2841,37 +2682,37 @@
     },
     "mode": {
      "key": 8,
-     "found": 6,
-     "recall_pct": 75.0
+     "found": 8,
+     "recall_pct": 100.0
     }
    },
-   "relations": 72,
+   "relations": 78,
    "gaps": {
     "key": 16,
-    "found": 13
+    "found": 15
    },
    "conflicts": {
     "key": 2,
     "found": 2
    },
-   "usd_per_sequence": 0.1129,
-   "usd_per_1000": 7.8375,
-   "seconds_per_sequence": 46.4,
+   "usd_per_sequence": 0.096,
+   "usd_per_1000": 6.1538,
+   "seconds_per_sequence": 49.8,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 10,
-    "usd": 0.5643,
-    "seconds": 232.0,
-    "logged": 0
+    "usd": 0.48,
+    "seconds": 248.8,
+    "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 32,
-     "fp": 1,
-     "dup": 7,
+     "tp": 37,
+     "fp": 0,
+     "dup": 8,
      "required": 36,
-     "found": 30,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -2880,8 +2721,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 15,
-       "answered": 23
+       "found": 20,
+       "answered": 27
       },
       "reset": {
        "key": 0,
@@ -2890,38 +2731,29 @@
       },
       "mode": {
        "key": 3,
-       "found": 2,
-       "answered": 2
+       "found": 3,
+       "answered": 3
       }
      },
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 17
+      "said": 11
      },
      "conflicts": {
       "key": 2,
       "found": 2,
-      "said": 7
+      "said": 5
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LT-A requests/requires CWP.C",
-      "L AHU.LEAK-A requires AHU.CHWV-O",
-      "M AHU.SF-C requires AHU.SF-O",
-      "M AHU.EF1-C requires AHU.EF1-O",
-      "C AHU.OCC-SCHEDULE switches AHU.EF1-C"
-     ],
-     "false": [
-      "L AHU.SYS-RESET requires AHU.SF-C"
-     ]
+     "missed": [],
+     "false": []
     },
     "vav-terminal-units": {
-     "tp": 6,
-     "fp": 2,
+     "tp": 9,
+     "fp": 0,
      "dup": 0,
      "required": 8,
-     "found": 5,
+     "found": 6,
      "by_kind": {
       "loop": {
        "key": 7,
@@ -2940,97 +2772,87 @@
       },
       "mode": {
        "key": 1,
-       "found": 0,
-       "answered": 1
+       "found": 1,
+       "answered": 2
       }
      },
      "gaps": {
       "key": 4,
-      "found": 4,
-      "said": 14
+      "found": 3,
+      "said": 11
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 2
+      "said": 0
      },
      "missed": [
       "G VAV.OCC-HTG-SP drives VAV.HTG-E",
-      "G VAV.ZN-T feedback VAV.HTG-E",
-      "D VAV.OCC-SCHEDULE switches VAV.SAFLOW-SP"
+      "G VAV.ZN-T feedback VAV.HTG-E"
      ],
-     "false": [
-      "D VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O"
-     ]
+     "false": []
     },
     "fvav-terminal-units": {
-     "tp": 6,
-     "fp": 4,
+     "tp": 8,
+     "fp": 0,
      "dup": 0,
      "required": 9,
-     "found": 5,
+     "found": 6,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 3,
-       "answered": 3
+       "found": 5,
+       "answered": 5
       },
       "interlock": {
        "key": 1,
-       "found": 1,
-       "answered": 4
+       "found": 0,
+       "answered": 1
       },
       "reset": {
        "key": 0,
        "found": 0,
-       "answered": 2
+       "answered": 0
       },
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 1
+       "answered": 2
       }
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 7
+      "found": 3,
+      "said": 5
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 2
+      "said": 1
      },
      "missed": [
-      "F FVAV.OCC-CLG-SP drives FVAV.DPR-O",
-      "F FVAV.ZN-T feedback FVAV.DPR-O",
       "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
-      "G FVAV.ZN-T feedback FVAV.HTG-E"
+      "G FVAV.ZN-T feedback FVAV.HTG-E",
+      "G FVAV.HTG-E requires FVAV.FAN-C"
      ],
-     "false": [
-      "F FVAV.OCC-CLG-SP resets FVAV.SAFLOW-SP",
-      "F FVAV.ZN-T resets FVAV.SAFLOW-SP",
-      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
-      "G FVAV.OCC-HTG-SP requires FVAV.FAN-C"
-     ]
+     "false": []
     },
     "chilled-water-system": {
-     "tp": 10,
-     "fp": 2,
-     "dup": 0,
+     "tp": 12,
+     "fp": 0,
+     "dup": 2,
      "required": 12,
-     "found": 9,
+     "found": 11,
      "by_kind": {
       "loop": {
        "key": 3,
-       "found": 2,
+       "found": 3,
        "answered": 3
       },
       "interlock": {
        "key": 6,
-       "found": 4,
-       "answered": 6
+       "found": 5,
+       "answered": 8
       },
       "reset": {
        "key": 0,
@@ -3045,8 +2867,8 @@
      },
      "gaps": {
       "key": 3,
-      "found": 1,
-      "said": 5
+      "found": 3,
+      "said": 6
      },
      "conflicts": {
       "key": 0,
@@ -3054,14 +2876,9 @@
       "said": 0
      },
      "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
+      "A AHU.CHWV-O requests/requires CWP.C"
      ],
-     "false": [
-      "A CHW-PLANT.CW-F feedback CWP.O",
-      "A CWP.S requires CWP.C"
-     ]
+     "false": []
     },
     "exhaust-fans": {
      "tp": 2,
@@ -3094,7 +2911,7 @@
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 6
+      "said": 7
      },
      "conflicts": {
       "key": 0,
@@ -3147,6 +2964,57 @@
     },
     {
      "band": "0.8-0.9",
+     "n": 2,
+     "mean_conf_pct": 87.5,
+     "accuracy_pct": 100.0,
+     "gap": 12.5
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 76,
+     "mean_conf_pct": 97.8,
+     "accuracy_pct": 100.0,
+     "gap": 2.2
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
      "n": 0,
      "mean_conf_pct": null,
      "accuracy_pct": null,
@@ -3154,67 +3022,16 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 72,
-     "mean_conf_pct": 97.8,
-     "accuracy_pct": 87.5,
-     "gap": 10.3
-    }
-   ],
-   "calibrated": [
-    {
-     "band": "0.0-0.2",
-     "n": 1,
-     "mean_conf_pct": 0.0,
-     "accuracy_pct": 0.0,
-     "gap": 0.0
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 2,
-     "mean_conf_pct": 33.3,
-     "accuracy_pct": 0.0,
-     "gap": 33.3
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 2,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 100.0,
-     "gap": 50.0
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 2,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 50.0,
-     "gap": 16.7
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 10,
-     "mean_conf_pct": 76.1,
-     "accuracy_pct": 100.0,
-     "gap": 23.9
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 6,
-     "mean_conf_pct": 82.2,
-     "accuracy_pct": 66.7,
-     "gap": 15.5
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 49,
+     "n": 78,
      "mean_conf_pct": 100.0,
-     "accuracy_pct": 93.9,
-     "gap": 6.1
+     "accuracy_pct": 100.0,
+     "gap": 0.0
     }
    ],
-   "raw_worst_gap": 10.3,
-   "calibrated_worst_gap": 6.1,
-   "model_relations": 72,
-   "rules_f1": 29.9,
+   "raw_worst_gap": 2.2,
+   "calibrated_worst_gap": 0.0,
+   "model_relations": 78,
+   "rules_f1": 31.8,
    "verdict": {
     "says": "model alone, for reference (the setup uses model + rules)"
    }
@@ -3222,24 +3039,24 @@
   {
    "label": "troop_d \u00b7 vote:opus+argon + rules",
    "kind": "model+rules",
-   "tp": 56,
-   "fp": 9,
-   "dup": 7,
+   "tp": 68,
+   "fp": 0,
+   "dup": 10,
    "required": 67,
-   "found": 50,
-   "precision_pct": 86.2,
-   "recall_pct": 74.6,
-   "f1": 80.0,
+   "found": 60,
+   "precision_pct": 100.0,
+   "recall_pct": 89.6,
+   "f1": 94.5,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 23,
-     "recall_pct": 74.2
+     "found": 26,
+     "recall_pct": 83.9
     },
     "interlock": {
      "key": 28,
-     "found": 21,
-     "recall_pct": 75.0
+     "found": 26,
+     "recall_pct": 92.9
     },
     "reset": {
      "key": 0,
@@ -3248,37 +3065,37 @@
     },
     "mode": {
      "key": 8,
-     "found": 6,
-     "recall_pct": 75.0
+     "found": 8,
+     "recall_pct": 100.0
     }
    },
-   "relations": 72,
+   "relations": 78,
    "gaps": {
     "key": 16,
-    "found": 13
+    "found": 15
    },
    "conflicts": {
     "key": 2,
     "found": 2
    },
-   "usd_per_sequence": 0.1129,
-   "usd_per_1000": 7.8375,
-   "seconds_per_sequence": 46.4,
+   "usd_per_sequence": 0.096,
+   "usd_per_1000": 6.1538,
+   "seconds_per_sequence": 49.8,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 10,
-    "usd": 0.5643,
-    "seconds": 232.0,
-    "logged": 0
+    "usd": 0.48,
+    "seconds": 248.8,
+    "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 32,
-     "fp": 1,
-     "dup": 7,
+     "tp": 37,
+     "fp": 0,
+     "dup": 8,
      "required": 36,
-     "found": 30,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -3287,8 +3104,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 15,
-       "answered": 23
+       "found": 20,
+       "answered": 27
       },
       "reset": {
        "key": 0,
@@ -3297,38 +3114,29 @@
       },
       "mode": {
        "key": 3,
-       "found": 2,
-       "answered": 2
+       "found": 3,
+       "answered": 3
       }
      },
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 17
+      "said": 11
      },
      "conflicts": {
       "key": 2,
       "found": 2,
-      "said": 7
+      "said": 5
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LT-A requests/requires CWP.C",
-      "L AHU.LEAK-A requires AHU.CHWV-O",
-      "M AHU.SF-C requires AHU.SF-O",
-      "M AHU.EF1-C requires AHU.EF1-O",
-      "C AHU.OCC-SCHEDULE switches AHU.EF1-C"
-     ],
-     "false": [
-      "L AHU.SYS-RESET requires AHU.SF-C"
-     ]
+     "missed": [],
+     "false": []
     },
     "vav-terminal-units": {
-     "tp": 6,
-     "fp": 2,
+     "tp": 9,
+     "fp": 0,
      "dup": 0,
      "required": 8,
-     "found": 5,
+     "found": 6,
      "by_kind": {
       "loop": {
        "key": 7,
@@ -3347,97 +3155,87 @@
       },
       "mode": {
        "key": 1,
-       "found": 0,
-       "answered": 1
+       "found": 1,
+       "answered": 2
       }
      },
      "gaps": {
       "key": 4,
-      "found": 4,
-      "said": 14
+      "found": 3,
+      "said": 11
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 2
+      "said": 0
      },
      "missed": [
       "G VAV.OCC-HTG-SP drives VAV.HTG-E",
-      "G VAV.ZN-T feedback VAV.HTG-E",
-      "D VAV.OCC-SCHEDULE switches VAV.SAFLOW-SP"
+      "G VAV.ZN-T feedback VAV.HTG-E"
      ],
-     "false": [
-      "D VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O"
-     ]
+     "false": []
     },
     "fvav-terminal-units": {
-     "tp": 6,
-     "fp": 4,
+     "tp": 8,
+     "fp": 0,
      "dup": 0,
      "required": 9,
-     "found": 5,
+     "found": 6,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 3,
-       "answered": 3
+       "found": 5,
+       "answered": 5
       },
       "interlock": {
        "key": 1,
-       "found": 1,
-       "answered": 4
+       "found": 0,
+       "answered": 1
       },
       "reset": {
        "key": 0,
        "found": 0,
-       "answered": 2
+       "answered": 0
       },
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 1
+       "answered": 2
       }
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 7
+      "found": 3,
+      "said": 5
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 2
+      "said": 1
      },
      "missed": [
-      "F FVAV.OCC-CLG-SP drives FVAV.DPR-O",
-      "F FVAV.ZN-T feedback FVAV.DPR-O",
       "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
-      "G FVAV.ZN-T feedback FVAV.HTG-E"
+      "G FVAV.ZN-T feedback FVAV.HTG-E",
+      "G FVAV.HTG-E requires FVAV.FAN-C"
      ],
-     "false": [
-      "F FVAV.OCC-CLG-SP resets FVAV.SAFLOW-SP",
-      "F FVAV.ZN-T resets FVAV.SAFLOW-SP",
-      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
-      "G FVAV.OCC-HTG-SP requires FVAV.FAN-C"
-     ]
+     "false": []
     },
     "chilled-water-system": {
-     "tp": 10,
-     "fp": 2,
-     "dup": 0,
+     "tp": 12,
+     "fp": 0,
+     "dup": 2,
      "required": 12,
-     "found": 9,
+     "found": 11,
      "by_kind": {
       "loop": {
        "key": 3,
-       "found": 2,
+       "found": 3,
        "answered": 3
       },
       "interlock": {
        "key": 6,
-       "found": 4,
-       "answered": 6
+       "found": 5,
+       "answered": 8
       },
       "reset": {
        "key": 0,
@@ -3452,8 +3250,8 @@
      },
      "gaps": {
       "key": 3,
-      "found": 1,
-      "said": 5
+      "found": 3,
+      "said": 6
      },
      "conflicts": {
       "key": 0,
@@ -3461,14 +3259,9 @@
       "said": 0
      },
      "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
+      "A AHU.CHWV-O requests/requires CWP.C"
      ],
-     "false": [
-      "A CHW-PLANT.CW-F feedback CWP.O",
-      "A CWP.S requires CWP.C"
-     ]
+     "false": []
     },
     "exhaust-fans": {
      "tp": 2,
@@ -3501,7 +3294,7 @@
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 6
+      "said": 7
      },
      "conflicts": {
       "key": 0,
@@ -3554,6 +3347,57 @@
     },
     {
      "band": "0.8-0.9",
+     "n": 2,
+     "mean_conf_pct": 87.5,
+     "accuracy_pct": 100.0,
+     "gap": 12.5
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 76,
+     "mean_conf_pct": 97.8,
+     "accuracy_pct": 100.0,
+     "gap": 2.2
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
      "n": 0,
      "mean_conf_pct": null,
      "accuracy_pct": null,
@@ -3561,98 +3405,47 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 72,
-     "mean_conf_pct": 97.8,
-     "accuracy_pct": 87.5,
-     "gap": 10.3
-    }
-   ],
-   "calibrated": [
-    {
-     "band": "0.0-0.2",
-     "n": 1,
-     "mean_conf_pct": 0.0,
-     "accuracy_pct": 0.0,
-     "gap": 0.0
-    },
-    {
-     "band": "0.2-0.4",
-     "n": 2,
-     "mean_conf_pct": 33.3,
-     "accuracy_pct": 0.0,
-     "gap": 33.3
-    },
-    {
-     "band": "0.4-0.6",
-     "n": 2,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 100.0,
-     "gap": 50.0
-    },
-    {
-     "band": "0.6-0.7",
-     "n": 2,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 50.0,
-     "gap": 16.7
-    },
-    {
-     "band": "0.7-0.8",
-     "n": 10,
-     "mean_conf_pct": 76.1,
-     "accuracy_pct": 100.0,
-     "gap": 23.9
-    },
-    {
-     "band": "0.8-0.9",
-     "n": 6,
-     "mean_conf_pct": 82.2,
-     "accuracy_pct": 66.7,
-     "gap": 15.5
-    },
-    {
-     "band": "0.9-1.0",
-     "n": 49,
+     "n": 78,
      "mean_conf_pct": 100.0,
-     "accuracy_pct": 93.9,
-     "gap": 6.1
+     "accuracy_pct": 100.0,
+     "gap": 0.0
     }
    ],
-   "raw_worst_gap": 10.3,
-   "calibrated_worst_gap": 6.1,
-   "model_relations": 72,
-   "rules_f1": 29.9,
+   "raw_worst_gap": 2.2,
+   "calibrated_worst_gap": 0.0,
+   "model_relations": 78,
+   "rules_f1": 31.8,
    "verdict": {
-    "default_ok": false,
+    "default_ok": true,
     "checks": {
      "beats rules alone": true,
-     "calibrated within 5 points (bands of 30+)": false
+     "calibrated within 5 points (bands of 30+)": true
     },
     "budget_usd_per_1000": null,
-    "says": "not the default (fails: calibrated within 5 points (bands of 30+))"
+    "says": "may be the default"
    }
   },
   {
    "label": "troop_d \u00b7 vote:opus+argon either",
    "kind": "model",
-   "tp": 68,
-   "fp": 26,
-   "dup": 14,
+   "tp": 77,
+   "fp": 9,
+   "dup": 16,
    "required": 67,
-   "found": 57,
-   "precision_pct": 72.3,
-   "recall_pct": 85.1,
-   "f1": 78.2,
+   "found": 66,
+   "precision_pct": 89.5,
+   "recall_pct": 98.5,
+   "f1": 93.8,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 25,
-     "recall_pct": 80.6
+     "found": 30,
+     "recall_pct": 96.8
     },
     "interlock": {
      "key": 28,
-     "found": 24,
-     "recall_pct": 85.7
+     "found": 28,
+     "recall_pct": 100.0
     },
     "reset": {
      "key": 0,
@@ -3665,33 +3458,33 @@
      "recall_pct": 100.0
     }
    },
-   "relations": 108,
+   "relations": 102,
    "gaps": {
     "key": 16,
-    "found": 13
+    "found": 15
    },
    "conflicts": {
     "key": 2,
     "found": 2
    },
-   "usd_per_sequence": 0.1129,
-   "usd_per_1000": 5.225,
-   "seconds_per_sequence": 46.4,
+   "usd_per_sequence": 0.096,
+   "usd_per_1000": 4.7059,
+   "seconds_per_sequence": 49.8,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 10,
-    "usd": 0.5643,
-    "seconds": 232.0,
-    "logged": 0
+    "usd": 0.48,
+    "seconds": 248.8,
+    "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
      "tp": 38,
-     "fp": 5,
-     "dup": 12,
+     "fp": 1,
+     "dup": 11,
      "required": 36,
-     "found": 34,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -3700,8 +3493,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 18,
-       "answered": 35
+       "found": 20,
+       "answered": 31
       },
       "reset": {
        "key": 0,
@@ -3711,155 +3504,40 @@
       "mode": {
        "key": 3,
        "found": 3,
-       "answered": 5
+       "answered": 4
       }
      },
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 17
+      "said": 11
      },
      "conflicts": {
       "key": 2,
       "found": 2,
-      "said": 7
+      "said": 5
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LEAK-A requires AHU.CHWV-O"
-     ],
+     "missed": [],
      "false": [
-      "L AHU.CHWV-O requests unit:CWP",
-      "L AHU.SYS-RESET requires AHU.SF-C",
-      "C AHU.ECON-O requires AHU.MOA-O",
-      "L AHU.LEAK-A requires AHU.SF-C",
-      "M AHU.SF-C requires AHU.CHWV-O"
+      "K AHU.CHWV-O requests unit:CWP"
      ]
     },
     "vav-terminal-units": {
-     "tp": 7,
-     "fp": 10,
+     "tp": 12,
+     "fp": 0,
      "dup": 0,
      "required": 8,
-     "found": 6,
+     "found": 8,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 5,
+       "found": 7,
        "answered": 8
       },
       "interlock": {
        "key": 0,
        "found": 0,
        "answered": 2
-      },
-      "reset": {
-       "key": 0,
-       "found": 0,
-       "answered": 3
-      },
-      "mode": {
-       "key": 1,
-       "found": 1,
-       "answered": 4
-      }
-     },
-     "gaps": {
-      "key": 4,
-      "found": 4,
-      "said": 14
-     },
-     "conflicts": {
-      "key": 0,
-      "found": 0,
-      "said": 2
-     },
-     "missed": [
-      "G VAV.OCC-HTG-SP drives VAV.HTG-E",
-      "G VAV.ZN-T feedback VAV.HTG-E"
-     ],
-     "false": [
-      "D VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-E",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-O",
-      "F VAV.OCC-CLG-SP resets VAV.SAFLOW-SP",
-      "G VAV.ZN-T resets VAV.SAFLOW-SP",
-      "D VAV.UNOCC-CLG-SP drives VAV.DPR-O",
-      "D VAV.UNOCC-HTG-SP drives VAV.DPR-O",
-      "G VAV.OCC-HTG-SP resets VAV.SAFLOW-SP",
-      "G VAV.OCC-HTG-SP requires VAV.HTG-E"
-     ]
-    },
-    "fvav-terminal-units": {
-     "tp": 10,
-     "fp": 8,
-     "dup": 0,
-     "required": 9,
-     "found": 7,
-     "by_kind": {
-      "loop": {
-       "key": 7,
-       "found": 5,
-       "answered": 5
-      },
-      "interlock": {
-       "key": 1,
-       "found": 1,
-       "answered": 6
-      },
-      "reset": {
-       "key": 0,
-       "found": 0,
-       "answered": 2
-      },
-      "mode": {
-       "key": 1,
-       "found": 1,
-       "answered": 5
-      }
-     },
-     "gaps": {
-      "key": 3,
-      "found": 2,
-      "said": 7
-     },
-     "conflicts": {
-      "key": 0,
-      "found": 0,
-      "said": 2
-     },
-     "missed": [
-      "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
-      "G FVAV.ZN-T feedback FVAV.HTG-E"
-     ],
-     "false": [
-      "F FVAV.OCC-CLG-SP resets FVAV.SAFLOW-SP",
-      "F FVAV.ZN-T resets FVAV.SAFLOW-SP",
-      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
-      "G FVAV.OCC-HTG-SP requires FVAV.FAN-C",
-      "G FVAV.FAN-S requires FVAV.FAN-C",
-      "B FVAV.OCC-SCHEDULE switches FVAV.DPR-O",
-      "B FVAV.OCC-SCHEDULE switches FVAV.FAN-C",
-      "B FVAV.OCC-SCHEDULE switches FVAV.HTG-E"
-     ]
-    },
-    "chilled-water-system": {
-     "tp": 11,
-     "fp": 2,
-     "dup": 1,
-     "required": 12,
-     "found": 9,
-     "by_kind": {
-      "loop": {
-       "key": 3,
-       "found": 2,
-       "answered": 3
-      },
-      "interlock": {
-       "key": 6,
-       "found": 4,
-       "answered": 8
       },
       "reset": {
        "key": 0,
@@ -3867,29 +3545,113 @@
        "answered": 0
       },
       "mode": {
-       "key": 3,
-       "found": 3,
-       "answered": 3
+       "key": 1,
+       "found": 1,
+       "answered": 2
       }
      },
      "gaps": {
-      "key": 3,
-      "found": 1,
-      "said": 5
+      "key": 4,
+      "found": 3,
+      "said": 11
      },
      "conflicts": {
       "key": 0,
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
-     ],
+     "missed": [],
+     "false": []
+    },
+    "fvav-terminal-units": {
+     "tp": 12,
+     "fp": 3,
+     "dup": 0,
+     "required": 9,
+     "found": 9,
+     "by_kind": {
+      "loop": {
+       "key": 7,
+       "found": 7,
+       "answered": 9
+      },
+      "interlock": {
+       "key": 1,
+       "found": 1,
+       "answered": 4
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 1,
+       "found": 1,
+       "answered": 2
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 5
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 1
+     },
+     "missed": [],
      "false": [
-      "A CHW-PLANT.CW-F feedback CWP.O",
-      "A CWP.S requires CWP.C"
+      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
+      "G FVAV.OCC-HTG-SP drives FVAV.FAN-C",
+      "G FVAV.ZN-T feedback FVAV.FAN-C"
+     ]
+    },
+    "chilled-water-system": {
+     "tp": 13,
+     "fp": 4,
+     "dup": 4,
+     "required": 12,
+     "found": 12,
+     "by_kind": {
+      "loop": {
+       "key": 3,
+       "found": 3,
+       "answered": 4
+      },
+      "interlock": {
+       "key": 6,
+       "found": 6,
+       "answered": 14
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 6
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [],
+     "false": [
+      "A CWP.C requires CWP.O",
+      "A AHU.CHWV-O requires CWP.O",
+      "B CHW-PLANT.LAG-ON-SP requires CH.ISOV-C",
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
      ]
     },
     "exhaust-fans": {
@@ -3923,7 +3685,7 @@
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 6
+      "said": 7
      },
      "conflicts": {
       "key": 0,
@@ -3957,10 +3719,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 35,
-     "mean_conf_pct": 49.4,
-     "accuracy_pct": 54.3,
-     "gap": 4.9
+     "n": 23,
+     "mean_conf_pct": 48.3,
+     "accuracy_pct": 65.2,
+     "gap": 17.0
     },
     {
      "band": "0.6-0.7",
@@ -3978,74 +3740,74 @@
     },
     {
      "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 2,
+     "mean_conf_pct": 87.5,
+     "accuracy_pct": 100.0,
+     "gap": 12.5
     },
     {
      "band": "0.9-1.0",
-     "n": 72,
+     "n": 76,
      "mean_conf_pct": 97.8,
-     "accuracy_pct": 87.5,
-     "gap": 10.3
+     "accuracy_pct": 100.0,
+     "gap": 2.2
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 4,
+     "n": 2,
      "mean_conf_pct": 0.0,
-     "accuracy_pct": 0.0,
-     "gap": 0.0
+     "accuracy_pct": 50.0,
+     "gap": 50.0
     },
     {
      "band": "0.2-0.4",
-     "n": 2,
+     "n": 3,
      "mean_conf_pct": 33.3,
      "accuracy_pct": 0.0,
      "gap": 33.3
     },
     {
      "band": "0.4-0.6",
-     "n": 21,
-     "mean_conf_pct": 47.5,
-     "accuracy_pct": 81.0,
-     "gap": 33.4
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 16,
-     "mean_conf_pct": 65.5,
-     "accuracy_pct": 31.2,
-     "gap": 34.3
+     "n": 7,
+     "mean_conf_pct": 66.7,
+     "accuracy_pct": 85.7,
+     "gap": 19.0
     },
     {
      "band": "0.7-0.8",
      "n": 10,
-     "mean_conf_pct": 76.1,
-     "accuracy_pct": 100.0,
-     "gap": 23.9
+     "mean_conf_pct": 70.2,
+     "accuracy_pct": 80.0,
+     "gap": 9.8
     },
     {
      "band": "0.8-0.9",
-     "n": 6,
-     "mean_conf_pct": 82.2,
-     "accuracy_pct": 66.7,
-     "gap": 15.5
+     "n": 2,
+     "mean_conf_pct": 82.3,
+     "accuracy_pct": 0.0,
+     "gap": 82.3
     },
     {
      "band": "0.9-1.0",
-     "n": 49,
+     "n": 78,
      "mean_conf_pct": 100.0,
-     "accuracy_pct": 93.9,
-     "gap": 6.1
+     "accuracy_pct": 100.0,
+     "gap": 0.0
     }
    ],
-   "raw_worst_gap": 10.3,
-   "calibrated_worst_gap": 6.1,
-   "model_relations": 108,
-   "rules_f1": 29.9,
+   "raw_worst_gap": 2.2,
+   "calibrated_worst_gap": 0.0,
+   "model_relations": 102,
+   "rules_f1": 31.8,
    "verdict": {
     "says": "model alone, for reference (the setup uses model + rules)"
    }
@@ -4053,24 +3815,24 @@
   {
    "label": "troop_d \u00b7 vote:opus+argon either + rules",
    "kind": "model+rules",
-   "tp": 68,
-   "fp": 26,
-   "dup": 14,
+   "tp": 77,
+   "fp": 9,
+   "dup": 16,
    "required": 67,
-   "found": 57,
-   "precision_pct": 72.3,
-   "recall_pct": 85.1,
-   "f1": 78.2,
+   "found": 66,
+   "precision_pct": 89.5,
+   "recall_pct": 98.5,
+   "f1": 93.8,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 25,
-     "recall_pct": 80.6
+     "found": 30,
+     "recall_pct": 96.8
     },
     "interlock": {
      "key": 28,
-     "found": 24,
-     "recall_pct": 85.7
+     "found": 28,
+     "recall_pct": 100.0
     },
     "reset": {
      "key": 0,
@@ -4083,33 +3845,33 @@
      "recall_pct": 100.0
     }
    },
-   "relations": 108,
+   "relations": 102,
    "gaps": {
     "key": 16,
-    "found": 13
+    "found": 15
    },
    "conflicts": {
     "key": 2,
     "found": 2
    },
-   "usd_per_sequence": 0.1129,
-   "usd_per_1000": 5.225,
-   "seconds_per_sequence": 46.4,
+   "usd_per_sequence": 0.096,
+   "usd_per_1000": 4.7059,
+   "seconds_per_sequence": 49.8,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 10,
-    "usd": 0.5643,
-    "seconds": 232.0,
-    "logged": 0
+    "usd": 0.48,
+    "seconds": 248.8,
+    "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
      "tp": 38,
-     "fp": 5,
-     "dup": 12,
+     "fp": 1,
+     "dup": 11,
      "required": 36,
-     "found": 34,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -4118,8 +3880,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 18,
-       "answered": 35
+       "found": 20,
+       "answered": 31
       },
       "reset": {
        "key": 0,
@@ -4129,155 +3891,40 @@
       "mode": {
        "key": 3,
        "found": 3,
-       "answered": 5
+       "answered": 4
       }
      },
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 17
+      "said": 11
      },
      "conflicts": {
       "key": 2,
       "found": 2,
-      "said": 7
+      "said": 5
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LEAK-A requires AHU.CHWV-O"
-     ],
+     "missed": [],
      "false": [
-      "L AHU.CHWV-O requests unit:CWP",
-      "L AHU.SYS-RESET requires AHU.SF-C",
-      "C AHU.ECON-O requires AHU.MOA-O",
-      "L AHU.LEAK-A requires AHU.SF-C",
-      "M AHU.SF-C requires AHU.CHWV-O"
+      "K AHU.CHWV-O requests unit:CWP"
      ]
     },
     "vav-terminal-units": {
-     "tp": 7,
-     "fp": 10,
+     "tp": 12,
+     "fp": 0,
      "dup": 0,
      "required": 8,
-     "found": 6,
+     "found": 8,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 5,
+       "found": 7,
        "answered": 8
       },
       "interlock": {
        "key": 0,
        "found": 0,
        "answered": 2
-      },
-      "reset": {
-       "key": 0,
-       "found": 0,
-       "answered": 3
-      },
-      "mode": {
-       "key": 1,
-       "found": 1,
-       "answered": 4
-      }
-     },
-     "gaps": {
-      "key": 4,
-      "found": 4,
-      "said": 14
-     },
-     "conflicts": {
-      "key": 0,
-      "found": 0,
-      "said": 2
-     },
-     "missed": [
-      "G VAV.OCC-HTG-SP drives VAV.HTG-E",
-      "G VAV.ZN-T feedback VAV.HTG-E"
-     ],
-     "false": [
-      "D VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-E",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-O",
-      "F VAV.OCC-CLG-SP resets VAV.SAFLOW-SP",
-      "G VAV.ZN-T resets VAV.SAFLOW-SP",
-      "D VAV.UNOCC-CLG-SP drives VAV.DPR-O",
-      "D VAV.UNOCC-HTG-SP drives VAV.DPR-O",
-      "G VAV.OCC-HTG-SP resets VAV.SAFLOW-SP",
-      "G VAV.OCC-HTG-SP requires VAV.HTG-E"
-     ]
-    },
-    "fvav-terminal-units": {
-     "tp": 10,
-     "fp": 8,
-     "dup": 0,
-     "required": 9,
-     "found": 7,
-     "by_kind": {
-      "loop": {
-       "key": 7,
-       "found": 5,
-       "answered": 5
-      },
-      "interlock": {
-       "key": 1,
-       "found": 1,
-       "answered": 6
-      },
-      "reset": {
-       "key": 0,
-       "found": 0,
-       "answered": 2
-      },
-      "mode": {
-       "key": 1,
-       "found": 1,
-       "answered": 5
-      }
-     },
-     "gaps": {
-      "key": 3,
-      "found": 2,
-      "said": 7
-     },
-     "conflicts": {
-      "key": 0,
-      "found": 0,
-      "said": 2
-     },
-     "missed": [
-      "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
-      "G FVAV.ZN-T feedback FVAV.HTG-E"
-     ],
-     "false": [
-      "F FVAV.OCC-CLG-SP resets FVAV.SAFLOW-SP",
-      "F FVAV.ZN-T resets FVAV.SAFLOW-SP",
-      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
-      "G FVAV.OCC-HTG-SP requires FVAV.FAN-C",
-      "G FVAV.FAN-S requires FVAV.FAN-C",
-      "B FVAV.OCC-SCHEDULE switches FVAV.DPR-O",
-      "B FVAV.OCC-SCHEDULE switches FVAV.FAN-C",
-      "B FVAV.OCC-SCHEDULE switches FVAV.HTG-E"
-     ]
-    },
-    "chilled-water-system": {
-     "tp": 11,
-     "fp": 2,
-     "dup": 1,
-     "required": 12,
-     "found": 9,
-     "by_kind": {
-      "loop": {
-       "key": 3,
-       "found": 2,
-       "answered": 3
-      },
-      "interlock": {
-       "key": 6,
-       "found": 4,
-       "answered": 8
       },
       "reset": {
        "key": 0,
@@ -4285,29 +3932,113 @@
        "answered": 0
       },
       "mode": {
-       "key": 3,
-       "found": 3,
-       "answered": 3
+       "key": 1,
+       "found": 1,
+       "answered": 2
       }
      },
      "gaps": {
-      "key": 3,
-      "found": 1,
-      "said": 5
+      "key": 4,
+      "found": 3,
+      "said": 11
      },
      "conflicts": {
       "key": 0,
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
-     ],
+     "missed": [],
+     "false": []
+    },
+    "fvav-terminal-units": {
+     "tp": 12,
+     "fp": 3,
+     "dup": 0,
+     "required": 9,
+     "found": 9,
+     "by_kind": {
+      "loop": {
+       "key": 7,
+       "found": 7,
+       "answered": 9
+      },
+      "interlock": {
+       "key": 1,
+       "found": 1,
+       "answered": 4
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 1,
+       "found": 1,
+       "answered": 2
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 5
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 1
+     },
+     "missed": [],
      "false": [
-      "A CHW-PLANT.CW-F feedback CWP.O",
-      "A CWP.S requires CWP.C"
+      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
+      "G FVAV.OCC-HTG-SP drives FVAV.FAN-C",
+      "G FVAV.ZN-T feedback FVAV.FAN-C"
+     ]
+    },
+    "chilled-water-system": {
+     "tp": 13,
+     "fp": 4,
+     "dup": 4,
+     "required": 12,
+     "found": 12,
+     "by_kind": {
+      "loop": {
+       "key": 3,
+       "found": 3,
+       "answered": 4
+      },
+      "interlock": {
+       "key": 6,
+       "found": 6,
+       "answered": 14
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 6
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [],
+     "false": [
+      "A CWP.C requires CWP.O",
+      "A AHU.CHWV-O requires CWP.O",
+      "B CHW-PLANT.LAG-ON-SP requires CH.ISOV-C",
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
      ]
     },
     "exhaust-fans": {
@@ -4341,7 +4072,7 @@
      "gaps": {
       "key": 3,
       "found": 3,
-      "said": 6
+      "said": 7
      },
      "conflicts": {
       "key": 0,
@@ -4375,10 +4106,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 35,
-     "mean_conf_pct": 49.4,
-     "accuracy_pct": 54.3,
-     "gap": 4.9
+     "n": 23,
+     "mean_conf_pct": 48.3,
+     "accuracy_pct": 65.2,
+     "gap": 17.0
     },
     {
      "band": "0.6-0.7",
@@ -4396,105 +4127,105 @@
     },
     {
      "band": "0.8-0.9",
-     "n": 0,
-     "mean_conf_pct": null,
-     "accuracy_pct": null,
-     "gap": null
+     "n": 2,
+     "mean_conf_pct": 87.5,
+     "accuracy_pct": 100.0,
+     "gap": 12.5
     },
     {
      "band": "0.9-1.0",
-     "n": 72,
+     "n": 76,
      "mean_conf_pct": 97.8,
-     "accuracy_pct": 87.5,
-     "gap": 10.3
+     "accuracy_pct": 100.0,
+     "gap": 2.2
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 4,
+     "n": 2,
      "mean_conf_pct": 0.0,
-     "accuracy_pct": 0.0,
-     "gap": 0.0
+     "accuracy_pct": 50.0,
+     "gap": 50.0
     },
     {
      "band": "0.2-0.4",
-     "n": 2,
+     "n": 3,
      "mean_conf_pct": 33.3,
      "accuracy_pct": 0.0,
      "gap": 33.3
     },
     {
      "band": "0.4-0.6",
-     "n": 21,
-     "mean_conf_pct": 47.5,
-     "accuracy_pct": 81.0,
-     "gap": 33.4
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 16,
-     "mean_conf_pct": 65.5,
-     "accuracy_pct": 31.2,
-     "gap": 34.3
+     "n": 7,
+     "mean_conf_pct": 66.7,
+     "accuracy_pct": 85.7,
+     "gap": 19.0
     },
     {
      "band": "0.7-0.8",
      "n": 10,
-     "mean_conf_pct": 76.1,
-     "accuracy_pct": 100.0,
-     "gap": 23.9
+     "mean_conf_pct": 70.2,
+     "accuracy_pct": 80.0,
+     "gap": 9.8
     },
     {
      "band": "0.8-0.9",
-     "n": 6,
-     "mean_conf_pct": 82.2,
-     "accuracy_pct": 66.7,
-     "gap": 15.5
+     "n": 2,
+     "mean_conf_pct": 82.3,
+     "accuracy_pct": 0.0,
+     "gap": 82.3
     },
     {
      "band": "0.9-1.0",
-     "n": 49,
+     "n": 78,
      "mean_conf_pct": 100.0,
-     "accuracy_pct": 93.9,
-     "gap": 6.1
+     "accuracy_pct": 100.0,
+     "gap": 0.0
     }
    ],
-   "raw_worst_gap": 10.3,
-   "calibrated_worst_gap": 6.1,
-   "model_relations": 108,
-   "rules_f1": 29.9,
+   "raw_worst_gap": 2.2,
+   "calibrated_worst_gap": 0.0,
+   "model_relations": 102,
+   "rules_f1": 31.8,
    "verdict": {
-    "default_ok": false,
+    "default_ok": true,
     "checks": {
      "beats rules alone": true,
-     "calibrated within 5 points (bands of 30+)": false
+     "calibrated within 5 points (bands of 30+)": true
     },
     "budget_usd_per_1000": null,
-    "says": "not the default (fails: calibrated within 5 points (bands of 30+))"
+    "says": "may be the default"
    }
   },
   {
    "label": "troop_d \u00b7 vote:argon+hydrogen",
    "kind": "model",
-   "tp": 54,
-   "fp": 6,
-   "dup": 8,
+   "tp": 70,
+   "fp": 1,
+   "dup": 13,
    "required": 67,
-   "found": 53,
-   "precision_pct": 90.0,
-   "recall_pct": 79.1,
-   "f1": 84.2,
+   "found": 64,
+   "precision_pct": 98.6,
+   "recall_pct": 95.5,
+   "f1": 97.0,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 25,
-     "recall_pct": 80.6
+     "found": 30,
+     "recall_pct": 96.8
     },
     "interlock": {
      "key": 28,
-     "found": 21,
-     "recall_pct": 75.0
+     "found": 26,
+     "recall_pct": 92.9
     },
     "reset": {
      "key": 0,
@@ -4503,37 +4234,37 @@
     },
     "mode": {
      "key": 8,
-     "found": 7,
-     "recall_pct": 87.5
+     "found": 8,
+     "recall_pct": 100.0
     }
    },
-   "relations": 68,
+   "relations": 84,
    "gaps": {
     "key": 16,
-    "found": 13
+    "found": 10
    },
    "conflicts": {
     "key": 2,
-    "found": 2
+    "found": 1
    },
-   "usd_per_sequence": 0.0826,
-   "usd_per_1000": 6.0721,
-   "seconds_per_sequence": 56.2,
+   "usd_per_sequence": 0.0716,
+   "usd_per_1000": 4.2595,
+   "seconds_per_sequence": 58.5,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 10,
-    "usd": 0.4129,
-    "seconds": 281.1,
+    "usd": 0.3578,
+    "seconds": 292.5,
     "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 33,
+     "tp": 38,
      "fp": 0,
-     "dup": 8,
+     "dup": 11,
      "required": 36,
-     "found": 32,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -4542,8 +4273,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 16,
-       "answered": 22
+       "found": 20,
+       "answered": 30
       },
       "reset": {
        "key": 0,
@@ -4558,33 +4289,28 @@
      },
      "gaps": {
       "key": 3,
-      "found": 3,
-      "said": 11
+      "found": 2,
+      "said": 7
      },
      "conflicts": {
       "key": 2,
-      "found": 2,
-      "said": 5
+      "found": 1,
+      "said": 3
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LEAK-A requires AHU.CHWV-O",
-      "M AHU.SF-C requires AHU.SF-O",
-      "M AHU.EF1-C requires AHU.EF1-O"
-     ],
+     "missed": [],
      "false": []
     },
     "vav-terminal-units": {
-     "tp": 5,
-     "fp": 2,
+     "tp": 10,
+     "fp": 0,
      "dup": 0,
      "required": 8,
-     "found": 5,
+     "found": 8,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 5,
-       "answered": 6
+       "found": 7,
+       "answered": 8
       },
       "interlock": {
        "key": 0,
@@ -4598,41 +4324,34 @@
       },
       "mode": {
        "key": 1,
-       "found": 0,
-       "answered": 1
+       "found": 1,
+       "answered": 2
       }
      },
      "gaps": {
       "key": 4,
-      "found": 4,
-      "said": 11
+      "found": 3,
+      "said": 9
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
-     "missed": [
-      "G VAV.OCC-HTG-SP drives VAV.HTG-E",
-      "G VAV.ZN-T feedback VAV.HTG-E",
-      "D VAV.OCC-SCHEDULE switches VAV.SAFLOW-SP"
-     ],
-     "false": [
-      "B VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O"
-     ]
+     "missed": [],
+     "false": []
     },
     "fvav-terminal-units": {
-     "tp": 6,
-     "fp": 3,
+     "tp": 9,
+     "fp": 0,
      "dup": 0,
      "required": 9,
-     "found": 6,
+     "found": 8,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 5,
-       "answered": 5
+       "found": 7,
+       "answered": 7
       },
       "interlock": {
        "key": 1,
@@ -4647,46 +4366,40 @@
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 4
+       "answered": 2
       }
      },
      "gaps": {
       "key": 3,
       "found": 2,
-      "said": 4
+      "said": 3
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
      "missed": [
-      "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
-      "G FVAV.ZN-T feedback FVAV.HTG-E",
       "G FVAV.HTG-E requires FVAV.FAN-C"
      ],
-     "false": [
-      "B FVAV.OCC-SCHEDULE switches FVAV.DPR-O",
-      "B FVAV.OCC-SCHEDULE switches FVAV.FAN-C",
-      "B FVAV.OCC-SCHEDULE switches FVAV.HTG-E"
-     ]
+     "false": []
     },
     "chilled-water-system": {
-     "tp": 9,
+     "tp": 13,
      "fp": 1,
-     "dup": 0,
+     "dup": 2,
      "required": 12,
-     "found": 9,
+     "found": 12,
      "by_kind": {
       "loop": {
        "key": 3,
-       "found": 2,
+       "found": 3,
        "answered": 3
       },
       "interlock": {
        "key": 6,
-       "found": 4,
-       "answered": 4
+       "found": 6,
+       "answered": 10
       },
       "reset": {
        "key": 0,
@@ -4702,28 +4415,24 @@
      "gaps": {
       "key": 3,
       "found": 2,
-      "said": 4
+      "said": 3
      },
      "conflicts": {
       "key": 0,
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
-     ],
+     "missed": [],
      "false": [
-      "A CHW-PLANT.CW-F feedback CWP.O"
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
      ]
     },
     "exhaust-fans": {
-     "tp": 1,
+     "tp": 0,
      "fp": 0,
      "dup": 0,
      "required": 2,
-     "found": 1,
+     "found": 0,
      "by_kind": {
       "loop": {
        "key": 1,
@@ -4732,8 +4441,8 @@
       },
       "interlock": {
        "key": 1,
-       "found": 1,
-       "answered": 1
+       "found": 0,
+       "answered": 0
       },
       "reset": {
        "key": 0,
@@ -4748,8 +4457,8 @@
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 4
+      "found": 1,
+      "said": 2
      },
      "conflicts": {
       "key": 0,
@@ -4757,7 +4466,8 @@
       "said": 0
      },
      "missed": [
-      "A EF-LAB.P feedback EF-LAB.BYP-O"
+      "A EF-LAB.P feedback EF-LAB.BYP-O",
+      "B AHU.SF-C requires EF-RR.C"
      ],
      "false": []
     }
@@ -4809,10 +4519,10 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 68,
-     "mean_conf_pct": 99.5,
-     "accuracy_pct": 91.2,
-     "gap": 8.4
+     "n": 84,
+     "mean_conf_pct": 99.3,
+     "accuracy_pct": 98.8,
+     "gap": 0.5
     }
    ],
    "calibrated": [
@@ -4825,51 +4535,51 @@
     },
     {
      "band": "0.2-0.4",
-     "n": 2,
-     "mean_conf_pct": 33.3,
-     "accuracy_pct": 100.0,
-     "gap": 66.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.4-0.6",
-     "n": 6,
-     "mean_conf_pct": 52.8,
-     "accuracy_pct": 83.3,
-     "gap": 30.6
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 1,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 0.0,
-     "gap": 66.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
-     "n": 3,
-     "mean_conf_pct": 77.8,
-     "accuracy_pct": 0.0,
-     "gap": 77.8
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
-     "n": 5,
-     "mean_conf_pct": 85.7,
-     "accuracy_pct": 100.0,
-     "gap": 14.3
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.9-1.0",
-     "n": 51,
-     "mean_conf_pct": 99.0,
-     "accuracy_pct": 98.0,
-     "gap": 1.0
+     "n": 84,
+     "mean_conf_pct": 98.7,
+     "accuracy_pct": 98.8,
+     "gap": 0.1
     }
    ],
-   "raw_worst_gap": 8.4,
-   "calibrated_worst_gap": 1.0,
-   "model_relations": 68,
-   "rules_f1": 29.9,
+   "raw_worst_gap": 0.5,
+   "calibrated_worst_gap": 0.1,
+   "model_relations": 84,
+   "rules_f1": 31.8,
    "verdict": {
     "says": "model alone, for reference (the setup uses model + rules)"
    }
@@ -4877,24 +4587,24 @@
   {
    "label": "troop_d \u00b7 vote:argon+hydrogen + rules",
    "kind": "model+rules",
-   "tp": 54,
-   "fp": 6,
-   "dup": 8,
+   "tp": 71,
+   "fp": 1,
+   "dup": 13,
    "required": 67,
-   "found": 53,
-   "precision_pct": 90.0,
-   "recall_pct": 79.1,
-   "f1": 84.2,
+   "found": 65,
+   "precision_pct": 98.6,
+   "recall_pct": 97.0,
+   "f1": 97.8,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 25,
-     "recall_pct": 80.6
+     "found": 30,
+     "recall_pct": 96.8
     },
     "interlock": {
      "key": 28,
-     "found": 21,
-     "recall_pct": 75.0
+     "found": 27,
+     "recall_pct": 96.4
     },
     "reset": {
      "key": 0,
@@ -4903,37 +4613,37 @@
     },
     "mode": {
      "key": 8,
-     "found": 7,
-     "recall_pct": 87.5
+     "found": 8,
+     "recall_pct": 100.0
     }
    },
-   "relations": 68,
+   "relations": 85,
    "gaps": {
     "key": 16,
-    "found": 13
+    "found": 10
    },
    "conflicts": {
     "key": 2,
-    "found": 2
+    "found": 1
    },
-   "usd_per_sequence": 0.0826,
-   "usd_per_1000": 6.0721,
-   "seconds_per_sequence": 56.2,
+   "usd_per_sequence": 0.0716,
+   "usd_per_1000": 4.2094,
+   "seconds_per_sequence": 58.5,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 10,
-    "usd": 0.4129,
-    "seconds": 281.1,
+    "usd": 0.3578,
+    "seconds": 292.5,
     "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 33,
+     "tp": 38,
      "fp": 0,
-     "dup": 8,
+     "dup": 11,
      "required": 36,
-     "found": 32,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
@@ -4942,8 +4652,8 @@
       },
       "interlock": {
        "key": 20,
-       "found": 16,
-       "answered": 22
+       "found": 20,
+       "answered": 30
       },
       "reset": {
        "key": 0,
@@ -4958,33 +4668,28 @@
      },
      "gaps": {
       "key": 3,
-      "found": 3,
-      "said": 11
+      "found": 2,
+      "said": 7
      },
      "conflicts": {
       "key": 2,
-      "found": 2,
-      "said": 5
+      "found": 1,
+      "said": 3
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LEAK-A requires AHU.CHWV-O",
-      "M AHU.SF-C requires AHU.SF-O",
-      "M AHU.EF1-C requires AHU.EF1-O"
-     ],
+     "missed": [],
      "false": []
     },
     "vav-terminal-units": {
-     "tp": 5,
-     "fp": 2,
+     "tp": 10,
+     "fp": 0,
      "dup": 0,
      "required": 8,
-     "found": 5,
+     "found": 8,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 5,
-       "answered": 6
+       "found": 7,
+       "answered": 8
       },
       "interlock": {
        "key": 0,
@@ -4998,41 +4703,34 @@
       },
       "mode": {
        "key": 1,
-       "found": 0,
-       "answered": 1
+       "found": 1,
+       "answered": 2
       }
      },
      "gaps": {
       "key": 4,
-      "found": 4,
-      "said": 11
+      "found": 3,
+      "said": 9
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
-     "missed": [
-      "G VAV.OCC-HTG-SP drives VAV.HTG-E",
-      "G VAV.ZN-T feedback VAV.HTG-E",
-      "D VAV.OCC-SCHEDULE switches VAV.SAFLOW-SP"
-     ],
-     "false": [
-      "B VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O"
-     ]
+     "missed": [],
+     "false": []
     },
     "fvav-terminal-units": {
-     "tp": 6,
-     "fp": 3,
+     "tp": 9,
+     "fp": 0,
      "dup": 0,
      "required": 9,
-     "found": 6,
+     "found": 8,
      "by_kind": {
       "loop": {
        "key": 7,
-       "found": 5,
-       "answered": 5
+       "found": 7,
+       "answered": 7
       },
       "interlock": {
        "key": 1,
@@ -5047,46 +4745,40 @@
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 4
+       "answered": 2
       }
      },
      "gaps": {
       "key": 3,
       "found": 2,
-      "said": 4
+      "said": 3
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
      "missed": [
-      "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
-      "G FVAV.ZN-T feedback FVAV.HTG-E",
       "G FVAV.HTG-E requires FVAV.FAN-C"
      ],
-     "false": [
-      "B FVAV.OCC-SCHEDULE switches FVAV.DPR-O",
-      "B FVAV.OCC-SCHEDULE switches FVAV.FAN-C",
-      "B FVAV.OCC-SCHEDULE switches FVAV.HTG-E"
-     ]
+     "false": []
     },
     "chilled-water-system": {
-     "tp": 9,
+     "tp": 13,
      "fp": 1,
-     "dup": 0,
+     "dup": 2,
      "required": 12,
-     "found": 9,
+     "found": 12,
      "by_kind": {
       "loop": {
        "key": 3,
-       "found": 2,
+       "found": 3,
        "answered": 3
       },
       "interlock": {
        "key": 6,
-       "found": 4,
-       "answered": 4
+       "found": 6,
+       "answered": 10
       },
       "reset": {
        "key": 0,
@@ -5102,20 +4794,16 @@
      "gaps": {
       "key": 3,
       "found": 2,
-      "said": 4
+      "said": 3
      },
      "conflicts": {
       "key": 0,
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
-     ],
+     "missed": [],
      "false": [
-      "A CHW-PLANT.CW-F feedback CWP.O"
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
      ]
     },
     "exhaust-fans": {
@@ -5148,8 +4836,8 @@
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 4
+      "found": 1,
+      "said": 2
      },
      "conflicts": {
       "key": 0,
@@ -5209,10 +4897,10 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 68,
-     "mean_conf_pct": 99.5,
-     "accuracy_pct": 91.2,
-     "gap": 8.4
+     "n": 84,
+     "mean_conf_pct": 99.3,
+     "accuracy_pct": 98.8,
+     "gap": 0.5
     }
    ],
    "calibrated": [
@@ -5225,51 +4913,51 @@
     },
     {
      "band": "0.2-0.4",
-     "n": 2,
-     "mean_conf_pct": 33.3,
-     "accuracy_pct": 100.0,
-     "gap": 66.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.4-0.6",
-     "n": 6,
-     "mean_conf_pct": 52.8,
-     "accuracy_pct": 83.3,
-     "gap": 30.6
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 1,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 0.0,
-     "gap": 66.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.7-0.8",
-     "n": 3,
-     "mean_conf_pct": 77.8,
-     "accuracy_pct": 0.0,
-     "gap": 77.8
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
-     "n": 5,
-     "mean_conf_pct": 85.7,
-     "accuracy_pct": 100.0,
-     "gap": 14.3
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.9-1.0",
-     "n": 51,
-     "mean_conf_pct": 99.0,
-     "accuracy_pct": 98.0,
-     "gap": 1.0
+     "n": 84,
+     "mean_conf_pct": 98.7,
+     "accuracy_pct": 98.8,
+     "gap": 0.1
     }
    ],
-   "raw_worst_gap": 8.4,
-   "calibrated_worst_gap": 1.0,
-   "model_relations": 68,
-   "rules_f1": 29.9,
+   "raw_worst_gap": 0.5,
+   "calibrated_worst_gap": 0.1,
+   "model_relations": 84,
+   "rules_f1": 31.8,
    "verdict": {
     "default_ok": true,
     "checks": {
@@ -5283,24 +4971,24 @@
   {
    "label": "troop_d \u00b7 vote:argon+hydrogen either",
    "kind": "model",
-   "tp": 72,
-   "fp": 29,
-   "dup": 13,
+   "tp": 76,
+   "fp": 5,
+   "dup": 15,
    "required": 67,
-   "found": 61,
-   "precision_pct": 71.3,
-   "recall_pct": 91.0,
-   "f1": 80.0,
+   "found": 66,
+   "precision_pct": 93.8,
+   "recall_pct": 98.5,
+   "f1": 96.1,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 29,
-     "recall_pct": 93.5
+     "found": 30,
+     "recall_pct": 96.8
     },
     "interlock": {
      "key": 28,
-     "found": 24,
-     "recall_pct": 85.7
+     "found": 28,
+     "recall_pct": 100.0
     },
     "reset": {
      "key": 0,
@@ -5313,43 +5001,43 @@
      "recall_pct": 100.0
     }
    },
-   "relations": 114,
+   "relations": 96,
    "gaps": {
     "key": 16,
-    "found": 13
+    "found": 10
    },
    "conflicts": {
     "key": 2,
-    "found": 2
+    "found": 1
    },
-   "usd_per_sequence": 0.0826,
-   "usd_per_1000": 3.6219,
-   "seconds_per_sequence": 56.2,
+   "usd_per_sequence": 0.0716,
+   "usd_per_1000": 3.7271,
+   "seconds_per_sequence": 58.5,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 10,
-    "usd": 0.4129,
-    "seconds": 281.1,
+    "usd": 0.3578,
+    "seconds": 292.5,
     "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 38,
-     "fp": 5,
-     "dup": 12,
+     "tp": 39,
+     "fp": 0,
+     "dup": 11,
      "required": 36,
-     "found": 34,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
        "found": 13,
-       "answered": 16
+       "answered": 15
       },
       "interlock": {
        "key": 20,
-       "found": 18,
-       "answered": 34
+       "found": 20,
+       "answered": 30
       },
       "reset": {
        "key": 0,
@@ -5364,29 +5052,20 @@
      },
      "gaps": {
       "key": 3,
-      "found": 3,
-      "said": 11
+      "found": 2,
+      "said": 7
      },
      "conflicts": {
       "key": 2,
-      "found": 2,
-      "said": 5
+      "found": 1,
+      "said": 3
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LEAK-A requires AHU.CHWV-O"
-     ],
-     "false": [
-      "C AHU.ECON-O requires AHU.MOA-O",
-      "L AHU.SYS-RESET requires AHU.SF-C",
-      "L AHU.LEAK-A requires AHU.SF-C",
-      "M AHU.SF-C requires AHU.CHWV-O",
-      "G AHU.MA-SP drives AHU.ECON-O"
-     ]
+     "missed": [],
+     "false": []
     },
     "vav-terminal-units": {
-     "tp": 10,
-     "fp": 13,
+     "tp": 11,
+     "fp": 0,
      "dup": 0,
      "required": 8,
      "found": 8,
@@ -5394,54 +5073,40 @@
       "loop": {
        "key": 7,
        "found": 7,
-       "answered": 10
+       "answered": 8
       },
       "interlock": {
        "key": 0,
        "found": 0,
-       "answered": 5
+       "answered": 1
       },
       "reset": {
        "key": 0,
        "found": 0,
-       "answered": 3
+       "answered": 0
       },
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 5
+       "answered": 2
       }
      },
      "gaps": {
       "key": 4,
-      "found": 4,
-      "said": 12
+      "found": 3,
+      "said": 9
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
      "missed": [],
-     "false": [
-      "B VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-E",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-O",
-      "F VAV.OCC-CLG-SP resets VAV.SAFLOW-SP",
-      "G VAV.ZN-T resets VAV.SAFLOW-SP",
-      "D VAV.UNOCC-CLG-SP drives VAV.DPR-O",
-      "D VAV.UNOCC-HTG-SP drives VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O",
-      "G VAV.OCC-HTG-SP resets VAV.SAFLOW-SP",
-      "G VAV.OCC-HTG-SP requires VAV.HTG-E",
-      "D VAV.OCC-SCHEDULE switches AHU.MOA-O",
-      "F VAV.OCC-SCHEDULE requires VAV.DPR-O",
-      "G VAV.OCC-SCHEDULE requires VAV.HTG-E"
-     ]
+     "false": []
     },
     "fvav-terminal-units": {
      "tp": 11,
-     "fp": 9,
+     "fp": 2,
      "dup": 0,
      "required": 9,
      "found": 9,
@@ -5454,58 +5119,51 @@
       "interlock": {
        "key": 1,
        "found": 1,
-       "answered": 4
+       "answered": 2
       },
       "reset": {
        "key": 0,
        "found": 0,
-       "answered": 2
+       "answered": 0
       },
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 5
+       "answered": 2
       }
      },
      "gaps": {
       "key": 3,
       "found": 2,
-      "said": 4
+      "said": 3
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
      "missed": [],
      "false": [
-      "B FVAV.OCC-SCHEDULE switches FVAV.DPR-O",
-      "B FVAV.OCC-SCHEDULE switches FVAV.FAN-C",
-      "B FVAV.OCC-SCHEDULE switches FVAV.HTG-E",
-      "F FVAV.OCC-CLG-SP resets FVAV.SAFLOW-SP",
-      "F FVAV.ZN-T resets FVAV.SAFLOW-SP",
-      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
-      "G FVAV.OCC-HTG-SP requires FVAV.FAN-C",
       "G FVAV.OCC-HTG-SP drives FVAV.FAN-C",
       "G FVAV.ZN-T feedback FVAV.FAN-C"
      ]
     },
     "chilled-water-system": {
-     "tp": 11,
-     "fp": 2,
-     "dup": 1,
+     "tp": 13,
+     "fp": 3,
+     "dup": 3,
      "required": 12,
-     "found": 9,
+     "found": 12,
      "by_kind": {
       "loop": {
        "key": 3,
-       "found": 2,
-       "answered": 3
+       "found": 3,
+       "answered": 4
       },
       "interlock": {
        "key": 6,
-       "found": 4,
-       "answered": 8
+       "found": 6,
+       "answered": 12
       },
       "reset": {
        "key": 0,
@@ -5521,27 +5179,24 @@
      "gaps": {
       "key": 3,
       "found": 2,
-      "said": 4
+      "said": 3
      },
      "conflicts": {
       "key": 0,
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
-     ],
+     "missed": [],
      "false": [
-      "A CWP.S requires CWP.C",
-      "A CHW-PLANT.CW-F feedback CWP.O"
+      "A AHU.CHWV-O requires CWP.O",
+      "B CHW-PLANT.LAG-ON-SP requires CH.ISOV-C",
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
      ]
     },
     "exhaust-fans": {
      "tp": 2,
      "fp": 0,
-     "dup": 0,
+     "dup": 1,
      "required": 2,
      "found": 1,
      "by_kind": {
@@ -5553,7 +5208,7 @@
       "interlock": {
        "key": 1,
        "found": 1,
-       "answered": 2
+       "answered": 3
       },
       "reset": {
        "key": 0,
@@ -5568,8 +5223,8 @@
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 4
+      "found": 1,
+      "said": 2
      },
      "conflicts": {
       "key": 0,
@@ -5601,10 +5256,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 46,
-     "mean_conf_pct": 49.8,
-     "accuracy_pct": 50.0,
-     "gap": 0.2
+     "n": 12,
+     "mean_conf_pct": 50.0,
+     "accuracy_pct": 66.7,
+     "gap": 16.7
     },
     {
      "band": "0.6-0.7",
@@ -5629,10 +5284,10 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 68,
-     "mean_conf_pct": 99.5,
-     "accuracy_pct": 91.2,
-     "gap": 8.4
+     "n": 84,
+     "mean_conf_pct": 99.3,
+     "accuracy_pct": 98.8,
+     "gap": 0.5
     }
    ],
    "calibrated": [
@@ -5645,51 +5300,51 @@
     },
     {
      "band": "0.2-0.4",
-     "n": 17,
-     "mean_conf_pct": 38.1,
-     "accuracy_pct": 76.5,
-     "gap": 38.4
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.4-0.6",
-     "n": 37,
-     "mean_conf_pct": 55.6,
-     "accuracy_pct": 45.9,
-     "gap": 9.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 1,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 0.0,
-     "gap": 66.7
+     "n": 6,
+     "mean_conf_pct": 61.7,
+     "accuracy_pct": 83.3,
+     "gap": 21.7
     },
     {
      "band": "0.7-0.8",
-     "n": 3,
-     "mean_conf_pct": 77.8,
-     "accuracy_pct": 0.0,
-     "gap": 77.8
+     "n": 6,
+     "mean_conf_pct": 71.6,
+     "accuracy_pct": 50.0,
+     "gap": 21.6
     },
     {
      "band": "0.8-0.9",
-     "n": 5,
-     "mean_conf_pct": 85.7,
-     "accuracy_pct": 100.0,
-     "gap": 14.3
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.9-1.0",
-     "n": 51,
-     "mean_conf_pct": 99.0,
-     "accuracy_pct": 98.0,
-     "gap": 1.0
+     "n": 84,
+     "mean_conf_pct": 98.7,
+     "accuracy_pct": 98.8,
+     "gap": 0.1
     }
    ],
-   "raw_worst_gap": 8.4,
-   "calibrated_worst_gap": 9.7,
-   "model_relations": 114,
-   "rules_f1": 29.9,
+   "raw_worst_gap": 0.5,
+   "calibrated_worst_gap": 0.1,
+   "model_relations": 96,
+   "rules_f1": 31.8,
    "verdict": {
     "says": "model alone, for reference (the setup uses model + rules)"
    }
@@ -5697,24 +5352,24 @@
   {
    "label": "troop_d \u00b7 vote:argon+hydrogen either + rules",
    "kind": "model+rules",
-   "tp": 72,
-   "fp": 29,
-   "dup": 13,
+   "tp": 76,
+   "fp": 5,
+   "dup": 15,
    "required": 67,
-   "found": 61,
-   "precision_pct": 71.3,
-   "recall_pct": 91.0,
-   "f1": 80.0,
+   "found": 66,
+   "precision_pct": 93.8,
+   "recall_pct": 98.5,
+   "f1": 96.1,
    "by_kind": {
     "loop": {
      "key": 31,
-     "found": 29,
-     "recall_pct": 93.5
+     "found": 30,
+     "recall_pct": 96.8
     },
     "interlock": {
      "key": 28,
-     "found": 24,
-     "recall_pct": 85.7
+     "found": 28,
+     "recall_pct": 100.0
     },
     "reset": {
      "key": 0,
@@ -5727,43 +5382,43 @@
      "recall_pct": 100.0
     }
    },
-   "relations": 114,
+   "relations": 96,
    "gaps": {
     "key": 16,
-    "found": 13
+    "found": 10
    },
    "conflicts": {
     "key": 2,
-    "found": 2
+    "found": 1
    },
-   "usd_per_sequence": 0.0826,
-   "usd_per_1000": 3.6219,
-   "seconds_per_sequence": 56.2,
+   "usd_per_sequence": 0.0716,
+   "usd_per_1000": 3.7271,
+   "seconds_per_sequence": 58.5,
    "cost": {
     "sequences": 5,
     "failed": 0,
     "calls": 10,
-    "usd": 0.4129,
-    "seconds": 281.1,
+    "usd": 0.3578,
+    "seconds": 292.5,
     "logged": 5
    },
    "per_sequence": {
     "air-handling-unit": {
-     "tp": 38,
-     "fp": 5,
-     "dup": 12,
+     "tp": 39,
+     "fp": 0,
+     "dup": 11,
      "required": 36,
-     "found": 34,
+     "found": 36,
      "by_kind": {
       "loop": {
        "key": 13,
        "found": 13,
-       "answered": 16
+       "answered": 15
       },
       "interlock": {
        "key": 20,
-       "found": 18,
-       "answered": 34
+       "found": 20,
+       "answered": 30
       },
       "reset": {
        "key": 0,
@@ -5778,29 +5433,20 @@
      },
      "gaps": {
       "key": 3,
-      "found": 3,
-      "said": 11
+      "found": 2,
+      "said": 7
      },
      "conflicts": {
       "key": 2,
-      "found": 2,
-      "said": 5
+      "found": 1,
+      "said": 3
      },
-     "missed": [
-      "G AHU.OA-H requires AHU.ECON-O",
-      "L AHU.LEAK-A requires AHU.CHWV-O"
-     ],
-     "false": [
-      "C AHU.ECON-O requires AHU.MOA-O",
-      "L AHU.SYS-RESET requires AHU.SF-C",
-      "L AHU.LEAK-A requires AHU.SF-C",
-      "M AHU.SF-C requires AHU.CHWV-O",
-      "G AHU.MA-SP drives AHU.ECON-O"
-     ]
+     "missed": [],
+     "false": []
     },
     "vav-terminal-units": {
-     "tp": 10,
-     "fp": 13,
+     "tp": 11,
+     "fp": 0,
      "dup": 0,
      "required": 8,
      "found": 8,
@@ -5808,54 +5454,40 @@
       "loop": {
        "key": 7,
        "found": 7,
-       "answered": 10
+       "answered": 8
       },
       "interlock": {
        "key": 0,
        "found": 0,
-       "answered": 5
+       "answered": 1
       },
       "reset": {
        "key": 0,
        "found": 0,
-       "answered": 3
+       "answered": 0
       },
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 5
+       "answered": 2
       }
      },
      "gaps": {
       "key": 4,
-      "found": 4,
-      "said": 12
+      "found": 3,
+      "said": 9
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
      "missed": [],
-     "false": [
-      "B VAV.OCC-SCHEDULE switches VAV.DPR-O",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-E",
-      "B VAV.OCC-SCHEDULE switches VAV.HTG-O",
-      "F VAV.OCC-CLG-SP resets VAV.SAFLOW-SP",
-      "G VAV.ZN-T resets VAV.SAFLOW-SP",
-      "D VAV.UNOCC-CLG-SP drives VAV.DPR-O",
-      "D VAV.UNOCC-HTG-SP drives VAV.DPR-O",
-      "G VAV.OCC-HTG-SP drives VAV.DPR-O",
-      "G VAV.OCC-HTG-SP resets VAV.SAFLOW-SP",
-      "G VAV.OCC-HTG-SP requires VAV.HTG-E",
-      "D VAV.OCC-SCHEDULE switches AHU.MOA-O",
-      "F VAV.OCC-SCHEDULE requires VAV.DPR-O",
-      "G VAV.OCC-SCHEDULE requires VAV.HTG-E"
-     ]
+     "false": []
     },
     "fvav-terminal-units": {
      "tp": 11,
-     "fp": 9,
+     "fp": 2,
      "dup": 0,
      "required": 9,
      "found": 9,
@@ -5868,58 +5500,51 @@
       "interlock": {
        "key": 1,
        "found": 1,
-       "answered": 4
+       "answered": 2
       },
       "reset": {
        "key": 0,
        "found": 0,
-       "answered": 2
+       "answered": 0
       },
       "mode": {
        "key": 1,
        "found": 1,
-       "answered": 5
+       "answered": 2
       }
      },
      "gaps": {
       "key": 3,
       "found": 2,
-      "said": 4
+      "said": 3
      },
      "conflicts": {
       "key": 0,
       "found": 0,
-      "said": 1
+      "said": 0
      },
      "missed": [],
      "false": [
-      "B FVAV.OCC-SCHEDULE switches FVAV.DPR-O",
-      "B FVAV.OCC-SCHEDULE switches FVAV.FAN-C",
-      "B FVAV.OCC-SCHEDULE switches FVAV.HTG-E",
-      "F FVAV.OCC-CLG-SP resets FVAV.SAFLOW-SP",
-      "F FVAV.ZN-T resets FVAV.SAFLOW-SP",
-      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E",
-      "G FVAV.OCC-HTG-SP requires FVAV.FAN-C",
       "G FVAV.OCC-HTG-SP drives FVAV.FAN-C",
       "G FVAV.ZN-T feedback FVAV.FAN-C"
      ]
     },
     "chilled-water-system": {
-     "tp": 11,
-     "fp": 2,
-     "dup": 1,
+     "tp": 13,
+     "fp": 3,
+     "dup": 3,
      "required": 12,
-     "found": 9,
+     "found": 12,
      "by_kind": {
       "loop": {
        "key": 3,
-       "found": 2,
-       "answered": 3
+       "found": 3,
+       "answered": 4
       },
       "interlock": {
        "key": 6,
-       "found": 4,
-       "answered": 8
+       "found": 6,
+       "answered": 12
       },
       "reset": {
        "key": 0,
@@ -5935,27 +5560,24 @@
      "gaps": {
       "key": 3,
       "found": 2,
-      "said": 4
+      "said": 3
      },
      "conflicts": {
       "key": 0,
       "found": 0,
       "said": 0
      },
-     "missed": [
-      "A AHU.CHWR-T feedback CWP.O",
-      "A AHU.LT-A requests/requires CWP.C",
-      "B CHW-PLANT.CW-F feedback/requires CH.ISOV-C"
-     ],
+     "missed": [],
      "false": [
-      "A CWP.S requires CWP.C",
-      "A CHW-PLANT.CW-F feedback CWP.O"
+      "A AHU.CHWV-O requires CWP.O",
+      "B CHW-PLANT.LAG-ON-SP requires CH.ISOV-C",
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
      ]
     },
     "exhaust-fans": {
      "tp": 2,
      "fp": 0,
-     "dup": 0,
+     "dup": 1,
      "required": 2,
      "found": 1,
      "by_kind": {
@@ -5967,7 +5589,7 @@
       "interlock": {
        "key": 1,
        "found": 1,
-       "answered": 2
+       "answered": 3
       },
       "reset": {
        "key": 0,
@@ -5982,8 +5604,8 @@
      },
      "gaps": {
       "key": 3,
-      "found": 2,
-      "said": 4
+      "found": 1,
+      "said": 2
      },
      "conflicts": {
       "key": 0,
@@ -6015,10 +5637,10 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 46,
-     "mean_conf_pct": 49.8,
-     "accuracy_pct": 50.0,
-     "gap": 0.2
+     "n": 12,
+     "mean_conf_pct": 50.0,
+     "accuracy_pct": 66.7,
+     "gap": 16.7
     },
     {
      "band": "0.6-0.7",
@@ -6043,10 +5665,10 @@
     },
     {
      "band": "0.9-1.0",
-     "n": 68,
-     "mean_conf_pct": 99.5,
-     "accuracy_pct": 91.2,
-     "gap": 8.4
+     "n": 84,
+     "mean_conf_pct": 99.3,
+     "accuracy_pct": 98.8,
+     "gap": 0.5
     }
    ],
    "calibrated": [
@@ -6059,68 +5681,1605 @@
     },
     {
      "band": "0.2-0.4",
-     "n": 17,
-     "mean_conf_pct": 38.1,
-     "accuracy_pct": 76.5,
-     "gap": 38.4
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.4-0.6",
-     "n": 37,
-     "mean_conf_pct": 55.6,
-     "accuracy_pct": 45.9,
-     "gap": 9.7
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.6-0.7",
-     "n": 1,
-     "mean_conf_pct": 66.7,
-     "accuracy_pct": 0.0,
-     "gap": 66.7
+     "n": 6,
+     "mean_conf_pct": 61.7,
+     "accuracy_pct": 83.3,
+     "gap": 21.7
     },
     {
      "band": "0.7-0.8",
-     "n": 3,
-     "mean_conf_pct": 77.8,
-     "accuracy_pct": 0.0,
-     "gap": 77.8
+     "n": 6,
+     "mean_conf_pct": 71.6,
+     "accuracy_pct": 50.0,
+     "gap": 21.6
     },
     {
      "band": "0.8-0.9",
-     "n": 5,
-     "mean_conf_pct": 85.7,
-     "accuracy_pct": 100.0,
-     "gap": 14.3
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.9-1.0",
-     "n": 51,
-     "mean_conf_pct": 99.0,
-     "accuracy_pct": 98.0,
-     "gap": 1.0
+     "n": 84,
+     "mean_conf_pct": 98.7,
+     "accuracy_pct": 98.8,
+     "gap": 0.1
     }
    ],
-   "raw_worst_gap": 8.4,
-   "calibrated_worst_gap": 9.7,
-   "model_relations": 114,
-   "rules_f1": 29.9,
+   "raw_worst_gap": 0.5,
+   "calibrated_worst_gap": 0.1,
+   "model_relations": 96,
+   "rules_f1": 31.8,
    "verdict": {
-    "default_ok": false,
+    "default_ok": true,
     "checks": {
      "beats rules alone": true,
-     "calibrated within 5 points (bands of 30+)": false
+     "calibrated within 5 points (bands of 30+)": true
     },
     "budget_usd_per_1000": null,
-    "says": "not the default (fails: calibrated within 5 points (bands of 30+))"
+    "says": "may be the default"
+   }
+  },
+  {
+   "label": "troop_d \u00b7 vote:opus+hydrogen",
+   "kind": "model",
+   "tp": 66,
+   "fp": 0,
+   "dup": 10,
+   "required": 67,
+   "found": 61,
+   "precision_pct": 100.0,
+   "recall_pct": 91.0,
+   "f1": 95.3,
+   "by_kind": {
+    "loop": {
+     "key": 31,
+     "found": 26,
+     "recall_pct": 83.9
+    },
+    "interlock": {
+     "key": 28,
+     "found": 27,
+     "recall_pct": 96.4
+    },
+    "reset": {
+     "key": 0,
+     "found": 0,
+     "recall_pct": null
+    },
+    "mode": {
+     "key": 8,
+     "found": 8,
+     "recall_pct": 100.0
+    }
+   },
+   "relations": 76,
+   "gaps": {
+    "key": 16,
+    "found": 15
+   },
+   "conflicts": {
+    "key": 2,
+    "found": 1
+   },
+   "usd_per_sequence": 0.0887,
+   "usd_per_1000": 5.8342,
+   "seconds_per_sequence": 36.2,
+   "cost": {
+    "sequences": 5,
+    "failed": 0,
+    "calls": 10,
+    "usd": 0.4434,
+    "seconds": 181.2,
+    "logged": 5
+   },
+   "per_sequence": {
+    "air-handling-unit": {
+     "tp": 37,
+     "fp": 0,
+     "dup": 8,
+     "required": 36,
+     "found": 36,
+     "by_kind": {
+      "loop": {
+       "key": 13,
+       "found": 13,
+       "answered": 15
+      },
+      "interlock": {
+       "key": 20,
+       "found": 20,
+       "answered": 27
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 7
+     },
+     "conflicts": {
+      "key": 2,
+      "found": 1,
+      "said": 4
+     },
+     "missed": [],
+     "false": []
+    },
+    "vav-terminal-units": {
+     "tp": 8,
+     "fp": 0,
+     "dup": 0,
+     "required": 8,
+     "found": 6,
+     "by_kind": {
+      "loop": {
+       "key": 7,
+       "found": 5,
+       "answered": 6
+      },
+      "interlock": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 1,
+       "found": 1,
+       "answered": 2
+      }
+     },
+     "gaps": {
+      "key": 4,
+      "found": 3,
+      "said": 9
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [
+      "G VAV.OCC-HTG-SP drives VAV.HTG-E",
+      "G VAV.ZN-T feedback VAV.HTG-E"
+     ],
+     "false": []
+    },
+    "fvav-terminal-units": {
+     "tp": 8,
+     "fp": 0,
+     "dup": 0,
+     "required": 9,
+     "found": 7,
+     "by_kind": {
+      "loop": {
+       "key": 7,
+       "found": 5,
+       "answered": 5
+      },
+      "interlock": {
+       "key": 1,
+       "found": 1,
+       "answered": 1
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 1,
+       "found": 1,
+       "answered": 2
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 5
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 1
+     },
+     "missed": [
+      "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
+      "G FVAV.ZN-T feedback FVAV.HTG-E"
+     ],
+     "false": []
+    },
+    "chilled-water-system": {
+     "tp": 12,
+     "fp": 0,
+     "dup": 2,
+     "required": 12,
+     "found": 11,
+     "by_kind": {
+      "loop": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      },
+      "interlock": {
+       "key": 6,
+       "found": 5,
+       "answered": 8
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 5
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [
+      "A AHU.CHWV-O requests/requires CWP.C"
+     ],
+     "false": []
+    },
+    "exhaust-fans": {
+     "tp": 1,
+     "fp": 0,
+     "dup": 0,
+     "required": 2,
+     "found": 1,
+     "by_kind": {
+      "loop": {
+       "key": 1,
+       "found": 0,
+       "answered": 0
+      },
+      "interlock": {
+       "key": 1,
+       "found": 1,
+       "answered": 1
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 7
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [
+      "A EF-LAB.P feedback EF-LAB.BYP-O"
+     ],
+     "false": []
+    }
+   },
+   "set": "troop_d",
+   "model": "vote:opus+hydrogen",
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 76,
+     "mean_conf_pct": 97.8,
+     "accuracy_pct": 100.0,
+     "gap": 2.2
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 76,
+     "mean_conf_pct": 100.0,
+     "accuracy_pct": 100.0,
+     "gap": 0.0
+    }
+   ],
+   "raw_worst_gap": 2.2,
+   "calibrated_worst_gap": 0.0,
+   "model_relations": 76,
+   "rules_f1": 31.8,
+   "verdict": {
+    "says": "model alone, for reference (the setup uses model + rules)"
+   }
+  },
+  {
+   "label": "troop_d \u00b7 vote:opus+hydrogen + rules",
+   "kind": "model+rules",
+   "tp": 66,
+   "fp": 0,
+   "dup": 10,
+   "required": 67,
+   "found": 61,
+   "precision_pct": 100.0,
+   "recall_pct": 91.0,
+   "f1": 95.3,
+   "by_kind": {
+    "loop": {
+     "key": 31,
+     "found": 26,
+     "recall_pct": 83.9
+    },
+    "interlock": {
+     "key": 28,
+     "found": 27,
+     "recall_pct": 96.4
+    },
+    "reset": {
+     "key": 0,
+     "found": 0,
+     "recall_pct": null
+    },
+    "mode": {
+     "key": 8,
+     "found": 8,
+     "recall_pct": 100.0
+    }
+   },
+   "relations": 76,
+   "gaps": {
+    "key": 16,
+    "found": 15
+   },
+   "conflicts": {
+    "key": 2,
+    "found": 1
+   },
+   "usd_per_sequence": 0.0887,
+   "usd_per_1000": 5.8342,
+   "seconds_per_sequence": 36.2,
+   "cost": {
+    "sequences": 5,
+    "failed": 0,
+    "calls": 10,
+    "usd": 0.4434,
+    "seconds": 181.2,
+    "logged": 5
+   },
+   "per_sequence": {
+    "air-handling-unit": {
+     "tp": 37,
+     "fp": 0,
+     "dup": 8,
+     "required": 36,
+     "found": 36,
+     "by_kind": {
+      "loop": {
+       "key": 13,
+       "found": 13,
+       "answered": 15
+      },
+      "interlock": {
+       "key": 20,
+       "found": 20,
+       "answered": 27
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 7
+     },
+     "conflicts": {
+      "key": 2,
+      "found": 1,
+      "said": 4
+     },
+     "missed": [],
+     "false": []
+    },
+    "vav-terminal-units": {
+     "tp": 8,
+     "fp": 0,
+     "dup": 0,
+     "required": 8,
+     "found": 6,
+     "by_kind": {
+      "loop": {
+       "key": 7,
+       "found": 5,
+       "answered": 6
+      },
+      "interlock": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 1,
+       "found": 1,
+       "answered": 2
+      }
+     },
+     "gaps": {
+      "key": 4,
+      "found": 3,
+      "said": 9
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [
+      "G VAV.OCC-HTG-SP drives VAV.HTG-E",
+      "G VAV.ZN-T feedback VAV.HTG-E"
+     ],
+     "false": []
+    },
+    "fvav-terminal-units": {
+     "tp": 8,
+     "fp": 0,
+     "dup": 0,
+     "required": 9,
+     "found": 7,
+     "by_kind": {
+      "loop": {
+       "key": 7,
+       "found": 5,
+       "answered": 5
+      },
+      "interlock": {
+       "key": 1,
+       "found": 1,
+       "answered": 1
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 1,
+       "found": 1,
+       "answered": 2
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 5
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 1
+     },
+     "missed": [
+      "G FVAV.OCC-HTG-SP drives FVAV.HTG-E",
+      "G FVAV.ZN-T feedback FVAV.HTG-E"
+     ],
+     "false": []
+    },
+    "chilled-water-system": {
+     "tp": 12,
+     "fp": 0,
+     "dup": 2,
+     "required": 12,
+     "found": 11,
+     "by_kind": {
+      "loop": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      },
+      "interlock": {
+       "key": 6,
+       "found": 5,
+       "answered": 8
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 5
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [
+      "A AHU.CHWV-O requests/requires CWP.C"
+     ],
+     "false": []
+    },
+    "exhaust-fans": {
+     "tp": 1,
+     "fp": 0,
+     "dup": 0,
+     "required": 2,
+     "found": 1,
+     "by_kind": {
+      "loop": {
+       "key": 1,
+       "found": 0,
+       "answered": 0
+      },
+      "interlock": {
+       "key": 1,
+       "found": 1,
+       "answered": 1
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 7
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [
+      "A EF-LAB.P feedback EF-LAB.BYP-O"
+     ],
+     "false": []
+    }
+   },
+   "set": "troop_d",
+   "model": "vote:opus+hydrogen",
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 76,
+     "mean_conf_pct": 97.8,
+     "accuracy_pct": 100.0,
+     "gap": 2.2
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 76,
+     "mean_conf_pct": 100.0,
+     "accuracy_pct": 100.0,
+     "gap": 0.0
+    }
+   ],
+   "raw_worst_gap": 2.2,
+   "calibrated_worst_gap": 0.0,
+   "model_relations": 76,
+   "rules_f1": 31.8,
+   "verdict": {
+    "default_ok": true,
+    "checks": {
+     "beats rules alone": true,
+     "calibrated within 5 points (bands of 30+)": true
+    },
+    "budget_usd_per_1000": null,
+    "says": "may be the default"
+   }
+  },
+  {
+   "label": "troop_d \u00b7 vote:opus+hydrogen either",
+   "kind": "model",
+   "tp": 78,
+   "fp": 5,
+   "dup": 15,
+   "required": 67,
+   "found": 66,
+   "precision_pct": 94.0,
+   "recall_pct": 98.5,
+   "f1": 96.2,
+   "by_kind": {
+    "loop": {
+     "key": 31,
+     "found": 30,
+     "recall_pct": 96.8
+    },
+    "interlock": {
+     "key": 28,
+     "found": 28,
+     "recall_pct": 100.0
+    },
+    "reset": {
+     "key": 0,
+     "found": 0,
+     "recall_pct": null
+    },
+    "mode": {
+     "key": 8,
+     "found": 8,
+     "recall_pct": 100.0
+    }
+   },
+   "relations": 98,
+   "gaps": {
+    "key": 16,
+    "found": 15
+   },
+   "conflicts": {
+    "key": 2,
+    "found": 1
+   },
+   "usd_per_sequence": 0.0887,
+   "usd_per_1000": 4.5245,
+   "seconds_per_sequence": 36.2,
+   "cost": {
+    "sequences": 5,
+    "failed": 0,
+    "calls": 10,
+    "usd": 0.4434,
+    "seconds": 181.2,
+    "logged": 5
+   },
+   "per_sequence": {
+    "air-handling-unit": {
+     "tp": 39,
+     "fp": 1,
+     "dup": 11,
+     "required": 36,
+     "found": 36,
+     "by_kind": {
+      "loop": {
+       "key": 13,
+       "found": 13,
+       "answered": 15
+      },
+      "interlock": {
+       "key": 20,
+       "found": 20,
+       "answered": 31
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 5
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 7
+     },
+     "conflicts": {
+      "key": 2,
+      "found": 1,
+      "said": 4
+     },
+     "missed": [],
+     "false": [
+      "K AHU.CHWV-O requests unit:CWP"
+     ]
+    },
+    "vav-terminal-units": {
+     "tp": 12,
+     "fp": 0,
+     "dup": 0,
+     "required": 8,
+     "found": 8,
+     "by_kind": {
+      "loop": {
+       "key": 7,
+       "found": 7,
+       "answered": 8
+      },
+      "interlock": {
+       "key": 0,
+       "found": 0,
+       "answered": 2
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 1,
+       "found": 1,
+       "answered": 2
+      }
+     },
+     "gaps": {
+      "key": 4,
+      "found": 3,
+      "said": 10
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [],
+     "false": []
+    },
+    "fvav-terminal-units": {
+     "tp": 12,
+     "fp": 1,
+     "dup": 0,
+     "required": 9,
+     "found": 9,
+     "by_kind": {
+      "loop": {
+       "key": 7,
+       "found": 7,
+       "answered": 7
+      },
+      "interlock": {
+       "key": 1,
+       "found": 1,
+       "answered": 4
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 1,
+       "found": 1,
+       "answered": 2
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 5
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 1
+     },
+     "missed": [],
+     "false": [
+      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E"
+     ]
+    },
+    "chilled-water-system": {
+     "tp": 13,
+     "fp": 2,
+     "dup": 3,
+     "required": 12,
+     "found": 12,
+     "by_kind": {
+      "loop": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      },
+      "interlock": {
+       "key": 6,
+       "found": 6,
+       "answered": 12
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 5
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [],
+     "false": [
+      "A CWP.C requires CWP.O",
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
+     ]
+    },
+    "exhaust-fans": {
+     "tp": 2,
+     "fp": 1,
+     "dup": 1,
+     "required": 2,
+     "found": 1,
+     "by_kind": {
+      "loop": {
+       "key": 1,
+       "found": 0,
+       "answered": 0
+      },
+      "interlock": {
+       "key": 1,
+       "found": 1,
+       "answered": 4
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 7
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [
+      "A EF-LAB.P feedback EF-LAB.BYP-O"
+     ],
+     "false": [
+      "B EF-RR.S requires EF-RR.C"
+     ]
+    }
+   },
+   "set": "troop_d",
+   "model": "vote:opus+hydrogen either",
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 1,
+     "mean_conf_pct": 35.0,
+     "accuracy_pct": 0.0,
+     "gap": 35.0
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 21,
+     "mean_conf_pct": 48.6,
+     "accuracy_pct": 81.0,
+     "gap": 32.4
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 76,
+     "mean_conf_pct": 97.8,
+     "accuracy_pct": 100.0,
+     "gap": 2.2
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 4,
+     "mean_conf_pct": 0.0,
+     "accuracy_pct": 0.0,
+     "gap": 0.0
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 94,
+     "mean_conf_pct": 98.3,
+     "accuracy_pct": 98.9,
+     "gap": 0.6
+    }
+   ],
+   "raw_worst_gap": 2.2,
+   "calibrated_worst_gap": 0.6,
+   "model_relations": 98,
+   "rules_f1": 31.8,
+   "verdict": {
+    "says": "model alone, for reference (the setup uses model + rules)"
+   }
+  },
+  {
+   "label": "troop_d \u00b7 vote:opus+hydrogen either + rules",
+   "kind": "model+rules",
+   "tp": 78,
+   "fp": 5,
+   "dup": 15,
+   "required": 67,
+   "found": 66,
+   "precision_pct": 94.0,
+   "recall_pct": 98.5,
+   "f1": 96.2,
+   "by_kind": {
+    "loop": {
+     "key": 31,
+     "found": 30,
+     "recall_pct": 96.8
+    },
+    "interlock": {
+     "key": 28,
+     "found": 28,
+     "recall_pct": 100.0
+    },
+    "reset": {
+     "key": 0,
+     "found": 0,
+     "recall_pct": null
+    },
+    "mode": {
+     "key": 8,
+     "found": 8,
+     "recall_pct": 100.0
+    }
+   },
+   "relations": 98,
+   "gaps": {
+    "key": 16,
+    "found": 15
+   },
+   "conflicts": {
+    "key": 2,
+    "found": 1
+   },
+   "usd_per_sequence": 0.0887,
+   "usd_per_1000": 4.5245,
+   "seconds_per_sequence": 36.2,
+   "cost": {
+    "sequences": 5,
+    "failed": 0,
+    "calls": 10,
+    "usd": 0.4434,
+    "seconds": 181.2,
+    "logged": 5
+   },
+   "per_sequence": {
+    "air-handling-unit": {
+     "tp": 39,
+     "fp": 1,
+     "dup": 11,
+     "required": 36,
+     "found": 36,
+     "by_kind": {
+      "loop": {
+       "key": 13,
+       "found": 13,
+       "answered": 15
+      },
+      "interlock": {
+       "key": 20,
+       "found": 20,
+       "answered": 31
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 5
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 7
+     },
+     "conflicts": {
+      "key": 2,
+      "found": 1,
+      "said": 4
+     },
+     "missed": [],
+     "false": [
+      "K AHU.CHWV-O requests unit:CWP"
+     ]
+    },
+    "vav-terminal-units": {
+     "tp": 12,
+     "fp": 0,
+     "dup": 0,
+     "required": 8,
+     "found": 8,
+     "by_kind": {
+      "loop": {
+       "key": 7,
+       "found": 7,
+       "answered": 8
+      },
+      "interlock": {
+       "key": 0,
+       "found": 0,
+       "answered": 2
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 1,
+       "found": 1,
+       "answered": 2
+      }
+     },
+     "gaps": {
+      "key": 4,
+      "found": 3,
+      "said": 10
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [],
+     "false": []
+    },
+    "fvav-terminal-units": {
+     "tp": 12,
+     "fp": 1,
+     "dup": 0,
+     "required": 9,
+     "found": 9,
+     "by_kind": {
+      "loop": {
+       "key": 7,
+       "found": 7,
+       "answered": 7
+      },
+      "interlock": {
+       "key": 1,
+       "found": 1,
+       "answered": 4
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 1,
+       "found": 1,
+       "answered": 2
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 5
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 1
+     },
+     "missed": [],
+     "false": [
+      "G FVAV.OCC-HTG-SP requires FVAV.HTG-E"
+     ]
+    },
+    "chilled-water-system": {
+     "tp": 13,
+     "fp": 2,
+     "dup": 3,
+     "required": 12,
+     "found": 12,
+     "by_kind": {
+      "loop": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      },
+      "interlock": {
+       "key": 6,
+       "found": 6,
+       "answered": 12
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 3,
+       "found": 3,
+       "answered": 3
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 5
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [],
+     "false": [
+      "A CWP.C requires CWP.O",
+      "B CHW-PLANT.LAG-OFF-SP requires CH.ISOV-C"
+     ]
+    },
+    "exhaust-fans": {
+     "tp": 2,
+     "fp": 1,
+     "dup": 1,
+     "required": 2,
+     "found": 1,
+     "by_kind": {
+      "loop": {
+       "key": 1,
+       "found": 0,
+       "answered": 0
+      },
+      "interlock": {
+       "key": 1,
+       "found": 1,
+       "answered": 4
+      },
+      "reset": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      },
+      "mode": {
+       "key": 0,
+       "found": 0,
+       "answered": 0
+      }
+     },
+     "gaps": {
+      "key": 3,
+      "found": 3,
+      "said": 7
+     },
+     "conflicts": {
+      "key": 0,
+      "found": 0,
+      "said": 0
+     },
+     "missed": [
+      "A EF-LAB.P feedback EF-LAB.BYP-O"
+     ],
+     "false": [
+      "B EF-RR.S requires EF-RR.C"
+     ]
+    }
+   },
+   "set": "troop_d",
+   "model": "vote:opus+hydrogen either",
+   "raw": [
+    {
+     "band": "0.0-0.2",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 1,
+     "mean_conf_pct": 35.0,
+     "accuracy_pct": 0.0,
+     "gap": 35.0
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 21,
+     "mean_conf_pct": 48.6,
+     "accuracy_pct": 81.0,
+     "gap": 32.4
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 76,
+     "mean_conf_pct": 97.8,
+     "accuracy_pct": 100.0,
+     "gap": 2.2
+    }
+   ],
+   "calibrated": [
+    {
+     "band": "0.0-0.2",
+     "n": 4,
+     "mean_conf_pct": 0.0,
+     "accuracy_pct": 0.0,
+     "gap": 0.0
+    },
+    {
+     "band": "0.2-0.4",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.4-0.6",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.6-0.7",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.7-0.8",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.8-0.9",
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
+    },
+    {
+     "band": "0.9-1.0",
+     "n": 94,
+     "mean_conf_pct": 98.3,
+     "accuracy_pct": 98.9,
+     "gap": 0.6
+    }
+   ],
+   "raw_worst_gap": 2.2,
+   "calibrated_worst_gap": 0.6,
+   "model_relations": 98,
+   "rules_f1": 31.8,
+   "verdict": {
+    "default_ok": true,
+    "checks": {
+     "beats rules alone": true,
+     "calibrated within 5 points (bands of 30+)": true
+    },
+    "budget_usd_per_1000": null,
+    "says": "may be the default"
    }
   }
  ],
- "skipped": [
-  {
-   "model": "fable",
-   "why": "fable: not enabled on this GCP project"
-  }
- ],
+ "skipped": [],
  "key": {
   "sequences": 5,
   "relations": 86,
@@ -6129,5 +7288,5 @@
   "gaps": 16,
   "conflicts": 2
  },
- "calibration_after": "sequence_read@4"
+ "calibration_after": "sequence_read@5"
 }

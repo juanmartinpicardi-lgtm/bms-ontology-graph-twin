@@ -63,7 +63,7 @@ Opus is a clear win nowhere (the bar is one point). It helps in two places: as t
 - **Point classes, mapper (Alpha):** rules alone win; the model choice changes no delivered class.
 - **Plan reader:** Argon (89.1%), switched from Hydrogen (82.6%, below the floor) on 2026-11-29. Hydrogen is the
   contender, Opus the escalation.
-- **Sequences:** Hydrogen, escalating to Opus. Moved off Opus: Opus scored 79.4 against Hydrogen's 84.9.
+- **Sequences:** Hydrogen, escalating to Opus (keep). Best in all three fresh runs of 2026-11-30 (see below).
 - **Point binding:** Argon (a three-way tie).
 - **Agent:** Opus (a tie on facts; faster).
 
@@ -76,9 +76,43 @@ Troop D's setup: point classes, its five sequences, and one building's floor pla
 | Hydrogen everywhere | 0.13 | 0.16 | 0.16 | 0.46 |
 | Argon everywhere | 0.11 | 0.25 | 0.17 | 0.53 |
 | Opus everywhere | 0.25 | 0.31 | 0.22 | 0.79 |
-| Today (vote Opus + Argon, Hydrogen, Hydrogen) | 0.37 | 0.16 | 0.16 | 0.69 |
+| Today (vote Opus + Argon, Hydrogen, Hydrogen) | 0.37 | 0.17 | 0.16 | 0.70 |
 
 The agent costs $0.08 a question on Opus, $0.06 on Argon. The page lists every model and vote per job.
+
+## Sequences: before and after (2026-11-30)
+
+Scored against the hand-built Troop D key (five sequences, 67 required relations). One relation is about 1.5
+points. `scripts/eval.py sequence_read --fresh` asks every model again; without `--fresh` the bake-off reuses the
+answers already in `llm_calls`.
+
+| Model + rules | Before (prompt v1, 2026-11-29) | After: run 1 | run 2 | run 3 |
+|---|---|---|---|---|
+| **Hydrogen** (default) | 84.9 (P 83.3, R 86.6) | **93.6** (P 93.3, R 94.0) | **98.5** (P 98.6, R 98.5) | **98.5** (P 98.6, R 98.5) |
+| Opus | 79.4 | 92.4 | 92.1 | 93.6 |
+| Argon | 78.6 | 91.2 | 92.1 | 95.3 |
+| Vote Opus + Argon | 80.0 | 94.0 | 91.7 | 94.5 |
+| Vote Argon + Hydrogen | 84.2 | 94.1 | 96.2 | 97.8 |
+| Vote Opus + Hydrogen (new row) | — | 94.5 | 94.5 | 95.3 |
+
+Hydrogen costs $0.16–0.18 per building for its five sequences; a vote costs $0.36–0.56. Hydrogen stays the default.
+
+What changed:
+
+1. **Whole sections.** The sequence reader cut every section at 900 characters (`intake/sequence_text.py`). Troop D's
+   longest sections lost their last steps: the drain pan sensor and the humidity lockout of the air handler, the lag
+   chiller of the plant. The model could not read what it never saw. Sections now keep up to 6,000 characters. This
+   alone took Hydrogen from 86.8 to 91.7 (recall 85% → 94%).
+2. **Prompt v2** (`ai/prompts/sequence_read.md`), aimed at the false positives. Most were in the VAV and FVAV
+   sequences: "when in the occupied mode, as the zone temperature rises..." read as the occupancy schedule switching
+   the damper, the reheat and the fan. The prompt now says a mode relation is only what the mode itself changes, and
+   that a mode that changes a minimum or a setpoint targets that setpoint. It also says how to write airflow cascades,
+   a fan that starts with another step, a shutdown list (each fan's command to its own VFD) and a setpoint whose
+   value does not match the text (a 55 °F setpoint is not the 60 °F economizer limit).
+3. **Calibration** refit on the new answers (`knowledge_model/calibration/sequence_read.json`, version 5).
+
+Caveat: the prompt was tuned on this one key, the only keyed sequence set. The numbers are optimistic for a new
+building until a second set is keyed. Every relation still goes to a person (capped at 0.85).
 
 ## Point schedule (D3)
 

@@ -206,13 +206,15 @@ def logged_answer(store, model: str, values: dict) -> dict | None:
     return None
 
 
-def ask(values: dict, router, store, project: str, model: str | None = None) -> dict:
-    """One run of the job (escalating unless `model` is given), or the logged answer to the same request."""
+def ask(values: dict, router, store, project: str, model: str | None = None, fresh: bool = False) -> dict:
+    """One run of the job (escalating unless `model` is given), or the logged answer to the same request (unless
+    `fresh`: the bake-off's repeat runs ask again, each answer logged as its own call)."""
     from ..ai.jobs import get_job, run_job
     from ..ai.providers import ModelError
 
-    for m in ([model] if model else [k for k in (*get_job(JOB).chain, *get_job(JOB).contender)
-                                     if k not in getattr(router, "not_enabled", {})]):
+    lookup = [model] if model else [k for k in (*get_job(JOB).chain, *get_job(JOB).contender)
+                                    if k not in getattr(router, "not_enabled", {})]
+    for m in ([] if fresh else lookup):
         if (a := logged_answer(store, m, values)) is not None:
             return a
         if not model:
@@ -226,7 +228,7 @@ def ask(values: dict, router, store, project: str, model: str | None = None) -> 
 
 
 def ask_all(qs: list[Question], router, store, project: str, model: str | None = None, batch: int = BATCH,
-            log=lambda m: None) -> None:
+            log=lambda m: None, fresh: bool = False) -> None:
     """Fill q.answer for the questions without one: the first alone (the router learns which models answer), then
     `batch` at a time with one store connection per thread."""
     todo = [q for q in qs if q.answer is None]
@@ -241,7 +243,7 @@ def ask_all(qs: list[Question], router, store, project: str, model: str | None =
                 from ..db.store import Store
                 local.store = Store(store.path)
             st = local.store
-        q.answer = ask(q.values, router, st, project, model)
+        q.answer = ask(q.values, router, st, project, model, fresh)
         a = q.answer
         log(f"  {q.cands['title']}: " + (f"failed ({a['error'][:120]})" if a.get("error") else
                                          f"{len(a['output']['relations'])} relations from {a['model']}"

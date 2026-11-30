@@ -19,6 +19,9 @@ from . import pdfdoc, tags
 
 SYSTEM = re.compile(r"^([A-Z][A-Z \-/&]{3,}):$")
 SECTION = re.compile(r"^([A-Z]|\d{1,2})\.\s+(.+?):")  # A. General: or 1. General:
+# A section is kept whole up to this many characters: the sequence_read job reads it from the fact, and a cut at 900
+# lost the last steps of Troop D's longest sections (the drain pan sensor, the humidity lockout, the lag chiller).
+SECTION_CHARS = 6000
 SYSTEM_WORDS = [  # heading words -> family, most specific first
     ("FVAV", "fvav"), ("FAN POWERED", "fvav"), ("VAV", "vav"), ("AIR HANDLING", "ahu"), ("AIR HANDLER", "ahu"),
     ("CHILLED WATER", "chiller"), ("CHILLER", "chiller"), ("EXHAUST FAN", "ef"), ("FAN COIL", "fcu"),
@@ -156,7 +159,7 @@ def _system_facts(s, equipment, src, log) -> list[dict]:
     sid = re.sub(r"[^a-z0-9]+", "-", s["title"].lower()).strip("-")
     out = [{"id": f"seq:{sid}", "kind": "sequence", "label": s["title"].title(),
             "data": {"title": s["title"].title(), "family": family, "applies_to": applies,
-                     "sections": [{"letter": x["letter"], "title": x["title"], "text": x["text"][:900],
+                     "sections": [{"letter": x["letter"], "title": x["title"], "text": x["text"][:SECTION_CHARS],
                                    "bbox": x["bbox"]} for x in s["sections"]],
                      "setpoints": setpoints},
             "src": src | {"bbox": s["bbox"]}, "method": "rule", "conf": conf, "step": "sequences", "ask": ask}]

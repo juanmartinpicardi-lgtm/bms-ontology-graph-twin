@@ -39,7 +39,7 @@ HELD_OUT = {"liberty_boe"}
 BAKEOFF = {
     "point_class": ["opus", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
     "plan_meaning": ["opus", "argon", "hydrogen"],
-    "sequence_read": ["opus", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
+    "sequence_read": ["opus", "argon", "hydrogen", "vote", "vote:argon+hydrogen", "vote:opus+hydrogen"],
 }
 
 
@@ -1036,7 +1036,8 @@ def _sequence_row(label: str, kind: str, logic: dict[str, dict], key: dict, rule
 
 
 def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | None = None, *, router=None,
-                           store=None, fit: bool = False, budget: float | None = None, log=print) -> dict:
+                           store=None, fit: bool = False, budget: float | None = None, fresh: bool = False,
+                           log=print) -> dict:
     from ..ai.calls import Router
     from ..ai.jobs import get_job
     from ..ai.prompts import load_prompt
@@ -1131,7 +1132,7 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
                 continue
             for q in qs:
                 q.answer = None
-            sequence_ai.ask_all(qs, router, store, f"eval:{job}", model=m, log=log)
+            sequence_ai.ask_all(qs, router, store, f"eval:{job}", model=m, log=log, fresh=fresh)
             failed = [q for q in qs if q.answer.get("error")]
             if len(failed) == len(qs) and (m in router.not_enabled or all(
                     "404" in q.answer["error"] or "403" in q.answer["error"]
@@ -1240,9 +1241,10 @@ _print_jobs = print_report
 
 def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None = None, *, router=None,  # noqa: F811
              store=None, fit: bool = False, budget: float | None = None, max_questions: int | None = None,
-             log=print) -> dict:
+             fresh: bool = False, log=print) -> dict:
     if job == "sequence_read":
-        return sequence_read_evaluate(sets, models, router=router, store=store, fit=fit, budget=budget, log=log)
+        return sequence_read_evaluate(sets, models, router=router, store=store, fit=fit, budget=budget, fresh=fresh,
+                                      log=log)
     if job == "agent":  # the agent's question set (W11): its own module, scoring/agent.py
         from . import agent
         return agent.evaluate(sets, models, router=router, store=store, log=log)

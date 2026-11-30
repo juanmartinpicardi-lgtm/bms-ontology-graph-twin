@@ -53,6 +53,14 @@ def test_type_of():
         ["AHU", "CH", "VAVE", "EF-LAB", "EF-RR", "CHW-PLANT"]
 
 
+def test_sections_reach_the_model_whole(qs):
+    """The prompt gets each section's last steps, not a cut at a fixed length (Troop D's sections L and B run past
+    900 characters)."""
+    ahu, chw = qs["seq:air-handling-unit"].values["sections"], qs["seq:chilled-water-system"].values["sections"]
+    assert "water sensor in the chilled water pan" in ahu and "rise above 60% RH" in ahu
+    assert "falls below 130 gpm" in chw
+
+
 def test_candidates(qs):
     assert len(qs) == 5
     vav = qs["seq:vav-terminal-units"].cands
@@ -179,6 +187,22 @@ def test_online_reading_publishes_proposed_ba_edges(intake, tmp_path, monkeypatc
     n = len(edges)
     publish.publish(intake, store, steps=["bms"])
     assert len([e for e in store.edges(pid) if e["source"] == "setup:sequence_logic"]) == n
+
+
+def test_logged_answer_is_reused_unless_fresh(qs, tmp_path):
+    """A re-run never pays twice for the same request; the bake-off's repeat runs (`--fresh`) ask again."""
+    q = qs["seq:exhaust-fans"]
+    answer = json.dumps(answer_for(q))
+    provider = Scripted([answer, answer])
+    r = Router(READY, providers={"gemini": provider})
+    calls = Store(tmp_path / "calls.sqlite")
+    first = sequence_ai.ask(q.values, r, calls, "test", model="hydrogen")
+    assert not first.get("logged") and len(provider.requests) == 1
+    again = sequence_ai.ask(q.values, r, calls, "test", model="hydrogen")
+    assert again["logged"] and len(provider.requests) == 1
+    fresh = sequence_ai.ask(q.values, r, calls, "test", model="hydrogen", fresh=True)
+    assert not fresh.get("logged") and len(provider.requests) == 2
+    assert calls.conn.execute("SELECT COUNT(*) FROM llm_calls WHERE job = 'sequence_read'").fetchone()[0] == 2
 
 
 def test_key_and_scoring():
