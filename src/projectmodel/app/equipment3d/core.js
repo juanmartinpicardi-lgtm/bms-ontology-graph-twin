@@ -40,15 +40,13 @@ const Core = (() => {
       g.beginPath(); g.moveTo(p, 0); g.lineTo(p, n); g.stroke();
       g.beginPath(); g.moveTo(0, p); g.lineTo(n, p); g.stroke();
     }
-    // radial fade to transparent, plus two thin rings (a stage under the equipment)
+    // radial fade to transparent
     g.globalCompositeOperation = "destination-in";
     const r = g.createRadialGradient(n / 2, n / 2, n * 0.05, n / 2, n / 2, n / 2);
     r.addColorStop(0, "rgba(0,0,0,1)"); r.addColorStop(0.45, "rgba(0,0,0,0.6)"); r.addColorStop(1, "rgba(0,0,0,0)");
     g.fillStyle = r;
     g.fillRect(0, 0, n, n);
     g.globalCompositeOperation = "source-over";
-    g.strokeStyle = dark ? "rgba(120,180,255,0.10)" : "rgba(40,60,90,0.08)";
-    for (const k of [0.3, 0.42]) { g.lineWidth = 2; g.beginPath(); g.arc(n / 2, n / 2, n * k, 0, Math.PI * 2); g.stroke(); }
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 8;
@@ -327,12 +325,19 @@ const Core = (() => {
     const isFabric = o => { for (let n = o; n && n !== model.group; n = n.parent) if (n.userData.noExplode) return true; return false; };
     function ghostMesh(o, keep) {
       if (!o.isMesh || o === ground) return;
-      if (keep(o)) { restoreMesh(o); return; }
+      if (keep(o)) {
+        restoreMesh(o);
+        if (xrayOn && isPipe(o)) { if (!o.userData.castX) o.userData.castX = { cast: o.castShadow }; o.castShadow = false; }
+        return;
+      }
       if (!swapped.has(o)) swapped.set(o, { mat: o.material, cast: o.castShadow });
       o.castShadow = false;
       if (isFabric(o)) { o.material = fabricMat; return; }
       o.material = xrayMat;
-      if (!o.isInstancedMesh && o.geometry?.attributes?.position?.count < 6000) {
+      // outlines only on parts big enough to read (bolts, rods and the like add draw calls and glare, not shape)
+      const gb = o.geometry?.boundingSphere || (o.geometry?.computeBoundingSphere(), o.geometry?.boundingSphere);
+      const big = gb && gb.radius * Math.max(o.scale.x, o.scale.y, o.scale.z) > 0.09;
+      if (big && !o.isInstancedMesh && o.geometry?.attributes?.position?.count < 6000) {
         let e = o.userData.edges;
         if (!e) {
           let g = edgeCache.get(o.geometry);
@@ -344,7 +349,9 @@ const Core = (() => {
         e.visible = true;
       }
     }
+    const isPipe = o => { for (let n = o; n && n !== model.group; n = n.parent) if (n.userData.pipe) return true; return false; };
     function restoreMesh(o) {
+      if (o.userData.castX && !xrayOn) { o.castShadow = o.userData.castX.cast; delete o.userData.castX; }
       const s = swapped.get(o);
       if (s) { o.material = s.mat; o.castShadow = s.cast; swapped.delete(o); }
       if (o.userData.edges) o.userData.edges.visible = false;
@@ -402,7 +409,8 @@ const Core = (() => {
         const d = b.getCenter(V(0, 0, 0)).sub(c).multiply(V(1, 0.55, 1));
         d.y = Math.max(d.y, 0);  // nothing goes down: parts stay above the floor and clear of the bottom toolbar
         if (d.length() < size * 0.02) d.set(0, shell ? size * 0.1 : 0, shell ? size * 0.06 : 0);
-        out.push({ o, base: o.position.clone(), dir: o.parent.worldToLocal(o.getWorldPosition(V(0, 0, 0)).add(d)).sub(o.position), k: shell ? 1.6 : 1,
+        const ks = model.explodeScale || 1;
+        out.push({ o, base: o.position.clone(), dir: o.parent.worldToLocal(o.getWorldPosition(V(0, 0, 0)).add(d)).sub(o.position), k: (shell ? 1.6 : 1) * ks,
                    wb: b, wd: d.clone() });
       };
       const roots = model.explodeRoots?.() || [model.group];

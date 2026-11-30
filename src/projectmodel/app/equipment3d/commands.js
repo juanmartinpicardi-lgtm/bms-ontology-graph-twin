@@ -24,7 +24,7 @@ const Commands = (() => {
         return { restored: true };
       },
     };
-    const READ_ONLY = new Set(["state", "list", "undo"]);
+    const READ_ONLY = new Set(["state", "list", "undo", "parts"]);
 
     async function run(cmd, args = {}) {
       const fn = all[cmd];

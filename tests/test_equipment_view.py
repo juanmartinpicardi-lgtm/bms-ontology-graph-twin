@@ -137,8 +137,10 @@ def test_vav_variants_on_alpha(store, km, anchors):
     # each deck's damper and flow cross: the point names say which
     decks = {x["label"]: (x["part"], x["at"]) for x in dd["points"].values() if x["part"] in ("damper", "flow_cross")}
     assert decks == {"Airflow sensor 1 (Hot)": ("flow_cross", "hot"), "Airflow sensor 2 (Cold)": ("flow_cross", "cold"),
-                     "Desired Airflow - Hot": ("flow_cross", "hot"), "Desired Airflow - Cold": ("flow_cross", "cold"),
                      "Htg Dmpr Cmnd 0-100": ("damper", "hot"), "Clg Dmpr Pos. %": ("damper", "cold")}
+    # airflow setpoints are the box controller's (engineering check vav.setpoints), not a deck's sensor
+    sps = {x["label"]: x["part"] for x in dd["points"].values() if x["label"].startswith("Desired Airflow")}
+    assert sps == {"Desired Airflow - Hot": "controller", "Desired Airflow - Cold": "controller"}
     fpb = equipment_payload(store, P, "eq:Airside AHU-2/VAV 1-2-89", km, anchors)
     assert fpb["variant"] == {"reheat": True, "fan_powered": True, "dual_duct": False}
     plain = equipment_payload(store, P, "eq:Airside AHU-2/VAV 1-2-52", km, anchors)

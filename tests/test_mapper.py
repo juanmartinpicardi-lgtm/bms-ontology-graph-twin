@@ -27,9 +27,37 @@ def km():
     ("SF VFD Signal", "Fan_Speed_Command"),
     ("Econ_Cmd", "Damper_Command"),
     ("HHWP-2 S/S", "Start_Stop_Command"),
+    ("SF VFD S/S", "Start_Stop_Command"),                  # a VFD's start/stop is not its speed
+    ("Mode_Occ", "Occupancy_Command"),                     # Brick: the command for a device's occupied mode
+    ("Supply %RH SP", "Discharge_Air_Humidity_Setpoint"),  # Brick's equivalent Supply_Air_Humidity_Setpoint
+    ("Supply %RH", "Discharge_Air_Humidity_Sensor"),
+    ("Occupied status", "Occupancy_Status"),               # the name says status: a site convention may say otherwise
 ])
 def test_point_names(km, name, cls):
     assert ClassMatcher(km, "point").classify(name).cls == cls
+
+
+def test_repeated_names_with_no_equipment_read_as_a_typical_terminal_unit(km):
+    """Names only: a name on many points with no folder and no equipment id is a typical box's point, so a bare
+    airflow is the box's discharge airflow. Too few copies, or a folder, and nothing is inferred."""
+    def run(n, path=None):
+        recs, i = [], 0
+        for box in range(n):
+            for name in ("Space Temperature", "Current Airflow", "Desired Airflow", "Damper Command"):
+                i += 1
+                recs.append(RawRecord(f"p{i}", "test", "t.csv", i, name, path=path and f"{path}-{box}"))
+        store = Store(":memory:")
+        Mapper(km).run(recs, store, "t")
+        return {n["label"]: (n["class"], n["method"], json.loads(n["attrs"]).get("typical"))
+                for n in store.nodes("t", "point")}
+
+    many = run(12)
+    assert many["Current Airflow"][:2] == ("Discharge_Air_Flow_Sensor", "template")
+    assert many["Desired Airflow"][0] == "Discharge_Air_Flow_Setpoint"
+    assert many["Current Airflow"][2]["template"] == "vav" and many["Current Airflow"][2]["name_count"] == 12
+    assert many["Space Temperature"][2] is None  # its class did not change: no typical evidence recorded
+    few = run(3)
+    assert few["Current Airflow"][0] == "Air_Flow_Sensor" and few["Current Airflow"][2] is None
 
 
 @pytest.mark.parametrize("name, cls", [

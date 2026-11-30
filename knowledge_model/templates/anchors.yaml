@@ -77,7 +77,7 @@ vav:
   anchors:
     zone_temp:          {part: zone_sensor}
     airflow:            {part: flow_cross}
-    airflow_sp:         {part: flow_cross}
+    airflow_sp:         {part: controller}  # a setpoint lives in the box controller
     damper:             {part: damper}
     discharge_temp:     {part: discharge_duct, at: 0.5}
     reheat_valve:       {part: reheat_coil.valve}
@@ -104,7 +104,7 @@ fcu:
     occupancy:          {part: zone_sensor}
 
 chiller:
-  parts: [evaporator, condenser, compressor, control_panel,
+  parts: [evaporator, condenser, compressor, control_panel, starter,
           chw_leaving_pipe, chw_entering_pipe, cw_entering_pipe, cw_leaving_pipe,
           chw_entering_pipe.valve, cw_entering_pipe.valve, expansion_valve]
   pin_fallback: control_panel
@@ -116,7 +116,8 @@ chiller:
     - {any: [evaporator, evaporating], part: evaporator}
     - {any: [suction, suct], part: compressor}
     - {any: [isolation, isov], part: chw_entering_pipe.valve}
-    - {any: [compressor, current, power, amps], part: compressor}
+    - {any: [current, power, amps, kw], part: starter}
+    - {any: [compressor], part: compressor}
     - {all: [leaving, temperature], part: chw_leaving_pipe, at: 0.5}
     - {all: [entering, temperature], part: chw_entering_pipe, at: 0.4}
   sub_equipment: {}
@@ -130,7 +131,7 @@ chiller:
     cw_flow:            {part: cw_leaving_pipe, at: 0.85}
     enable:             {part: control_panel}
     status:             {part: control_panel}
-    power:              {part: compressor}
+    power:              {part: starter}  # measured at the starter, where the feed lands
     evap_iso_valve:     {part: chw_entering_pipe.valve}
     cond_iso_valve:     {part: cw_entering_pipe.valve}
 
@@ -171,7 +172,7 @@ rvav:
   anchors:
     zone_temp:          {part: zone_sensor}
     airflow:            {part: flow_cross}
-    airflow_sp:         {part: flow_cross}
+    airflow_sp:         {part: controller}  # a setpoint lives in the box controller
     damper:             {part: damper}
     discharge_temp:     {part: discharge_duct, at: 0.5}
     reheat_cmd:         {part: reheat_coil.scr}
@@ -190,6 +191,9 @@ rtu:
   parts: [casing, outside_air_hood, economizer, economizer.oa_damper, return_duct, filter, evaporator_coil,
           compressor, condenser_coil, condenser_fan, heat_section, supply_fan, supply_fan.vfd, supply_duct,
           zone_sensor, controller]
+  pin_rules:
+    - {any: [static], part: supply_duct, at: 0.85}
+    - {all: [fan, speed], part: supply_fan}
   sub_equipment:
     Supply_Fan: supply_fan
   anchors:

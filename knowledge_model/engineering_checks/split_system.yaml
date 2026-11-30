@@ -1,0 +1,34 @@
+viewer: split_system
+title: Split system (indoor unit and outdoor condensing unit)
+basis: [HB-SE, NEC, TYP]
+items:
+  - id: split.two_units
+    check: The indoor unit is inside the conditioned space (or its plenum), and the outdoor condensing unit is outside. A wall or roof separates them.
+    basis: HB-SE
+  - id: split.lineset
+    check: Two refrigerant lines run between the indoor and outdoor units, a larger suction (vapour) line and a smaller liquid line, through the wall or roof.
+    basis: HB-SE
+  - id: split.insulation
+    check: The suction line is insulated.
+    basis: HB-SE
+  - id: split.drain
+    check: The indoor unit has a condensate drain line leaving it.
+    basis: HB-SE
+  - id: split.outdoor_air
+    check: The outdoor unit has free air to its coil, and its fan discharge is not blocked.
+    basis: HB-SE
+  - id: split.power
+    check: The outdoor unit has a power feed and a disconnect within sight of it.
+    basis: NEC
+  - id: split.ducted
+    check: The ducted indoor unit has a supply duct and a return.
+    basis: HB-SE
+    when: ducted
+  - id: split.zone_temp
+    check: The zone temperature sensor or thermostat is on a wall in the room the unit serves.
+    basis: TYP
+    when: [has:zone_temp, has:zone_sp]
+  - id: split.control_points
+    check: The status, mode, fan speed and fault points sit on the indoor unit, its controller or the outdoor unit, not on a pipe.
+    basis: TYP
+    when: [has:status, has:mode, has:fan_speed, has:fault, has:enable]

@@ -44,6 +44,13 @@ point_implies:
   vfd: [speed]
   static: [pressure]  # "Duct Static" is a static pressure
 
+# Other names a class goes by (canonical words). A class scores its best name. Brick-equivalent classes the model
+# does not list are added by the matcher itself (Discharge_Air_Humidity_Setpoint is Brick's Supply_Air_Humidity_Setpoint).
+class_also_named:
+  # Brick: "Controls whether or not a device or controller is operating in 'Occupied' mode". "Mode_Occ" and
+  # "Occupancy Mode" name that command, not a generic Mode_Command.
+  Occupancy_Command: [[occupied, mode, command]]
+
 # Functions a point can have. If a name has none of these but names a measurable quantity,
 # the mapper assumes `default_function`.
 functions: [sensor, setpoint, command, status, alarm]

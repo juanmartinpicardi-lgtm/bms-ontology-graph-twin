@@ -104,7 +104,7 @@ function pageSearch(value: string): boolean {
 
 function pageChip(label: string): string | null {
   const want = label.toLowerCase().replace(/s$/, "");
-  const chips = [...document.querySelectorAll<HTMLButtonElement>(".page button.chip")];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>(".page button.chip, .page .seg button")]; // chips and sub-tabs
   const hit = chips.find((b) => (b.firstChild?.textContent ?? b.textContent ?? "").trim().toLowerCase().replace(/s$/, "") === want)
     ?? chips.find((b) => (b.textContent ?? "").toLowerCase().startsWith(want));
   hit?.click();

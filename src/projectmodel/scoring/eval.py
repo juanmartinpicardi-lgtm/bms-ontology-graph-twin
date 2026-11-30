@@ -39,7 +39,7 @@ HELD_OUT = {"liberty_boe"}
 BAKEOFF = {
     "point_class": ["opus", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
     "plan_meaning": ["opus", "argon", "hydrogen"],
-    "sequence_read": ["opus", "argon", "hydrogen", "vote", "vote:argon+hydrogen"],
+    "sequence_read": ["opus", "argon", "hydrogen", "vote", "vote:argon+hydrogen", "vote:opus+hydrogen"],
 }
 
 
@@ -67,9 +67,30 @@ def broader_or_same(pred: str | None, true: str) -> bool:
     return pred != "Point" and pred in km.classes and true in km.classes and km.is_a(true, pred)
 
 
-def _item(raw, cls, true, keys, group, **extra) -> dict:
-    return {"raw": float(raw), "cls": cls, "true": true, "ok": cls == true, "broad": broader_or_same(cls, true),
+def _item(raw, cls, true, keys, group, tags: str | None = None, **extra) -> dict:
+    """`tags`: the point's hidden Haystack tags when its key was converted from them (Alpha). The item then carries
+    `verified` (scoring/verified.py): the key's class, or a narrower Brick class the tags agree with."""
+    item = {"raw": float(raw), "cls": cls, "true": true, "ok": cls == true, "broad": broader_or_same(cls, true),
             "keys": list(keys), "group": group, **extra}
+    if tags is not None:
+        item["tags"] = tags
+        item["verified"] = verified_ok(cls, true, tags)
+    return item
+
+
+def verified_ok(pred: str | None, true: str, tags: str | None) -> bool:
+    """The verified score's check for one point (scoring/verified.py)."""
+    from .verified import verify
+    return verify(_km(), pred, true, tags)[0]
+
+
+def haystack_tags(site: str) -> dict[str, str]:
+    """Blind point id (pt:<blind id>) -> the point's hidden Haystack tags, for a site whose key was converted from
+    them. Read from the ground truth only; the mapper never sees them."""
+    from .score import load_ground_truth
+
+    gt = _cache(("gt", site), lambda: load_ground_truth(site))
+    return {f"pt:{b}": gt.points[k["point_id"]].get("haystack_tags") or "" for b, k in gt.key.items()}
 
 
 # mapper ------------------------------------------------------------------------------------------------------------
@@ -114,7 +135,7 @@ def mapper_items(project: str) -> tuple[list[dict], dict]:
         g = run["guesses"][n["id"]]
         items.append(_item(n["confidence"], n["class"], p["brick_class"],
                            cal.mapper_keys(n["class"], n["method"], has_path.get(n["id"])), p["equip_id"] or n["id"],
-                           id=n["id"], name=n["label"], method=n["method"], hint=bool(g.hint), set=project,
+                           tags=p.get("haystack_tags") or "", id=n["id"], name=n["label"], method=n["method"], hint=bool(g.hint), set=project,
                            # calibration leaves a convention's class hint as it is
                            fixed=bool(g.hint) or n["method"] not in ("rule", "template")))
     cost = {"items": len(items), "points": len(run["records"]), "calls": 0, "usd": 0.0,
@@ -392,6 +413,7 @@ def point_class_items(source: str, model: str, router, store, log=print, max_que
     else:
         answers = _ask_all(qs, model, router, store, log, source)
     caller = "intake" if source == "troop_d" else "mapper"
+    tags = {} if source == "troop_d" else haystack_tags(source.split("/")[0])  # Troop D's key has no tags
     for n, (q, a) in enumerate(zip(qs, answers), 1):
         if a.get("not_enabled"):
             return [], {**cost, "skipped": f"{model}: not enabled on this GCP project ({a['error'][:120]})"}
@@ -410,7 +432,7 @@ def point_class_items(source: str, model: str, router, store, log=print, max_que
             # split by question, so copies of one answer never sit on both sides.
             keys = (cal.vote_keys(model, a["vote"]["agree"], caller) if a.get("vote")
                     else cal.model_keys(model, caller))
-            items.append(_item(raw, cls, true, keys, f"{source}:{q['key']}", unit=group,
+            items.append(_item(raw, cls, true, keys, f"{source}:{q['key']}", tags=tags.get(fid), unit=group,
                                id=fid, rule_cls=rule_cls, set=source, model=model,
                                answered=bool(a.get("class")), reachable=true in q["candidates"], fixed=False,
                                agree=(a.get("vote") or {}).get("agree")))
@@ -440,7 +462,9 @@ def system_row(source: str, model: str, model_items: list[dict], held: dict) -> 
                right: the auto-accept band's accuracy
     review     the rest: proposals a person reviews
     narrower   wrong against the key but a subclass of the key's class: the key is coarser than the answer (Alpha's
-               answer key comes from Haystack tags, which cannot say "position" or "run")"""
+               answer key comes from Haystack tags, which cannot say "position" or "run")
+    verified   (sets whose key came from Haystack tags) the key's class, or a narrower class the point's hidden tags
+               agree with (scoring/verified.py): the machine number for such a set"""
     from collections import Counter
 
     from ..ai.jobs import SPLIT_CAP
@@ -460,6 +484,8 @@ def system_row(source: str, model: str, model_items: list[dict], held: dict) -> 
         finals.append((mi["cls"], mi["true"], min(held.get(mi["group"], 0.0), cap), r.get("name")))
     n = len(finals)
     ok = [c == t for c, t, _, _ in finals]
+    has_tags = bool(rules) and all("tags" in r for r in rules)
+    verified = [verified_ok(c, t, r["tags"]) for (c, t, _, _), r in zip(finals, rules)] if has_tags else None
     auto = [k for k, (_, _, c, _) in enumerate(finals) if c >= accept]
     wrong = [k for k in range(n) if not ok[k]]
     narrower = sum(1 for k in wrong if finals[k][0] and broader_or_same(finals[k][1], finals[k][0]))
@@ -468,11 +494,18 @@ def system_row(source: str, model: str, model_items: list[dict], held: dict) -> 
             "rules_alone_exact_pct": _pct(sum(r["ok"] for r in rules), n),
             "asked": len(asked), "auto": {"threshold": accept, "n": len(auto), "pct": _pct(len(auto), n),
                                           "right_pct": _pct(sum(ok[k] for k in auto), len(auto)),
-                                          "wrong": sum(not ok[k] for k in auto)},
+                                          "wrong": sum(not ok[k] for k in auto),
+                                          **({"unverified": sum(not verified[k] for k in auto)}
+                                             if verified is not None else {})},
             "review": n - len(auto), "wrong": len(wrong), "wrong_narrower_than_key": narrower,
             "exact_or_narrower_pct": _pct(sum(ok) + narrower, n),
+            "verified_pct": _pct(sum(verified), n) if verified is not None else None,
+            "auto_verified_pct": _pct(sum(verified[k] for k in auto), len(auto)) if verified is not None else None,
             "top_wrong": [[*k, v] for k, v in Counter((finals[k][3], finals[k][0], finals[k][1])
                                                       for k in wrong).most_common(8)],
+            "top_unverified": [] if verified is None else [
+                [*k, v] for k, v in Counter((finals[k][3], finals[k][0], finals[k][1])
+                                            for k in range(n) if not verified[k]).most_common(8)],
             "verdict": {"says": "the whole system on this set"}}
 
 
@@ -485,6 +518,9 @@ def print_system_row(row: dict, out=print) -> None:
         f"({a['wrong']} wrong); {row['review']} to review")
     out(f"    key             {row['wrong_narrower_than_key']} of {row['wrong']} wrong answers are a subclass of the "
         f"key's class (exact or narrower {_fmt(row['exact_or_narrower_pct'], '%')})")
+    if row.get("verified_pct") is not None:
+        out(f"    verified        {_fmt(row['verified_pct'], '%')} (the key's class, or a narrower class the point's "
+            f"hidden Haystack tags agree with); auto-accepted {_fmt(row['auto_verified_pct'], '%')} verified")
 
 
 # evaluate and report -----------------------------------------------------------------------------------------------
@@ -509,6 +545,11 @@ def _row(label: str, items: list[dict], heldout: list[float], cost: dict, kind: 
            "usd_per_1000": round(cost.get("usd", 0.0) * per_k, 4),
            "seconds_per_1000": round(cost.get("seconds", 0.0) * per_k, 2),
            "cost": {k: (round(v, 4) if isinstance(v, float) else v) for k, v in cost.items()}}
+    if items and all("verified" in i for i in items):  # a key converted from Haystack tags (scoring/verified.py)
+        from collections import Counter
+        row["verified_pct"] = _pct(sum(i["verified"] for i in items), n)
+        row["top_unverified"] = [[*k, v] for k, v in Counter((i.get("name"), i["cls"], i["true"])
+                                                             for i in items if not i["verified"]).most_common(8)]
     row["raw_worst_gap"] = cal.worst_gap(row["raw"])
     row["calibrated_worst_gap"] = cal.worst_gap(row["calibrated"])
     return row
@@ -529,7 +570,10 @@ def _auto(items: list[dict], heldout: list[float], threshold: float) -> dict:
     """Items at or above auto-accept, and how many of them are wrong: raw vs calibrated (held out)."""
     def at(conf):
         idx = [n for n, c in enumerate(conf) if c >= threshold]
-        return {"n": len(idx), "pct": _pct(len(idx), len(items)), "wrong": sum(not items[n]["ok"] for n in idx)}
+        out = {"n": len(idx), "pct": _pct(len(idx), len(items)), "wrong": sum(not items[n]["ok"] for n in idx)}
+        if items and all("verified" in i for i in items):
+            out["unverified"] = sum(not items[n]["verified"] for n in idx)
+        return out
     return {"threshold": threshold, "raw": at([i["raw"] for i in items]), "calibrated": at(heldout)}
 
 
@@ -679,6 +723,8 @@ def print_report(r: dict, out=print) -> None:
             continue
         acc = (f"    accuracy        exact {_fmt(row['exact_pct'], '%')}, right or broader "
                f"{_fmt(row['right_or_broader_pct'], '%')} (n {row['n']})")
+        if row.get("verified_pct") is not None:
+            acc += f", verified {_fmt(row['verified_pct'], '%')}"
         if row["kind"] == "model":
             acc += (f"; rules alone on the same points {_fmt(row['rules_exact_pct'], '%')}; answered {row['answered']}, "
                     f"true class among the candidates {_fmt(row['reachable_pct'], '%')}")
@@ -1036,7 +1082,8 @@ def _sequence_row(label: str, kind: str, logic: dict[str, dict], key: dict, rule
 
 
 def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | None = None, *, router=None,
-                           store=None, fit: bool = False, budget: float | None = None, log=print) -> dict:
+                           store=None, fit: bool = False, budget: float | None = None, fresh: bool = False,
+                           log=print) -> dict:
     from ..ai.calls import Router
     from ..ai.jobs import get_job
     from ..ai.prompts import load_prompt
@@ -1131,7 +1178,7 @@ def sequence_read_evaluate(sets: list[str] | None = None, models: list[str] | No
                 continue
             for q in qs:
                 q.answer = None
-            sequence_ai.ask_all(qs, router, store, f"eval:{job}", model=m, log=log)
+            sequence_ai.ask_all(qs, router, store, f"eval:{job}", model=m, log=log, fresh=fresh)
             failed = [q for q in qs if q.answer.get("error")]
             if len(failed) == len(qs) and (m in router.not_enabled or all(
                     "404" in q.answer["error"] or "403" in q.answer["error"]
@@ -1240,9 +1287,10 @@ _print_jobs = print_report
 
 def evaluate(job: str, sets: list[str] | None = None, models: list[str] | None = None, *, router=None,  # noqa: F811
              store=None, fit: bool = False, budget: float | None = None, max_questions: int | None = None,
-             log=print) -> dict:
+             fresh: bool = False, log=print) -> dict:
     if job == "sequence_read":
-        return sequence_read_evaluate(sets, models, router=router, store=store, fit=fit, budget=budget, log=log)
+        return sequence_read_evaluate(sets, models, router=router, store=store, fit=fit, budget=budget, fresh=fresh,
+                                      log=log)
     if job == "agent":  # the agent's question set (W11): its own module, scoring/agent.py
         from . import agent
         return agent.evaluate(sets, models, router=router, store=store, log=log)

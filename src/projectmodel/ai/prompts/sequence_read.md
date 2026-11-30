@@ -1,6 +1,6 @@
 ---
 id: sequence_read
-version: 1
+version: 2
 description: Turn one sequence of operations into control logic (loops, interlocks, resets, modes) between candidate point ids, plus its gaps and conflicts.
 ---
 # System
@@ -36,6 +36,21 @@ How to write it:
 - Use the most specific candidate: the enable command for "shall enable", the output for "shall modulate", the
   status for a proof. When a step names several points of one kind (two exhaust fan walls, nine fan statuses), you
   may give one relation for each, or the first one.
+- Cascades: when an output modulates "to the cooling (heating, minimum) cfm setpoint", the zone loop drives the
+  airflow setpoint and the airflow loop (airflow setpoint drives, airflow feedback) moves the damper. Do not also
+  write the zone setpoint driving the damper directly.
+- Modes: write `switches` only where the text says what the mode itself changes: the fans run when occupied, the
+  minimum damper opens when occupied and closes unoccupied, the minimum airflow goes to zero unoccupied. "When in the
+  occupied mode, as the zone temperature rises..." only says when a loop runs: it is not a mode relation to that
+  loop's outputs or enables. When a mode changes a setpoint or a minimum (minimum airflow set to zero, a setback),
+  its target is that setpoint point, not the output that follows it.
+- A device that starts with another step (a fan that enables when the heat enables, the exhaust fans that enable
+  when the economizer opens) requires that step's point: write the step's point → the device's command.
+- A shutdown list ("when the unit is stopped: supply fan off, supply fan VFD to 0 %") ties each fan's speed output to
+  that same fan's start/stop command: supply fan command → supply fan VFD, each exhaust fan command → its own VFD
+  (`requires`, kind interlock). Do not tie one fan's command to another fan or to the valves and dampers of the list.
+- A setpoint point fits a step only when its value matches: a candidate setpoint whose description gives another
+  value (a 55 °F mixed air setpoint for a 60 °F economizer limit) is not that setpoint; treat the step as having none.
 - Only what the text states or plainly implies. Do not invent logic for generic sentences ("controlled by a fully
   programmable controller"). Do not use an id that is not in the lists. A relation is not a gap: write a step that
   needs a point no unit has as a gap, not as a relation with a made-up id. You may use a `role:` id when the step

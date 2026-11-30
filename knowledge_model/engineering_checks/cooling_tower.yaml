@@ -1,0 +1,36 @@
+viewer: cooling_tower
+title: Cooling tower (open circuit)
+basis: [G36, HB-SE, TYP]
+items:
+  - id: tower.water_path
+    check: Warm condenser water from the chillers enters at the top distribution, falls through the fill and collects in the basin. It leaves from the basin back toward the condenser pumps and chillers.
+    basis: HB-SE
+  - id: tower.air_path
+    check: Air enters through the side louvers or inlets and leaves through the fan. With an induced-draft fan the air leaves upward out of the fan stack on top.
+    basis: HB-SE
+  - id: tower.outdoors
+    check: The tower is outdoors, with free air around its inlets and above its fan discharge.
+    basis: HB-SE
+  - id: tower.temps
+    check: The entering condenser water temperature sensor is on the hot inlet pipe, and the leaving one is on the basin outlet pipe.
+    basis: G36
+    when: [has:cw_entering_temp, has:cw_leaving_temp]
+  - id: tower.iso
+    check: The tower's isolation valve point sits on a valve on the tower's own condenser water piping.
+    basis: G36
+    when: has:iso_valve
+  - id: tower.fan_vfd
+    check: The fan speed or frequency point sits on a variable frequency drive wired to the fan motor.
+    basis: TYP
+    when: [has:fan_speed, has:fan_freq, vfd]
+  - id: tower.makeup
+    check: Make-up water feeds the basin, and an overflow or drain leaves it.
+    basis: HB-SE
+  - id: tower.values
+    check: The values shown are physically consistent. Leaving condenser water is colder than entering.
+    basis: HB-SE
+    when: [has:cw_entering_temp, has:cw_leaving_temp]
+  - id: tower.fan_points
+    check: The command, status and power points sit on the fan motor, its starter or its drive.
+    basis: TYP
+    when: [has:cmd, has:status, has:power]
