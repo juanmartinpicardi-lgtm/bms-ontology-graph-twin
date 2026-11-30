@@ -325,3 +325,36 @@ export interface ProfilePreview {
   file_names: string[];
   date: string;
 }
+
+// Niagara (D8): the package, existing stations and tag write-back into a copy (api/niagara.py)
+export interface NiagaraCheck { id: string; title: string; ok: boolean; problems: string[]; count: number }
+export interface NiagaraPackage {
+  points: number; equipment: number; devices: number; trunks: string[]; left_out: number; unconfirmed: number;
+  total: number; histories: number; alarms: number; notes: string[];
+  checks: { ok: boolean; checks: NiagaraCheck[]; tags: number; bytes: number };
+}
+export interface NiagaraStation {
+  name: string; file: string; site: string; project: string; source: string; original_sha: string; bytes: number;
+  points: number; registered_by: string; registered_at: string;
+}
+export interface NiagaraWrite {
+  id: string; project: string; site: string; station: string; action: "write" | "undo"; target: string;
+  backup: string | null; changes: number; diff_hash: string | null; person: string; at: string; original_sha: string;
+  before_sha: string; after_sha: string; undone_by: string | null; undoes: string | null; sent?: unknown;
+}
+export interface NiagaraPage {
+  package: NiagaraPackage | null;
+  stations: NiagaraStation[];
+  history: NiagaraWrite[];
+  examples: { id: string; label: string }[];
+}
+export interface NiagaraChange {
+  path: string; what: "point" | "equipment"; name: string; tag: string; old: string | null; new: string;
+  op: "add" | "change"; node: string; class: string | null;
+}
+export interface NiagaraSkip { path: string; name: string; why: string; class?: string | null; status?: string }
+export interface NiagaraPreview {
+  station: string; site: string; project: string; target: string; target_label: string; copy_exists: boolean;
+  base_sha: string; changes: NiagaraChange[]; skipped: NiagaraSkip[]; hash: string;
+  summary: { tags: number; points: number; equipment: number; skipped: number; skipped_by_reason: Record<string, number> };
+}

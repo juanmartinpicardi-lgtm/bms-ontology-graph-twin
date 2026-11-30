@@ -100,7 +100,11 @@ def xml_of(data: bytes | str | Path) -> bytes:
         data = Path(data).read_bytes()
     if data[:2] != b"PK":
         return data
-    with zipfile.ZipFile(io.BytesIO(data)) as z:
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile as e:
+        raise BogError(f"the file does not unzip: {e}") from e
+    with z:
         names = z.namelist()
         if "file.xml" in names:
             return z.read("file.xml")

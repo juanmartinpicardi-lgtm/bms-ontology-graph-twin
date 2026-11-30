@@ -122,7 +122,6 @@ classes:
   Building_Air_Static_Pressure_Sensor: [zone, air, pressure, sensor, point]
   Building_Air_Static_Pressure_Setpoint: [zone, air, pressure, sp, point]
   Exhaust_Air_Static_Pressure_Sensor: [exhaust, air, pressure, sensor, point]
-  Chilled_Water_Supply_Temperature_Sensor: [leaving, chilled, water, temp, sensor, point]
   Damper_Position_Command: [damper, cmd, point]
   Start_Stop_Command: [run, cmd, point]
   Fan_Status: [fan, run, sensor, point]

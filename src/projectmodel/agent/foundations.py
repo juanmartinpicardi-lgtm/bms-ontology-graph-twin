@@ -88,6 +88,9 @@ PAGES = [
     ("Project", "Outputs", "Every file a contractor ships or a tool imports, rebuilt from the graph in the "
                            "contractor's own format: readiness (what is still proposed), last build, stale after a "
                            "change, download."),
+    ("Project", "Niagara", "A new station skeleton (.bog) and its tag file from the I/O plan, checked without "
+                           "Workbench; tags written into a copy of an existing station only after you see the diff "
+                           "and confirm, every write logged and undoable."),
     ("Project", "Notes", "Notes on the building and its equipment."),
     ("Project", "Tribal knowledge", "This site's conventions and habits."),
     ("Project", "Memory", "What applies to this project, from global down to its site, and what this project taught "
