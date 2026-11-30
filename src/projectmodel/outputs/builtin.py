@@ -338,7 +338,6 @@ def build_cost(ctx: BuildContext) -> Built:
     from ..costs import building_cost
     c = building_cost(ctx.store, ctx.project)
     cur = ctx.profile.currency
-    cols = [(k, f"{label} ({cur})" if k == "cost" else label) for k, label in COST_COLUMNS]
 
     def line(section, x) -> dict:
         return {"section": section, "label": x.label, "calls": x.calls, "failed": x.failed,
@@ -357,7 +356,11 @@ def build_cost(ctx: BuildContext) -> Built:
                                  if cur != "USD" else "")),
              ("Source", "the llm_calls log: every model call, never estimated")]
     ctx.title = "Model cost"
-    files = ctx.tables("model_cost", [ctx.sheet("cost", "Model cost", cols, rows)], ("csv", "xlsx"), about)
+    sheet = ctx.sheet("cost", "Model cost", COST_COLUMNS, rows)
+    # the currency is always in the cost column's header, whatever the profile calls the column
+    sheet.columns = [(k, f"{label} ({cur})" if k == "cost" and cur not in label else label) for k, label in
+                     sheet.columns]
+    files = ctx.tables("model_cost", [sheet], ("csv", "xlsx"), about)
     return Built(files, unconfirmed=0, total=0,
                  notes=[f"{c.calls} calls, {cur} {ctx.profile.money(c.cost_usd):.2f}. Read from the call log: "
                         f"nothing to confirm."])

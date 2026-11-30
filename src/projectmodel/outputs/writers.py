@@ -35,7 +35,7 @@ class Sheet:
 
 
 def cell(profile: OutputProfile, key: str, value):
-    if key == STATUS_KEY:
+    if key == STATUS_KEY or (key.endswith("_status") and value in profile.status_labels):
         return profile.status(value)
     if value is None:
         return ""
