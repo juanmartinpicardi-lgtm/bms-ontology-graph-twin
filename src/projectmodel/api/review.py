@@ -5,7 +5,8 @@
     POST /api/projects/{site}/{input}/review/decide       {action: accept|reject|fix|move|accept_agreed, ...}
 
 Every decision is stored method=human, source=review, with who decided (the signed-in person) and what the machine
-had proposed, so it survives every re-read of the sources and the scoring sees it.
+had proposed, so it survives every re-read of the sources and the scoring sees it. Once the person agreed to be
+recorded, each decision is in their journal; the answer carries `asks`, the "Save this as a rule?" lines due.
 """
 from __future__ import annotations
 
@@ -78,4 +79,5 @@ def decide(site: str, input: str, d: Decision, request: Request, s: Store = Depe
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
     changed(request)
-    return {"changed": n, "by": who}
+    from ..memory_hooks import asks_for  # the journal took the decision (review.py); "save as a rule?" when due
+    return {"changed": n, "by": who, "asks": asks_for(s, p, who)}

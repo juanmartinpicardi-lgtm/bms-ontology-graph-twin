@@ -14,7 +14,8 @@
     GET    /api/setup/{slug}/facts?step=&status=          what was read, with every decision applied
     GET    /api/setup/{slug}/questions?step=              what waits for a person
     POST   /api/setup/{slug}/facts/{fact_id}/answer       {status: confirmed|rejected|fixed, value, field} or a spot
-                                                          check's {given, status}; {status: "undo"} takes it back
+                                                          check's {given, status}; {status: "undo"} takes it back.
+                                                          Returns `asks`: "Save this as a rule?" lines due (D5)
     POST   /api/setup/{slug}/questions/accept-all         confirm what the readers proposed (spot checks stay)
     GET    /api/setup/{slug}/score                        the readers against the answer key, when there is one
     POST   /api/setup/{slug}/finish                       publish: the building becomes a project
@@ -31,11 +32,13 @@ from collections import Counter
 from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
+from .. import journal
 from ..db.blobs import get_blobs
 from ..db.store import Store
 from ..intake import examples, score as scoring, steps
 from ..intake.publish import project_id as intake_project, publish
 from ..intake.state import Intake, list_intakes
+from ..memory_hooks import asks_for
 from .auth import User, current_user
 from .deps import changed, store
 from .stream import sse
@@ -267,7 +270,7 @@ def read(slug: str, step: str, user: User = Depends(current_user)):
 
 def _fact_json(f: dict) -> dict:
     return {k: f.get(k) for k in ("id", "kind", "label", "data", "src", "method", "conf", "step", "ask", "status",
-                                   "decided")}
+                                   "decided", "rules")}  # rules: "used rule X" (D5)
 
 
 @router.get("/{slug}/facts")
@@ -294,7 +297,7 @@ class Answer(BaseModel):
 
 
 @router.post("/{slug}/facts/{fact_id:path}/answer")
-def answer(slug: str, fact_id: str, a: Answer, user: User = Depends(current_user)) -> dict:
+def answer(slug: str, fact_id: str, a: Answer, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
     it = _open(slug)
     f = it.fact(fact_id)
     if f is None:
@@ -302,7 +305,7 @@ def answer(slug: str, fact_id: str, a: Answer, user: User = Depends(current_user
     spot = bool((f.get("ask") or {}).get("spot"))
     result = None
     with _lock(slug):
-        it = Intake(slug)
+        it = Intake(slug).attach(s, user.email)  # each answer in the person's journal, once they agreed (D5)
         if a.status == "undo":
             it.undo(fact_id)
         elif spot and a.skipped:
@@ -318,16 +321,22 @@ def answer(slug: str, fact_id: str, a: Answer, user: User = Depends(current_user
         else:
             raise HTTPException(422, f"Unknown answer {a.status}")
     _saved(it)
-    return {"fact": _fact_json(Intake(slug).fact(fact_id)), "spot_right": result}
+    return {"fact": _fact_json(Intake(slug).fact(fact_id)), "spot_right": result,
+            "asks": asks_for(s, it.project, user.email)}
 
 
 @router.post("/{slug}/questions/accept-all")
-def accept_all(slug: str, step: str | None = None, user: User = Depends(current_user)) -> dict:
+def accept_all(slug: str, step: str | None = None, s: Store = Depends(store),
+               user: User = Depends(current_user)) -> dict:
     with _lock(slug):
         it = _open(slug)
         qs = [f for f in it.open_questions(step) if not f["ask"].get("spot")]
         for f in qs:
             it.decide(f["id"], "confirmed")
+    if qs:  # one episode for the bulk answer, not one per fact
+        journal.record(s, "setup_answer", user.email, f"Confirmed {len(qs)} answers in bulk"
+                       + (f" ({step})" if step else ""), {"facts": [f["id"] for f in qs][:500], "step": step},
+                       project=it.project, action="confirmed_all")
     _saved(it)
     return {"confirmed": len(qs)}
 
@@ -349,6 +358,8 @@ def finish(slug: str, request: Request, s: Store = Depends(store), user: User = 
     with _lock(slug):
         it = Intake(slug)
         project = publish(it, s)
+    journal.record(s, "setup_published", user.email, f"Published {it.name} as {project}", {"slug": slug},
+                   project=project, action="published")
     _saved(it)
     changed(request)
     return {"project": project, "building": building(it)}
