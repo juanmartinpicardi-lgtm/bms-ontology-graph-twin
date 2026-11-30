@@ -99,15 +99,19 @@ const CoolingTower = (() => {
     navLabel("CW from chillers", null, V(W / 2 + 1.4, y1 - 0.05, 0));
     navLabel("CW to chillers", null, V(-W / 2 - 1.4, y0 + 0.55, 0.4));
 
+    // drive and controls on a strut stand on the left, clear of the ladder
+    const xd = -W / 2 - 0.6;
+    for (const z of [-0.65, 0.05]) for (const dx of [-0.16, 0.16]) K.group.add(box(V(xd + dx - 0.02, 0, z - 0.12), V(xd + dx + 0.02, 1.5, z - 0.08), MAT.frame));
     const d = Parts.vfd();
-    d.position.set(W / 2 + 0.6, 1.0, Dd / 2 - 0.2);
+    d.position.set(xd, 1.05, -0.55);
     add("fan.vfd", d);
     const pn = Plant.panel(0.5, 0.6, 0.2);
-    pn.position.set(W / 2 + 0.6, 1.0, -0.3);
+    pn.position.set(xd, 1.05, 0.05);
     add("control_panel", pn);
+    K.group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(xd, 1.35, -0.55), V(xd, 1.6, -0.6), V(-W / 2 + 0.2, y1 + 0.2, -0.6), V(-0.1, y1 + 0.05, -0.2)]), 30, 0.025, 8), MAT.trim));
 
     return K.finish({
-      pad: [V(-W / 2 - 1.8, 0, 0), V(W / 2 + 1.8, y1 + 2.4, 0)],
+      pad: [V(-W / 2 - 1.9, 0, 0), V(W / 2 + 1.8, y1 + 2.4, 0)],
       update: (t, dt) => { streams.forEach(s => s.update(t, dt)); drops.forEach(p => p.update(t, dt)); fan.rotation.y -= dt * 8 * (fan.speed || 0); },
       setState: s => {
         const p = s.plant;
@@ -132,38 +136,77 @@ const HeatExchanger = (() => {
   function build(data, viewer) {
     const K = Plant.kit(data, viewer), { add, label, navLabel, pipe, onPipe, v } = K;
     const X0 = -1.3, X1 = 1.3, yc = 1.0, R = 0.42, steam = v.primary === "steam";
-    K.group.add(box(V(X0 - 0.2, 0, -0.6), V(X1 + 0.2, 0.1, 0.6), MAT.frame, 0.02));
-    for (const x of [X0 + 0.35, X1 - 0.35]) K.group.add(box(V(x - 0.1, 0.1, -0.35), V(x + 0.1, yc - R + 0.05, 0.35), MAT.frame));
+    K.group.add(box(V(X0 - 0.2, 0, -0.6), V(X1 + 0.6, 0.1, 0.6), MAT.frame, 0.02));
+    // saddles with curved cradles, clear of the nozzles
+    for (const x of [X0 + 0.8, X1 - 0.55]) {
+      K.group.add(box(V(x - 0.1, 0.1, -0.35), V(x + 0.1, yc - R * 0.75, 0.35), MAT.frame));
+      const cr = Parts.mesh(new THREE.CylinderGeometry(R + 0.03, R + 0.03, 0.2, 32, 1, true, Math.PI / 2 + 0.75, Math.PI - 1.5), MAT.frame);
+      cr.rotation.z = Math.PI / 2; cr.position.set(x, yc, 0);
+      cr.material = MAT.frame.clone(); cr.material.side = THREE.DoubleSide;
+      K.group.add(cr);
+    }
+    // shell (primary side) from X0 to the tube sheet at X1; the channel head (hot water side) beyond, bolted on
     const sh = new THREE.Group();
     sh.add(Plant.shell(X0, X1, yc, 0, R, MAT.skin, { cut: 0.8 }));
-    for (const [x, s] of [[X0, -1], [X1, 1]]) sh.add(Plant.dish(x, yc, 0, R, s, MAT.skin));
-    const tubes = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.02, X1 - X0 - 0.1, 8), C.copper, 16), m = new THREE.Matrix4();
+    sh.add(Plant.dish(X0, yc, 0, R, -1, MAT.skin));
+    const tsheet = Parts.mesh(new THREE.CylinderGeometry(R - 0.01, R - 0.01, 0.04, 40), MAT.flange);
+    tsheet.rotation.z = Math.PI / 2; tsheet.position.set(X1, yc, 0);
+    sh.add(tsheet);
+    const XH = Plant.waterBox(sh, X1, yc, 0, R, 1, MAT.duct);
+    const part = Parts.mesh(new THREE.BoxGeometry(XH - X1 - 0.02, 0.03, 2 * R - 0.04), MAT.flange);  // pass partition
+    part.position.set((X1 + XH) / 2, yc, 0);
+    sh.add(part);
+    // U-tube bundle: legs from the tube sheet, bends at the far end; segmental baffles along the bundle
+    const xb = X0 + 0.3, m = new THREE.Matrix4();
+    const tubes = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.02, X1 - xb, 8), C.copper, 16);
     const q = new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2);
-    for (let i = 0; i < 16; i++) tubes.setMatrixAt(i, m.compose(V(0, yc - 0.22 + (i % 4) * 0.14, -0.21 + Math.floor(i / 4) * 0.14), q, V(1, 1, 1)));
+    let n = 0;
+    for (let i = 0; i < 4; i++) for (const dy of [-0.3, -0.15, 0.15, 0.3]) tubes.setMatrixAt(n++, m.compose(V((xb + X1) / 2, yc + dy, -0.24 + i * 0.16), q, V(1, 1, 1)));
     sh.add(tubes);
+    for (let i = 0; i < 4; i++) for (const rr of [0.15, 0.3]) {
+      const bd = Parts.mesh(new THREE.TorusGeometry(rr, 0.02, 6, 14, Math.PI), C.copper);
+      bd.rotation.z = Math.PI / 2; bd.position.set(xb, yc, -0.24 + i * 0.16);
+      sh.add(bd);
+    }
+    for (const [x, up] of [[-0.55, true], [0.05, false], [0.65, true]]) {  // baffle: a disc with one segment cut off
+      const shp = new THREE.Shape(), a0 = up ? Math.PI * 0.75 : Math.PI * 1.75;  // the open segment at the top, then the bottom
+      shp.absarc(0, 0, R - 0.03, a0, a0 + Math.PI * 1.5, false);
+      shp.closePath();
+      const bf = Parts.mesh(new THREE.ShapeGeometry(shp, 24), new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.5, roughness: 0.45, side: THREE.DoubleSide }));
+      bf.rotation.y = Math.PI / 2; bf.position.set(x, yc, 0);
+      sh.add(bf);
+    }
     add("shell", sh);
     label("Heat exchanger", V(0, yc + R + 0.4, 0.3));
 
     const prim = steam ? "steam" : "hot_water", pm = steam ? 0xd9dde2 : Parts.MEDIUM.hot_water;
     Parts.MEDIUM.steam = 0xd9dde2;
+    const xn = (X1 + XH) / 2;
     const flows = [
       pipe("primary_in_pipe", [V(X0 + 0.4, yc + R - 0.02, 0), V(X0 + 0.4, 2.6, 0), V(X0 - 1.4, 2.6, 0)], prim, { r: 0.07, into: true }),
-      pipe("primary_out_pipe", [V(X0 + 0.4, yc - R + 0.02, 0.15), V(X0 + 0.4, 0.3, 0.15), V(X0 - 1.4, 0.3, 0.15)], prim, { r: 0.05 }),
-      pipe("hw_leaving_pipe", [V(X1 - 0.4, yc + R - 0.02, 0), V(X1 - 0.4, 2.3, 0), V(X1 + 1.5, 2.3, 0)], "hot_water", { r: 0.08 }),
-      pipe("hw_entering_pipe", [V(X1 - 0.4, yc - R + 0.02, 0.15), V(X1 - 0.4, 0.35, 0.15), V(X1 + 1.5, 0.35, 0.15)], "hot_water", { r: 0.08, into: true }),
+      pipe("primary_out_pipe", [V(X0 + 0.3, yc - R + 0.02, 0.15), V(X0 + 0.3, 0.3, 0.15), V(X0 - 1.4, 0.3, 0.15)], prim, { r: 0.05 }),
+      pipe("hw_leaving_pipe", [V(xn, yc + R - 0.02, 0), V(xn, 2.3, 0), V(X1 + 1.7, 2.3, 0)], "hot_water", { r: 0.08 }),
+      pipe("hw_entering_pipe", [V(xn, yc - R + 0.02, 0), V(xn, 0.35, 0), V(X1 + 1.7, 0.35, 0)], "hot_water", { r: 0.08, into: true }),
     ];
+    if (steam) {  // steam trap on the condensate line
+      const tr = new THREE.Group();
+      tr.add(Parts.mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.16, 18), new THREE.MeshStandardMaterial({ color: 0x5a5f66, metalness: 0.6, roughness: 0.4 })));
+      tr.add(Parts.mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.03, 18), MAT.flange).translateY(0.09));
+      tr.rotation.z = Math.PI / 2;
+      K.group.add(onPipe("primary_out_pipe", 0.6, tr));
+    }
     const cv = Parts.valve(0.5, new THREE.MeshStandardMaterial({ color: pm }));
     add("primary_in_pipe.valve", onPipe("primary_in_pipe", 0.7, cv));
     navLabel(steam ? "Steam in" : "Primary in", null, V(X0 - 1.2, 2.95, 0));
     navLabel(steam ? "Condensate" : "Primary out", null, V(X0 - 1.2, 0.65, 0.15));
-    navLabel("HW supply", null, V(X1 + 1.3, 2.65, 0));
-    navLabel("HW return", null, V(X1 + 1.3, 0.7, 0.15));
+    navLabel("HW supply", null, V(X1 + 1.5, 2.65, 0));
+    navLabel("HW return", null, V(X1 + 1.5, 0.7, 0));
     const pn = Plant.panel(0.5, 0.6, 0.2);
     pn.position.set(0, 0.5, 0.75);
     add("control_panel", pn);
 
     return K.finish({
-      pad: [V(X0 - 1.6, 0, 0), V(X1 + 1.7, 3.0, 0)],
+      pad: [V(X0 - 1.6, 0, 0), V(X1 + 1.9, 3.0, 0)],
       setState: s => {
         const p = s.plant;
         if (!p) return;
@@ -182,22 +225,45 @@ const Meter = (() => {
   const LINE = { electric: 0x3a3e44, gas: 0xe0b23a, water: 0x2f80d8, chilled_water: 0x2f80d8, hot_water: 0xd6493f };
 
   function build(data, viewer) {
-    const K = Plant.kit(data, viewer), { add, label, pipe, v } = K;
+    const K = Plant.kit(data, viewer), { add, label, pipe, onPipe, v } = K;
     const kind = v.kind || "electric", yc = 1.2;
     Parts.MEDIUM[`meter_${kind}`] = LINE[kind] ?? 0x888888;
-    const line = pipe("line", [V(-2.2, yc, 0), V(2.2, yc, 0)], `meter_${kind}`, { r: kind === "electric" ? 0.05 : 0.08 });
+    const elec = kind === "electric", lz = elec ? -0.12 : 0;
+    const line = pipe("line", [V(-2.2, yc, lz), V(2.2, yc, lz)], `meter_${kind}`, { r: elec ? 0.04 : 0.08, markers: !elec });
+    const GREY = new THREE.MeshStandardMaterial({ color: 0xb9bdc2, metalness: 0.35, roughness: 0.45 });
     const body = new THREE.Group();
-    if (kind === "electric") {
-      body.add(box(V(-0.35, -0.45, -0.15), V(0.35, 0.45, 0.15), new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.5 }), 0.03));
-      body.add(Parts.mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 32), MAT.glass).rotateX(Math.PI / 2).translateY(0.08).translateZ(0.0));
+    if (elec) {
+      // on a plywood backboard: CT cabinet, meter socket with the round meter, fused disconnect, joined by the conduit
+      K.group.add(box(V(-2.3, 0.2, -0.32), V(2.3, 2.5, -0.28), new THREE.MeshStandardMaterial({ color: 0xc8a979, roughness: 0.85 })));
+      body.add(box(V(-0.3, -0.42, -0.2), V(0.3, 0.42, 0.1), GREY, 0.02));
+      const ring = Parts.mesh(new THREE.TorusGeometry(0.21, 0.025, 10, 40), MAT.trim);
+      ring.position.set(0, 0.05, 0.11); body.add(ring);
+      body.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 32), new THREE.MeshStandardMaterial({ color: 0xf2f2ef, roughness: 0.4 })).rotateX(Math.PI / 2).translateY(0.05).translateZ(-0.12));
+      const dome = Parts.mesh(new THREE.SphereGeometry(0.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), MAT.glass);
+      dome.rotation.x = Math.PI / 2; dome.scale.set(1, 0.55, 1); dome.position.set(0, 0.05, 0.12); body.add(dome);
+      const ct = box(V(-1.55, yc - 0.55, -0.27), V(-0.85, yc + 0.55, 0.0), GREY, 0.02);
+      const disc = box(V(0.85, yc - 0.4, -0.27), V(1.4, yc + 0.4, 0.0), GREY, 0.02);
+      const handle = box(V(1.41, yc - 0.1, -0.12), V(1.47, yc + 0.18, -0.06), new THREE.MeshStandardMaterial({ color: 0x2b2d31 }));
+      K.group.add(ct, disc, handle);
+      for (const x of [-1.2, 1.12]) K.group.add(box(V(x - 0.08, yc + 0.25, 0.0), V(x + 0.08, yc + 0.33, 0.01), new THREE.MeshBasicMaterial({ color: 0xf2c230 })));  // warning labels
     } else {
       body.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 28), new THREE.MeshStandardMaterial({ color: 0x2f5d8c, metalness: 0.4, roughness: 0.45 })).rotateZ(Math.PI / 2));
+      for (const x of [-0.27, 0.27]) body.add(Parts.mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 24), MAT.flange).rotateZ(Math.PI / 2).translateY(-x));
       body.add(box(V(-0.2, 0.15, -0.16), V(0.2, 0.5, 0.16), new THREE.MeshStandardMaterial({ color: 0xd8dade, roughness: 0.5 }), 0.02));
+      // isolation valves either side, a strainer upstream, stands under the line
+      K.group.add(onPipe("line", 0.12, Parts.isoValve(0.08)), onPipe("line", 0.88, Parts.isoValve(0.08)), onPipe("line", 0.28, Parts.strainer(0.08)));
+      for (const x of [-1.9, 1.9]) K.group.add(Parts.pipeStand(V(x, yc, 0), 0.08));
+      if (/water/.test(kind)) for (const x of [-0.8, 0.8]) {  // thermal meter: a temperature sensor each side, wired to it
+        const s = Parts.sensor("temperature");
+        s.scale.setScalar(0.7);
+        s.position.set(x, yc + 0.08, 0);
+        K.group.add(s);
+      }
     }
-    body.position.set(0, kind === "electric" ? yc + 0.6 : yc, 0);
+    body.position.set(0, elec ? yc + 0.75 : yc, elec ? -0.05 : 0);
     add("meter_body", body);
-    const disp = box(V(-0.14, -0.06, 0), V(0.14, 0.06, 0.01), C.screen);
-    disp.position.set(0, (kind === "electric" ? yc + 0.85 : yc + 0.36), kind === "electric" ? 0.16 : 0.17);
+    const disp = box(V(-0.1, -0.04, 0), V(0.1, 0.04, 0.01), C.screen);
+    disp.position.set(0, elec ? yc + 0.72 : yc + 0.36, elec ? 0.07 : 0.17);
     add("display", disp);
     label({ electric: "Electric meter", gas: "Gas meter", water: "Water meter", chilled_water: "Thermal meter (CHW)", hot_water: "Thermal meter (HW)" }[kind] || "Meter", V(0, yc + 1.4, 0.3));
     return K.finish({

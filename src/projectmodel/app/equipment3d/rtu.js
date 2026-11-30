@@ -5,7 +5,7 @@
 //   condensing section at the end: compressor, condenser coil, condenser fan on top. Zone sensor on a wall below.
 const RTU = (() => {
   const { V, MAT, C, box, flow } = Parts;
-  const DECK = new THREE.MeshStandardMaterial({ color: 0x9a9da2, metalness: 0.05, roughness: 0.9 });
+  const DECK = new THREE.MeshStandardMaterial({ color: 0x5f6266, metalness: 0.05, roughness: 0.92 });  // membrane roof
   const WALL = new THREE.MeshStandardMaterial({ color: 0xc9ccd1, roughness: 0.85 });
 
   function build(data, viewer) {
@@ -43,7 +43,7 @@ const RTU = (() => {
     label("Outside air", V(-1.0, yb + 0.25, 0.3));
 
     // return and supply ducts down through the curb into the building
-    const rg = new THREE.Group(), xr = 0.6, xs = L - 1.85, dw = 0.6;
+    const rg = new THREE.Group(), xr = 0.6, xs = L - 1.6, dw = 0.6;
     rg.add(Parts.duct(V(xr, 0.25, 0), V(xr, yDeck - 0.2, 0), dw, dw));
     add("return_duct", rg);
     K.paths.return_duct = { pts: [V(xr, 0.25, 0), V(xr, ya, 0)], r: dw / 2 };
@@ -72,11 +72,11 @@ const RTU = (() => {
 
     // supply fan (and its drive on the casing front when the source has speed points)
     const f = Parts.fan({ r: 0.38, width: 0.5, housing: [0.95, 0.95, 0.85] });
-    f.group.position.set(2.25, yc, -0.2);
+    f.group.position.set(2.2, yc, -0.2);
     add("supply_fan", f.group);
     if (v.vfd) {
       const d = Parts.vfd();
-      d.position.set(2.25, yb + 0.45, -D / 2 + 0.2);
+      d.position.set(2.2, yb + 0.45, -D / 2 + 0.2);
       add("supply_fan.vfd", d);
     } else add("supply_fan.vfd", new THREE.Group());
 
@@ -91,9 +91,23 @@ const RTU = (() => {
         heat.add(Parts.mesh(new THREE.TubeGeometry(tube, 24, 0.035, 10), glow));
       }
     }
-    heat.position.set(xs - 0.45, yc, 0);
+    const xh = 2.86;  // downstream of the blower, before the supply drop
+    heat.position.set(xh, yc, 0);
     add("heat_section", heat);
-    label(v.heat === "electric" ? "Electric heat" : "Gas heat", V(xs - 0.45, yb + 0.25, 0.3));
+    label(v.heat === "electric" ? "Electric heat" : "Gas heat", V(xh, yb + 0.25, 0.3));
+    if (v.heat !== "electric") {
+      // burner manifold across the tube inlets, inducer blower to the flue, and on the outside the flue hood and the
+      // combustion air louver on the heat compartment's door
+      const gas = new THREE.Group();
+      gas.add(Parts.pipeRun([V(xh - 0.14, ya + 0.12, -D / 2 + 0.2), V(xh - 0.14, ya + 0.12, D / 2 - 0.15)], "gas", 0.025, { color: 0xe3b52b, markers: false, flanges: false }));
+      gas.add(box(V(xh + 0.12, yb - 0.32, D / 2 - 0.36), V(xh + 0.3, yb - 0.12, D / 2 - 0.12), new THREE.MeshStandardMaterial({ color: 0x3d4248, metalness: 0.4, roughness: 0.5 }), 0.02));
+      const hoodM = new THREE.MeshStandardMaterial({ color: 0x9ea3a9, metalness: 0.6, roughness: 0.4 });
+      gas.add(box(V(xh - 0.05, yb - 0.38, D / 2 + 0.02), V(xh + 0.25, yb - 0.1, D / 2 + 0.16), hoodM, 0.02));
+      for (let i = 0; i < 4; i++) gas.add(box(V(xh - 0.03, yb - 0.36 + i * 0.06, D / 2 + 0.161), V(xh + 0.23, yb - 0.34 + i * 0.06, D / 2 + 0.17), MAT.frame));
+      for (let i = 0; i < 6; i++) gas.add(box(V(xh - 0.18, ya + 0.12 + i * 0.05, D / 2 + 0.02), V(xh + 0.2, ya + 0.135 + i * 0.05, D / 2 + 0.045), MAT.frame).rotateX(-0.4));
+      gas.name = "gas_heat_trim";
+      K.group.add(gas);
+    }
 
     // condensing section: compressor inside, condenser coil on the end, fan on top
     const xc = L - 0.65;
@@ -116,17 +130,38 @@ const RTU = (() => {
     const cond = Parts.coil(H - 0.2, D - 0.2, { medium: "condenser_water", thick: 0.12, pitch: 0.05, stubs: false });
     cond.position.set(L - 0.1, yc, 0);
     add("condenser_coil", cond);
+    // two condenser fans side by side on top: shroud, guard, motor, blades
+    const props = [];
+    const cfan = z => {
+      const g = new THREE.Group();
+      g.add(Parts.mesh(new THREE.TorusGeometry(0.36, 0.025, 8, 40), MAT.frame).rotateX(Math.PI / 2));
+      for (let i = 0; i < 4; i++) g.add(Parts.mesh(new THREE.TorusGeometry(0.08 + i * 0.07, 0.005, 6, 32), MAT.trim).rotateX(Math.PI / 2));
+      for (let i = 0; i < 6; i++) { const bar = new THREE.Group(); bar.add(box(V(-0.005, 0.0, 0), V(0.005, 0.01, 0.36), MAT.trim)); bar.rotation.y = i * Math.PI / 3; g.add(bar); }
+      const pr = new THREE.Group();
+      for (let i = 0; i < 4; i++) { const b = new THREE.Group(); b.add(box(V(0.04, -0.01, -0.06), V(0.33, 0.01, 0.06), MAT.frame)); b.rotation.y = i * Math.PI / 2; pr.add(b); }
+      pr.position.y = -0.06;
+      g.add(pr);
+      g.add(Parts.mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.16, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a3d42, metalness: 0.4, roughness: 0.5, side: THREE.DoubleSide })).translateY(-0.08));
+      g.add(Parts.mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 16), MAT.frame).translateY(-0.16));
+      g.position.z = z;
+      props.push(pr);
+      return g;
+    };
     const cf = new THREE.Group();
-    cf.add(Parts.mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 40), MAT.frame).rotateX(Math.PI / 2));
-    for (let i = 0; i < 5; i++) cf.add(Parts.mesh(new THREE.TorusGeometry(0.1 + i * 0.09, 0.006, 6, 32), MAT.trim).rotateX(Math.PI / 2));
-    const prop = new THREE.Group();
-    for (let i = 0; i < 4; i++) { const g = new THREE.Group(); g.add(box(V(0.05, -0.01, -0.07), V(0.45, 0.01, 0.07), MAT.frame)); g.rotation.y = i * Math.PI / 2; prop.add(g); }
-    prop.position.y = -0.06;
-    cf.add(prop);
-    cf.add(Parts.mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.18, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a3d42, metalness: 0.4, roughness: 0.5, side: THREE.DoubleSide })).translateY(-0.08));
-    cf.add(Parts.mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.14, 18), MAT.frame).translateY(-0.18));
-    for (let i = 0; i < 6; i++) { const bar = new THREE.Group(); bar.add(box(V(-0.006, 0.0, 0), V(0.006, 0.012, 0.5), MAT.trim)); bar.rotation.y = i * Math.PI / 3; cf.add(bar); }
+    cf.add(cfan(-0.37), cfan(0.37));
+    const prop = { rotation: { y: 0 }, speed: 0 };  // both fans turn together
+    K.movers.push((t2, dt) => { for (const p of props) p.rotation.y -= dt * 10 * (prop.speed || 0); });
     cf.position.set(xc, yb + 0.03, 0);
+    // condenser coil guards: wire grille over the coil on the end and the front of the condensing section
+    const grille = new THREE.Group(), GR = new THREE.MeshStandardMaterial({ color: 0x2c2f33, metalness: 0.5, roughness: 0.5 });
+    for (let i = 0; i <= 12; i++) grille.add(box(V(L + 0.02, ya + 0.08 + i * (H - 0.16) / 12 - 0.004, -D / 2 + 0.06), V(L + 0.03, ya + 0.08 + i * (H - 0.16) / 12 + 0.004, D / 2 - 0.06), GR));
+    for (let i = 0; i <= 14; i++) grille.add(box(V(L + 0.03, ya + 0.08, -D / 2 + 0.06 + i * (D - 0.12) / 14 - 0.004), V(L + 0.04, yb - 0.08, -D / 2 + 0.06 + i * (D - 0.12) / 14 + 0.004), GR));
+    K.group.add(grille);
+    // base rails under the cabinet, with lifting holes
+    for (const z of [-D / 2 + 0.02, D / 2 - 0.02]) {
+      K.group.add(box(V(-0.02, ya - 0.13, z - 0.03), V(L + 0.02, ya, z + 0.03), MAT.frame));
+      for (const x of [0.3, L / 2, L - 0.3]) K.group.add(box(V(x - 0.08, ya - 0.1, z - 0.032), V(x + 0.08, ya - 0.04, z + 0.032), new THREE.MeshBasicMaterial({ color: 0x0d0e10 })));
+    }
     add("condenser_fan", cf);
     label("Condensing section", V(xc, yb + 0.55, 0.3));
 
@@ -174,7 +209,6 @@ const RTU = (() => {
       update: (t, dt) => {
         streams.forEach(s => s.update(t, dt));
         f.wheel.rotation.z -= dt * 7 * (f.speed || 0);
-        prop.rotation.y -= dt * 10 * (prop.speed || 0);
       },
       setState: s => {
         const a = s.ahu;

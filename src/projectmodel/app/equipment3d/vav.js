@@ -40,7 +40,10 @@ const VAV = (() => {
     leaf.add(disk);
     leaf.rotation.y = open * Math.PI / 2;
     g.add(leaf);
-    g.add(Parts.mesh(new THREE.CylinderGeometry(0.014, 0.014, 2 * r + 0.16, 10), MAT.trim));
+    const shaft = Parts.mesh(new THREE.CylinderGeometry(0.014, 0.014, r + 0.1, 10), MAT.trim);  // bearing at the bottom, out the top
+    shaft.position.y = 0.05;
+    g.add(shaft);
+    g.add(box(V(-0.05, r - 0.01, -0.06), V(0.05, r + 0.07, 0.06), MAT.frame));       // mounting bracket on the duct
     g.add(box(V(-0.11, r + 0.06, -0.09), V(0.11, r + 0.24, 0.09), C.actuator, 0.025));
     g.userData.setOpen = o => { leaf.rotation.y = o * Math.PI / 2; };
     return g;
@@ -120,12 +123,27 @@ const VAV = (() => {
     // --- box -------------------------------------------------------------------------------------------
     const cs = casing(0, BL, ya, yb, D);
     add("box", cs.group);
-    for (const x of [0.25, BL - 0.25]) group.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.9, 8), MAT.trim).translateX(x).translateY(yb + 0.45).translateZ(-D / 2 + 0.15));
+    for (const x of [0.25, BL - 0.25]) group.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.88, 8), MAT.trim).translateX(x).translateY(yb + 0.44).translateZ(-D / 2 + 0.15));
     const ctl = new THREE.Group();
     ctl.add(box(V(-0.22, -0.09, -0.16), V(0.22, 0.09, 0.16), new THREE.MeshStandardMaterial({ color: 0xd3d6da, roughness: 0.5 }), 0.025));
     ctl.add(box(V(-0.14, 0.089, -0.06), V(0.14, 0.095, 0.08), C.screen));
-    ctl.position.set(0.4, yb + 0.09, 0.2);
+    ctl.rotation.x = Math.PI / 2;  // on the side of the box by the inlet, display facing out
+    ctl.position.set(0.32, yc + (dd ? 0.0 : 0.18), D / 2 + 0.11);
     add("controller", ctl);
+    // pressure tubing from the flow cross to the controller's transducer, wiring to the damper actuator
+    const tubeMat = new THREE.MeshStandardMaterial({ color: 0x2f80d8, roughness: 0.6 }), wire = new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.6 });
+    const y0d = decks[0][1];
+    for (const dx of [-0.04, 0.04]) group.add(Parts.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      V(xFlow + dx, y0d + r + 0.25, 0), V(xFlow + dx, y0d + r + 0.32, 0.1), V(-0.3, y0d + r + 0.2, 0.45), V(0.15 + dx, ctl.position.y + 0.1, D / 2 + 0.11)]), 30, 0.007, 6), tubeMat));
+    group.add(Parts.mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+      V(xDmp, y0d + r + 0.2, 0.09), V(xDmp + 0.2, y0d + r + 0.25, 0.4), V(0.1, ctl.position.y + 0.15, D / 2 + 0.12)]), 24, 0.008, 6), wire));
+    // hung from the deck above: threaded rods down from a strut channel to angle clips on the box
+    const deck = box(V(-2.6, yb + 0.95, -1.4), V(BL + 2.4, yb + 1.06, 1.2), new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.9 }));
+    deck.castShadow = false;
+    deck.userData.keep = true;
+    group.add(deck);
+    group.add(box(V(0.05, yb + 0.88, -D / 2 + 0.11), V(BL - 0.05, yb + 0.95, -D / 2 + 0.19), MAT.frame));
+    for (const x of [0.25, BL - 0.25]) group.add(box(V(x - 0.05, yb, -D / 2 + 0.08), V(x + 0.05, yb + 0.04, -D / 2 + 0.22), MAT.frame));
     let xIn = 0.15;
     if (v.fan_powered) {
       const fx = 0.2 + fanLen / 2;
@@ -185,6 +203,12 @@ const VAV = (() => {
         const y = ya - 0.35 - (side === "return" ? 0.12 : 0);
         const run = [e.clone(), V(e.x, y, e.z), V(e.x, y, zOut)];
         group.add(Parts.pipeRun(run, "hot_water", 0.035));
+        const iv = Parts.isoValve(0.035);  // isolation valve near the branch
+        iv.rotation.y = Math.PI / 2; iv.position.set(e.x, y, zOut - 0.35);
+        group.add(iv);
+        const cap = Parts.mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 16), MAT.flange);
+        cap.rotation.x = Math.PI / 2; cap.position.set(e.x, y, zOut);
+        group.add(cap);
         const pr = Parts.particles(side === "supply" ? run.slice().reverse() : run, Parts.MEDIUM.hot_water, { size: 0.02, spacing: 0.1 });
         group.add(pr.mesh);
         water.push(pr);
@@ -210,16 +234,26 @@ const VAV = (() => {
     stream("supply", [V(xd, yc - 1.0, 0.65), V(xd, yc - 1.9, 0.65)], { size: 0.6, spacing: 0.3, groups: 2, gap: 0.12 });
     label("Supply Air", V(BL + 1.1, yc + 0.75, dw / 2));
 
+    // suspended ceiling the diffuser sits in: a faint tile plane on a T-bar grid
+    const yCeil = yc - 0.86, ceil = new THREE.Group();
+    const tile = box(V(xd - 1.8, yCeil - 0.01, -1.2), V(xd + 2.6, yCeil, 1.2), new THREE.MeshStandardMaterial({ color: 0xd9dbde, roughness: 0.9, transparent: true, opacity: 0.28, depthWrite: false }));
+    tile.castShadow = false;
+    ceil.add(tile);
+    for (let x = xd - 1.8; x <= xd + 2.61; x += 0.6) ceil.add(box(V(x - 0.012, yCeil - 0.02, -1.2), V(x + 0.012, yCeil + 0.005, 1.2), MAT.trim));
+    for (let z = -1.2; z <= 1.21; z += 0.6) ceil.add(box(V(xd - 1.8, yCeil - 0.02, z - 0.012), V(xd + 2.6, yCeil + 0.005, z + 0.012), MAT.trim));
+    ceil.userData.keep = true;
+    ceil.userData.noExplode = true;
+    group.add(ceil);
     const wx0 = xd + 0.75, wx1 = wx0 + 1.6, zw = -0.6;
-    const wall = box(V(wx0, 0, zw - 0.08), V(wx1, 2.0, zw), ROOM, 0.01);
+    const wall = box(V(wx0, 0, zw - 0.08), V(wx1, yCeil, zw), ROOM, 0.01);
     wall.castShadow = true;
     group.add(wall);
     const ts = new THREE.Group();
     ts.add(box(V(-0.15, -0.19, 0), V(0.15, 0.19, 0.06), C.sensor, 0.03));
     ts.add(box(V(-0.1, 0.02, 0.059), V(0.1, 0.13, 0.064), C.screen));
-    ts.position.set((wx0 + wx1) / 2, 1.25, zw);
+    ts.position.set((wx0 + wx1) / 2, 0.95, zw);
     add("zone_sensor", ts);
-    label("Zone", V((wx0 + wx1) / 2, 2.25, zw));
+    label("Zone", V((wx0 + wx1) / 2, 1.3, zw + 0.1));
 
     // --- sensors on duct runs (discharge temperature) ------------------------------------------------------
     function anchor(part, a) {

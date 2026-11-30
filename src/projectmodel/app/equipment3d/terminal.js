@@ -16,16 +16,36 @@ const UnitHeater = (() => {
 
     const cs = VAV.casing(0, L, ya, yb, D);
     add("casing", cs.group);
-    for (const x of [0.15, L - 0.15]) K.group.add(box(V(x - 0.012, yb, -0.012), V(x + 0.012, yb + 0.9, 0.012), MAT.trim));
-    // back guard over the fan inlet
-    const guard = new THREE.Group();
-    for (let i = 0; i < 5; i++) guard.add(box(V(-0.05, ya + 0.06 + i * 0.12, -D / 2 + 0.04), V(-0.02, ya + 0.09 + i * 0.12, D / 2 - 0.04), MAT.trim));
-    K.group.add(guard);
+    // hung from the deck above on threaded rods to a strut channel, angle brackets on the casing
+    const deck = box(V(-1.2, yb + 0.95, -1.5), V(2.6, yb + 1.08, 0.9), new THREE.MeshStandardMaterial({ color: 0x9a9da2, roughness: 0.9 }));
+    deck.castShadow = false;
+    K.group.add(deck);
+    K.group.add(box(V(-0.1, yb + 0.88, -0.03), V(L + 0.1, yb + 0.95, 0.03), MAT.frame));
+    for (const x of [0.15, L - 0.15]) {
+      K.group.add(box(V(x - 0.012, yb, -0.012), V(x + 0.012, yb + 0.88, 0.012), MAT.trim));
+      K.group.add(box(V(x - 0.06, yb, -0.05), V(x + 0.06, yb + 0.04, 0.05), MAT.frame));
+    }
 
-    const f = Parts.fan({ r: 0.22, width: 0.18, housing: [0.5, 0.5, 0.26] });
-    f.group.rotation.y = -Math.PI / 2;
-    f.group.position.set(0.22, yc, 0);
-    add("fan", f.group);
+    // propeller fan at the back: hub, pitched blades, motor behind, concentric wire guard; the guard ring glows
+    // with the status like the other fans
+    const fg = new THREE.Group(), wheel = new THREE.Group();
+    wheel.add(Parts.mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.08, 16), MAT.trim).rotateZ(Math.PI / 2));
+    for (let i = 0; i < 4; i++) {
+      const bl = new THREE.Group(), b = box(V(-0.006, 0.04, -0.06), V(0.006, 0.25, 0.06), C.blade, 0.01);
+      b.rotation.y = 0.45;
+      bl.add(b); bl.rotation.x = i * Math.PI / 2; wheel.add(bl);
+    }
+    fg.add(wheel);
+    const fm = Parts.motor(0.2, 0.08);
+    fm.rotation.y = Math.PI / 2; fm.position.set(-0.14, 0, 0);
+    fg.add(fm);
+    for (let i = 1; i <= 4; i++) fg.add(Parts.mesh(new THREE.TorusGeometry(0.07 * i, 0.005, 6, 32), MAT.frame).rotateY(Math.PI / 2).translateZ(0.06));
+    for (let i = 0; i < 4; i++) { const sp = new THREE.Group(); sp.add(box(V(-0.06, 0, -0.004), V(-0.05, 0.29, 0.004), MAT.frame)); sp.rotation.x = i * Math.PI / 2 + Math.PI / 4; fg.add(sp); }
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x2fd36b, emissive: 0x2fd36b, emissiveIntensity: 2.2 });
+    fg.add(Parts.mesh(new THREE.TorusGeometry(0.29, 0.012, 8, 40), ringMat).rotateY(Math.PI / 2).translateZ(0.03));
+    fg.position.set(0.0, yc, 0);
+    const f = { group: fg, wheel, setStatus: s => { const c = s === "on" ? 0x2fd36b : 0x6b7178; ringMat.color.set(c); ringMat.emissive.set(c); ringMat.emissiveIntensity = s === "on" ? 2.2 : 0.1; } };
+    add("fan", fg);
 
     // heater: electric elements (U-shaped rods that glow) or a hot water coil with its valve
     const glow = new THREE.MeshStandardMaterial({ color: 0x5a2a1e, emissive: 0xff5a1f, emissiveIntensity: 0, metalness: 0.4, roughness: 0.5 });
@@ -95,16 +115,18 @@ const UnitHeater = (() => {
     const ts = new THREE.Group();
     ts.add(box(V(-0.12, -0.16, 0), V(0.12, 0.16, 0.06), C.sensor, 0.03));
     ts.add(Parts.mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 20), MAT.frame).rotateX(Math.PI / 2).translateY(0.065).translateZ(-0.0));
-    ts.position.set(1.9, 1.5, zw);
+    ts.position.set(-0.9, 1.5, zw);  // upstream of the unit, out of its warm-air plume
     add("thermostat", ts);
-    label("Thermostat", V(1.9, 1.9, zw + 0.1));
+    label("Thermostat", V(-0.9, 1.9, zw + 0.1));
     const dc = new THREE.Group();
     dc.add(box(V(-0.15, -0.2, 0), V(0.15, 0.2, 0.14), new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.5 }), 0.02));
     const lamp = Plant.lamp(0.03);
     lamp.position.set(0, 0.1, 0.15);
     dc.add(lamp);
-    dc.position.set(-0.6, 1.6, zw);
+    dc.position.set(0.55, 1.6, zw);
     add("controller", dc);
+    label("Disconnect", V(0.55, 2.0, zw + 0.1));
+    K.group.add(box(V(0.53, 1.8, zw), V(0.57, yb + 0.9, zw + 0.04), MAT.trim));  // conduit up to the unit's feed
 
     return K.finish({
       front: cs.front,
@@ -112,7 +134,7 @@ const UnitHeater = (() => {
       update: (t, dt) => {
         streams.forEach(s => s.update(t, dt));
         water.forEach(w => w.update(t, dt));
-        f.wheel.rotation.z -= dt * 8 * (f.speed || 0);
+        f.wheel.rotation.x -= dt * 14 * (f.speed || 0);
       },
       setState: s => {
         const u = s.unit;
@@ -183,17 +205,26 @@ const Split = (() => {
     stream("return", [V(-0.4, yi + 0.9, zi + 0.35), V(-0.4, yi + 0.2, zi + 0.35)], { size: 0.5, spacing: 0.28, groups: 2, gap: 0.11, normal: V(1, 0, 0) });
 
     // refrigerant lines along the wall and through it
-    const lines = new THREE.Group(), pts = [V(0.12, yi - 0.05, zw + 0.06), V(1.2, yi - 0.05, zw + 0.06), V(1.2, 0.6, zw + 0.06), V(xOut + 0.6, 0.6, zw + 0.06), V(xOut + 0.6, 0.6, -0.2)];
-    for (const [dz, mat, r] of [[0, INSUL, 0.035], [0.08, C.copper, 0.02]]) {
-      const run = pts.map(p => p.clone().add(V(0, 0, dz)));
+    // line set: down the wall, through it, behind the outdoor unit and round to its service valves (suction, insulated,
+    // on the upper valve; liquid, bare copper, on the lower)
+    const lines = new THREE.Group(), xV = xOut + 1.4 + 0.54, xR = xOut + 2.1;
+    for (const [dz, mat, r, yv, dx] of [[0, INSUL, 0.035, 0.44, 0.1], [0.08, C.copper, 0.02, 0.34, 0]]) {
+      const run = [V(0.12, yi - 0.05, zw + 0.06 + dz), V(1.2, yi - 0.05, zw + 0.06 + dz), V(1.2, 0.6, zw + 0.06 + dz),
+        V(xOut + 0.6, 0.6, zw + 0.06 + dz), V(xOut + 0.6, 0.6, -0.35 + dz), V(xR + dx, 0.6, -0.35 + dz),
+        V(xR + dx, yv, -0.35 + dz), V(xR + dx, yv, 0.05), V(xV, yv, 0.05)];
       for (let i = 1; i < run.length; i++) {
         const a = run[i - 1], b = run[i];
         const c = Parts.mesh(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 12), mat);
         c.position.copy(a).add(b).multiplyScalar(0.5);
         c.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
         lines.add(c);
+        if (i < run.length - 1) lines.add(Parts.mesh(new THREE.SphereGeometry(r, 12, 8), mat).translateX(b.x).translateY(b.y).translateZ(b.z));
       }
     }
+    // line-set cover along the wall over the vertical and the long horizontal runs
+    const LSC = new THREE.MeshStandardMaterial({ color: 0xe6e8ea, roughness: 0.5 });
+    lines.add(box(V(1.2 - 0.07, 0.75, zw + 0.0), V(1.2 + 0.07, yi - 0.2, zw + 0.2), LSC, 0.02));
+    lines.add(box(V(1.35, 0.6 - 0.07, zw + 0.0), V(xOut + 0.45, 0.6 + 0.07, zw + 0.2), LSC, 0.02));
     add("refrigerant_lines", lines);
     label("Refrigerant lines", V(1.0, 1.4, zw + 0.3));
 
@@ -209,22 +240,40 @@ const Split = (() => {
     const hole = new THREE.Path(); hole.absarc(-0.12, ho / 2, 0.3, 0, Math.PI * 2, true); front.holes.push(hole);
     ou.add(Parts.mesh(new THREE.ExtrudeGeometry(front, { depth: 0.02, bevelEnabled: false, curveSegments: 40 }), WHITE).translateZ(dO / 2 - 0.02));
     for (let i = 0; i < 4; i++) ou.add(Parts.mesh(new THREE.TorusGeometry(0.08 + i * 0.07, 0.006, 6, 32), MAT.frame).translateX(-0.12).translateY(ho / 2).translateZ(dO / 2 + 0.01));
-    ou.position.set(xo, 0.1, 0);
+    {  // the compressor compartment closed (X-ray and the cut-away show it), the coil behind a grille on the left
+      const cp = new THREE.Group();
+      cp.add(box(V(wo / 2 - 0.3, 0, dO / 2 - 0.02), V(wo / 2, ho, dO / 2), WHITE));
+      cp.add(box(V(wo / 2 - 0.03, 0, -dO / 2), V(wo / 2, ho, dO / 2), WHITE));
+      for (let i = 0; i < 3; i++) cp.add(box(V(wo / 2 - 0.27, 0.12 + i * 0.05, dO / 2), V(wo / 2 - 0.05, 0.135 + i * 0.05, dO / 2 + 0.008), MAT.seam));
+      cp.name = "front_wall";
+      ou.add(Parts.cover(cp));
+      const fins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.004, ho - 0.08, 0.02), C.fin, 40), m4 = new THREE.Matrix4();
+      for (let i = 0; i < 40; i++) fins.setMatrixAt(i, m4.makeTranslation(-wo / 2 + 0.02 + i * (wo - 0.04) / 40, ho / 2, -dO / 2 - 0.012));
+      ou.add(fins);
+      for (let i = 0; i < 9; i++) ou.add(box(V(-wo / 2 - 0.012, 0.06 + i * 0.08, -dO / 2 + 0.02), V(-wo / 2 - 0.004, 0.075 + i * 0.08, dO / 2 - 0.02), MAT.frame));
+      for (const y of [0.18, 0.28]) {  // service valves where the line set lands
+        const sv = Parts.mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.07, 12), C.brass);
+        sv.rotation.z = Math.PI / 2; sv.position.set(wo / 2 + 0.035, y, 0.05);
+        ou.add(sv);
+      }
+      for (const x of [-wo / 2 + 0.1, wo / 2 - 0.1]) ou.add(box(V(x - 0.06, -0.06, -dO / 2 + 0.02), V(x + 0.06, 0, dO / 2 - 0.02), MAT.frame));  // feet
+    }
+    ou.position.set(xo, 0.16, 0);
     add("outdoor_unit", ou);
     const prop = new THREE.Group();
     for (let i = 0; i < 3; i++) {
       const b = box(V(0, -0.05, -0.005), V(0.26, 0.05, 0.005), MAT.frame);
       const g = new THREE.Group(); g.add(b); g.rotation.z = i * Math.PI * 2 / 3; prop.add(g);
     }
-    prop.position.set(xo - 0.12, 0.1 + ho / 2, dO / 2 - 0.08);
+    prop.position.set(xo - 0.12, 0.16 + ho / 2, dO / 2 - 0.08);
     K.group.add(prop);
     const comp = new THREE.Group();
     comp.add(Parts.mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.38, 24), new THREE.MeshStandardMaterial({ color: 0x2b2d31, metalness: 0.5, roughness: 0.4 })));
     comp.add(Parts.mesh(new THREE.SphereGeometry(0.11, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x2b2d31, metalness: 0.5, roughness: 0.4 })).translateY(0.19));
-    comp.position.set(xo + wo / 2 - 0.16, 0.1 + 0.26, 0);
+    comp.position.set(xo + wo / 2 - 0.16, 0.16 + 0.26, 0);
     add("outdoor_unit.compressor", comp);
     label("Outdoor unit", V(xo, ho + 0.45, 0.3));
-    stream("outside", [V(xo - 0.12, 0.1 + ho / 2, dO / 2 + 0.1), V(xo - 0.12, 0.1 + ho / 2, dO / 2 + 1.2)], { size: 0.5, spacing: 0.28, groups: 2, gap: 0.1, normal: V(0, 1, 0) });
+    stream("outside", [V(xo - 0.12, 0.16 + ho / 2, dO / 2 + 0.1), V(xo - 0.12, 0.16 + ho / 2, dO / 2 + 1.2)], { size: 0.5, spacing: 0.28, groups: 2, gap: 0.1, normal: V(0, 1, 0) });
 
     // gateway and wired controller on the wall
     const gw = new THREE.Group();

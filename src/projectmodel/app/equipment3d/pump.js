@@ -94,15 +94,21 @@ const Pump = (() => {
     add("discharge_pipe.valve", onPipe("discharge_pipe", 0.25, vl));
     // pump trim: flexible connectors at both nozzles, suction isolation valve and strainer, discharge check valve,
     // isolation valve, a pressure gauge on each side
-    K.group.add(onPipe("suction_pipe", 0.07, Parts.flexConnector(0.12)));
-    K.group.add(onPipe("suction_pipe", 0.33, Parts.strainer(0.12)));
-    K.group.add(onPipe("suction_pipe", 0.62, Parts.isoValve(0.12)));
-    K.group.add(onPipe("discharge_pipe", 0.05, Parts.flexConnector(0.1)));
-    K.group.add(onPipe("discharge_pipe", 0.14, Parts.checkValve(0.1)));
-    K.group.add(onPipe("discharge_pipe", 0.62, Parts.isoValve(0.1)));
-    for (const [p, at, r] of [["suction_pipe", 0.17, 0.12], ["discharge_pipe", 0.45, 0.1]]) {
-      const { p: q } = Plant.along(K.paths[p].pts, at), gg = Parts.gauge(0.065);
-      gg.position.copy(q).add(V(0, r, 0));
+    // eccentric reducer (flat on top) into the suction nozzle, then flex connector, strainer (basket pointing
+    // downstream, towards the pump) and isolation valve; on the discharge a flex connector, the check valve and the
+    // valve above. Gauges on the nozzles themselves, inside the valves.
+    const red = Parts.mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.16, 24), MAT.flange);
+    red.rotation.z = Math.PI / 2; red.position.set(-0.3, yc - 0.015, 0);
+    K.group.add(red);
+    K.group.add(onPipe("suction_pipe", 0.12, Parts.flexConnector(0.12)));
+    K.group.add(onPipe("suction_pipe", 0.36, Parts.strainer(0.12)).rotateY(Math.PI));
+    K.group.add(onPipe("suction_pipe", 0.64, Parts.isoValve(0.12)));
+    K.group.add(onPipe("discharge_pipe", 0.07, Parts.flexConnector(0.1)));
+    K.group.add(onPipe("discharge_pipe", 0.15, Parts.checkValve(0.1)));
+    for (const [p, z] of [[V(-0.32, yc + 0.13, 0), 0], [V(0, yc + R + 0.06, 0.1), 1]]) {
+      const gg = Parts.gauge(0.06);
+      if (z) gg.rotation.x = Math.PI / 2;  // off the side of the discharge nozzle
+      gg.position.copy(p);
       K.group.add(gg);
     }
     const what = SHORT[med] || "Water", chiller = med !== "hot_water" && sib(/^CH[-_ ]?\d/i);

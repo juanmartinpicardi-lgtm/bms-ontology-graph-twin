@@ -121,6 +121,23 @@ const AHU = (() => {
         const pr = Parts.particles(side === "supply" ? run.slice().reverse() : run, color);
         group.add(pr.mesh);
         water.push({ valve: `${c}.valve`, p: pr });
+        // isolation valve on each riser just outside the casing, a union-style strainer on the supply
+        const iv = Parts.isoValve(0.05);
+        iv.rotation.z = Math.PI / 2;
+        iv.position.set(e.x, y0 + 0.55, e.z);
+        group.add(iv);
+        if (side === "supply") { const sr = Parts.strainer(0.05); sr.rotation.y = Math.PI / 2; sr.position.set(e.x, 0.12, (e.z + zOut) / 2); group.add(sr); }
+      }
+      if (medium === "chilled_water") {  // drain pan under the cooling coil, condensate line out through a P-trap
+        const pan = new THREE.Group(), SS = new THREE.MeshStandardMaterial({ color: 0xc9ced3, metalness: 0.8, roughness: 0.3 });
+        const x0p = at[c][0] + 0.08, x1p = at[c][1] - 0.08, yp = y0 + t + 0.02;
+        pan.add(box(V(x0p, yp, zb + t + 0.05), V(x1p, yp + 0.02, zf - 0.08), SS));
+        for (const z of [zb + t + 0.05, zf - 0.1]) pan.add(box(V(x0p, yp, z), V(x1p, yp + 0.1, z + 0.02), SS));
+        for (const x of [x0p, x1p - 0.02]) pan.add(box(V(x, yp, zb + t + 0.05), V(x + 0.02, yp + 0.1, zf - 0.08), SS));
+        place(c, pan, V(0, 0, 0));
+        const xd = x1p - 0.15, yd = yp + 0.03;
+        group.add(Parts.pipeRun([V(xd, yd, zf - 0.1), V(xd, yd, zf + 0.25), V(xd, 0.08, zf + 0.25), V(xd, 0.08, zf + 0.45), V(xd, 0.22, zf + 0.45), V(xd, 0.22, zf + 0.7)],
+                                "condensate", 0.025, { color: 0xe8e9eb, markers: false, flanges: false }));
       }
       const plant = plantFor(medium);
       const pl = label(`${medium === "chilled_water" ? "CHW" : "HW"}${plant ? " · " + plant.label : ""}`,

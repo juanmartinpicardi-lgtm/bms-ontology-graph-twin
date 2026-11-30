@@ -349,7 +349,7 @@ const Parts = (() => {
     wheel.add(new THREE.Mesh(new THREE.TorusGeometry(r * 0.9, 0.03, 8, 48), C.wheel).translateZ(width / 2));
     wheel.add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.2, width, 24), MAT.trim).rotateX(Math.PI / 2));
     const nb = 28, blade = new THREE.BoxGeometry(r * 0.42, 0.012, width * 0.96);
-    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x3a3e44, emissive: 0x2fd36b, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.35 });
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0x3a3e44, emissive: 0x2fd36b, emissiveIntensity: 0.12, metalness: 0.6, roughness: 0.35 });
     const blades = new THREE.InstancedMesh(blade, bladeMat, nb), m = new THREE.Matrix4(), q = new THREE.Quaternion();
     for (let i = 0; i < nb; i++) {
       const a = (i / nb) * Math.PI * 2;
@@ -364,7 +364,7 @@ const Parts = (() => {
       const c = STATUS[s] ?? STATUS.off;
       glowMat.color.set(c); glowMat.emissive.set(c);
       glowMat.emissiveIntensity = s === "off" ? 0.1 : 2.2;
-      bladeMat.emissive.set(c); bladeMat.emissiveIntensity = s === "off" ? 0 : 0.35;
+      bladeMat.emissive.set(c); bladeMat.emissiveIntensity = s === "off" ? 0 : 0.12;
     };
     return { group: g, wheel, setStatus };
   }
@@ -393,10 +393,12 @@ const Parts = (() => {
 
   // Sensor heads on a stalk; the probe goes the other way into the duct. `kind`: temperature, humidity, pressure,
   // flow, generic. Built pointing up (+y); the caller orients it to the mounting surface normal.
-  function sensor(kind = "temperature", { ghost = false } = {}) {
+  function sensor(kind = "temperature", { ghost = false, probe = 0.3 } = {}) {
     const g = new THREE.Group(), mat = ghost ? C.ghost : C.sensor;
     g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 10), ghost ? C.ghost : MAT.trim).translateY(0.08));
-    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.3, 8), ghost ? C.ghost : MAT.trim).translateY(-0.15));
+    // the probe (thermowell) reaches into the duct or to the pipe's centreline, never through it
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, probe, 8), ghost ? C.ghost : MAT.trim).translateY(-probe / 2));
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.035, 12), ghost ? C.ghost : MAT.flange).translateY(0.005));  // boss
     if (kind === "humidity") {
       g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.16, 20), mat).translateY(0.24));
       for (let i = 0; i < 4; i++) g.add(new THREE.Mesh(new THREE.TorusGeometry(0.077, 0.006, 6, 20), MAT.frame).rotateX(Math.PI / 2).translateZ(-0.19 - i * 0.03));

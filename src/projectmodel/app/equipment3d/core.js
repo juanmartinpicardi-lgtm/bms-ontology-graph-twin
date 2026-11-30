@@ -381,7 +381,8 @@ const Core = (() => {
     let explodeBase = null;
     const SHELL = /casing|cabinet|enclosure|shell|housing_panel|front_wall|roof|door|panel_set|skin/;
     function explodeTargets() {
-      const out = [], c = model.bounds.getCenter(V(0, 0, 0)), size = model.bounds.getSize(V(0, 0, 0)).length();
+      const out = [];
+      let c = model.bounds.getCenter(V(0, 0, 0)), size = model.bounds.getSize(V(0, 0, 0)).length();
       const push = (o, shell) => {
         const b = new THREE.Box3().setFromObject(o);
         if (b.isEmpty()) return;
@@ -389,7 +390,12 @@ const Core = (() => {
         if (d.length() < size * 0.02) d.set(0, shell ? size * 0.1 : 0, shell ? size * 0.06 : 0);
         out.push({ o, base: o.position.clone(), dir: o.parent.worldToLocal(o.getWorldPosition(V(0, 0, 0)).add(d)).sub(o.position), k: shell ? 1.6 : 1 });
       };
-      for (const unit of model.explodeRoots?.() || [model.group]) {
+      const roots = model.explodeRoots?.() || [model.group];
+      for (const unit of roots) {
+        if (roots.length > 1) {  // several units (the plant): each opens up round its own centre, in place
+          const ub = new THREE.Box3().setFromObject(unit);
+          c = ub.getCenter(V(0, 0, 0)); size = ub.getSize(V(0, 0, 0)).length() * 0.5;
+        }
         for (const o of unit.children) {
           if (o.isCSS2DObject || o.userData.noExplode) continue;
           if (SHELL.test(o.name || "") && o.children.length > 1) { for (const ch of o.children) if (!ch.isCSS2DObject) push(ch, true); }

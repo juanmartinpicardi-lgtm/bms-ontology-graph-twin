@@ -40,6 +40,26 @@ const Plant = (() => {
     return d;
   }
 
+  // Bolted water box on a shell end: a short barrel with flange rings (bolt heads round them) and a dished cover.
+  // s = -1 on the -x end. Returns the box's outer face x.
+  const BOLT = new THREE.SphereGeometry(0.022, 8, 6);
+  function waterBox(g, x, y, z, r, s, mat) {
+    const L = 0.22, xo = x + s * L;
+    const b = Parts.mesh(new THREE.CylinderGeometry(r, r, L, 40), mat);
+    b.rotation.z = Math.PI / 2; b.position.set(x + s * L / 2, y, z);
+    g.add(b);
+    for (const xf of [x, xo]) {
+      const f = Parts.mesh(new THREE.CylinderGeometry(r + 0.06, r + 0.06, 0.05, 40), MAT.flange);
+      f.rotation.z = Math.PI / 2; f.position.set(xf, y, z);
+      g.add(f);
+      const n = 16, bolts = new THREE.InstancedMesh(BOLT, MAT.trim, n), m = new THREE.Matrix4();
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; bolts.setMatrixAt(i, m.makeTranslation(xf + s * 0.03, y + Math.sin(a) * (r + 0.03), z + Math.cos(a) * (r + 0.03))); }
+      g.add(bolts);
+    }
+    g.add(dish(xo, y, z, r, s, mat));
+    return xo;
+  }
+
   // Status lamp: green running, grey off.
   function lamp(r = 0.05) {
     const mat = new THREE.MeshStandardMaterial({ color: 0x6b7178, emissive: 0x6b7178, emissiveIntensity: 0.1, roughness: 0.4 });
@@ -81,8 +101,8 @@ const Plant = (() => {
     const sib = re => (data.relations?.with || []).find(r => re.test(r.label));
 
     // A pipe from the unit outwards (`pts[0]` at the unit); `into` runs the water towards the unit.
-    function pipe(name, pts, medium, { r = 0.09, into = false } = {}) {
-      const g = Parts.pipeRun(pts, medium, r);
+    function pipe(name, pts, medium, { r = 0.09, into = false, markers = true } = {}) {
+      const g = Parts.pipeRun(pts, medium, r, { markers });
       for (const p of [pts[0], pts[pts.length - 1]]) {  // flanges at the ends
         const d = along(pts, p === pts[0] ? 0 : 1).dir;
         const f = Parts.mesh(new THREE.CylinderGeometry(r * 1.45, r * 1.45, 0.05, 24), MAT.flange);
@@ -129,7 +149,7 @@ const Plant = (() => {
         const cls = (pts.length ? pts.map(p => p.cls) : slot.classes).find(c => c && c.endsWith("_Sensor")) || "";
         if (!cls && pts.length) continue;  // setpoints only: they stack on the sensor's card
         const kind = cls.includes("Pressure") ? "pressure" : cls.includes("Flow") ? "flow" : "temperature";
-        const sg = Parts.sensor(kind, { ghost: !pts.length });
+        const sg = Parts.sensor(kind, { ghost: !pts.length, probe: paths[a.part].r });
         const an = anchor(a.part, a.at);
         sg.quaternion.setFromUnitVectors(V(0, 1, 0), an.n);
         sg.position.copy(an.p);
@@ -166,5 +186,5 @@ const Plant = (() => {
     return { group, parts, paths, add, label, navLabel, sib, pipe, onPipe, anchor, finish, movers, water, v: data.variant || {} };
   }
 
-  return { kit, shell, dish, lamp, panel, along, INNER };
+  return { kit, shell, dish, waterBox, lamp, panel, along, INNER };
 })();

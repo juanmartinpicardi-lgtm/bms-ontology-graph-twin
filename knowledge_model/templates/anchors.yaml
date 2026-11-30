@@ -104,9 +104,10 @@ fcu:
 chiller:
   parts: [evaporator, condenser, compressor, control_panel,
           chw_leaving_pipe, chw_entering_pipe, cw_entering_pipe, cw_leaving_pipe,
-          chw_entering_pipe.valve, cw_entering_pipe.valve]
+          chw_entering_pipe.valve, cw_entering_pipe.valve, expansion_valve]
   pin_fallback: control_panel
   pin_rules:
+    - {any: [expansion, exp, txv, eev], part: expansion_valve}
     - {any: [ambient, amb], part: condenser}
     - {any: [condenser, condensing, discharge], part: condenser}
     - {all: [evaporator, flow], part: chw_entering_pipe, at: 0.75}
