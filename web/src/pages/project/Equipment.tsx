@@ -9,6 +9,7 @@ import { get, pp } from "../../api/client";
 import { useApp, useKeys, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading } from "../../ui";
 import { EQUIPMENT_VIEWS, Viewer3D } from "../../viewer3d/Viewer3D";
+import { setLastUnit, unitViewerSrc } from "../../viewer3d/pool";
 import { useProjectId } from "./ProjectLayout";
 
 type Eq = { id: string; label: string; type: string; type_label: string; points: number; fed_by: { id: string; label: string }[] };
@@ -24,7 +25,6 @@ export function Equipment() {
   });
   const [type, setType] = useState("all");
   const [q, setQ] = useState("");
-  const [started] = useState(() => Date.now() / 1000); // one simulation clock across units, as in the current app
   const scenario = params.get("scenario") ?? "normal";
   const list = useMemo(() => {
     const all = data?.equipment ?? [];
@@ -45,6 +45,7 @@ export function Equipment() {
   usePublishScreen({ page: "Equipment_3D", title: "Equipments", project, focus: current ? { kind: "equipment", id: current.id, label: current.label } : null,
     ...(scenario !== "normal" ? { view: { scenario: SCENARIOS[scenario] + " (simulated)" } } : {}) });
 
+  useEffect(() => { if (current) setLastUnit(project, current.id); }, [project, current?.id]); // the twin warms it next time
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     listRef.current?.querySelector(".eq-row.on")?.scrollIntoView({ block: "nearest" });
@@ -109,7 +110,9 @@ export function Equipment() {
         {viewId && (
           <Viewer3D
             key={viewId}
-            src={`${pp(project)}/views/equipment?theme=${theme}&equip=${encodeURIComponent(viewId)}&scenario=${scenario}&started=${started}`}
+            // one simulated clock across units and visits (pool.SIM_STARTED); kept warm for the next visit
+            src={unitViewerSrc(project, theme, viewId, scenario)}
+            keep
             title="Equipment 3D"
             project={project}
             views={EQUIPMENT_VIEWS}

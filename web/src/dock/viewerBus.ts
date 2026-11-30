@@ -27,9 +27,17 @@ if (typeof window !== "undefined") {
   });
 }
 
-/** The viewer iframes still in the page, the main content's first. */
+/** The viewer iframes on screen, the main content's first (warm viewers parked off screen are not: viewer3d/pool.ts). */
 function frames(): HTMLIFrameElement[] {
-  return [...document.querySelectorAll<HTMLIFrameElement>(".page iframe, main iframe, iframe")];
+  return [...document.querySelectorAll<HTMLIFrameElement>(".page iframe, main iframe, iframe")].filter((f) => !f.dataset.parked);
+}
+
+/** A warm viewer (viewer3d/pool.ts) was put on screen: it said it was ready before, so it counts as ready now. */
+export function adopted(win: Window | null) {
+  const v = win && viewers.get(win);
+  if (!v) return;
+  v.at = performance.now();
+  readyWaiters.splice(0).forEach((f) => f(v));
 }
 
 /** The viewer on screen now (one that announced itself and whose iframe is still in the page), if any. */

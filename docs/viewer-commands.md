@@ -69,6 +69,15 @@ Besides receipts, the viewer posts events to its parent:
 In the React shell, `web/src/viewer3d/channel.ts` holds the channel: `activeViewer()?.run(cmd, args)` reaches the 3D
 view on screen (also `window.pmViewer`), so the shell's controls, the agent and voice change the same state.
 
+**Warm unit viewers** (`web/src/viewer3d/pool.ts`, D4 speed). A unit's viewer loads in 1 to 3 s from cold, so the shell
+keeps some alive: while the digital twin is on screen and the browser is idle, it loads the two likeliest units in
+hidden frames (the unit picked on the twin, the unit last opened on Equipments, then the air handlers), and when the
+Equipments page closes its viewer is kept too, at most two waiting. A waiting viewer is paused through its own
+"tab hidden" handler (no frames, the simulated clock stops) and is moved onto the page with `Element.moveBefore`,
+which keeps its document alive, so it shows as it was left, with no reload. Browsers without `moveBefore` load a new
+frame each time, as before. Waiting frames carry `data-parked` and never count as the view on screen for the agent.
+`window.pmViewerPool.parked()` lists them.
+
 ## Digital twin (D4)
 
 The twin uses the same channel, receipts and `undo` (50 steps), with its own commands:
