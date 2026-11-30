@@ -64,8 +64,8 @@ export function Niagara() {
       <PackageCard project={project} data={data} />
 
       <section style={{ marginTop: 18 }}>
-        <div className="panel-title row" style={{ marginBottom: 8, gap: 8 }}>
-          <span className="grow">Existing station: tags written back into a copy</span>
+        <div className="panel-title row wrap" style={{ marginBottom: 8, gap: 8 }}>
+          <span className="grow" style={{ minWidth: 260 }}>Existing station: tags written back into a copy</span>
           <select className="input sm" value="" disabled={example.isPending} onChange={(e) => e.target.value && example.mutate(e.target.value)}
             title="Add a station to try the write-back without your own file">
             <option value="">{example.isPending ? "Adding…" : "Try an example station…"}</option>
@@ -105,8 +105,10 @@ function PackageCard({ project, data }: { project: string; data: NiagaraPage }) 
   if (!p) {
     return (
       <div className="note small">
-        No point schedule for this project yet, so no new station to build. Build it on the <Link to={`/p/${project}/points`}>Point schedule</Link> page;
-        the station skeleton and its tag file follow from the confirmed I/O plan.
+        <span>
+          No point schedule for this project yet, so no new station to build. Build it on the <Link to={`/p/${project}/points`}>Point schedule</Link> page;
+          the station skeleton and its tag file follow from the confirmed I/O plan.
+        </span>
       </div>
     );
   }
@@ -203,7 +205,7 @@ function StationPanel({ base, station, history }: { base: string; station: Niaga
             <PenLine size={14} />
             <span>
               Would write <b>{prev.data.summary.tags.toLocaleString()}</b> tags on <b>{prev.data.summary.points.toLocaleString()}</b> points
-              and <b>{prev.data.summary.equipment}</b> equipment folders into {prev.data.target_label}. Only Haystack tags and
+              and <b>{prev.data.summary.equipment}</b> equipment folder{prev.data.summary.equipment === 1 ? "" : "s"} into {prev.data.target_label}. Only Haystack tags and
               brick:class are added or changed; nothing is removed, and the rest of the station is compared before saving.
             </span>
           </div>
@@ -218,7 +220,7 @@ function StationPanel({ base, station, history }: { base: string; station: Niaga
             </div>
           )}
           {groups.length === 0 ? (
-            <div className="note good small"><CheckCircle2 size={14} /> Nothing to write: every confirmed point already has its tags.</div>
+            <div className="note good small"><CheckCircle2 size={14} /> <span>Nothing to write: every confirmed point already has its tags.</span></div>
           ) : (
             <>
               <div style={{ maxHeight: 420, overflow: "auto", border: "1px solid var(--line)", borderRadius: 8 }}>
@@ -231,13 +233,13 @@ function StationPanel({ base, station, history }: { base: string; station: Niaga
                       <tr key={g.path}>
                         <td style={{ verticalAlign: "top" }}>
                           <div><b>{g.name}</b> {g.what === "equipment" && <span className="badge accent">equipment</span>}</div>
-                          <div className="xs mute ellipsis" style={{ maxWidth: 360 }} title={g.path}>{g.path}</div>
+                          <div className="xs mute ellipsis" style={{ maxWidth: 260 }} title={g.path}>{g.path}</div>
                         </td>
                         <td className="xs" style={{ verticalAlign: "top" }}>{g.cls}</td>
                         <td style={{ verticalAlign: "top" }}>
                           <div className="row wrap" style={{ gap: 4 }}>
                             {g.tags.map((t) => (
-                              <code key={t.tag} className="xs" style={{ color: t.op === "add" ? "var(--good)" : "var(--warn)" }}
+                              <code key={t.tag} className="xs" style={{ color: t.op === "add" ? "var(--good)" : "var(--warn)", overflowWrap: "anywhere" }}
                                 title={t.op === "add" ? "added" : `was ${t.old}`}>
                                 {t.op === "add" ? "+" : "~"}{t.tag}{t.new !== "M" ? `=${t.new}` : ""}
                               </code>
