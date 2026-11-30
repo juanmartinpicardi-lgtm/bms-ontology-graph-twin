@@ -186,7 +186,7 @@
   <button data-view="front">Front</button>
   <button data-view="top">Top</button>
   <button data-view="side">Side</button>
-  <button id="frontWall" aria-pressed="false" title="Show the front wall (translucent)">Front wall</button>
+  <button id="frontWall" aria-pressed="false" title="Cut-away: take the front wall off to show the inside">Cut-away</button>
   <button id="pinsBtn" aria-pressed="true" title="Show or hide the point labels">Labels</button>
 </div>
 <div id="modes" class="card" role="toolbar" aria-label="View modes">
@@ -387,16 +387,17 @@ function partsOf(args) {
     return o;
   });
 }
+let cutawayOn = false;
 const state = () => ({ ...viewer.state(), labels: labels.visible(), flow: flowOn, playing, speed,
                        scenario: sim.scenario(), sim_hour: +simState.h.toFixed(2), selected: selectedPoint,
-                       playback: pbk.state() });
+                       playback: pbk.state(), cutaway: cutawayOn });
 Commands.create({
   viewer: "equipment3d",
   state,
   restore: s => {
     viewer.setCamera({ position: s.camera.position, target: s.camera.target });
     ui.xray(s.xray); ui.explode(s.explode); ui.section(s.section); ui.labels(s.labels); ui.flow(s.flow);
-    ui.play(s.playing); ui.speed(s.speed);
+    ui.play(s.playing); ui.speed(s.speed); setCutaway(s.cutaway);
     viewer.isolate(null); viewer.highlight(null); labels.flag([]);
   },
   handlers: {
@@ -410,6 +411,7 @@ Commands.create({
     },
     explode: a => { ui.explode(Commands.num(a.amount ?? 1, "amount")); return { amount: viewer.state().explode }; },
     xray: a => { ui.xray(Commands.toggle(a.on, viewer.state().xray)); return { on: viewer.state().xray }; },
+    cutaway: a => { setCutaway(Commands.toggle(a.on, cutawayOn)); return { on: cutawayOn }; },
     section: a => ui.section({ on: Commands.toggle(a.on, viewer.state().section.on),
                                ...(a.axis ? { axis: ({ x: "x", y: "y", z: "z", across: "x", height: "y", depth: "z" })[a.axis] || (() => { throw new Error("axis must be x, y or z"); })() } : {}),
                                ...(a.at !== undefined ? { at: Commands.num(a.at, "at") } : {}),
@@ -478,14 +480,16 @@ ViewerControls.mount({
          ["E", "Explode / assemble", () => ui.explode(viewer.state().explode > 0.5 ? 0 : 1)],
          ["S", "Section cut on / off", () => click("sectionBtn")],
          ["P", "Play / pause the simulated day", () => click("playBtn")],
-         ["W", "Front wall on / off", () => click("frontWall")],
+         ["W", "Cut-away on / off", () => click("frontWall")],
          ["Esc", "Close the details", () => document.getElementById("closePanel").click()]],
 });
-document.getElementById("frontWall").onclick = e => {
-  const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
-  e.currentTarget.setAttribute("aria-pressed", on);
-  model.setFrontWall(on);
-};
+// Cut-away: the casing's front wall comes off (it is closed in the normal view; X-ray ghosts it).
+function setCutaway(on) {
+  cutawayOn = !!on;
+  document.getElementById("frontWall").setAttribute("aria-pressed", cutawayOn);
+  model.group.traverse(o => { if (o.userData.cover && !o.parent?.userData.cover) o.visible = !cutawayOn; });
+}
+document.getElementById("frontWall").onclick = () => setCutaway(!cutawayOn);
 // Standalone page: follow the system theme as it changes (the app passes its theme instead).
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => viewer.applyTheme());
 new MutationObserver(() => viewer.applyTheme()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

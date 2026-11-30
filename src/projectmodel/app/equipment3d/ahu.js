@@ -75,11 +75,16 @@ const AHU = (() => {
       casing.add(box(V(x - 0.04, y0 + t, zb + t), V(x + 0.04, y0 + t + 0.12, zf - 0.02), MAT.frame));
       casing.add(box(V(x - 0.014, top, zb + 0.02), V(x + 0.014, top + 0.008, zf - 0.02), MAT.seam));
     }
-    // front wall: hidden (cut away); the toggle shows it translucent
-    const front = box(V(0, y0, zf - t), V(L, top, zf), MAT.glass);
-    front.castShadow = false;
-    front.visible = false;
+    // front wall: closed, an access door on every section that needs one (filters, coils, fans); X-ray ghosts it
+    // and the cut-away toggle hides it, so the inside shows in those modes
+    const doorFor = /filter|coil|fan|mixing|economizer/;
+    const front = Parts.frontPanel(0, L, y0, top, zf + 0.014, { t: t + 0.012,
+      seams: Object.values(at).slice(1).map(([x]) => x),
+      doors: Object.entries(at).filter(([n, [a, b]]) => doorFor.test(n) && b - a > 0.6).map(([, s]) => s) });
     casing.add(front);
+    // base rail: steel channel under the casing, lifting lugs at the ends
+    for (const z of [zb + 0.06, zf - 0.06]) casing.add(box(V(-0.04, y0 - 0.16, z - 0.07), V(L + 0.04, y0, z + 0.07), MAT.frame, 0.01));
+    for (const x of [0.1, L - 0.1]) for (const z of [zb + 0.06, zf - 0.06]) casing.add(box(V(x - 0.06, y0 - 0.12, z - 0.09), V(x + 0.06, y0 - 0.02, z + 0.09), MAT.trim));
     for (const [name, [a, b]] of Object.entries(at)) if (name !== "discharge") marker(name, V((a + b) / 2, y0 + H / 2, 0));
 
     // --- internals ----------------------------------------------------------------------------------

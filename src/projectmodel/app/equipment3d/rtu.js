@@ -16,7 +16,9 @@ const RTU = (() => {
 
     K.group.add(box(V(-1.6, yDeck - 0.2, -1.4), V(L + 0.8, yDeck, 1.4), DECK, 0.02));
     K.group.add(box(V(0.05, yDeck, -D / 2 + 0.05), V(L - 1.25, ya, D / 2 - 0.05), MAT.frame, 0.01));  // curb
-    const cs = VAV.casing(0, L, ya, yb, D);
+    // closed casing: access doors on the filter / coil, fan, heat and compressor compartments
+    const cs = VAV.casing(0, L, ya, yb, D, { doors: [[0.75, 1.85], [1.85, 2.75], [2.75, L - 1.3], [L - 1.25, L - 0.25]],
+                                             seams: [0.75, 1.85, 2.75, L - 1.28] });
     add("casing", cs.group);
     // partition between the air side and the condensing section
     K.group.add(box(V(L - 1.3, ya, -D / 2), V(L - 1.25, yb, D / 2 - 0.05), MAT.skin));
@@ -50,6 +52,9 @@ const RTU = (() => {
     add("supply_duct", sg);
     K.paths.supply_duct = { pts: [V(xs, ya, 0), V(xs, 0.25, 0)], r: dw / 2 };
     stream("return", [V(xr, 0.3, dw / 2 + 0.05), V(xr, ya + 0.3, dw / 2 + 0.05)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
+    const rad = Parts.damper(dw, dw, { stack: "x", open: 0.6 });  // economizer return damper over the curb opening
+    rad.position.set(xr, ya + 0.12, 0);
+    K.group.add(rad);
     stream("mixed", [V(0.7, yc, 0.45), V(1.6, yc, 0.45)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
     stream("supply", [V(2.0, yc, 0.45), V(xs - 0.1, yc, 0.45)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
     stream("supply", [V(xs, ya - 0.1, dw / 2 + 0.05), V(xs, 0.3, dw / 2 + 0.05)], { size: 0.5, spacing: 0.3, groups: 2, gap: 0.11 });
@@ -60,7 +65,7 @@ const RTU = (() => {
     const flt = Parts.pleatedFilter(H - 0.16, D - 0.16, { depth: 0.1, pitch: 0.06 });
     flt.position.set(1.15, yc, 0);
     add("filter", flt);
-    const evap = Parts.coil(H - 0.16, D - 0.3, { medium: "chilled_water", thick: 0.22, pitch: 0.05 });
+    const evap = Parts.coil(H - 0.16, D - 0.3, { medium: "chilled_water", thick: 0.22, pitch: 0.05, stubs: false });
     evap.position.set(1.55, yc, -0.07);
     add("evaporator_coil", evap);
     label("DX coil", V(1.55, yb + 0.25, 0.3));
@@ -94,14 +99,21 @@ const RTU = (() => {
     const xc = L - 0.65;
     const comp = new THREE.Group();
     const cm = new THREE.MeshStandardMaterial({ color: 0x2b2d31, metalness: 0.5, roughness: 0.4 });
-    comp.add(Parts.mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.55, 24), cm));
-    comp.add(Parts.mesh(new THREE.SphereGeometry(0.17, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), cm).translateY(0.27));
+    for (const dz of [0, -0.5]) {  // tandem scroll compressors on rubber feet, terminal box on each
+      const c1 = new THREE.Group();
+      c1.add(Parts.mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.55, 24), cm));
+      c1.add(Parts.mesh(new THREE.SphereGeometry(0.17, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), cm).translateY(0.27));
+      c1.add(box(V(-0.2, -0.3, -0.12), V(0.2, -0.26, 0.12), MAT.frame));
+      c1.add(box(V(0.12, 0.02, -0.08), V(0.24, 0.16, 0.08), MAT.trim, 0.01));
+      c1.position.z = dz;
+      comp.add(c1);
+    }
     comp.position.set(xc - 0.2, ya + 0.35, 0.2);
     add("compressor", comp);
     const cl = Plant.lamp(0.035);
     cl.position.set(xc - 0.2, ya + 0.85, 0.2);
     K.group.add(cl);
-    const cond = Parts.coil(H - 0.2, D - 0.2, { medium: "condenser_water", thick: 0.12, pitch: 0.05 });
+    const cond = Parts.coil(H - 0.2, D - 0.2, { medium: "condenser_water", thick: 0.12, pitch: 0.05, stubs: false });
     cond.position.set(L - 0.1, yc, 0);
     add("condenser_coil", cond);
     const cf = new THREE.Group();
@@ -111,9 +123,37 @@ const RTU = (() => {
     for (let i = 0; i < 4; i++) { const g = new THREE.Group(); g.add(box(V(0.05, -0.01, -0.07), V(0.45, 0.01, 0.07), MAT.frame)); g.rotation.y = i * Math.PI / 2; prop.add(g); }
     prop.position.y = -0.06;
     cf.add(prop);
+    cf.add(Parts.mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.18, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a3d42, metalness: 0.4, roughness: 0.5, side: THREE.DoubleSide })).translateY(-0.08));
+    cf.add(Parts.mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.14, 18), MAT.frame).translateY(-0.18));
+    for (let i = 0; i < 6; i++) { const bar = new THREE.Group(); bar.add(box(V(-0.006, 0.0, 0), V(0.006, 0.012, 0.5), MAT.trim)); bar.rotation.y = i * Math.PI / 3; cf.add(bar); }
     cf.position.set(xc, yb + 0.03, 0);
     add("condenser_fan", cf);
     label("Condensing section", V(xc, yb + 0.55, 0.3));
+
+    // refrigerant circuit: suction (insulated) from the DX coil to the compressors, hot gas to the condenser coil,
+    // liquid back through the filter-drier, sight glass and expansion valve to the coil
+    const ref = new THREE.Group();
+    ref.name = "refrigerant_piping";
+    const zf = 0.6, top = yb - 0.14, low = ya + 0.14, xe = 1.55, cx = xc - 0.2;
+    ref.add(Parts.pipeRun([V(xe + 0.07, yc + 0.3, zf), V(xe + 0.07, top, zf), V(cx, top, zf), V(cx, top, 0.25), V(cx, ya + 0.75, 0.25)],
+                          "refrigerant", 0.035, { color: 0x1d1e20, markers: false, flanges: false }));
+    ref.add(Parts.pipeRun([V(cx + 0.12, ya + 0.6, 0.2), V(L - 0.35, ya + 0.6, 0.2), V(L - 0.35, yb - 0.3, 0.2), V(L - 0.2, yb - 0.3, 0.2)],
+                          "refrigerant", 0.022, { color: 0xc27a43, markers: false, flanges: false }));
+    ref.add(Parts.pipeRun([V(L - 0.2, low + 0.1, 0.55), V(L - 0.35, low, 0.55), V(xe + 0.25, low, 0.55), V(xe + 0.25, low, zf), V(xe - 0.07, low, zf), V(xe - 0.07, yc - 0.3, zf)],
+                          "refrigerant", 0.016, { color: 0xc27a43, markers: false, flanges: false }));
+    {
+      const drier = Parts.mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.26, 16), C.copper);
+      drier.rotation.z = Math.PI / 2; drier.position.set(3.0, low, 0.55);
+      const sight = Parts.mesh(new THREE.SphereGeometry(0.03, 12, 8), new THREE.MeshStandardMaterial({ color: 0x9bd36b, emissive: 0x2f7a2f, emissiveIntensity: 0.4 }));
+      sight.position.set(2.6, low + 0.025, 0.55);
+      const txv = new THREE.Group();
+      txv.add(Parts.mesh(new THREE.SphereGeometry(0.04, 12, 10), C.brass));
+      txv.add(Parts.mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.05, 12), C.brass).translateY(0.05));
+      txv.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, 0.08, 0), V(0.1, 0.2, 0), V(0.3, 0.6, 0), V(0.32, 0.9, 0)]), 20, 0.004, 6), C.copper));
+      txv.position.set(xe + 0.12, low, 0.55);
+      ref.add(drier, sight, txv);
+    }
+    K.group.add(ref);
 
     // controls: panel on the casing front, zone sensor on a wall below the roof
     const ctl = Plant.panel(0.5, 0.6, 0.18);
@@ -143,6 +183,7 @@ const RTU = (() => {
         f.speed = fs.run ? fs.speed / 100 : 0;
         f.setStatus(fs.run ? "on" : "off");
         oa.userData.setOpen(a.oa / 100);
+        rad.userData.setOpen(a.ra / 100);
         const dx = a.cool > 5;
         prop.speed = dx ? 1 : 0;
         cl.userData.set(dx);

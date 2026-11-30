@@ -14,6 +14,9 @@ const ExhaustFan = (() => {
     const m = Parts.mesh(new THREE.CylinderGeometry(r, r, y1 - y0, 56, 1, true, cut, Math.PI * 2 - 2 * cut), BAND);
     m.position.y = (y0 + y1) / 2;
     g.add(m);
+    const c = Parts.mesh(new THREE.CylinderGeometry(r, r, y1 - y0, 24, 1, true, -cut, 2 * cut), BAND);  // closed front
+    c.position.y = (y0 + y1) / 2;
+    g.add(Parts.cover(c));
     for (const y of [y0, y1]) {
       const rim = Parts.mesh(new THREE.TorusGeometry(r, 0.025, 8, 56, Math.PI * 2 - 2 * cut), MAT.trim);
       rim.rotation.x = Math.PI / 2;

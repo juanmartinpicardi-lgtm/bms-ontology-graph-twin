@@ -17,9 +17,10 @@ const Plant = (() => {
       c.position.set((x0 + x1) / 2, y, z);
       g.add(c);
     }
+    if (cut) g.add(Parts.wedge(x0, x1, y, z, r, cut, mat, mid));  // the cover: closed in the normal view
     if (cut) for (const s of [-1, 1]) {  // bright edge strips on the cut
       const a = mid + s * cut;
-      g.add(box(V(x0, y - r * Math.sin(a) - 0.015, z + r * Math.cos(a) - 0.015), V(x1, y - r * Math.sin(a) + 0.015, z + r * Math.cos(a) + 0.015), MAT.trim));
+      g.add(box(V(x0, y - r * Math.sin(a) - 0.015, z + r * Math.cos(a) - 0.015), V(x1, y - r * Math.sin(a) + 0.015, z + r * Math.cos(a) + 0.015), MAT.seam));
     }
     for (const x of [x0, x1]) {
       const ring = Parts.mesh(new THREE.TorusGeometry(r + 0.01, 0.03, 8, 56), MAT.flange);

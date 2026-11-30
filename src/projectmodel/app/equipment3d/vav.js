@@ -20,8 +20,9 @@ const VAV = (() => {
     }
     for (const s of [-1, 1]) {  // bright strips on the cut edges show the wall
       const a = mid + s * cut, yy = y - r * Math.sin(a), zz = r * Math.cos(a);
-      g.add(box(V(x0, yy - 0.014, zz - 0.014), V(x1, yy + 0.014, zz + 0.014), MAT.trim));
+      g.add(box(V(x0, yy - 0.014, zz - 0.014), V(x1, yy + 0.014, zz + 0.014), MAT.seam));
     }
+    g.add(Parts.wedge(x0, x1, y, 0, r, cut, MAT.duct, mid));  // closed in the normal view
     for (const x of [x0, x1]) {
       const ring = Parts.mesh(new THREE.TorusGeometry(r + 0.012, 0.022, 8, 48), MAT.flange);
       ring.rotation.y = Math.PI / 2;
@@ -56,8 +57,9 @@ const VAV = (() => {
     return g;
   }
 
-  // Box casing from x0 to x1, front wall cut away (a translucent front for the toggle).
-  function casing(x0, x1, ya, yb, d) {
+  // Box casing from x0 to x1. Its front is a cover (Parts.frontPanel): closed in the normal view, ghosted in X-ray,
+  // hidden by the cut-away toggle. `doors`: [x0, x1] spans with an access door; `seams`: x of panel joints.
+  function casing(x0, x1, ya, yb, d, { doors, seams = [] } = {}) {
     const g = new THREE.Group(), t = 0.05, zf = d / 2, zb = -d / 2;
     for (const [a, b] of [
       [V(x0, ya, zb), V(x1, ya + t, zf)], [V(x0, yb - t, zb), V(x1, yb, zf)], [V(x0, ya, zb), V(x1, yb, zb + t)],
@@ -73,9 +75,8 @@ const VAV = (() => {
       [V(x0 - e, ya, zf - 0.03), V(x0 + t + e, yb, zf + e)], [V(x1 - t - e, ya, zf - 0.03), V(x1 + e, yb, zf + e)],
     ]) g.add(box(a, b, MAT.trim, 0.008));
     g.children.forEach(m => { if (m.position.y > yb - t) m.castShadow = false; });  // keep the inside lit
-    const front = box(V(x0, ya, zf - t), V(x1, yb, zf), MAT.glass);
-    front.castShadow = false;
-    front.visible = false;
+    const front = Parts.frontPanel(x0, x1, ya, yb, zf + 0.012, { t: t + 0.01, seams,
+                                   doors: doors ?? (x1 - x0 < 2.2 ? [[x0 + (x1 - x0) * 0.15, x1 - (x1 - x0) * 0.15]] : []) });
     g.add(front);
     return { group: g, front };
   }

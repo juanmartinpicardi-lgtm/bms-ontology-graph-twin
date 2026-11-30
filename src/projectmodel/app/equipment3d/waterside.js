@@ -14,12 +14,43 @@ const CoolingTower = (() => {
     const W = 2.4, Dd = 2.0, y0 = 0.5, H = 2.2, y1 = y0 + H;
     const streams = [];
 
-    const cs = new THREE.Group();
-    for (const [a, b] of [[V(-W / 2, y0, -Dd / 2), V(W / 2, y1, -Dd / 2 + 0.05)], [V(-W / 2, y0, -Dd / 2), V(-W / 2 + 0.05, y1, Dd / 2)],
-                          [V(W / 2 - 0.05, y0, -Dd / 2), V(W / 2, y1, Dd / 2)], [V(-W / 2, y1 - 0.06, -Dd / 2), V(W / 2, y1, Dd / 2)]]) cs.add(box(a, b, PANEL, 0.01));
-    for (const x of [-W / 2, W / 2]) for (const z of [-Dd / 2, Dd / 2]) cs.add(box(V(x - 0.05, 0, z - 0.05), V(x + 0.05, y0, z + 0.05), MAT.frame));
-    // louvers on the lower front (air in)
-    for (let i = 0; i < 5; i++) cs.add(box(V(-W / 2 + 0.05, y0 + 0.08 + i * 0.12, Dd / 2 - 0.08), V(W / 2 - 0.05, y0 + 0.1 + i * 0.12, Dd / 2 - 0.02), MAT.trim).rotateX(-0.4));
+    // casing: back wall full height; front and sides closed above the air inlet, with vertical stiffening ribs; the
+    // front panel is a cover (X-ray and the cut-away show the fill and the spray behind it)
+    const cs = new THREE.Group(), yl = y0 + 0.35, yu = y0 + 1.15;  // air inlet band (louvers) from yl to yu
+    cs.add(box(V(-W / 2, y0, -Dd / 2), V(W / 2, y1, -Dd / 2 + 0.05), PANEL, 0.01));
+    for (const s of [-1, 1]) cs.add(box(V(s * W / 2 - 0.025 - 0.025 * s, yu, -Dd / 2), V(s * W / 2 + 0.025 - 0.025 * s, y1, Dd / 2), PANEL, 0.01));
+    cs.add(box(V(-W / 2, y1 - 0.06, -Dd / 2), V(W / 2, y1, Dd / 2), PANEL, 0.01));
+    const front = new THREE.Group();
+    front.add(box(V(-W / 2, yu, Dd / 2 - 0.05), V(W / 2, y1, Dd / 2), PANEL, 0.01));
+    for (let i = 1; i < 8; i++) front.add(box(V(-W / 2 + i * W / 8 - 0.02, yu, Dd / 2), V(-W / 2 + i * W / 8 + 0.02, y1 - 0.06, Dd / 2 + 0.03), PANEL));
+    front.name = "front_wall";
+    cs.add(Parts.cover(front));
+    for (const s of [-1, 1]) for (let i = 1; i < 7; i++)
+      cs.add(box(V(s * W / 2 + 0.0 * s - 0.015 + 0.015 * s, yu, -Dd / 2 + i * Dd / 7 - 0.02), V(s * W / 2 + 0.015 + 0.015 * s, y1 - 0.06, -Dd / 2 + i * Dd / 7 + 0.02), PANEL));
+    // corner posts and the support steel under the basin
+    for (const x of [-W / 2, W / 2]) for (const z of [-Dd / 2, Dd / 2]) {
+      cs.add(box(V(x - 0.05, 0, z - 0.05), V(x + 0.05, y0, z + 0.05), MAT.frame));
+      cs.add(box(V(x - 0.04, y0, z - 0.04), V(x + 0.04, y1, z + 0.04), MAT.frame));
+    }
+    // inlet louvers on the front and both sides: angled blades in a frame (air in, water kept in)
+    const LOUVER = new THREE.MeshStandardMaterial({ color: 0x8f969e, metalness: 0.35, roughness: 0.5 });
+    const nl = 7, pitchL = (yu - yl) / nl;
+    for (let i = 0; i < nl; i++) {
+      const y = yl + (i + 0.5) * pitchL;
+      cs.add(box(V(-W / 2 + 0.05, y - 0.008, Dd / 2 - 0.09), V(W / 2 - 0.05, y + 0.008, Dd / 2 - 0.01), LOUVER).rotateX(-0.6));
+      for (const s of [-1, 1]) cs.add(box(V(s * W / 2 - 0.09 * (s > 0) - 0.01, y - 0.008, -Dd / 2 + 0.05), V(s * W / 2 + 0.09 * (s < 0) - 0.01 * s, y + 0.008, Dd / 2 - 0.05), LOUVER).rotateZ(0.6 * s));
+    }
+    for (const y of [yl, yu]) {
+      cs.add(box(V(-W / 2, y - 0.025, Dd / 2 - 0.08), V(W / 2, y + 0.025, Dd / 2), MAT.frame));
+      for (const s of [-1, 1]) cs.add(box(V(s * W / 2 - 0.04, y - 0.025, -Dd / 2), V(s * W / 2 + 0.04, y + 0.025, Dd / 2), MAT.frame));
+    }
+    // ladder up the right side, handrail round the fan deck
+    const lx = W / 2 + 0.18;
+    for (const z of [0.35, 0.75]) cs.add(box(V(lx - 0.02, 0, z - 0.02), V(lx + 0.02, y1 + 1.0, z + 0.02), MAT.trim));
+    for (let y = 0.3; y < y1 + 0.9; y += 0.3) cs.add(box(V(lx - 0.015, y - 0.015, 0.35), V(lx + 0.015, y + 0.015, 0.75), MAT.trim));
+    for (const [a, b] of [[V(-W / 2, y1 + 1.0, -Dd / 2), V(W / 2, y1 + 1.03, -Dd / 2 + 0.03)], [V(-W / 2, y1 + 1.0, Dd / 2 - 0.03), V(W / 2, y1 + 1.03, Dd / 2)],
+                          [V(-W / 2, y1 + 1.0, -Dd / 2), V(-W / 2 + 0.03, y1 + 1.03, Dd / 2)], [V(W / 2 - 0.03, y1 + 1.0, -Dd / 2), V(W / 2, y1 + 1.03, Dd / 2)]]) cs.add(box(a, b, MAT.trim));
+    for (const x of [-W / 2, 0, W / 2]) for (const z of [-Dd / 2, Dd / 2]) cs.add(box(V(x - 0.015, y1, z - 0.015), V(x + 0.015, y1 + 1.0, z + 0.015), MAT.trim));
     add("casing", cs);
     const basin = box(V(-W / 2, y0, -Dd / 2), V(W / 2, y0 + 0.35, Dd / 2), MAT.skin, 0.02);
     add("basin", basin);
@@ -45,6 +76,9 @@ const CoolingTower = (() => {
     const fan = new THREE.Group();
     for (let i = 0; i < 6; i++) { const g = new THREE.Group(); g.add(box(V(0.08, -0.012, -0.1), V(0.78, 0.012, 0.1), MAT.frame)); g.rotation.y = i * Math.PI / 3; g.children[0].rotation.x = 0.25; fan.add(g); }
     fan.add(Parts.mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.12, 20), MAT.trim));
+    // fan guard over the stack: rings and radial bars
+    for (let i = 1; i <= 4; i++) stack.add(Parts.mesh(new THREE.TorusGeometry(0.21 * i, 0.008, 6, 40), MAT.frame).rotateX(Math.PI / 2).translateZ(-(y1 + 0.72)));
+    for (let i = 0; i < 8; i++) { const bar = new THREE.Group(); bar.add(box(V(-0.008, y1 + 0.71, 0), V(0.008, y1 + 0.73, 0.85), MAT.frame)); bar.rotation.y = i * Math.PI / 4; stack.add(bar); }
     fan.position.set(0, y1 + 0.3, 0);
     add("fan", fan);
     const mot = Parts.motor(0.4, 0.15);

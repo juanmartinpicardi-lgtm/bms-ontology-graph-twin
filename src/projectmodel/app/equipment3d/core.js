@@ -183,7 +183,7 @@ const Core = (() => {
     const DIRS = { hero: [-0.3, 0.36, 1], front: [0, 0.08, 1], top: [0, 1, 0.02], side: [1, 0.12, 0.02],
                    back: [0.35, 0.4, -1], iso: [1, 0.8, 1], fit: [-0.3, 0.36, 1] };
     // Camera on `dir` from the bounds' centre, just far enough that every corner of the bounds is in view.
-    function preset(name, box = model.bounds) {
+    function preset(name, box = model.viewBounds?.[name] || model.bounds) {
       const c = box.getCenter(V(0, 0, 0));
       const dir = V(...(DIRS[name] || DIRS.hero)).normalize();
       const fwd = dir.clone().negate(), right = fwd.clone().cross(camera.up).normalize(), up = right.clone().cross(fwd);
@@ -303,7 +303,9 @@ const Core = (() => {
     const edgeCache = new Map();
     const swapped = new Map();  // mesh -> original material
     function solid(o) {
-      // what stays solid in X-ray / isolate: tagged functional, sensors, flow particles, pipes, and point parts
+      // what stays solid in X-ray / isolate: tagged functional, sensors, flow particles, pipes, and point parts;
+      // never a cover (the closed front of a casing: X-ray is how the inside shows)
+      if (o.userData.cover) return false;
       for (let n = o; n && n !== model.group; n = n.parent) {
         if (n.userData.functional || n.userData.keep) return true;
         if (n.name?.startsWith("sensor:")) return true;
@@ -343,7 +345,11 @@ const Core = (() => {
       model.group.traverse(o => { if (o.isMesh && !o.isLineSegments) (ghosting ? ghostMesh(o, keep) : restoreMesh(o)); });
       setQuality(qi);
     }
-    function setXray(on) { xrayOn = !!on; applyGhosts(); }
+    function setXray(on) {
+      xrayOn = !!on;
+      if (typeof Parts !== "undefined") Parts.setPipeGlass(xrayOn);  // pipe jackets turn to glass: the water shows
+      applyGhosts();
+    }
     // Isolate: only these objects stay solid (a component chapter, a unit in the plant); null shows everything.
     function isolate(objs) { isolated = objs && objs.length ? objs : null; applyGhosts(); }
 

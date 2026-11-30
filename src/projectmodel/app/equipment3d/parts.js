@@ -5,11 +5,11 @@ const Parts = (() => {
 
   // Sheet-metal finishes. Casing skin darker than its liner, so the cut-away reads as a box with depth.
   const MAT = {
-    skin:  new THREE.MeshStandardMaterial({ color: 0x45484d, metalness: 0.6, roughness: 0.45 }),
+    skin:  new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: 0.5, roughness: 0.42 }),  // painted galvanised
     liner: new THREE.MeshStandardMaterial({ color: 0x80838a, metalness: 0.3, roughness: 0.6 }),
     trim:  new THREE.MeshStandardMaterial({ color: 0xb4b7bb, metalness: 0.7, roughness: 0.32 }),
     frame: new THREE.MeshStandardMaterial({ color: 0x2c2e32, metalness: 0.5, roughness: 0.5 }),
-    seam:  new THREE.MeshStandardMaterial({ color: 0x303236, metalness: 0.3, roughness: 0.7 }),
+    seam:  new THREE.MeshStandardMaterial({ color: 0x4a4d52, metalness: 0.3, roughness: 0.7 }),
     duct:  new THREE.MeshStandardMaterial({ color: 0x80838a, metalness: 0.55, roughness: 0.42 }),
     ductIn: new THREE.MeshStandardMaterial({ color: 0x5d6065, metalness: 0.4, roughness: 0.6, side: THREE.DoubleSide }),
     flange: new THREE.MeshStandardMaterial({ color: 0x74777c, metalness: 0.6, roughness: 0.38 }),
@@ -236,7 +236,7 @@ const Parts = (() => {
 
   // Finned coil: a fin pack (instanced plates parallel to the airflow), copper U-bends and headers on the front
   // end, supply / return stubs coloured by medium. `stub` is where the pipes leave the unit (in coil coordinates).
-  function coil(h, d, { thick = 0.34, medium = "chilled_water", pitch = 0.05 } = {}) {
+  function coil(h, d, { thick = 0.34, medium = "chilled_water", pitch = 0.05, stubs = true } = {}) {
     const g = new THREE.Group();
     const nf = Math.floor(d / pitch), fin = new THREE.BoxGeometry(thick, h, 0.01);
     const fins = new THREE.InstancedMesh(fin, C.fin, nf), m = new THREE.Matrix4();
@@ -261,7 +261,7 @@ const Parts = (() => {
     for (const [k, x] of [["supply", -thick * 0.3], ["return", thick * 0.3]]) {
       g.add(pipe(V(x, -h / 2 + 0.05, hz), V(x, h / 2 - 0.05, hz), 0.04, C.copper));       // header
       const y = k === "supply" ? -h / 2 + 0.12 : -h / 2 + 0.32;
-      g.add(pipe(V(x, y, hz), V(x, y, hz + 0.55), 0.05, med));                             // stub, insulated colour
+      if (stubs) g.add(pipe(V(x, y, hz), V(x, y, hz + 0.55), 0.05, med));                  // stub, insulated colour
       ends[k] = V(x, y, hz + 0.55);
     }
     g.userData.stubs = ends;
@@ -415,18 +415,171 @@ const Parts = (() => {
     return g;
   }
 
-  // Pipe run along a polyline (plant connections), translucent and tinted by medium so the water particles show.
-  function pipeRun(pts, medium, r = 0.05) {
-    const g = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color: MEDIUM[medium] ?? 0x888888, metalness: 0.1, roughness: 0.3,
-                                                 transparent: true, opacity: 0.42, depthWrite: false });
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1], b = pts[i], c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, a.distanceTo(b), 16, 1, true), mat);
-      c.position.copy(a).add(b).multiplyScalar(0.5);
-      c.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
-      g.add(c);
+  // Pipe run along a polyline. In the normal view an insulated pipe as installed: an opaque jacket in the medium's
+  // colour (as plants paint or band their lines), long-radius elbows at the bends, flanged joints on long runs and
+  // pipe markers (a band with an arrow pointing with the flow, from pts[0] to the end). In X-ray the jacket turns to
+  // glass (setPipeGlass, called by core) so the water particles inside show.
+  const PIPE_MATS = new Map();  // medium -> jacket material
+  function pipeMat(medium, color) {
+    const k = `${medium}|${color ?? ""}`;
+    if (!PIPE_MATS.has(k)) {
+      const c = new THREE.Color(color ?? MEDIUM[medium] ?? 0x9aa0a6).lerp(new THREE.Color(0xb8bcc2), 0.18);
+      PIPE_MATS.set(k, new THREE.MeshStandardMaterial({ color: c, metalness: 0.15, roughness: 0.55 }));
     }
-    for (const p of pts.slice(1, -1)) g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 16, 10), mat).translateX(p.x).translateY(p.y).translateZ(p.z));
+    return PIPE_MATS.get(k);
+  }
+  function setPipeGlass(on) {
+    for (const m of PIPE_MATS.values()) {
+      m.transparent = on; m.opacity = on ? 0.32 : 1; m.depthWrite = !on; m.needsUpdate = true;
+    }
+  }
+  const MARK = new THREE.MeshStandardMaterial({ color: 0xf1f2f4, roughness: 0.6 });
+  function pipeRun(pts, medium, r = 0.05, { markers = true, flanges = true, color } = {}) {
+    const g = new THREE.Group(), mat = pipeMat(medium, color);
+    g.userData.pipe = true;
+    const segs = [];
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], len = a.distanceTo(b);
+      if (len < 1e-4) continue;
+      const dir = b.clone().sub(a).normalize();
+      // trim the ends at the bends so the elbow fills the corner
+      const ta = i > 1 ? Math.min(r * 1.5, len / 3) : 0, tb = i < pts.length - 1 ? Math.min(r * 1.5, len / 3) : 0;
+      const a2 = a.clone().addScaledVector(dir, ta), b2 = b.clone().addScaledVector(dir, -tb);
+      const c = mesh(new THREE.CylinderGeometry(r, r, a2.distanceTo(b2), 18, 1, true), mat);
+      c.position.copy(a2).add(b2).multiplyScalar(0.5);
+      c.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
+      g.add(c);
+      segs.push({ a: a2, b: b2, dir, len: a2.distanceTo(b2) });
+    }
+    // elbows: a quarter (or any angle) torus between the trimmed ends
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p = pts[i], d0 = p.clone().sub(pts[i - 1]).normalize(), d1 = pts[i + 1].clone().sub(p).normalize();
+      const ang = Math.acos(THREE.MathUtils.clamp(d0.dot(d1), -1, 1));
+      if (ang < 0.05) continue;
+      const t = Math.min(r * 1.5, p.distanceTo(pts[i - 1]) / 3, p.distanceTo(pts[i + 1]) / 3);
+      const R = t / Math.tan(ang / 2);
+      const n = d0.clone().cross(d1).normalize(), toC = n.clone().cross(d0).normalize();  // in-plane, towards the centre
+      const start = p.clone().addScaledVector(d0, -t), centre = start.clone().addScaledVector(toC, R);
+      const el = mesh(new THREE.TorusGeometry(R, r, 12, 10, ang), mat);
+      // torus lies in its x-y plane, arc from +x round towards +y: map +x to (start - centre), +y to d0, z to n
+      const ex = start.clone().sub(centre).normalize(), ey = d0.clone();
+      el.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex, ey, ex.clone().cross(ey)));
+      el.position.copy(centre);
+      g.add(el);
+    }
+    // flanged joints every ~3 m on long runs, and pipe markers near the start and the end of each long segment
+    const fl = new THREE.CylinderGeometry(r * 1.45, r * 1.45, Math.max(0.03, r * 0.35), 20);
+    const band = new THREE.CylinderGeometry(r * 1.03, r * 1.03, r * 2.2, 18, 1, true);
+    const arrow = new THREE.ConeGeometry(r * 0.55, r * 1.1, 3);
+    for (const s of segs) {
+      const q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), s.dir);
+      if (flanges && s.len > 3) for (let k = 1; k < Math.floor(s.len / 3) + 1 && k * 3 < s.len - 0.5; k++) {
+        const f = mesh(fl, MAT.flange);
+        f.quaternion.copy(q);
+        f.position.copy(s.a).addScaledVector(s.dir, k * 3);
+        g.add(f);
+      }
+      if (markers && s.len > r * 14) for (const at of s.len > r * 40 ? [0.2, 0.8] : [0.5]) {
+        const p = s.a.clone().addScaledVector(s.dir, s.len * at);
+        const m = mesh(band, MARK, { cast: false });
+        m.quaternion.copy(q); m.position.copy(p);
+        g.add(m);
+        // arrow on the side facing the viewer (+z, or +x on a run along z)
+        const side = Math.abs(s.dir.z) > 0.7 ? V(1, 0, 0) : Math.abs(s.dir.y) > 0.7 ? V(0, 0, 1) : V(0, 0, 1);
+        const ar = mesh(arrow, mat, { cast: false });
+        ar.quaternion.copy(q);
+        ar.position.copy(p).addScaledVector(side, r * 1.02);
+        ar.scale.set(1, 1, 0.25);
+        g.add(ar);
+      }
+    }
+    return g;
+  }
+
+  // --- pipe trim (built along x, the pipe's axis; +y is up / towards the viewer on a riser) ---------------------
+  const RUBBER = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: 0.85, metalness: 0 });
+  const LEVER = new THREE.MeshStandardMaterial({ color: 0xd9452b, roughness: 0.5, metalness: 0.2 });
+  const IRON = new THREE.MeshStandardMaterial({ color: 0x3d4248, roughness: 0.55, metalness: 0.5 });
+  function flangePair(r, gap, g) {
+    for (const s of [-1, 1]) {
+      const f = mesh(new THREE.CylinderGeometry(r * 1.5, r * 1.5, r * 0.3, 22), MAT.flange);
+      f.rotation.z = Math.PI / 2; f.position.x = s * (gap / 2 + r * 0.15);
+      g.add(f);
+      for (let i = 0; i < 6; i++) {  // bolts round the flange
+        const a = i / 6 * Math.PI * 2, b = mesh(new THREE.CylinderGeometry(r * 0.09, r * 0.09, gap + r * 0.75, 6), MAT.trim, { cast: false });
+        b.rotation.z = Math.PI / 2; b.position.set(0, Math.cos(a) * r * 1.3, Math.sin(a) * r * 1.3);
+        if (s > 0) g.add(b);
+      }
+    }
+  }
+  // Butterfly isolation valve: wafer body between flanges, lever handle.
+  function isoValve(r) {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.CylinderGeometry(r * 1.25, r * 1.25, r * 0.5, 22), IRON).rotateZ(Math.PI / 2));
+    flangePair(r, r * 0.5, g);
+    g.add(mesh(new THREE.CylinderGeometry(r * 0.18, r * 0.18, r * 0.9, 10), MAT.trim).translateY(r * 1.6));
+    g.add(box(V(-r * 0.25, r * 2.0, -r * 0.25), V(r * 0.25, r * 2.25, r * 0.25), IRON));
+    g.add(box(V(-r * 0.12, r * 2.15, -r * 0.1), V(r * 1.9, r * 2.3, r * 0.1), LEVER, 0.01));
+    return g;
+  }
+  // Check valve (swing or triple-duty): a body with a bolted bonnet on top.
+  function checkValve(r) {
+    const g = new THREE.Group();
+    const body = mesh(new THREE.SphereGeometry(r * 1.35, 22, 14), IRON);
+    body.scale.set(1.5, 1, 1);
+    g.add(body);
+    flangePair(r, r * 3.4, g);
+    g.add(mesh(new THREE.CylinderGeometry(r * 0.8, r * 0.9, r * 0.6, 18), IRON).translateY(r * 1.3));
+    g.add(mesh(new THREE.CylinderGeometry(r * 0.95, r * 0.95, r * 0.14, 18), MAT.flange).translateY(r * 1.62));
+    return g;
+  }
+  // Y-strainer: body with the screen leg angled down, blow-down cap.
+  function strainer(r) {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.CylinderGeometry(r * 1.15, r * 1.15, r * 3, 18), IRON).rotateZ(Math.PI / 2));
+    const leg = mesh(new THREE.CylinderGeometry(r * 0.8, r * 0.8, r * 2.4, 16), IRON);
+    leg.rotation.z = Math.PI / 4; leg.position.set(r * 0.6, -r * 1.0, 0);
+    g.add(leg);
+    const cap = mesh(new THREE.CylinderGeometry(r * 0.9, r * 0.9, r * 0.25, 16), MAT.flange);
+    cap.rotation.z = Math.PI / 4; cap.position.set(r * 1.4, -r * 1.85, 0);
+    g.add(cap);
+    flangePair(r, r * 3, g);
+    return g;
+  }
+  // Flexible connector: a rubber sphere between two flanges.
+  function flexConnector(r) {
+    const g = new THREE.Group();
+    const s = mesh(new THREE.SphereGeometry(r * 1.3, 20, 14), RUBBER);
+    s.scale.set(0.8, 1, 1);
+    g.add(s);
+    flangePair(r, r * 1.8, g);
+    return g;
+  }
+  // Pressure gauge on a short nipple with a gauge cock, dial facing +z.
+  const DIAL = new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.4 });
+  function gauge(r = 0.07) {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 8), C.brass).translateY(0.08));
+    g.add(box(V(-0.02, 0.07, -0.02), V(0.02, 0.1, 0.02), C.brass));
+    const face = mesh(new THREE.CylinderGeometry(r, r, 0.04, 24), MAT.trim);
+    face.rotation.x = Math.PI / 2; face.position.y = 0.16 + r;
+    g.add(face);
+    const dial = mesh(new THREE.CircleGeometry(r * 0.86, 24), DIAL, { cast: false });
+    dial.position.set(0, 0.16 + r, 0.021);
+    g.add(dial);
+    g.add(box(V(-0.003, 0.16 + r, 0.022), V(0.003, 0.16 + r * 1.7, 0.025), new THREE.MeshBasicMaterial({ color: 0x1a1a1a })).rotateZ(0));
+    return g;
+  }
+
+  // Pipe stand: a post from the floor (y = 0) to a saddle under a pipe at p, on a base plate.
+  const STAND_GEO = { post: new THREE.CylinderGeometry(0.035, 0.035, 1, 10), plate: new THREE.BoxGeometry(0.22, 0.02, 0.22) };
+  function pipeStand(p, r) {
+    const g = new THREE.Group(), h = p.y - r - 0.02;
+    if (h < 0.15) return g;
+    const post = mesh(STAND_GEO.post, MAT.frame);
+    post.scale.y = h; post.position.set(p.x, h / 2, p.z);
+    g.add(post, mesh(STAND_GEO.plate, MAT.frame).translateX(p.x).translateY(0.01).translateZ(p.z));
+    g.add(box(V(p.x - r * 0.9, h - 0.02, p.z - 0.05), V(p.x + r * 0.9, h + 0.03, p.z + 0.05), MAT.trim));
     return g;
   }
 
@@ -458,6 +611,52 @@ const Parts = (() => {
     return { mesh: inst, update, setSpeed: r => { rate = r; mat.opacity = r > 0 ? 1 : 0.3; mat.emissiveIntensity = r > 0 ? 1.4 : 0.1; } };
   }
 
+  // --- closed casings ----------------------------------------------------------------------------------
+  // A cover closes a cut-away: it shows in the normal view, so the unit reads as it stands in the plant room, and
+  // X-ray ghosts it (core.solid: a cover is never solid, even on a part that carries points) and a section cuts it,
+  // so the inside shows only in those modes.
+  function cover(obj) {
+    obj.userData.cover = true;
+    obj.traverse(o => { o.userData.cover = true; });
+    return obj;
+  }
+
+  // The missing segment of a cut cylinder (axis along x at y, z): `cut` half-angle around `mid`, as in the cut-away
+  // shells (CylinderGeometry angle 0 is +z, negative angles go up).
+  function wedge(x0, x1, y, z, r, cut, mat = MAT.skin, mid = -0.5) {
+    const m = mesh(new THREE.CylinderGeometry(r, r, x1 - x0, 40, 1, true, mid - cut, 2 * cut), mat);
+    m.rotation.z = -Math.PI / 2;
+    m.position.set((x0 + x1) / 2, y, z);
+    return cover(m);
+  }
+
+  // Closed front of a box casing (the x-y plane at z, the outer face): skin panel, panel seams at `seams` (x), and
+  // an access door on each [x0, x1] of `doors` with hinges on its upstream edge and two handles. Named front_wall so
+  // explode moves it out first.
+  const HANDLE = new THREE.MeshStandardMaterial({ color: 0x1d1f22, metalness: 0.4, roughness: 0.5 });
+  function frontPanel(x0, x1, y0, y1, z, { t = 0.04, doors = [], seams = [], mat = MAT.skin } = {}) {
+    const g = new THREE.Group();
+    g.name = "front_wall";
+    g.add(box(V(x0, y0, z - t), V(x1, y1, z), mat, 0.012));
+    for (const x of seams) g.add(box(V(x - 0.012, y0 + 0.01, z - 0.004), V(x + 0.012, y1 - 0.01, z + 0.006), MAT.seam));
+    const h = y1 - y0;
+    for (const [a, b] of doors) {
+      const m = Math.min(0.08, (b - a) * 0.08), da = a + m, db = b - m, ya = y0 + Math.min(0.1, h * 0.08), yb = y1 - Math.min(0.1, h * 0.08);
+      if (db - da < 0.25 || yb - ya < 0.25) continue;
+      g.add(box(V(da, ya, z - 0.002), V(db, yb, z + 0.012), mat, 0.01));                        // door leaf, proud
+      g.add(box(V(da - 0.006, ya - 0.006, z - 0.003), V(db + 0.006, yb + 0.006, z + 0.004), MAT.seam));  // gasket line
+      for (const f of [0.18, 0.82]) {                                                          // hinges
+        const k = mesh(new THREE.CylinderGeometry(0.016, 0.016, Math.min(0.12, h * 0.1), 10), MAT.trim);
+        k.position.set(da + 0.004, ya + (yb - ya) * f, z + 0.022);
+        g.add(k);
+      }
+      for (const f of yb - ya > 0.9 ? [0.3, 0.7] : [0.5]) {                                    // handles
+        g.add(box(V(db - 0.09, ya + (yb - ya) * f - 0.05, z + 0.012), V(db - 0.05, ya + (yb - ya) * f + 0.05, z + 0.042), HANDLE, 0.008));
+      }
+    }
+    return cover(g);
+  }
+
   // Flow measuring station: a grid of pitot tubes across the duct section (y-z plane).
   function flowStation(h, d) {
     const g = new THREE.Group();
@@ -468,5 +667,5 @@ const Parts = (() => {
   }
 
   return { V, MAT, C, MEDIUM, mesh, box, duct, joint, flow, pleatedFilter, bagFilter, coil, valve, damper, fan, motor,
-           vfd, sensor, flowStation, pipeRun, particles, frameAround };
+           vfd, sensor, flowStation, pipeRun, pipeStand, setPipeGlass, isoValve, checkValve, strainer, flexConnector, gauge, particles, frameAround, cover, wedge, frontPanel };
 })();
