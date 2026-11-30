@@ -157,6 +157,10 @@
   .pin.flagged .pcard { outline: 2px solid var(--accent); background: var(--panel); }
   .pin.flagged .dot { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
   body.embed #modes, body.embed #perf { display: none !important; }
+  /* In the React shell (?shell=1) the shell draws the header, tools, mode bar and point details. */
+  body.shell #header, body.shell #tools, body.shell #modes, body.shell #help, body.shell #vcHelp, body.shell #panel { display: none !important; }
+  body.shell #dock { bottom: 12px; }
+  .pval.st-warn, .pin.flagged .pval { font-weight: 700; }
   #help { bottom: 64px; }
   #dock { bottom: 96px; }
   @media (max-width: 760px) {
@@ -245,12 +249,17 @@ viewer.view("hero", false);
 // labels, panels, selection
 const rels = [...(DATA.relations?.fed_by || []), ...(DATA.relations?.feeds || []), ...(DATA.relations?.with || [])];
 let labels, panels;
-function selectPoint(id) {
+function selectPoint(id, { fly = true } = {}) {
   const pin = labels.select(id);
-  panels.showPoint(id);
+  if (!Shell3D.inShell) panels.showPoint(id);
   panels.highlight(id);
-  if (pin) viewer.focus(pin.world());
+  if (pin && fly) viewer.focus(pin.world());
+  selectedPoint = id;
+  const p = DATA.points[id];
+  Shell3D.emit("equipment3d", "select", { point: p ? { id, label: p.label, cls: p.cls, part: p.part, role: p.role,
+    equipment: { id: eq.id, label: eq.label }, value: valueOf(id) } : { id } });
 }
+let selectedPoint = null;
 function openEquipment(id) {
   const href = DATA.links?.[id];
   if (href) {
@@ -284,8 +293,11 @@ const sim = Sim.create(DATA, { seed: params.get("seed"), scenario: app?.scenario
                                hour: Number.isFinite(hour) ? hour : null,
                                offset: app?.offset ?? (app?.started ? Math.max(0, Date.now() / 1000 - app.started) : 0) });
 let simSeconds = 0, simState = sim.sample(sim.hourAt(0)), sinceTick = 1, playing = true, speed = 1, flowOn = true;
-labels = Labels.create(viewer, model, DATA, { onSelect: selectPoint, value: id => simState.values[id] });
-panels = Panels.create(DATA, { onSelectPoint: selectPoint, onOpenEquipment: openEquipment, value: id => simState.values[id] });
+// a scenario run (system test playback) wins over the simulated day for the points it reads
+const pbk = Shell3D.playback({ onChange: () => { tick(); labels?.flag(pbk.flagged()); } });
+const valueOf = id => pbk.value(id) || simState.values[id];
+labels = Labels.create(viewer, model, DATA, { onSelect: selectPoint, value: valueOf });
+panels = Panels.create(DATA, { onSelectPoint: selectPoint, onOpenEquipment: openEquipment, value: valueOf });
 viewer.onFrame(labels.layout);
 const scenarioSel = document.getElementById("scenario");
 scenarioSel.innerHTML = sim.scenarios.map(s => `<option value="${s.key}">${esc(s.label)}</option>`).join("");
@@ -301,21 +313,24 @@ function tick() {
   model.setState?.(simState);
   let resized = false;
   for (const el of document.querySelectorAll(".pval[data-v]")) {
-    const v = simState.values[el.dataset.v];
+    const v = valueOf(el.dataset.v);
     if (!v || el.textContent === v.text) continue;
     resized ||= el.textContent.length !== v.text.length;
     el.textContent = v.text;
     el.className = `pval sim ${v.state ? "st-" + v.state : ""}`;
   }
   if (resized) labels.remeasure();
+  showCaption?.();
   const a = simState.ahu;
   document.getElementById("simClock").textContent =
     `${Sim.clock(simState.h)} · outdoor ${a.oat.toFixed(1)} °F · ${a.occ ? "occupied" : "unoccupied"}`;
 }
 // the simulated clock runs with the render loop, so it pauses with it when the tab is hidden; Pause freezes the
 // values but keeps the view live
+let showCaption = null;
 viewer.onFrame((t, dt) => {
   if (!playing) return;
+  if (pbk.loaded()) { pbk.advance(dt, speed); return; }
   simSeconds += dt * speed;
   if (app?.span) simSeconds %= app.span;
   sinceTick += dt;
@@ -325,7 +340,8 @@ viewer.onFrame((t, dt) => {
 const modelUpdate = model.update;
 model.update = (t, dt) => modelUpdate?.(t, flowOn ? dt : 0);
 tick();
-window.__sim = { sim, state: () => simState, seconds: () => simSeconds };
+showCaption = Shell3D.caption(pbk);
+window.__sim = { sim, state: () => simState, seconds: () => simSeconds, playback: pbk };
 if (DATA.embed || new URLSearchParams(location.search).has("embed")) document.body.classList.add("embed");
 if (DATA.tools) document.body.classList.add("tools");
 
@@ -372,7 +388,8 @@ function partsOf(args) {
   });
 }
 const state = () => ({ ...viewer.state(), labels: labels.visible(), flow: flowOn, playing, speed,
-                       scenario: sim.scenario(), sim_hour: +simState.h.toFixed(2), selected: panels.current?.() ?? null });
+                       scenario: sim.scenario(), sim_hour: +simState.h.toFixed(2), selected: selectedPoint,
+                       playback: pbk.state() });
 Commands.create({
   viewer: "equipment3d",
   state,
@@ -425,9 +442,11 @@ Commands.create({
       return { scenario: sim.scenario(), hour: +simState.h.toFixed(2) };
     },
     pause: () => { ui.play(false); return { hour: +simState.h.toFixed(2) }; },
-    stats: () => viewer.stats(),
+    stats: () => ({ ...viewer.stats(), points: Object.keys(DATA.points).length, pinned: labels.pins.reduce((n, p) => n + p.ids.length, 0) }),
+    ...Shell3D.commands(pbk, { play: ui.play, onLoad: () => { tick(); labels.flag(pbk.flagged()); } }),
   },
 });
+Shell3D.watch("equipment3d", state);
 
 // What the agent tour drives from outside (kept for the pages that already use it).
 window.__eq3dApi = {
