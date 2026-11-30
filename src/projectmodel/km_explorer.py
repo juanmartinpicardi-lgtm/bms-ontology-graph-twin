@@ -47,7 +47,10 @@ def _true_classes(store: Store, project: str, gt: GroundTruth | None) -> dict[st
         return {}
     out = {}
     for n in store.nodes(project, "point"):
-        pid = gt.key[json.loads(n["attrs"])["source_id"]]["point_id"]
+        sid = json.loads(n["attrs"] or "{}").get("source_id")
+        if sid not in gt.key:  # added by a person (D4 proposal): no answer
+            continue
+        pid = gt.key[sid]["point_id"]
         if cls := gt.points[pid]["brick_class"]:
             out[n["id"]] = cls
     return out

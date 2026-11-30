@@ -294,7 +294,7 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
           text = [text, `Agent ${args.dock === "open" ? "opened" : "hidden"}`].filter(Boolean).join(" · ");
         }
         const rest = { ...args };
-        delete rest.theme; delete rest.dock;
+        delete rest.theme; delete rest.dock; delete rest.target_from;
         if (!Object.keys(rest).length) break;
         // X-ray, flow and playback live on a unit's view: on the twin, the unit picked there is the one meant
         if (!rest.target && /\/twin(\?|$)/.test(ctx.path()) &&

@@ -113,6 +113,19 @@ def test_add_heat_exchanger_waits_then_confirm_applies(s, km, tools):
     assert sorted(e["action"] for e in eps) == ["confirm", "propose"]
 
 
+def test_scoring_skips_points_a_person_added(s, km, tools):
+    """A point added by a confirmed proposal has no export record and no answer: scoring and the learning loop skip
+    it instead of failing (they read source_id of every point)."""
+    from projectmodel.scoring.learning import truth
+    from projectmodel.scoring.score import load_ground_truth, score_project
+    p = pr.propose_add_point(s, km, tools, P, "VAV-1-2-14", "zone air humidity sensor", person=ME)
+    pr.decide(s, km, P, p["id"], "confirm", ME)
+    gt = load_ground_truth("alpha")
+    out = score_project(s, P, gt, km, accept=0.9)
+    assert out["points"] == len(gt.key)
+    assert p["ops"][0]["id"] not in truth(s, P, gt)
+
+
 def test_the_same_edit_confirmed_twice_asks_to_save_a_rule(s, km, tools, library_copy):
     """D5: a confirmed proposal is a signed edit (by class), so the second identical one asks "save as a rule?"."""
     first = pr.propose_swap_model(s, km, tools, P, "CH-1", "York", "YLAA0070SJ46XFB", person=ME)

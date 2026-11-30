@@ -20,6 +20,16 @@ import "./dock.css";
 
 const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_document", "undo"]);
 
+/** A unit the person's words name: a tag (AHU-2, CH 1, VAV 1-2-14) or a kind (the AHU, a chiller), else "". */
+export function unitNamed(heard: string): string {
+  const tag = heard.match(/\b(AHU|VAV|FCU|RTU|CH|B|P|CT|HX|EF)[\s-]?\d+(?:-\d+)*\b/i);
+  if (tag) return tag[0].toUpperCase().replace(/\s/, "-");
+  const kind = heard.match(/\b(a\.?h\.?u|air handl\w*|vav|fan coil|fcu|rtu|rooftop unit|chiller|boiler|pump|cooling tower|heat exchanger|exhaust fan)s?\b/i);
+  if (!kind) return "";
+  const k = kind[1].toLowerCase().replace(/\./g, "");
+  return k === "ahu" || k.startsWith("air handl") ? "AHU" : k;
+}
+
 type Status = { ready: boolean; line: string; why: string; models: { key: string; label: string; note: string }[]; routes?: { key: string; label: string }[] };
 
 const CITE = /\[\[([^\]]+)\]\](?:\s*\*(verified|agreed|stated|accepted|likely|unsure)\*)?/g;
@@ -262,6 +272,15 @@ export function Dock({ project }: { project: string | null }) {
         const m = voiceTurn();
         if (SCREEN_TOOLS.has(name)) {
           const end = s.speechEndedAt();
+          // "explode the AHU": when the person named a unit and the voice model left the target out, the change is
+          // meant for that unit, not the whole view (the model does this with spoken words more than typed ones)
+          if (name === "set_view" && !args.target) {
+            const unit = unitNamed(turn.heard);
+            if (unit && ["explode", "xray", "section", "flow", "play", "speed"].some((k) => args[k] !== undefined)) {
+              args.target = unit; // in place: the turn's log shows it, marked as taken from the words
+              args.target_from = "words";
+            }
+          }
           const run = runAction(name, args, ctx.current()).then((r) => {
             const at = performance.now();
             addReceipt(m.agent, { ...r, latency_ms: end ? Math.round(at - end) : undefined });

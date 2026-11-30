@@ -50,7 +50,9 @@ if c[1].button("Look for patterns", icon=":material/manage_search:", width="stre
         for p in projects:
             n += len(curator.propose(store, km, p))
     st.toast(f"{n} proposal{'s' if n != 1 else ''} waiting")
-waiting = curator.pending(store)
+# edit rules ("save this as a rule?" after the same edit twice: D3's I/O plan, D4's confirmed proposals) have their
+# own place, the Memory pages; this page lists the naming conventions learned from review fixes
+waiting = [p for p in curator.pending(store) if p["payload"].get("kind") != "edits"]
 c[2].metric("Waiting", len(waiting), border=True)
 if not waiting:
     inbox.caption("Nothing waiting. Fix points in review; a pattern needs at least "
