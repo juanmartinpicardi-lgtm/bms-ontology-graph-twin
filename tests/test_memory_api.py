@@ -295,7 +295,8 @@ def test_the_d3_hook_records_asks_and_a_saved_edit_rule_is_applied(client):
     r2 = client.post("/api/memory/episodes", json=body | {"summary": "Spare I/O 10% → 20% on AHU-2"}).json()
     [ask] = r2["asks"]
     assert ask["payload"]["kind"] == "edits"
-    assert [c["key"] for c in ask["choices"]] == ["project", "designer", "contractor", "no"]   # no everywhere yet
+    # D3 registers the io_plan area: everywhere is offered, checked on Troop D's point schedule first
+    assert [c["key"] for c in ask["choices"]] == ["project", "designer", "contractor", "everywhere", "no"]
     client.post(f"/api/memory/asks/{ask['id']}", json={"choice": "contractor"})
     # The next project of the same contractor gets it; the row names the rule; the screen says it in words.
     [row] = stub_io_plan("crime-lab-demo/documents", [{"unit": "AHU-1", "spare_pct": 10}])

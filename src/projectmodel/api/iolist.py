@@ -8,13 +8,12 @@
     POST /api/projects/{site}/{input}/iolist/add                 {unit, brick_class, io, label?, name?, units?, why?}
     POST /api/projects/{site}/{input}/iolist/profile             {profile}: the controller count before and after
     POST /api/projects/{site}/{input}/iolist/contractor          {contractor}
-    GET  /api/projects/{site}/{input}/iolist/asks                "Save this as a rule?" waiting for the signed-in person
-    POST /api/projects/{site}/{input}/iolist/asks/{pid}          {choice: project|contractor|everywhere|no|…}
     GET  /api/projects/{site}/{input}/iolist/outputs             each output and its count of unconfirmed facts
     GET  /api/projects/{site}/{input}/iolist/download/{kind}     one output file
 
 Every edit is stored method=human with the signed-in person, journaled for people who agreed to be recorded, and
-answers with the asks it raised (an edit made twice: "Save this as a rule?").
+answers with the asks it raised (an edit made twice: "Save this as a rule?"), which the page answers through D5's
+POST /api/memory/asks/{id}.
 """
 from __future__ import annotations
 
@@ -24,7 +23,6 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from .. import curator
 from ..db.store import Store
 from ..iolist import outputs as out
 from ..iolist import project as io
@@ -73,10 +71,6 @@ class Profile(BaseModel):
 
 class Contractor(BaseModel):
     contractor: str
-
-
-class Choice(BaseModel):
-    choice: str
 
 
 def _view(doc: dict | None) -> dict:
@@ -155,24 +149,6 @@ def contractor(site: str, input: str, b: Contractor, s: Store = Depends(store),
         raise HTTPException(422, "Name the contractor.")
     return _result(_run(io.set_contractor, project_id(site, input), b.contractor, person=user.email, store=s,
                         km=knowledge_model()))
-
-
-@router.get("/{site}/{input}/iolist/asks")
-def asks(site: str, input: str, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
-    p = project_id(site, input)
-    return {"asks": [a for a in curator.asks(s, p, user.email)
-                     if (a["payload"].get("entry") or {}).get("area") == "io_plan"]}
-
-
-@router.post("/{site}/{input}/iolist/asks/{pid}")
-def answer(site: str, input: str, pid: str, c: Choice, s: Store = Depends(store),
-           user: User = Depends(current_user)) -> dict:
-    try:
-        return {"proposal": curator.answer(s, knowledge_model(), pid, user.email, c.choice)}
-    except KeyError as e:
-        raise HTTPException(404, str(e)) from e
-    except ValueError as e:   # saving for everywhere was refused by the dev-set check: say why
-        raise HTTPException(422, str(e)) from e
 
 
 @router.get("/{site}/{input}/iolist/outputs")

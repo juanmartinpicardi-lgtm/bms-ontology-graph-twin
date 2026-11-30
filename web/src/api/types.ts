@@ -227,8 +227,6 @@ export interface IOPlanSummary {
 
 export interface OrderLine { item: string; profile: string; manufacturer: string; role: string; qty: number; for: string[] }
 
-export interface IOAsk { id: string; question: string; payload: { title: string }; choices: { key: string; scope: string | null; label: string }[] }
-
 export interface IOListView {
   doc: null | {
     project: string; mode: "estimate" | "as_built"; profile: string; contractor: string; revision: number;
@@ -249,7 +247,7 @@ export interface IOListView {
   bands: string[];
   io_types: string[];
   editable: string[];
-  asks?: IOAsk[];
+  asks?: import("../memory/api").Ask[];
   before?: { network_devices: number; modules: number; profile: string };
   after?: { network_devices: number; modules: number; profile: string };
   changed?: number;

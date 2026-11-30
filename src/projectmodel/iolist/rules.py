@@ -1,15 +1,17 @@
 """Edit rules of the I/O plan (area `io_plan`): a person's edit made twice becomes a rule the next estimate applies.
 
-An edit to a row is journaled (kind `io_plan`) with a signature that says what changed for which kind of point, not
-for which unit: "on ahu units, Fan_Status rows have io NET". The second time the same signature is seen in a project,
-the curator proposes the rule and the page shows the quiet line "Save this as a rule? This project / contractor X /
-everywhere / No" (curator.asks / answer). A saved rule lives in that scope's learned-conventions skill
+An edit to a row is journaled (kind `io_plan`, through memory_hooks.action) with its rule, which says what changed for
+which kind of point, not for which unit: "on ahu units, Fan_Status rows have io NET". The second time the same rule
+is seen in a project, the curator proposes it and the page shows the quiet line "Save this as a rule? This project /
+contractor X / everywhere / No" (D5's <SaveAsRule>, answered through /api/memory/asks). A saved rule lives in that scope's learned-conventions skill
 (rules/edits.yaml) as
 
     {id, area: io_plan, when: {family, brick_class[, field]}, then: {<field>: <value>} | {delete: true} | {add: {...}}}
 
 and `apply_rules` applies the rules of a project's scopes (everywhere, its contractor, its listed scopes, its site;
-the most specific scope wins) to the rows the estimate made, naming the rule in each changed row's provenance.
+the most specific scope wins) to the rows the estimate made, naming "<scope>:<id>" in each changed row's `rules`
+(the React <UsedRules> shows it). It reads the same rules/edits.yaml files as memory.edit_rules, plus the contractor
+scope the I/O plan names.
 
 Saving for everywhere is checked first (`dev_check`): the Troop D estimate (rules plus the saved model answers,
 offline) is scored with and without the rule, and a rule that lowers any unit type's recall or precision is refused.
@@ -46,17 +48,6 @@ def edit_rule(action: str, row: dict, field: str | None = None, value=None) -> d
         return {"area": AREA, "when": {"family": fam},
                 "then": {"add": {"brick_class": cls, "io": row.get("io"), "label": row.get("label") or cls}}}
     return None
-
-
-def signature(rule: dict) -> str:
-    """The same change to the same kind of point, whatever the unit: two of these make a proposal."""
-    w, t = rule["when"], rule["then"]
-    if "add" in t:
-        return f"{AREA}|add|{w['family']}|{t['add']['brick_class']}|{t['add'].get('io')}"
-    if t.get("delete"):
-        return f"{AREA}|delete|{w['family']}|{w['brick_class']}"
-    f = w.get("field")
-    return f"{AREA}|edit|{w['family']}|{w['brick_class']}|{f}|{t.get(f)}"
 
 
 def describe(rule: dict) -> str:
@@ -110,7 +101,8 @@ def apply_rules(rows: list[dict], rules: list[dict], units: list | None = None) 
     out = [dict(r) for r in rows]
     for rule in rules:
         rid = rule.get("id") or "rule"
-        ev = {"source": "rule", "ref": f"{rule['scope']}: {rid}", "text": describe(rule)}
+        ref = f"{rule['scope']}:{rid}"
+        ev = {"source": "rule", "ref": ref, "text": describe(rule)}
         t = rule["then"]
         if "add" in t:
             a = t["add"]
@@ -124,14 +116,14 @@ def apply_rules(rows: list[dict], rules: list[dict], units: list | None = None) 
                                a["brick_class"], brick_class=a["brick_class"], io=a.get("io") or "NET",
                                units=a.get("units", ""), source="human", evidence=[ev], method="rule", n=1,
                                confidence=0.95, reason=f"saved rule: {describe(rule)}")
-                row["rules"] = [rid]
+                row["rules"] = [ref]
                 row["status"], row["confirmed_by"] = "confirmed", f"rule {rid}"
                 out.append(row)
             continue
         for r in out:
             if not _matches(rule, r) or r.get("status") == "suggested":
                 continue
-            r["rules"] = [*(r.get("rules") or []), rid]
+            r["rules"] = [*(r.get("rules") or []), ref]
             r["evidence"] = [*(r.get("evidence") or []), ev]
             if t.get("delete"):
                 r["status"], r["reason"] = "rejected", f"saved rule: {describe(rule)}"

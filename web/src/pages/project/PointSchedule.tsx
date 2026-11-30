@@ -8,7 +8,10 @@ import { AgGridReact } from "ag-grid-react";
 import { AllCommunityModule, ModuleRegistry, themeQuartz, type CellValueChangedEvent, type ColDef, type GridApi } from "ag-grid-community";
 import { Check, CheckCheck, Download, Plus, RefreshCw, Search, Sparkles, Trash2 } from "lucide-react";
 import { get, pp, send } from "../../api/client";
-import type { IOAsk, IOListView, PointRow } from "../../api/types";
+import type { IOListView, PointRow } from "../../api/types";
+import { useSaveAsRule } from "../../memory/api";
+import { SaveAsRule } from "../../memory/SaveAsRule";
+import { UsedRules } from "../../memory/UsedRules";
 import { useApp, usePublishScreen } from "../../state";
 import { Confidence, Empty, ErrorNote, Loading, Method, Popover, Spinner } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
@@ -38,14 +41,14 @@ export function PointSchedule() {
   const [q, setQ] = useState("");
   const [showSugg, setShowSugg] = useState(false);
   const [picked, setPicked] = useState<PointRow[]>([]);
-  const [asks, setAsks] = useState<IOAsk[]>([]);
+  const rule = useSaveAsRule();
   const grid = useRef<GridApi<PointRow> | null>(null);
   const { data, error, isLoading } = useQuery({ queryKey: ["iolist", project], queryFn: () => get<IOListView>(base) });
   const doc = data?.doc ?? null;
 
   const take = (r: IOListView, said?: string) => {
     qc.setQueryData(["iolist", project], r);
-    if (r.asks?.length) setAsks(r.asks);
+    rule.take(r.asks);
     if (said) toast(said);
   };
   const build = useMutation({
@@ -57,11 +60,6 @@ export function PointSchedule() {
     mutationFn: ({ path, body }: { path: string; body: unknown; said?: (r: IOListView) => string }) => send<IOListView>("POST", `${base}/${path}`, body),
     onSuccess: (r, v) => { take(r, v.said?.(r)); grid.current?.deselectAll(); setPicked([]); },
     onError: (e) => { toast(`Not saved: ${(e as Error).message}`); qc.invalidateQueries({ queryKey: ["iolist", project] }); },
-  });
-  const answer = useMutation({
-    mutationFn: ({ pid, choice }: { pid: string; choice: string }) => send("POST", `${base}/asks/${pid}`, { choice }),
-    onSuccess: (_, v) => { setAsks((a) => a.filter((x) => x.id !== v.pid)); toast(v.choice === "no" ? "Not saved as a rule." : "Saved as a rule: the next build applies it."); qc.invalidateQueries({ queryKey: ["iolist", project] }); },
-    onError: (e, v) => { setAsks((a) => a.filter((x) => x.id !== v.pid)); toast(`Not saved: ${(e as Error).message}`); },
   });
 
   const units = doc?.units ?? [];
@@ -152,14 +150,7 @@ export function PointSchedule() {
           <div className="kpi"><small>Not yet confirmed</small><b className="num" style={{ color: a.unconfirmed ? "var(--warn)" : undefined }}>{a.unconfirmed.toLocaleString()}</b></div>
         </div>
 
-        {asks.map((k) => (
-          <div key={k.id} className="note" style={{ marginBottom: 8, alignItems: "center", gap: 8 }}>
-            <span className="grow small"><b>Save this as a rule?</b> <span className="mute">{k.payload.title}</span></span>
-            {k.choices.map((c) => (
-              <button key={c.key} className={`btn sm${c.key === "no" ? " ghost" : ""}`} disabled={answer.isPending} onClick={() => answer.mutate({ pid: k.id, choice: c.key })}>{c.label}</button>
-            ))}
-          </div>
-        ))}
+        <div style={{ marginBottom: rule.asks.length ? 8 : 0 }}><SaveAsRule asks={rule.asks} onDone={rule.done} /></div>
 
         <div className="row wrap" style={{ marginBottom: 8, gap: 8 }}>
           <select className="input" style={{ width: 200 }} value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Unit">
@@ -180,6 +171,13 @@ export function PointSchedule() {
           </Popover>
         </div>
         {doc.notes[unit] && <div className="note small" style={{ marginBottom: 8 }}>{doc.notes[unit]}</div>}
+        {picked.length === 1 && (
+          <div className="note small col" style={{ marginBottom: 8, gap: 4, alignItems: "stretch" }}>
+            <span><b>{picked[0].unit} {picked[0].label}</b> <span className="mute">· {picked[0].method}, revision {picked[0].revision}{picked[0].confirmed_by ? `, confirmed by ${picked[0].confirmed_by}` : ""}</span></span>
+            {picked[0].evidence.map((e, i) => <span key={i} className="xs"><span className="mute">{SOURCE_WORDS[e.source] ?? e.source}:</span> {e.ref}{e.text ? ` — ${e.text}` : ""}</span>)}
+            <UsedRules refs={picked[0].rules} />
+          </div>
+        )}
         <div style={{ flex: 1, minHeight: 360 }}>
           <AgGridReact<PointRow>
             theme={theme}

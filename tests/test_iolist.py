@@ -154,14 +154,15 @@ def test_as_built(inp, key):
 def test_edit_rules_apply_and_signature():
     row = {"family": "ahu", "brick_class": "Fan_Status", "io": "BI"}
     rule = rules.edit_rule("edit", row, "io", "NET")
-    assert rules.signature(rule) == "io_plan|edit|ahu|Fan_Status|io|NET"
+    assert rule == {"area": "io_plan", "when": {"family": "ahu", "brick_class": "Fan_Status", "field": "io"},
+                    "then": {"io": "NET"}}
     assert rules.edit_rule("edit", row, "controller", "X") is None      # not pattern-like
     rows = [{"id": "a", "unit": "AHU-1", "family": "ahu", "brick_class": "Fan_Status", "io": "BI", "status": "proposed",
              "confidence": 0.8, "method": "rule", "evidence": []},
             {"id": "b", "unit": "VAV-1", "family": "vav", "brick_class": "Fan_Status", "io": "BI",
              "status": "proposed", "confidence": 0.8, "method": "rule", "evidence": []}]
     out = rules.apply_rules(rows, [{**rule, "id": "r1", "scope": "global"}])
-    assert out[0]["io"] == "NET" and out[0]["rules"] == ["r1"] and out[0]["status"] == "confirmed"
+    assert out[0]["io"] == "NET" and out[0]["rules"] == ["global:r1"] and out[0]["status"] == "confirmed"
     assert out[1]["io"] == "BI"
 
 
@@ -263,4 +264,4 @@ def test_api(tmp_blobs, inp, tmp_path, monkeypatch):
         assert c.post(f"{base}/edit", json={"id": rid, "field": "io", "value": "XX"}).status_code == 422
         d = c.get(f"{base}/download/schedule_csv")
         assert d.status_code == 200 and b"Unit,Controller" in d.content
-        assert c.get(f"{base}/asks").status_code == 200
+        assert c.get("/api/memory/asks").status_code == 200

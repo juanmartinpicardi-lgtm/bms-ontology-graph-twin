@@ -5,8 +5,9 @@ units, the plan and every edit a person made. A rebuild (new documents, a new ru
 rows, so a person's work is never lost; an edit whose row is gone is kept and reported.
 
 Every edit is a fact change with method `human`, the row's revision + 1 and its history, journaled (kind `io_plan`)
-for people who agreed to be recorded. A pattern-like edit carries a signature (iolist/rules.py): the second time it
-is seen, the curator proposes the rule and the edit's answer carries the quiet "Save this as a rule?" ask.
+for people who agreed to be recorded (D5's memory_hooks.action). A pattern-like edit carries its rule (iolist/rules.py
+edit_rule): the second time the same rule is seen, the curator proposes it and the edit's answer carries the quiet
+"Save this as a rule?" ask.
 
     doc = build("troop_d/documents")                  # estimate mode, rules + the models' vote
     doc = edit("troop_d/documents", "AHU1:sf-s:1", "io", "NET", person="Ana", store=store, km=km)
@@ -236,8 +237,8 @@ def _apply(doc: dict, e: dict) -> bool:
 
 
 def _commit(doc: dict, e: dict, *, store=None, km=None, summary: str, rule: dict | None = None) -> dict:
-    """Store the edit, re-plan, save; journal it and ask the curator. Returns {doc, asks, episode}."""
-    from .rules import signature
+    """Store the edit, re-plan, save; then the D5 hook (memory_hooks.action) journals it and asks the curator.
+    Returns {doc, asks, episode}: `asks` is the "Save this as a rule?" line when the same edit was made twice."""
     e = {**e, "at": time.time()}
     if not _apply(doc, e):
         raise IOListError("no such row")
@@ -245,16 +246,12 @@ def _commit(doc: dict, e: dict, *, store=None, km=None, summary: str, rule: dict
     doc["revision"] = int(doc.get("revision") or 0) + 1
     _replan(doc)
     save(doc)
-    asks, eid = [], None
-    if store is not None:
-        from .. import curator, journal
-        detail = {k: v for k, v in e.items() if k not in ("by", "at")}
-        if rule:
-            detail["rule"] = rule
-        eid = journal.record(store, "io_plan", e["by"], summary, detail, project=doc["project"], action=e["op"],
-                             signature=signature(rule) if rule else "")
-        asks = curator.after_episode(store, km, eid)
-    return {"doc": doc, "asks": asks, "episode": eid}
+    if store is None:
+        return {"doc": doc, "asks": [], "episode": None}
+    from .. import memory_hooks
+    res = memory_hooks.action(store, "io_plan", e["by"], summary, project=doc["project"], action=e["op"],
+                              detail={k: v for k, v in e.items() if k not in ("by", "at")}, rule=rule, km=km)
+    return {"doc": doc, "asks": res["asks"], "episode": res["episode"]}
 
 
 def _person(person: str | None) -> str:
