@@ -27,6 +27,15 @@ EQUIPMENT_WORDS = {"fan", "pump", "chiller", "boiler", "cooling_tower", "heat_ex
                    "valve", "coil", "filter", "humidifier", "meter", "economizer"}
 
 
+def _equivalents(km: KnowledgeModel, cls: str) -> list[str]:
+    """Brick classes declared equivalent to `cls` (owl:equivalentClass, either way)."""
+    from rdflib.namespace import OWL
+
+    u, g = km.uri(cls), km.graph
+    out = {o for o in g.objects(u, OWL.equivalentClass)} | {s for s in g.subjects(OWL.equivalentClass, u)}
+    return sorted(str(x).rsplit("#", 1)[-1] for x in out if x != u and "#" in str(x))
+
+
 @dataclass
 class ClassGuess:
     cls: str | None
@@ -45,6 +54,15 @@ class ClassMatcher:
         self.kind = kind
         self.class_words = {c: set(ws) for k in (kind, *also) for c in km.by_kind(k) if (ws := self.cm.class_words(c))}
         self.functions = set(self.cm.functions) if kind == "point" else set()
+        # Other names of a class: the class Brick declares equivalent when that one is not in the model
+        # (Discharge_Air_Humidity_Setpoint is Brick's Supply_Air_Humidity_Setpoint: "Supply %RH SP"), and the names
+        # class_matching.yaml gives (`class_also_named`). A class scores its best name.
+        self.other_names: dict[str, list[set[str]]] = {}
+        for c in self.class_words:
+            names = [set(self.cm.class_words(e)) for e in _equivalents(km, c) if e not in km.classes]
+            names += [set(ws) for ws in self.cm.class_also_named.get(c, [])]
+            if names := [n for n in names if n and n != self.class_words[c]]:
+                self.other_names[c] = names
 
     def tokens_without(self, name: str, equipment: str | None) -> tuple[list[str], list[str]]:
         """Name tokens with the equipment's own name removed ("B-1 Fire Rate" on B-1 -> fire rate).
@@ -98,7 +116,11 @@ class ClassMatcher:
     def _with_function(self, words: list[str]) -> list[str]:
         if self.kind != "point":
             return words
-        words = words + [w for k in words for w in self.cm.point_implies.get(k, []) if w not in words]
+        # An implied quantity is what the thing measures or is set to, unless the name gives a command of its own: a
+        # VFD signal is a speed command, a VFD's start/stop ("SF VFD S/S") is not a speed.
+        cued = any(w in self.cm.command_cues for w in words)
+        words = words + [w for k in words for w in self.cm.point_implies.get(k, [])
+                         if w not in words and not (cued and w in self.cm.quantities)]
         if any(w in self.cm.functions for w in words):
             return words
         if any(w in self.cm.command_cues for w in words):
@@ -129,9 +151,14 @@ class ClassMatcher:
         cls = fn.capitalize()
         return cls if cls in self.km.classes else "Point"
 
+    def named(self, words: set[str], cls: str) -> tuple[float, set[str]]:
+        """A class's score for these words under its best name, and that name's words."""
+        return max(((self._score(words, n), n) for n in (self.class_words[cls], *self.other_names.get(cls, ()))),
+                   key=lambda x: x[0])
+
     def rank(self, words: list[str]) -> list[tuple[str, float]]:
         s = set(words)
-        scored = [(c, self._score(s, cw)) for c, cw in self.class_words.items()]
+        scored = [(c, self.named(s, c)[0]) for c in self.class_words]
         return sorted((x for x in scored if x[1] > 0), key=lambda x: (-x[1], len(self.class_words[x[0]]), x[0]))
 
     def classify(self, name: str, equipment: str | None = None) -> ClassGuess:
@@ -155,7 +182,7 @@ class ClassMatcher:
         _, words, ranked = best
         top_score = ranked[0][1]
         cls = ranked[0][0]
-        cls_words = self.class_words[cls]
+        cls_words = self.named(set(words), cls)[1]
         informative = set(words)
         matched = len(informative & cls_words)
         class_cov = matched / len(cls_words)

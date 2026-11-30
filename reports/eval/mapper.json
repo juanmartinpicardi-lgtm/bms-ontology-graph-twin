@@ -15,8 +15,8 @@
    "label": "alpha/names_paths \u00b7 rules",
    "kind": "rules",
    "n": 1682,
-   "exact_pct": 83.5,
-   "right_or_broader_pct": 83.8,
+   "exact_pct": 83.9,
+   "right_or_broader_pct": 84.1,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -34,38 +34,38 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 8,
-     "mean_conf_pct": 50.0,
-     "accuracy_pct": 12.5,
-     "gap": 37.5
+     "n": 9,
+     "mean_conf_pct": 50.3,
+     "accuracy_pct": 22.2,
+     "gap": 28.1
     },
     {
      "band": "0.6-0.7",
-     "n": 320,
-     "mean_conf_pct": 66.5,
-     "accuracy_pct": 92.8,
-     "gap": 26.4
+     "n": 319,
+     "mean_conf_pct": 66.4,
+     "accuracy_pct": 93.1,
+     "gap": 26.7
     },
     {
      "band": "0.7-0.8",
-     "n": 305,
+     "n": 293,
      "mean_conf_pct": 75.4,
-     "accuracy_pct": 91.1,
-     "gap": 15.8
+     "accuracy_pct": 95.2,
+     "gap": 19.8
     },
     {
      "band": "0.8-0.9",
-     "n": 626,
+     "n": 634,
      "mean_conf_pct": 84.8,
-     "accuracy_pct": 97.6,
-     "gap": 12.8
+     "accuracy_pct": 96.4,
+     "gap": 11.6
     },
     {
      "band": "0.9-1.0",
-     "n": 405,
+     "n": 409,
      "mean_conf_pct": 98.8,
-     "accuracy_pct": 50.4,
-     "gap": 48.4
+     "accuracy_pct": 50.9,
+     "gap": 48.0
     }
    ],
    "calibrated": [
@@ -78,17 +78,17 @@
     },
     {
      "band": "0.2-0.4",
-     "n": 5,
-     "mean_conf_pct": 29.4,
-     "accuracy_pct": 100.0,
-     "gap": 70.6
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.4-0.6",
-     "n": 19,
-     "mean_conf_pct": 51.8,
-     "accuracy_pct": 26.3,
-     "gap": 25.5
+     "n": 1,
+     "mean_conf_pct": 50.0,
+     "accuracy_pct": 0.0,
+     "gap": 50.0
     },
     {
      "band": "0.6-0.7",
@@ -99,38 +99,89 @@
     },
     {
      "band": "0.7-0.8",
-     "n": 23,
-     "mean_conf_pct": 75.0,
-     "accuracy_pct": 78.3,
-     "gap": 3.2
+     "n": 14,
+     "mean_conf_pct": 73.3,
+     "accuracy_pct": 78.6,
+     "gap": 5.2
     },
     {
      "band": "0.8-0.9",
-     "n": 323,
-     "mean_conf_pct": 85.8,
-     "accuracy_pct": 83.3,
-     "gap": 2.5
+     "n": 337,
+     "mean_conf_pct": 84.4,
+     "accuracy_pct": 83.1,
+     "gap": 1.3
     },
     {
      "band": "0.9-1.0",
-     "n": 1118,
+     "n": 1136,
      "mean_conf_pct": 98.7,
-     "accuracy_pct": 98.5,
-     "gap": 0.2
+     "accuracy_pct": 98.0,
+     "gap": 0.7
     }
    ],
    "calls_per_1000": 0.0,
    "usd_per_1000": 0.0,
-   "seconds_per_1000": 1.26,
+   "seconds_per_1000": 1.52,
    "cost": {
     "items": 1682,
     "points": 1842,
     "calls": 0,
     "usd": 0.0,
-    "seconds": 2.3257
+    "seconds": 2.7963
    },
-   "raw_worst_gap": 48.4,
-   "calibrated_worst_gap": 2.5,
+   "verified_pct": 86.5,
+   "top_unverified": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
+    ],
+    [
+     "SF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "Building DP",
+     "Building_Air_Static_Pressure_Sensor",
+     "Pressure_Sensor",
+     3
+    ]
+   ],
+   "raw_worst_gap": 48.0,
+   "calibrated_worst_gap": 1.3,
    "set": "alpha/names_paths",
    "verdict": {
     "says": "rules: calibrated"
@@ -138,14 +189,16 @@
    "auto_accept": {
     "threshold": 0.9,
     "raw": {
-     "n": 405,
-     "pct": 24.1,
-     "wrong": 201
+     "n": 409,
+     "pct": 24.3,
+     "wrong": 201,
+     "unverified": 162
     },
     "calibrated": {
-     "n": 1118,
-     "pct": 66.5,
-     "wrong": 17
+     "n": 1136,
+     "pct": 67.5,
+     "wrong": 23,
+     "unverified": 12
     }
    }
   },
@@ -153,8 +206,8 @@
    "label": "alpha/names_only \u00b7 rules",
    "kind": "rules",
    "n": 1682,
-   "exact_pct": 71.0,
-   "right_or_broader_pct": 83.8,
+   "exact_pct": 83.9,
+   "right_or_broader_pct": 84.1,
    "raw": [
     {
      "band": "0.0-0.2",
@@ -172,47 +225,47 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 299,
-     "mean_conf_pct": 50.7,
-     "accuracy_pct": 93.0,
-     "gap": 42.3
+     "n": 287,
+     "mean_conf_pct": 50.8,
+     "accuracy_pct": 97.2,
+     "gap": 46.4
     },
     {
      "band": "0.6-0.7",
-     "n": 175,
-     "mean_conf_pct": 66.6,
-     "accuracy_pct": 94.3,
-     "gap": 27.7
+     "n": 174,
+     "mean_conf_pct": 66.5,
+     "accuracy_pct": 94.8,
+     "gap": 28.3
     },
     {
      "band": "0.7-0.8",
-     "n": 476,
-     "mean_conf_pct": 73.9,
-     "accuracy_pct": 52.5,
-     "gap": 21.4
+     "n": 275,
+     "mean_conf_pct": 73.0,
+     "accuracy_pct": 91.3,
+     "gap": 18.3
     },
     {
      "band": "0.8-0.9",
-     "n": 45,
-     "mean_conf_pct": 84.5,
-     "accuracy_pct": 46.7,
-     "gap": 37.9
+     "n": 255,
+     "mean_conf_pct": 83.9,
+     "accuracy_pct": 90.6,
+     "gap": 6.7
     },
     {
      "band": "0.9-1.0",
-     "n": 376,
+     "n": 380,
      "mean_conf_pct": 98.9,
-     "accuracy_pct": 50.8,
-     "gap": 48.1
+     "accuracy_pct": 51.3,
+     "gap": 47.6
     }
    ],
    "calibrated": [
     {
      "band": "0.0-0.2",
-     "n": 198,
+     "n": 184,
      "mean_conf_pct": 0.0,
-     "accuracy_pct": 1.0,
-     "gap": 1.0
+     "accuracy_pct": 0.0,
+     "gap": 0.0
     },
     {
      "band": "0.2-0.4",
@@ -223,52 +276,103 @@
     },
     {
      "band": "0.4-0.6",
-     "n": 19,
-     "mean_conf_pct": 54.1,
-     "accuracy_pct": 84.2,
-     "gap": 30.1
+     "n": 2,
+     "mean_conf_pct": 54.5,
+     "accuracy_pct": 100.0,
+     "gap": 45.5
     },
     {
      "band": "0.6-0.7",
-     "n": 343,
-     "mean_conf_pct": 65.7,
-     "accuracy_pct": 65.9,
-     "gap": 0.2
+     "n": 26,
+     "mean_conf_pct": 63.3,
+     "accuracy_pct": 65.4,
+     "gap": 2.1
     },
     {
      "band": "0.7-0.8",
-     "n": 10,
-     "mean_conf_pct": 73.6,
-     "accuracy_pct": 40.0,
-     "gap": 33.6
+     "n": 0,
+     "mean_conf_pct": null,
+     "accuracy_pct": null,
+     "gap": null
     },
     {
      "band": "0.8-0.9",
-     "n": 917,
-     "mean_conf_pct": 82.9,
-     "accuracy_pct": 82.2,
-     "gap": 0.6
+     "n": 333,
+     "mean_conf_pct": 84.7,
+     "accuracy_pct": 83.5,
+     "gap": 1.2
     },
     {
      "band": "0.9-1.0",
-     "n": 195,
-     "mean_conf_pct": 98.7,
-     "accuracy_pct": 99.0,
-     "gap": 0.3
+     "n": 1137,
+     "mean_conf_pct": 98.2,
+     "accuracy_pct": 98.0,
+     "gap": 0.2
     }
    ],
    "calls_per_1000": 0.0,
    "usd_per_1000": 0.0,
-   "seconds_per_1000": 0.17,
+   "seconds_per_1000": 0.27,
    "cost": {
     "items": 1682,
     "points": 1842,
     "calls": 0,
     "usd": 0.0,
-    "seconds": 0.3091
+    "seconds": 0.4904
    },
+   "verified_pct": 86.5,
+   "top_unverified": [
+    [
+     "Occupied status",
+     "Occupancy_Status",
+     "Occupancy_Command",
+     138
+    ],
+    [
+     "Cost",
+     "Utility_Cost_Point",
+     "Sensor",
+     13
+    ],
+    [
+     "SF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "RF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "RF VFD S/S",
+     "Start_Stop_Command",
+     "Fan_Command",
+     4
+    ],
+    [
+     "Building Static_SP",
+     "Building_Air_Static_Pressure_Setpoint",
+     "Pressure_Setpoint",
+     4
+    ],
+    [
+     "SF Status",
+     "Fan_Status",
+     "Sensor",
+     4
+    ],
+    [
+     "Building DP",
+     "Building_Air_Static_Pressure_Sensor",
+     "Pressure_Sensor",
+     3
+    ]
+   ],
    "raw_worst_gap": 59.8,
-   "calibrated_worst_gap": 1.0,
+   "calibrated_worst_gap": 1.2,
    "set": "alpha/names_only",
    "verdict": {
     "says": "rules: calibrated"
@@ -276,18 +380,20 @@
    "auto_accept": {
     "threshold": 0.9,
     "raw": {
-     "n": 376,
-     "pct": 22.4,
-     "wrong": 185
+     "n": 380,
+     "pct": 22.6,
+     "wrong": 185,
+     "unverified": 150
     },
     "calibrated": {
-     "n": 195,
-     "pct": 11.6,
-     "wrong": 2
+     "n": 1137,
+     "pct": 67.6,
+     "wrong": 23,
+     "unverified": 12
     }
    }
   }
  ],
  "skipped": [],
- "calibration_after": "mapper@4"
+ "calibration_after": "mapper@5"
 }
