@@ -53,10 +53,10 @@ function pagePath(key: string, project: string | null): string {
   const { item, scope } = found;
   if (scope === "project") {
     if (!project) throw new Error(`open a project first: ${item.title} is a project page`);
-    return item.later !== undefined ? `/p/${project}/later/${item.later}` : projectPath(project, item.key);
+    return item.later !== undefined ? `/p/${project}/later/${item.key}` : projectPath(project, item.key);
   }
   if (item.key === "projects" || item.key === "setup") return `/${item.key}`;
-  return item.later !== undefined ? `/later/${item.later || "idea"}` : `/${item.key}`;
+  return item.later !== undefined ? `/later/${item.key}` : `/${item.key}`;
 }
 
 const titleOf = (key: string) => pageItem(key)?.item.title ?? key;

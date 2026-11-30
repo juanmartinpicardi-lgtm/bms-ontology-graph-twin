@@ -24,6 +24,7 @@ export type LiveHandlers = {
   tool: (name: string, args: any, turn: LiveTurn) => Promise<{ result: any; screenAt?: number }>;
 };
 
+const SCREEN = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_document"]);
 const IN_RATE = 16000;
 const OUT_RATE = 24000;
 const CHUNK_MS = 40;
@@ -163,6 +164,12 @@ export class LiveSession {
       const replies = [];
       for (const fc of m.toolCall.functionCalls) {
         const t0 = performance.now();
+        const key = fc.name + JSON.stringify(fc.args ?? {});
+        const same = this.turnNow.tools.find((x) => x.ok && x.name + JSON.stringify(x.args) === key);
+        if (same && SCREEN.has(fc.name)) { // the model repeats a screen call: done already, no second change
+          replies.push({ id: fc.id, name: fc.name, response: { output: { ok: true, already_done: true } } });
+          continue;
+        }
         let result: any;
         let screenAt: number | undefined;
         try {
@@ -349,6 +356,7 @@ export class LiveSession {
   /** Feed recorded speech (16-bit PCM at 16 kHz) as if spoken, in real time, then silence so Live hears the end.
    *  Returns when the audio is sent; the end of speech is when the last loud chunk went out. */
   async feed(pcm: Int16Array, trailingSilenceMs = 1500) {
+    if (this.closed || !this.ws) throw new Error("the voice session has ended");
     const step = (IN_RATE * CHUNK_MS) / 1000;
     if (this.mode === "push") this.pushStart();
     for (let i = 0; i < pcm.length; i += step) {
@@ -367,6 +375,7 @@ export class LiveSession {
 
   /** Typed words into the same session (the Live API's text input). The end of speech is now. */
   sendText(text: string) {
+    if (this.closed || !this.ws) throw new Error("the voice session has ended");
     this.lastVoice = performance.now();
     this.speechEnd = this.lastVoice;
     this.turnNow.heard = text;
@@ -374,9 +383,9 @@ export class LiveSession {
     this.sendJson({ realtimeInput: { text } });
   }
 
-  /** The screen changed: tell the model what the person now sees, without asking for an answer. */
-  updateContext() {
-    this.sendJson({ clientContent: { turns: [{ role: "user", parts: [{ text: `<context>${JSON.stringify(this.context())}</context>` }] }], turnComplete: false } });
+  /** What the person sees now, for a tool result (a mid-call clientContent closes gemini-3.8-live sessions). */
+  screenNow(): unknown {
+    return this.context();
   }
 
   async stop() {

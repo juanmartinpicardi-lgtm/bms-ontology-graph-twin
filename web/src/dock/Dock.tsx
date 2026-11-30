@@ -266,7 +266,10 @@ export function Dock({ project }: { project: string | null }) {
           const end = s.speechEndedAt();
           const rr = { ...r, latency_ms: end ? Math.round(at - end) : undefined };
           addReceipt(m.agent, rr);
-          return { result: r.ok ? { ok: true, on_screen: r.text } : { error: r.error }, screenAt: r.ok ? at : undefined };
+          await new Promise((res) => setTimeout(res, 50)); // the page publishes what it shows
+          const sc = screenRef.current;
+          const now = { page: sc.title, focus: sc.focus?.label, floor: sc.floor?.label, selection: sc.selection?.slice(0, 3).map((x) => x.label) };
+          return { result: r.ok ? { ok: true, on_screen: r.text, screen_now: now } : { error: r.error, screen_now: now }, screenAt: r.ok ? at : undefined };
         }
         if (name === "ask_expert") {
           const answer = await askRef.current(String(args.question ?? turn.heard), { model: "opus", via: "voice" });
@@ -295,10 +298,6 @@ export function Dock({ project }: { project: string | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project, chatId, patchTurn, setCard, toast]);
   useEffect(() => () => { liveRef.current?.stop(); }, []);
-  useEffect(() => {
-    if (voice?.state === "listening") liveRef.current?.updateContext();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen.page, screen.focus?.id, screen.floor?.id]);
   // The test harness (scripts/voice_harness.py) drives the same session: recorded speech or typed words, no microphone.
   useEffect(() => {
     (window as any).pmVoice = {
