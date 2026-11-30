@@ -83,10 +83,11 @@ def shape(report: dict) -> dict:
         jobs.append({
             **{k: j.get(k) for k in ("job", "title", "metric", "sets", "best", "machine_pct", "rules_alone_pct",
                                      "floor_pct", "meets_floor", "auto_target_pct", "auto_meets_target", "status",
-                                     "why", "closes", "caveat")},
+                                     "why", "closes", "caveat", "exact_pct", "verified_pct")},
             "auto": {"threshold": auto.get("threshold"), "n": auto.get("n"), "share_pct": auto.get("share_pct"),
                      "right_pct": auto.get("right_pct"), "wrong": auto.get("wrong"), "review": auto.get("review"),
-                     "note": auto.get("note"), "top_band": auto.get("top_band")},
+                     "note": auto.get("note"), "top_band": auto.get("top_band"),
+                     "exact_right_pct": auto.get("exact_right_pct")},
             "model": model, "model_label": model_label(model) if model else
             ("Rules alone" if "rules alone" in (j.get("best") or "") else "No model"),
             "model_today": today, "model_today_label": model_label(today),
