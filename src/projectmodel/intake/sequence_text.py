@@ -19,8 +19,10 @@ from . import pdfdoc, tags
 
 SYSTEM = re.compile(r"^([A-Z][A-Z \-/&]{3,}):$")
 SECTION = re.compile(r"^([A-Z]|\d{1,2})\.\s+(.+?):")  # A. General: or 1. General:
-# A section is kept whole up to this many characters: the sequence_read job reads it from the fact, and a cut at 900
+# A section's `text` is cut at TEXT_CHARS (other readers key saved answers on it: the point schedule, the agent's
+# index); `whole` keeps it up to SECTION_CHARS for the sequence readers (sequence_links, sequence_ai). The cut at 900
 # lost the last steps of Troop D's longest sections (the drain pan sensor, the humidity lockout, the lag chiller).
+TEXT_CHARS = 900
 SECTION_CHARS = 6000
 SYSTEM_WORDS = [  # heading words -> family, most specific first
     ("FVAV", "fvav"), ("FAN POWERED", "fvav"), ("VAV", "vav"), ("AIR HANDLING", "ahu"), ("AIR HANDLER", "ahu"),
@@ -159,7 +161,8 @@ def _system_facts(s, equipment, src, log) -> list[dict]:
     sid = re.sub(r"[^a-z0-9]+", "-", s["title"].lower()).strip("-")
     out = [{"id": f"seq:{sid}", "kind": "sequence", "label": s["title"].title(),
             "data": {"title": s["title"].title(), "family": family, "applies_to": applies,
-                     "sections": [{"letter": x["letter"], "title": x["title"], "text": x["text"][:SECTION_CHARS],
+                     "sections": [{"letter": x["letter"], "title": x["title"], "text": x["text"][:TEXT_CHARS],
+                                   "whole": x["text"][:SECTION_CHARS],
                                    "bbox": x["bbox"]} for x in s["sections"]],
                      "setpoints": setpoints},
             "src": src | {"bbox": s["bbox"]}, "method": "rule", "conf": conf, "step": "sequences", "ask": ask}]

@@ -140,7 +140,9 @@ def values_for(c: dict) -> dict:
     """The prompt's placeholders for one sequence, plus what the check needs (candidate_kinds)."""
     own = [p for p in c["points"].values() if p["own"]]
     other = [p for p in c["points"].values() if not p["own"]]
-    secs = "\n".join(f"{x['letter']}. {x['title']}: " + " ".join(x["text"].split()) for x in c["sections"])
+    from .sequence_links import whole
+
+    secs = "\n".join(f"{x['letter']}. {x['title']}: " + " ".join(whole(x).split()) for x in c["sections"])
     units = "\n".join(f"- {u['id']} · {u['cls'] or u['family']} · {', '.join(u['units'][:6])}"
                       f"{'…' if len(u['units']) > 6 else ''} ({len(u['units'])})" + ("" if u["own"] else " · related")
                       for u in c["units"].values())
