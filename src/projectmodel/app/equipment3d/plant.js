@@ -170,7 +170,9 @@ const Plant = (() => {
       }
       group.updateMatrixWorld(true);
       function pinPoint(part, at) {
-        if (paths[part] && at != null) { const an = anchor(part, at); return an.p.addScaledVector(an.n, 0.36); }
+        // world coordinates: path anchors are in the unit's own frame (the plant view moves the unit into its row)
+        group.updateWorldMatrix(true, false);
+        if (paths[part] && at != null) { const an = anchor(part, at); return group.localToWorld(an.p.addScaledVector(an.n, 0.36)); }
         const o = parts[part];
         if (!o) return null;
         const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V(0, 0, 0));

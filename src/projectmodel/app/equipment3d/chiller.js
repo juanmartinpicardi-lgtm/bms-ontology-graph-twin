@@ -70,30 +70,68 @@ const Chiller = (() => {
       cd.add(sg);
       add("condenser", cd);
     } else {
-      const cd = new THREE.Group(), y0 = 1.35, y1 = 2.35, z0 = -1.25, z1 = -0.1;
-      for (const z of [z0, z1 - 0.12]) cd.add(box(V(X0, y0, z), V(X1, y1, z + 0.12), C.fin));
-      cd.add(box(V(X0, y1, z0), V(X1, y1 + 0.06, z1), MAT.skin));
-      for (const x of [-1.2, 0, 1.2]) {
+      // packaged air-cooled chiller: condenser coil banks slanted along both long sides over the base section, a deck
+      // on top with two rows of fans in raised shrouds under wire guards, corner posts; a louvered panel closes the
+      // base section in front of the evaporator (a cover: X-ray and the cut-away show the barrel and compressors)
+      const cd = new THREE.Group(), yb = 1.38, yt = 2.42, zf = 0.95, zk = -1.25, H = yt - yb;
+      for (const [zIn, zOut] of [[0.62, zf - 0.04], [-0.92, zk + 0.04]]) {
+        const ang = Math.atan2(zOut - zIn, H), len = Math.hypot(zOut - zIn, H);
+        const slab = new THREE.Group();
+        slab.add(box(V(X0 + 0.08, -len / 2, -0.06), V(X1 - 0.08, len / 2, 0.06), C.fin));
+        for (const x of [X0 + 0.04, X1 - 0.04]) slab.add(box(V(x - 0.04, -len / 2, -0.08), V(x + 0.04, len / 2, 0.08), MAT.liner));  // tube sheets
+        for (let k = 0; k < 6; k++) {  // return bends showing at the far end
+          const b = Parts.mesh(new THREE.TorusGeometry(0.035, 0.012, 6, 12, Math.PI), C.copper);
+          b.rotation.y = Math.PI / 2; b.position.set(X1 - 0.01, -len / 2 + 0.1 + k * (len - 0.2) / 5, 0);
+          slab.add(b);
+        }
+        slab.rotation.x = ang;
+        slab.position.set(0, (yb + yt) / 2, (zIn + zOut) / 2);
+        cd.add(slab);
+      }
+      for (const [x, z] of [[X0 - 0.05, zf], [X1 + 0.05, zf], [X0 - 0.05, zk], [X1 + 0.05, zk]])  // corner posts
+        cd.add(box(V(x - 0.05, 0.12, z - 0.05), V(x + 0.05, yt + 0.06, z + 0.05), MAT.frame));
+      cd.add(box(V(X0 - 0.1, yt, zk - 0.05), V(X1 + 0.1, yt + 0.06, zf + 0.05), MAT.skin, 0.01));  // fan deck
+      cd.add(box(V(X0 - 0.1, yb - 0.06, zk - 0.05), V(X1 + 0.1, yb, zf + 0.05), MAT.skin));  // floor of the coil section
+      for (const z of [-0.72, 0.42]) for (const x of [-1.2, 0, 1.2]) {
         const f = new THREE.Group();
-        f.add(Parts.mesh(new THREE.TorusGeometry(0.45, 0.04, 8, 40), MAT.trim).rotateX(Math.PI / 2));
+        f.add(Parts.mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.28, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: 0.4, roughness: 0.5, side: THREE.DoubleSide })).translateY(0.14));
         const blades = new THREE.Group();
-        for (let i = 0; i < 4; i++) blades.add(box(V(0, -0.01, -0.06), V(0.42, 0.01, 0.06), C.blade).rotateY(i * Math.PI / 2));
+        for (let i = 0; i < 5; i++) {
+          const b = box(V(0.06, -0.01, -0.07), V(0.42, 0.01, 0.07), C.blade);
+          b.rotation.x = 0.3;
+          const arm = new THREE.Group(); arm.add(b); arm.rotation.y = i * Math.PI * 2 / 5; blades.add(arm);
+        }
+        blades.add(Parts.mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 16), MAT.trim));
+        blades.position.y = 0.12;
         f.add(blades);
-        f.position.set(x, y1 + 0.1, (z0 + z1) / 2);
-        f.userData.blades = blades;
+        for (const r of [0.15, 0.3, 0.45]) f.add(Parts.mesh(new THREE.TorusGeometry(r, 0.006, 6, 40), MAT.frame).rotateX(Math.PI / 2).translateZ(-0.3));
+        for (let i = 0; i < 4; i++) { const sp = box(V(0, 0.296, -0.006), V(0.47, 0.304, 0.006), MAT.frame); sp.rotation.y = i * Math.PI / 2; f.add(sp); }
+        f.position.set(x, yt + 0.06, z);
         cd.add(f);
         K.movers.push((t, dt) => { blades.rotation.y += dt * 9 * (K.fanSpeed || 0); });
       }
       add("condenser", cd);
+      const lv = new THREE.Group();  // louvered front of the base section
+      lv.name = "front_wall";
+      lv.add(box(V(X0 + 0.05, 0.13, zf - 0.03), V(X1 - 0.05, 0.18, zf + 0.02), MAT.frame));
+      lv.add(box(V(X0 + 0.05, yb - 0.1, zf - 0.03), V(X1 - 0.05, yb - 0.05, zf + 0.02), MAT.frame));
+      for (let k = 0; k < 9; k++) {
+        const sl = box(V(X0 + 0.08, -0.012, -0.06), V(X1 - 0.08, 0.012, 0.06), MAT.skin);
+        sl.rotation.x = -0.6; sl.position.set(0, 0.25 + k * (yb - 0.4) / 8, zf - 0.01);
+        lv.add(sl);
+      }
+      for (const x of [-0.6, 0.6]) lv.add(box(V(x - 0.03, 0.18, zf - 0.03), V(x + 0.03, yb - 0.1, zf + 0.02), MAT.frame));
+      K.group.add(Parts.cover(lv));
       const xv = new THREE.Group();  // air-cooled: the expansion valve sits under the evaporator (a place for its points)
       xv.add(Parts.mesh(new THREE.SphereGeometry(0.075, 16, 12), C.brass));
       xv.position.set(1.05, E.y - E.r - 0.05, E.z);
       add("expansion_valve", xv);
     }
-    label(water ? "Condenser" : "Air-cooled condenser", water ? V(X1 - 0.3, Cd.y + Cd.r + 0.3, Cd.z) : V(0, 2.7, -0.7));
+    label(water ? "Condenser" : "Air-cooled condenser", water ? V(X1 - 0.3, Cd.y + Cd.r + 0.3, Cd.z) : V(0, 3.05, -0.15));
 
     // compressor and motor on top, suction from the evaporator, discharge to the condenser
-    const yc = water ? 2.1 : 1.6, zc = water ? -0.15 : E.z;
+    const yc = water ? 2.1 : 0.62, zc = water ? -0.15 : -0.55;
+    if (water) {
     const cp = new THREE.Group();
     cp.add(Plant.shell(-0.9, 0.2, yc, zc, 0.33, new THREE.MeshStandardMaterial({ color: 0x3d6f9e, metalness: 0.5, roughness: 0.4 })));
     cp.add(Plant.dish(-0.9, yc, zc, 0.33, -1, new THREE.MeshStandardMaterial({ color: 0x3d6f9e, metalness: 0.5, roughness: 0.4 })));
@@ -126,16 +164,43 @@ const Chiller = (() => {
     // motor terminal box where the power conduit lands
     cp.add(box(V(0.6, yc + 0.26, zc + 0.05), V(0.9, yc + 0.42, zc + 0.3), MAT.frame, 0.02));
     label("Compressor", V(-0.35, yc + 0.6, zc));
+    } else {
+      // two semi-hermetic screw compressors on the base behind the evaporator: rotor housing, motor end, oil
+      // separator; suction from the evaporator's top, discharge up into the coil headers at the far end
+      const cp = new THREE.Group(), body = new THREE.MeshStandardMaterial({ color: 0x3d6f9e, metalness: 0.5, roughness: 0.4 });
+      for (const x of [-0.75, 0.75]) {
+        const sc = new THREE.Group();
+        sc.add(Parts.mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.55, 28), body).rotateZ(Math.PI / 2).translateY(-0.2));
+        sc.add(Parts.mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.5, 28), body).rotateZ(Math.PI / 2).translateY(0.33));
+        sc.add(Parts.mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.45, 20), MAT.skin).translateX(0.05).translateY(0.42));  // oil separator
+        sc.add(box(V(0.25, 0.16, -0.12), V(0.45, 0.3, 0.1), MAT.frame, 0.02));  // terminal box
+        for (const dx of [-0.35, 0.4]) sc.add(box(V(dx - 0.06, -0.38, -0.14), V(dx + 0.06, -0.24, 0.14), MAT.frame));
+        sc.position.set(x, yc, zc);
+        cp.add(sc);
+        cp.add(Parts.pipeRun([V(x - 0.35, yc + 0.2, zc), V(x - 0.35, E.y + E.r + 0.12, zc), V(x - 0.35, E.y + E.r + 0.12, E.z), V(x - 0.35, E.y + E.r - 0.04, E.z)],
+                             "refrigerant", 0.06, { color: 0x9aa0a8, markers: false, flanges: false }));
+        cp.add(Parts.pipeRun([V(x + 0.05, yc + 0.66, zc), V(x + 0.05, 1.3, zc), V(X1 - 0.12, 1.3, zc)], "refrigerant", 0.045, { color: 0xc27a43, markers: false, flanges: false }));
+      }
+      add("compressor", cp);
+      label("Compressors", V(0, 1.15, zc + 0.1));
+    }
 
     // starter / VFD cabinet on the skid's right end, the control panel on its face; conduit up to the motor
-    const cab = box(V(X1 - 0.75, 0.12, 0.62), V(X1 - 0.05, 1.85, 1.05), new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.2, roughness: 0.5 }), 0.03);
-    K.group.add(cab);
-    for (const x of [X1 - 0.6, X1 - 0.2]) K.group.add(box(V(x - 0.02, 1.2, 1.05), V(x + 0.02, 1.4, 1.08), MAT.frame));  // door handles
-    K.group.add(box(V(X1 - 0.75, 0.0, 0.62), V(X1 - 0.05, 0.12, 1.05), MAT.frame));
+    const CABM = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.2, roughness: 0.5 });
     const pn = Plant.panel(0.5, 0.6, 0.08);
-    pn.position.set(X1 - 0.4, 0.75, 1.09);
+    if (water) {
+      K.group.add(box(V(X1 - 0.75, 0.12, 0.62), V(X1 - 0.05, 1.85, 1.05), CABM, 0.03));
+      for (const x of [X1 - 0.6, X1 - 0.2]) K.group.add(box(V(x - 0.02, 1.2, 1.05), V(x + 0.02, 1.4, 1.08), MAT.frame));  // door handles
+      K.group.add(box(V(X1 - 0.75, 0.0, 0.62), V(X1 - 0.05, 0.12, 1.05), MAT.frame));
+      pn.position.set(X1 - 0.4, 0.75, 1.09);
+    } else {  // on the packaged unit's far end, under the coil section, its door facing out
+      K.group.add(box(V(X1 + 0.1, 0.12, -0.55), V(X1 + 0.5, 1.3, 0.75), CABM, 0.03));
+      K.group.add(box(V(X1 + 0.5, 0.55, 0.45), V(X1 + 0.53, 0.75, 0.5), MAT.frame));  // door handle
+      pn.rotation.y = Math.PI / 2;
+      pn.position.set(X1 + 0.54, 0.75, 0.1);
+    }
     add("control_panel", pn);
-    K.group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(X1 - 0.4, 1.85, 0.8), V(X1 - 0.4, yc + 0.3, 0.6), V(1.0, yc + 0.45, zc + 0.2), V(0.75, yc + 0.3, zc + 0.1)]), 30, 0.035, 8), MAT.trim));
+    if (water) K.group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(X1 - 0.4, 1.85, 0.8), V(X1 - 0.4, yc + 0.3, 0.6), V(1.0, yc + 0.45, zc + 0.2), V(0.75, yc + 0.3, zc + 0.1)]), 30, 0.035, 8), MAT.trim));
 
     // pipe stubs: CHW on the left end (leaving on top), CW on the right end
     const xl = X0 - 0.3, xr = X1 + 0.3, top = 3.1;

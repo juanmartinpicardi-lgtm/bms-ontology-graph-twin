@@ -324,7 +324,9 @@ const VAV = (() => {
     // Where a pin's dot sits: on the sensor head for a duct anchor, else on the front of the part (its deck's,
     // for a dual-duct damper or flow cross).
     function pinPoint(part, a) {
-      if (paths[part] && a != null) return anchor(part, a).p.add(V(0, 0.36, 0));
+      // world coordinates: path anchors are in the unit's own frame (the plant view moves the unit into place)
+      group.updateWorldMatrix(true, false);
+      if (paths[part] && a != null) return group.localToWorld(anchor(part, a).p.add(V(0, 0.36, 0)));
       const o = parts[a && parts[`${part}@${a}`] ? `${part}@${a}` : part];
       if (!o) return null;
       const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V(0, 0, 0));

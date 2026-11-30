@@ -237,10 +237,15 @@ class Mapper:
             # The slot class must keep what the name says: a quantity or subject it names ("Efficiency (CC)",
             # "Refrig Subcool Delta Temp") that the slot class lacks means the point is not that slot.
             if not (set(guess.words) & POSITION_WORDS):
-                said = set(guess.words) & SPECIFIC_WORDS
-                specific = next((s.classes[0] for s in t.slots
-                                 if s.classes[0] != cls and self.km.is_a(s.classes[0], cls)
-                                 and said <= set(self.km.class_matching.class_words(s.classes[0]) or ())), None)
+                said, words = set(guess.words) & SPECIFIC_WORDS, set(guess.words)
+                fits = [s for s in t.slots
+                        if s.classes[0] != cls and self.km.is_a(s.classes[0], cls)
+                        and said <= set(self.km.class_matching.class_words(s.classes[0]) or ())]
+                # of the slots that fit, the one whose words (its own, its class's) the name shares most: "Cooling
+                # Stage 1 Cmd" is the cooling stage's command, not the first command slot (the economizer damper's)
+                share = lambda s: len(words & (set(s.words) | set(self.km.class_matching.class_words(s.classes[0]) or ())))
+                best = max(fits, key=share, default=None)  # max keeps the first of equals: the template's order
+                specific = best.classes[0] if best else None
                 if specific:
                     cls, conf, method = specific, conf * 0.9, "template"
             if cls in slot_classes:

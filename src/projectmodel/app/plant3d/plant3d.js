@@ -256,6 +256,11 @@ const PlantView = (() => {
         slab.castShadow = false;
         slab.userData.keep = true;  // already faint: X-ray leaves it as it is
         g.add(slab);
+        // the floor's edge beams (a steel frame round the faint slab)
+        const xa = X - 3.4, xb = X + 3.4, za = z0 - trunkLen - 0.6, zb = top.z + 1.0, yb = y - 1.15;
+        for (const [p0, p1] of [[V(xa, yb - 0.25, za), V(xb, yb, za + 0.15)], [V(xa, yb - 0.25, zb - 0.15), V(xb, yb, zb)],
+                                [V(xa, yb - 0.25, za), V(xa + 0.15, yb, zb)], [V(xb - 0.15, yb - 0.25, za), V(xb, yb, zb)]])
+          g.add(box(p0, p1, MAT.frame));
         g.add(Parts.duct(V(X, y, top.z - 0.6), V(X, y, z0 - trunkLen), 0.9, 0.7, { capB: true }));
         const tf = Parts.flow([V(X, y + 0.42, top.z - 0.7), V(X, y + 0.42, z0 - trunkLen + 0.2)], viewer.theme().air.supply,
                               { normal: V(0, 1, 0), spacing: 0.7, groups: 2, size: 0.8 });
@@ -268,6 +273,14 @@ const PlantView = (() => {
           boxes.push({ t, p: V(X + side * 2.2, y, z), side, branchFrom: V(X + side * 0.45, y, z) });
         });
       });
+      // steel columns at the floors' corners, from the plant room floor up to the top floor's edge beam
+      {
+        const xa = X - 3.4, xb = X + 3.4, za = z0 - trunkLen - 0.6, zb = top.z + 1.0, yTop = base + H * (floors.length - 1) - 1.15;
+        for (const [x, z] of [[xa, za], [xb, za], [xa, zb], [xb, zb], [xa, (za + zb) / 2], [xb, (za + zb) / 2]]) {
+          g.add(box(V(x - 0.1, 0, z - 0.1), V(x + 0.1, yTop, z + 0.1), MAT.frame));
+          g.add(box(V(x - 0.2, 0, z - 0.2), V(x + 0.2, 0.03, z + 0.2), MAT.frame));  // base plate
+        }
+      }
       // instanced terminals: box, inlet collar, branch duct, status strip (damper %)
       const n = boxes.length, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = V(1, 1, 1);
       const body = new THREE.InstancedMesh(new RoundedBoxGeometry(1.0, 0.5, 0.75, 2, 0.04), MAT.duct, n);  // long side along x
@@ -306,8 +319,9 @@ const PlantView = (() => {
     for (const u of units) room.expandByObject(u.model.group);
     for (const n of ["supply_header", "return_header"]) if (parts[n]) room.expandByObject(parts[n]);
     if (!room.isEmpty()) {
-      const slab = box(V(room.min.x - 1.5, -0.06, room.min.z - 1.5), V(room.max.x + 1.5, 0.0, room.max.z + 1.5),
-                       new THREE.MeshStandardMaterial({ color: 0x5b5d61, roughness: 0.95, metalness: 0 }));
+      // a thick slab with a lighter chamfered edge, so it reads as a floor with depth, not a sheet in the void
+      const slab = box(V(room.min.x - 1.5, -0.3, room.min.z - 1.5), V(room.max.x + 1.5, 0.0, room.max.z + 1.5),
+                       new THREE.MeshStandardMaterial({ color: 0x5b5d61, roughness: 0.95, metalness: 0 }), 0.04);
       slab.castShadow = false;
       slab.name = "floor_slab";
       slab.userData.noExplode = true;

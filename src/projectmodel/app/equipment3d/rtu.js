@@ -14,7 +14,32 @@ const RTU = (() => {
     const stream = (key, pts, opts) => { const f = flow(pts, viewer.theme().air[key], opts); f.key = key; streams.push(f); K.group.add(f.mesh); return f; };
     const yDeck = 1.5, ya = yDeck + 0.35, H = 1.3, yb = ya + H, yc = (ya + yb) / 2, D = 1.5, L = 4.6;
 
-    K.group.add(Parts.fabric(box(V(-1.6, yDeck - 0.2, -1.4), V(L + 0.8, yDeck, 1.4), DECK, 0.02)));
+    {  // the roof, cut at its edges: membrane over insulation board over a ribbed metal deck, on steel bar joists
+      // (top and bottom chords, a zig-zag web) to two beams on columns down to the floor below
+      const roof = new THREE.Group(), x0 = -1.6, x1 = L + 0.8, z0 = -1.4, z1 = 1.4;
+      roof.add(box(V(x0, yDeck - 0.03, z0), V(x1, yDeck, z1), DECK));
+      roof.add(box(V(x0, yDeck - 0.13, z0), V(x1, yDeck - 0.03, z1), new THREE.MeshStandardMaterial({ color: 0xc9b98f, roughness: 0.95 })));
+      roof.add(box(V(x0, yDeck - 0.18, z0), V(x1, yDeck - 0.13, z1), MAT.duct));
+      for (let x = x0 + 0.15; x < x1; x += 0.3) roof.add(box(V(x - 0.04, yDeck - 0.21, z0), V(x + 0.04, yDeck - 0.18, z1), MAT.duct));  // deck ribs
+      const STEEL = new THREE.MeshStandardMaterial({ color: 0x6b7076, metalness: 0.5, roughness: 0.55 });
+      const yt = yDeck - 0.24, yl = yDeck - 0.7;
+      for (const z of [-0.9, 0.0, 0.9]) {  // joists along x
+        roof.add(box(V(x0, yt - 0.04, z - 0.04), V(x1, yt, z + 0.04), STEEL));
+        roof.add(box(V(x0 + 0.3, yl, z - 0.03), V(x1 - 0.3, yl + 0.04, z + 0.03), STEEL));
+        for (let x = x0 + 0.3, k = 0; x < x1 - 0.6; x += 0.45, k++) {
+          const a = V(x, k % 2 ? yt - 0.04 : yl + 0.04, z), b = V(x + 0.45, k % 2 ? yl + 0.04 : yt - 0.04, z);
+          const w = Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, a.distanceTo(b), 6), STEEL);
+          w.position.copy(a).add(b).multiplyScalar(0.5);
+          w.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
+          roof.add(w);
+        }
+      }
+      for (const x of [x0 + 0.15, x1 - 0.15]) {  // beams across, on columns
+        roof.add(box(V(x - 0.1, yl - 0.25, z0), V(x + 0.1, yt, z1), STEEL));
+        roof.add(box(V(x - 0.1, 0, -1.25), V(x + 0.1, yl - 0.25, -1.05), STEEL));
+      }
+      K.group.add(Parts.fabric(roof));
+    }
     K.group.add(box(V(0.05, yDeck, -D / 2 + 0.05), V(L - 1.25, ya, D / 2 - 0.05), MAT.frame, 0.01));  // curb
     // closed casing: access doors on the filter / coil, fan, heat and compressor compartments
     const cs = VAV.casing(0, L, ya, yb, D, { doors: [[0.75, 1.85], [1.85, 2.75], [2.75, L - 1.3], [L - 1.25, L - 0.25]],
@@ -135,15 +160,20 @@ const RTU = (() => {
     const props = [];
     const cfan = z => {
       const g = new THREE.Group();
-      g.add(Parts.mesh(new THREE.TorusGeometry(0.36, 0.025, 8, 40), MAT.frame).rotateX(Math.PI / 2));
-      for (let i = 0; i < 4; i++) g.add(Parts.mesh(new THREE.TorusGeometry(0.08 + i * 0.07, 0.005, 6, 32), MAT.trim).rotateX(Math.PI / 2));
-      for (let i = 0; i < 6; i++) { const bar = new THREE.Group(); bar.add(box(V(-0.005, 0.0, 0), V(0.005, 0.01, 0.36), MAT.trim)); bar.rotation.y = i * Math.PI / 3; g.add(bar); }
+      // a raised orifice ring (venturi) on the cabinet top, the wire guard over it, blades inside, motor below
+      const yG = 0.22;
+      const guard = new THREE.Group();
+      guard.add(Parts.mesh(new THREE.TorusGeometry(0.37, 0.022, 8, 40), MAT.frame).rotateX(Math.PI / 2));
+      for (let i = 0; i < 4; i++) guard.add(Parts.mesh(new THREE.TorusGeometry(0.08 + i * 0.07, 0.005, 6, 32), MAT.trim).rotateX(Math.PI / 2));
+      for (let i = 0; i < 6; i++) { const bar = new THREE.Group(); bar.add(box(V(-0.005, 0.0, 0), V(0.005, 0.01, 0.37), MAT.trim)); bar.rotation.y = i * Math.PI / 3; guard.add(bar); }
+      guard.position.y = yG;
+      g.add(guard);
       const pr = new THREE.Group();
       for (let i = 0; i < 4; i++) { const b = new THREE.Group(); b.add(box(V(0.04, -0.01, -0.06), V(0.33, 0.01, 0.06), MAT.frame)); b.rotation.y = i * Math.PI / 2; pr.add(b); }
-      pr.position.y = -0.06;
+      pr.position.y = 0.1;
       g.add(pr);
-      g.add(Parts.mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.16, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a3d42, metalness: 0.4, roughness: 0.5, side: THREE.DoubleSide })).translateY(-0.08));
-      g.add(Parts.mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 16), MAT.frame).translateY(-0.16));
+      g.add(Parts.mesh(new THREE.CylinderGeometry(0.37, 0.4, yG, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a3d42, metalness: 0.4, roughness: 0.5, side: THREE.DoubleSide })).translateY(yG / 2));
+      g.add(Parts.mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 16), MAT.frame).translateY(0.02));
       g.position.z = z;
       props.push(pr);
       return g;

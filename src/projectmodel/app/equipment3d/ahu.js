@@ -179,7 +179,22 @@ const AHU = (() => {
     // --- ductwork ------------------------------------------------------------------------------------
     const yOA = y0 + 1.1, zFace = 0.78;
     // outside air inlet, left
-    add("outside_air_inlet", duct(V(-3.2, yOA, 0), V(0, yOA, 0), 1.5, 1.2));
+    const oai = add("outside_air_inlet", duct(V(-3.2, yOA, 0), V(0, yOA, 0), 1.5, 1.2));
+    {  // the intake's open end: a stationary louver (blades sloped down and out, against rain) with a bird screen
+      const lv = new THREE.Group(), xl = -3.25;
+      for (const [a0, a1] of [[V(xl - 0.06, yOA - 0.66, -0.81), V(xl + 0.04, yOA - 0.58, 0.81)], [V(xl - 0.06, yOA + 0.58, -0.81), V(xl + 0.04, yOA + 0.66, 0.81)],
+                              [V(xl - 0.06, yOA - 0.66, -0.81), V(xl + 0.04, yOA + 0.66, -0.73)], [V(xl - 0.06, yOA - 0.66, 0.73), V(xl + 0.04, yOA + 0.66, 0.81)]])
+        lv.add(box(a0, a1, MAT.frame));
+      for (let k = 0; k < 7; k++) {
+        const b = box(V(-0.09, -0.008, -0.74), V(0.09, 0.008, 0.74), MAT.trim);
+        b.rotation.z = 0.75;  // down and out
+        b.position.set(xl - 0.01, yOA - 0.5 + k * 0.165, 0);
+        lv.add(b);
+      }
+      const scr = box(V(xl + 0.06, yOA - 0.58, -0.73), V(xl + 0.065, yOA + 0.58, 0.73), new THREE.MeshStandardMaterial({ color: 0x5a5e64, metalness: 0.6, roughness: 0.5, transparent: true, opacity: 0.55 }));
+      lv.add(scr);
+      oai.add(lv);
+    }
     paths.outside_air_inlet = { pts: [V(-3.2, yOA, 0), V(0, yOA, 0)], off: [0.6], size: [1.2, 1.5] };
     paths.mixing_box = { pts: [V(at.mixing_box[0], top, 0), V(at.mixing_box[1], top, 0)], off: [0] };
     stream("outside", [V(-4.6, yOA, zFace), V(-0.25, yOA, zFace)]);
@@ -195,7 +210,7 @@ const AHU = (() => {
       ret.add(joint(V(rx, yR, 0), 1.2, 1.0, 1.5));
       let x0 = rx + 0.6;
       if (v.return_fan) {
-        const fx = L * 0.62, rf = Parts.fan({ r: 0.5, width: 0.7, housing: [1.5, 1.44, 1.9] });
+        const fx = L * 0.62, rf = Parts.fan({ r: 0.5, width: 0.7, housing: [1.5, 1.44, 1.9], access: true });  // closed by an access door
         rf.group.position.set(fx, yR, 0);
         fans.return = rf;
         add("return_fan", rf.group);
@@ -293,16 +308,18 @@ const AHU = (() => {
     group.updateMatrixWorld(true);
     // Where a pin's dot sits: on the sensor head for a duct anchor, else on the front of the part.
     function pinPoint(part, a) {
+      // world coordinates: anchors and zf are in the unit's own frame (the plant view moves the unit into place)
+      group.updateWorldMatrix(true, false);
       if (paths[part] && a != null) {
         const m = anchor(part, a);
-        return m.p.clone().addScaledVector(m.n, 0.36);
+        return group.localToWorld(m.p.clone().addScaledVector(m.n, 0.36));
       }
       const o = parts[part];
       if (!o) return null;
       const b = new THREE.Box3().setFromObject(o);
       if (b.isEmpty()) return o.getWorldPosition(V(0, 0, 0));
-      const c = b.getCenter(V(0, 0, 0));
-      return V(c.x, c.y, Math.min(b.max.z, zf + 0.6));
+      const c = group.worldToLocal(b.getCenter(V(0, 0, 0))), zmax = group.worldToLocal(b.max.clone()).z;
+      return group.localToWorld(V(c.x, c.y, Math.min(zmax, zf + 0.6)));
     }
     const mounted = new Map(), sensors = [];
     for (const slot of data.slots || []) {
