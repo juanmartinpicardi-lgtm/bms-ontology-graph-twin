@@ -1,0 +1,159 @@
+// Sequences (moved from Streamlit, app/views/sequences.py): the project's sequences of operation, read as linked text
+// or simulated on the graph step by step (app/sequences.html, served by the API, unchanged). Above it, what each
+// sequence found in the graph: links that resolve (ok), that the graph classes differently (conflict) and that the
+// graph lacks (gap), each resolved node with its provenance. A building added from its documents shows the sequences
+// its setup reader found, each with the file and page it came from.
+import { useState } from "react";
+import { useSearchParams } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { ChevronDown, ChevronRight, FileText, Info, Workflow } from "lucide-react";
+import { get, pp } from "../../api/client";
+import { useApp, usePublishScreen } from "../../state";
+import { Empty, ErrorNote, Loading, ViewerFrame } from "../../ui";
+import { useProjectId } from "./ProjectLayout";
+import { ProvBadges, ProvLine, shortPath, type ProvLike } from "./Prov";
+
+type Linked = { id: string; label: string; class: string | null; kind: string; prov: ProvLike | null };
+type Finding = { ref: string; status: "conflict" | "gap"; label: string | null; expected: string | null; node: Linked | null };
+type Seq = {
+  id: string; title: string; scope: string; counts: Record<string, number>; loops: number; links: number; values: number; steps: number;
+  findings: Finding[]; nodes: Linked[];
+};
+type Read = { id: string; title: string; applies_to: string[]; setpoints: unknown[]; sections: { letter: string; title: string; text: string }[]; prov: ProvLike };
+type Payload =
+  | { kind: "document"; document: string; status: string; revision: string | number | null; source_file: string; note: string | null; sequences: Seq[] }
+  | { kind: "setup"; read: Read[] }
+  | { kind: "none"; why: string }
+  | { kind: "unbound"; why: string };
+
+export function Sequences() {
+  const project = useProjectId();
+  const { data, error, isLoading } = useQuery({ queryKey: ["sequences", project], queryFn: () => get<Payload>(`${pp(project)}/sequences`) });
+  usePublishScreen({ page: "sequences", title: "Sequences", project });
+  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (isLoading || !data) return <Loading what="Linking the sequences to the graph" />;
+  if (data.kind === "none" || data.kind === "unbound") return <div className="page"><div className="note"><Info size={15} /><div>{data.why}</div></div></div>;
+  if (data.kind === "setup") return <SetupSequences read={data.read} />;
+  return <DocumentSequences project={project} d={data} />;
+}
+
+function DocumentSequences({ project, d }: { project: string; d: Extract<Payload, { kind: "document" }> }) {
+  const { theme } = useApp();
+  const [params, setParams] = useSearchParams();
+  const mode = params.get("mode") === "sim" ? "sim" : "read";
+  const seq = params.get("seq") ?? "";
+  const set = (k: string, v: string) => setParams((p) => { p.set(k, v); return p; }, { replace: true });
+  const [open, setOpen] = useState<string | null>(null);
+  const total = (k: string) => d.sequences.reduce((n, s) => n + (s.counts[k] ?? 0), 0);
+  return (
+    <div className="page" style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: "none" }}>
+      <div className="row wrap" style={{ gap: 12 }}>
+        <div className="seg">
+          <button className={mode === "read" ? "on" : ""} onClick={() => set("mode", "read")}>Read</button>
+          <button className={mode === "sim" ? "on" : ""} onClick={() => set("mode", "sim")}>Simulate</button>
+        </div>
+        <span className="row small mute" style={{ gap: 6 }}><FileText size={14} />{d.document || "Sequences of operation"}{d.revision != null ? ` · rev ${d.revision}` : ""}{d.status ? ` · ${d.status}` : ""} · {shortPath(d.source_file)} · method document</span>
+        <span className="grow" />
+        {d.note && <span className="badge">{d.note}</span>}
+      </div>
+      <div className="row wrap" style={{ gap: 6 }}>
+        {d.sequences.map((s) => (
+          <button key={s.id} className={`chip${(seq || d.sequences[0].id) === s.id ? " on" : ""}`} onClick={() => set("seq", s.id)}>
+            {s.title}
+            {(s.counts.conflict ?? 0) + (s.counts.gap ?? 0) > 0 && <span className="n">{(s.counts.conflict ?? 0) + (s.counts.gap ?? 0)}</span>}
+          </button>
+        ))}
+        <span className="grow" />
+        <span className="small mute">{total("ok")} links resolve · <span style={{ color: "var(--warn)" }}>{total("conflict")} conflicts</span> · <span style={{ color: "var(--bad)" }}>{total("gap")} gaps</span></span>
+      </div>
+      <div style={{ display: "flex", height: "78vh", minHeight: 620 }}>
+        <ViewerFrame key={`${mode}|${seq}|${theme}`} title="Sequences" src={`${pp(project)}/sequences/page?theme=${theme}&mode=${mode}&seq=${encodeURIComponent(seq)}`} />
+      </div>
+      <div className="small mute">Read: click a highlighted word to see that point, equipment or system on the right, in 3D where there is a model. Simulate: watch the sequence run through the graph. Solid links come from the BMS export, dashed ones from the sequence; amber and red mark what the sequence found wrong or missing in the graph.</div>
+      <section className="card">
+        <div className="card-head"><h3>What the sequences found in the graph</h3><span className="mute small">open one for every node it links, with its provenance</span></div>
+        <table className="plain">
+          <thead><tr><th style={{ width: 24 }} /><th>Sequence</th><th className="num">Ok</th><th className="num">Conflicts</th><th className="num">Gaps</th><th>Behaviour it adds</th><th>Findings</th></tr></thead>
+          <tbody>
+            {d.sequences.map((s) => (
+              <SeqRows key={s.id} s={s} open={open === s.id} toggle={() => setOpen(open === s.id ? null : s.id)} />
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  );
+}
+
+function SeqRows({ s, open, toggle }: { s: Seq; open: boolean; toggle: () => void }) {
+  return (
+    <>
+      <tr onClick={toggle} style={{ cursor: "pointer" }}>
+        <td>{open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</td>
+        <td><b style={{ fontWeight: 500 }}>{s.title}</b>{s.scope && <div className="xs mute">{s.scope}</div>}</td>
+        <td className="num">{s.counts.ok ?? 0}</td>
+        <td className="num">{s.counts.conflict ? <span className="badge warn">{s.counts.conflict}</span> : 0}</td>
+        <td className="num">{s.counts.gap ? <span className="badge bad">{s.counts.gap}</span> : 0}</td>
+        <td className="small mute">{s.loops} loops · {s.links} links · {s.values} values · {s.steps} steps</td>
+        <td className="small">
+          {s.findings.map((f) => (
+            <div key={f.ref}>
+              <span className={`badge ${f.status === "gap" ? "bad" : "warn"}`}>{f.status}</span>{" "}
+              {f.status === "gap" ? f.label : <>{f.node?.label} is <b style={{ fontWeight: 500 }}>{f.node?.class}</b>, the sequence expects <b style={{ fontWeight: 500 }}>{f.expected}</b></>}
+            </div>
+          ))}
+        </td>
+      </tr>
+      {open && (
+        <tr>
+          <td />
+          <td colSpan={6} style={{ padding: 0 }}>
+            <table className="plain">
+              <thead><tr><th>Linked node</th><th>Class</th><th>Provenance</th><th>Source</th></tr></thead>
+              <tbody>
+                {s.nodes.map((n) => (
+                  <tr key={n.id}>
+                    <td>{n.label} <span className="xs mute">{n.kind}</span></td>
+                    <td className="small">{n.class ?? "–"}</td>
+                    <td><ProvBadges prov={n.prov} /></td>
+                    <td style={{ maxWidth: 360 }}><ProvLine prov={n.prov} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+function SetupSequences({ read }: { read: Read[] }) {
+  const [open, setOpen] = useState<string | null>(read[0]?.id ?? null);
+  if (!read.length) return <Empty icon={<Workflow size={28} />} title="No sequence of operation was read for this building" />;
+  return (
+    <div className="page">
+      <div className="small mute" style={{ marginBottom: 12 }}>Sequences of operation, as the guided setup read them from the documents.</div>
+      <div className="col" style={{ gap: 10 }}>
+        {read.map((s) => (
+          <section key={s.id} className="card">
+            <button className="card-head btn ghost" style={{ width: "100%", justifyContent: "flex-start", height: "auto" }} onClick={() => setOpen(open === s.id ? null : s.id)}>
+              {open === s.id ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+              <h3>{s.title}</h3>
+              <span className="mute small">applies to {s.applies_to.length} units · {s.setpoints.length} setpoints</span>
+              <span className="grow" />
+              <ProvBadges prov={s.prov} />
+            </button>
+            {open === s.id && (
+              <div style={{ padding: "4px 16px 16px" }}>
+                <ProvLine prov={s.prov} />
+                <div className="small mute" style={{ margin: "6px 0 10px" }}>{s.applies_to.join(", ")}</div>
+                {s.sections.map((x) => <p key={x.letter} className="small" style={{ margin: "0 0 8px" }}><b style={{ fontWeight: 500 }}>{x.letter}. {x.title}</b>: {x.text}</p>)}
+              </div>
+            )}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

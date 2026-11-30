@@ -60,8 +60,8 @@ export function Palette({ project }: { project: string | null }) {
           )}
           <Command.Group heading="Shared knowledge and overview">
             {[...SHARED, ...OVERVIEW].map((p) => (
-              <Command.Item key={p.key} value={`page ${p.title}`} onSelect={() => go(`/later/${p.key}`)}>
-                <p.icon size={16} /> {p.title} <span className="hint">current app</span>
+              <Command.Item key={p.key} value={`page ${p.title}`} onSelect={() => go(p.later !== undefined ? `/later/${p.key}` : `/${p.key}`)}>
+                <p.icon size={16} /> {p.title} {p.later !== undefined && <span className="hint">current app</span>}
               </Command.Item>
             ))}
           </Command.Group>

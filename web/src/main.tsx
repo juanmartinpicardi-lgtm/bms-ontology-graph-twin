@@ -22,14 +22,27 @@ import { Plant } from "./pages/project/Plant";
 import { Outputs } from "./pages/project/Outputs";
 import { Sketches } from "./pages/project/Sketches";
 import { Niagara } from "./pages/project/Niagara";
+import { Graphics } from "./pages/project/Graphics";
+import { Sequences } from "./pages/project/Sequences";
+import { Location } from "./pages/project/Location";
+import { Notes } from "./pages/project/Notes";
 import { MemoryPage } from "./memory/MemoryPage";
 import { ProjectMemory } from "./memory/ProjectMemory";
 import { ConsentAsk } from "./memory/Consent";
+import { OverviewPage } from "./pages/overview/Overview";
+import { Complete } from "./pages/overview/Complete";
+import { Tour } from "./pages/overview/Tour";
+import { Accuracy } from "./pages/Accuracy";
+import { KnowledgeModel } from "./pages/shared/KnowledgeModel";
+import { Tribal } from "./pages/shared/Tribal";
+import { EquipmentLibrary } from "./pages/shared/EquipmentLibrary";
+import { ProjectTribal } from "./pages/project/ProjectTribal";
 
 // The data grid is large: it loads with the review page, not before.
 const Review = lazy(() => import("./pages/project/Review").then((m) => ({ default: m.Review })));
 const Changes = lazy(() => import("./pages/project/Changes").then((m) => ({ default: m.Changes })));
 const PointSchedule = lazy(() => import("./pages/project/PointSchedule").then((m) => ({ default: m.PointSchedule })));
+const DataTables = lazy(() => import("./pages/project/DataTables").then((m) => ({ default: m.DataTables })));
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1, refetchOnWindowFocus: false } } });
 
@@ -68,6 +81,19 @@ const router = createBrowserRouter([
       { path: "later/:page", element: <Later /> },
       { path: "memory", element: <MemoryPage /> },
       { path: "memory/journal/:eid", element: <MemoryPage /> },
+      // F1 part 2: the Overview pages, shared knowledge and the accuracy page (Q1)
+      { path: "idea", element: <OverviewPage which="idea" /> },
+      { path: "why", element: <OverviewPage which="why" /> },
+      { path: "how", element: <OverviewPage which="how" /> },
+      { path: "architecture", element: <OverviewPage which="architecture" /> },
+      { path: "ontology", element: <OverviewPage which="ontology" /> },
+      { path: "roadmap", element: <OverviewPage which="roadmap" /> },
+      { path: "complete", element: <Complete /> },
+      { path: "tour", element: <Tour /> },
+      { path: "accuracy", element: <Accuracy /> },
+      { path: "km", element: <KnowledgeModel /> },
+      { path: "tribal", element: <Tribal /> },
+      { path: "equipment-library", element: <EquipmentLibrary /> },
       {
         path: "p/:site/:input",
         element: <ProjectLayout />,
@@ -84,8 +110,14 @@ const router = createBrowserRouter([
           { path: "outputs", element: <Outputs /> },
           { path: "sketches", element: <Sketches /> },
           { path: "niagara", element: <Niagara /> },
+          { path: "location", element: <Location /> },
+          { path: "graphics", element: <Graphics /> },
+          { path: "sequences", element: <Sequences /> },
+          { path: "data", element: <Suspense fallback={<Loading what="Opening the data tables" />}><DataTables /></Suspense> },
+          { path: "notes", element: <Notes /> },
           { path: "changes", element: <Suspense fallback={<Loading what="Opening the changes" />}><Changes /></Suspense> },
           { path: "memory", element: <ProjectMemory /> },
+          { path: "project-tribal", element: <ProjectTribal /> },
           { path: "later/:page", element: <Later /> },
         ],
       },
