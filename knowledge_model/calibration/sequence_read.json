@@ -1,11 +1,11 @@
 {
  "job": "sequence_read",
- "version": 4,
- "fitted": "2026-11-29",
+ "version": 5,
+ "fitted": "2026-11-30",
  "sets": [
   "troop_d"
  ],
- "n": 622,
+ "n": 801,
  "k_folds": 5,
  "min_n": 20,
  "strata": [
@@ -17,267 +17,185 @@
   "opus|intake",
   "vote:argon+hydrogen:agree",
   "vote:argon+hydrogen:agree|intake",
-  "vote:argon+hydrogen:split",
-  "vote:argon+hydrogen:split|intake",
   "vote:opus+argon:agree",
   "vote:opus+argon:agree|intake",
   "vote:opus+argon:split",
-  "vote:opus+argon:split|intake"
+  "vote:opus+argon:split|intake",
+  "vote:opus+hydrogen:agree",
+  "vote:opus+hydrogen:agree|intake",
+  "vote:opus+hydrogen:split",
+  "vote:opus+hydrogen:split|intake"
  ],
  "heldout_worst_gap": {
   "troop_d \u00b7 opus + rules": 0.0,
-  "troop_d \u00b7 argon + rules": 4.6,
+  "troop_d \u00b7 argon + rules": 4.0,
   "troop_d \u00b7 hydrogen + rules": 0.1,
-  "troop_d \u00b7 vote:opus+argon + rules": 6.1,
-  "troop_d \u00b7 vote:opus+argon either + rules": 6.1,
-  "troop_d \u00b7 vote:argon+hydrogen + rules": 1.0,
-  "troop_d \u00b7 vote:argon+hydrogen either + rules": 9.7
+  "troop_d \u00b7 vote:opus+argon + rules": 0.0,
+  "troop_d \u00b7 vote:opus+argon either + rules": 0.0,
+  "troop_d \u00b7 vote:argon+hydrogen + rules": 0.1,
+  "troop_d \u00b7 vote:argon+hydrogen either + rules": 0.1,
+  "troop_d \u00b7 vote:opus+hydrogen + rules": 0.0,
+  "troop_d \u00b7 vote:opus+hydrogen either + rules": 0.6
  },
  "curves": {
   "*": {
    "x": [
     0.35,
     0.4,
-    0.45,
+    0.5,
     0.55,
-    0.6,
-    0.94,
-    0.945,
-    0.985,
-    0.9875,
+    0.9,
+    0.925,
     0.99,
     0.9925,
-    0.995,
     0.9975
    ],
    "y": [
     0.0,
-    0.0,
-    0.5233,
-    0.5233,
-    0.7315,
-    0.7315,
-    0.8844,
-    0.8844,
-    0.8889,
-    0.8889,
-    0.9688,
-    0.9688,
+    0.1818,
+    0.8148,
+    0.9645,
+    0.9645,
+    0.9945,
+    0.9945,
+    1.0,
     1.0
    ],
-   "n": 622
+   "n": 801
   },
   "argon": {
    "x": [
-    0.4,
-    0.8,
-    0.85,
+    0.7,
     0.9,
     0.95
    ],
    "y": [
-    0.0,
-    0.4,
-    0.4,
-    0.7778,
-    0.9259
+    0.8958,
+    0.8958,
+    1.0
    ],
-   "n": 102
+   "n": 93
   },
   "argon|intake": {
    "x": [
-    0.4,
-    0.8,
-    0.85,
+    0.7,
     0.9,
     0.95
    ],
    "y": [
-    0.0,
-    0.4,
-    0.4,
-    0.7778,
-    0.9259
+    0.8958,
+    0.8958,
+    1.0
    ],
-   "n": 102
+   "n": 93
   },
   "hydrogen": {
    "x": [
-    0.7,
-    0.75,
     0.85,
     0.9,
     0.95
    ],
    "y": [
-    0.0,
-    0.0,
-    0.619,
-    0.619,
-    0.9649
+    0.975,
+    0.975,
+    1.0
    ],
-   "n": 80
+   "n": 87
   },
   "hydrogen|intake": {
    "x": [
-    0.7,
-    0.75,
     0.85,
     0.9,
     0.95
    ],
    "y": [
-    0.0,
-    0.0,
-    0.619,
-    0.619,
-    0.9649
+    0.975,
+    0.975,
+    1.0
    ],
-   "n": 80
+   "n": 87
   },
   "opus": {
    "x": [
     0.35,
     0.4,
-    0.45,
     0.5,
-    0.55,
-    0.6,
-    0.65,
     0.9
    ],
    "y": [
     0.0,
-    0.0,
-    0.3333,
-    0.3333,
-    0.5,
-    0.75,
+    0.25,
     1.0,
     1.0
    ],
-   "n": 78
+   "n": 87
   },
   "opus|intake": {
    "x": [
     0.35,
     0.4,
-    0.45,
     0.5,
-    0.55,
-    0.6,
-    0.65,
     0.9
    ],
    "y": [
     0.0,
-    0.0,
-    0.3333,
-    0.3333,
-    0.5,
-    0.75,
+    0.25,
     1.0,
     1.0
    ],
-   "n": 78
+   "n": 87
   },
   "vote:argon+hydrogen:agree": {
    "x": [
-    0.985,
+    0.9625,
     0.99,
     0.995,
     0.9975
    ],
    "y": [
-    0.5833,
-    0.5833,
-    0.9167,
+    0.9667,
+    0.9667,
+    1.0,
     1.0
    ],
-   "n": 136
+   "n": 168
   },
   "vote:argon+hydrogen:agree|intake": {
    "x": [
-    0.985,
+    0.9625,
     0.99,
     0.995,
     0.9975
    ],
    "y": [
-    0.5833,
-    0.5833,
-    0.9167,
+    0.9667,
+    0.9667,
+    1.0,
     1.0
    ],
-   "n": 136
-  },
-  "vote:argon+hydrogen:split": {
-   "x": [
-    0.4,
-    0.5
-   ],
-   "y": [
-    0.0,
-    0.5111
-   ],
-   "n": 46
-  },
-  "vote:argon+hydrogen:split|intake": {
-   "x": [
-    0.4,
-    0.5
-   ],
-   "y": [
-    0.0,
-    0.5111
-   ],
-   "n": 46
+   "n": 168
   },
   "vote:opus+argon:agree": {
    "x": [
-    0.91,
-    0.925,
-    0.94,
-    0.95,
-    0.955,
-    0.98,
-    0.985,
+    0.875,
     0.995
    ],
    "y": [
-    0.0,
-    0.0,
-    0.6,
-    0.6,
-    0.8182,
-    0.8182,
     1.0,
     1.0
    ],
-   "n": 144
+   "n": 156
   },
   "vote:opus+argon:agree|intake": {
    "x": [
-    0.91,
-    0.925,
-    0.94,
-    0.95,
-    0.955,
-    0.98,
-    0.985,
+    0.875,
     0.995
    ],
    "y": [
-    0.0,
-    0.0,
-    0.6,
-    0.6,
-    0.8182,
-    0.8182,
     1.0,
     1.0
    ],
-   "n": 144
+   "n": 156
   },
   "vote:opus+argon:split": {
    "x": [
@@ -287,10 +205,10 @@
    ],
    "y": [
     0.0,
-    0.0,
-    0.5758
+    0.25,
+    0.7368
    ],
-   "n": 36
+   "n": 24
   },
   "vote:opus+argon:split|intake": {
    "x": [
@@ -300,10 +218,58 @@
    ],
    "y": [
     0.0,
-    0.0,
-    0.5758
+    0.25,
+    0.7368
    ],
-   "n": 36
+   "n": 24
+  },
+  "vote:opus+hydrogen:agree": {
+   "x": [
+    0.925,
+    0.995
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 152
+  },
+  "vote:opus+hydrogen:agree|intake": {
+   "x": [
+    0.925,
+    0.995
+   ],
+   "y": [
+    1.0,
+    1.0
+   ],
+   "n": 152
+  },
+  "vote:opus+hydrogen:split": {
+   "x": [
+    0.35,
+    0.4,
+    0.5
+   ],
+   "y": [
+    0.0,
+    0.0,
+    0.9444
+   ],
+   "n": 22
+  },
+  "vote:opus+hydrogen:split|intake": {
+   "x": [
+    0.35,
+    0.4,
+    0.5
+   ],
+   "y": [
+    0.0,
+    0.0,
+    0.9444
+   ],
+   "n": 22
   }
  }
 }
