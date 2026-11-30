@@ -298,3 +298,12 @@ def test_live_session_is_logged_with_cost(client, db):
     st.conn.close()
     assert row["job"] == "agent_voice_live" and row["model"] == "gemini-3.8-live" and "not stored" in row["input"]
     assert "900" in row["output"]
+
+
+def test_twin_takes_viewer_commands():
+    """The twin registers its commands with the shared command API (run for real in scripts/voice_harness.py)."""
+    src = (ROOT / "src/projectmodel/app/digital_twin/main.js").read_text()
+    assert 'viewer: "digital_twin"' in src and all(f"{c}:" in src for c in ("show_floor", "select", "highlight",
+                                                                          "set_view", "focus"))
+    tv = (ROOT / "src/projectmodel/twin_view.py").read_text()
+    assert "commands.js" in tv and "window.Commands = Commands" in tv
