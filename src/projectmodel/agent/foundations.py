@@ -84,11 +84,16 @@ PAGES = [
                                  "more; a model can say what a document is."),
     ("Project", "Notes", "Notes on the building and its equipment."),
     ("Project", "Tribal knowledge", "This site's conventions and habits."),
+    ("Project", "Memory", "What applies to this project, from global down to its site, and what this project taught "
+                          "(React app)."),
     ("Shared knowledge", "Knowledge model", "The classes, templates and rules shared by every project."),
     ("Shared knowledge", "Tribal knowledge", "Conventions shared across projects, and the curator's proposals."),
     ("Shared knowledge", "Equipment library", "Each make and model's documents, protocols and point list with pages, "
                                               "the representative models, and the controller profiles. A person "
                                               "approves an entry once."),
+    ("Shared knowledge", "Memory", "What the app learned from people's work and tribal knowledge, for every project "
+                                   "(React app): Rules, Remembered, Skills, Pending (\"save as a rule?\"), Activity, and "
+                                   "your own journal. Each entry can be edited, paused or forgotten."),
 ]
 
 VOCABULARY = [

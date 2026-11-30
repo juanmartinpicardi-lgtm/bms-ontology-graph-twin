@@ -182,9 +182,9 @@ PACKAGES = [
     {"id": "D4", "name": "Agent actions and voice commands", "wave": 4, "status": "next",
      "plain": "Say \"show me the 3D twin\" or \"swap the chillers\" and the screen changes; edits wait for your "
               "confirm."},
-    {"id": "D5", "name": "Memory layer", "wave": 4, "status": "doing",
+    {"id": "D5", "name": "Memory layer", "wave": 4, "status": "done",
      "plain": "Every action is remembered once you agree; a fix made twice can be saved as a rule for the next "
-              "building. (Engine first.)"},
+              "building. The Memory pages show every entry, who taught it and where it was used."},
     {"id": "D6", "name": "Full system test with reports", "wave": 4, "status": "doing",
      "plain": "Test scenarios per system, from the sequences: expected against observed, with a cited report."},
     {"id": "D7", "name": "Frontier 3D and plant view", "wave": 4, "status": "doing",
