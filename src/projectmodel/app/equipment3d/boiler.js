@@ -34,6 +34,9 @@ const Boiler = (() => {
       tubes.setMatrixAt(i, m.compose(V(0, yc + 0.05 + rr * Math.sin(a) * 0.6, -rr * Math.cos(a) * 0.9), q, V(1, 1, 1)));
     }
     cs.add(tubes);
+    // the pressure parts (furnace, tube sheets, turnaround chamber, fire tubes) stay solid in X-ray
+    for (const o of cs.children.slice(-5)) o.userData.keep = true;
+    furn.userData.keep = true;
     add("casing", cs);
 
     // flame in the furnace tube: two nested cones, scaled by the firing rate, flickering

@@ -22,7 +22,7 @@ const RTU = (() => {
       roof.add(box(V(x0, yDeck - 0.18, z0), V(x1, yDeck - 0.13, z1), MAT.duct));
       for (let x = x0 + 0.15; x < x1; x += 0.3) roof.add(box(V(x - 0.04, yDeck - 0.21, z0), V(x + 0.04, yDeck - 0.18, z1), MAT.duct));  // deck ribs
       const STEEL = new THREE.MeshStandardMaterial({ color: 0x6b7076, metalness: 0.5, roughness: 0.55 });
-      const yt = yDeck - 0.24, yl = yDeck - 0.7;
+      const yt = yDeck - 0.24, yl = yDeck - 0.52;  // shallow joists: the room below keeps its height
       for (const z of [-0.9, 0.0, 0.9]) {  // joists along x
         roof.add(box(V(x0, yt - 0.04, z - 0.04), V(x1, yt, z + 0.04), STEEL));
         roof.add(box(V(x0 + 0.3, yl, z - 0.03), V(x1 - 0.3, yl + 0.04, z + 0.03), STEEL));
@@ -35,8 +35,8 @@ const RTU = (() => {
         }
       }
       for (const x of [x0 + 0.15, x1 - 0.15]) {  // beams across, on columns
-        roof.add(box(V(x - 0.1, yl - 0.25, z0), V(x + 0.1, yt, z1), STEEL));
-        roof.add(box(V(x - 0.1, 0, -1.25), V(x + 0.1, yl - 0.25, -1.05), STEEL));
+        roof.add(box(V(x - 0.1, yl - 0.12, z0), V(x + 0.1, yt, z1), STEEL));
+        roof.add(box(V(x - 0.1, 0, -1.25), V(x + 0.1, yl - 0.12, -1.05), STEEL));
       }
       K.group.add(Parts.fabric(roof));
     }
@@ -250,13 +250,14 @@ const RTU = (() => {
     disc.add(box(V(-0.02, -0.07, 0.02), V(0.02, 0.07, 0.06), new THREE.MeshStandardMaterial({ color: 0xc23a2e, roughness: 0.5 })));
     disc.position.set(0.98, yb - 0.5, D / 2 + 0.02);
     K.group.add(disc);
-    K.group.add(Parts.fabric(box(V(-1.5, 0, -1.2), V(-0.3, yDeck - 0.2, -1.12), WALL, 0.01)));
+    K.group.add(Parts.fabric(box(V(-1.2, 0, -1.2), V(-0.3, yDeck - 0.57, -1.12), WALL, 0.01)));  // a wall of the zone below, under the joists
     const ts = new THREE.Group();
     ts.add(box(V(-0.15, -0.19, 0), V(0.15, 0.19, 0.06), C.sensor, 0.03));
     ts.add(box(V(-0.1, 0.02, 0.059), V(0.1, 0.13, 0.064), C.screen));
-    ts.position.set(-0.9, 0.85, -1.12);
+    ts.scale.setScalar(0.7);
+    ts.position.set(-0.75, 0.5, -1.12);
     add("zone_sensor", ts);
-    label("Zone", V(-0.9, 1.25, -1.0));
+    label("Zone (below the roof)", V(-0.75, 0.15, -0.9));
     for (const rel of (data.relations?.feeds || []).slice(0, 1)) navLabel(`Feeds ${rel.label}`, rel, V(xs + 0.9, 0.5, 0.4));
 
     return K.finish({

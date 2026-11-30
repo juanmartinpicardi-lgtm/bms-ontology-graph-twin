@@ -230,7 +230,7 @@ $("plSub").innerHTML = [
   esc(DATA.project),
 ].filter(Boolean).join(" · ");
 const legend = [[Parts.MEDIUM[sys.medium] ?? 0x2f80d8, `${MED[sys.medium] || "Water"} supply`],
-                [{ chilled_water: 0x9f8cff, hot_water: 0xff9a7a }[sys.medium] ?? 0xb8c2cc, `${MED[sys.medium] || "Water"} return`]];
+                [{ chilled_water: 0x9f8cff, hot_water: 0xf2b24a }[sys.medium] ?? 0xb8c2cc, `${MED[sys.medium] || "Water"} return`]];
 $("legend").innerHTML = legend.map(([c, l]) => `<div><i style="background:#${new THREE.Color(c).getHexString()}"></i>${l}</div>`).join("")
   + (terms ? `<div><i style="background:var(--air-supply)"></i>Supply air</div>` : "")
   + `<div><span class="dotst" style="background:var(--accent);margin:0 9px 0 7px"></span>Point (dot far, card near)</div>`;

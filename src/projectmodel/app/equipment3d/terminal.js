@@ -27,7 +27,7 @@ const UnitHeater = (() => {
     add("casing", cs.group);
     // hung from the deck above on threaded rods to a strut channel, angle brackets on the casing
     const yD = yb + 0.45;  // hung close under the deck
-    const deck = box(V(-1.4, yD, -1.5), V(L + 1.0, yD + 0.13, 0.7), new THREE.MeshStandardMaterial({ color: 0x6f7378, roughness: 0.9 }));
+    const deck = box(V(-2.4, yD, -1.5), V(L + 1.0, yD + 0.13, 0.7), new THREE.MeshStandardMaterial({ color: 0x6f7378, roughness: 0.9 }));
     deck.castShadow = false;
     K.group.add(Parts.fabric(deck));
     K.group.add(box(V(-0.1, yD - 0.07, -0.03), V(L + 0.1, yD, 0.03), MAT.frame));
@@ -125,27 +125,27 @@ const UnitHeater = (() => {
 
     // wall with the thermostat and the disconnect
     const zw = -1.5;
-    K.group.add(Parts.fabric(box(V(-1.4, 0, zw - 0.08), V(L + 1.0, yD, zw), WALL, 0.01)));
+    K.group.add(Parts.fabric(box(V(-2.4, 0, zw - 0.08), V(L + 1.0, yD, zw), WALL, 0.01)));
     const ts = new THREE.Group();  // a white line-voltage thermostat with a dial
     ts.add(box(V(-0.08, -0.12, 0), V(0.08, 0.12, 0.05), new THREE.MeshStandardMaterial({ color: 0xeef0f2, roughness: 0.4 }), 0.02));
     ts.add(Parts.mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 24), MAT.frame).rotateX(Math.PI / 2).translateY(0.06).translateZ(-0.03));  // after the turn: y is out of the wall, -z is up
     ts.add(box(V(-0.05, -0.09, 0.05), V(0.05, -0.05, 0.055), C.screen));
     ts.scale.setScalar(0.6);  // a line-voltage thermostat is a small box
-    ts.position.set(-1.05, 1.45, zw);  // upstream of the unit, out of its warm-air plume
+    ts.position.set(-2.0, 1.45, zw);  // upstream of the unit, out of its warm-air plume
     add("thermostat", ts);
-    label("Thermostat", V(-1.05, 1.2, zw + 0.1));
+    label("Thermostat", V(-2.0, 1.2, zw + 0.1));
     const dc = new THREE.Group();
     dc.add(box(V(-0.15, -0.2, 0), V(0.15, 0.2, 0.14), new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.5 }), 0.02));
     const lamp = Plant.lamp(0.03);
     lamp.position.set(0, 0.1, 0.15);
     dc.add(lamp);
     dc.scale.setScalar(0.75);
-    dc.position.set(-0.4, 1.6, zw);  // beside the unit, in reach, below the air it draws in
+    dc.position.set(-1.35, 1.6, zw);  // beside the unit, in reach, clear of it and below the air it draws in
     add("controller", dc);
-    label("Disconnect", V(-0.4, 1.25, zw + 0.1));
+    label("Disconnect", V(-1.35, 1.25, zw + 0.1));
     // feed down the wall into the disconnect, then a conduit from it across under the deck to the unit's end
-    K.group.add(box(V(-0.42, 1.75, zw), V(-0.38, yD, zw + 0.04), MAT.trim));
-    K.group.add(Parts.pipeRun([V(-0.3, 1.75, zw + 0.07), V(-0.3, yb + 0.2, zw + 0.07), V(-0.3, yb + 0.2, 0.15), V(0.05, yb + 0.2, 0.15), V(0.05, yb - 0.05, 0.15)],
+    K.group.add(box(V(-1.37, 1.75, zw), V(-1.33, yD, zw + 0.04), MAT.trim));
+    K.group.add(Parts.pipeRun([V(-1.25, 1.75, zw + 0.07), V(-1.25, yb + 0.2, zw + 0.07), V(-1.25, yb + 0.2, 0.15), V(-0.3, yb + 0.2, 0.15), V(0.05, yb + 0.2, 0.15), V(0.05, yb - 0.05, 0.15)],
                               "conduit", 0.018, { color: 0x8a8f96, markers: false, flanges: false }));
 
     const model = K.finish({
@@ -170,10 +170,10 @@ const UnitHeater = (() => {
       applyTheme: P => streams.forEach(st => st.setColor(P.air[st.key])),
     });
     // frame the unit with its thermostat and disconnect, not the whole wall
-    const near = new THREE.Box3(V(-1.25, 1.2, zw), V(L + 0.9, yD, D / 2 + 0.3));
+    const near = new THREE.Box3(V(-2.2, 1.0, zw), V(L + 1.3, yD, D / 2 + 0.3));
     model.viewBounds = { hero: near, fit: near };
     // a unit heater is read from its discharge side: the hero view looks at the louvers, the fan guard behind
-    model.viewDirs = { hero: [0.85, 0.34, 1], fit: [0.85, 0.34, 1] };
+    model.viewDirs = { hero: [0.45, 0.3, 1], fit: [0.45, 0.3, 1] };
     return model;
   }
 

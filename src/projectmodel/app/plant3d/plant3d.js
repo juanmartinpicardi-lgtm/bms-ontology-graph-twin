@@ -12,7 +12,7 @@ const PlantView = (() => {
                          boiler: Boiler.build, pump: Pump.build, rtu: RTU.build, cooling_tower: CoolingTower.build,
                          heat_exchanger: HeatExchanger.build });
   // Supply and return of the same medium: supply in the medium's colour, return lighter ("cold / warm").
-  const RETURN = { chilled_water: 0x9f8cff, hot_water: 0xff9a7a, condenser_water: 0x8fe0cf, water: 0xb8c2cc };
+  const RETURN = { chilled_water: 0x9f8cff, hot_water: 0xf2b24a, condenser_water: 0x8fe0cf, water: 0xb8c2cc };
   const ROW_GAP = 5.5, UNIT_GAP = 1.4, SOURCE = /chiller|boiler|heat_exchanger/;
 
   function build(data, viewer) {
@@ -327,6 +327,41 @@ const PlantView = (() => {
       slab.userData.noExplode = true;
       slab.userData.keep = true;
       group.add(slab);
+      // air-cooled chillers stand outdoors: a gravel equipment yard behind the building's exterior wall (cut low,
+      // as in a section), with a louvered screen round its other three sides
+      const yardUnits = plantUnits.filter(u => u.template === "chiller" && u.payload.variant?.air_cooled);
+      if (yardUnits.length) {
+        const yard = new THREE.Box3();
+        for (const u of yardUnits) yard.expandByObject(u.model.group);
+        const x0 = Math.max(room.min.x - 1.5, yard.min.x - 1.2), x1 = Math.min(room.max.x + 1.5, yard.max.x + 1.2), z0 = room.min.z - 1.5, zw = yard.max.z + 0.9;
+        const yg = new THREE.Group();
+        yg.name = "equipment_yard";
+        yg.userData.noExplode = true;
+        const gravel = box(V(x0, 0, z0), V(x1, 0.03, zw), new THREE.MeshStandardMaterial({ color: 0x77756e, roughness: 1, metalness: 0 }));
+        gravel.castShadow = false; gravel.receiveShadow = true;
+        yg.add(gravel);
+        const WALLM = new THREE.MeshStandardMaterial({ color: 0xb9b2a5, roughness: 0.9 }), CUT = new THREE.MeshStandardMaterial({ color: 0x3b3d41, roughness: 0.9 });
+        yg.add(box(V(x0, 0, zw), V(x1, 1.1, zw + 0.3), WALLM, 0.01));           // exterior wall, cut at 1.1 m
+        yg.add(box(V(x0, 1.1, zw - 0.002), V(x1, 1.12, zw + 0.302), CUT));       // the cut face
+        const SCREEN = new THREE.MeshStandardMaterial({ color: 0x8c9399, metalness: 0.4, roughness: 0.5 });
+        const H = Math.min(3.2, yard.max.y + 0.4);
+        const screen = (a, b) => {  // posts every 2.5 m, horizontal louvre slats
+          const len = a.distanceTo(b), dir = b.clone().sub(a).normalize(), n = Math.max(1, Math.round(len / 2.5));
+          for (let i = 0; i <= n; i++) { const p = a.clone().addScaledVector(dir, len * i / n); yg.add(box(V(p.x - 0.06, 0, p.z - 0.06), V(p.x + 0.06, H, p.z + 0.06), SCREEN)); }
+          for (let y = 0.4; y < H; y += 0.28) {
+            const sl = box(V(-len / 2, -0.012, -0.08), V(len / 2, 0.012, 0.08), SCREEN);
+            sl.position.copy(a).lerp(b, 0.5).setY(y); sl.rotation.y = -Math.atan2(dir.z, dir.x); sl.rotateX(0.5);
+            yg.add(sl);
+          }
+        };
+        screen(V(x0, 0, z0), V(x1, 0, z0));
+        screen(V(x0, 0, z0), V(x0, 0, zw));
+        screen(V(x1, 0, z0), V(x1, 0, zw));
+        const tag = viewer.label("Outdoor equipment yard", "stream");
+        tag.position.set(x0 + 2.2, 0.5, zw - 0.6);
+        yg.add(tag);
+        group.add(yg);
+      }
     }
 
     // ---- bounds and the model API -----------------------------------------------------------------------------

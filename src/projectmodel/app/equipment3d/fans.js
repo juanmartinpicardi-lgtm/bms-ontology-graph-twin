@@ -119,13 +119,18 @@ const ExhaustFan = (() => {
       curb.add(box(V(-0.66, yDeck, -0.66), V(0.66, yDeck + 0.2, 0.66), new THREE.MeshStandardMaterial({ color: 0x2e3135, roughness: 0.95 }), 0.01));  // membrane flashing up the curb
       curb.add(box(V(-0.7, yCurb - 0.04, -0.7), V(0.7, yCurb, 0.7), MAT.trim, 0.01));
       add("curb", curb);
+      // backdraft / motorised damper in the curb, its actuator on the curb's side with the linkage through the wall
       const dm = Parts.damper(dw - 0.08, dw - 0.08, { stack: "x", open: 0.8 });
-      dm.position.set(0, 0.85, 0);
+      dm.position.set(0, yDeck + 0.3, 0);
+      dm.add(box(V(0.63, -0.09, -0.12), V(0.75, 0.09, 0.12), C.actuator, 0.015));
+      dm.add(Parts.mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 8), MAT.trim).rotateZ(Math.PI / 2).translateY(-0.5));
       add("damper", dm);
       damper = dm;
       // fan: shaft vertical, inlet facing down into the curb
       // backward-inclined wheel turning in the windband over a spun inlet cone, its shaft up to the drive
       const f = Parts.fan({ r: 0.42, width: 0.32, housing: false });
+      // spun-aluminium wheel: its blades light, so they read against the dark back plate (and in X-ray)
+      f.wheel.traverse(o => { if (o.isInstancedMesh) { o.material.color.set(0xc9ced4); o.material.emissiveIntensity = 0.6; } });
       f.group.rotation.x = Math.PI / 2;
       f.group.position.set(0, yCurb + 0.42, 0);
       const cone = Parts.mesh(new THREE.LatheGeometry([new THREE.Vector2(0.5, 0), new THREE.Vector2(0.44, 0.06), new THREE.Vector2(0.37, 0.16), new THREE.Vector2(0.35, 0.24)], 40), BAND);
