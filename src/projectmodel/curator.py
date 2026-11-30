@@ -544,7 +544,7 @@ def approve(store: Store, km: KnowledgeModel, pid: str, by: str, *, knowledge: P
     pay = p["payload"]
     kind = pay["kind"]
     scope = scope or p["scope"]
-    allowed = [c["scope"] for c in scope_choices(p["project"], kind)]
+    allowed = [c["scope"] for c in scope_choices(p["project"], kind, (pay.get("entry") or {}).get("area"))]
     if scope not in allowed:
         raise ValueError(f"a {kind} rule from {p['project']} can be saved for {', '.join(allowed)}, not {scope!r}")
     name = skill_name(scope)
@@ -661,9 +661,24 @@ HELD_OUT = ("liberty_boe",)
 DEV_MEASURES = ("H1_grouped_right_pct", "H2_exact_pct", "H2_auto_accepted_exact_pct")
 
 
-def scope_choices(project: str, kind: str = "class_hints") -> list[dict]:
+# Edit-rule areas that may be saved beyond the project (D3, the I/O plan): area -> {"choices": fn(project) -> extra
+# choices such as the plan's contractor, "dev_check": fn(entry, pid) -> dev_check result}. A module registers its
+# area when imported; `_edit_area` imports the known ones on first use.
+EDIT_AREAS: dict[str, dict] = {}
+_EDIT_AREA_MODULES = {"io_plan": "projectmodel.iolist.rules"}
+
+
+def _edit_area(area: str | None) -> dict | None:
+    if area and area not in EDIT_AREAS and area in _EDIT_AREA_MODULES:
+        import importlib
+        importlib.import_module(_EDIT_AREA_MODULES[area])
+    return EDIT_AREAS.get(area or "")
+
+
+def scope_choices(project: str, kind: str = "class_hints", area: str | None = None) -> list[dict]:
     """Where a rule from `project` can be saved: this project (its site), the project's designer, contractor and
-    customer (conventions/projects.yaml), and everywhere when the kind has a dev-set score."""
+    customer (conventions/projects.yaml), and everywhere when the kind has a dev-set score. An edit rule whose area
+    is registered in EDIT_AREAS also gets that area's own choices (the I/O plan's contractor) and everywhere."""
     from .conventions import CONV_DIR, _listed
 
     site = scope_of(project)
@@ -673,7 +688,11 @@ def scope_choices(project: str, kind: str = "class_hints") -> list[dict]:
         k = sc.split("/", 1)[0]
         if k in names and sc not in {c["scope"] for c in out}:
             out.append({"key": k, "scope": sc, "label": f"{names[k]}: {sc.split('/', 1)[1]}"})
-    if kind in DEV_CHECKS:
+    ea = _edit_area(area) if kind == "edits" else None
+    for c in (ea["choices"](project) if ea else []):
+        if c["scope"] not in {x["scope"] for x in out}:
+            out.append(c)
+    if kind in DEV_CHECKS or ea:
         out.append({"key": "everywhere", "scope": "global", "label": "Everywhere (checked on the dev sets first)"})
     return out
 
@@ -740,6 +759,9 @@ DEV_CHECKS = {"class_hints": _mapper_dev_check, "abbreviations": _mapper_dev_che
 
 def dev_check(kind: str, entry: dict, pid: str = "dev-check") -> dict:
     """{measured, ok, sets: [{project, before, after, dropped}], why}. Kinds with no dev-set score: not ok."""
+    ea = _edit_area(entry.get("area")) if kind == "edits" else None
+    if ea:
+        return ea["dev_check"](entry, pid)
     fn = DEV_CHECKS.get(kind)
     if fn is None:
         return {"measured": False, "ok": False, "sets": [],
@@ -752,7 +774,8 @@ def _evidence_people(p: dict) -> set[str]:
 
 
 def _ask(p: dict) -> dict:
-    return p | {"question": QUESTION, "choices": [*scope_choices(p["project"], p["payload"]["kind"]),
+    return p | {"question": QUESTION, "choices": [*scope_choices(p["project"], p["payload"]["kind"],
+                                                                (p["payload"].get("entry") or {}).get("area")),
                                                   {"key": "no", "scope": None, "label": "No"}]}
 
 
@@ -773,7 +796,8 @@ def answer(store: Store, km: KnowledgeModel, pid: str, by: str, choice: str, *, 
     if choice == "no":
         reject(store, pid, by, "answered no to “save this as a rule?”")
         return proposal(store, pid)
-    by_key = {c["key"]: c["scope"] for c in scope_choices(p["project"], p["payload"]["kind"])}
+    by_key = {c["key"]: c["scope"] for c in scope_choices(p["project"], p["payload"]["kind"],
+                                                           (p["payload"].get("entry") or {}).get("area"))}
     approve(store, km, pid, by, knowledge=knowledge, entry=entry, scope=by_key.get(choice, choice))
     return proposal(store, pid)
 

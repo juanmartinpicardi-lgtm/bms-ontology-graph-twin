@@ -22,6 +22,7 @@ from .. import file_ai as _file_ai
 from ..intake import sequence_ai as _sequence_ai
 from ..equipment_library import seek as _library_seek
 from ..systest import author as _systest_author
+from ..iolist import ai as _point_schedule
 from .calls import Router, default_router
 from .providers import ModelError, ModelRequest, ModelUnavailable
 from .prompts import load_prompt
@@ -198,6 +199,11 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("library_seek", "Equipment library: read a model's documents", "hydrogen", ("argon",), ("opus",),
         prompt="library_seek", schema=_library_seek.SCHEMA, check=_library_seek.check_seek, max_tokens=32000,
         effort="low", status="built", people="Approve the entry"),
+    # D3 point schedule, estimate mode (iolist/ai.py): counts and points the rules leave, per unit type, from a short
+    # candidate list with a reason. Opus first (no cost limit, the strongest reader of drawing text); Argon escalates.
+    Job("point_schedule", "Point schedule: what the rules leave", "opus", ("hydrogen",), ("argon",),
+        prompt="point_schedule", schema=_point_schedule.SCHEMA, check=_point_schedule.check, max_tokens=8000,
+        effort="low", status="built", people="Confirm each proposed point"),
     Job("systest_scenario", "System test: scenario from a sentence", "opus", ("hydrogen", "argon"), (),
         prompt="systest_scenario", schema=_systest_author.SCHEMA, check=_systest_author.check, max_tokens=6000,
         effort="low", status="built", people="Confirm the proposed scenario"),

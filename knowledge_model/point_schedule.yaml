@@ -1,0 +1,360 @@
+# Point schedule rules (D3, plan-delivery §6.2): the points each unit type needs, before any submittal.
+#
+# Read by src/projectmodel/iolist/estimate.py. One section per unit family (the family the schedules reader gives a
+# unit: ahu, vav, fvav, chiller, pump, ef, split, uh, system...). Each row is one point a unit of that family needs:
+#
+#   key     unique within the family; two rules that find the same key give one row with both sources
+#   label   what it measures or commands, in words
+#   name    a suggested short name (the contractor renames it; the score never looks at names)
+#   class   Brick class (must be in the knowledge model)
+#   io      AI AO BI BO (wired), AV BV MV (software value in the controller), NET (read over the network from the
+#           unit's own controller)
+#   units   engineering units, optional
+#   when    the evidence that the unit needs it (all of the keys must hold); no `when`: the family always has it
+#             attr: name or [names]       the schedule gives the unit this attribute (non-empty, not zero)
+#             attr_match: {name: regex}   the attribute's value matches
+#             seq: regex                  the unit's sequence of operation says it (case-insensitive)
+#             docs: regex                 the design drawings say it: schedule notes, controls diagrams
+#             any: [conditions]           one of these holds
+#   typical true: a point most controllers of this family carry with no document asking for it (lower confidence)
+#
+# The source of a row follows from its evidence: a sequence match is "sequence" (the loop needs its sensor, setpoint
+# and output: W8), a drawing match is "diagram", a schedule attribute or no condition is "template".
+#
+# `on_bas` says when a unit of the family is on the building automation system at all; `off_bas` when it is not
+# (a sequence saying "local controls, not integrated"). A family missing here gets no rows from the rules; the model
+# job (point_schedule) may still propose some.
+#
+# Written from controls practice (ASHRAE Guideline 36 point lists, typical VAV and AHU controller applications).
+# Tuned only on the dev sets (Troop D, msu_mbb, itd_d1_lab, Alpha); never on liberty_boe.
+
+confidence:
+  template: 0.9        # the family always has it, or the schedule's own attribute says so
+  sequence: 0.9        # the sequence names the function
+  diagram: 0.85        # the drawings' controls diagram or notes name it
+  typical: 0.65        # most controllers of the family carry it; nothing in the documents asks for it
+
+families:
+
+  vav:
+    templates: [vav, rvav]
+    candidates: [Zone_Air_Temperature_Sensor, Temperature_Adjust_Sensor, Discharge_Air_Temperature_Sensor,
+                 Discharge_Air_Flow_Sensor, Damper_Position_Command, Discharge_Air_Flow_Setpoint, Occupancy_Command,
+                 Occupied_Cooling_Zone_Air_Temperature_Setpoint, Occupied_Heating_Zone_Air_Temperature_Setpoint,
+                 Unoccupied_Cooling_Zone_Air_Temperature_Setpoint, Unoccupied_Heating_Zone_Air_Temperature_Setpoint,
+                 Heating_Enable_Command, Heating_Command, Valve_Position_Command, Fan_Command, Fan_Status,
+                 Zone_Air_Humidity_Sensor, Occupancy_Sensor, Damper_Position_Sensor]
+    rows: &terminal_rows
+      - {key: zone_temp, name: ZN-T, label: Zone temperature, class: Zone_Air_Temperature_Sensor, io: AI, units: °F}
+      - {key: setpoint_adjust, name: ZN-SP, label: Zone setpoint adjust, class: Temperature_Adjust_Sensor, io: AI,
+         units: °F, when: {any: [{docs: 'setpoint\s*(hot\s*/\s*cold\s*)?adjust|warmer\s*/\s*cooler|hot/cold adjustment'},
+                                 {seq: 'setpoint adjust'}]}}
+      - {key: discharge_temp, name: DA-T, label: Discharge air temperature, class: Discharge_Air_Temperature_Sensor,
+         io: AI, units: °F, when: {any: [{seq: 'discharge air temp\w*\s+sensor|duct mounted discharge'},
+                                         {seq: 'discharge air temp', attr: heat_kw}]}}
+      - {key: airflow, name: SA-F, label: Airflow, class: Discharge_Air_Flow_Sensor, io: AI, units: cfm}
+      - {key: damper, name: DPR-O, label: Damper command, class: Damper_Position_Command, io: AO, units: "%"}
+      - {key: airflow_sp, name: SAFLOW-SP, label: Airflow setpoint, class: Discharge_Air_Flow_Setpoint, io: AV,
+         units: cfm}
+      - {key: occupancy, name: OCC, label: Occupancy command, class: Occupancy_Command, io: BV,
+         when: {seq: 'occupied mode|occupancy|schedule'}}
+      - {key: occ_cooling_sp, name: OCC-CLG-SP, label: Occupied cooling setpoint,
+         class: Occupied_Cooling_Zone_Air_Temperature_Setpoint, io: AV, units: °F,
+         when: {seq: 'occupied (heating and cooling|cooling) setpoint|cooling setpoint|rises above setpoint'}}
+      - {key: occ_heating_sp, name: OCC-HTG-SP, label: Occupied heating setpoint,
+         class: Occupied_Heating_Zone_Air_Temperature_Setpoint, io: AV, units: °F,
+         when: {seq: 'occupied heating|heating (and cooling )?setpoint|falls below setpoint'}}
+      - {key: unocc_cooling_sp, name: UNOCC-CLG-SP, label: Unoccupied cooling setpoint,
+         class: Unoccupied_Cooling_Zone_Air_Temperature_Setpoint, io: AV, units: °F,
+         when: {seq: 'unoccupied|setback'}}
+      - {key: unocc_heating_sp, name: UNOCC-HTG-SP, label: Unoccupied heating setpoint,
+         class: Unoccupied_Heating_Zone_Air_Temperature_Setpoint, io: AV, units: °F,
+         when: {seq: 'unoccupied|setback'}}
+      # reheat: the schedule must give the unit a heater; the sequence says how it is driven
+      - {key: reheat_enable, name: HTG-E, label: Electric heat enable, class: Heating_Enable_Command, io: BO,
+         when: {attr: heat_kw, any: [{seq: 'electric (re)?heat'}, {docs: 'electric heat'}]}}
+      - {key: reheat_cmd, name: HTG-O, label: Electric heat output (SCR), class: Heating_Command, io: AO, units: "%",
+         when: {attr: heat_kw, any: [{seq: 'modulate', docs: 'SCR'}, {seq: '(SCR|modulat\w+) (electric )?(re)?heat'}]}}
+      - {key: reheat_valve, name: HWV-O, label: Reheat valve, class: Valve_Position_Command, io: AO, units: "%",
+         when: {attr: [hw_gpm], seq: 'hot water|reheat valve'}}
+      # fan powered boxes
+      - {key: fan_cmd, name: FAN-C, label: Box fan command, class: Fan_Command, io: BO,
+         when: {attr_match: {fan_type: 'parallel|series'}}}
+      - {key: fan_status, name: FAN-S, label: Box fan status, class: Fan_Status, io: BI,
+         when: {attr_match: {fan_type: 'parallel|series'}, any: [{docs: 'STATUS\s+BIP|fan status'},
+                                                                 {seq: 'proven|fan status'}]}}
+
+  fvav:
+    templates: [rvav]
+    same_as: vav
+
+  fcu:
+    templates: [fcu]
+    candidates: [Zone_Air_Temperature_Sensor, Temperature_Adjust_Sensor, Discharge_Air_Temperature_Sensor,
+                 Fan_Command, Fan_Status, Fan_Speed_Command, Valve_Position_Command, Occupancy_Command,
+                 Occupied_Cooling_Zone_Air_Temperature_Setpoint, Occupied_Heating_Zone_Air_Temperature_Setpoint]
+    rows:
+      - {key: zone_temp, name: ZN-T, label: Zone temperature, class: Zone_Air_Temperature_Sensor, io: AI, units: °F}
+      - {key: fan_cmd, name: FAN-C, label: Fan command, class: Fan_Command, io: BO}
+      - {key: fan_status, name: FAN-S, label: Fan status, class: Fan_Status, io: BI, typical: true}
+      - {key: discharge_temp, name: DA-T, label: Discharge air temperature, class: Discharge_Air_Temperature_Sensor,
+         io: AI, units: °F, typical: true}
+      - {key: cooling_valve, name: CHWV-O, label: Cooling valve, class: Valve_Position_Command, io: AO, units: "%",
+         when: {seq: 'chilled water|cooling valve'}}
+      - {key: heating_valve, name: HWV-O, label: Heating valve, class: Valve_Position_Command, io: AO, units: "%",
+         when: {seq: 'hot water|heating valve'}}
+      - {key: occ_cooling_sp, name: OCC-CLG-SP, label: Occupied cooling setpoint,
+         class: Occupied_Cooling_Zone_Air_Temperature_Setpoint, io: AV, units: °F}
+      - {key: occ_heating_sp, name: OCC-HTG-SP, label: Occupied heating setpoint,
+         class: Occupied_Heating_Zone_Air_Temperature_Setpoint, io: AV, units: °F}
+      - {key: occupancy, name: OCC, label: Occupancy command, class: Occupancy_Command, io: BV,
+         when: {seq: 'occupied|schedule'}}
+
+  ahu:
+    templates: [ahu]
+    candidates: [Start_Stop_Command, Fan_Speed_Command, Fan_Status, Run_Status, Fan_Command,
+                 Discharge_Air_Temperature_Sensor, Air_Temperature_Sensor, Mixed_Air_Temperature_Sensor,
+                 Return_Air_Temperature_Sensor, Return_Air_Humidity_Sensor, Outside_Air_Temperature_Sensor,
+                 Outside_Air_Humidity_Sensor, Outside_Air_Flow_Sensor, Supply_Air_Flow_Sensor,
+                 Supply_Air_Static_Pressure_Sensor, Building_Air_Static_Pressure_Sensor,
+                 Filter_Differential_Pressure_Sensor, Filter_Status, Discharge_Air_Humidity_Sensor,
+                 Entering_Chilled_Water_Temperature_Sensor, Leaving_Chilled_Water_Temperature_Sensor,
+                 Freeze_Status, Alarm, Smoke_Detection_Alarm, Leak_Alarm, Fault_Status, Valve_Position_Command,
+                 Heating_Enable_Command, Preheat_Command, Enable_Command, Humidify_Command, Damper_Position_Command,
+                 Occupancy_Command, Discharge_Air_Temperature_Setpoint, Supply_Air_Static_Pressure_Setpoint,
+                 Building_Air_Static_Pressure_Setpoint, Mixed_Air_Temperature_Setpoint,
+                 Discharge_Air_Humidity_Setpoint, Command, Mode_Command]
+    rows:
+      # supply fan: started, proven, speed on static pressure (W8 loop: sensor, setpoint, output)
+      - {key: sf_cmd, name: SF-C, label: Supply fan start/stop, class: Start_Stop_Command, io: BO,
+         when: {seq: 'supply fan'}}
+      - {key: sf_status, name: SF-S, label: Supply fan status, class: Fan_Status, io: BI,
+         when: {seq: 'proof[- ]of[- ]run|fan status|prove'}}
+      - {key: sf_speed, name: SF-O, label: Supply fan speed (VFD), class: Fan_Speed_Command, io: AO, units: "%",
+         when: {seq: 'supply fan (speed|vfd)|fan speed|vfd'}}
+      - {key: static, name: DA-P, label: Duct static pressure, class: Supply_Air_Static_Pressure_Sensor, io: AI,
+         units: in.wc, when: {seq: '(duct|discharge) static pressure'}}
+      - {key: static_sp, name: DAP-SP, label: Duct static pressure setpoint, class: Supply_Air_Static_Pressure_Setpoint,
+         io: AV, units: in.wc, when: {seq: 'static pressure setpoint'}}
+      # exhaust / relief fans
+      - {key: ef_cmd, name: EF-C, label: Exhaust fan start/stop, class: Start_Stop_Command, io: BO,
+         when: {seq: 'exhaust fans? (plenums? )?(shall|will)? ?(be )?enabled?|exhaust fans? shall be enabled'}}
+      - {key: ef_speed, name: EF-O, label: Exhaust fan speed (VFD), class: Fan_Speed_Command, io: AO, units: "%",
+         when: {seq: 'exhaust fan[^.]{0,40}modulate|exhaust fan vfd'}}
+      - {key: ef_status, name: EF-S, label: Exhaust fan status, class: Fan_Status, io: BI,
+         when: {seq: 'exhaust fan', docs: 'EXHAUST FAN[^.]{0,80}STATUS|STATUS[^.]{0,80}EXHAUST FAN'}}
+      # building pressure
+      - {key: bldg_p, name: BLDG-P, label: Building static pressure, class: Building_Air_Static_Pressure_Sensor,
+         io: AI, units: in.wc, when: {seq: 'building pressur'}}
+      - {key: bldg_p_sp, name: BLDGP-SP, label: Building pressure setpoint, class: Building_Air_Static_Pressure_Setpoint,
+         io: AV, units: in.wc, when: {seq: 'building pressur\w*[^.]{0,80}(setpoint|\+\s*0\.\d+)'}}
+      - {key: exhaust_damper, name: EAD-O, label: Exhaust air damper, class: Damper_Position_Command, io: AO, units: "%",
+         when: {any: [{seq: 'exhaust (air )?damper'}, {docs: 'exhaust air dampers? for building pressure'}]}}
+      # outside air, economizer, return
+      - {key: min_oa_damper, name: MOA-O, label: Minimum outdoor air damper, class: Damper_Position_Command, io: AO,
+         units: "%", when: {seq: 'minimum (outside|outdoor) air damper|outside air damper shall be open'}}
+      - {key: econ_damper, name: ECON-O, label: Economizer damper, class: Damper_Position_Command, io: AO, units: "%",
+         when: {seq: 'economi[sz]er'}}
+      - {key: return_damper, name: RAD-O, label: Return air damper, class: Damper_Position_Command, io: AO, units: "%",
+         when: {seq: 'return air damper'}}
+      - {key: oa_temp, name: OA-T, label: Outdoor air temperature, class: Outside_Air_Temperature_Sensor, io: AI,
+         units: °F, when: {seq: '(outdoor|outside) air (dry bulb )?temp'}}
+      - {key: oa_humidity, name: OA-H, label: Outdoor air humidity, class: Outside_Air_Humidity_Sensor, io: AI,
+         units: "%RH", when: {any: [{seq: '(outdoor|outside) air (relative )?humidity|enthalpy'},
+                                    {docs: 'OUTSIDE AIR\s+HUMIDITY'}]}}
+      - {key: oa_flow, name: OA-F, label: Outdoor airflow, class: Outside_Air_Flow_Sensor, io: AI, units: cfm,
+         when: {any: [{seq: '(outdoor|outside) air(flow| flow)'}, {docs: '(MIN(IMUM)? )?OA FLOW STATION|OUTSIDE AIR FLOW'}]}}
+      - {key: mixed_temp, name: MA-T, label: Mixed air temperature, class: Mixed_Air_Temperature_Sensor, io: AI,
+         units: °F, when: {seq: 'mixed air temp'}}
+      - {key: mixed_temp_sp, name: MA-SP, label: Mixed air temperature setpoint, class: Mixed_Air_Temperature_Setpoint,
+         io: AV, units: °F, when: {seq: '(maintain|hold) (a |the )?(desired )?mixed air temp|mixed air temp\w* (setpoint|of \d+)'}}
+      - {key: return_temp, name: RA-T, label: Return air temperature, class: Return_Air_Temperature_Sensor, io: AI,
+         units: °F, when: {any: [{seq: 'return air temp'}, {docs: 'RETURN AIR TEMP'}]}}
+      - {key: return_humidity, name: RA-H, label: Return air humidity, class: Return_Air_Humidity_Sensor, io: AI,
+         units: "%RH", when: {any: [{seq: 'return air humidi|humidity inside the building'}, {docs: 'RETURN AIR HUMIDITY'}]}}
+      # supply air temperature and cooling (loop: sensor, setpoint, valve)
+      - {key: da_temp, name: DA-T, label: Supply air temperature, class: Discharge_Air_Temperature_Sensor, io: AI,
+         units: °F}
+      - {key: da_temp_sp, name: DA-SP, label: Supply air temperature setpoint, class: Discharge_Air_Temperature_Setpoint,
+         io: AV, units: °F, when: {seq: '(discharge|supply) air temp\w*[^.]{0,30}(of|setpoint)'}}
+      - {key: chw_valve, name: CHWV-O, label: Chilled water valve, class: Valve_Position_Command, io: AO, units: "%",
+         when: {seq: 'chilled water (\d-way )?(control )?valve|cooling coil control valve'}}
+      - {key: coil_leaving_temp, name: CCLA-T, label: Cooling coil leaving air temperature, class: Air_Temperature_Sensor,
+         io: AI, units: °F, when: {docs: 'COIL\s+LEAVING\s+AIR\s+TEMP'}}
+      - {key: chws_temp, name: CHWS-T, label: Coil chilled water supply temperature,
+         class: Entering_Chilled_Water_Temperature_Sensor, io: AI, units: °F, when: {docs: 'SUPPLY\s+WATER\s+TEMP'}}
+      - {key: chwr_temp, name: CHWR-T, label: Coil chilled water return temperature,
+         class: Leaving_Chilled_Water_Temperature_Sensor, io: AI, units: °F, when: {docs: 'RETURN\s+WATER\s+TEMP'}}
+      - {key: filter_dp, name: FLT-DP, label: Filter differential pressure, class: Filter_Differential_Pressure_Sensor,
+         io: AI, units: in.wc, when: {any: [{docs: 'FILTER\s+(DIFFERENTIAL\s+)?PRESSURE'}, {seq: 'filter'}]}}
+      # heating and humidity
+      - {key: preheat_enable, name: PH-E, label: Electric preheat enable, class: Heating_Enable_Command, io: BO,
+         when: {seq: 'preheat coil shall (be )?enable|pre-?heat[^.]{0,60}enable'}}
+      - {key: preheat_cmd, name: PH-O, label: Electric preheat output, class: Preheat_Command, io: AO, units: "%",
+         when: {seq: 'pre-?heat[^.]{0,60}modulate'}}
+      - {key: hum_enable, name: HUM-E, label: Humidifier enable, class: Enable_Command, io: BO,
+         when: {seq: 'humidif\w*[^.]{0,40}enable|enable and modulate to maintain \d+\s*% ?RH'}}
+      - {key: hum_cmd, name: HUM-O, label: Humidifier output, class: Humidify_Command, io: AO, units: "%",
+         when: {seq: 'humidif\w*[^.]{0,80}modulate|modulate to maintain \d+\s*% ?RH'}}
+      - {key: hum_sensor, name: HUM-H, label: Supply air humidity, class: Discharge_Air_Humidity_Sensor, io: AI,
+         units: "%RH", when: {seq: '% ?RH in the supply air|supply air humidity|discharge air humidity'}}
+      - {key: hum_sp, name: HUM-SP, label: Supply humidity setpoint, class: Discharge_Air_Humidity_Setpoint, io: AV,
+         units: "%RH", when: {seq: 'maintain \d+\s*% ?RH'}}
+      # safeties
+      - {key: freeze, name: LT-A, label: Low temperature detector (freezestat), class: Freeze_Status, io: BI,
+         when: {seq: 'freeze ?stat|low limit'}}
+      - {key: smoke, name: SMK-A, label: Duct smoke detector, class: Smoke_Detection_Alarm, io: BI,
+         when: {any: [{seq: 'smoke|fire alarm'}, {docs: 'SMOKE\s+DETECTOR'}]}}
+      - {key: high_static, name: HSP-A, label: High static pressure switch, class: Alarm, io: BI,
+         when: {seq: 'high static pressure switch'}}
+      - {key: low_static, name: LSP-A, label: Low static pressure switch, class: Alarm, io: BI,
+         when: {seq: 'low static pressure switch'}}
+      - {key: leak, name: LEAK-A, label: Drain pan water sensor, class: Leak_Alarm, io: BI,
+         when: {any: [{seq: 'water sensor|leak|condensate'}, {docs: 'WATER SENSOR'}]}}
+      - {key: reset, name: SYS-RESET, label: Safety reset from the BAS, class: Command, io: BV,
+         when: {seq: 'reset from the (BAS|building automation)'}}
+      - {key: occupancy, name: OCC-SCHEDULE, label: Occupancy schedule, class: Occupancy_Command, io: BV,
+         when: {seq: 'occupied mode|occupancy|schedule'}}
+
+  chiller:
+    templates: [chiller]
+    candidates: [Enable_Command, Start_Stop_Command, Run_Status, Valve_Command, Communication_Loss_Alarm, Mode_Status,
+                 Entering_Chilled_Water_Temperature_Sensor, Leaving_Chilled_Water_Temperature_Sensor,
+                 Leaving_Chilled_Water_Temperature_Setpoint, Outside_Air_Temperature_Sensor, Status, Temperature_Sensor,
+                 Pressure_Sensor, Fault_Status, Alarm, Chilled_Water_Flow_Sensor, Power_Sensor, Current_Sensor]
+    rows:
+      - {key: enable, name: CH-E, label: Chiller enable, class: Enable_Command, io: BO}
+      - {key: iso_valve, name: ISOV-C, label: Isolation valve open/close, class: Valve_Command, io: BO,
+         when: {seq: '(control|isolation) valve shall be (opened|closed)|chiller (control|isolation) valve'}}
+      - {key: comm, name: COMM, label: Network communication status, class: Communication_Loss_Alarm, io: NET,
+         when: {any: [{seq: 'bacnet|modbus|lonworks'}, {docs: 'BACNET CONTROL MODULE|COM(M)? STATUS'}]}}
+      - {key: mode, name: MODE, label: Operating mode, class: Mode_Status, io: NET,
+         when: {any: [{seq: 'bacnet|modbus'}, {docs: 'OPERATION MODE'}]}}
+      - {key: ewt, name: EEWT, label: Entering evaporator water temperature, class: Entering_Chilled_Water_Temperature_Sensor,
+         io: NET, units: °F, when: {any: [{seq: 'bacnet|modbus'}, {docs: 'ENTERING EVAP\w* WATER TEMP'}]}}
+      - {key: lwt, name: LEWT, label: Leaving evaporator water temperature, class: Leaving_Chilled_Water_Temperature_Sensor,
+         io: NET, units: °F, when: {any: [{seq: 'leaving water temp'}, {docs: 'LEAVING EVAP\w* WATER TEMP'}]}}
+      - {key: lwt_sp, name: LCHWT-SP, label: Leaving chilled water setpoint, class: Leaving_Chilled_Water_Temperature_Setpoint,
+         io: NET, units: °F, when: {seq: 'leaving (chilled )?water temp\w* of \d+'}}
+      - {key: ambient, name: AMB-T, label: Ambient temperature, class: Outside_Air_Temperature_Sensor, io: NET, units: °F,
+         when: {docs: 'AMBIENT TEMP'}}
+      - {key: flow_switch, name: EVAP-FS, label: Evaporator flow switch, class: Status, io: NET,
+         when: {docs: 'EVAP\w* FLOW SWITCH'}}
+      - {key: suction_temp, name: SUCT-T, label: Suction temperature, class: Temperature_Sensor, io: NET, units: °F,
+         when: {docs: 'SUCTION TEMP'}}
+      - {key: cond_p, name: COND-P, label: Condensing pressure, class: Pressure_Sensor, io: NET, units: psig,
+         when: {docs: 'CONDENSING PRESSURE'}}
+      - {key: evap_p, name: EVAP-P, label: Evaporating pressure, class: Pressure_Sensor, io: NET, units: psig,
+         when: {docs: 'EVAPORATING PRESSURE'}}
+
+  pump:
+    templates: [pump]
+    candidates: [Start_Stop_Command, Run_Status, Speed_Command, Fault_Status, Enable_Command, Pump_Command,
+                 Fan_Speed_Command, Chilled_Water_Differential_Pressure_Sensor, Alarm]
+    rows:
+      - {key: cmd, name: C, label: Pump start/stop, class: Start_Stop_Command, io: BO}
+      - {key: status, name: S, label: Pump status, class: Run_Status, io: BI}
+      - {key: speed, name: O, label: Pump speed (VFD), class: Speed_Command, io: AO, units: "%",
+         when: {any: [{attr: vfd}, {seq: 'speed|vfd|variable (speed|frequency)|control the flow rate'},
+                      {docs: 'VARIABLE SPEED DRIVE FOR PUMP'}]}}
+      - {key: fault, name: A, label: Pump fault / VFD fault, class: Fault_Status, io: BI,
+         when: {seq: '(has an|on) alarm|fault|not operable'}}
+
+  system:   # a plant the sequence runs as one: chillers and pumps (or boilers and pumps) together
+    templates: []
+    candidates: [Leaving_Chilled_Water_Temperature_Sensor, Entering_Chilled_Water_Temperature_Sensor,
+                 Chilled_Water_Flow_Sensor, Chilled_Water_Differential_Pressure_Sensor,
+                 Chilled_Water_Differential_Pressure_Setpoint, Lead_Lag_Command, Setpoint, Enable_Command,
+                 Leaving_Hot_Water_Temperature_Sensor, Entering_Hot_Water_Temperature_Sensor, Hot_Water_Flow_Sensor]
+    rows:
+      - {key: supply_temp, name: CWS-T, label: Plant supply water temperature, class: Leaving_Chilled_Water_Temperature_Sensor,
+         io: AI, units: °F, when: {any: [{docs: 'C(H)?W\s+SUPPLY\s+TEMP'}, {seq: 'supply (water )?temp'}]}}
+      - {key: return_temp, name: CWR-T, label: Plant return water temperature, class: Entering_Chilled_Water_Temperature_Sensor,
+         io: AI, units: °F, when: {any: [{docs: 'C(H)?W\s+RETURN\s+TEMP'}, {seq: 'return (water )?temp'}]}}
+      - {key: flow, name: CW-F, label: Plant water flow, class: Chilled_Water_Flow_Sensor, io: AI, units: gpm,
+         when: {seq: 'flow rate'}}
+      - {key: dp, name: CW-DP, label: Loop differential pressure, class: Chilled_Water_Differential_Pressure_Sensor,
+         io: AI, when: {seq: 'differential pressure'}}
+      - {key: chiller_lead, name: CH-LEAD, label: Lead chiller select, class: Lead_Lag_Command, io: MV,
+         when: {seq: 'lead\s*/\s*lag'}}
+      - {key: pump_lead, name: CWP-LEAD, label: Duty pump select, class: Lead_Lag_Command, io: MV,
+         when: {seq: 'duty\s*/\s*stand-?by'}}
+      - {key: stage_on, name: LAG-ON-SP, label: Lag chiller enable setpoint, class: Setpoint, io: AV,
+         when: {seq: '(increases|rises) above \d+\s*(gpm|tons|%)'}}
+      - {key: stage_off, name: LAG-OFF-SP, label: Lag chiller disable setpoint, class: Setpoint, io: AV,
+         when: {seq: '(decreases|falls|drops) below \d+\s*(gpm|tons|%)'}}
+
+  ef:
+    templates: [exhaust_fan]
+    off_bas: 'local controls|not (be )?integrated'
+    candidates: [Start_Stop_Command, Fan_Status, Fan_Speed_Command, Exhaust_Air_Static_Pressure_Sensor,
+                 Exhaust_Air_Flow_Sensor, Damper_Position_Command, Fault_Status, Alarm, Run_Status]
+    rows:
+      - {key: cmd, name: C, label: Exhaust fan start/stop, class: Start_Stop_Command, io: BO,
+         when: {seq: 'building automation|BAS|controlled by'}}
+      - {key: status, name: S, label: Exhaust fan status, class: Fan_Status, io: BI,
+         when: {seq: 'building automation|BAS|fan status'}}
+      - {key: static, name: P, label: Exhaust duct static pressure, class: Exhaust_Air_Static_Pressure_Sensor, io: AI,
+         units: in.wc, when: {seq: 'static pressure'}}
+      - {key: bypass, name: BYP-O, label: Bypass damper, class: Damper_Position_Command, io: AO, units: "%",
+         when: {seq: 'bypass damper'}}
+      - {key: speed, name: O, label: Fan speed, class: Fan_Speed_Command, io: AO, units: "%",
+         when: {seq: '(fan|motor) speed|vfd|variable speed'}}
+
+  split:
+    templates: [split_system]
+    candidates: [Run_Status, Zone_Air_Temperature_Sensor, Mode_Status, Fault_Status, Mode_Command, Start_Stop_Command,
+                 Occupied_Cooling_Zone_Air_Temperature_Setpoint, Communication_Loss_Alarm]
+    # A ductless split is monitored through its maker's gateway: the drawings ask for "integration" or
+    # "monitoring"; the unit keeps its own wall controller.
+    rows:
+      - {key: run, name: RUN-S, label: Unit run status, class: Run_Status, io: NET, typical: true}
+      - {key: zone_temp, name: ZN-T, label: Room temperature, class: Zone_Air_Temperature_Sensor, io: NET, units: °F,
+         typical: true}
+      - {key: mode, name: MODE, label: Operating mode, class: Mode_Status, io: NET, typical: true}
+      - {key: fault, name: FLT-A, label: Unit fault, class: Fault_Status, io: NET, typical: true}
+
+  uh:
+    templates: [unit_heater]
+    candidates: [Zone_Air_Temperature_Sensor, Run_Status, Heating_Enable_Command, Start_Stop_Command, Fault_Status]
+    # unit heaters usually keep their own thermostat; rows only when a sequence puts them on the BAS
+    rows:
+      - {key: enable, name: HTG-E, label: Heater enable, class: Heating_Enable_Command, io: BO,
+         when: {seq: 'building automation|BAS'}}
+      - {key: zone_temp, name: ZN-T, label: Space temperature, class: Zone_Air_Temperature_Sensor, io: AI, units: °F,
+         when: {seq: 'building automation|BAS'}}
+      - {key: status, name: S, label: Heater status, class: Run_Status, io: BI, when: {seq: 'building automation|BAS'}}
+
+  boiler:
+    templates: [boiler]
+    candidates: [Enable_Command, Run_Status, Fault_Status, Leaving_Hot_Water_Temperature_Sensor,
+                 Entering_Hot_Water_Temperature_Sensor, Leaving_Hot_Water_Temperature_Setpoint, Valve_Command,
+                 Communication_Loss_Alarm, Mode_Status]
+    rows:
+      - {key: enable, name: B-E, label: Boiler enable, class: Enable_Command, io: BO}
+      - {key: status, name: B-S, label: Boiler status, class: Run_Status, io: BI, typical: true}
+      - {key: fault, name: B-A, label: Boiler alarm, class: Fault_Status, io: BI, typical: true}
+      - {key: lwt, name: HWS-T, label: Leaving hot water temperature, class: Leaving_Hot_Water_Temperature_Sensor,
+         io: AI, units: °F, typical: true}
+      - {key: lwt_sp, name: HWS-SP, label: Hot water supply setpoint, class: Leaving_Hot_Water_Temperature_Setpoint,
+         io: AV, units: °F, when: {seq: 'hot water (supply )?temp\w* of \d+|reset'}}
+
+# Which I/O a Brick class takes when nothing else says (a row a person or the model adds). First match wins:
+# the class itself, else its nearest listed ancestor.
+io_by_class:
+  Setpoint: AV
+  Sensor: AI
+  Alarm: BI
+  Status: BI
+  Damper_Position_Command: AO
+  Valve_Position_Command: AO
+  Fan_Speed_Command: AO
+  Speed_Command: AO
+  Heating_Command: AO
+  Preheat_Command: AO
+  Humidify_Command: AO
+  Lead_Lag_Command: MV
+  Mode_Command: MV
+  Occupancy_Command: BV
+  Command: BO
+  Point: AV
