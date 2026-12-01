@@ -74,6 +74,23 @@ def test_behaviour(tools):
     assert other["facts"] == [] and other["note"]
 
 
+def test_read_sequence_reads_the_projects_sequences_document(tools):
+    """Alpha's sequences live in data/documents/alpha/sequences.yaml (what the Sequences page simulates): asked about
+    VAV 1-2-81, the agent gets that sequence with its setpoints, simulation steps and what the graph lacks for it."""
+    r = tools.read_sequence(VAV)
+    mine = [s for s in r["sequences"] if s["applies_to_unit"]]
+    assert [s["title"] for s in mine] == ["VAV zone control"] and mine[0]["how"] == "written for this unit"
+    vav = mine[0]
+    assert vav["cite"] == "seq:vav" and vav["source"] == "src:sequences.yaml" and "note" not in r
+    assert vav["values"]["occ cooling sp"] == "75 °F" and len(vav["simulation_steps"]) >= 5
+    assert any("reheat valve" in g for g in vav["missing_in_graph"])
+    assert any(s["title"] == "Air handler AHU-2" and not s["applies_to_unit"] for s in r["sequences"])
+    # another VAV: the same sequence, by class, with what it needs checked on that box
+    other = tools.read_sequence(tools.find_nodes("VAV 1-2-14", kind="equipment")["nodes"][0]["id"])
+    assert other["sequences"][0]["shown_on"] == "VAV 1-2-81"
+    assert all("VAV 1-2-81" not in g for g in other["sequences"][0]["missing_in_graph"])
+
+
 def test_call_is_json_and_reports_errors(tools):
     for t in TOOLS:
         assert t["input_schema"]["type"] == "object"

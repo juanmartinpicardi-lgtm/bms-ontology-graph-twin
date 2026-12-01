@@ -3,7 +3,8 @@
 One registry, given to both brains: the text agent (Claude Opus 5.5, agent/chat.py) and the voice model (Gemini Live,
 in the browser, `live_setup`). Three groups:
 
-    SCREEN_TOOLS   navigate, show_floor, select, highlight, focus, set_view, open_document, open_source, undo
+    SCREEN_TOOLS   navigate, show_floor, select, highlight, focus, set_view, simulate, open_document, open_source,
+                   fill_form, undo
                    Run in the browser (web/src/dock/actions.ts): React routing plus the viewers' postMessage command
                    API (docs/viewer-commands.md). Each returns a receipt; undo goes back. They never write anything.
     PROPOSE_TOOLS  propose_add, propose_remove, propose_swap_model, propose_move_point, propose_rename,
@@ -128,6 +129,31 @@ SCREEN_TOOLS = [
          "hour": {"type": "number"}, "date": {"type": "string", "description": "YYYY-MM-DD, a month or a season"},
          "now": _B, "season": _B, "weather": _B, "theme": {"type": "string", "enum": ["light", "dark", "system"]},
          "dock": {"type": "string", "enum": ["open", "closed"]}}}},
+    {"name": "simulate",
+     "description": "Run a sequence of operation as a simulation on the graph, step by step (the Sequences page in "
+                    "Simulate). Use it for \"run a simulation\", \"simulate the sequence\", \"show me how it works\", "
+                    "\"play the sequence for this VAV\". `of`: the unit or the sequence in the person's words (VAV "
+                    "1-2-81, AHU-2, chilled water plant); empty for the unit or sequence on screen. `step`: go to that "
+                    "step (from 1) and stay there. `stop`: pause it. The result lists what each step says: tell the "
+                    "person in a sentence or two what they are watching. On a unit's 3D view (Equipments, plant), "
+                    "set_view play runs that view's own simulated values instead.",
+     "input_schema": {"type": "object", "properties": {
+         "of": {"type": "string", "description": "A unit or a sequence, in the person's words"},
+         "step": {"type": "integer"}, "stop": _B}}},
+    {"name": "fill_form",
+     "description": "Type what the person dictates into the fields of the page on screen, as they would: \"let's add "
+                    "a new building, the name is Lakeside Clinic, the address is 12 Main Street\" -> navigate "
+                    "page=setup, then fill_form with both fields. Each field is named by its label or the grey hint in "
+                    "it (Building name, Address, Who said it, Phrase...); a choice list takes one of its options. "
+                    "Several fields in one call. It only types: the person checks and presses the button. `press`: a "
+                    "button's words (Start, Save, Add), ONLY when the person asks for it to be pressed. When a field "
+                    "is not found, the result lists the fields the page has.",
+     "input_schema": {"type": "object", "properties": {
+         "fields": {"type": "array", "items": {"type": "object", "properties": {
+             "field": {"type": "string", "description": "The field's label or hint, in the person's words"},
+             "value": {"type": "string"}}, "required": ["field", "value"]}},
+         "press": {"type": "string", "description": "A button to press after, only when the person asked"}},
+         "required": ["fields"]}},
     {"name": "open_document",
      "description": "Open a project document (by file name or words of its title), at a page when given.",
      "input_schema": {"type": "object", "properties": {"file": _T, "page": {"type": "integer"},
@@ -286,6 +312,13 @@ COVERAGE = {
     "sequences: open the page": ("navigate", {"page": "sequences"}),
     "sequences: read / simulate": ("navigate", {"page": "sequences", "filter": "simulate"}),
     "sequences: pick a sequence": ("navigate", {"page": "sequences", "filter": "air handler"}),
+    "setup: your own building's name and address (typed by voice)":
+        ("fill_form", {"fields": [{"field": "Building name", "value": "Lakeside Clinic"},
+                                  {"field": "Address", "value": "12 Main Street"}]}),
+    "any page: a form's fields (dictated)": ("fill_form", {"fields": [{"field": "Who said it", "value": "J. Smith"}]}),
+    "sequences: simulate (play)": ("simulate", {"of": "VAV 1-2-81"}),
+    "sequences: simulate pause": ("simulate", {"stop": True}),
+    "sequences: simulate a step": ("simulate", {"step": 3}),
     "cost: open the page": ("navigate", {"page": "cost"}),
     "cost: all / failed calls": ("navigate", {"page": "cost", "filter": "failed"}),
     "cost: search the calls": ("navigate", {"page": "cost", "search": "sequence_read"}),
@@ -352,6 +385,8 @@ def screen_action(name: str, args: dict, tools=None, km=None) -> dict:
         return {"error": f"no page {args.get('page')}; pages: {', '.join(PAGES)}"}
     if name == "show_floor" and not args.get("floor"):
         return {"error": "which floor?"}
+    if name == "fill_form" and not [f for f in args.get("fields") or [] if isinstance(f, dict) and f.get("field")]:
+        return {"error": "which field, and what goes in it?"}
     resolved = {}
     if name == "open_source" and not args.get("ref") and not args.get("close"):
         return {"error": "what should I show the source of?"}

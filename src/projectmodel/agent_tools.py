@@ -123,6 +123,7 @@ class GraphTools:
         self.control_edges = [e for e in self.live_edges if e["rel"] in CONTROL_RELATIONS]
         self.edge_by_key = {(e["src"], e["rel"], e["dst"]): e for e in store.edges(project)}
         self._docs = docs
+        self._seq_resolver = None  # sequences.Resolver for the project's sequences document, built on first use
         self._roles: dict[str, tuple[dict, list]] = {}
         self._shacl: dict | None = None
         self.issued: dict[str, dict] = {}   # every citation a tool returned in this session, with what it shows
@@ -445,6 +446,7 @@ class GraphTools:
                 entry["issues"] = [{"cite": self._issue(i["id"], kind="issue", text=i["text"], src=i.get("src")),
                                     "kind": i["kind"], "text": i["text"][:260], "by": i["by"]} for i in s.issues]
             seqs.append(entry)
+        seqs += self._method_sequences(eq)
         if section:
             rels = [r for r in rels if r.get("section") == section]
         out = {"unit": {"id": eq.id, "name": eq.label}, "sequences": seqs,
@@ -459,6 +461,75 @@ class GraphTools:
             out["relations_read_by"] = sorted({r["read_by"] for r in rels if r.get("read_by")})
             out["relations_note"] = "Proposed until a person confirms the logic: read by a model from the sections cited."
         return out
+
+    def _method_sequences(self, eq: TreeNode) -> list[dict]:
+        """The sequences of the project's own sequences document (data/documents/<site>/sequences.yaml, what the
+        Sequences page reads and simulates) that cover this unit: written on it (it is bound in the sequence), or on a
+        unit of the same class (the document's scope says it applies to every one). Each with its text, intended
+        values, what the graph is missing for it, and the simulation's steps in order."""
+        from . import sequences as sq
+        try:
+            doc = sq.load_document(self.project.split("/")[0])
+        except Exception:  # noqa: BLE001 - a broken document must not break the agent's other answers
+            return []
+        if not doc:
+            return []
+        name = sq.document_path(self.project.split("/")[0]).name
+        src = f"src:{name}"
+        self._issue(src, kind="page", file=name)
+        mine, related = [], []
+        for seq in doc.get("sequences") or []:
+            bind = dict(seq.get("bind") or {})
+            if not bind:
+                continue
+            main_alias, main_id = next(iter(bind.items()))  # the first unit bound is the one the sequence is about
+            main = self.tree.by_id.get(main_id)
+            shown_on = None
+            if main_id == eq.id:
+                how = "written for this unit"
+            elif main is not None and eq.cls and main.cls == eq.cls and eq.kind == "equipment":
+                how, shown_on = f"applies to every {eq.cls}; written on {main.label}", main.label
+                bind[main_alias] = eq.id  # check what it needs on this unit, not on the one it was written on
+            elif eq.id in bind.values():
+                cite = self._issue(f"seq:{seq['id']}", kind="sequence", label=seq.get("title"), file=name)
+                related.append({"cite": cite, "title": seq.get("title"), "applies_to_unit": False,
+                                "how": f"mentions this unit; written for {main.label if main else main_id}",
+                                "scope": seq.get("scope", ""), "source": src})
+                continue
+            else:
+                continue
+            text = ["".join(g["t"] for g in sq.parse_text(p)) for p in seq.get("text") or []]
+            gaps = []
+            try:
+                if self._seq_resolver is None:
+                    self._seq_resolver = sq.Resolver(self.store, self.km, self.project)
+                expect = seq.get("expect") or {}
+                for ref in sq._refs(seq):
+                    r = self._seq_resolver.resolve(ref, bind, expect)
+                    if r["status"] == "gap":
+                        gaps.append(r["label"])
+                    elif r["status"] == "conflict":
+                        gaps.append(f"{ref}: the graph classes it differently from the {r['expected']} the sequence "
+                                    "implies")
+            except Exception:  # noqa: BLE001 - findings are extra; the text and steps still answer
+                pass
+            cite = self._issue(f"seq:{seq['id']}", kind="sequence", label=seq.get("title"), file=name)
+            entry = {"cite": cite, "title": seq.get("title"), "applies_to_unit": True, "how": how,
+                     "scope": seq.get("scope", ""), "source": src, "document": doc.get("document", ""),
+                     "document_status": doc.get("status", ""), "revision": doc.get("revision"),
+                     "text": text, "values": {k.split(".")[-1].replace("_", " "): v
+                                              for k, v in (seq.get("values") or {}).items()},
+                     "loops": [lp.get("name") for lp in seq.get("loops") or [] if lp.get("name")],
+                     "missing_in_graph": list(dict.fromkeys(gaps)),
+                     "simulation_steps": [" ".join(str(st.get("say", "")).split()) for st in seq.get("steps") or []
+                                          if st.get("say")],
+                     "simulate": "navigate page=sequences filter=simulate, then set_view play=true"}
+            if shown_on:
+                entry["shown_on"] = shown_on
+                entry["simulate"] = (f"the simulation runs on {shown_on}: navigate page=sequences filter=simulate, "
+                                     "then set_view play=true")
+            mine.append(entry)
+        return mine + related
 
     # tools: checks -------------------------------------------------------------------------------------------
 

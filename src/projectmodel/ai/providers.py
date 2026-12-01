@@ -68,15 +68,38 @@ def _status_error(model: Model, code: Any, message: str) -> ModelError:
     return ModelNotEnabled(text) if not_enabled(code, message) else ModelError(text)
 
 
+def _turn_start(messages: list[dict]) -> int:
+    """Index of the message that opened the current turn: the last user message that is a question, not tool
+    results. Everything before it belongs to turns already answered."""
+    for i in range(len(messages) - 1, -1, -1):
+        m = messages[i]
+        if m["role"] != "user":
+            continue
+        c = m["content"]
+        if not (isinstance(c, list) and c and all(isinstance(b, dict) and b.get("type") == "tool_result" for b in c)):
+            return i
+    return 0
+
+
+_THINKING = ("thinking", "redacted_thinking")
+
+
 def _clean(messages: list[dict]) -> list[dict]:
-    """Messages for Claude: without our private keys (`_gemini_*`, kept so Gemini gets its thought signatures back)
-    and without the empty text blocks a Gemini turn can leave (Claude refuses them)."""
+    """Messages for Claude: without our private keys (`_gemini_*`, kept so Gemini gets its thought signatures back),
+    without the empty text blocks a Gemini turn can leave (Claude refuses them), and without the thinking blocks of
+    turns already answered. A thinking block's signature is bound to the system prompt and tools it was made with;
+    ours change between turns (the memory, the project list, the tools of the project on screen), and Claude then
+    refuses the whole request ("Invalid signature in thinking block"). Earlier turns' thinking may be left out; the
+    current turn's must stay, so its tool calls keep their reasoning."""
     out = []
-    for m in messages:
+    start = _turn_start(messages)
+    for i, m in enumerate(messages):
         c = m["content"]
         if isinstance(c, list):
+            old = i < start
             c = [{k: v for k, v in b.items() if not k.startswith("_")} if isinstance(b, dict) else b for b in c
-                 if not (isinstance(b, dict) and b.get("type") == "text" and not b.get("text"))]
+                 if not (isinstance(b, dict) and b.get("type") == "text" and not b.get("text"))
+                 and not (old and isinstance(b, dict) and b.get("type") in _THINKING)]
             c = c or [{"type": "text", "text": "(no text)"}]
         out.append({**m, "content": c})
     return out

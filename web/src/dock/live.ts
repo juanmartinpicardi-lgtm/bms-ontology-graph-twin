@@ -13,7 +13,7 @@ import { get, send } from "../api/client";
 export type LiveMode = "call" | "push";
 export type LiveState = "connecting" | "listening" | "thinking" | "speaking" | "closed" | "error";
 type Endpoint = { region: string; url: string; model: string };
-type Config = { model: string; label: string; endpoints: Endpoint[]; token: string; expires_at: number; token_kind: string; system: string; prompt: string; tools: any[]; price: { in_per_m: number; out_per_m: number } };
+type Config = { model: string; label: string; endpoints: Endpoint[]; token: string; expires_at: number; token_kind: string; system: string; prompt: string; tools: any[]; voice?: string; language?: string; price: { in_per_m: number; out_per_m: number } };
 /** What was said, without anything from a code fence on (the model sometimes reads tool JSON out). */
 const spoken = (t: string) => t.split("```")[0].trim();
 
@@ -27,7 +27,7 @@ export type LiveHandlers = {
   tool: (name: string, args: any, turn: LiveTurn) => Promise<{ result: any; screenAt?: number }>;
 };
 
-const SCREEN = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_document", "open_source"]);
+const SCREEN = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "simulate", "fill_form", "open_document", "open_source"]);
 const IN_RATE = 16000;
 const OUT_RATE = 24000;
 const CHUNK_MS = 40;
@@ -130,7 +130,10 @@ export class LiveSession {
           : { automaticActivityDetection: { silenceDurationMs: 300, endOfSpeechSensitivity: "END_SENSITIVITY_HIGH" } };
         ws.send(JSON.stringify({ setup: {
           model: ep.model,
-          generationConfig: { responseModalities: ["AUDIO"] },
+          // one voice, always (ai/models.py LIVE_VOICE): without it Live picks one and it changed between sessions
+          generationConfig: { responseModalities: ["AUDIO"], speechConfig: {
+            voiceConfig: { prebuiltVoiceConfig: { voiceName: this.cfg!.voice ?? "Charon" } },
+            ...(this.cfg!.language ? { languageCode: this.cfg!.language } : {}) } },
           systemInstruction: { parts: [{ text: `${this.cfg!.system}\n\n# Context now\n${JSON.stringify(this.context())}` }] },
           tools: [{ functionDeclarations: this.cfg!.tools }],
           inputAudioTranscription: {},

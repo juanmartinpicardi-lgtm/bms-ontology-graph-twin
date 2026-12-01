@@ -289,10 +289,15 @@ def test_live_session_config(client):
     assert d["endpoints"][0]["model"] == "projects/test-project/locations/us/publishers/google/models/gemini-3.8-live"
     names = {t["name"] for t in d["tools"]}
     assert {"navigate", "propose_add", "ask_expert", "find_nodes"} <= names
-    assert "Edits" in d["system"]
-    # no project open: no proposals, no graph reads
+    # the project's own sequences, the simulation and dictated forms are the voice model's too
+    assert {"read_sequence", "simulate", "fill_form"} <= names
+    assert "Edits" in d["system"] and "Simulation" in d["system"] and "fill_form" in d["system"]
+    # one voice for every session (it changed between sessions when Live picked it)
+    assert d["voice"] == "Charon" and d["language"] == "en-US"
+    # no project open: no proposals, no graph reads; forms still (a new building has no project yet)
     names = {t["name"] for t in client.get("/api/agent/live").json()["tools"]}
-    assert "propose_add" not in names and "navigate" in names
+    assert "propose_add" not in names and "navigate" in names and "fill_form" in names
+    assert "read_sequence" not in names
 
 
 def test_voice_tool_route_and_proposals(client):

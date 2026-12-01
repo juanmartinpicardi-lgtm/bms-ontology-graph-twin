@@ -24,7 +24,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..ai.models import LIVE, LIVE_REGION_DEFAULT
+from ..ai.models import LIVE, LIVE_LANGUAGE, LIVE_REGION_DEFAULT, LIVE_VOICE
 from .chat import Agent, _summary
 
 OUT_RATE = 24000          # Live answers in 16-bit mono PCM at 24 kHz
@@ -102,6 +102,9 @@ async def _session(agent: Agent, pcm: bytes, rate: int, system: str, connect: Ca
     config = types.LiveConnectConfig(
         response_modalities=["AUDIO"],
         system_instruction=system,
+        speech_config=types.SpeechConfig(  # the same voice as the dock's calls (ai/models.py LIVE_VOICE)
+            voice_config=types.VoiceConfig(prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=LIVE_VOICE)),
+            language_code=LIVE_LANGUAGE),
         input_audio_transcription=types.AudioTranscriptionConfig(),
         output_audio_transcription=types.AudioTranscriptionConfig(),
         # Push-to-talk: the recording is one whole utterance, so the server does not listen for the end of speech.

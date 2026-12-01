@@ -19,7 +19,7 @@ import { LiveSession, type LiveMode, type LiveState } from "./live";
 import { AiAvatar, VoiceBars } from "../shell/AiMark";
 import "./dock.css";
 
-const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_document", "open_source", "undo"]);
+const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "simulate", "fill_form", "open_document", "open_source", "undo"]);
 
 /** A unit the person's words name: a tag (AHU-2, CH 1, VAV 1-2-14) or a kind (the AHU, a chiller), else "". */
 export function unitNamed(heard: string): string {
@@ -304,7 +304,7 @@ export function Dock({ project }: { project: string | null }) {
           await new Promise((res) => setTimeout(res, 50)); // the page publishes what it shows
           const sc = screenRef.current;
           const now = { page: sc.title, focus: sc.focus?.label, floor: sc.floor?.label, selection: sc.selection?.slice(0, 3).map((x) => x.label) };
-          return { result: r.ok ? { ok: true, on_screen: r.text, screen_now: now } : { error: r.error, screen_now: now }, screenAt: r.ok ? at : undefined };
+          return { result: r.ok ? { ok: true, on_screen: r.text, ...(r.detail !== undefined ? { detail: r.detail } : {}), screen_now: now } : { error: r.error, screen_now: now }, screenAt: r.ok ? at : undefined };
         }
         if (name === "ask_expert") {
           const answer = await askRef.current(String(args.question ?? turn.heard), { model: "opus", via: "voice" });
