@@ -1,0 +1,175 @@
+# Handbook: where things stand and how we work
+
+Written 1 Dec 2026, at a clean point. Every branch was merged, the worktrees and sessions were cleared, and main was
+deployed. Read this first when you pick the work up again, whether you're a person or an agent. It doesn't repeat
+the other docs. It says what they are for and keeps the things that until now lived only in conversations.
+
+## 1. The intent, in one paragraph
+
+**Graph Builder** turns the documents of a building project into a reviewed **knowledge graph**:
+- engineering-tool exports;
+- drawings, schedules and sequences;
+- submittals and BMS point lists.
+
+Each fact carries:
+- its source;
+- the method that produced it (`parsed | rule | llm | human`);
+- a confidence;
+- a status (`proposed | confirmed | rejected`).
+
+From the graph it builds what a controls contractor ships:
+- the point schedule and I/O plan;
+- the controllers to order;
+- a system test report;
+- a Niagara package;
+- graphics;
+- a Brick export.
+
+The knowledge model is the reusable asset and gets better with each project. The graph belongs to one project.
+Rules come before models. People decide what a model only proposes.
+
+| Question | Where |
+|---|---|
+| Goal, words, architecture, rules for agents | `CLAUDE.md` |
+| The workflow stage by stage, and AI per stage | `docs/plan-workflow-ai.md` |
+| The delivery wave D0–D12 and its decisions | `docs/plan-delivery.md` |
+| How the app looks | `docs/design-language.md` (+ screenshots in `docs/design-language/`) |
+| How to try each part | `docs/testing-guide.md` |
+| Accuracy per job | `docs/accuracy.md`, the Accuracy page |
+| Model cost | `docs/model-cost.md` |
+| Deploy | `docs/deploy_gcp.md` |
+| Specs per feature | `docs/spec-*.md` |
+| Open requirements | `docs/backlog.md`, and §4 below |
+
+## 2. What is built (as of 1 Dec 2026, main `339ce45`, live on Cloud Run)
+
+- **Phase 0.** All Phase 0 work is built on Alpha:
+  - the golden set and the blind exports;
+  - the Haystack adapter, the knowledge model v0 and the mapper;
+  - the scoring script, the review screen and the tree view.
+- **Waves 1–3 (W0–W12)** built the guided setup on real document sets: plans, schedules, sequences, submittals, BMS binding, calibration, spot checks, graphics, the agent and its tools, and the learning loop. W12 (tool adapters) waits for Niagara and CPO Studio access.
+- **Delivery wave (D0–D12, Q1, F1)** is built and merged. D11 (questions over an event log) waits for the twin-state layer. The wave covers:
+  - write-back on request only;
+  - cost per building;
+  - the equipment library;
+  - the point schedule and I/O plan;
+  - agent actions and voice;
+  - the memory layer;
+  - the full system test;
+  - the 3D and plant views;
+  - the Niagara output;
+  - change impact;
+  - sketches as input;
+  - the Outputs hub;
+  - the accuracy push to at least 85%;
+  - React + FastAPI on GCP.
+- **Since the wave:**
+  - UX rounds that restored the original design in React (PRs #73, #89, #90);
+  - voice and agent fixes (PR #91):
+    - voice fills forms;
+    - one male voice ("Charon");
+    - the agent reads each project's own sequences;
+    - "run a simulation" works;
+  - tag rules and units, and the Willow assessment (PR #92).
+
+## 3. How we work
+
+- **One coordinating session, many work sessions.**
+  - The coordinator splits the plan into packages. Each package runs in its own session and worktree, and ends in a PR.
+  - Every question for the user goes to the coordinator, never inside a work session.
+  - Work sessions message the coordinator when they are blocked. They don't merge on their own.
+- **Merge rule.** Merge when the full test suite passes and every job stays at or above the 85% accuracy floor. Where there is a recommended option, take it and say so. Ask only for decisions that are truly the user's.
+- **Deploy.**
+  - Every push to `main` deploys. The Cloud Build trigger `projectmodel-main` runs tests, then the image, then the Cloud Run service `graph-builder` in `us-central1`, behind IAP.
+  - After a merge, watch the build. Submit a build by hand only if the trigger is broken.
+- **Explain in plain words.**
+  - The user is the product owner, not a BMS engineer, so keep jargon out of answers. Keep visuals simple.
+  - When asked "where are we", give a short visual or table and a time estimate.
+- **Models.**
+  - Claude means Opus 5.5 only, on Vertex AI in our GCP project. Never a personal Anthropic key.
+  - Gemini stays for Live voice (`gemini-3.8-live`) and as the second family in votes.
+  - No cost limit while calls are billed to GCP, but cost is always logged and shown.
+- **Data rules.**
+  - Never tune rules or prompts on `liberty_boe`, which is held out. Run it only for headline counts, and don't open its questions, issues or facts.
+  - Keep Alpha as the demo set.
+  - Data flows from sources into the app. Write back to a source only when the user asks: show the change first, then log it.
+- **Separate work.** `docs/video/` is the user's own walkthrough script. Don't commit, edit or merge it into the app.
+
+## 4. Remaining backlog
+
+The items are in rough order of value. None is started.
+
+1. **Slash commands in the agent chat** (`backlog.md` item 17): `/help`, `/troubleshoot`, `/explain`, `/check`, `/review`. They are editable on the Memory and skills page, and run on existing skills. The spec questions are open.
+2. **Moat write-up on the Overview** (item 16). It covers our versions of Willow's three moat pieces:
+   - entity identification;
+   - connectors;
+   - the graph engine.
+
+   Settle the word clash with our "skills" first. Feed it from `docs/assessment-willow.md`.
+3. **Willow DTDL export**, only when a buyer asks. Also, from the assessment, borrow:
+   - assets and documents as first-class nodes;
+   - `substance` on feeds;
+   - function × kind on the Ontology page;
+   - scenario samples.
+4. **Hands-free voice call mode.** Push-to-talk works. Hands-free needs a browser token decision.
+5. **Known gaps** (`testing-guide.md` §4):
+   - W6 plans: room outlines, scanned sheets, zones, and schedules with an unknown layout.
+   - W8: the rules find no sequence headings on the real dev sets.
+   - W7: 2 wrong auto-binds when the BMS drops objects.
+   - W9: 153 Troop D points have no graphic anchor.
+   - W10 runs on demand only.
+   - W2's export doesn't run on every import.
+6. **Open decisions** (`plan-delivery.md` §7):
+   - Can we get 2–3 past projects with as-built exports as real answer keys?
+   - Who rates the 3D against the five D7 criteria?
+   - Niagara files need a Workbench check by a colleague.
+7. **Later phases** (`CLAUDE.md` §7):
+   - Niagara and CPO Studio adapters with merge on device ID;
+   - the twin-state layer, then D11;
+   - a live Niagara connector.
+
+## 5. Decisions worth remembering
+
+| Date | Decision |
+|---|---|
+| 8 Nov | Containment is `hasPart` only, never `feeds`. This caps Alpha feeds recall at 91.5% (23 of 270 ground-truth links are containment). |
+| 25 Nov | Two documents agreeing don't confirm a fact on their own. The expert accepts the group in one click. Only a calibrated confidence of 0.9 or more confirms without a person. |
+| 25 Nov | No AI cost limit while calls are billed to GCP. Cost is reported per job, per building and per question. |
+| 26 Nov | Measuring the readers is part of the review: a blind spot check on 5% of facts that would confirm on their own (at most 5 per kind). There is no separate answer-key page. |
+| 28 Nov | Accuracy floor of 85% per job, aiming for 100%. Move to React + FastAPI on GCP: Cloud Run, Cloud SQL, Cloud Storage, IAP, `us-central1`. Still no graph database. Write-back is allowed when the user asks. |
+| 28 Nov | Equipment-library evidence comes in this order: schedule, spec basis of design, submittal, BACnet vendor and model, nameplate photo, then a representative model. |
+| 29–30 Nov | D7 plant: keep the data. Troop D's air-cooled chillers stay, with no invented cooling tower. Judge the 3D on engineering, not looks. |
+| 30 Nov | The app is called **Graph Builder** everywhere the user sees a name. "Project Model" is only the codebase name. |
+| 1 Dec | Willow: don't migrate. Stay on Brick + REC. Add a DTDL export when a buyer asks. |
+| 1 Dec | Voice: one male voice, "Charon", in `en-US`, set on the server and in the browser. |
+
+## 6. Lessons learned
+
+These are mistakes we made once and shouldn't repeat.
+
+- **Design drift.** The React move (F1) shipped a light-first look with big radii, shadows and a new blue, because the brief didn't mention the design language. Every brief for UI work must point to `docs/design-language.md`. Check every UI change in dark and light, in the browser. When a value changes, change it on both sides: `tokens.css` and `THEME` in `shell.py`.
+- **Briefs carry the rules.** A work session knows only its brief. Every brief must say:
+  - the held-out rule;
+  - the design language;
+  - "questions go to the coordinator";
+  - where to stop: don't merge, message the coordinator.
+- **Agents in parallel can collide.** One subagent once wrote into another agent's worktree. Give each session its own worktree and its own files. Two writers never touch the same file.
+- **Don't archive a session with uncommitted work.** Archiving cleans its worktree, and with it any uncommitted files and local databases.
+- **Claude thinking blocks.** Their signatures are bound to the system prompt and tools, so drop the thinking of earlier, answered turns before resending (`ai/providers.py` `_clean`). Otherwise Vertex returns "Invalid signature in thinking block".
+- **zsh.** In zsh, `$P:u` uppercases `$P`, so write `${P}:us-central1`. Also, `grep --include` behaves differently in zsh, so use plain recursive grep.
+- **Vite from the preview tool** can fail with `EPERM getcwd`. Build `web/dist` and serve it from the API instead.
+- **Counts in reports.** Recount before writing a number into an assessment. Once we wrote "8 drop, 6 silent", and the real count was 9 and 7.
+- **Synthetic keys flatter.** Alpha repeats one VAV typical 138 times, and W7's scenarios are renamings of Troop D. Treat numbers from these as optimistic. Real answer keys from past projects are the fix (§4.6).
+
+## 7. Where things live
+
+| What | Where |
+|---|---|
+| Code | GitHub `juanmartinpicardi-lgtm/bms-ontology-graph-twin`, branch `main` |
+| Live app | Cloud Run `graph-builder`, `us-central1`, project `juan-martin-468414`, behind IAP |
+| Database and files | Cloud SQL `projectmodel-db`; bucket `juan-martin-468414-projectmodel-files` (`intake/`, `outputs/`) |
+| Raw document sets not in git | `data/raw/{msu_mbb,itd_d1_lab,troop_d,liberty_boe}` on the laptop, backed up to `gs://juan-martin-468414-projectmodel-files/backups/data-raw/` (checksums verified 1 Dec 2026). Restore with `gcloud storage rsync --recursive gs://…/backups/data-raw/<set> data/raw/<set>` |
+| Build and deploy | `infra/cloudbuild.yaml`; trigger `projectmodel-main`; GitHub connection `graph-builder-github` |
+| Knowledge model | `knowledge_model/` (classes, templates, name rules, shapes, units, I/O plan) |
+| Memory and skills | `knowledge/memory/`, `knowledge/skills/` |
+| Contractor conventions | `conventions/` |

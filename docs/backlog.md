@@ -1,6 +1,8 @@
 # Backlog — captured requirements
 
-Small requirements captured on 2026-11-26. **All 14 built on 2026-11-26** (branch `ui-backlog`, not yet committed); the status line under each item says where.
+Small requirements captured from the user. Items 1–15 are built and merged; the status line under each item says
+where. **Open: 16 and 17.** The full remaining backlog, including known gaps and open decisions, is in
+[`handbook.md`](handbook.md) §4.
 
 ## Captured 2026-11-26
 

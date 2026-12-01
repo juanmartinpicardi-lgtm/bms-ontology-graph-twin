@@ -1,23 +1,41 @@
 # Docs
 
-Companion documents referenced by `CLAUDE.md` go here:
+**Start with [`handbook.md`](handbook.md).** It covers where things stand, how we work, the remaining backlog,
+decisions and lessons learned.
 
-- `spec-project-model-v0.2.md` — *Spec – Project Model v0.2* (not yet added)
-- `prototype-datasets.md` — *Prototype datasets – Project Model* (not yet added)
-
-Feature specs (post Phase 0):
-
-- [`spec-tribal-knowledge.md`](spec-tribal-knowledge.md) — notes, per-contractor/site conventions, learning from review corrections
-- [`spec-equipment-3d.md`](spec-equipment-3d.md) — 3D equipment viewer with points placed via template slots, simulated live values
-- [`spec-submittals-workflow.md`](spec-submittals-workflow.md) — step 2: from submittals and floor plans to graph, sequences and graphics; architecture readiness per step
-- [`spec-ai-architecture.md`](spec-ai-architecture.md) — rules vs models vs people for every stage, models on our GCP (Vertex AI), provider layer, bake-off
-- [`spec-agent.md`](spec-agent.md) — the always-on agent: screen context, text and voice (Gemini Live), screen actions, simulations, charts and previews in the chat
-- [`voice-and-actions.md`](voice-and-actions.md) — D4 as built: screen actions with receipts and Undo, edit proposals with a Confirm card, push-to-talk and call mode on Gemini Live, the voice harness and its latency results
-- [`spec-memory-skills.md`](spec-memory-skills.md) — memory and skills: how engineers work, kept per scope, updated by a curator, approved by people (replaces tribal knowledge T3)
+The rules for the look of every screen are in [`design-language.md`](design-language.md).
 
 Plans:
 
-- [`plan-workflow-ai.md`](plan-workflow-ai.md) — every workflow stage today vs the ontology framework, what is missing, AI per stage, and the work packages to execute (draft for agreement). In plain words in the app: Overview → Roadmap
-- [`plan-delivery.md`](plan-delivery.md) — the delivery wave (D0 to D12): equipment library, point schedule and I/O plan, system tests, frontier 3D and plant view, voice and agent actions, memory layer, Niagara output, cost per building (draft for agreement)
-- [`testing-guide.md`](testing-guide.md) — how to try what waves 1–3 built: the app tour, one command per package with the numbers to expect, known gaps, decisions waiting
-- [`assessment-rules-vs-ai.md`](assessment-rules-vs-ai.md) — stress test of the guided setup against realistic variations from other firms and vendors; where AI is needed (document understanding) and where rules stay
+- [`plan-workflow-ai.md`](plan-workflow-ai.md): every workflow stage, what AI does at each, and the work packages (W0–W12).
+- [`plan-delivery.md`](plan-delivery.md): the delivery wave (D0–D12, Q1, F1) and its decisions.
+- [`backlog.md`](backlog.md): requirements captured from the user, with the status of each.
+
+Using and running the app:
+
+- [`testing-guide.md`](testing-guide.md): how to try each part, with known gaps.
+- [`web-app.md`](web-app.md): the React front end and FastAPI.
+- [`deploy_gcp.md`](deploy_gcp.md): Cloud Run, Cloud SQL, IAP and the deploy trigger.
+- [`viewer-commands.md`](viewer-commands.md) and [`voice-and-actions.md`](voice-and-actions.md): how the agent drives the screen, and voice.
+- [`accuracy.md`](accuracy.md) and [`model-cost.md`](model-cost.md): accuracy per job, and model cost.
+
+Data:
+
+- [`real-document-sets.md`](real-document-sets.md): the real document sets (dev sets and the held-out set).
+- [`reference/`](reference/): target images and notes on submittal test sets.
+
+Specs:
+
+- [`spec-ai-architecture.md`](spec-ai-architecture.md): rules vs models vs people per stage, and models on Vertex AI.
+- [`spec-agent.md`](spec-agent.md): the always-on agent (screen context, text and voice, screen actions, simulations).
+- [`spec-memory-skills.md`](spec-memory-skills.md) and [`spec-tribal-knowledge.md`](spec-tribal-knowledge.md): memory, skills and conventions.
+- [`spec-submittals-workflow.md`](spec-submittals-workflow.md): from submittals and floor plans to the graph.
+- [`spec-equipment-3d.md`](spec-equipment-3d.md) and [`spec-plant-view.md`](spec-plant-view.md): the 3D and plant views.
+- [`sketches.md`](sketches.md): sketches, single lines and risers as input.
+
+Assessments:
+
+- [`assessment-rules-vs-ai.md`](assessment-rules-vs-ai.md): where rules hold and where AI is needed.
+- [`assessment-willow.md`](assessment-willow.md): Willow's ontology vs ours. Verdict: stay on Brick + REC.
+
+`video/` holds the user's own walkthrough script. It is separate work and not part of the app.
