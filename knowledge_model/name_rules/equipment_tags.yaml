@@ -1,14 +1,18 @@
 # Equipment tag rules: how to recognise an equipment tag on a drawing, schedule or BMS name, and what it means.
 #
 # Used by the document intake (src/projectmodel/intake). A tag is a prefix, an optional separator and a number,
-# with an optional letter suffix: VAVE07, VAVE-07, CH-1A, CH01a, EF-LAB1, AHU-1.
-# `normal` is how two spellings of one tag are compared: prefix in upper case, number without leading zeros,
-# suffix in upper case. VAVE07, VAVE-07 and VAVE 7 are the same unit.
+# with an optional letter suffix: VAVE07, VAVE-07, CH-1A, CH01a, EF-LAB1, AHU-1. The number may carry a floor:
+# FC-1.16 is fan coil 16 on level 1, HWP-1.2 pump 2 of pair 1.
+# `normal` is how two spellings of one tag are compared: prefix in upper case, number without leading zeros (each
+# part of a dotted number), suffix in upper case. VAVE07, VAVE-07 and VAVE 7 are the same unit; FC-1.16 is FC1.16.
 #
 #   class     Brick class proposed for the tag alone (before a schedule says more)
 #   family    groups tags that share one schedule and one sequence
 #   terminal  true for units that serve a room (the room is found from the thermostat on the plan)
 #   ambiguous a note when the prefix alone does not settle the class; the intake then asks the schedule
+#   strict    one-letter prefix: only with a separator or two digits
+#   dotted    only with a dotted number (FC-1.16): the prefix alone means something else on other jobs
+#   dash      only with a dash (SS-1): written solid, the letters mean something else (SS304 stainless steel)
 #
 # Longer prefixes are tried first (FVAV before VAV).
 
@@ -35,21 +39,54 @@ prefixes:
     class: FCU
     family: fcu
     terminal: true
+  FC:
+    class: FCU
+    family: fcu
+    terminal: true
+    dotted: true          # FC-1.16 (MSU); a plain FC-1 is an MS/TP trunk on Metasys jobs (Troop D), not a fan coil
   AHU:
     class: AHU
     family: ahu
   RTU:
     class: AHU
     family: ahu
+  DOAS:
+    class: AHU
+    family: ahu
+    note: "dedicated outdoor air unit: Brick's DOAS class is not in the subset, AHU is its parent"
+  MAU:
+    class: AHU
+    family: ahu
+    note: "make-up air unit: an outdoor-air AHU"
+  ERV:
+    class: AHU
+    family: ahu
+    note: "energy recovery ventilator: ducted, with supply and exhaust fans, so drawn and sequenced as an AHU"
+  AC:
+    class: AHU
+    family: ahu
+    dash: true            # AC-1 only: AC120 and the like are voltages
+    note: "ducted air-conditioning unit (MSU AC-1); a schedule can say it is a split system instead"
   CH:
     class: Chiller
     family: chiller
   CWP:
     class: Chilled_Water_Pump
     family: pump
+  CHWP:
+    class: Chilled_Water_Pump
+    family: pump
   HWP:
     class: Hot_Water_Pump
     family: pump
+  GWP:
+    class: Pump
+    family: pump
+    note: "geothermal (ground-loop) water pump"
+  VFD:
+    class: Variable_Frequency_Drive
+    family: vfd
+    note: "a drive shown as its own unit (Troop D VFD01, VFD02 on the condenser pumps)"
   B:
     class: Boiler
     family: boiler
@@ -61,6 +98,11 @@ prefixes:
     class: HVAC_Equipment
     family: split
     note: "ductless mini-split: no Brick class"
+  SS:
+    class: HVAC_Equipment
+    family: split
+    dash: true            # SS-1 only: SS304 is stainless steel
+    note: "split system (MSU SS-1, SS-2: data-closet evaporators with outdoor condensers): no Brick class"
   UH:
     class: Unit_Heater
     family: uh

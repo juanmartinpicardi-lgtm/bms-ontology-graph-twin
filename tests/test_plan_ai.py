@@ -246,14 +246,29 @@ def test_refine_asks_once_per_sheet_logs_the_call_and_the_cost(tmp_path):
 
 
 def test_a_tag_only_the_model_placed_reaches_the_schedules_check():
-    """FC-1.16 (a dotted number the knowledge model's tag patterns don't read yet) placed by the model: the schedules
-    step keeps it as a unit drawn on the plans with no class, instead of crashing."""
-    from projectmodel.intake import schedules
-    p = {"id": "place:FC1.16", "kind": "placement", "data": {"tag": "FC-1.16", "normal": "FC1.16"},
+    """A tag the knowledge model's tag patterns don't read (QX-1.16, no such prefix) placed by the model: the
+    schedules step keeps it as a unit drawn on the plans with no class, instead of crashing."""
+    from projectmodel.intake import schedules, tags
+    assert tags.parse("QX-1.16") is None
+    p = {"id": "place:QX1.16", "kind": "placement", "data": {"tag": "QX-1.16", "normal": "QX1.16"},
          "src": {"file": NAME, "page": 0}}
-    out = schedules._checks([], {"FC1.16": p}, lambda m: None)
+    out = schedules._checks([], {"QX1.16": p}, lambda m: None)
     unit = next(f for f in out if f["kind"] == "equipment")
-    assert unit["data"]["tag"] == "FC-1.16" and unit["data"]["class"] is None
+    assert unit["data"]["tag"] == "QX-1.16" and unit["data"]["class"] is None
+
+
+def test_new_tag_rules_read_msu_and_troop_d_tags():
+    """Floor-dotted numbers (FC-1.16, HWP-1.2) and the MSU and Troop D prefixes; FC only dotted (a plain FC-1 is a
+    Metasys trunk on Troop D), SS and AC only with a dash (SS304 is stainless steel)."""
+    from projectmodel.intake import tags
+    got = {t: (p.normal, p.family) if (p := tags.parse(t)) else None for t in
+           ["FC-1.16", "FC-1.01", "HWP-1.2", "CHWP-2.1", "GWP-1.1", "ERV-3", "MAU-1", "DOAS-1", "AC-1", "SS-2", "VFD01",
+            "FC-1", "SS304", "AC120", "VAVE07", "B01"]}
+    assert got == {"FC-1.16": ("FC1.16", "fcu"), "FC-1.01": ("FC1.1", "fcu"), "HWP-1.2": ("HWP1.2", "pump"),
+                   "CHWP-2.1": ("CHWP2.1", "pump"), "GWP-1.1": ("GWP1.1", "pump"), "ERV-3": ("ERV3", "ahu"),
+                   "MAU-1": ("MAU1", "ahu"), "DOAS-1": ("DOAS1", "ahu"), "AC-1": ("AC1", "ahu"),
+                   "SS-2": ("SS2", "split"), "VFD01": ("VFD1", "vfd"), "FC-1": None, "SS304": None, "AC120": None,
+                   "VAVE07": ("VAVE7", "vav"), "B01": ("B1", "boiler")}
 
 
 def test_merge_asks_when_the_model_reads_another_name():
