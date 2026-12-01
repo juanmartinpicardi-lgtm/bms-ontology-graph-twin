@@ -108,8 +108,11 @@ drive it, so each control is shown once. It announces `viewer: "sequences"`.
 |---|---|---|
 | `set_sequence` | `id`: a sequence id | Opens that sequence, as a click on its chip |
 | `set_mode` | `mode`: read or sim | Reads the text with its links, or simulates it on the graph |
+| `play` | none | Simulates the sequence on screen from the start (or where it was paused); returns what each step says |
+| `pause` | none | Pauses the simulation |
+| `seek` | `step`: 1 to the number of steps | Jumps the simulation to that step and stops there |
 
-Its state: `{ sequence, mode, step, selected }`. It also takes `{ pm: "data", data: { seq, mode } }` (ViewerFrame).
+Its state: `{ sequence, mode, step, steps, playing, selected }`. The agent's `simulate` tool drives these. It also takes `{ pm: "data", data: { seq, mode } }` (ViewerFrame).
 
 ## State
 

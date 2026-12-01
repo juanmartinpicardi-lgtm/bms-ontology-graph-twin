@@ -18,6 +18,7 @@ export type ActionReceipt = {
   at: number;            // Date.now() when the screen changed
   undone?: boolean;
   latency_ms?: number;   // voice: from the end of speech to the screen changed
+  detail?: unknown;      // what the agent is told besides the receipt (a simulation's steps, a form's fields)
 };
 
 type Undo = { path?: string; viewer?: { win: Window; viewer: string; n: number }; theme?: ThemePref; dock?: boolean };
@@ -142,6 +143,100 @@ function pageChip(label: string): string | null {
   return hit ? ((hit.firstChild?.textContent ?? "").trim() || (hit.textContent ?? "").trim()) : null;
 }
 
+// forms: a dictated value typed into the field a person would (fill_form) ----------------------------------------------
+
+type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length > 1);
+
+/** The fields of the page on screen with the words a person would call them by: label, hint, aria-label, name. */
+function formFields(): { el: Field; name: string }[] {
+  const root = document.querySelector(".page") ?? document.querySelector("main") ?? document.body;
+  const out: { el: Field; name: string }[] = [];
+  for (const el of root.querySelectorAll<Field>("input, textarea, select")) {
+    if (el instanceof HTMLInputElement && ["hidden", "file", "checkbox", "radio", "button", "submit"].includes(el.type)) continue;
+    if (el.disabled || el.closest(".dock")) continue;
+    const label = el.closest("label")?.childNodes[0]?.textContent ?? (el.id ? document.querySelector(`label[for="${el.id}"]`)?.textContent : "") ?? "";
+    const name = [label, el.getAttribute("aria-label"), "placeholder" in el ? el.placeholder : "", el.name].filter(Boolean).join(" · ").trim();
+    if (name) out.push({ el, name });
+  }
+  return out;
+}
+
+/** A field's name as a person says it: its label or hint, without the hint's aside ("Address (you can find…)"). */
+const fieldName = (name: string) => name.split(" · ")[0].replace(/\s*\(.*\)\s*$/, "").trim();
+
+function bestField(fields: { el: Field; name: string }[], want: string) {
+  const w = words(want);
+  const score = (n: string) => {
+    const have = words(n);
+    return w.filter((x) => have.some((h) => h.startsWith(x) || x.startsWith(h))).length / Math.max(1, w.length);
+  };
+  const ranked = fields.map((f) => ({ f, s: score(f.name) })).sort((a, b) => b.s - a.s);
+  return ranked[0] && ranked[0].s >= 0.5 ? ranked[0].f : null;
+}
+
+function typeInto(el: Field, value: string): string {
+  if (el instanceof HTMLSelectElement) {
+    const v = value.toLowerCase();
+    const opt = [...el.options].find((o) => o.text.toLowerCase() === v || o.value.toLowerCase() === v)
+      ?? [...el.options].find((o) => o.text.toLowerCase().includes(v) || v.includes(o.text.toLowerCase()) && o.text.trim());
+    if (!opt) throw new Error(`“${value}” is not one of the choices: ${[...el.options].map((o) => o.text).filter(Boolean).slice(0, 12).join(", ")}`);
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(el, opt.value);
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    return opt.text;
+  }
+  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(el, value);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  el.dispatchEvent(new Event("change", { bubbles: true }));
+  return value;
+}
+
+function pressButton(label: string): string {
+  const root = document.querySelector(".page") ?? document.querySelector("main") ?? document.body;
+  const w = words(label).join(" ");
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>("button")].filter((b) => !b.closest(".dock"));
+  const text = (b: HTMLButtonElement) => words(b.textContent ?? b.title ?? "").join(" ");
+  const hit = buttons.find((b) => text(b) === w) ?? buttons.find((b) => text(b).startsWith(w)) ?? buttons.find((b) => w && text(b).includes(w));
+  if (!hit) throw new Error(`no button “${label}” on this page`);
+  if (hit.disabled) throw new Error(`“${(hit.textContent ?? label).trim()}” cannot be pressed yet: a field it needs is empty`);
+  hit.click();
+  return (hit.textContent ?? label).trim();
+}
+
+// sequences: the simulation (simulate) ----------------------------------------------------------------------------------
+
+type SeqList = { kind: string; why?: string; sequences?: { id: string; title: string; scope: string; nodes: { id: string; label: string }[] }[] };
+
+/** The sequence the person means: by its title or a unit it covers (in their words), else the unit on screen. */
+async function pickSequence(ctx: Ctx, of: string): Promise<{ id: string; title: string }> {
+  const d = await get<SeqList>(`${pp(ctx.project!)}/sequences`);
+  if (d.kind !== "document" || !d.sequences?.length)
+    throw new Error(d.why ?? "this building's sequences were read from its documents: they have no simulation yet");
+  const seqs = d.sequences;
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const q = norm(of);
+  if (q) {
+    const byTitle = seqs.find((s) => norm(s.title).includes(q) || q.includes(norm(s.title)));
+    if (byTitle) return byTitle;
+    // a unit: the sequence written for its kind (VAV 1-2-81 -> VAV zone control, not the AHU's that mentions it),
+    // else one that names it
+    const kind = of.toLowerCase().match(/\b(vav|ahu|air handl\w*|chill\w*|boil\w*|hot water|chilled water|pump|tower)/)?.[1];
+    const about = kind ? (kind === "ahu" || kind.startsWith("air handl") ? "air handler" : kind.startsWith("chill") ? "chill" : kind.startsWith("boil") ? "hot water" : kind) : "";
+    const named = seqs.filter((s) => s.nodes.some((n) => norm(n.label) === q || norm(n.label).endsWith(q)));
+    const byKind = about && (named.find((s) => s.title.toLowerCase().includes(about)) ?? seqs.find((s) => `${s.title} ${s.scope}`.toLowerCase().includes(about)));
+    if (byKind) return byKind;
+    if (named.length) return named[0];
+    throw new Error(`no sequence for “${of}”; there are: ${seqs.map((s) => s.title).join("; ")}`);
+  }
+  const qs = new URLSearchParams(ctx.path().split("?")[1] ?? "");
+  const open = qs.get("seq") && seqs.find((s) => s.id === qs.get("seq"));
+  if (open) return open;
+  const focus = ctx.screen().focus;
+  const mine = focus && seqs.find((s) => s.nodes.some((n) => n.id === focus.id));
+  return mine || seqs[0];
+}
+
 // viewers ----------------------------------------------------------------------------------------------------------
 
 /** The system test (D6) whose title best matches the words, for the unit or plant on screen, with its playback. */
@@ -199,6 +294,12 @@ function viewSteps(viewer: string, a: Record<string, any>): [string, Record<stri
     delete t.theme; delete t.dock; delete t.target;
     return Object.keys(t).length ? [["set_view", t]] : [];
   }
+  if (viewer === "sequences") { // "play" on the Sequences page: the sequence's simulation, as `simulate` runs it
+    if (a.play === false) return [["pause", {}]];
+    if (a.seek_step !== undefined) return [["seek", { step: a.seek_step }]];
+    if (a.play || a.speed !== undefined) return [["set_mode", { mode: "sim" }], ["play", {}]];
+    throw new Error("the sequences view only plays, pauses and moves to a step (simulate)");
+  }
   const out: [string, Record<string, unknown>][] = [];
   const sv: Record<string, unknown> = {};
   if (a.preset) sv.view = a.preset === "reset" ? "hero" : a.preset;
@@ -236,6 +337,7 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
     return false;
   };
   let text = "";
+  let detail: unknown;
   try {
     switch (tool) {
       case "navigate": {
@@ -377,6 +479,11 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
           if (!/\/twin(\?|$)/.test(ctx.path())) nav = go(pagePath("twin", ctx.project));
         }
         delete rest.target;
+        if (!nav && rest.play && /\/sequences(\?|$)/.test(ctx.path())) { // the page's Read/Simulate switch follows
+          const [p, q] = ctx.path().split("?");
+          const qs = new URLSearchParams(q ?? "");
+          if (qs.get("mode") !== "sim") { qs.set("mode", "sim"); go(`${p}?${qs}`); }
+        }
         const v = await viewerAfter(nav, since);
         if (rest.test !== undefined) { // a system test (D6) played on the view, found by its spoken name
           const test = String(rest.test);
@@ -391,6 +498,62 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         const steps = viewSteps(v.viewer, rest);
         await run(v, steps, undo);
         text = [text, describeView(rest)].filter(Boolean).join(" · ");
+        break;
+      }
+      case "simulate": {
+        if (!ctx.project) throw new Error("open a project first");
+        const onPage = /\/sequences(\?|$)/.test(ctx.path());
+        if (args.stop || args.step !== undefined) { // pause or go to a step of the simulation on screen
+          if (!onPage) throw new Error("no simulation is on screen: ask to run one first");
+          const v = await viewerAfter(false, 0, "sequences");
+          if (args.stop) {
+            const [r] = await run(v, [["pause", {}]], undo);
+            text = `Paused at step ${r.result?.step} of ${r.result?.of}`;
+          } else {
+            const [r] = await run(v, [["seek", { step: Number(args.step) }]], undo);
+            text = `Step ${r.result?.step} of ${r.result?.of}`;
+            detail = { says: r.result?.says };
+          }
+          break;
+        }
+        const s = await pickSequence(ctx, String(args.of ?? ""));
+        const since = performance.now();
+        const qs = new URLSearchParams(onPage ? ctx.path().split("?")[1] ?? "" : "");
+        qs.set("seq", s.id);
+        qs.set("mode", "sim");
+        const nav = go(`${projectPath(ctx.project, "sequences")}?${qs}`);
+        const v = await viewerAfter(nav && !onPage, since, "sequences");
+        // the page's chips drive the view; on a fresh page it opened on them already: these make sure, then play
+        const [, , r] = await run(v, [["set_sequence", { id: s.id }], ["set_mode", { mode: "sim" }], ["play", {}]], undo);
+        const steps: string[] = r.result?.steps ?? [];
+        text = `Simulating ${s.title} · ${steps.length} steps`;
+        detail = { sequence: s.title, steps, note: "It plays on screen now, one step every few seconds." };
+        break;
+      }
+      case "fill_form": {
+        const want = (args.fields ?? []) as { field: string; value: string }[];
+        if (!want.length) throw new Error("which field, and what goes in it?");
+        // a page just opened by navigate may still be loading its form: wait for it (up to 4 s)
+        let fields = formFields();
+        for (let k = 0; k < 40 && !fields.some((f) => bestField([f], String(want[0].field))); k++) {
+          await sleep(100);
+          fields = formFields();
+        }
+        if (!fields.length) throw new Error("this page has no field to type into");
+        const filled: string[] = [], missed: string[] = [];
+        for (const { field, value } of want) {
+          const f = bestField(fields, String(field));
+          if (!f) { missed.push(String(field)); continue; }
+          const put = typeInto(f.el, String(value ?? ""));
+          filled.push(`${fieldName(f.name)}: ${put}`);
+        }
+        if (!filled.length) throw new Error(`no field like ${missed.map((m) => `“${m}”`).join(", ")}; the page has: ${fields.map((f) => fieldName(f.name)).join("; ")}`);
+        text = `Typed ${filled.join(" · ")}`;
+        if (args.press) {
+          await sleep(60); // React enables the button once the fields are in
+          text += ` · pressed ${pressButton(String(args.press))}`;
+        }
+        detail = { filled, ...(missed.length ? { not_found: missed, fields_here: fields.map((f) => fieldName(f.name)) } : {}) };
         break;
       }
       case "open_document": {
@@ -440,7 +603,7 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         throw new Error(`unknown screen action ${tool}`);
     }
     if (tool !== "undo") undos.push({ id, undo });
-    return { id, tool, args, ok: true, text, ms: Math.round(performance.now() - t0), at: Date.now() };
+    return { id, tool, args, ok: true, text, ms: Math.round(performance.now() - t0), at: Date.now(), ...(detail !== undefined ? { detail } : {}) };
   } catch (e) {
     if (undo.path) ctx.navigate(undo.path); // a half-done action goes back to where it started
     return { id, tool, args, ok: false, text: "", error: (e as Error).message, ms: Math.round(performance.now() - t0), at: Date.now() };

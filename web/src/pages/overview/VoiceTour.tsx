@@ -97,6 +97,19 @@ const RESET: Record<Scene, Act[]> = {
 type Turn = { step: number; said: string; reply: string; receipts: Receipt[]; done: boolean };
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// Read aloud in one voice, every time: a calm male English voice when the browser has one (the agent's own voice,
+// Gemini Live's Charon, cannot be used here), the same one for every reply rather than whatever the browser picks.
+const MALE = ["Daniel", "Google UK English Male", "Microsoft Guy", "Microsoft Ryan", "Arthur", "Aaron", "Alex", "Fred", "Tom"];
+let picked: SpeechSynthesisVoice | null | undefined;
+function tourVoice(): SpeechSynthesisVoice | null {
+  if (picked !== undefined) return picked;
+  const all = speechSynthesis.getVoices();
+  if (!all.length) return null; // not loaded yet: try again on the next reply
+  const en = all.filter((v) => v.lang.startsWith("en"));
+  picked = MALE.map((n) => en.find((v) => v.name.startsWith(n))).find(Boolean) ?? en.find((v) => /male/i.test(v.name) && !/female/i.test(v.name)) ?? en[0] ?? null;
+  return picked;
+}
+
 export function VoiceTour() {
   const { theme } = useApp();
   const [scene, setScene] = useState<Scene>("twin");
@@ -172,7 +185,10 @@ export function VoiceTour() {
     setTurns((t) => t.map((x, i) => (i === t.length - 1 ? { ...x, receipts } : x)));
     if (live.current.aloud && "speechSynthesis" in window) {
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(reply); u.rate = Math.min(2, live.current.speed); speechSynthesis.speak(u);
+      const u = new SpeechSynthesisUtterance(reply); u.rate = Math.min(2, live.current.speed);
+      const v = tourVoice();
+      if (v) { u.voice = v; u.lang = v.lang; }
+      speechSynthesis.speak(u);
     }
     const chunks = reply.split(" ");
     for (let w = 1; w <= chunks.length && !gone(); w++) {

@@ -27,7 +27,7 @@ from pydantic import BaseModel, Field
 from .. import proposals as pr
 from ..agent import actions
 from ..agent_tools import TOOLS, MEMORY_TOOLS
-from ..ai.models import LIVE, LIVE_REGION_DEFAULT, LIVE_REGION_FALLBACK
+from ..ai.models import LIVE, LIVE_LANGUAGE, LIVE_REGION_DEFAULT, LIVE_REGION_FALLBACK, LIVE_VOICE
 from ..ai.prompts import load_prompt
 from ..db.store import Store
 from ..projects import list_projects
@@ -37,7 +37,9 @@ from .deps import changed, graph_tools, knowledge_model, project_id, require_pro
 router = APIRouter(tags=["agent actions"])
 
 LIVE_TOKEN_TTL_S = int(os.environ.get("PM_LIVE_TOKEN_TTL_S", "900"))
-VOICE_READ_TOOLS = ("find_nodes", "describe", "upstream", "downstream", "behaviour")  # lookups the voice model may do
+# lookups the voice model may do itself (read_sequence: "what is the sequence of this VAV?" is this project's own
+# sequence, read from its documents, not a general answer)
+VOICE_READ_TOOLS = ("find_nodes", "describe", "upstream", "downstream", "behaviour", "read_sequence")
 _token_cache: dict = {}
 _token_lock = threading.Lock()
 
@@ -113,7 +115,7 @@ def live(request: Request, project: str | None = None, user: User = Depends(curr
                            "model": f"projects/{r.config.project}/locations/{g}/publishers/google/models/{LIVE.id}"}
                           for g in regions],
             "token": tok["token"], "expires_at": tok["expires_at"], "token_kind": tok["kind"],
-            "system": p.render()[0], "prompt": p.ref,
+            "system": p.render()[0], "prompt": p.ref, "voice": LIVE_VOICE, "language": LIVE_LANGUAGE,
             "tools": actions.live_declarations(voice_tools(open_)),
             "price": {"in_per_m": LIVE.price_in, "out_per_m": LIVE.price_out}}
 

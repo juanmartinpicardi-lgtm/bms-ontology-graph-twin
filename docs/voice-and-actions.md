@@ -24,6 +24,31 @@ once in `src/projectmodel/agent/actions.py`; both the text agent (Claude Opus 5.
 - **The digital twin** now takes viewer commands too (`show_floor`, `select`, `focus`, `highlight`, `set_view`): a
   separate small commit, documented in `docs/viewer-commands.md`.
 
+- **`simulate`** runs a sequence of operation on the graph, step by step: it opens Sequences in Simulate on the
+  sequence for the unit or sequence named (`of`: "VAV 1-2-81" gives VAV zone control; empty: the one on screen) and
+  plays it. `stop` pauses, `step` goes to a step. The sequences viewer's `play`, `pause` and `seek` commands drive it
+  (docs/viewer-commands.md), and the result lists what each step says, so the agent can tell the person what they
+  are watching. On a unit's 3D view, `set_view play` still runs that view's simulated values.
+- **`fill_form`** types dictated values into the fields of the page on screen ("let's add a new building, the name
+  is Lakeside Clinic, the address is 12 Main Street": navigate to Add a building, then both fields in one call). A
+  field is found by its label or hint; a choice list takes one of its options. It only types; it presses a button
+  (`press`) only when the person asks. When a field is not found, the result lists the page's fields.
+
+## Project facts, not textbook answers
+
+`read_sequence` reads the project's own sequences document (`data/documents/<site>/sequences.yaml`, what the
+Sequences page shows) as well as the sequences a guided setup read from the documents. For a unit it returns the
+sequence written for it, or the one written for its class ("applies to every VAV; written on VAV 1-2-81"), with the
+text, intended values, loops, what the graph is missing for that unit and the simulation's steps. The voice model has
+`read_sequence` too, and both prompts tell the agent to answer from it, never from how such units usually work.
+
+## One voice
+
+Every voice session asks Live for the same prebuilt voice, `Charon` (low, calm, male; `ai/models.py` `LIVE_VOICE`,
+`PM_LIVE_VOICE` to change it), in `en-US`, in calls and in push-to-talk. Without it Live picked a voice itself and it
+changed between sessions. The agent tour's read-aloud uses the browser's own speech, so it picks one male English
+voice there and keeps it.
+
 ## Edit proposals (D4b)
 
 Tools: `propose_add`, `propose_remove`, `propose_swap_model`, `propose_move_point`, `propose_rename`,

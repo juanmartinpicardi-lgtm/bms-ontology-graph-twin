@@ -63,3 +63,8 @@ LIVE = Model("live", "gemini-live", "gemini-3.8-live", "Gemini 3.8 Live (price u
 # words on both). `us` first (plan-delivery §2.8), us-central1 when it does not answer.
 LIVE_REGION_DEFAULT = "us"
 LIVE_REGION_FALLBACK = "us-central1"
+# One voice for every session and every turn, whatever the mode (call or push-to-talk) or the page: without a voice
+# named in the setup, Live picks one itself and it changed between sessions. Charon is a low, calm, male voice
+# (Google's "informative"). PM_LIVE_VOICE overrides it with another of Live's prebuilt voices.
+LIVE_VOICE = os.environ.get("PM_LIVE_VOICE") or "Charon"
+LIVE_LANGUAGE = "en-US"

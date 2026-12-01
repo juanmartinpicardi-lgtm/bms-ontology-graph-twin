@@ -571,11 +571,28 @@ if (D.start_mode === "sim") setMode("sim");
 // these two are hidden and the view takes them as commands (docs/viewer-commands.md, "Sequences"). Streamlit showed
 // one set of controls too.
 if (D.embedded) { $("#seqs").style.display = "none"; $("#mode").style.display = "none"; }
-const state = () => ({ sequence: seq.id, mode, step: S.step, selected });
+const state = () => ({ sequence: seq.id, mode, step: S.step, steps: seq.steps.length, playing: S.playing, selected });
+// The simulation, for the agent (voice: "run the simulation", "pause", "go to step 3"): what each step says comes back,
+// so the agent can tell the person what they are watching.
+const said = () => ({ sequence: seq.id, title: seq.title, steps: seq.steps.map((st, i) => `${i + 1}. ${st.say}`) });
 const COMMANDS = { set_sequence: a => { if (!D.sequences.some(s => s.id === a.id)) throw new Error(`no sequence ${a.id}`);
                                         if (a.id !== seq.id) setSeq(a.id); return { id: seq.id, title: seq.title }; },
                    set_mode: a => { if (!["read", "sim"].includes(a.mode)) throw new Error("mode is read or sim");
                                     if (a.mode !== mode) setMode(a.mode); return { mode }; },
+                   play: () => {  // from the start (or the step it was paused on), in Simulate
+                     if (mode !== "sim") setMode("sim");
+                     if (S.step >= seq.steps.length - 1) { drawGraph(); S.step = -1; renderStepbar(); }
+                     if (!S.playing) play();
+                     return said();
+                   },
+                   pause: () => { pause(); return { step: S.step + 1, of: seq.steps.length }; },
+                   seek: a => {
+                     const i = Math.round(Number(a.step)) - 1;  // steps are counted from 1, as the page shows them
+                     if (!(i >= 0 && i < seq.steps.length)) throw new Error(`step 1 to ${seq.steps.length}`);
+                     if (mode !== "sim") setMode("sim");
+                     jump(i);
+                     return { step: i + 1, of: seq.steps.length, says: seq.steps[i].say };
+                   },
                    state: () => state(), list: () => Object.keys(COMMANDS) };
 addEventListener("message", e => {
   if (e.source !== parent && e.source !== window) return;

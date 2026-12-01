@@ -509,6 +509,31 @@ def test_claude_gets_clean_messages_after_gemini_turns():
     assert msgs[0]["content"][1]["_gemini_sig"] == "AQ=="  # the conversation itself keeps them
 
 
+def test_claude_drops_thinking_of_answered_turns_only():
+    """A signed thinking block is bound to the system prompt and tools it came with; ours change between turns, so
+    the thinking of answered turns is left out (Vertex 400 'Invalid signature in thinking block'), the current
+    turn's kept for its tool calls."""
+    from projectmodel.ai.providers import _clean
+    think = lambda s: {"type": "thinking", "thinking": "...", "signature": s}  # noqa: E731
+    msgs = [
+        {"role": "user", "content": "What feeds VAV 1-2-14?"},
+        {"role": "assistant", "content": [think("old"), {"type": "tool_use", "id": "t1", "name": "upstream",
+                                                          "input": {}}]},
+        {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "{}"}]},
+        {"role": "assistant", "content": [think("old2"), {"type": "text", "text": "AHU-2."}]},
+        {"role": "user", "content": "And its sequence?"},
+        {"role": "assistant", "content": [think("new"), {"type": "tool_use", "id": "t2", "name": "read_sequence",
+                                                          "input": {}}]},
+        {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t2", "content": "{}"}]},
+    ]
+    out = _clean(msgs)
+    sigs = [b.get("signature") for m in out if isinstance(m["content"], list) for b in m["content"]
+            if b.get("type") == "thinking"]
+    assert sigs == ["new"]
+    assert out[1]["content"] == [{"type": "tool_use", "id": "t1", "name": "upstream", "input": {}}]
+    assert out[3]["content"] == [{"type": "text", "text": "AHU-2."}]
+
+
 @pytest.fixture
 def opus_first(monkeypatch):
     """point_class as a job whose default is Opus and whose contender is Argon (sequence_read's shape)."""
