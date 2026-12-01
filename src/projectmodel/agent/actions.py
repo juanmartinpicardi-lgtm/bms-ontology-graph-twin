@@ -208,6 +208,10 @@ COVERAGE = {
     "equipment: scenario select": ("set_view", {"scenario": "hot"}),
     "tree: open a node": ("navigate", {"page": "tree", "node": "CH-1"}),
     "documents: open a document": ("open_document", {"file": "mechanical schedule", "page": 2}),
+    "documents: tiles / list": ("navigate", {"page": "documents", "filter": "tiles"}),
+    "documents: category chips": ("navigate", {"page": "documents", "filter": "Floor plans"}),
+    "documents: search": ("navigate", {"page": "documents", "search": "schedule"}),
+    "documents: look through one beside the list": ("open_source", {"ref": "src:1_floor_plans.pdf#p1"}),
     # item 3: where an item was read, at its page and place, in the panel beside any project page (viewers/Source.tsx)
     "source: open where a unit, point, link or sequence was read": ("open_source", {"ref": "AHU-2"}),
     "source: open a cited page": ("open_source", {"ref": "src:2_equipment_schedules.pdf#p1"}),
