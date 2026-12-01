@@ -72,7 +72,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const human = c => String(c || "").replace(/_/g, " ");
-let D = null, seq = null, sel = null;
+let D = null, seq = null, sel = null, lastStart = null;
 const send = value => parent.postMessage({ pm: "event", value }, "*");
 
 function R(ref) { return seq.refs[ref]; }
@@ -170,7 +170,9 @@ addEventListener("message", e => {
   D = e.data.data;
   document.documentElement.dataset.theme = D.theme === "light" ? "light" : "dark";
   if (!D.sequences.length) { $("#doc").innerHTML = `<div id="none">No sequence read yet.</div>`; $("#seqs").innerHTML = ""; $("#insp").innerHTML = ""; return; }
-  const keep = seq && D.sequences.some(s => s.id === seq.id) ? seq.id : D.start;
+  // a new start (a sequence picked elsewhere) opens it; otherwise the one on screen stays when the data refreshes
+  const keep = D.start && D.start !== lastStart ? D.start : seq && D.sequences.some(s => s.id === seq.id) ? seq.id : D.start;
+  lastStart = D.start;
   setSeq(keep);
 });
 parent.postMessage({ pm: "ready" }, "*");

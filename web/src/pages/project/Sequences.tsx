@@ -3,7 +3,7 @@
 // sequence found in the graph: links that resolve (ok), that the graph classes differently (conflict) and that the
 // graph lacks (gap), each resolved node with its provenance. A building added from its documents shows the sequences
 // its setup reader found, each with the file and page it came from.
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, FileText, Info, Workflow } from "lucide-react";
@@ -44,6 +44,8 @@ function DocumentSequences({ project, d }: { project: string; d: Extract<Payload
   const seq = params.get("seq") ?? "";
   const set = (k: string, v: string) => setParams((p) => { p.set(k, v); return p; }, { replace: true });
   const [open, setOpen] = useState<string | null>(null);
+  const first = useRef({ mode, seq }); // the view opens on these; later changes are sent to it
+  const msg = useMemo(() => ({ seq: seq || d.sequences[0]?.id, mode }), [seq, mode, d.sequences]);
   const total = (k: string) => d.sequences.reduce((n, s) => n + (s.counts[k] ?? 0), 0);
   return (
     <div className="page" style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: "none" }}>
@@ -67,7 +69,9 @@ function DocumentSequences({ project, d }: { project: string; d: Extract<Payload
         <span className="small mute">{total("ok")} links resolve · <span style={{ color: "var(--warn)" }}>{total("conflict")} conflicts</span> · <span style={{ color: "var(--bad)" }}>{total("gap")} gaps</span></span>
       </div>
       <div style={{ display: "flex", height: "78vh", minHeight: 620 }}>
-        <ViewerFrame key={`${mode}|${seq}|${theme}`} title="Sequences" src={`${pp(project)}/sequences/page?theme=${theme}&mode=${mode}&seq=${encodeURIComponent(seq)}`} />
+        {/* one set of controls: the chips and Read/Simulate above drive the view (embed=1 hides its own), no reload */}
+        <ViewerFrame key={theme} title="Sequences" msg={msg}
+          src={`${pp(project)}/sequences/page?theme=${theme}&embed=1&mode=${first.current.mode}&seq=${encodeURIComponent(first.current.seq)}`} />
       </div>
       <div className="small mute">Read: click a highlighted word to see that point, equipment or system on the right, in 3D where there is a model. Simulate: watch the sequence run through the graph. Solid links come from the BMS export, dashed ones from the sequence; amber and red mark what the sequence found wrong or missing in the graph.</div>
       <section className="card">

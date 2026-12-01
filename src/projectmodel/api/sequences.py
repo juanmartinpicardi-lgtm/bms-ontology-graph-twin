@@ -1,7 +1,7 @@
 """The Sequences page (F1, from app/views/sequences.py): the project's sequences of operation, linked to its graph.
 
     GET /api/projects/{site}/{input}/sequences                      the document, each sequence and what it found
-    GET /api/projects/{site}/{input}/sequences/page?theme=&seq=&mode=   the sequences viewer (app/sequences.html)
+    GET /api/projects/{site}/{input}/sequences/page?theme=&seq=&mode=&embed=   the sequences viewer (app/sequences.html)
 
 A site with a sequences document (data/documents/<site>/sequences.yaml, sequences.py) gets every [words](ref) link
 resolved against the graph: ok, conflict (the graph classes it differently from what the sequence implies) or gap
@@ -114,7 +114,7 @@ def sequences(site: str, input: str, request: Request, s: Store = Depends(store)
 
 @router.get("/{site}/{input}/sequences/page", response_class=HTMLResponse)
 def page(site: str, input: str, request: Request, theme: str = "dark", seq: str = "", mode: str = "read",
-         s: Store = Depends(store)) -> HTMLResponse:
+         embed: bool = False, s: Store = Depends(store)) -> HTMLResponse:
     p = require_project(s, project_id(site, input))
     try:
         payload = _payload(request, s, p)
@@ -122,6 +122,7 @@ def page(site: str, input: str, request: Request, theme: str = "dark", seq: str 
         raise HTTPException(404, f"The sequences bind equipment this input does not have: {e}")
     if payload is None:
         raise HTTPException(404, "No sequences document for this building.")
-    html = seqs.render_html(payload | {"start": seq, "start_mode": "sim" if mode == "sim" else "read"},
+    # embed: the React page draws the sequence chips and Read/Simulate, and drives the view with commands
+    html = seqs.render_html(payload | {"start": seq, "start_mode": "sim" if mode == "sim" else "read", "embedded": embed},
                             theme if theme in ("light", "dark") else None)
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})

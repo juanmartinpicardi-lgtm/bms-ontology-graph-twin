@@ -36,6 +36,7 @@
 
   /* The assistant's mark only (AiMark.tsx): the ring and sparkle gradient of the Streamlit app's agent avatar
      (app/dock.py). Nothing else uses these. */
+  --paper: #ffffff;       /* a document page under the viewer (PdfViewer.tsx): white in both themes, as printed */
   --ai-violet: #C77DFF;
   --ai-pink: #FF7EB6;
   --ai-amber: #FFB86B;

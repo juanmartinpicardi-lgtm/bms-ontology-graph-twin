@@ -110,7 +110,7 @@ export interface Fact {
   kind: string;
   label: string;
   data: Record<string, any>;
-  src: { file?: string; page?: number; sheet?: string; bbox?: number[] } | null;
+  src: { file?: string; page?: number; sheet?: string; bbox?: number[]; row?: number } | null;
   method: string;
   conf: number;
   step: string;

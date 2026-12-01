@@ -34,3 +34,8 @@ packages = ["src/projectmodel"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[dependency-groups]
+ui = [
+    "playwright>=1.65.2",
+]

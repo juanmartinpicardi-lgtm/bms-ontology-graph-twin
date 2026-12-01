@@ -70,11 +70,14 @@ def document_page(site: str, input: str, id: str, page: int = 1, width: int = 14
     import io
 
     import pypdfium2 as pdfium
-    pdf = pdfium.PdfDocument(str(d.path))
-    if not 1 <= page <= len(pdf):
-        raise HTTPException(404, f"The document has {len(pdf)} pages.")
-    pg = pdf[page - 1]
-    img = pg.render(scale=min(4.0, max(0.3, width / pg.get_width()))).to_pil()
+
+    from ..intake.pdfdoc import PDFIUM
+    with PDFIUM:  # PDFium is not thread-safe
+        pdf = pdfium.PdfDocument(str(d.path))
+        if not 1 <= page <= len(pdf):
+            raise HTTPException(404, f"The document has {len(pdf)} pages.")
+        pg = pdf[page - 1]
+        img = pg.render(scale=min(4.0, max(0.3, width / pg.get_width()))).to_pil()
     buf = io.BytesIO()
     img.save(buf, "PNG", optimize=True)
     return Response(buf.getvalue(), media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})

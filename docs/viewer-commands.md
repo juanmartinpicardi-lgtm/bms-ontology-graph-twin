@@ -92,6 +92,19 @@ The twin uses the same channel, receipts and `undo` (50 steps), with its own com
 
 Its state: `{ floor, selected, mode, style, explode, labels, systems, surroundings, overlay, color, q, section: { on, at }, hour, quality }`.
 
+## Sequences (item 13)
+
+The sequences viewer (`app/sequences.html`) takes the same channel. Embedded in the React page (`?embed=1`) it hides
+its own sequence buttons and Read/Simulate switch: the page's chips (with their conflict and gap counts) and switch
+drive it, so each control is shown once. It announces `viewer: "sequences"`.
+
+| Command | Arguments | What it does |
+|---|---|---|
+| `set_sequence` | `id`: a sequence id | Opens that sequence, as a click on its chip |
+| `set_mode` | `mode`: read or sim | Reads the text with its links, or simulates it on the graph |
+
+Its state: `{ sequence, mode, step, selected }`. It also takes `{ pm: "data", data: { seq, mode } }` (ViewerFrame).
+
 ## State
 
 ```js

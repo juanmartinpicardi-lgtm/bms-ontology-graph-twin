@@ -6,6 +6,7 @@ extractors and the viewer, so a fact's bbox can be drawn on the page it came fro
 from __future__ import annotations
 
 import re
+import threading
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -13,6 +14,10 @@ from pathlib import Path
 import pdfplumber
 import pypdfium2 as pdfium
 from PIL import Image, ImageDraw
+
+# PDFium is not thread-safe: two pages opened at once from the API's worker threads fail with "Data format error".
+# Every page the API draws or measures takes this lock (pypdfium2's own advice).
+PDFIUM = threading.RLock()
 
 SHEET = re.compile(r"^[A-Z]{1,2}-\d{3}(?:\.\d)?$")
 
@@ -59,11 +64,13 @@ class Line:
 
 
 def page_count(path: Path) -> int:
-    return len(pdfium.PdfDocument(path))
+    with PDFIUM:
+        return len(pdfium.PdfDocument(path))
 
 
 def page_size(path: Path, page: int) -> tuple[float, float]:
-    w, h = pdfium.PdfDocument(path)[page].get_size()
+    with PDFIUM:
+        w, h = pdfium.PdfDocument(path)[page].get_size()
     return w, h
 
 
@@ -114,7 +121,8 @@ def sheet_number(ws) -> str:
 
 @lru_cache(maxsize=32)
 def _render(path: Path, page: int, scale: float) -> Image.Image:
-    return pdfium.PdfDocument(path)[page].render(scale=scale).to_pil().convert("RGB")
+    with PDFIUM:
+        return pdfium.PdfDocument(path)[page].render(scale=scale).to_pil().convert("RGB")
 
 
 def render(path: Path, page: int, width: int = 1400, boxes: list[dict] | None = None,
@@ -209,8 +217,8 @@ def page_image(path: Path, page: int, dpi: float = 72.0, crop: list[float] | Non
     w_pt, h_pt = region[2] - region[0], region[3] - region[1]
     dpi = min(dpi, max_px * 72.0 / max(w_pt, h_pt))
     scale = dpi / 72.0
-    pdf_page = pdfium.PdfDocument(path)[page]
-    full = pdf_page.render(scale=scale, grayscale=gray).to_pil().convert("RGB")
+    with PDFIUM:
+        full = pdfium.PdfDocument(path)[page].render(scale=scale, grayscale=gray).to_pil().convert("RGB")
     img = full.crop([round(region[0] * scale), round(region[1] * scale), round(region[2] * scale),
                      round(region[3] * scale)])
     pim = PageImage(img, dpi, region)

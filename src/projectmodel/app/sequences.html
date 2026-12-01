@@ -566,6 +566,34 @@ document.querySelectorAll("#seqs button").forEach(b => b.addEventListener("click
 document.querySelectorAll("#mode button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
 setSeq(D.sequences.some(s => s.id === D.start) ? D.start : D.sequences[0].id);
 if (D.start_mode === "sim") setMode("sim");
+
+// --- embedded in the React page: its own sequence chips (with the counts) and Read/Simulate switch drive this view, so
+// these two are hidden and the view takes them as commands (docs/viewer-commands.md, "Sequences"). Streamlit showed
+// one set of controls too.
+if (D.embedded) { $("#seqs").style.display = "none"; $("#mode").style.display = "none"; }
+const state = () => ({ sequence: seq.id, mode, step: S.step, selected });
+const COMMANDS = { set_sequence: a => { if (!D.sequences.some(s => s.id === a.id)) throw new Error(`no sequence ${a.id}`);
+                                        if (a.id !== seq.id) setSeq(a.id); return { id: seq.id, title: seq.title }; },
+                   set_mode: a => { if (!["read", "sim"].includes(a.mode)) throw new Error("mode is read or sim");
+                                    if (a.mode !== mode) setMode(a.mode); return { mode }; },
+                   state: () => state(), list: () => Object.keys(COMMANDS) };
+addEventListener("message", e => {
+  if (e.source !== parent && e.source !== window) return;
+  const d = e.data;
+  if (!d || typeof d !== "object") return;
+  if (d.pm === "data" && d.data) {  // ViewerFrame: the page's selection as data
+    if (d.data.seq) try { COMMANDS.set_sequence({ id: d.data.seq }); } catch { /* an old link: keep the view */ }
+    if (d.data.mode) COMMANDS.set_mode({ mode: d.data.mode });
+  } else if (d.pm === "cmd" && COMMANDS[d.cmd]) {
+    let out;
+    try { out = { ok: true, result: COMMANDS[d.cmd](d.args || {}) }; } catch (err) { out = { ok: false, error: String(err.message || err) }; }
+    e.source.postMessage({ pm: "receipt", id: d.id, cmd: d.cmd, ...out, state: state() }, "*");
+  }
+});
+if (parent !== window) {
+  parent.postMessage({ pm: "ready" }, "*");
+  parent.postMessage({ pm: "viewer_ready", viewer: "sequences", version: 1, commands: Object.keys(COMMANDS) }, "*");
+}
 </script>
 </body>
 </html>

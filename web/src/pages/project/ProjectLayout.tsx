@@ -8,6 +8,8 @@ import { PROJECT_PAGES } from "../../nav";
 import { useProjects } from "../../shell/Shell";
 import { ErrorNote, Popover } from "../../ui";
 import { CostButton, useBuildingCost } from "../../costs/Cost";
+import { SourcePanel, useSource } from "../../viewers/Source";
+import { useEffect } from "react";
 
 export function useProjectId() {
   const { site, input } = useParams();
@@ -26,6 +28,13 @@ export function ProjectLayout() {
   const { data: cost } = useBuildingCost(id.split("/")[0]); // D1: what the models cost for this building
   const nav = useNavigate();
   const moved = PROJECT_PAGES.filter((i) => i.later === undefined);
+  const src = useSource();
+  useEffect(() => {
+    if (!src.ref) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && !(e.target as HTMLElement)?.closest?.("input,textarea,.pdfv.full")) src.close(); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [src.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <div className="phead">
@@ -72,7 +81,13 @@ export function ProjectLayout() {
           </NavLink>
         ))}
       </nav>
-      {error ? <div className="page"><ErrorNote error={error} /></div> : <div style={{ flex: 1, minHeight: 0, overflow: "auto" }}><Outlet /></div>}
+      {error ? <div className="page"><ErrorNote error={error} /></div> : (
+        // the page on the left, where an item was read on the right (?src=): the page shrinks, never covered
+        <div className={`proj-body${src.ref ? " with-source" : ""}`}>
+          <div className="proj-page"><Outlet /></div>
+          {src.ref && <SourcePanel project={id} />}
+        </div>
+      )}
     </div>
   );
 }
