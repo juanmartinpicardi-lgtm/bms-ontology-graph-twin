@@ -13,9 +13,12 @@ export type Stage = StageEv & { calls: CallEv[]; started: number };
 /** Collects the events of one run; `on` is given to stream(). */
 export function useStages() {
   const [stages, setStages] = useState<Stage[]>([]);
-  const reset = useCallback(() => setStages([]), []);
+  const [plan, setPlan] = useState<string[]>([]); // every stage the run will go through, when the server says (Finish)
+  const reset = useCallback(() => { setStages([]); setPlan([]); }, []);
   const on = useCallback((ev: string, d: any) => {
-    if (ev === "stage") {
+    if (ev === "plan") {
+      setPlan(Array.isArray(d?.stages) ? d.stages : []);
+    } else if (ev === "stage") {
       setStages((all) => {
         const i = all.findIndex((s) => s.id === d.id);
         if (i < 0) return [...all, { ...d, calls: [], started: Date.now() }];
@@ -35,7 +38,7 @@ export function useStages() {
       });
     }
   }, []);
-  return { stages, on, reset };
+  return { stages, plan, on, reset };
 }
 
 const money = (usd: number) => (usd >= 1 ? `$${usd.toFixed(2)}` : usd >= 0.01 ? `$${usd.toFixed(3)}` : usd > 0 ? `$${usd.toFixed(4)}` : "$0");

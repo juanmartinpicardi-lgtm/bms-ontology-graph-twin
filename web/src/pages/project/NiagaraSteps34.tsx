@@ -46,7 +46,7 @@ export function Steps34Card({ project, base }: { project: string; base: string }
           <Workflow size={18} className="mute" />
           <b className="grow">Wiresheet logic and graphics (steps 3 and 4)</b>
           <span className={`badge ${ok ? "good" : "bad"}`}>{ok ? "All checks pass" : "A check failed"}</span>
-          <Link className="btn sm" to={`/p/${project}/outputs`}><Download size={14} /> Download in Outputs</Link>
+          <Link className="btn sm" to={`/p/${project}/outputs`}><Download size={14} /> Download in Deliverables</Link>
         </div>
         <div className="xs mute">
           Built on the station above ({data.built_from}). Each unit gets a <code>Logic</code> folder of kitControl blocks

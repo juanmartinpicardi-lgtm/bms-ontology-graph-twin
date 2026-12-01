@@ -1,4 +1,4 @@
-// Outputs (D12): every file a contractor ships or a tool imports, rebuilt from the graph in the contractor's own
+// Deliverables (D12, the Outputs hub; the user sees "Deliverables", the code and routes keep "outputs"): every file a contractor ships or a tool imports, rebuilt from the graph in the contractor's own
 // format. Each card says how much of it is still proposed (with a way to Review), when it was built and from which
 // graph revision, and whether a change since has made it stale. The contractor profile and a preview sit on top.
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -32,7 +32,7 @@ export function Outputs() {
   const key = ["outputs", project];
   const base = `${pp(project)}/outputs`;
   const { data, error, isLoading } = useQuery({ queryKey: key, queryFn: () => get<OutputsPage>(base) });
-  usePublishScreen({ page: "outputs", title: "Outputs", project });
+  usePublishScreen({ page: "outputs", title: "Deliverables", project });
   const set = (d: OutputsPage) => qc.setQueryData(key, d);
 
   const [building, setBuilding] = useState<string | null>(null);
@@ -78,7 +78,7 @@ export function Outputs() {
   }, [data]);
 
   if (error) return <Page><ErrorNote error={error} /></Page>;
-  if (isLoading || !data) return <Loading what="Checking the outputs" />;
+  if (isLoading || !data) return <Loading what="Checking the deliverables" />;
   const c = data.counts;
   const busy = rebuild.isPending || build.isPending;
   const unbuilt = c.not_built + c.failed;

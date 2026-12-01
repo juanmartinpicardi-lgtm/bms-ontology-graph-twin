@@ -20,7 +20,7 @@ const AREAS: [ImpactArea, string, string][] = [
   ["order", "Controllers and modules to order", "points"],
   ["tests", "System-test scenarios", "plant"],
   ["graphics", "Graphics and 3D", "graphics"],
-  ["outputs", "Outputs", "outputs"],
+  ["outputs", "Deliverables", "outputs"],
 ];
 const OP: Record<string, [string, string]> = {
   added: ["good", "Added"],

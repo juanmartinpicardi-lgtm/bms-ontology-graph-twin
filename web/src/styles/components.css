@@ -1897,3 +1897,236 @@ table.plain tr.on td {
 .proj-sub .pl-subrow {
   margin-bottom: 0;
 }
+
+/* The voice mark (shell/AiMark.tsx VoiceBars): bars that move like a level meter while a call is on. */
+.vbars rect {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.vbars.live rect {
+  animation: vbar 0.9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.18s);
+}
+@keyframes vbar {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vbars.live rect {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Finish, make it a project (setup/FinishShow.tsx)
+   The page dims; a centred panel shows the graph forming and the building rising as the real stages run. */
+.fin-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(6px) saturate(0.8);
+  -webkit-backdrop-filter: blur(6px) saturate(0.8);
+  animation: fin-in var(--t) var(--ease);
+}
+@keyframes fin-in {
+  from {
+    opacity: 0;
+  }
+}
+.fin-panel {
+  width: min(600px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+}
+.fin-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.fin-head h2 {
+  margin: 2px 0 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--w);
+}
+.fin-pic {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--band);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.fin-link {
+  stroke: var(--accent-line);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 700ms var(--ease);
+}
+.fin-link.on {
+  stroke-dashoffset: 0;
+}
+.fin-node {
+  fill: var(--surface-3);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 420ms var(--ease);
+}
+.fin-node.on {
+  transform: scale(1);
+}
+.fin-node.hub {
+  fill: var(--accent-soft);
+}
+.fin-pic.live .fin-node.hub {
+  animation: fin-pulse 1.4s ease-in-out infinite;
+}
+@keyframes fin-pulse {
+  50% {
+    stroke-width: 3;
+  }
+}
+.fin-flow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+  opacity: 0.35;
+}
+.fin-pic.live .fin-flow {
+  opacity: 1;
+  animation: fin-flow 0.9s linear infinite;
+}
+@keyframes fin-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.fin-ground {
+  fill: var(--surface-2);
+  stroke: var(--line);
+}
+.fin-floor {
+  opacity: 0;
+  transform: translateY(-14px);
+  transition: opacity 380ms var(--ease), transform 380ms var(--ease);
+}
+.fin-floor.on {
+  opacity: 1;
+  transform: none;
+}
+.fin-floor polygon {
+  stroke: var(--accent-line);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.fin-floor .l {
+  fill: color-mix(in srgb, var(--accent) 22%, var(--surface));
+}
+.fin-floor .r {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.fin-floor .t {
+  fill: color-mix(in srgb, var(--accent) 34%, var(--surface));
+}
+.fin-pt {
+  fill: var(--good);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+.fin-pt.on {
+  opacity: 1;
+}
+.fin-pic.done .fin-node,
+.fin-pic.done .fin-floor .t {
+  stroke: var(--good);
+}
+.fin-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+.fin-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 500ms var(--ease);
+}
+.fin-now {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.fin-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.fin-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+.fin-step.pending {
+  color: var(--faint);
+}
+.fin-step.running {
+  background: var(--accent-soft);
+}
+.fin-icon {
+  width: 16px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.fin-step.done .fin-icon {
+  color: var(--good);
+}
+.fin-step.failed .fin-icon {
+  color: var(--bad);
+}
+.fin-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+  min-height: 32px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fin-node,
+  .fin-floor,
+  .fin-link,
+  .fin-pt {
+    transition: none;
+  }
+  .fin-pic.live .fin-flow,
+  .fin-pic.live .fin-node.hub {
+    animation: none;
+  }
+}

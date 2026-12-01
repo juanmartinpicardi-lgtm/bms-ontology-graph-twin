@@ -289,7 +289,7 @@ function Side({ data, busy, onBand, onProfile, onContractor, onRebuild, base }: 
       </div>
 
       <div className="card">
-        <div className="panel-title">Outputs</div>
+        <div className="panel-title">Deliverables</div>
         {(data.outputs ?? []).map((o) => (
           <a key={o.output} className="row small link" style={{ gap: 6 }} href={`${base}/download/${o.output}`}>
             <Download size={13} /><span className="grow ellipsis">{o.file}</span>{o.unconfirmed > 0 && <span className="badge warn" title="facts not yet confirmed">{o.unconfirmed}</span>}

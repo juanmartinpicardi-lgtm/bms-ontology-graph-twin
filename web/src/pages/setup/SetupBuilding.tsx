@@ -17,6 +17,7 @@ import { UsedRules } from "../../memory/UsedRules";
 import "../../memory/memory.css";
 import { CostButton, StepCost, useBuildingCost } from "../../costs/Cost";
 import { DownloadGraph, KnowledgeStep, SpotReport, Waiting } from "./SetupKnowledge";
+import { FinishShow } from "./FinishShow";
 import { Page } from "../../shell/PageLayout";
 
 type Place = { address: string; lat: number; lng: number; provider: string; kind: string; components: Record<string, string> };
@@ -726,16 +727,20 @@ function Finish({ b, base, slug, set, onPick, sel }: { b: Building; base: string
   const run = useStages();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const [show, setShow] = useState(false); // the finish animation over the dimmed page (FinishShow)
+  const [made, setMade] = useState<string | null>(null);
   const finish = async () => {
     setBusy(true);
     setFailed(null);
+    setMade(null);
+    setShow(true);
     run.reset();
     try {
       const r = await stream<{ project: string; building: Building }>(`${base}/finish/stream`, {}, run.on);
       set(r.building);
       ["projects", "project", "tree", "review", "documents", "cost"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
-      toast(`${b.name} is a project now.`);
-      nav(`/p/${r.project}/twin`);
+      toast(b.published ? `${b.name}: published again as revision ${r.building.published?.revision ?? ""}.` : `${b.name} is a project now.`);
+      setMade(r.project);
     } catch (e) {
       setFailed((e as Error).message);
       toast(`Could not finish: ${(e as Error).message}`);
@@ -784,6 +789,10 @@ function Finish({ b, base, slug, set, onPick, sel }: { b: Building; base: string
       </div>
       {failed && <div className="note bad"><AlertTriangle size={15} /><span>Finishing stopped: {failed}. Nothing was half written: the graph is written in one transaction. Try again; if it fails again the log says where.</span></div>}
       {(busy || run.stages.length > 0) && <StageList stages={run.stages} live={busy} title="Making the project" />}
+      {show && (
+        <FinishShow name={b.name} plan={run.plan} stages={run.stages} live={busy} failed={failed} project={made}
+          onOpen={() => { setShow(false); if (made) nav(`/p/${made}/twin`); }} onClose={() => setShow(false)} />
+      )}
       {r.open_questions > 0 && <Questions slug={slug} base={base} refresh={refresh} onPick={onPick} first={sel?.id} />}
       {r.waiting > 0 && <Waiting slug={slug} onPick={onPick} refresh={refresh} />}
       <SpotReport slug={slug} />

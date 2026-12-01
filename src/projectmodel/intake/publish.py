@@ -45,6 +45,8 @@ from .model import building
 from .state import Intake
 
 INPUT = "documents"
+# The stages publish() goes through, in order (the browser lists them before they start: api/setup.py `plan`).
+STAGES = ("The building's facts as nodes and links", "What each sequence controls", "Writing the knowledge graph")
 FAMILY_TEMPLATE = {"vav": "vav", "fvav": "vav", "ahu": "ahu", "fcu": "fcu", "chiller": "chiller", "boiler": "boiler",
                    "pump": "pump"}
 FAMILY_CLASS = {"ahu": "AHU", "chiller": "Chiller", "boiler": "Boiler", "pump": "Pump", "ef": "Exhaust_Fan"}
@@ -116,14 +118,14 @@ def publish(it: Intake, store: Store, steps: list[str] | None = None, stage=None
     from .steps import Stages
     stages = Stages(stage)
     project = project_id(it)
-    with stages("The building's facts as nodes and links", detail="every confirmed and proposed fact, with its source"):
+    with stages(STAGES[0], detail="every confirmed and proposed fact, with its source"):
         knowledge.apply(it)
         out = statements(it)
-    with stages("What each sequence controls", job="sequence_read",
+    with stages(STAGES[1], job="sequence_read",
                 detail="the control logic of each sequence, linked to the units and points it acts on"):
         out.update(sequence_ai.statements(it, out))  # W8: the sequences' control logic, its own source
     started = time.time()
-    with stages("Writing the knowledge graph", detail="nodes, links, notes and the location, as one revision"):
+    with stages(STAGES[2], detail="nodes, links, notes and the location, as one revision") as said:
         revision = store.start_run(project, "guided setup" + (f": {', '.join(steps)}" if steps else ""))
         if steps is None:
             for gone in set(store.sources(project)) - set(out):
@@ -149,6 +151,8 @@ def publish(it: Intake, store: Store, steps: list[str] | None = None, stage=None
                          {"source": "guided setup", "steps": [s.split(":", 1)[1] for s in todo], "written": written,
                           "equipment": len(units), "points": len(store.nodes(project, "point")),
                           "links": len(store.edges(project))})
+        said["detail"] = (f"revision {revision}: {len(units):,} units, {len(store.nodes(project, 'point')):,} points, "
+                          f"{len(store.edges(project)):,} links")
     it.s["published"] = {"project": project, "at": time.time(), "revision": revision}
     it.save()
     return project

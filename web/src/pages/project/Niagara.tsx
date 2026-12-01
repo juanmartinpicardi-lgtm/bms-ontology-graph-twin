@@ -114,7 +114,7 @@ function PackageCard({ project, data }: { project: string; data: NiagaraPage }) 
         <Server size={18} className="mute" />
         <b className="grow">New station from the I/O plan (steps 1 and 2)</b>
         <span className={`badge ${p.checks.ok ? "good" : "bad"}`}>{p.checks.ok ? "All checks pass" : "A check failed"}</span>
-        <Link className="btn sm" to={`/p/${project}/outputs`}><Download size={14} /> Download in Outputs</Link>
+        <Link className="btn sm" to={`/p/${project}/outputs`}><Download size={14} /> Download in Deliverables</Link>
       </div>
       <div className="kpis">
         <div className="kpi"><b>{p.points.toLocaleString()}</b><span>confirmed points</span></div>

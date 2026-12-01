@@ -8,7 +8,7 @@ import { useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowUp, Check, ChevronRight, History, Mic, Phone, PhoneOff, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
+import { ArrowUp, Check, ChevronRight, History, Mic, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
 import { get, send, stream } from "../api/client";
 import type { ProposalCard, Turn } from "../api/types";
 import { prefs, useApp } from "../state";
@@ -16,7 +16,7 @@ import { Popover, Spinner, fmtWhen } from "../ui";
 import { openCite, runAction, undoLast, type ActionReceipt, type Ctx } from "./actions";
 import { DocOverlay, ProposalView, ReceiptLine } from "./Cards";
 import { LiveSession, type LiveMode, type LiveState } from "./live";
-import { AiAvatar } from "../shell/AiMark";
+import { AiAvatar, VoiceBars } from "../shell/AiMark";
 import "./dock.css";
 
 const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_document", "open_source", "undo"]);
@@ -369,7 +369,7 @@ export function Dock({ project }: { project: string | null }) {
       <>
         {doc && <DocOverlay doc={doc} onClose={() => setDoc(null)} />}
         <button className={`dock-fab${voice ? " live" : ""}`} onClick={() => setDockOpen(true)} title="Ask the agent about this building (⌘J)" aria-label="Open the agent">
-          {voice ? <Phone size={20} /> : <AiAvatar size={52} on={status?.ready ?? true} busy={busy} dot={false} />}
+          {voice ? <VoiceBars size={22} live /> : <AiAvatar size={52} on={status?.ready ?? true} busy={busy} dot={false} />}
         </button>
       </>
     );
@@ -467,7 +467,7 @@ export function Dock({ project }: { project: string | null }) {
             title={voice?.mode === "call" ? "End the call" : "Start a hands-free call"}
             aria-label={voice?.mode === "call" ? "End the call" : "Start a call"}
             onClick={() => (voice?.mode === "call" ? stopVoice() : startVoice("call").catch(() => null))}
-          >{voice?.mode === "call" ? <PhoneOff size={15} /> : <Phone size={15} />}</button>
+          ><VoiceBars size={16} live={voice?.mode === "call"} /></button>
           {busy ? (
             <button className="send stop" onClick={() => abort.current?.abort()} title="Stop"><Square size={12} fill="currentColor" /></button>
           ) : (

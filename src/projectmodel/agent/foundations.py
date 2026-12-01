@@ -92,7 +92,7 @@ PAGES = [
      "units, their types and the links between them (feeds, part of, network); each one waits in Review, with where "
      "on the image it was read. A drawing that cannot work (a pump with no loop) asks: interpret it, or keep it as "
      "drawn?"),
-    ("Project", "Outputs", "Every file a contractor ships or a tool imports, rebuilt from the graph in the "
+    ("Project", "Deliverables", "Also called outputs. Every file a contractor ships or a tool imports, rebuilt from the graph in the "
                            "contractor's own format: readiness (what is still proposed), last build, stale after a "
                            "change, download."),
     ("Project", "Niagara", "A new station skeleton (.bog) and its tag file from the I/O plan, checked without "

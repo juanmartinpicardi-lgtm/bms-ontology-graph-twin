@@ -42,7 +42,7 @@ PAGES = {
     "notes": "Notes: tribal knowledge on the building, its units and points",
     "project-tribal": "This site's tribal knowledge",
     "points": "Point schedule: points, controllers and what to order (I/O plan)",
-    "outputs": "Outputs: every file to ship, in the contractor's format, with what is still unconfirmed",
+    "outputs": "Deliverables (the outputs page): every file to ship, in the contractor's format, with what is still unconfirmed",
     "sketches": "Sketches: upload, photograph or draw a sketch, single line or riser; it becomes proposed units and "
                 "links",
     "niagara": "Niagara: a new station built from the I/O plan with its wiresheet logic and graphics per unit, and "
@@ -315,6 +315,7 @@ COVERAGE = {
     "equipment-library: find an entry": ("navigate", {"page": "equipment-library", "search": "Carrier"}),
     "tribal: tabs (proposed, learned, captured, conventions)": ("navigate", {"page": "tribal", "filter": "Learned"}),
     "accuracy: below the floor only": ("navigate", {"page": "accuracy", "filter": "Below the floor"}),
+    "accuracy: job type buttons (filter the jobs below)": ("navigate", {"page": "accuracy", "filter": "Point classes"}),
 }
 # The viewers' own commands that a tool above sends (the rest, state/list/stats/camera/undo, are read-only or internal).
 VIEWER_COMMANDS_COVERED = {"set_view", "explode", "xray", "section", "focus", "select", "highlight", "play", "pause",
