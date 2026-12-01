@@ -315,6 +315,7 @@ COVERAGE = {
     "accuracy: open the page": ("navigate", {"page": "accuracy"}),
     "overview: a link inside a page": ("navigate", {"page": "<key>"}),
     "tour: use case chips": ("navigate", {"page": "tour", "filter": "Impact before maintenance"}),
+    "tour: voice commands (worked examples)": ("navigate", {"page": "tour", "filter": "Voice commands"}),
     "km: tabs (classes, templates, unknown words, relations, missing, conventions)":
         ("navigate", {"page": "km", "filter": "Templates"}),
     "km: find a class": ("navigate", {"page": "km", "search": "VAV"}),

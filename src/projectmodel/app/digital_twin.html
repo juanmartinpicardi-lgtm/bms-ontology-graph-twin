@@ -178,6 +178,9 @@ main { display: grid; grid-template-columns: 200px 1fr 360px; min-height: 0; }
 .notes { position: fixed; right: 14px; top: 64px; z-index: 60; width: 340px; padding: 12px 14px; font-size: 12px; display: none; }
 .notes.on { display: block; } .notes h4 { margin: 0 0 6px; font-size: 13px; } .notes ul { margin: 0; padding-left: 16px; color: var(--muted); } .notes li { margin: 3px 0; }
 @media (max-width: 1350px) { main { grid-template-columns: 168px 1fr 310px; } .hint { display: none; } }
+/* ?compact=1: the 3D view and its tool bar only (the voice tour's main window); commands still drive everything */
+html.compact header.top, html.compact .filters, html.compact .floors, html.compact .detail, html.compact .hint { display: none; }
+html.compact main { grid-template-columns: 1fr; grid-row: 3; }
 ::-webkit-scrollbar { width: 9px; height: 9px; } ::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 5px; }
 </style>
 </head>
@@ -240,6 +243,7 @@ main { display: grid; grid-template-columns: 200px 1fr 360px; min-height: 0; }
   </ul>
 </div>
 
+<script>if (/[?&]compact=1\b/.test(location.search)) document.documentElement.classList.add("compact");</script>
 <!--__TWIN__-->
 </body>
 </html>

@@ -2130,3 +2130,38 @@ table.plain tr.on td {
     animation: none;
   }
 }
+
+/* Voice commands tour (round 2 item 8): working panel | main window | voice chat ------------------------------- */
+.vt { flex: 1; min-height: 0; display: grid; grid-template-columns: 290px minmax(0, 1fr) 340px; gap: 12px; }
+.vt > .card { margin: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.vt-work { padding: 12px; }
+.vt-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; overflow: auto; min-height: 0; flex: 0 1 auto; }
+.vt-steps button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 5px 6px; border: 0; background: none;
+  color: var(--text-2); font: inherit; font-size: var(--fs-sm); text-align: left; border-radius: var(--r-sm); cursor: pointer; }
+.vt-steps button:hover { background: var(--surface-2); color: var(--text); }
+.vt-steps li.on button { background: var(--accent-soft); color: var(--text); }
+.vt-steps li.done .vt-n { color: var(--good); border-color: var(--good); }
+.vt-n { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid var(--line-strong);
+  border-radius: 50%; font-size: var(--fs-xs); color: var(--mute); }
+.vt-steps li.on .vt-n { border-color: var(--accent); color: var(--accent); }
+.vt-calls { display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 60px; }
+.vt-call, .vt-card { display: flex; gap: 8px; align-items: flex-start; padding: 7px 8px; border: 1px solid var(--line);
+  border-radius: var(--r-sm); background: var(--surface-2); font-size: var(--fs-sm); }
+.vt-call code { font-size: var(--fs-xs); overflow-wrap: anywhere; }
+.vt-call.ok .vt-icon { color: var(--good); }
+.vt-call.bad .vt-icon { color: var(--bad); }
+.vt-icon { flex: none; width: 16px; display: grid; place-items: center; padding-top: 1px; color: var(--mute); }
+.vt-card { border-color: var(--accent); }
+.vt-card > svg { color: var(--accent); flex: none; margin-top: 2px; }
+.vt-card code { display: block; color: var(--mute); margin-top: 2px; }
+.vt-foot { margin: auto 0 0; padding-top: 10px; }
+.vt-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.vt-main .viewer { min-height: 0; }
+.vt-controls { margin: 0; display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+.vt-controls .btn.on { color: var(--accent); }
+.vt-chat-head { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--line); }
+.vt-voice { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); color: var(--mute); }
+.vt-voice.live { border-color: var(--accent); color: var(--accent); }
+.vt-chat-log { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.vt-turn { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 1280px) { .vt { grid-template-columns: 240px minmax(0, 1fr) 290px; } }
