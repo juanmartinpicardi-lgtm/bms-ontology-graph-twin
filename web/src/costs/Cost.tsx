@@ -3,6 +3,7 @@
 import type { MouseEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Receipt } from "lucide-react";
+import { Link } from "react-router";
 import { enc, get } from "../api/client";
 import type { BuildingCost, CostLine } from "../api/types";
 import { Popover } from "../ui";
@@ -56,7 +57,7 @@ export function CostBreakdown({ c }: { c: BuildingCost }) {
 }
 
 /** "$0.58 model cost": a button that opens the breakdown. Inside a link (a project card) it does not navigate. */
-export function CostButton({ c, label = "model cost" }: { c: BuildingCost | undefined; label?: string }) {
+export function CostButton({ c, label = "model cost", tab }: { c: BuildingCost | undefined; label?: string; tab?: string }) {
   if (!c) return null;
   const stop = (e: MouseEvent) => { e.preventDefault(); e.stopPropagation(); };
   return (
@@ -66,7 +67,12 @@ export function CostButton({ c, label = "model cost" }: { c: BuildingCost | unde
         <Receipt size={14} /> {c.calls ? `${c.cost} ${label}` : "No model calls"}
       </button>
     )}>
-      {() => <div onClick={stop}><CostBreakdown c={c} /></div>}
+      {(close) => (
+        <div>
+          <div onClick={stop}><CostBreakdown c={c} /></div>
+          {tab && <div style={{ padding: "0 10px 10px" }}><Link className="btn sm" to={tab} onClick={() => close()}>Open the Cost tab: every call, against the other buildings</Link></div>}
+        </div>
+      )}
     </Popover>
   );
 }

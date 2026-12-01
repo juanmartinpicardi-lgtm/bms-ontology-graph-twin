@@ -4,6 +4,7 @@
 import {
   Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, CircleCheckBig, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
   Network, Orbit, Package, PenTool, Plus, Route, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, Zap, type LucideIcon,
+  Receipt,
 } from "lucide-react";
 
 export const STREAMLIT = (import.meta.env.VITE_STREAMLIT_URL as string | undefined) ?? "https://bms-ontology-graph-twin.streamlit.app";
@@ -42,6 +43,7 @@ export const PROJECT_PAGES: Item[] = [
   { key: "sequences", title: "Sequences", icon: Workflow, hint: "Sequences of operation linked to the graph, read or simulated" },
   { key: "data", title: "Data tables", icon: Table2, hint: "Points, equipment and links, flat, with their provenance" },
   { key: "documents", title: "Documentation", icon: FolderOpen, hint: "Every document of the project" },
+  { key: "cost", title: "Cost", icon: Receipt, hint: "What the models cost: per step, job and model, per 1,000 points, every call, against the other buildings" },
   { key: "changes", title: "Changes", icon: GitCompare, hint: "A revised document: what it changes and what it touches" },
   { key: "outputs", title: "Outputs", icon: FileOutput, hint: "Every file to ship, in the contractor's format, with what is still unconfirmed" },
   { key: "niagara", title: "Niagara", icon: Server, hint: "A new station from the I/O plan; tags written into a copy of an existing one, only when you confirm" },

@@ -47,6 +47,8 @@ PAGES = {
                 "links",
     "niagara": "Niagara: a new station built from the I/O plan with its wiresheet logic and graphics per unit, and "
                "tags written into a copy of an existing station",
+    "cost": "Cost: what the models cost for this building, per step, job and model, per 1,000 points, every call "
+            "with what it was asked and answered, and against the other buildings",
     "changes": "Changes: a revised document's diff of the graph and what it touches, to accept or reject",
     # the app
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
@@ -270,6 +272,9 @@ COVERAGE = {
     "sequences: open the page": ("navigate", {"page": "sequences"}),
     "sequences: read / simulate": ("navigate", {"page": "sequences", "filter": "simulate"}),
     "sequences: pick a sequence": ("navigate", {"page": "sequences", "filter": "air handler"}),
+    "cost: open the page": ("navigate", {"page": "cost"}),
+    "cost: all / failed calls": ("navigate", {"page": "cost", "filter": "failed"}),
+    "cost: search the calls": ("navigate", {"page": "cost", "search": "sequence_read"}),
     "data: open the page": ("navigate", {"page": "data"}),
     "data: points / equipment / links": ("navigate", {"page": "data", "filter": "links"}),
     "data: search": ("navigate", {"page": "data", "search": "AHU-2"}),

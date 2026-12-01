@@ -1,6 +1,7 @@
 """What the models cost, per building (D1): the `llm_calls` log added up by costs.py, never estimated.
 
     GET  /api/costs                every building: total, per step, per job, per model, per 1,000 points
+    GET  /api/costs/{building}/calls   one building's calls, newest first (the Cost tab's list)
     GET  /api/costs/{building}     one building (a building id, or any project id of it: troop-d-crime-lab/documents)
 
 The project header, All projects and each step of the guided setup show these numbers; the agent dock shows each
@@ -10,7 +11,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
-from ..costs import BuildingCost, Line, all_costs, building_cost, building_of, fmt_cost, fmt_time
+from ..costs import BuildingCost, Line, all_costs, building_cost, building_of, calls_of, fmt_cost, fmt_time
 from ..db.store import Store
 from .deps import store
 
@@ -39,6 +40,12 @@ def cost_json(c: BuildingCost) -> dict:
 @router.get("")
 def every_building(s: Store = Depends(store)) -> dict:
     return {"buildings": {b: cost_json(c) for b, c in sorted(all_costs(s).items()) if b}}
+
+
+@router.get("/{building:path}/calls")
+def building_calls(building: str, limit: int = 2000, s: Store = Depends(store)) -> dict:
+    calls = calls_of(s, building, limit=max(1, min(limit, 10000)))
+    return {"building": building_of(building), "calls": calls, "shown": len(calls)}
 
 
 @router.get("/{building:path}")

@@ -63,7 +63,7 @@ export function ProjectLayout() {
           </div>
         )}
         <span className="grow" />
-        <CostButton c={cost} />
+        <CostButton c={cost} tab={`/p/${id}/cost`} />
         {p && p.inputs && p.inputs.length > 1 && (
           <div className="seg" title="The input this building was mapped from">
             {p.inputs.map((i) => (

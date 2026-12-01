@@ -227,3 +227,29 @@ def calls_cost(store: Store, call_ids: list[int]) -> Line:
         for r in _rows(store, f"WHERE id IN ({marks})", tuple(ids)):
             line.add(r)
     return line
+
+
+def calls_of(store: Store, building: str, limit: int = 2000) -> list[dict]:
+    """One building's calls, newest first, each with its step (the Cost tab's list): when, what job and prompt, which
+    model, tokens, cost, time, and whether it failed. The prompt and answer are cut to a preview; the log keeps them."""
+    building = building_of(building)
+    rows = store.conn.execute(
+        "SELECT id, project, job, prompt, provider, model, cost_usd, latency_s, input_tokens, output_tokens,"
+        " cached_tokens, ok, error, created_at, input, output FROM llm_calls"
+        " WHERE project = ? OR project LIKE ? OR project LIKE ? ORDER BY id DESC",
+        (building, f"{building}/%", f"intake:{building}%")).fetchall()
+    out = []
+    for r in rows:
+        if building_of(r["project"]) != building:
+            continue
+        step = _step_of(r["project"], r["job"])
+        out.append({"id": r["id"], "at": str(r["created_at"]), "project": r["project"], "step": step,
+                    "step_label": STEP_LABELS[step], "job": r["job"] or "(no job)", "prompt": r["prompt"],
+                    "provider": r["provider"], "model": r["model"] or "(no model)", "cost_usd": r["cost_usd"] or 0.0,
+                    "seconds": r["latency_s"] or 0.0, "input_tokens": r["input_tokens"] or 0,
+                    "output_tokens": r["output_tokens"] or 0, "cached_tokens": r["cached_tokens"] or 0,
+                    "ok": bool(r["ok"]), "error": r["error"], "input": (r["input"] or "")[:1500],
+                    "output": (r["output"] or "")[:1500]})
+        if len(out) >= limit:
+            break
+    return out

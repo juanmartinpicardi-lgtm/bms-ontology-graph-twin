@@ -536,6 +536,9 @@ export interface CostLine {
   failed: number;
   cost_usd: number;
   seconds: number;
+  input_tokens?: number;
+  output_tokens?: number;
+  cached_tokens?: number;
   summary: string; // "41 calls, $0.31, 2 min"
   cost: string;
   time: string;
@@ -547,6 +550,9 @@ export interface BuildingCost {
   failed: number;
   cost_usd: number;
   seconds: number;
+  input_tokens?: number;
+  output_tokens?: number;
+  cached_tokens?: number;
   points: number | null;
   per_1000_points: number | null;
   per_1000: string | null;
