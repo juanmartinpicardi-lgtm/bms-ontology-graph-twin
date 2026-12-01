@@ -1,6 +1,7 @@
 """Review: what waits for a person, and their decisions (review.py does the work; this only carries it).
 
-    GET  /api/projects/{site}/{input}/review?kind=        the queue: conflicts first, then the least confident
+    GET  /api/projects/{site}/{input}/review?kind=&for=   the queue: conflicts first, then the least confident;
+                                                          `for`: only what waits on those items
     GET  /api/projects/{site}/{input}/review/classes?kind=point|equipment   classes a fix may pick
     POST /api/projects/{site}/{input}/review/decide       {action: accept|reject|fix|move|accept_agreed, ...}
 
@@ -12,13 +13,13 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from .. import review as rv
 from ..db.store import Store
 from .auth import User, current_user
-from .deps import changed, knowledge_model, project_id, require_project, store
+from .deps import changed, graph_tools, knowledge_model, project_id, require_project, store
 
 router = APIRouter(prefix="/api/projects", tags=["review"])
 
@@ -34,15 +35,26 @@ class Decision(BaseModel):
 
 
 @router.get("/{site}/{input}/review")
-def queue(site: str, input: str, s: Store = Depends(store), kind: str | None = None) -> dict:
+def queue(site: str, input: str, request: Request, s: Store = Depends(store), kind: str | None = None,
+          for_: list[str] | None = Query(None, alias="for")) -> dict:
+    """`for` (repeatable): only what waits on these items: each unit, its parts and their points, and the links
+    that touch them (the /review command's link)."""
     p = require_project(s, project_id(site, input))
     items = rv.queue(s, p, kind)
+    scope = None
+    if for_:
+        from ..agent.commands import scope_ids
+        tools = graph_tools(request, s, p)
+        keep = scope_ids(tools, for_)
+        items = [i for i in items if (i["id"] in keep if i["target"] == "node" else (i["src"] in keep
+                                                                                     or i["dst"] in keep))]
+        scope = [{"id": i, "label": (tools.tree.by_id[i].label if i in tools.tree.by_id else i)} for i in for_]
     totals = {r[0]: r[1] for r in s.conn.execute(
         "SELECT status, COUNT(*) FROM nodes WHERE project = ? GROUP BY status", (p,))}
     decided = s.conn.execute("SELECT COUNT(*) FROM nodes WHERE project = ? AND method = 'human'", (p,)).fetchone()[0]
     return {"items": items, "total": len(items), "agreed": sum(1 for i in items if len(i["agree"]) > 1
                                                                 and not i["conflict"]),
-            "conflicts": sum(1 for i in items if i["conflict"]), "nodes": totals, "decided": decided}
+            "conflicts": sum(1 for i in items if i["conflict"]), "nodes": totals, "decided": decided, "for": scope}
 
 
 @router.get("/{site}/{input}/review/classes")

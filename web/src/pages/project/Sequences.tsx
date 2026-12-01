@@ -31,7 +31,17 @@ type Payload =
 export function Sequences() {
   const project = useProjectId();
   const { data, error, isLoading } = useQuery({ queryKey: ["sequences", project], queryFn: () => get<Payload>(`${pp(project)}/sequences`) });
-  usePublishScreen({ page: "sequences", title: "Sequences", project });
+  // the selection on this page (slash commands, backlog item 17): the units the chosen sequence names, else its points
+  const [params] = useSearchParams();
+  const chosen = data?.kind === "document" ? data.sequences.find((s) => s.id === params.get("seq")) ?? data.sequences[0] : undefined;
+  const units = (chosen?.nodes ?? []).filter((n) => n.kind === "equipment");
+  let selection = (units.length ? units : chosen?.nodes ?? []).slice(0, 20).map((n) => ({ kind: n.kind, id: n.id, label: n.label }));
+  if (data?.kind === "setup") {
+    // a building from its documents: the open sequence names its units by tag ("EF-CONT"); the server finds them by name
+    const open = data.read.find((s) => s.id === (params.get("seq") ?? data.read[0]?.id));
+    selection = (open?.applies_to ?? []).slice(0, 20).map((n) => ({ kind: "equipment", id: `name:${n}`, label: n }));
+  }
+  usePublishScreen({ page: "sequences", title: "Sequences", project, selection });
   if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Linking the sequences to the graph" />;
   if (data.kind === "none" || data.kind === "unbound") return <Page><div className="note"><Info size={15} /><div>{data.why}</div></div></Page>;
@@ -136,7 +146,10 @@ function SeqRows({ s, open, toggle }: { s: Seq; open: boolean; toggle: () => voi
 }
 
 function SetupSequences({ read }: { read: Read[] }) {
-  const [open, setOpen] = useState<string | null>(read[0]?.id ?? null);
+  // the open sequence is in the address (?seq=), so the page's selection (its units) follows it
+  const [params, setParams] = useSearchParams();
+  const open = params.get("seq") ?? read[0]?.id ?? null;
+  const setOpen = (id: string | null) => setParams((p) => { p.set("seq", id ?? "none"); return p; }, { replace: true });
   if (!read.length) return <Empty icon={<Workflow size={28} />} title="No sequence of operation was read for this building" />;
   return (
     <Page>

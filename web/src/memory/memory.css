@@ -109,3 +109,17 @@
 .jrow.hl {
   background: var(--accent-soft);
 }
+
+/* Commands tab (backlog item 17): a command's instruction text, as written */
+.cmd-text {
+  white-space: pre-wrap;
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  font-family: var(--mono);
+  line-height: 1.45;
+  max-height: 360px;
+  overflow: auto;
+}

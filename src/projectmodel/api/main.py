@@ -45,6 +45,7 @@ from . import actions, agent, changes, documents, graph, iolist, memory, niagara
 from . import costs, setup_knowledge, setup_views, sketches, sources
 from . import graphics, location, notes, sequences, tables  # F1: pages moved from Streamlit
 from . import accuracy, km, library, overview, tribal  # F1 part 2: Overview, shared knowledge, accuracy (Q1)
+from . import commands  # slash commands' Commands tab (backlog item 17)
 from .auth import User, current_user, mode
 from .deps import DB
 
@@ -111,7 +112,7 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
               niagara.router,
               sketches.router, costs.router,
               graphics.router, sequences.router, sources.router, tables.router, location.router, notes.router,
-              accuracy.router, km.router, library.router, overview.router, tribal.router):
+              accuracy.router, km.router, library.router, overview.router, tribal.router, commands.router):
         app.include_router(r, dependencies=[Depends(current_user)])
 
     @app.exception_handler(HTTPException)

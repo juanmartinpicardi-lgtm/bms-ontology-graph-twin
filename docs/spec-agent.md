@@ -23,7 +23,8 @@ One conversational agent, present on every page of the app, that:
 - **proposes, never decides**: anything that changes data is confirmed by a person and stored as `method=human`.
 
 It replaces the scripted Agent tour with the real thing. The tour's walk (zone → VAV → AHU → plant → chiller)
-becomes the agent's `troubleshoot-warm-zone` skill.
+becomes the agent's `troubleshoot-warm-zone` skill (renamed `troubleshoot-symptom` for any symptom in backlog item 17;
+the `/troubleshoot` command runs it).
 
 ## 2. Non-goals (for now)
 

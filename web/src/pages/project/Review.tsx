@@ -2,7 +2,7 @@
 // Select rows (click, shift-click, ⌘A), then Accept (A), Reject (R) or Fix the class (F). Every decision is stored
 // with method=human and the signed-in person, so it survives re-reads and the score sees it.
 import { useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AgGridReact } from "ag-grid-react";
 import { AllCommunityModule, ModuleRegistry, type ColDef, type GridApi } from "ag-grid-community";
@@ -29,7 +29,7 @@ const citeOf = (file: string, ref?: string | null) => {
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-type Queue = { items: QueueItem[]; total: number; agreed: number; conflicts: number; nodes: Record<string, number>; decided: number };
+type Queue = { items: QueueItem[]; total: number; agreed: number; conflicts: number; nodes: Record<string, number>; decided: number; for?: { id: string; label: string }[] | null };
 const KINDS = [["all", "Everything"], ["point", "Points"], ["equipment", "Equipment"], ["edge", "Links"]] as const;
 
 export function Review() {
@@ -42,7 +42,13 @@ export function Review() {
   const [picked, setPicked] = useState<QueueItem[]>([]);
   const grid = useRef<GridApi<QueueItem> | null>(null);
   const rule = useSaveAsRule(); // "Save this as a rule?" after a fix made twice (D5)
-  const { data, error, isLoading } = useQuery({ queryKey: ["review", project], queryFn: () => get<Queue>(`${pp(project)}/review`) });
+  // ?for=<id>&for=<id>: only what waits on those items (the /review command's link, backlog item 17)
+  const [sp, setSp] = useSearchParams();
+  const scope = sp.getAll("for");
+  const { data, error, isLoading } = useQuery({
+    queryKey: ["review", project, scope.join("|")],
+    queryFn: () => get<Queue>(`${pp(project)}/review${scope.length ? `?${scope.map((f) => `for=${encodeURIComponent(f)}`).join("&")}` : ""}`),
+  });
   const fixKind = picked.length && picked.every((p) => p.kind === "equipment") ? "equipment" : "point";
   const { data: classes } = useQuery({
     queryKey: ["classes", project, fixKind],
@@ -126,6 +132,12 @@ export function Review() {
         <div className="kpi"><small>Decided by a person</small><b className="num">{data.decided.toLocaleString()}</b></div>
       </div>
 
+      {data.for && data.for.length > 0 && (
+        <div className="row wrap small" style={{ gap: 8, marginBottom: 10 }}>
+          <span>Showing what waits on <b>{data.for.length > 3 ? `${data.for.slice(0, 3).map((f) => f.label).join(", ")} and ${data.for.length - 3} more` : data.for.map((f) => f.label).join(", ")}</b>: the {data.for.length === 1 ? "item" : "items"}, {data.for.length === 1 ? "its" : "their"} parts and points, and the links that touch them.</span>
+          <button className="btn sm" onClick={() => setSp({})}>Show everything</button>
+        </div>
+      )}
       {data.total === 0 ? (
         <Empty icon={<CheckCheck size={28} />} title="Nothing waits for review">Every item is confirmed or rejected. New sources bring new proposals here.</Empty>
       ) : (

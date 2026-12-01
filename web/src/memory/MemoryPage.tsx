@@ -1,5 +1,5 @@
-// Memory, for every project (plan-delivery §6.4, D5): Rules, Remembered, Skills, Pending, Activity, and the person's
-// own journal. Tribal knowledge stays on its own pages; memory learns from it (Project › Memory › Read the notes).
+// Memory, for every project (plan-delivery §6.4, D5): Rules, Remembered, Skills, Commands, Pending, Activity, and the
+// person's own journal. Tribal knowledge stays on its own pages; memory learns from it (Project › Memory › Read the notes).
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +11,7 @@ import { memoryKeys, useConsent, type Ask, type Episode, type MemItem } from "./
 import { useSetRecording } from "./Consent";
 import { ScopeGroups, WhyBox, scopeLabel } from "./Entry";
 import { AskLine } from "./SaveAsRule";
+import { Commands, PendingCommandEdits } from "./Commands";
 import "./memory.css";
 import { Page } from "../shell/PageLayout";
 
@@ -18,6 +19,7 @@ const TABS = [
   ["rules", "Rules"],
   ["remembered", "Remembered"],
   ["skills", "Skills"],
+  ["commands", "Commands"],
   ["pending", "Pending"],
   ["activity", "Activity"],
   ["journal", "Your journal"],
@@ -46,6 +48,7 @@ export function MemoryPage() {
   const item = sp.get("item");
   const { data, error, isLoading } = useItems();
   const pending = usePending();
+  const cmdPending = useQuery({ queryKey: ["commands-pending"], queryFn: () => get<{ pending: unknown[] }>("/api/commands/pending") });
   const fromItem = item && data ? (data.items.find((i) => i.id === item)?.lane === "rule" ? "rules" : "remembered") : null;
   const tab = (eid ? "journal" : (sp.get("tab") as Tab) || fromItem || "rules") as Tab;
   usePublishScreen({ page: "memory", title: "Memory" });
@@ -53,7 +56,7 @@ export function MemoryPage() {
     if (item) setTimeout(() => document.getElementById(`mem-${item}`)?.scrollIntoView({ block: "center" }), 200);
   }, [item, data]);
   const count = (lane: string) => data?.items.filter((i) => i.lane === lane).length ?? 0;
-  const counts: Partial<Record<Tab, number>> = { rules: count("rule"), remembered: count("remembered"), pending: pending.data?.pending.length };
+  const counts: Partial<Record<Tab, number>> = { rules: count("rule"), remembered: count("remembered"), pending: (pending.data?.pending.length ?? 0) + (cmdPending.data?.pending.length ?? 0) };
 
   return (
     <Page intro={<>What the app learned from people's work and from tribal knowledge, for every project.</>}>
@@ -82,6 +85,7 @@ export function MemoryPage() {
         </>
       )}
       {tab === "skills" && <Skills />}
+      {tab === "commands" && <Commands />}
       {tab === "pending" && <Pending />}
       {tab === "activity" && <Activity />}
       {tab === "journal" && <Journal highlight={eid} />}
@@ -157,8 +161,8 @@ export function Pending({ project }: { project?: string }) {
   const { data, error } = usePending(project);
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
-  if (!data.pending.length) return <Empty title="Nothing waits">When the same fix or edit is made twice, it waits here until someone says where to save it, or no.</Empty>;
-  return (
+  // On the Memory page, edits to slash commands wait here too (above the rules); a project's page shows rules only.
+  const rules = data.pending.length ? (
     <div className="col" style={{ gap: 8 }}>
       {data.pending.map((a) => (
         <div key={a.id}>
@@ -170,7 +174,8 @@ export function Pending({ project }: { project?: string }) {
         </div>
       ))}
     </div>
-  );
+  ) : <Empty title="Nothing waits">When the same fix or edit is made twice, it waits here until someone says where to save it, or no.</Empty>;
+  return project ? rules : <><PendingCommandEdits />{rules}</>;
 }
 
 type Act = { at: string; what: string; id: string; scope: string; project: string; by: string; text: string };
