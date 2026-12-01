@@ -1145,7 +1145,7 @@ def prompts() -> list[tuple[str, str, str]]:
            ("building", "history", "What was replaced, added or abandoned since the drawings were made?")]
     fams: dict[str, list[dict]] = {}
     for n, e in sorted(b["equip"].items()):
-        fams.setdefault(e["family"], []).append((n, e))
+        fams.setdefault(e["family"] or "other", []).append((n, e))  # a tag no rule knows has family None
     for fam, units in fams.items():
         n, e = units[0]
         name = twin.FAMILY_NAME.get(fam, fam)

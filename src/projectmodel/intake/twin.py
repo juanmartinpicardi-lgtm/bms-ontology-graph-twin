@@ -13,10 +13,10 @@ from ..fonts import with_fonts
 
 FAMILY_COLOR = {"ahu": "#E8833A", "vav": "#64C3FF", "fvav": "#8E7CF0", "fcu": "#64C3FF", "chiller": "#2BB3A3",
                 "pump": "#3C8DBC", "ef": "#A0A6AD", "split": "#D96BA6", "uh": "#E0B33A", "specialty": "#8A8F96",
-                "boiler": "#D9534F", "other": "#8A8F96"}
+                "boiler": "#D9534F", "vfd": "#6F8FA8", "other": "#8A8F96"}
 FAMILY_NAME = {"ahu": "Air handler", "vav": "VAV box", "fvav": "Fan-powered box", "chiller": "Chiller", "pump": "Pump",
                "ef": "Exhaust fan", "split": "Mini-split", "uh": "Unit heater", "specialty": "Hydronic specialty",
-               "fcu": "Fan coil", "boiler": "Boiler", "other": "Other"}
+               "fcu": "Fan coil", "boiler": "Boiler", "vfd": "Drive (VFD)", "other": "Other"}
 
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "app" / "intake_twin.html"
@@ -64,7 +64,8 @@ def payload(b: dict, plans: dict[str, dict], selected: str | None, needs_you: di
                 continue
             placed.add(e["normal"])
             ask = [i for i in e["facts"] if i in needs_you]
-            units.append({"tag": e["tag"], "fam": e["family"], "cls": e["class"], "xy": norm(xy),
+            # a tag no rule knows has family None: it is drawn, coloured and listed as "other"
+            units.append({"tag": e["tag"], "fam": e["family"] or "other", "cls": e["class"], "xy": norm(xy),
                           "s": "ask" if ask else e["status"] if e["room_status"] in (None, "confirmed") else "proposed",
                           "room": e["room"], "rs": e.get("room_source"), "rel": e["rel"], "pts": e["points"],
                           "ctrl": (e["controller"] or {}).get("device"), "seq": e["sequence"], "bms": e["bms"],

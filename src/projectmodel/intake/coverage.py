@@ -47,8 +47,10 @@ def _scanned(step: str, files: list[tuple[Path, str]]) -> list[dict]:
     return out
 
 
-STEP_OF = {"rooms": "plans", "equipment": "schedules", "sequences": "sequences", "points": "submittal",
-           "devices": "bms"}
+# The steps whose documents a count comes from: a shortfall is told when one of them raised a coverage question. Units
+# come from the schedules and from the plans (a unit drawn on the plans only: Troop D's VFD01, MS01, UH01).
+STEP_OF = {"rooms": ("plans",), "equipment": ("schedules", "plans"), "sequences": ("sequences",),
+           "points": ("submittal",), "devices": ("bms",)}
 
 
 def _main(run: dict) -> dict[str, int]:
@@ -69,7 +71,7 @@ def stress_state(run: dict, base: dict) -> tuple[str, list[str]]:
     if not short:
         return "reads", short
     told = run.get("coverage", {})
-    return ("asks" if all(told.get(STEP_OF[k]) for k in short) else "quiet"), short
+    return ("asks" if all(any(told.get(s) for s in STEP_OF[k]) for k in short) else "quiet"), short
 
 
 def check(step: str, facts: list[dict], files: list[tuple[Path, str]]) -> list[dict]:

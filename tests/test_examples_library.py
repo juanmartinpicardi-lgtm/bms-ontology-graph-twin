@@ -97,3 +97,18 @@ def test_missing_copes_with_units_of_unknown_family():
     gaps = missing(It(), {"equip": eq})
     seq = [t for s, _, t in gaps if s == "sequences"]
     assert seq and "VAV" in seq[0]
+
+
+def test_twin_copes_with_units_of_unknown_family():
+    """A unit whose tag the rules do not know has family None: the building view (2D/3D) must draw it as "other",
+    not crash sorting the legend (Troop D VFD-01, MSU FC-1.16)."""
+    from projectmodel.intake import twin
+
+    unit = lambda tag, fam: {"normal": tag, "tag": tag, "family": fam, "class": None, "floor": "L1",  # noqa: E731
+                             "xy": [5, 5], "room": None, "facts": [tag], "status": "proposed", "room_status": None,
+                             "rel": [], "points": [], "controller": None, "sequence": None, "bms": None}
+    b = {"floors": [{"id": "L1", "name": "Level 1", "sheet": "M-101", "crop": [0, 0, 10, 10]}], "rooms": [],
+         "equip": {"VFD-01": unit("VFD-01", None), "VAV-1": unit("VAV-1", "vav")}}
+    d = twin.payload(b, {"L1": {}}, None, {})
+    assert {u["fam"] for u in d["floors"][0]["units"]} == {"other", "vav"}
+    assert [x["fam"] for x in d["legend"]] == ["other", "vav"]
