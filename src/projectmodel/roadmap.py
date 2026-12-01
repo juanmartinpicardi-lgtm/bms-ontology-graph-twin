@@ -220,8 +220,12 @@ PACKAGES = [
                ("About 60 fps; loads in 0.4 to 1.2 s", True)]},
     {"id": "D8", "name": "Niagara output and write-back", "wave": 4, "status": "doing",
      "plain": "Tags, a station skeleton, logic and graphics for Niagara; tags written back only when you ask. "
-              "Steps 1 and 2 built: a tag file and a station .bog checked without Workbench, and tags written into "
-              "a copy of an existing station after you see the diff, logged and undoable."},
+              "All four steps built and checked without Workbench; a colleague with Workbench confirms them.",
+     "parts": [("Step 1: tag file and hierarchy for an existing station", True),
+               ("Step 2: station skeleton (.bog); tags written into a copy after a diff, logged, undoable", True),
+               ("Step 3: wiresheet logic from the sequences, every block citing its sentence", True),
+               ("Step 4: Px and HTML5 graphics bound to the station's point ords", True),
+               ("Opened in Workbench without errors (test pack ready; needs a colleague)", False)]},
     {"id": "D9", "name": "Change impact on re-upload", "wave": 4, "status": "done",
      "plain": "A revised document lists exactly which points, controllers, tests and outputs it changes.",
      "parts": [("One unit added lists exactly its rows, tests and outputs", True),
