@@ -48,6 +48,6 @@ def test_page_is_self_contained():
 
 @needs_db
 def test_runs_in_the_app():
-    at = AppTest.from_file(str(ROOT / "src/projectmodel/app/main.py"), default_timeout=60)
-    at.switch_page("views/complete_graph.py").run()
+    # no longer in either app's menu (round 2 item 11); the page itself still runs on its own
+    at = AppTest.from_file(str(ROOT / "src/projectmodel/app/views/complete_graph.py"), default_timeout=60).run()
     assert not at.exception

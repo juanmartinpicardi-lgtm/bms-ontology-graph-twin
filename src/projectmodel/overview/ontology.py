@@ -360,9 +360,7 @@ def build(store, km) -> Page:
                    "First the plumbing: every term in use now has a home in the ontology, so export") +
                   " each project graph as Brick and validate it (both done; next on every import). Then keep what the "
                   "sources already hand us instead of storing it as attributes.",
-                  "Last, the sources that haven't arrived yet: Niagara, CPO Studio, control programs and live data.")
-                + features([("task_alt", "Measured.", "The Complete graph page scores each of these facts on a "
-                                                      "real project.")]),
-                missing, [Go("What a complete graph is", "views/complete_graph.py", "task_alt")]),
+                  "Last, the sources that haven't arrived yet: Niagara, CPO Studio, control programs and live data."),
+                missing),
     ]
     return Page('ontology', title, lead, sections, sources=SOURCES)

@@ -7,7 +7,7 @@ and served here as standalone documents the React page shows in a frame (like th
     GET  /api/overview/tour                          the agent tours: which project they run on, and the use cases
     GET  /api/overview/tour/page?case=&theme=        one tour as a document (agent_tour.html, use_cases.html)
 
-The Complete graph page was taken out of the React app (round 2, item 11); the Streamlit app keeps its own.
+The Complete graph page was taken out of both apps' menus (round 2, item 11).
 
 Pages that read the graph (how, roadmap, tour) are cached until the graph changes (deps.changed) or for
 TOOLS_TTL_S, as the agent's tools are.

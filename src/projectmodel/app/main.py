@@ -71,8 +71,6 @@ overview = [
     st.Page(APP / "views/architecture.py", title="Architecture", icon=":material/lan:", url_path="architecture"),
     st.Page(APP / "views/ontology.py", title="Ontology", icon=":material/category:", url_path="ontology"),
     st.Page(APP / "views/roadmap.py", title="Roadmap", icon=":material/route:", url_path="roadmap"),
-    st.Page(APP / "views/complete_graph.py", title="Complete graph", icon=":material/task_alt:",
-            url_path="complete-graph"),
     st.Page(APP / "views/agent_tour.py", title="Agent tour", icon=":material/smart_toy:", url_path="agent-tour"),
 ]
 projects = [
