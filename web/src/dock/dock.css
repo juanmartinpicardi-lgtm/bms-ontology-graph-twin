@@ -1,5 +1,6 @@
 /* The agent dock: a flat panel beside the page, in the app's design language (docs/design-language.md) */
 .dock {
+  position: relative;
   grid-row: 2;
   grid-column: 3;
   width: var(--dock-w);
@@ -341,17 +342,18 @@
   cursor: pointer;
   max-width: 150px;
 }
+/* Closed: a round button at the bottom right with the assistant's mark (the Streamlit app's dock_fab): the sparkle
+   on a disc inside the turning gradient ring. */
 .dock-fab {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
-  width: 46px;
-  height: 46px;
+  right: 22px;
+  bottom: 22px;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  border: 1px solid var(--accent);
-  background: var(--surface);
-  color: var(--accent);
-  box-shadow: none;
+  background: transparent;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -359,16 +361,124 @@
   transition: transform var(--t) var(--ease);
 }
 .dock-fab:hover {
-  background: var(--accent-soft);
+  transform: scale(1.06);
 }
+/* The dock always takes its own column: the page shrinks to make room and grows back when it closes; it never
+   covers the page. On a narrow window it is narrower (and the menu folds to its icons, Shell.tsx). */
 @media (max-width: 1100px) {
   .dock {
-    position: fixed;
-    right: 0;
-    top: var(--top-h);
-    bottom: 0;
-    z-index: 30;
-    box-shadow: var(--shadow-lg);
+    width: min(var(--dock-w), 46vw);
+  }
+}
+.dock-resize {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 2;
+}
+.dock-resize:hover,
+.dock-resize.on {
+  background: var(--accent-line);
+}
+
+/* The assistant's mark (AiMark.tsx): a gradient ring turning slowly around a disc, soft waves going out; faster
+   while it answers, still and grey when the models are off. */
+.ai-avatar {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  border-radius: 50%;
+}
+.ai-avatar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: -1;
+  background: conic-gradient(from 0deg, var(--accent), var(--ai-violet), var(--ai-pink), var(--ai-amber), var(--accent));
+  animation: pm-spin 6s linear infinite;
+}
+.ai-avatar::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--surface);
+  z-index: 0;
+}
+.ai-avatar svg {
+  position: relative;
+  z-index: 1;
+}
+.ai-avatar .wave {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, transparent 55%, color-mix(in srgb, var(--ai-violet) 45%, transparent) 70%,
+    color-mix(in srgb, var(--accent) 30%, transparent) 85%, transparent 100%);
+  animation: pm-wave 2.8s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+.ai-avatar .wave + .wave {
+  animation-delay: 1.4s;
+}
+.ai-avatar i {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mute);
+  border: 2px solid var(--surface);
+}
+.ai-avatar.on i {
+  background: var(--good);
+}
+.ai-avatar:not(.on)::before {
+  animation: none;
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.ai-avatar:not(.on) .wave {
+  display: none;
+}
+.ai-avatar.busy::before {
+  animation-duration: 1.6s;
+}
+.ai-avatar.busy .wave {
+  animation-duration: 1.4s;
+}
+.ai-avatar.busy .wave + .wave {
+  animation-delay: 0.7s;
+}
+@keyframes pm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pm-wave {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-avatar::before,
+  .ai-avatar .wave {
+    animation: none !important;
   }
 }
 
@@ -443,7 +553,7 @@
   position: fixed;
   z-index: 60;
   top: calc(var(--top-h) + 16px);
-  left: calc(var(--menu-w) + 24px);
+  left: calc(var(--menu-w-min) + 24px);
   right: calc(var(--dock-w) + 24px);
   bottom: 16px;
   display: flex;

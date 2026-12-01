@@ -227,11 +227,26 @@
   min-width: 0;
   position: relative;
   background: var(--bg);
+  /* a column: the area's header, then the page; a full-height page takes what is left */
+  display: flex;
+  flex-direction: column;
+}
+.main > * {
+  flex: none;
 }
 .page {
   padding: 18px 24px 40px;
   max-width: 1440px;
+  width: 100%;
   margin: 0 auto;
+}
+.main > .page.full,
+.main > .area-head + * {
+  flex: 1 0 auto;
+}
+.main > .page.full {
+  flex: 1 1 0;
+  min-height: 0;
 }
 .page.full {
   max-width: none;
@@ -318,6 +333,14 @@
 .tab.active:hover {
   color: var(--text);
   background: var(--band);
+}
+/* An area's header (Shell.tsx AreaHeader): the same rows as a project's header, so the title and the tabs sit at the
+   same place on every page. */
+.area-head .phead .meta {
+  min-width: 0;
+}
+.area-head + * {
+  background: linear-gradient(to bottom, var(--band), color-mix(in srgb, var(--band) 0%, transparent) 240px) no-repeat;
 }
 /* The band under the tabs: the first thing in the page area after them */
 .tabs + * {

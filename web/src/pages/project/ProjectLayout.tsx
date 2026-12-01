@@ -1,7 +1,7 @@
 // One project: its name and numbers on top, its pages as tabs, the page below.
 import { NavLink, Outlet, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import { get, pp } from "../../api/client";
 import type { Project } from "../../api/types";
 import { PROJECT_PAGES } from "../../nav";
@@ -29,6 +29,7 @@ export function ProjectLayout() {
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
       <div className="phead">
+        <NavLink to="/projects" className="btn ghost sm" title="Back to all projects" style={{ marginLeft: -8 }}><ArrowLeft size={15} /> All projects</NavLink>
         <Popover width={300} trigger={(_, toggle) => (
           <button className="btn ghost" onClick={toggle} style={{ height: "auto", padding: "4px 8px", marginLeft: -8 }} title="Switch building">
             <h1>{p?.name ?? id.split("/")[0]}</h1>
