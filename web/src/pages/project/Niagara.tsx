@@ -4,6 +4,7 @@
 //  - Existing station: upload it, review its points, then write Haystack and Brick tags into a COPY of it. The app
 //    never writes on its own: the person sees the diff, ticks that they checked it, and confirms; every write is
 //    logged (what, where, when, who) and the latest one can be undone.
+//  - Steps 3 and 4 on the new station: wiresheet logic and graphics per unit (NiagaraSteps34.tsx).
 import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,6 +16,7 @@ import type { NiagaraChange, NiagaraPage, NiagaraPreview, NiagaraStation, Niagar
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner, fmtBytes, fmtWhen } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { Steps34Card } from "./NiagaraSteps34";
 
 const PAGE = 150; // points shown at once in the diff
 
@@ -62,6 +64,7 @@ export function Niagara() {
       </div>
 
       <PackageCard project={project} data={data} />
+      {data.package && <Steps34Card project={project} base={base} />}
 
       <section style={{ marginTop: 18 }}>
         <div className="panel-title row wrap" style={{ marginBottom: 8, gap: 8 }}>

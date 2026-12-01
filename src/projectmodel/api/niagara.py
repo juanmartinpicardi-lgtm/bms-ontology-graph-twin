@@ -11,6 +11,11 @@
     POST /api/projects/{site}/{input}/niagara/stations/{name}/undo     {write_id}: put the copy back, logged
     GET  /api/projects/{site}/{input}/niagara/stations/{name}/download ?which=copy|original
     GET  /api/projects/{site}/{input}/niagara/history                  every write and undo, with what was sent
+    GET  /api/projects/{site}/{input}/niagara/steps34                  step 3 (wiresheet logic) and step 4 (graphics):
+                                                                       per unit, with the checks
+    GET  /api/projects/{site}/{input}/niagara/steps34/units/{tag}      one unit's blocks with the facts and citations
+                                                                       they came from, its links and graphic bindings
+    GET  /api/projects/{site}/{input}/niagara/graphics/{file}          a unit's HTML5 page (<unit>.html) or Px (.px)
 
 The app never writes on its own initiative: apply needs the hash of a preview the person saw and `confirm: true`, and
 only ever writes into the station's copy. Each write and undo is also in the person's journal (D5), when recording.
@@ -75,6 +80,103 @@ def _package_summary(project: str) -> dict | None:
             "trunks": sorted({d["trunk"] for d in st.devices}), "left_out": len(st.left_out),
             "unconfirmed": pk["unconfirmed"], "total": pk["total"], "checks": pk["checks"], "notes": pk["notes"],
             "histories": sum(bool(r["history"]) for r in st.rows), "alarms": sum(bool(r["alarm"]) for r in st.rows)}
+
+
+_STEPS34: dict = {}
+
+
+def _steps34(site: str, project: str) -> dict | None:
+    """Steps 3 and 4 on the project's station, built once per state of its I/O plan and guided setup."""
+    import hashlib
+    import json
+
+    from ..niagara import d12
+    from ..niagara import graphics as G
+    from ..niagara import wiresheet as W
+    from ..outputs.state import _intake_state
+    doc = load(project)
+    if not doc:
+        return None
+    p = _intake_state(site)
+    key = (project, hashlib.sha1(json.dumps(doc, sort_keys=True, default=str).encode()).hexdigest(),
+           hashlib.sha1(p.read_bytes()).hexdigest() if p.is_file() else "none")
+    if key not in _STEPS34:
+        km = knowledge_model()
+        host = d12.host_of(project, km, doc)
+        targets, notes = d12.logic_targets(site, host)
+        lg = W.build(host, targets, km)
+        gx = G.build(host, km, lg["bog"])
+        _STEPS34.clear()  # one project's at a time: the logic of a big station is a few MB
+        _STEPS34[key] = {"logic": lg, "graphics": gx, "host": host, "notes": notes + list(lg["plan"].notes)}
+    return _STEPS34[key]
+
+
+def _unit_row(u: dict) -> dict:
+    return {"tag": u["tag"], "system": u["system"], "sequence": u.get("sequence") or "", "status": u["status"],
+            "blocks": len(u["blocks"]), "open_inputs": len(u["open_inputs"]),
+            "not_generated": len(u["not_generated"]), "proposed": sum(b["status"] != "confirmed" for b in u["blocks"])}
+
+
+@router.get("/{site}/{input}/niagara/steps34")
+def steps34(site: str, input: str) -> dict:
+    """Step 3's logic and step 4's graphics: per unit, with the checks (summary; a unit's detail below)."""
+    r = _steps34(site, project_id(site, input))
+    if r is None:
+        return {"ready": False, "why": "no point schedule yet: build it on the Point schedule page"}
+    lg, gx = r["logic"], r["graphics"]
+    return {"ready": True, "notes": r["notes"], "built_from": lg["map"]["built_from"],
+            "logic": {"summary": lg["summary"], "checks": lg["checks"], "units": [_unit_row(u) for u in
+                                                                                    lg["map"]["units"]]},
+            "graphics": {"summary": gx["summary"], "checks": gx["checks"],
+                         "units": [{k: u[k] for k in ("unit", "file", "class", "template", "points", "parts", "qa",
+                                                      "proposed")} for u in gx["units"]]}}
+
+
+@router.get("/{site}/{input}/niagara/steps34/units/{tag}")
+def steps34_unit(site: str, input: str, tag: str) -> dict:
+    """One unit's logic: every block with the facts it came from (text, value, source, citation), its links, the
+    inputs left open and the facts not turned into blocks; and its graphic's bindings."""
+    r = _steps34(site, project_id(site, input))
+    if r is None:
+        raise HTTPException(404, "no point schedule yet")
+    lg, gx = r["logic"], r["graphics"]
+    u = next((x for x in lg["map"]["units"] if x["tag"] == tag), None)
+    g = [x for x in gx["units"] if x["unit"] == tag]
+    if u is None and not g:
+        raise HTTPException(404, f"no unit {tag!r} in the logic or the graphics")
+    out: dict = {"tag": tag, "logic": None, "graphics": g,
+                 "bindings": [b for b in gx["rows"] if b["unit"] == tag]}
+    if u is not None:
+        paths = {b["path"] for b in u["blocks"]}
+        out["logic"] = _unit_row(u) | {
+            "folder": u["folder"], "facts": u["facts"], "open_inputs": u["open_inputs"],
+            "not_generated": u["not_generated"], "outputs_not_linked": u["outputs_not_linked"],
+            "blocks": u["blocks"],
+            "links": [lk for lk in lg["map"]["links"] if lk["to"] in paths or lk["from"] in paths]}
+    return out
+
+
+@router.get("/{site}/{input}/niagara/graphics/{file}")
+def graphic(site: str, input: str, file: str, theme: str = "light") -> Response:
+    """A unit's HTML5 page (html/<file>.html) or Px file (px/<file>.px), as step 4 writes it. `theme=dark` redraws the
+    HTML page in the app's dark theme for the in-page preview (the file for the station stays light)."""
+    from ..equipment_view import load_anchors
+    from ..niagara import graphics as G
+    r = _steps34(site, project_id(site, input))
+    if r is None:
+        raise HTTPException(404, "no point schedule yet")
+    stem, _, ext = file.rpartition(".")
+    data = r["graphics"]["files"].get(f"{ext}/{stem}.{ext}") if ext in ("html", "px") else None
+    if data is None:
+        raise HTTPException(404, f"no graphic {file!r}")
+    if ext == "html" and theme == "dark":
+        g = next(u for u in r["graphics"]["units"] if u["file"] == stem)
+        host = r["host"]
+        u = next(x for x in host.units if x.path == g["path"])
+        d, _ = G.drawing(u, knowledge_model(), load_anchors(), host.name)
+        rows = [b for b in r["graphics"]["rows"] if b["graphic"] == f"px/{stem}.px"]
+        data = G.to_html(d, u, host.name, rows, theme="dark").encode("utf-8")
+    return Response(data, media_type="text/html; charset=utf-8" if ext == "html" else "application/xml")
 
 
 @router.get("/{site}/{input}/niagara")

@@ -1,0 +1,308 @@
+# D8 step 3: wiresheet logic recipes (src/projectmodel/niagara/wiresheet.py). Per system type of the scenario library
+# (knowledge_model/tests/<system>.yaml), the control blocks that carry out its params and behaviours, and how they
+# link. Rules only: no model writes logic.
+#
+# Every block names the `facts` it carries out: params and behaviours of that system. systest/logic.py reads each fact
+# from the building's sequence (cited sentence), the unit's schedule, or the Guideline 36 / library default that fills
+# the sequence's silence (cited too). A block's citations are its facts' citations, written into the block
+# (pm:cite) and into the sidecar map.
+#
+# Block fields
+#   id        the block's slot name in Logic/<unit>
+#   type      a type of `blocks` below
+#   facts     params and behaviours it carries out (at least one)
+#   when      a behaviour: the block is built only when the building's logic has it on (stated, or a default). Off
+#             (the sequence speaks of the topic but leaves it out): not built, listed as "not generated" with the
+#             sentence that leaves it out
+#   bypass    when the block is not built, what feeds this input feeds its consumers instead
+#   in        input slot -> source: "signal:<name>" (a station point, matched as the system test matches them),
+#             "param:<name>" (the param's setpoint block), "<Block>" (its out) or "<Block>.<slot>"
+#   in_when   input slot -> behaviour: the input is linked only when that behaviour is on
+#   set       property -> value: a number, true/false, a word (loopAction), or {param, scale} (a param's value
+#             times scale: seconds to ms for delays, % to a fraction)
+#   out       targets of the block's out: "signal:<name>" (every writable point that stands for it, at priority
+#             in10), or {to, when, pick: first|second}
+#
+# `setpoints`: params that become an adjustable setpoint (control:NumericWritable, fallback = the param's value,
+# units as the param's); {param, out} also writes it to points.  `signals`: extra point matchers for this recipe,
+# merged over the library's.
+
+priority: in10   # the input of a writable point that logic writes to (in8 manual and in16 schedules stay free)
+
+# Block types: input and output slots (the link check: a link must leave from an output and land on an input).
+# Sources as in types.yaml: kitControl slot names from Niagara's kitControl documentation; to be confirmed by the
+# colleague's Workbench test (checklist point 6).
+blocks:
+  kitControl:LoopPoint: {in: [controlledVariable, setpoint, loopEnable], out: [out],
+                         props: [loopAction, proportionalConstant, integralConstant, derivativeConstant,
+                                 maximumOutput, minimumOutput]}
+  kitControl:Reset: {in: [inA, inputLowLimit, inputHighLimit, outputLowLimit, outputHighLimit], out: [out]}
+  kitControl:And: {in: [inA, inB, inC, inD], out: [out]}
+  kitControl:Or: {in: [inA, inB, inC, inD], out: [out]}
+  kitControl:GreaterThan: {in: [inA, inB], out: [out]}
+  kitControl:LessThan: {in: [inA, inB], out: [out]}
+  kitControl:NumericSwitch: {in: [inSwitch, inTrue, inFalse], out: [out]}
+  kitControl:BooleanSwitch: {in: [inSwitch, inTrue, inFalse], out: [out]}
+  kitControl:Maximum: {in: [inA, inB, inC, inD], out: [out]}
+  kitControl:Minimum: {in: [inA, inB, inC, inD], out: [out]}
+  kitControl:Multiply: {in: [inA, inB, inC, inD], out: [out]}
+  kitControl:BooleanDelay: {in: [in], out: [out], props: [onDelay, offDelay]}
+  control:NumericWritable: {in: [in1, in2, in3, in4, in5, in6, in7, in8, in9, in10, in11, in12, in13, in14, in15,
+                                 in16, fallback], out: [out]}
+  control:BooleanWritable: {in: [in1, in2, in3, in4, in5, in6, in7, in8, in9, in10, in11, in12, in13, in14, in15,
+                                 in16, fallback], out: [out]}
+  control:EnumWritable: {in: [in1, in2, in3, in4, in5, in6, in7, in8, in9, in10, in11, in12, in13, in14, in15,
+                              in16, fallback], out: [out]}
+  control:StringWritable: {in: [in1, in2, in3, in4, in5, in6, in7, in8, in9, in10, in11, in12, in13, in14, in15,
+                                in16, fallback], out: [out]}
+  control:NumericPoint: {in: [], out: [out]}
+  control:BooleanPoint: {in: [], out: [out]}
+  control:EnumPoint: {in: [], out: [out]}
+  kitControl:SineWave: {in: [], out: [out]}
+
+systems:
+  ahu:
+    setpoints: [sat_sp, static_sp, cool_lockout_oat, econ_high_limit, econ_mat_max, econ_rh_limit, preheat_mat_sp,
+                freeze_valve]
+    blocks:
+      - id: Safety_Trip
+        type: kitControl:Or
+        facts: [freeze_stops_supply_fan, fire_stops_fans, high_static_stops_fans]
+        in: {inA: signal:alarm_freeze, inB: signal:alarm_fire, inC: signal:alarm_high_static}
+        in_when: {inA: freeze_stops_supply_fan, inB: fire_stops_fans, inC: high_static_stops_fans}
+      - id: Fan_Run
+        type: kitControl:BooleanSwitch
+        facts: [occupied_runs_fans, shutdown_fans_off, freeze_stops_exhaust_fan]
+        in: {inSwitch: Safety_Trip, inFalse: signal:occupied}
+        set: {inTrue: false}
+        out: [signal:sf_cmd, signal:ef_cmd]
+      - id: SF_Proof_Fail
+        type: kitControl:BooleanSwitch
+        facts: [fan_proof_alarm]
+        when: fan_proof_alarm
+        in: {inSwitch: signal:sf_status, inFalse: Fan_Run}
+        set: {inTrue: false}
+      - id: SF_Proof_Alarm
+        type: kitControl:BooleanDelay
+        facts: [fan_proof_alarm, proof_delay]
+        when: fan_proof_alarm
+        in: {in: SF_Proof_Fail}
+        set: {onDelay: {param: proof_delay, scale: 1000}}
+        out: [signal:alarm_fan]
+      - id: Static_Loop
+        type: kitControl:LoopPoint
+        facts: [static_sp]
+        in: {controlledVariable: signal:static, setpoint: param:static_sp, loopEnable: Fan_Run}
+        set: {loopAction: reverse}
+        out: [signal:sf_speed]
+      - id: OAT_Above_Lockout
+        type: kitControl:GreaterThan
+        facts: [cooling_lockout, cool_lockout_oat]
+        when: cooling_lockout
+        in: {inA: signal:oat, inB: param:cool_lockout_oat}
+      - id: Cool_Enable
+        type: kitControl:And
+        facts: [cooling_lockout]
+        in: {inA: Fan_Run, inB: OAT_Above_Lockout}
+        out: [signal:cooling_enabled]
+      - id: SAT_Loop
+        type: kitControl:LoopPoint
+        facts: [sat_sp]
+        in: {controlledVariable: signal:sat, setpoint: param:sat_sp, loopEnable: Cool_Enable}
+        set: {loopAction: direct}
+      - id: CHW_Valve
+        type: kitControl:NumericSwitch
+        facts: [freeze_opens_valve, freeze_valve]
+        when: freeze_opens_valve
+        bypass: inFalse
+        in: {inSwitch: signal:alarm_freeze, inTrue: param:freeze_valve, inFalse: SAT_Loop}
+        out: [signal:chw_valve]
+      - id: Econ_OAT_OK
+        type: kitControl:LessThan
+        facts: [econ_high_limit]
+        in: {inA: signal:oat, inB: param:econ_high_limit}
+      - id: Econ_RH_OK
+        type: kitControl:LessThan
+        facts: [econ_humidity_lockout, econ_rh_limit]
+        when: econ_humidity_lockout
+        in: {inA: signal:ra_rh, inB: param:econ_rh_limit}
+      - id: Econ_Enable
+        type: kitControl:And
+        facts: [econ_high_limit, econ_humidity_lockout]
+        in: {inA: Econ_OAT_OK, inB: Econ_RH_OK, inC: Fan_Run}
+        out: [signal:econ_enabled]
+      - id: Econ_Loop
+        type: kitControl:LoopPoint
+        facts: [econ_mat_max]
+        in: {controlledVariable: signal:mat, setpoint: param:econ_mat_max, loopEnable: Econ_Enable}
+        set: {loopAction: direct}
+        out: [signal:econ_damper]
+      - id: Min_OA
+        type: kitControl:NumericSwitch
+        facts: [min_oa_when_occupied, shutdown_closes_oa]
+        in: {inSwitch: Fan_Run}
+        set: {inTrue: 100, inFalse: 0}
+        out: [signal:min_oa_damper]
+      - id: Preheat_Loop
+        type: kitControl:LoopPoint
+        facts: [preheat_mat_sp]
+        in: {controlledVariable: signal:mat, setpoint: param:preheat_mat_sp, loopEnable: Fan_Run}
+        set: {loopAction: reverse}
+        out: [signal:preheat]
+
+  vav:
+    setpoints: [occ_clg_sp, occ_htg_sp, unocc_clg_sp, unocc_htg_sp, max_cfm, min_cfm, heating_cfm, unocc_min_cfm,
+                dat_max]
+    blocks:
+      - id: Clg_SP
+        type: kitControl:NumericSwitch
+        facts: [unocc_setback, occ_clg_sp, unocc_clg_sp]
+        when: unocc_setback
+        bypass: inTrue
+        in: {inSwitch: signal:occupied, inTrue: param:occ_clg_sp, inFalse: param:unocc_clg_sp}
+      - id: Htg_SP
+        type: kitControl:NumericSwitch
+        facts: [unocc_setback, occ_htg_sp, unocc_htg_sp]
+        when: unocc_setback
+        bypass: inTrue
+        in: {inSwitch: signal:occupied, inTrue: param:occ_htg_sp, inFalse: param:unocc_htg_sp}
+      - id: Clg_Loop
+        type: kitControl:LoopPoint
+        facts: [cooling_to_max]
+        in: {controlledVariable: signal:zone_t, setpoint: Clg_SP}
+        set: {loopAction: direct}
+      - id: Not_Cooling
+        type: kitControl:LessThan
+        facts: [no_heat_while_cooling]
+        when: no_heat_while_cooling
+        in: {inA: Clg_Loop}
+        set: {inB: 0.5}
+      - id: Htg_Loop
+        type: kitControl:LoopPoint
+        facts: [heating_reheat]
+        in: {controlledVariable: signal:zone_t, setpoint: Htg_SP, loopEnable: Not_Cooling}
+        set: {loopAction: reverse}
+        out: [signal:reheat]
+      - id: Min_Flow
+        type: kitControl:NumericSwitch
+        facts: [unocc_min_zero, min_cfm, unocc_min_cfm]
+        when: unocc_min_zero
+        bypass: inTrue
+        in: {inSwitch: signal:occupied, inTrue: param:min_cfm, inFalse: param:unocc_min_cfm}
+      - id: Clg_Flow
+        type: kitControl:Reset
+        facts: [cooling_to_max, satisfied_to_min, deadband_minimum, max_cfm]
+        in: {inA: Clg_Loop, outputLowLimit: Min_Flow, outputHighLimit: param:max_cfm}
+        set: {inputLowLimit: 0, inputHighLimit: 100}
+      - id: Htg_Flow
+        type: kitControl:Reset
+        facts: [heating_airflow, heating_cfm]
+        when: heating_airflow
+        in: {inA: Htg_Loop, outputLowLimit: Min_Flow, outputHighLimit: param:heating_cfm}
+        set: {inputLowLimit: 0, inputHighLimit: 100}
+      - id: Flow_SP
+        type: kitControl:Maximum
+        facts: [cooling_to_max, heating_airflow]
+        in: {inA: Clg_Flow, inB: Htg_Flow}
+        out: [signal:airflow_sp]
+      - id: Heating_Active
+        type: kitControl:GreaterThan
+        facts: [heating_reheat, fan_in_heating]
+        in: {inA: Htg_Loop}
+        set: {inB: 0.5}
+        out: [{to: signal:fan_cmd, when: fan_in_heating}]
+      - id: DAT_Below_Max
+        type: kitControl:LessThan
+        facts: [reheat_dat_limit, dat_max]
+        when: reheat_dat_limit
+        in: {inA: signal:dat, inB: param:dat_max}
+      - id: Reheat_Enable
+        type: kitControl:And
+        facts: [heating_reheat, reheat_dat_limit]
+        in: {inA: Heating_Active, inB: DAT_Below_Max}
+        out: [signal:reheat_enabled]
+      - id: Low_Flow_Limit
+        type: kitControl:Multiply
+        facts: [low_flow_alarm, low_flow_fraction]
+        when: low_flow_alarm
+        in: {inA: Flow_SP}
+        set: {inB: {param: low_flow_fraction, scale: 0.01}}
+      - id: Low_Flow
+        type: kitControl:LessThan
+        facts: [low_flow_alarm]
+        when: low_flow_alarm
+        in: {inA: signal:airflow, inB: Low_Flow_Limit}
+      - id: Low_Flow_Alarm
+        type: kitControl:BooleanDelay
+        facts: [low_flow_alarm, low_flow_delay]
+        when: low_flow_alarm
+        in: {in: Low_Flow}
+        set: {onDelay: {param: low_flow_delay, scale: 1000}}
+        out: [signal:alarm_flow]
+
+  chw_plant:
+    signals:
+      pump_cmd: {text: pump start/stop, points: [{family: pump, words: [pump, start]}]}
+    setpoints: [{param: supply_sp, out: [signal:active_sp]}, lag_on_flow]
+    blocks:
+      - id: Pumps_Run
+        type: kitControl:BooleanDelay
+        facts: [pumps_on_call, pumps_run_on, pump_off_delay]
+        in: {in: signal:call}
+        set: {offDelay: {param: pump_off_delay, scale: 1000}}
+        out: [{to: signal:pump_cmd, pick: first}]
+      - id: Lead_Enable
+        type: kitControl:And
+        facts: [chiller_after_pumps]
+        in: {inA: Pumps_Run, inB: signal:pumps_running}
+        out: [{to: signal:lead.enable, pick: first}, {to: signal:lead.valve, pick: first, when: lead_valve_open}]
+      - id: Lag_Flow_High
+        type: kitControl:GreaterThan
+        facts: [flow_staging, lag_on_flow]
+        when: flow_staging
+        in: {inA: signal:flow, inB: param:lag_on_flow}
+      - id: Lag_Stage
+        type: kitControl:BooleanDelay
+        facts: [flow_staging, stage_up_delay, stage_down_delay]
+        when: flow_staging
+        in: {in: Lag_Flow_High}
+        set: {onDelay: {param: stage_up_delay, scale: 1000}, offDelay: {param: stage_down_delay, scale: 1000}}
+      - id: Lag_Enable
+        type: kitControl:And
+        facts: [flow_staging]
+        when: flow_staging
+        in: {inA: Lag_Stage, inB: Lead_Enable}
+        out: [{to: signal:lag.enable, pick: second}, {to: signal:lag.valve, pick: second, when: lag_valve_with_lag}]
+
+  hw_plant:
+    signals:
+      pump_cmd: {text: pump start/stop, points: [{family: pump, words: [pump, start]}]}
+    setpoints: [supply_sp_max, supply_sp_min, reset_oat_low, reset_oat_high, lockout_oat]
+    blocks:
+      - id: HW_Reset
+        type: kitControl:Reset
+        facts: [outdoor_reset, supply_sp_max, supply_sp_min, reset_oat_low, reset_oat_high]
+        when: outdoor_reset
+        in: {inA: signal:oat, inputLowLimit: param:reset_oat_low, inputHighLimit: param:reset_oat_high,
+             outputLowLimit: param:supply_sp_max, outputHighLimit: param:supply_sp_min}
+        out: [signal:active_sp]
+      - id: OAT_Below_Lockout
+        type: kitControl:LessThan
+        facts: [oat_lockout, lockout_oat]
+        when: oat_lockout
+        in: {inA: signal:oat, inB: param:lockout_oat}
+      - id: Plant_Call
+        type: kitControl:And
+        facts: [oat_lockout, pumps_on_call]
+        in: {inA: signal:call, inB: OAT_Below_Lockout}
+      - id: Pumps_Run
+        type: kitControl:BooleanDelay
+        facts: [pumps_on_call, pumps_run_on, pump_off_delay]
+        in: {in: Plant_Call}
+        set: {offDelay: {param: pump_off_delay, scale: 1000}}
+        out: [{to: signal:pump_cmd, pick: first}]
+      - id: Lead_Enable
+        type: kitControl:And
+        facts: [boiler_after_pumps]
+        in: {inA: Pumps_Run, inB: signal:pumps_running}
+        out: [{to: signal:lead.enable, pick: first}, {to: signal:lead.valve, pick: first, when: lead_valve_open}]

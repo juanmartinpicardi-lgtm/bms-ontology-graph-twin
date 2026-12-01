@@ -1,4 +1,4 @@
-# Checklist (one page): Niagara package, steps 1 and 2
+# Checklist (one page): Niagara package, steps 1 to 4
 
 Follows plan-delivery §6.7. Tick each box in `RESULTS.md`; a screenshot for every point marked 📷.
 
@@ -40,7 +40,22 @@ Follows plan-delivery §6.7. Tick each box in `RESULTS.md`; a screenshot for eve
 - Undo: the original file is the undo (our app keeps it and restores the copy to it byte for byte). Open the original
   again and confirm it has no `hs:` tags.
 
-**6. Later steps.** Wiresheet logic and HTML5 graphics are not in this pack (steps 3 and 4 come next). Skip.
+**6. Wiresheet logic runs; graphics show live values.** 📷
+- Logic: open `files/troop_d_logic.bog` > `Logic`. Open the wiresheet of `/Logic/VAV01` (vav, 24 blocks), `/Logic/AHU01` (ahu, 23 blocks), `/Logic/Chilled_Water_System` (chw_plant, 7 blocks). Note any block shown as an unknown
+  type (red), any link Workbench drops, and whether the block and slot names are right (kitControl `LoopPoint`,
+  `Reset`, `And`, `Or`, `GreaterThan`, `LessThan`, `NumericSwitch`, `BooleanSwitch`, `Maximum`, `Minimum`,
+  `Multiply`, `BooleanDelay`: names taken from the documentation, to confirm).
+- On one block, Edit Tags: `pm:cite` shows the sequence statement; compare with `troop_d_logic_blocks.csv`.
+- Optional, in simulation: paste `Drivers` and `Logic` into a new station; the proxy points have no device, so set
+  one loop's input point to a test value (override, or replace the link with a constant) and check the loop output
+  moves the way the sequence says. Note what the station log says.
+- Graphics: unzip `troop_d_graphics.zip`. Open `px/` files `AHU01`, `CH01a`, `CHW_PLANT`, `CWP01` in Workbench (Px editor): widgets show, no unknown type
+  (kitPx `BoundLabel`, converters `ObjectToString`, to confirm). Bindings resolve when the station with the points
+  is open.
+- HTML5: put `html/` in that station's file space (for example `^graphics/`) and open one page in a browser through
+  the station (`https://<station>/ord/file:^graphics/html/<unit>.html`): the header says connected and values show.
+  Opened from disk, the page says it is not connected; that is expected.
+- The same, quickly, on `nhaystack_simple_logic.bog` and `nhaystack_simple_graphics.zip` (a real Niagara 4 station).
 
 Return: `RESULTS.md` filled in, screenshots named `1-open.png`, `2-tree.png`… and the station diff, all in
 `returned/`.

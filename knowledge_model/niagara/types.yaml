@@ -28,6 +28,10 @@ modules:
     DynamicEnum: seen
     Relation: seen
     WsAnnotation: seen
+    StatusNumeric: seen     # a priority input or fallback: <p n="fallback" t="b:StatusNumeric"><p n="value" v="111.0"/></p>
+    StatusBoolean: seen
+    Link: doc               # javax.baja.sys.BLink, stored on the target: sourceOrd (h:<handle>), sourceSlotName,
+                            # targetSlotName (step 3, wiresheet.py)
   control:
     NumericPoint: seen
     NumericWritable: seen
@@ -81,6 +85,20 @@ modules:
     NiagaraProxyExt: seen
   kitControl:
     SineWave: seen
+    # step 3 (wiresheet.py, knowledge_model/niagara/logic.yaml): com.tridium.kitControl blocks from the kitControl
+    # palette documentation; their slots are listed in logic.yaml
+    LoopPoint: doc
+    Reset: doc
+    And: doc
+    Or: doc
+    GreaterThan: doc
+    LessThan: doc
+    NumericSwitch: doc
+    BooleanSwitch: doc
+    Maximum: doc
+    Minimum: doc
+    Multiply: doc
+    BooleanDelay: doc
 
 # Modules Niagara 4 ships whose other types we only read, never write (a station we read may use any of them).
 shipped_modules: [baja, control, driver, alarm, history, bacnet, tagdictionary, haystack, niagaraDriver, kitControl,
@@ -99,3 +117,16 @@ units:
   "cfm": {facet: "u:cubic feet per minute;cfm;(m3)(s-1);*4.719474432E-4;", verified: false}
   "gpm": {facet: "u:gallons per minute;gpm;(m3)(s-1);*6.309019640343866E-5;", verified: false}
   "in.wc": {facet: "u:inches of water;in/wc;(m-1)(kg)(s-2);*249.08891;", verified: false}
+
+# Px elements the step 4 graphics may use (src/projectmodel/niagara/graphics.py), with their module. A Px file is XML
+# (<px version="1.0" media="workbench:WbPxMedia">); Niagara draws it in Workbench and, with the HTML5 Hx profile, in a
+# browser. doc: from Niagara's Px documentation; the colleague's Workbench test (checklist point 6) confirms them.
+px_widgets:
+  ScrollPane: bajaui
+  CanvasPane: bajaui
+  Label: bajaui
+  Rect: bajaui
+  BoundLabel: kitPx
+  BoundLabelBinding: kitPx
+  ObjectToString: converters
+px_modules: [baja, bajaui, converters, gx, kitPx]

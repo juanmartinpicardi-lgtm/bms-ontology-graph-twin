@@ -1,0 +1,186 @@
+{
+ "troop_d": {
+  "logic": {
+   "ok": true,
+   "checks": [
+    {
+     "id": "parse",
+     "title": "The file unzips and the XML parses",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    },
+    {
+     "id": "types",
+     "title": "Every component type we add is one Niagara ships (types.yaml)",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    },
+    {
+     "id": "links",
+     "title": "Every link leaves an existing output slot and lands on an existing input slot",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    },
+    {
+     "id": "roundtrip",
+     "title": "Reading the file back gives the same logic",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    },
+    {
+     "id": "unchanged",
+     "title": "The station is otherwise unchanged (logic only adds)",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    },
+    {
+     "id": "cited",
+     "title": "Every block names the facts it carries out, each with its citation",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    }
+   ],
+   "blocks": 1338,
+   "links": 1924,
+   "bytes": 79473,
+   "meta": {
+    "version": "4.0",
+    "reversibleEncodingKeySource": "none",
+    "reversibleEncodingValidator": "[null.1]="
+   }
+  },
+  "graphics": {
+   "ok": true,
+   "checks": [
+    {
+     "id": "parse",
+     "title": "Every Px file parses and uses only known Px widgets",
+     "problems": [],
+     "ok": true,
+     "count": 0
+    },
+    {
+     "id": "ords",
+     "title": "Every ord on a graphic is a point of the station",
+     "problems": [],
+     "ok": true,
+     "count": 0
+    },
+    {
+     "id": "bound",
+     "title": "Every point of a unit is on its graphic",
+     "problems": [],
+     "ok": true,
+     "count": 0
+    },
+    {
+     "id": "qa",
+     "title": "Every drawing passes the graphics QA (nothing off the drawing)",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    }
+   ],
+   "ords": 722,
+   "graphics": 68
+  }
+ },
+ "nhaystack_simple": {
+  "logic": {
+   "ok": true,
+   "checks": [
+    {
+     "id": "parse",
+     "title": "The file unzips and the XML parses",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    },
+    {
+     "id": "types",
+     "title": "Every component type we add is one Niagara ships (types.yaml)",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    },
+    {
+     "id": "links",
+     "title": "Every link leaves an existing output slot and lands on an existing input slot",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    },
+    {
+     "id": "roundtrip",
+     "title": "Reading the file back gives the same logic",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    },
+    {
+     "id": "unchanged",
+     "title": "The station is otherwise unchanged (logic only adds)",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    },
+    {
+     "id": "cited",
+     "title": "Every block names the facts it carries out, each with its citation",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    }
+   ],
+   "blocks": 23,
+   "links": 22,
+   "bytes": 11903,
+   "meta": {
+    "version": "4.0",
+    "reversibleEncodingKeySource": "none",
+    "reversibleEncodingValidator": "[null.1]="
+   }
+  },
+  "graphics": {
+   "ok": true,
+   "checks": [
+    {
+     "id": "parse",
+     "title": "Every Px file parses and uses only known Px widgets",
+     "problems": [],
+     "ok": true,
+     "count": 0
+    },
+    {
+     "id": "ords",
+     "title": "Every ord on a graphic is a point of the station",
+     "problems": [],
+     "ok": true,
+     "count": 0
+    },
+    {
+     "id": "bound",
+     "title": "Every point of a unit is on its graphic",
+     "problems": [],
+     "ok": true,
+     "count": 0
+    },
+    {
+     "id": "qa",
+     "title": "Every drawing passes the graphics QA (nothing off the drawing)",
+     "ok": true,
+     "problems": [],
+     "count": 0
+    }
+   ],
+   "ords": 10,
+   "graphics": 4
+  }
+ }
+}

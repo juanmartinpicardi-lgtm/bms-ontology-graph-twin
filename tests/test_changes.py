@@ -114,7 +114,7 @@ def test_one_unit_added_lists_exactly_the_rows_tests_and_outputs_it_touches(env)
                                                                "plant|3d", "plant|air")}
     assert _keys(rev, "outputs") == {("stale", k) for k in ("data_tables", "equipment_list", "brick", "point_schedule",
                                                             "io_plan", "controllers_to_order", "systest", "graphics",
-                                                            "niagara_package")}
+                                                            "niagara_package", "niagara_logic", "niagara_graphics")}
 
 
 def test_one_unit_removed_from_the_schedule(env):
@@ -131,7 +131,8 @@ def test_one_unit_removed_from_the_schedule(env):
                                                                        "vav|VAVE19|vav.changeover"}
     assert {k for _, k in _keys(rev, "graphics")} == {"equipment|unit:VAVE19", "plant|3d", "plant|air", "floor|L2"}
     assert {k for _, k in _keys(rev, "outputs")} == {"data_tables", "equipment_list", "brick", "point_schedule",
-                                                     "io_plan", "systest", "graphics", "niagara_package"}
+                                                     "io_plan", "systest", "graphics", "niagara_package",
+                                                     "niagara_logic", "niagara_graphics"}
 
 
 def test_a_changed_setpoint_in_the_sequences(env):
@@ -146,7 +147,7 @@ def test_a_changed_setpoint_in_the_sequences(env):
     tests = {k for op, k in _keys(rev, "tests")}
     assert tests and all(k.startswith("chw_plant|") for k in tests)
     assert "chw_plant|Chilled Water System|chw_plant.startup" in tests
-    assert _keys(rev, "outputs") == {("stale", "systest")}
+    assert _keys(rev, "outputs") == {("stale", "systest"), ("stale", "niagara_logic")}
 
 
 def test_a_renamed_point_in_the_bms_export(env):

@@ -43,7 +43,7 @@
    "skipped": 368,
    "original_sha": "6adae9da0d85cfb2efc15a28abdb936d3c48dc9478cb4211ca1f553a0216da6d",
    "copy_sha": "868131cf13f0ff528045aadf22d21270f930a47692d20280c1822d2aaae9cfa1",
-   "write": "ba97f138a5d0"
+   "write": "dfb7d08f2d4d"
   },
   "nhaystack_simple": {
    "tags": 37,
@@ -52,7 +52,94 @@
    "skipped": 0,
    "original_sha": "86a8584ff2264716dca83481aa51e3e81e2b62c0a389aae48e830e8f5c6be92c",
    "copy_sha": "a57165365ab438b99afcfea859a3733d6f7117f310bda5a65a5dcef64b962a1c",
-   "write": "cb05998e6cbe"
+   "write": "13b200d51593"
   }
- }
+ },
+ "steps34": {
+  "troop_d": {
+   "logic": {
+    "units": 58,
+    "blocks": 1338,
+    "links": 1924,
+    "open_inputs": 19,
+    "setpoints": 496,
+    "on_defaults": 470,
+    "proposed": 912,
+    "not_generated": 157,
+    "to_points": 162,
+    "from_points": 407,
+    "checks_ok": true
+   },
+   "graphics": {
+    "units": 68,
+    "points": 722,
+    "with_template": 67,
+    "proposed": 0,
+    "checks_ok": true
+   },
+   "examples": [
+    {
+     "unit": "VAV01",
+     "system": "vav",
+     "blocks": 24,
+     "folder": "/Logic/VAV01"
+    },
+    {
+     "unit": "AHU01",
+     "system": "ahu",
+     "blocks": 23,
+     "folder": "/Logic/AHU01"
+    },
+    {
+     "unit": "Chilled Water System",
+     "system": "chw_plant",
+     "blocks": 7,
+     "folder": "/Logic/Chilled_Water_System"
+    }
+   ],
+   "graphics_units": [
+    "AHU01",
+    "CH01a",
+    "CHW_PLANT",
+    "CWP01"
+   ],
+   "from": "Troop D's sequences of operation"
+  },
+  "nhaystack_simple": {
+   "logic": {
+    "units": 1,
+    "blocks": 23,
+    "links": 22,
+    "open_inputs": 13,
+    "setpoints": 8,
+    "on_defaults": 23,
+    "proposed": 0,
+    "not_generated": 12,
+    "to_points": 0,
+    "from_points": 0,
+    "checks_ok": true
+   },
+   "graphics": {
+    "units": 4,
+    "points": 10,
+    "with_template": 1,
+    "proposed": 0,
+    "checks_ok": true
+   },
+   "examples": [
+    {
+     "unit": "AHU2",
+     "system": "ahu",
+     "blocks": 23,
+     "folder": "/nhaystack_simple/Logic/AHU2"
+    }
+   ],
+   "graphics_units": [
+    "AHU2",
+    "Equip1"
+   ],
+   "from": "library defaults (an existing station has no sequence)"
+  }
+ },
+ "steps34_ok": true
 }

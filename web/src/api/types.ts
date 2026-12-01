@@ -409,6 +409,50 @@ export interface NiagaraPage {
   history: NiagaraWrite[];
   examples: { id: string; label: string }[];
 }
+// Steps 3 and 4: wiresheet logic and graphics on the project's station (api/niagara.py /niagara/steps34)
+export interface NiagaraChecks { ok: boolean; checks: NiagaraCheck[] }
+export interface NiagaraLogicUnit {
+  tag: string; system: string; sequence: string; status: string; blocks: number; open_inputs: number;
+  not_generated: number; proposed: number;
+}
+export interface NiagaraGraphicUnit {
+  unit: string; file: string; class: string | null; template: string | null; points: number; parts: string[];
+  qa: string; proposed: number;
+}
+export interface NiagaraSteps34 {
+  ready: boolean; why?: string; notes: string[]; built_from: string;
+  logic: {
+    summary: { units: number; blocks: number; links: number; open_inputs: number; setpoints: number; on_defaults: number;
+      proposed: number; not_generated: number; to_points: number; from_points: number; checks_ok: boolean };
+    checks: NiagaraChecks; units: NiagaraLogicUnit[];
+  };
+  graphics: {
+    summary: { units: number; points: number; with_template: number; proposed: number; checks_ok: boolean };
+    checks: NiagaraChecks; units: NiagaraGraphicUnit[];
+  };
+}
+export interface NiagaraCite {
+  source: string; text?: string; file?: string | null; page?: number | null; sheet?: string | null; section?: string | null;
+  section_title?: string | null; sequence?: string;
+}
+export interface NiagaraFact {
+  name: string; kind: string; text: string; shown: string; status: string; source: string; cites: NiagaraCite[];
+}
+export interface NiagaraBlock {
+  path: string; ord: string; name: string; type: string; facts: string[]; props: Record<string, string>; status: string;
+}
+export interface NiagaraLogicLink { from: string; from_slot: string; to: string; to_slot: string; unit: string }
+export interface NiagaraUnitDetail {
+  tag: string;
+  logic: (Omit<NiagaraLogicUnit, "blocks" | "open_inputs" | "not_generated"> & {
+    folder: string; facts: Record<string, NiagaraFact>; blocks: NiagaraBlock[]; links: NiagaraLogicLink[];
+    open_inputs: { block: string; input: string; why: string }[];
+    not_generated: { fact: string; text?: string; shown?: string; why: string; status?: string }[];
+    outputs_not_linked: { block: string; to: string; why: string }[];
+  }) | null;
+  graphics: NiagaraGraphicUnit[];
+  bindings: { unit: string; graphic: string; label: string; name: string; class: string | null; part: string; ord: string; status: string }[];
+}
 export interface NiagaraChange {
   path: string; what: "point" | "equipment"; name: string; tag: string; old: string | null; new: string;
   op: "add" | "change"; node: string; class: string | null;
