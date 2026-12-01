@@ -121,6 +121,9 @@
   .close { position: absolute; top: 8px; right: 10px; border: none; font-size: 18px; }
   ul.nb { list-style: none; padding: 0; margin: 0; }
   ul.nb li { padding: 3px 0; border-top: 1px solid var(--line); }
+  /* One rotate control: the labelled Rotate switch (top right) is kept; the same setting's icon in the zoom column is
+     hidden here (R still turns it on and off) */
+  [data-a="rotate"] { display: none !important; }
   /* A narrow frame (a phone, or a side panel in the app): the options open over the graph, the legend folds away,
      the counts give way to the Rotate switch */
   @media (max-width: 620px) {

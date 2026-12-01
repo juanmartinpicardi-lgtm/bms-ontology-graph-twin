@@ -158,7 +158,7 @@
   /* In the React shell (?shell=1) the shell draws the header, tools, mode bar and the details. */
   body.shell #header, body.shell #tools, body.shell #modes, body.shell #help, body.shell #vcHelp, body.shell #panel { display: none !important; }
   body.shell #legend { top: 54px; bottom: auto; left: 10px; }
-  body.shell #strip { bottom: 58px; left: 10px; right: 10px; }
+  body.shell #strip { bottom: 10px; left: 10px; right: 10px; }  /* the shell's mode bar sits above it (viewer3d.css) */
   @media (max-width: 760px) {
     #modes { bottom: 84px; max-width: calc(100% - 24px); } #legend, #help, #perf { display: none; }
     #panel { top: auto; left: 12px; right: 12px; width: auto; height: 45%; bottom: 84px; }
