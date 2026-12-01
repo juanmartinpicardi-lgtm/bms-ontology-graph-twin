@@ -1,0 +1,390 @@
+{
+ "job": "library_seek",
+ "sets": [
+  "troop_d"
+ ],
+ "built_by": "scoring/job_cases.py build_library_seek",
+ "about": "Point tables of Troop D's synthetic controls submittal stand in for a manufacturer's documents (no OEM PDF is kept in the repo): the page text is cut to the unit's own table, without the banner and title block, and for a unit behind a BACnet card or gateway to its network rows. Each case's objects are the unit's rows in points.csv.",
+ "cases": [
+  {
+   "id": "york_chiller",
+   "make": "York",
+   "model": "YLAA0070SJ46XFB",
+   "family": "chiller",
+   "pages": [
+    10
+   ],
+   "section": "CH-1A - York chiller BACnet card",
+   "points": [
+    {
+     "object": "AV:1",
+     "name": "COMM",
+     "class": "Communication_Loss_Alarm"
+    },
+    {
+     "object": "AV:2",
+     "name": "MODE",
+     "class": "Mode_Status"
+    },
+    {
+     "object": "AV:3",
+     "name": "EEWT",
+     "class": "Entering_Chilled_Water_Temperature_Sensor"
+    },
+    {
+     "object": "AV:4",
+     "name": "LEWT",
+     "class": "Leaving_Chilled_Water_Temperature_Sensor"
+    },
+    {
+     "object": "AV:5",
+     "name": "AMB-T",
+     "class": "Outside_Air_Temperature_Sensor"
+    },
+    {
+     "object": "AV:6",
+     "name": "EVAP-FS",
+     "class": "Status"
+    },
+    {
+     "object": "AV:7",
+     "name": "SUCT-T",
+     "class": "Temperature_Sensor"
+    },
+    {
+     "object": "AV:8",
+     "name": "COND-P",
+     "class": "Pressure_Sensor"
+    },
+    {
+     "object": "AV:9",
+     "name": "EVAP-P",
+     "class": "Pressure_Sensor"
+    },
+    {
+     "object": "AV:10",
+     "name": "LCHWT-SP",
+     "class": "Leaving_Chilled_Water_Temperature_Setpoint"
+    }
+   ],
+   "source": "test_packages/troop_d/4_controls_submittal.pdf pages [11], section 'CH-1A - York chiller BACnet card'; objects: data/ground_truth/troop_d/points.csv td-CH01a (network rows, io BN)"
+  },
+  {
+   "id": "lg_minisplit",
+   "make": "LG",
+   "model": "KUSXB181A",
+   "family": "split_system",
+   "pages": [
+    19
+   ],
+   "section": "MS-1 (MS01)",
+   "points": [
+    {
+     "object": "AV:1",
+     "name": "RUN-S",
+     "class": "Run_Status"
+    },
+    {
+     "object": "AV:2",
+     "name": "ZN-T",
+     "class": "Zone_Air_Temperature_Sensor"
+    },
+    {
+     "object": "AV:3",
+     "name": "MODE",
+     "class": "Mode_Status"
+    },
+    {
+     "object": "AV:4",
+     "name": "FLT-A",
+     "class": "Fault_Status"
+    }
+   ],
+   "source": "test_packages/troop_d/4_controls_submittal.pdf pages [20], section 'MS-1 (MS01)'; objects: data/ground_truth/troop_d/points.csv td-MS01 (network rows, io BN)"
+  },
+  {
+   "id": "jci_fac4911_ahu",
+   "make": "Johnson Controls",
+   "model": "FAC4911",
+   "family": "ahu",
+   "pages": [
+    6,
+    7
+   ],
+   "section": null,
+   "points": [
+    {
+     "object": "BO:1",
+     "name": "SF-C",
+     "class": "Start_Stop_Command"
+    },
+    {
+     "object": "AO:1",
+     "name": "SF-O",
+     "class": "Fan_Speed_Command"
+    },
+    {
+     "object": "BI:1",
+     "name": "SF1-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "BI:2",
+     "name": "SF2-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "BI:3",
+     "name": "SF3-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "BI:4",
+     "name": "SF4-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "BI:5",
+     "name": "SF5-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "BI:6",
+     "name": "SF6-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "BI:7",
+     "name": "SF7-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "BI:8",
+     "name": "SF8-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "BI:9",
+     "name": "SF9-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "BO:2",
+     "name": "EF1-C",
+     "class": "Start_Stop_Command"
+    },
+    {
+     "object": "BO:3",
+     "name": "EF2-C",
+     "class": "Start_Stop_Command"
+    },
+    {
+     "object": "AO:2",
+     "name": "EF1-O",
+     "class": "Fan_Speed_Command"
+    },
+    {
+     "object": "AO:3",
+     "name": "EF2-O",
+     "class": "Fan_Speed_Command"
+    },
+    {
+     "object": "BI:10",
+     "name": "EF1-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "BI:11",
+     "name": "EF2-S",
+     "class": "Fan_Status"
+    },
+    {
+     "object": "AI:1",
+     "name": "DA-T",
+     "class": "Discharge_Air_Temperature_Sensor"
+    },
+    {
+     "object": "AI:2",
+     "name": "CCLA-T",
+     "class": "Air_Temperature_Sensor"
+    },
+    {
+     "object": "AI:3",
+     "name": "MA-T",
+     "class": "Mixed_Air_Temperature_Sensor"
+    },
+    {
+     "object": "AI:4",
+     "name": "RA-T",
+     "class": "Return_Air_Temperature_Sensor"
+    },
+    {
+     "object": "AI:5",
+     "name": "RA-H",
+     "class": "Return_Air_Humidity_Sensor"
+    },
+    {
+     "object": "AI:6",
+     "name": "OA-T",
+     "class": "Outside_Air_Temperature_Sensor"
+    },
+    {
+     "object": "AI:7",
+     "name": "OA-H",
+     "class": "Outside_Air_Humidity_Sensor"
+    },
+    {
+     "object": "AI:8",
+     "name": "OA-F",
+     "class": "Outside_Air_Flow_Sensor"
+    },
+    {
+     "object": "AI:9",
+     "name": "SA-F",
+     "class": "Supply_Air_Flow_Sensor"
+    },
+    {
+     "object": "AI:10",
+     "name": "DA-P",
+     "class": "Supply_Air_Static_Pressure_Sensor"
+    },
+    {
+     "object": "AI:11",
+     "name": "BLDG-P",
+     "class": "Building_Air_Static_Pressure_Sensor"
+    },
+    {
+     "object": "AI:12",
+     "name": "FLT-DP",
+     "class": "Filter_Differential_Pressure_Sensor"
+    },
+    {
+     "object": "AI:13",
+     "name": "HUM-H",
+     "class": "Discharge_Air_Humidity_Sensor"
+    },
+    {
+     "object": "AI:14",
+     "name": "CHWS-T",
+     "class": "Entering_Chilled_Water_Temperature_Sensor"
+    },
+    {
+     "object": "AI:15",
+     "name": "CHWR-T",
+     "class": "Leaving_Chilled_Water_Temperature_Sensor"
+    },
+    {
+     "object": "BI:12",
+     "name": "LT-A",
+     "class": "Freeze_Status"
+    },
+    {
+     "object": "BI:13",
+     "name": "HSP-A",
+     "class": "Alarm"
+    },
+    {
+     "object": "BI:14",
+     "name": "LSP-A",
+     "class": "Alarm"
+    },
+    {
+     "object": "BI:15",
+     "name": "SMK-A",
+     "class": "Smoke_Detection_Alarm"
+    },
+    {
+     "object": "BI:16",
+     "name": "LEAK-A",
+     "class": "Leak_Alarm"
+    },
+    {
+     "object": "AO:4",
+     "name": "CHWV-O",
+     "class": "Valve_Position_Command"
+    },
+    {
+     "object": "BO:4",
+     "name": "PH-E",
+     "class": "Heating_Enable_Command"
+    },
+    {
+     "object": "AO:5",
+     "name": "PH-O",
+     "class": "Preheat_Command"
+    },
+    {
+     "object": "BO:5",
+     "name": "HUM-E",
+     "class": "Enable_Command"
+    },
+    {
+     "object": "AO:6",
+     "name": "HUM-O",
+     "class": "Humidify_Command"
+    },
+    {
+     "object": "AO:7",
+     "name": "ECON-O",
+     "class": "Damper_Position_Command"
+    },
+    {
+     "object": "AO:8",
+     "name": "MOA-O",
+     "class": "Damper_Position_Command"
+    },
+    {
+     "object": "AO:9",
+     "name": "RAD-O",
+     "class": "Damper_Position_Command"
+    },
+    {
+     "object": "AO:10",
+     "name": "EAD1-O",
+     "class": "Damper_Position_Command"
+    },
+    {
+     "object": "AO:11",
+     "name": "EAD2-O",
+     "class": "Damper_Position_Command"
+    },
+    {
+     "object": "BV:1",
+     "name": "OCC-SCHEDULE",
+     "class": "Occupancy_Command"
+    },
+    {
+     "object": "AV:1",
+     "name": "DA-SP",
+     "class": "Discharge_Air_Temperature_Setpoint"
+    },
+    {
+     "object": "AV:2",
+     "name": "DAP-SP",
+     "class": "Supply_Air_Static_Pressure_Setpoint"
+    },
+    {
+     "object": "AV:3",
+     "name": "BLDGP-SP",
+     "class": "Building_Air_Static_Pressure_Setpoint"
+    },
+    {
+     "object": "AV:4",
+     "name": "MA-SP",
+     "class": "Mixed_Air_Temperature_Setpoint"
+    },
+    {
+     "object": "AV:5",
+     "name": "HUM-SP",
+     "class": "Discharge_Air_Humidity_Setpoint"
+    },
+    {
+     "object": "BV:2",
+     "name": "SYS-RESET",
+     "class": "Command"
+    }
+   ],
+   "source": "test_packages/troop_d/4_controls_submittal.pdf pages [7, 8]; objects: data/ground_truth/troop_d/points.csv td-AHU01"
+  }
+ ]
+}

@@ -10,6 +10,7 @@ import type { EdgeRow, NodeDetail, TreeItem } from "../../api/types";
 import { useApp, useKeys, usePublishScreen } from "../../state";
 import { Confidence, Empty, ErrorNote, Loading, Method, StatusBadge } from "../../ui";
 import { UsedRules } from "../../memory/UsedRules";
+import { ModelCardView } from "../../library/ModelCard";
 import { useProjectId } from "./ProjectLayout";
 
 type Row = { item: TreeItem; depth: number; parent: string | null; hasKids: boolean };
@@ -217,6 +218,7 @@ function NodePanel({ project, id, onGo }: { project: string; id: string; onGo: (
           {data.aliases.length > 0 && (<><dt>Also named</dt><dd>{data.aliases.map((a) => `${a.value} (${a.scheme.replace("_", " ")})`).join(", ")}</dd></>)}
         </dl>
       </section>
+      {n.kind === "equipment" && <ModelCardView project={project} node={n.id} />}
       {attrs.length > 0 && (
         <section>
           <div className="panel-title" style={{ marginBottom: 8 }}>Details</div>

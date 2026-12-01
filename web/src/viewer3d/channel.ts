@@ -56,11 +56,12 @@ function setActive(v: ViewerHandle | null) {
 };
 
 /** Talk to the viewer in `frame`: ready flag, live state, `run`. Registers itself as the active viewer while ready. */
-export function useViewerChannel(frame: RefObject<HTMLIFrameElement | null>, { title, src, onEvent, onOpenEquipment }: {
+export function useViewerChannel(frame: RefObject<HTMLIFrameElement | null>, { title, src, onEvent, onOpenEquipment, readyNow }: {
   title: string;
   src: string;
   onEvent?: (e: ViewerEvent) => void;
   onOpenEquipment?: (id: string) => void;
+  readyNow?: () => { viewer: ViewerHandle["viewer"]; commands: string[] } | null; // a warm frame said so before (pool.ts)
 }) {
   const [ready, setReady] = useState<{ viewer: ViewerHandle["viewer"]; commands: string[] } | null>(null);
   const [state, setState] = useState<ViewState | null>(null);
@@ -75,9 +76,10 @@ export function useViewerChannel(frame: RefObject<HTMLIFrameElement | null>, { t
     setState(s);
   };
 
+  const readyRef = useRef(readyNow);
+  readyRef.current = readyNow;
   useEffect(() => {
-    setReady(null);
-    put(undefined);
+    setReady(readyRef.current?.() ?? null);
     stateRef.current = null;
     setState(null);
   }, [src]);

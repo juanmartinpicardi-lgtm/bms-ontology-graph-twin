@@ -154,6 +154,7 @@ class Option:
     says: str                 # in words
     would_change: list[str] = field(default_factory=list)   # point ids this would change now (not the evidence)
     examples: list[str] = field(default_factory=list)
+    adds: int | None = None   # points it changes that the narrower option before it does not (None: the first)
 
 
 @dataclass
@@ -318,7 +319,11 @@ def find(store: Store, km: KnowledgeModel, project: str, min_fixes: int = MIN_FI
                 if tuple(change) in seen and options:
                     continue  # the same points as a narrower option
                 seen.add(tuple(change))
-                options.append(Option(oid, pattern, says, change, [graph[p]["name"] for p in change[:EXAMPLES]]))
+                # a broader option's examples lead with the points it adds, so whoever picks sees the difference
+                before_ = set(options[-1].would_change) if options else set()
+                shown = [p for p in change if p not in before_] + [p for p in change if p in before_]
+                options.append(Option(oid, pattern, says, change, [graph[p]["name"] for p in shown[:EXAMPLES]],
+                                      len([p for p in change if p not in before_]) if options else None))
             if not options:
                 continue
             # The narrowest option that teaches something beyond the fixes themselves; else the narrowest.
@@ -372,8 +377,9 @@ def _prompt_values(cands: list[Candidate]) -> dict:
             lines.append(f"- fix: “{x.name}”" + (f" in folder {x.f.get('folder')}" if x.f.get("folder") else "")
                          + (f", description “{x.f['description']}”" if x.f.get("description") else ""))
         for o in c.options:
+            adds = f" ({o.adds} more than the option above, shown first)" if o.adds else ""
             lines.append(f"- option {c.id}.{o.id}: {o.says}; would change {len(o.would_change)} other points now"
-                         + (f", e.g. {', '.join(f'“{e}”' for e in o.examples)}" if o.examples else ""))
+                         + adds + (f", e.g. {', '.join(f'“{e}”' for e in o.examples)}" if o.examples else ""))
         lines.append("")
     return {"candidates": "\n".join(lines).strip(), "candidate_ids": [c.id for c in cands],
             "option_ids": {c.id: [o.id for o in c.options] for c in cands}}

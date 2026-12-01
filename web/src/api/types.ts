@@ -527,3 +527,89 @@ export interface ChangesPage {
   revisions: ChangeRevisionSummary[];
   open: number | null;
 }
+
+// D1: model cost per building, from the llm_calls log (api/costs.py). Shown, never capped.
+export interface CostLine {
+  key: string;
+  label: string;
+  calls: number;
+  failed: number;
+  cost_usd: number;
+  seconds: number;
+  summary: string; // "41 calls, $0.31, 2 min"
+  cost: string;
+  time: string;
+}
+
+export interface BuildingCost {
+  building: string;
+  calls: number;
+  failed: number;
+  cost_usd: number;
+  seconds: number;
+  points: number | null;
+  per_1000_points: number | null;
+  per_1000: string | null;
+  summary: string;
+  cost: string;
+  time: string;
+  by_step: CostLine[];
+  by_job: CostLine[];
+  by_model: CostLine[];
+  note: string;
+}
+
+// D2: a unit's model card (equipment_library/units.py): its library entry, or "representative", with citations.
+export interface LibraryEntryCard {
+  id: string;
+  kind: "model" | "representative";
+  manufacturer: string;
+  family: string;
+  model_family: string;
+  model_codes: string[];
+  brick_class: string;
+  template: string | null;
+  status: "proposed" | "approved" | "rejected";
+  status_label: "approved" | "pending" | "rejected";
+  approved_by: string | null;
+  proposed_by: string | null;
+  built_from: string | null;
+  notes: string;
+  documents: { id: string; type: string; type_label: string; title: string; url: string; pages: number | null; version: string; fetched: string }[];
+  protocols: { protocol: string; label: string; how: string; document: string | null; document_title: string | null; page: number | null }[];
+  points: number;
+  point_list: boolean;
+  point_protocols: string[];
+  point_pages: { document: string; title: string; pages: number[] }[];
+  seen_in: { project: string; unit: string; file?: string; page?: number }[];
+}
+
+export interface ModelCard {
+  unit: string;
+  node: string | null;
+  family: string | null;
+  title: string;
+  representative: boolean;
+  manufacturer: string | null;
+  model: string | null;
+  make_known: boolean;
+  choice: {
+    evidence: string;
+    evidence_label: string;
+    source_file: string;
+    source_ref: string;
+    cite: string;
+    method: string;
+    confidence: number;
+    status: Status;
+    why: string;
+    candidates: string[];
+    needs_seek: boolean;
+    decided_by: string | null;
+    revision: number;
+  };
+  entry: LibraryEntryCard | null;
+  pending_entry: LibraryEntryCard | null;
+  status_label: "approved" | "pending" | "rejected" | "no entry";
+  field_wiring: boolean;
+}

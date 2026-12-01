@@ -1,0 +1,936 @@
+{
+ "job": "memory_curator",
+ "sets": [
+  "alpha"
+ ],
+ "built_by": "scoring/job_cases.py build_memory_curator",
+ "about": "Alpha's learning loop (scoring/learning.py) on each blind export, a simulated reviewer fixing 2 points per error pattern, up to curator.find(). Each option is scored on Alpha's ground truth: points it would make right minus points it would make wrong; the key accepts the best. Most candidates have one option, so each also checks that the title names the new class exactly, as the prompt asks.",
+ "multi_option": 5,
+ "cases": [
+  {
+   "id": "alpha/names_paths",
+   "set": "alpha",
+   "project": "alpha/names_paths",
+   "fixes_per_pattern": 2,
+   "values": {
+    "candidates": "## C1: Building_Air_Static_Pressure_Sensor -> Pressure_Sensor on ahu equipment\n- fix: “Building Static Sensor” in folder Airside AHU-4\n- fix: “Building Static Reading” in folder Airside AHU-4\n- option C1.names: points named “Building Static Reading” or “Building Static Sensor” on AHU equipment; would change 0 other points now\n\n## C2: Building_Air_Static_Pressure_Setpoint -> Pressure_Setpoint on ahu equipment\n- fix: “Building Static_SP” in folder Airside AHU-5\n- fix: “Building Static_SP” in folder Airside AHU-4\n- option C2.names: points named “Building Static_SP” on AHU equipment; would change 2 other points now, e.g. “Building Static_SP”, “Building Static_SP”\n\n## C3: Damper_Position_Command -> Damper_Command on vav equipment\n- fix: “Clg Dmpr Pos. %” in folder Airside AHU-4/DD 1-4-5\n- fix: “Clg Dmpr Pos. %” in folder Airside AHU-4/DD 1-4-10\n- option C3.names: points named “Clg Dmpr Pos. %” on VAV equipment; would change 31 other points now, e.g. “Clg Dmpr Pos. %”, “Clg Dmpr Pos. %”, “Clg Dmpr Pos. %”, “Clg Dmpr Pos. %”, “Clg Dmpr Pos. %”\n\n## C4: Fan_Speed_Command -> Fan_Command on ahu equipment\n- fix: “SF VFD S/S” in folder Airside AHU-4\n- fix: “SF VFD S/S” in folder Airside AHU-3\n- option C4.names: points named “SF VFD S/S” on AHU equipment; would change 2 other points now, e.g. “SF VFD S/S”, “SF VFD S/S”\n\n## C5: Fan_Status -> Sensor on ahu equipment\n- fix: “RF Status” in folder Airside AHU-4\n- fix: “RF Status” in folder Airside AHU-2\n- option C5.names: points named “RF Status” on AHU equipment; would change 2 other points now, e.g. “RF Status”, “RF Status”\n\n## C6: Fan_Status -> Sensor on exhaust_fan equipment\n- fix: “EF-2 Status” in folder Airside AHU-3/EF-2\n- fix: “EF-3 Status” in folder Airside AHU-3/EF-3\n- option C6.names: points named “EF-2 Status” or “EF-3 Status” (any number) on EXHAUST_FAN equipment; would change 2 other points now, e.g. “EF-4 Status”, “EF-1 Status”\n\n## C7: Mode_Command -> Occupancy_Command on ahu equipment\n- fix: “Mode_Occ” in folder Airside AHU-5\n- fix: “Mode_Occ” in folder Airside AHU-4\n- option C7.names: points named “Mode_Occ” on AHU equipment; would change 2 other points now, e.g. “Mode_Occ”, “Mode_Occ”\n\n## C8: Occupancy_Status -> Occupancy_Command on vav equipment\n- fix: “Occupied status” in folder Airside AHU-3/VAV 1-3-1\n- fix: “Occupied status” in folder Airside AHU-3/VAV 1-3-4\n- option C8.names: points named “Occupied status” on VAV equipment; would change 136 other points now, e.g. “Occupied status”, “Occupied status”, “Occupied status”, “Occupied status”, “Occupied status”\n\n## C9: Run_Status -> Run_Time_Sensor on boiler equipment\n- fix: “Boiler 2 Status” in folder Waterside Hot Water Plant/B-2\n- fix: “Boiler 3 Status” in folder Waterside Hot Water Plant/B-3\n- option C9.names: points named “Boiler 2 Status” or “Boiler 3 Status” (any number) on BOILER equipment; would change 1 other points now, e.g. “Boiler 1 Status”\n\n## C10: Run_Status -> Run_Time_Sensor on chiller equipment\n- fix: “CH-2 Status” in folder Waterside Chilled Water Plant/CH-2\n- fix: “Status (CC)” in folder Waterside Chilled Water Plant/CH-1\n- option C10.names: points named “CH-2 Status” or “Status (CC)” (any number) on CHILLER equipment; would change 1 other points now, e.g. “CH-3 Status”\n\n## C11: Run_Status -> Sensor on pump equipment\n- fix: “CWP-1 Status” in folder Waterside Chilled Water Plant/CWP-1\n- fix: “HHWP-3 Status” in folder Waterside Hot Water Plant/Penthouse HW Sys/HHWP-3\n- option C11.names: points named “CWP-1 Status” or “HHWP-3 Status” (any number) on PUMP equipment; would change 3 other points now, e.g. “HHWP-2 Status”, “HHWP-4 Status”, “CWP-2 Status”\n- option C11.words: points whose name has the word “status” on PUMP equipment; would change 5 other points now (2 more than the option above, shown first), e.g. “PCHWP-1B Status”, “PCHWP-1A Status”, “HHWP-2 Status”, “HHWP-4 Status”, “CWP-2 Status”\n\n## C12: Start_Stop_Command -> Pump_Command on pump equipment\n- fix: “HHWP-2 S/S” in folder Waterside Hot Water Plant/Boiler Room HW Sys/HHWP-2\n- fix: “HHWP-3 S/S” in folder Waterside Hot Water Plant/Penthouse HW Sys/HHWP-3\n- option C12.names: points named “HHWP-2 S/S” or “HHWP-3 S/S” (any number) on PUMP equipment; would change 2 other points now, e.g. “HHWP-4 S/S”, “HHWP-1 S/S”\n\n## C13: Start_Stop_Command -> Run_Enable_Command on boiler equipment\n- fix: “Boiler 2 S/S” in folder Waterside Hot Water Plant/B-2\n- fix: “Boiler 1 S/S” in folder Waterside Hot Water Plant/B-1\n- option C13.names: points named “Boiler 1 S/S” or “Boiler 2 S/S” (any number) on BOILER equipment; would change 1 other points now, e.g. “Boiler 3 S/S”\n\n## C14: Supply_Air_Temperature_Sensor -> Air_Temperature_Sensor on ahu equipment\n- fix: “Hot Deck SAT” in folder Airside AHU-4\n- fix: “Cold Deck SAT” in folder Airside AHU-4\n- option C14.names: points named “Cold Deck SAT” or “Hot Deck SAT” on AHU equipment; would change 2 other points now, e.g. “Cold Deck SAT”, “Hot Deck SAT”\n\n## C15: Supply_Air_Temperature_Setpoint -> Air_Temperature_Setpoint on ahu equipment\n- fix: “Clg SAT SP” in folder Airside AHU-5\n- fix: “Clg SAT SP” in folder Airside AHU-4\n- option C15.names: points named “Clg SAT SP” on AHU equipment; would change 0 other points now\n\n## C16: Utility_Cost_Point -> Sensor on meter equipment\n- fix: “Cost” in folder Utility Bills Gas Meter 2\n- fix: “Cost” in folder Utility Bills Water Meter 5\n- option C16.names: points named “Cost” on METER equipment; would change 11 other points now, e.g. “Cost”, “Cost”, “Cost”, “Cost”, “Cost”\n- option C16.words: points whose name has the word “cost” on METER equipment; would change 12 other points now (1 more than the option above, shown first), e.g. “Transport Cost”, “Cost”, “Cost”, “Cost”, “Cost”",
+    "candidate_ids": [
+     "C1",
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "C9",
+     "C10",
+     "C11",
+     "C12",
+     "C13",
+     "C14",
+     "C15",
+     "C16"
+    ],
+    "option_ids": {
+     "C1": [
+      "names"
+     ],
+     "C2": [
+      "names"
+     ],
+     "C3": [
+      "names"
+     ],
+     "C4": [
+      "names"
+     ],
+     "C5": [
+      "names"
+     ],
+     "C6": [
+      "names"
+     ],
+     "C7": [
+      "names"
+     ],
+     "C8": [
+      "names"
+     ],
+     "C9": [
+      "names"
+     ],
+     "C10": [
+      "names"
+     ],
+     "C11": [
+      "names",
+      "words"
+     ],
+     "C12": [
+      "names"
+     ],
+     "C13": [
+      "names"
+     ],
+     "C14": [
+      "names"
+     ],
+     "C15": [
+      "names"
+     ],
+     "C16": [
+      "names",
+      "words"
+     ]
+    }
+   },
+   "candidates": [
+    {
+     "candidate": "C1",
+     "before": "Building_Air_Static_Pressure_Sensor",
+     "after": "Pressure_Sensor",
+     "template": "ahu",
+     "fixes": [
+      "Building Static Reading",
+      "Building Static Sensor"
+     ],
+     "options": {
+      "names": {
+       "right": 0,
+       "wrong": 0,
+       "net": 0,
+       "would_change": 0
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C2",
+     "before": "Building_Air_Static_Pressure_Setpoint",
+     "after": "Pressure_Setpoint",
+     "template": "ahu",
+     "fixes": [
+      "Building Static_SP",
+      "Building Static_SP"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C3",
+     "before": "Damper_Position_Command",
+     "after": "Damper_Command",
+     "template": "vav",
+     "fixes": [
+      "Clg Dmpr Pos. %",
+      "Clg Dmpr Pos. %"
+     ],
+     "options": {
+      "names": {
+       "right": 31,
+       "wrong": 0,
+       "net": 31,
+       "would_change": 31
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C4",
+     "before": "Fan_Speed_Command",
+     "after": "Fan_Command",
+     "template": "ahu",
+     "fixes": [
+      "SF VFD S/S",
+      "SF VFD S/S"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C5",
+     "before": "Fan_Status",
+     "after": "Sensor",
+     "template": "ahu",
+     "fixes": [
+      "RF Status",
+      "RF Status"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C6",
+     "before": "Fan_Status",
+     "after": "Sensor",
+     "template": "exhaust_fan",
+     "fixes": [
+      "EF-2 Status",
+      "EF-3 Status"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C7",
+     "before": "Mode_Command",
+     "after": "Occupancy_Command",
+     "template": "ahu",
+     "fixes": [
+      "Mode_Occ",
+      "Mode_Occ"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C8",
+     "before": "Occupancy_Status",
+     "after": "Occupancy_Command",
+     "template": "vav",
+     "fixes": [
+      "Occupied status",
+      "Occupied status"
+     ],
+     "options": {
+      "names": {
+       "right": 136,
+       "wrong": 0,
+       "net": 136,
+       "would_change": 136
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C9",
+     "before": "Run_Status",
+     "after": "Run_Time_Sensor",
+     "template": "boiler",
+     "fixes": [
+      "Boiler 2 Status",
+      "Boiler 3 Status"
+     ],
+     "options": {
+      "names": {
+       "right": 1,
+       "wrong": 0,
+       "net": 1,
+       "would_change": 1
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C10",
+     "before": "Run_Status",
+     "after": "Run_Time_Sensor",
+     "template": "chiller",
+     "fixes": [
+      "CH-2 Status",
+      "Status (CC)"
+     ],
+     "options": {
+      "names": {
+       "right": 1,
+       "wrong": 0,
+       "net": 1,
+       "would_change": 1
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C11",
+     "before": "Run_Status",
+     "after": "Sensor",
+     "template": "pump",
+     "fixes": [
+      "CWP-1 Status",
+      "HHWP-3 Status"
+     ],
+     "options": {
+      "names": {
+       "right": 3,
+       "wrong": 0,
+       "net": 3,
+       "would_change": 3
+      },
+      "words": {
+       "right": 5,
+       "wrong": 0,
+       "net": 5,
+       "would_change": 5
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "words"
+     ]
+    },
+    {
+     "candidate": "C12",
+     "before": "Start_Stop_Command",
+     "after": "Pump_Command",
+     "template": "pump",
+     "fixes": [
+      "HHWP-2 S/S",
+      "HHWP-3 S/S"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C13",
+     "before": "Start_Stop_Command",
+     "after": "Run_Enable_Command",
+     "template": "boiler",
+     "fixes": [
+      "Boiler 1 S/S",
+      "Boiler 2 S/S"
+     ],
+     "options": {
+      "names": {
+       "right": 1,
+       "wrong": 0,
+       "net": 1,
+       "would_change": 1
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C14",
+     "before": "Supply_Air_Temperature_Sensor",
+     "after": "Air_Temperature_Sensor",
+     "template": "ahu",
+     "fixes": [
+      "Cold Deck SAT",
+      "Hot Deck SAT"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C15",
+     "before": "Supply_Air_Temperature_Setpoint",
+     "after": "Air_Temperature_Setpoint",
+     "template": "ahu",
+     "fixes": [
+      "Clg SAT SP",
+      "Clg SAT SP"
+     ],
+     "options": {
+      "names": {
+       "right": 0,
+       "wrong": 0,
+       "net": 0,
+       "would_change": 0
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C16",
+     "before": "Utility_Cost_Point",
+     "after": "Sensor",
+     "template": "meter",
+     "fixes": [
+      "Cost",
+      "Cost"
+     ],
+     "options": {
+      "names": {
+       "right": 11,
+       "wrong": 0,
+       "net": 11,
+       "would_change": 11
+      },
+      "words": {
+       "right": 12,
+       "wrong": 0,
+       "net": 12,
+       "would_change": 12
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "words"
+     ]
+    }
+   ],
+   "source": "data/ground_truth/alpha; the mapper on alpha/names_paths, 2 simulated fixes per error pattern"
+  },
+  {
+   "id": "alpha/names_only",
+   "set": "alpha",
+   "project": "alpha/names_only",
+   "fixes_per_pattern": 2,
+   "values": {
+    "candidates": "## C1: Air_Flow_Sensor -> Discharge_Air_Flow_Sensor\n- fix: “Current Airflow”\n- fix: “Current Airflow”\n- option C1.names: points named “Current Airflow”; would change 103 other points now, e.g. “Current Airflow”, “Current Airflow”, “Current Airflow”, “Current Airflow”, “Current Airflow”\n\n## C2: Air_Flow_Setpoint -> Discharge_Air_Flow_Setpoint\n- fix: “Desired Airflow”\n- fix: “Desired Airflow”\n- option C2.names: points named “Desired Airflow”; would change 103 other points now, e.g. “Desired Airflow”, “Desired Airflow”, “Desired Airflow”, “Desired Airflow”, “Desired Airflow”\n- option C2.words: points whose name has the words “desired” and “airflow”; would change 169 other points now (66 more than the option above, shown first), e.g. “Desired Airflow - Hot”, “Desired Airflow - Cold”, “Desired Airflow - Hot”, “Desired Airflow - Hot”, “Desired Airflow - Hot”\n\n## C3: Building_Air_Static_Pressure_Sensor -> Pressure_Sensor\n- fix: “Building Static Sensor”\n- fix: “Building Static Reading”\n- option C3.names: points named “Building Static Reading” or “Building Static Sensor”; would change 0 other points now\n\n## C4: Building_Air_Static_Pressure_Setpoint -> Pressure_Setpoint\n- fix: “Building Static_SP”\n- fix: “Building Static_SP”\n- option C4.names: points named “Building Static_SP”; would change 2 other points now, e.g. “Building Static_SP”, “Building Static_SP”\n\n## C5: Damper_Position_Command -> Damper_Command\n- fix: “Clg Dmpr Pos. %”\n- fix: “Clg Dmpr Pos. %”\n- option C5.names: points named “Clg Dmpr Pos. %”; would change 31 other points now, e.g. “Clg Dmpr Pos. %”, “Clg Dmpr Pos. %”, “Clg Dmpr Pos. %”, “Clg Dmpr Pos. %”, “Clg Dmpr Pos. %”\n\n## C6: Fan_Speed_Command -> Fan_Command\n- fix: “SF VFD S/S”\n- fix: “SF VFD S/S”\n- option C6.names: points named “SF VFD S/S”; would change 2 other points now, e.g. “SF VFD S/S”, “SF VFD S/S”\n\n## C7: Fan_Status -> Sensor\n- fix: “Return Fan Status”\n- fix: “RF Status”\n- option C7.names: points named “Return Fan Status” or “RF Status”; would change 3 other points now, e.g. “RF Status”, “RF Status”, “RF Status”\n\n## C8: Fan_Status -> Sensor on exhaust_fan equipment\n- fix: “EF-2 Status”\n- fix: “EF-3 Status”\n- option C8.names: points named “EF-2 Status” or “EF-3 Status” (any number) on EXHAUST_FAN equipment; would change 2 other points now, e.g. “EF-4 Status”, “EF-1 Status”\n\n## C9: Mode_Command -> Occupancy_Command\n- fix: “Mode_Occ”\n- fix: “Mode_Occ”\n- option C9.names: points named “Mode_Occ”; would change 2 other points now, e.g. “Mode_Occ”, “Mode_Occ”\n\n## C10: Occupancy_Status -> Occupancy_Command\n- fix: “Occupied status”\n- fix: “Occupied status”\n- option C10.names: points named “Occupied status”; would change 136 other points now, e.g. “Occupied status”, “Occupied status”, “Occupied status”, “Occupied status”, “Occupied status”\n\n## C11: Run_Status -> Run_Time_Sensor on boiler equipment\n- fix: “Boiler 2 Status”\n- fix: “Boiler 3 Status”\n- option C11.names: points named “Boiler 2 Status” or “Boiler 3 Status” (any number) on BOILER equipment; would change 1 other points now, e.g. “Boiler 1 Status”\n\n## C12: Run_Status -> Sensor on pump equipment\n- fix: “CWP-1 Status”\n- fix: “HHWP-3 Status”\n- option C12.names: points named “CWP-1 Status” or “HHWP-3 Status” (any number) on PUMP equipment; would change 3 other points now, e.g. “HHWP-2 Status”, “HHWP-4 Status”, “CWP-2 Status”\n- option C12.words: points whose name has the word “status” on PUMP equipment; would change 5 other points now (2 more than the option above, shown first), e.g. “PCHWP-1B Status”, “PCHWP-1A Status”, “HHWP-2 Status”, “HHWP-4 Status”, “CWP-2 Status”\n\n## C13: Start_Stop_Command -> Pump_Command on pump equipment\n- fix: “HHWP-2 S/S”\n- fix: “HHWP-3 S/S”\n- option C13.names: points named “HHWP-2 S/S” or “HHWP-3 S/S” (any number) on PUMP equipment; would change 2 other points now, e.g. “HHWP-4 S/S”, “HHWP-1 S/S”\n\n## C14: Start_Stop_Command -> Run_Enable_Command on boiler equipment\n- fix: “Boiler 2 S/S”\n- fix: “Boiler 1 S/S”\n- option C14.names: points named “Boiler 1 S/S” or “Boiler 2 S/S” (any number) on BOILER equipment; would change 1 other points now, e.g. “Boiler 3 S/S”\n\n## C15: Supply_Air_Temperature_Sensor -> Air_Temperature_Sensor\n- fix: “Hot Deck SAT”\n- fix: “Cold Deck SAT”\n- option C15.names: points named “Cold Deck SAT” or “Hot Deck SAT”; would change 2 other points now, e.g. “Cold Deck SAT”, “Hot Deck SAT”\n\n## C16: Supply_Air_Temperature_Setpoint -> Air_Temperature_Setpoint\n- fix: “Clg SAT SP”\n- fix: “Clg SAT SP”\n- option C16.names: points named “Clg SAT SP”; would change 0 other points now\n\n## C17: Utility_Cost_Point -> Sensor\n- fix: “Cost”\n- fix: “Cost”\n- option C17.names: points named “Cost”; would change 11 other points now, e.g. “Cost”, “Cost”, “Cost”, “Cost”, “Cost”\n- option C17.words: points whose name has the word “cost”; would change 12 other points now (1 more than the option above, shown first), e.g. “Transport Cost”, “Cost”, “Cost”, “Cost”, “Cost”",
+    "candidate_ids": [
+     "C1",
+     "C2",
+     "C3",
+     "C4",
+     "C5",
+     "C6",
+     "C7",
+     "C8",
+     "C9",
+     "C10",
+     "C11",
+     "C12",
+     "C13",
+     "C14",
+     "C15",
+     "C16",
+     "C17"
+    ],
+    "option_ids": {
+     "C1": [
+      "names"
+     ],
+     "C2": [
+      "names",
+      "words"
+     ],
+     "C3": [
+      "names"
+     ],
+     "C4": [
+      "names"
+     ],
+     "C5": [
+      "names"
+     ],
+     "C6": [
+      "names"
+     ],
+     "C7": [
+      "names"
+     ],
+     "C8": [
+      "names"
+     ],
+     "C9": [
+      "names"
+     ],
+     "C10": [
+      "names"
+     ],
+     "C11": [
+      "names"
+     ],
+     "C12": [
+      "names",
+      "words"
+     ],
+     "C13": [
+      "names"
+     ],
+     "C14": [
+      "names"
+     ],
+     "C15": [
+      "names"
+     ],
+     "C16": [
+      "names"
+     ],
+     "C17": [
+      "names",
+      "words"
+     ]
+    }
+   },
+   "candidates": [
+    {
+     "candidate": "C1",
+     "before": "Air_Flow_Sensor",
+     "after": "Discharge_Air_Flow_Sensor",
+     "template": null,
+     "fixes": [
+      "Current Airflow",
+      "Current Airflow"
+     ],
+     "options": {
+      "names": {
+       "right": 103,
+       "wrong": 0,
+       "net": 103,
+       "would_change": 103
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C2",
+     "before": "Air_Flow_Setpoint",
+     "after": "Discharge_Air_Flow_Setpoint",
+     "template": null,
+     "fixes": [
+      "Desired Airflow",
+      "Desired Airflow"
+     ],
+     "options": {
+      "names": {
+       "right": 103,
+       "wrong": 0,
+       "net": 103,
+       "would_change": 103
+      },
+      "words": {
+       "right": 103,
+       "wrong": 66,
+       "net": 37,
+       "would_change": 169
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C3",
+     "before": "Building_Air_Static_Pressure_Sensor",
+     "after": "Pressure_Sensor",
+     "template": null,
+     "fixes": [
+      "Building Static Reading",
+      "Building Static Sensor"
+     ],
+     "options": {
+      "names": {
+       "right": 0,
+       "wrong": 0,
+       "net": 0,
+       "would_change": 0
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C4",
+     "before": "Building_Air_Static_Pressure_Setpoint",
+     "after": "Pressure_Setpoint",
+     "template": null,
+     "fixes": [
+      "Building Static_SP",
+      "Building Static_SP"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C5",
+     "before": "Damper_Position_Command",
+     "after": "Damper_Command",
+     "template": null,
+     "fixes": [
+      "Clg Dmpr Pos. %",
+      "Clg Dmpr Pos. %"
+     ],
+     "options": {
+      "names": {
+       "right": 31,
+       "wrong": 0,
+       "net": 31,
+       "would_change": 31
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C6",
+     "before": "Fan_Speed_Command",
+     "after": "Fan_Command",
+     "template": null,
+     "fixes": [
+      "SF VFD S/S",
+      "SF VFD S/S"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C7",
+     "before": "Fan_Status",
+     "after": "Sensor",
+     "template": null,
+     "fixes": [
+      "RF Status",
+      "Return Fan Status"
+     ],
+     "options": {
+      "names": {
+       "right": 3,
+       "wrong": 0,
+       "net": 3,
+       "would_change": 3
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C8",
+     "before": "Fan_Status",
+     "after": "Sensor",
+     "template": "exhaust_fan",
+     "fixes": [
+      "EF-2 Status",
+      "EF-3 Status"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C9",
+     "before": "Mode_Command",
+     "after": "Occupancy_Command",
+     "template": null,
+     "fixes": [
+      "Mode_Occ",
+      "Mode_Occ"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C10",
+     "before": "Occupancy_Status",
+     "after": "Occupancy_Command",
+     "template": null,
+     "fixes": [
+      "Occupied status",
+      "Occupied status"
+     ],
+     "options": {
+      "names": {
+       "right": 136,
+       "wrong": 0,
+       "net": 136,
+       "would_change": 136
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C11",
+     "before": "Run_Status",
+     "after": "Run_Time_Sensor",
+     "template": "boiler",
+     "fixes": [
+      "Boiler 2 Status",
+      "Boiler 3 Status"
+     ],
+     "options": {
+      "names": {
+       "right": 1,
+       "wrong": 0,
+       "net": 1,
+       "would_change": 1
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C12",
+     "before": "Run_Status",
+     "after": "Sensor",
+     "template": "pump",
+     "fixes": [
+      "CWP-1 Status",
+      "HHWP-3 Status"
+     ],
+     "options": {
+      "names": {
+       "right": 3,
+       "wrong": 0,
+       "net": 3,
+       "would_change": 3
+      },
+      "words": {
+       "right": 5,
+       "wrong": 0,
+       "net": 5,
+       "would_change": 5
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "words"
+     ]
+    },
+    {
+     "candidate": "C13",
+     "before": "Start_Stop_Command",
+     "after": "Pump_Command",
+     "template": "pump",
+     "fixes": [
+      "HHWP-2 S/S",
+      "HHWP-3 S/S"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C14",
+     "before": "Start_Stop_Command",
+     "after": "Run_Enable_Command",
+     "template": "boiler",
+     "fixes": [
+      "Boiler 1 S/S",
+      "Boiler 2 S/S"
+     ],
+     "options": {
+      "names": {
+       "right": 1,
+       "wrong": 0,
+       "net": 1,
+       "would_change": 1
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C15",
+     "before": "Supply_Air_Temperature_Sensor",
+     "after": "Air_Temperature_Sensor",
+     "template": null,
+     "fixes": [
+      "Cold Deck SAT",
+      "Hot Deck SAT"
+     ],
+     "options": {
+      "names": {
+       "right": 2,
+       "wrong": 0,
+       "net": 2,
+       "would_change": 2
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C16",
+     "before": "Supply_Air_Temperature_Setpoint",
+     "after": "Air_Temperature_Setpoint",
+     "template": null,
+     "fixes": [
+      "Clg SAT SP",
+      "Clg SAT SP"
+     ],
+     "options": {
+      "names": {
+       "right": 0,
+       "wrong": 0,
+       "net": 0,
+       "would_change": 0
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "names"
+     ]
+    },
+    {
+     "candidate": "C17",
+     "before": "Utility_Cost_Point",
+     "after": "Sensor",
+     "template": null,
+     "fixes": [
+      "Cost",
+      "Cost"
+     ],
+     "options": {
+      "names": {
+       "right": 11,
+       "wrong": 0,
+       "net": 11,
+       "would_change": 11
+      },
+      "words": {
+       "right": 12,
+       "wrong": 0,
+       "net": 12,
+       "would_change": 12
+      }
+     },
+     "rules_chose": "names",
+     "accept": [
+      "words"
+     ]
+    }
+   ],
+   "source": "data/ground_truth/alpha; the mapper on alpha/names_only, 2 simulated fixes per error pattern"
+  }
+ ]
+}

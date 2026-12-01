@@ -1,0 +1,102 @@
+{
+ "shape": "model_job",
+ "job": "document_digest",
+ "title": "Documents: what a file is",
+ "metric": "files put in an accepted category",
+ "date": "2026-11-30",
+ "sets": [
+  "alpha",
+  "itd_d1_lab",
+  "msu_mbb",
+  "troop_d"
+ ],
+ "cases": 19,
+ "items": 19,
+ "key": "tests/fixtures/model_jobs/document_digest.json",
+ "caveat": "We wrote this key ourselves from the dev sets, and the prompt was written with the same documents in view, so the number is optimistic for a new building.",
+ "person": "a person moves a document to the proposed category: nothing moves on its own",
+ "rows": [
+  {
+   "label": "opus",
+   "model": "opus",
+   "kind": "model",
+   "machine_pct": 100.0,
+   "right": 19,
+   "n": 19,
+   "cases": 19,
+   "cases_all_right": 19,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 1.7888,
+   "usd_per_case": 0.09414,
+   "latency_s_per_case": 5.52,
+   "by_set": {
+    "alpha": 100.0,
+    "itd_d1_lab": 100.0,
+    "msu_mbb": 100.0,
+    "troop_d": 100.0
+   },
+   "wrong": []
+  },
+  {
+   "label": "argon",
+   "model": "argon",
+   "kind": "model",
+   "machine_pct": 94.7,
+   "right": 18,
+   "n": 19,
+   "cases": 19,
+   "cases_all_right": 18,
+   "failed": 1,
+   "errors": [
+    "Documents: what a file is: every model failed: argon: quote not found in the file: 'PROJECT MANUAL Update HVAC & Chiller Troop D Crime Lab'"
+   ],
+   "cost_usd": 0.7055,
+   "usd_per_case": 0.03713,
+   "latency_s_per_case": 20.64,
+   "by_set": {
+    "alpha": 100.0,
+    "itd_d1_lab": 100.0,
+    "msu_mbb": 100.0,
+    "troop_d": 85.7
+   },
+   "wrong": [
+    {
+     "case": "td_specs",
+     "what": "td_specs",
+     "got": null,
+     "want": [
+      "Specifications"
+     ]
+    }
+   ]
+  },
+  {
+   "label": "hydrogen",
+   "model": "hydrogen",
+   "kind": "model",
+   "machine_pct": 100.0,
+   "right": 19,
+   "n": 19,
+   "cases": 19,
+   "cases_all_right": 19,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.5332,
+   "usd_per_case": 0.02806,
+   "latency_s_per_case": 6.89,
+   "by_set": {
+    "alpha": 100.0,
+    "itd_d1_lab": 100.0,
+    "msu_mbb": 100.0,
+    "troop_d": 100.0
+   },
+   "wrong": []
+  }
+ ],
+ "best": "hydrogen",
+ "calibration": null,
+ "seconds": 85.0,
+ "why": [],
+ "closes": []
+}

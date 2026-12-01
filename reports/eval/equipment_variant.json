@@ -1,0 +1,476 @@
+{
+ "shape": "model_job",
+ "job": "equipment_variant",
+ "title": "Equipment 3D: pick the variant",
+ "metric": "options right per unit (heating coil, mixing box, relief, return fan; reheat, fan-powered, dual duct; water cooled; VFD)",
+ "date": "2026-11-30",
+ "sets": [
+  "alpha",
+  "troop_d"
+ ],
+ "cases": 151,
+ "items": 445,
+ "key": "tests/fixtures/model_jobs/equipment_variant.json",
+ "caveat": "Alpha's key comes from Haystack tags the model never sees; a part counts only when a point shows it (65 Alpha boxes tagged fanPowered have no fan point). The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the same set in view, so the number is optimistic for a new building.",
+ "person": null,
+ "rows": [
+  {
+   "label": "opus",
+   "model": "opus",
+   "kind": "model",
+   "machine_pct": 99.3,
+   "right": 442,
+   "n": 445,
+   "cases": 151,
+   "cases_all_right": 148,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.7641,
+   "usd_per_case": 0.00506,
+   "latency_s_per_case": 2.28,
+   "by_set": {
+    "alpha": 99.5,
+    "troop_d": 90.9
+   },
+   "wrong": [
+    {
+     "case": "a-0039",
+     "what": "a-0039.return_fan",
+     "got": true,
+     "want": false
+    },
+    {
+     "case": "a-05ee",
+     "what": "a-05ee.fan_powered",
+     "got": false,
+     "want": true
+    },
+    {
+     "case": "td-CWP01",
+     "what": "td-CWP01.vfd",
+     "got": false,
+     "want": true
+    }
+   ],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 7,
+      "mean_conf_pct": 63.4,
+      "accuracy_pct": 85.7,
+      "gap": 22.3
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 10,
+      "mean_conf_pct": 72.9,
+      "accuracy_pct": 90.0,
+      "gap": 17.1
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 108,
+      "mean_conf_pct": 84.4,
+      "accuracy_pct": 100.0,
+      "gap": 15.6
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 320,
+      "mean_conf_pct": 90.4,
+      "accuracy_pct": 99.7,
+      "gap": 9.3
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 3,
+      "mean_conf_pct": 0.0,
+      "accuracy_pct": 100.0,
+      "gap": 100.0
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 442,
+      "mean_conf_pct": 99.6,
+      "accuracy_pct": 99.3,
+      "gap": 0.3
+     }
+    ],
+    "worst_gap": 0.3
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 442,
+    "share_pct": 99.3,
+    "wrong": 3,
+    "right_pct": 99.3
+   }
+  },
+  {
+   "label": "argon",
+   "model": "argon",
+   "kind": "model",
+   "machine_pct": 99.6,
+   "right": 443,
+   "n": 445,
+   "cases": 151,
+   "cases_all_right": 149,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.4583,
+   "usd_per_case": 0.00303,
+   "latency_s_per_case": 5.83,
+   "by_set": {
+    "alpha": 99.5,
+    "troop_d": 100.0
+   },
+   "wrong": [
+    {
+     "case": "a-0039",
+     "what": "a-0039.return_fan",
+     "got": true,
+     "want": false
+    },
+    {
+     "case": "a-05ee",
+     "what": "a-05ee.fan_powered",
+     "got": false,
+     "want": true
+    }
+   ],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 1,
+      "mean_conf_pct": 70.0,
+      "accuracy_pct": 100.0,
+      "gap": 30.0
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 444,
+      "mean_conf_pct": 98.7,
+      "accuracy_pct": 99.5,
+      "gap": 0.8
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 1,
+      "mean_conf_pct": 66.7,
+      "accuracy_pct": 100.0,
+      "gap": 33.3
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 444,
+      "mean_conf_pct": 99.8,
+      "accuracy_pct": 99.5,
+      "gap": 0.2
+     }
+    ],
+    "worst_gap": 0.2
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 444,
+    "share_pct": 99.8,
+    "wrong": 2,
+    "right_pct": 99.5
+   }
+  },
+  {
+   "label": "hydrogen",
+   "model": "hydrogen",
+   "kind": "model",
+   "machine_pct": 99.3,
+   "right": 442,
+   "n": 445,
+   "cases": 151,
+   "cases_all_right": 148,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.5148,
+   "usd_per_case": 0.00341,
+   "latency_s_per_case": 2.37,
+   "by_set": {
+    "alpha": 99.5,
+    "troop_d": 90.9
+   },
+   "wrong": [
+    {
+     "case": "a-0039",
+     "what": "a-0039.return_fan",
+     "got": true,
+     "want": false
+    },
+    {
+     "case": "a-05ee",
+     "what": "a-05ee.fan_powered",
+     "got": false,
+     "want": true
+    },
+    {
+     "case": "td-CWP01",
+     "what": "td-CWP01.vfd",
+     "got": false,
+     "want": true
+    }
+   ],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 445,
+      "mean_conf_pct": 98.8,
+      "accuracy_pct": 99.3,
+      "gap": 0.6
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 3,
+      "mean_conf_pct": 0.0,
+      "accuracy_pct": 66.7,
+      "gap": 66.7
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 1,
+      "mean_conf_pct": 66.7,
+      "accuracy_pct": 0.0,
+      "gap": 66.7
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 441,
+      "mean_conf_pct": 99.8,
+      "accuracy_pct": 99.8,
+      "gap": 0.0
+     }
+    ],
+    "worst_gap": 0.0
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 441,
+    "share_pct": 99.1,
+    "wrong": 1,
+    "right_pct": 99.8
+   }
+  }
+ ],
+ "best": "argon",
+ "calibration": {
+  "items": 1335,
+  "fitted": {
+   "path": "knowledge_model/calibration/equipment_variant.json",
+   "version": 1
+  }
+ },
+ "seconds": 282.8,
+ "why": [],
+ "closes": []
+}

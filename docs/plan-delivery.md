@@ -293,6 +293,8 @@ Last measured (`reports/eval/`, `docs/testing-guide.md`):
 | Agent answers and citations | 100% (10 questions) | No |
 | Learning loop on Alpha, points nobody fixed | 97.5% exact | No |
 
+Update 30 Nov 2026: every model job (23) is now at or above the floor; see `docs/accuracy.md` and the Accuracy page.
+
 What raises it, in order of expected gain:
 
 1. **Real answer keys.** Troop D's submittal and BMS export are synthetic, so no number is fully trustworthy yet. Two

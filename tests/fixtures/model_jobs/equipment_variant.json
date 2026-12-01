@@ -1,0 +1,4023 @@
+{
+ "job": "equipment_variant",
+ "sets": [
+  "alpha",
+  "troop_d"
+ ],
+ "built_by": "scoring/job_cases.py build_equipment_variant",
+ "about": "Each unit's 3D options from its points' Haystack tags (Alpha) or answer-key roles (Troop D); the model sees the point names only. A part counts when a point shows it: 65 Alpha boxes are tagged fanPowered with no fan point, so no reader of names can see their fan, and the key says none.",
+ "fan_powered_without_fan_point": 65,
+ "cases": [
+  {
+   "id": "a-0001",
+   "set": "alpha",
+   "name": "AHU-2",
+   "template": "ahu",
+   "class": "AHU",
+   "points": [
+    "Clg_Valve_Cmd",
+    "SF VFD Signal",
+    "Htg_Valve_Cmd",
+    "MAT",
+    "Econ_Cmd",
+    "Enthalpy",
+    "OAT",
+    "Relief Damper Signal",
+    "Econ_Cmd",
+    "RF VFD S/S",
+    "RAT",
+    "RF VFD Speed",
+    "RF Status",
+    "SF VFD S/S",
+    "Duct Static",
+    "DSP_SP_Curr_Value",
+    "SAT",
+    "DAT_SP",
+    "SF Status",
+    "Building DP",
+    "Building Static_SP",
+    "Mode_Occ"
+   ],
+   "key": {
+    "heating_coil": true,
+    "mixing_box": true,
+    "relief_outlet": true,
+    "return_fan": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0001 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0020",
+   "set": "alpha",
+   "name": "AHU-3",
+   "template": "ahu",
+   "class": "AHU",
+   "points": [
+    "Clg_Valve_Cmd",
+    "SF VFD Signal",
+    "Htg_Valve_Cmd",
+    "MAT",
+    "OSA Damper Signal",
+    "Alpha Airside AHU-3 Outside Air Humidity",
+    "OAT",
+    "Relief Damper Signal",
+    "Rtn Damper Signal",
+    "RF VFD S/S",
+    "RAT",
+    "RF VFD Speed",
+    "RF Status",
+    "SF VFD S/S",
+    "Supply %RH",
+    "Supply %RH SP",
+    "Duct Static",
+    "DSP_SP_Curr_Value",
+    "SAT",
+    "DAT_SP",
+    "SF Status",
+    "Building DP",
+    "Building Static_SP",
+    "Mode_Occ"
+   ],
+   "key": {
+    "heating_coil": true,
+    "mixing_box": true,
+    "relief_outlet": true,
+    "return_fan": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0020 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0039",
+   "set": "alpha",
+   "name": "AHU-4",
+   "template": "ahu",
+   "class": "AHU",
+   "points": [
+    "Clg_Valve_Cmd",
+    "Cold Deck SAT",
+    "Clg SAT SP",
+    "SF_VFD_Curr_Speed",
+    "Hot Deck SAT",
+    "Htg SAT SP",
+    "Htg_Valve_Cmd",
+    "MAT",
+    "Econ_Cmd",
+    "OAT",
+    "Relief Signal",
+    "RF VFD S/S",
+    "RF Status",
+    "RAT",
+    "SF VFD S/S",
+    "Duct Static",
+    "DSP_SP_Curr_Value",
+    "SF Status",
+    "Building Static Reading",
+    "Building Static Sensor",
+    "Building Static_SP",
+    "IT Room Temp",
+    "Mode_Occ"
+   ],
+   "key": {
+    "heating_coil": true,
+    "mixing_box": true,
+    "relief_outlet": true,
+    "return_fan": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0039 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0051",
+   "set": "alpha",
+   "name": "AHU-5",
+   "template": "ahu",
+   "class": "AHU",
+   "points": [
+    "Clg_Valve_Cmd",
+    "Cold Deck SAT",
+    "Clg SAT SP",
+    "SF_VFD_Curr_Speed",
+    "SF VFD Signal",
+    "Hot Deck SAT",
+    "Htg SAT SP",
+    "Htg_Valve_Cmd",
+    "Htg_Valve_Cmd",
+    "MAT",
+    "Econ_Cmd",
+    "OSA Damper Signal",
+    "OAT",
+    "Relief Signal",
+    "Rtn Damper Signal",
+    "RF VFD S/S",
+    "RAT",
+    "RF Status",
+    "SF VFD S/S",
+    "Duct Static",
+    "DSP_SP_Curr_Value",
+    "SF Status",
+    "Building DP",
+    "Building Static_SP",
+    "Mode_Occ"
+   ],
+   "key": {
+    "heating_coil": true,
+    "mixing_box": true,
+    "relief_outlet": true,
+    "return_fan": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0051 and its points' haystack_tags"
+  },
+  {
+   "id": "a-006b",
+   "set": "alpha",
+   "name": "DD 1-4-1",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-006b and its points' haystack_tags"
+  },
+  {
+   "id": "a-0079",
+   "set": "alpha",
+   "name": "DD 1-4-10",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0079 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0087",
+   "set": "alpha",
+   "name": "DD 1-4-11",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0087 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0095",
+   "set": "alpha",
+   "name": "DD 1-4-12",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0095 and its points' haystack_tags"
+  },
+  {
+   "id": "a-00a3",
+   "set": "alpha",
+   "name": "DD 1-4-13",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-00a3 and its points' haystack_tags"
+  },
+  {
+   "id": "a-00b1",
+   "set": "alpha",
+   "name": "DD 1-4-14",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-00b1 and its points' haystack_tags"
+  },
+  {
+   "id": "a-00bf",
+   "set": "alpha",
+   "name": "DD 1-4-2",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-00bf and its points' haystack_tags"
+  },
+  {
+   "id": "a-00cd",
+   "set": "alpha",
+   "name": "DD 1-4-3",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-00cd and its points' haystack_tags"
+  },
+  {
+   "id": "a-00db",
+   "set": "alpha",
+   "name": "DD 1-4-4",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-00db and its points' haystack_tags"
+  },
+  {
+   "id": "a-00e9",
+   "set": "alpha",
+   "name": "DD 1-4-5",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-00e9 and its points' haystack_tags"
+  },
+  {
+   "id": "a-00f7",
+   "set": "alpha",
+   "name": "DD 1-4-6",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-00f7 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0105",
+   "set": "alpha",
+   "name": "DD 1-4-7",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0105 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0113",
+   "set": "alpha",
+   "name": "DD 1-4-8",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0113 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0121",
+   "set": "alpha",
+   "name": "DD 1-4-9",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0121 and its points' haystack_tags"
+  },
+  {
+   "id": "a-012f",
+   "set": "alpha",
+   "name": "DD 1-5-1",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-012f and its points' haystack_tags"
+  },
+  {
+   "id": "a-013d",
+   "set": "alpha",
+   "name": "DD 1-5-10",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-013d and its points' haystack_tags"
+  },
+  {
+   "id": "a-014b",
+   "set": "alpha",
+   "name": "DD 1-5-11",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-014b and its points' haystack_tags"
+  },
+  {
+   "id": "a-0159",
+   "set": "alpha",
+   "name": "DD 1-5-12",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0159 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0167",
+   "set": "alpha",
+   "name": "DD 1-5-13",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0167 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0175",
+   "set": "alpha",
+   "name": "DD 1-5-14",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0175 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0183",
+   "set": "alpha",
+   "name": "DD 1-5-15",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0183 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0191",
+   "set": "alpha",
+   "name": "DD 1-5-16",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0191 and its points' haystack_tags"
+  },
+  {
+   "id": "a-019f",
+   "set": "alpha",
+   "name": "DD 1-5-17",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-019f and its points' haystack_tags"
+  },
+  {
+   "id": "a-01ad",
+   "set": "alpha",
+   "name": "DD 1-5-18",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-01ad and its points' haystack_tags"
+  },
+  {
+   "id": "a-01bb",
+   "set": "alpha",
+   "name": "DD 1-5-19",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-01bb and its points' haystack_tags"
+  },
+  {
+   "id": "a-01c9",
+   "set": "alpha",
+   "name": "DD 1-5-2",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-01c9 and its points' haystack_tags"
+  },
+  {
+   "id": "a-01d7",
+   "set": "alpha",
+   "name": "DD 1-5-3",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-01d7 and its points' haystack_tags"
+  },
+  {
+   "id": "a-01e5",
+   "set": "alpha",
+   "name": "DD 1-5-4",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-01e5 and its points' haystack_tags"
+  },
+  {
+   "id": "a-01f3",
+   "set": "alpha",
+   "name": "DD 1-5-5",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-01f3 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0201",
+   "set": "alpha",
+   "name": "DD 1-5-6",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0201 and its points' haystack_tags"
+  },
+  {
+   "id": "a-020f",
+   "set": "alpha",
+   "name": "DD 1-5-7",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-020f and its points' haystack_tags"
+  },
+  {
+   "id": "a-021d",
+   "set": "alpha",
+   "name": "DD 1-5-8",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-021d and its points' haystack_tags"
+  },
+  {
+   "id": "a-022b",
+   "set": "alpha",
+   "name": "DD 1-5-9",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Clg Dmpr Pos. %",
+    "Airflow sensor 2 (Cold)",
+    "Desired Airflow - Cold",
+    "Discharge Air Temp",
+    "Htg Dmpr Cmnd 0-100",
+    "Airflow sensor 1 (Hot)",
+    "Desired Airflow - Hot",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-022b and its points' haystack_tags"
+  },
+  {
+   "id": "a-0241",
+   "set": "alpha",
+   "name": "VAV 1-2-1",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0241 and its points' haystack_tags"
+  },
+  {
+   "id": "a-024d",
+   "set": "alpha",
+   "name": "VAV 1-2-10",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-024d and its points' haystack_tags"
+  },
+  {
+   "id": "a-0259",
+   "set": "alpha",
+   "name": "VAV 1-2-11",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0259 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0265",
+   "set": "alpha",
+   "name": "VAV 1-2-12",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0265 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0271",
+   "set": "alpha",
+   "name": "VAV 1-2-13",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0271 and its points' haystack_tags"
+  },
+  {
+   "id": "a-027d",
+   "set": "alpha",
+   "name": "VAV 1-2-14",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-027d and its points' haystack_tags"
+  },
+  {
+   "id": "a-0289",
+   "set": "alpha",
+   "name": "VAV 1-2-15",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0289 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0295",
+   "set": "alpha",
+   "name": "VAV 1-2-16",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0295 and its points' haystack_tags"
+  },
+  {
+   "id": "a-02a1",
+   "set": "alpha",
+   "name": "VAV 1-2-17",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-02a1 and its points' haystack_tags"
+  },
+  {
+   "id": "a-02ad",
+   "set": "alpha",
+   "name": "VAV 1-2-18",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-02ad and its points' haystack_tags"
+  },
+  {
+   "id": "a-02b9",
+   "set": "alpha",
+   "name": "VAV 1-2-19",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-02b9 and its points' haystack_tags"
+  },
+  {
+   "id": "a-02c5",
+   "set": "alpha",
+   "name": "VAV 1-2-20",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-02c5 and its points' haystack_tags"
+  },
+  {
+   "id": "a-02d1",
+   "set": "alpha",
+   "name": "VAV 1-2-21",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-02d1 and its points' haystack_tags"
+  },
+  {
+   "id": "a-02dd",
+   "set": "alpha",
+   "name": "VAV 1-2-22",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-02dd and its points' haystack_tags"
+  },
+  {
+   "id": "a-02e9",
+   "set": "alpha",
+   "name": "VAV 1-2-23",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-02e9 and its points' haystack_tags"
+  },
+  {
+   "id": "a-02f5",
+   "set": "alpha",
+   "name": "VAV 1-2-25",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-02f5 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0301",
+   "set": "alpha",
+   "name": "VAV 1-2-26",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0301 and its points' haystack_tags"
+  },
+  {
+   "id": "a-030d",
+   "set": "alpha",
+   "name": "VAV 1-2-27",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-030d and its points' haystack_tags"
+  },
+  {
+   "id": "a-0319",
+   "set": "alpha",
+   "name": "VAV 1-2-28",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0319 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0325",
+   "set": "alpha",
+   "name": "VAV 1-2-29",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0325 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0331",
+   "set": "alpha",
+   "name": "VAV 1-2-3",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0331 and its points' haystack_tags"
+  },
+  {
+   "id": "a-033d",
+   "set": "alpha",
+   "name": "VAV 1-2-30",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-033d and its points' haystack_tags"
+  },
+  {
+   "id": "a-0349",
+   "set": "alpha",
+   "name": "VAV 1-2-31",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0349 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0355",
+   "set": "alpha",
+   "name": "VAV 1-2-32",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0355 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0361",
+   "set": "alpha",
+   "name": "VAV 1-2-33",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0361 and its points' haystack_tags"
+  },
+  {
+   "id": "a-036d",
+   "set": "alpha",
+   "name": "VAV 1-2-34",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-036d and its points' haystack_tags"
+  },
+  {
+   "id": "a-0379",
+   "set": "alpha",
+   "name": "VAV 1-2-35",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0379 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0385",
+   "set": "alpha",
+   "name": "VAV 1-2-36",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0385 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0391",
+   "set": "alpha",
+   "name": "VAV 1-2-37",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0391 and its points' haystack_tags"
+  },
+  {
+   "id": "a-039d",
+   "set": "alpha",
+   "name": "VAV 1-2-38",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-039d and its points' haystack_tags"
+  },
+  {
+   "id": "a-03a9",
+   "set": "alpha",
+   "name": "VAV 1-2-4",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-03a9 and its points' haystack_tags"
+  },
+  {
+   "id": "a-03b5",
+   "set": "alpha",
+   "name": "VAV 1-2-40",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-03b5 and its points' haystack_tags"
+  },
+  {
+   "id": "a-03c1",
+   "set": "alpha",
+   "name": "VAV 1-2-41",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-03c1 and its points' haystack_tags"
+  },
+  {
+   "id": "a-03cd",
+   "set": "alpha",
+   "name": "VAV 1-2-42",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-03cd and its points' haystack_tags"
+  },
+  {
+   "id": "a-03d9",
+   "set": "alpha",
+   "name": "VAV 1-2-43",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-03d9 and its points' haystack_tags"
+  },
+  {
+   "id": "a-03e5",
+   "set": "alpha",
+   "name": "VAV 1-2-44",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-03e5 and its points' haystack_tags"
+  },
+  {
+   "id": "a-03f1",
+   "set": "alpha",
+   "name": "VAV 1-2-45",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-03f1 and its points' haystack_tags"
+  },
+  {
+   "id": "a-03fd",
+   "set": "alpha",
+   "name": "VAV 1-2-46",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-03fd and its points' haystack_tags"
+  },
+  {
+   "id": "a-0409",
+   "set": "alpha",
+   "name": "VAV 1-2-47",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0409 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0415",
+   "set": "alpha",
+   "name": "VAV 1-2-48",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0415 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0421",
+   "set": "alpha",
+   "name": "VAV 1-2-5",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0421 and its points' haystack_tags"
+  },
+  {
+   "id": "a-042d",
+   "set": "alpha",
+   "name": "VAV 1-2-50",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-042d and its points' haystack_tags"
+  },
+  {
+   "id": "a-0439",
+   "set": "alpha",
+   "name": "VAV 1-2-51",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0439 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0445",
+   "set": "alpha",
+   "name": "VAV 1-2-52",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Alpha Airside VAV 1-2-52 Discharge Air Temp",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0445 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0450",
+   "set": "alpha",
+   "name": "VAV 1-2-53",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0450 and its points' haystack_tags"
+  },
+  {
+   "id": "a-045c",
+   "set": "alpha",
+   "name": "VAV 1-2-55",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-045c and its points' haystack_tags"
+  },
+  {
+   "id": "a-0468",
+   "set": "alpha",
+   "name": "VAV 1-2-56",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0468 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0474",
+   "set": "alpha",
+   "name": "VAV 1-2-58",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0474 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0480",
+   "set": "alpha",
+   "name": "VAV 1-2-59",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0480 and its points' haystack_tags"
+  },
+  {
+   "id": "a-048c",
+   "set": "alpha",
+   "name": "VAV 1-2-6",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-048c and its points' haystack_tags"
+  },
+  {
+   "id": "a-0498",
+   "set": "alpha",
+   "name": "VAV 1-2-61",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0498 and its points' haystack_tags"
+  },
+  {
+   "id": "a-04a4",
+   "set": "alpha",
+   "name": "VAV 1-2-62",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-04a4 and its points' haystack_tags"
+  },
+  {
+   "id": "a-04b0",
+   "set": "alpha",
+   "name": "VAV 1-2-63",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-04b0 and its points' haystack_tags"
+  },
+  {
+   "id": "a-04bc",
+   "set": "alpha",
+   "name": "VAV 1-2-64",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-04bc and its points' haystack_tags"
+  },
+  {
+   "id": "a-04c8",
+   "set": "alpha",
+   "name": "VAV 1-2-65",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-04c8 and its points' haystack_tags"
+  },
+  {
+   "id": "a-04d2",
+   "set": "alpha",
+   "name": "VAV 1-2-66",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-04d2 and its points' haystack_tags"
+  },
+  {
+   "id": "a-04de",
+   "set": "alpha",
+   "name": "VAV 1-2-67",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-04de and its points' haystack_tags"
+  },
+  {
+   "id": "a-04ea",
+   "set": "alpha",
+   "name": "VAV 1-2-68",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-04ea and its points' haystack_tags"
+  },
+  {
+   "id": "a-04f6",
+   "set": "alpha",
+   "name": "VAV 1-2-69",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-04f6 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0502",
+   "set": "alpha",
+   "name": "VAV 1-2-7",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0502 and its points' haystack_tags"
+  },
+  {
+   "id": "a-050e",
+   "set": "alpha",
+   "name": "VAV 1-2-70",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-050e and its points' haystack_tags"
+  },
+  {
+   "id": "a-051a",
+   "set": "alpha",
+   "name": "VAV 1-2-71",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-051a and its points' haystack_tags"
+  },
+  {
+   "id": "a-0526",
+   "set": "alpha",
+   "name": "VAV 1-2-72",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0526 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0532",
+   "set": "alpha",
+   "name": "VAV 1-2-73",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0532 and its points' haystack_tags"
+  },
+  {
+   "id": "a-053e",
+   "set": "alpha",
+   "name": "VAV 1-2-74",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-053e and its points' haystack_tags"
+  },
+  {
+   "id": "a-054a",
+   "set": "alpha",
+   "name": "VAV 1-2-75",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-054a and its points' haystack_tags"
+  },
+  {
+   "id": "a-0554",
+   "set": "alpha",
+   "name": "VAV 1-2-76",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0554 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0560",
+   "set": "alpha",
+   "name": "VAV 1-2-78",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0560 and its points' haystack_tags"
+  },
+  {
+   "id": "a-056c",
+   "set": "alpha",
+   "name": "VAV 1-2-79",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-056c and its points' haystack_tags"
+  },
+  {
+   "id": "a-0578",
+   "set": "alpha",
+   "name": "VAV 1-2-8",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0578 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0584",
+   "set": "alpha",
+   "name": "VAV 1-2-80",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0584 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0590",
+   "set": "alpha",
+   "name": "VAV 1-2-81",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0590 and its points' haystack_tags"
+  },
+  {
+   "id": "a-059a",
+   "set": "alpha",
+   "name": "VAV 1-2-82",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-059a and its points' haystack_tags"
+  },
+  {
+   "id": "a-05a6",
+   "set": "alpha",
+   "name": "VAV 1-2-83",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-05a6 and its points' haystack_tags"
+  },
+  {
+   "id": "a-05b2",
+   "set": "alpha",
+   "name": "VAV 1-2-84",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-05b2 and its points' haystack_tags"
+  },
+  {
+   "id": "a-05be",
+   "set": "alpha",
+   "name": "VAV 1-2-85",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-05be and its points' haystack_tags"
+  },
+  {
+   "id": "a-05ca",
+   "set": "alpha",
+   "name": "VAV 1-2-86",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-05ca and its points' haystack_tags"
+  },
+  {
+   "id": "a-05d6",
+   "set": "alpha",
+   "name": "VAV 1-2-87",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-05d6 and its points' haystack_tags"
+  },
+  {
+   "id": "a-05e2",
+   "set": "alpha",
+   "name": "VAV 1-2-88",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-05e2 and its points' haystack_tags"
+  },
+  {
+   "id": "a-05ee",
+   "set": "alpha",
+   "name": "VAV 1-2-89",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Decon EF S/S",
+    "Decon EF Status",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": true,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-05ee and its points' haystack_tags"
+  },
+  {
+   "id": "a-05fc",
+   "set": "alpha",
+   "name": "VAV 1-2-9",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-05fc and its points' haystack_tags"
+  },
+  {
+   "id": "a-0608",
+   "set": "alpha",
+   "name": "VAV 1-2-90",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0608 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0614",
+   "set": "alpha",
+   "name": "VAV 1-2-91",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0614 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0620",
+   "set": "alpha",
+   "name": "VAV 1-2-92",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0620 and its points' haystack_tags"
+  },
+  {
+   "id": "a-062c",
+   "set": "alpha",
+   "name": "VAV 1-2-93",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-062c and its points' haystack_tags"
+  },
+  {
+   "id": "a-0638",
+   "set": "alpha",
+   "name": "VAV 1-2-94",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0638 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0644",
+   "set": "alpha",
+   "name": "VAV 1-2-95",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0644 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0650",
+   "set": "alpha",
+   "name": "VAV 1-2-96",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0650 and its points' haystack_tags"
+  },
+  {
+   "id": "a-065c",
+   "set": "alpha",
+   "name": "VAV 1-3-1",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-065c and its points' haystack_tags"
+  },
+  {
+   "id": "a-0668",
+   "set": "alpha",
+   "name": "VAV 1-3-10",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0668 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0674",
+   "set": "alpha",
+   "name": "VAV 1-3-11",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0674 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0680",
+   "set": "alpha",
+   "name": "VAV 1-3-12",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0680 and its points' haystack_tags"
+  },
+  {
+   "id": "a-068c",
+   "set": "alpha",
+   "name": "VAV 1-3-13",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-068c and its points' haystack_tags"
+  },
+  {
+   "id": "a-0698",
+   "set": "alpha",
+   "name": "VAV 1-3-14",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0698 and its points' haystack_tags"
+  },
+  {
+   "id": "a-06a4",
+   "set": "alpha",
+   "name": "VAV 1-3-15",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-06a4 and its points' haystack_tags"
+  },
+  {
+   "id": "a-06b0",
+   "set": "alpha",
+   "name": "VAV 1-3-16",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-06b0 and its points' haystack_tags"
+  },
+  {
+   "id": "a-06bc",
+   "set": "alpha",
+   "name": "VAV 1-3-17",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-06bc and its points' haystack_tags"
+  },
+  {
+   "id": "a-06c8",
+   "set": "alpha",
+   "name": "VAV 1-3-2",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-06c8 and its points' haystack_tags"
+  },
+  {
+   "id": "a-06d4",
+   "set": "alpha",
+   "name": "VAV 1-3-3",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-06d4 and its points' haystack_tags"
+  },
+  {
+   "id": "a-06e0",
+   "set": "alpha",
+   "name": "VAV 1-3-4",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-06e0 and its points' haystack_tags"
+  },
+  {
+   "id": "a-06ec",
+   "set": "alpha",
+   "name": "VAV 1-3-5",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-06ec and its points' haystack_tags"
+  },
+  {
+   "id": "a-06f8",
+   "set": "alpha",
+   "name": "VAV 1-3-6",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-06f8 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0704",
+   "set": "alpha",
+   "name": "VAV 1-3-7",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0704 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0710",
+   "set": "alpha",
+   "name": "VAV 1-3-8",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0710 and its points' haystack_tags"
+  },
+  {
+   "id": "a-071c",
+   "set": "alpha",
+   "name": "VAV 1-3-9",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "Damper Command",
+    "Current Airflow",
+    "Desired Airflow",
+    "Discharge Air Temp",
+    "Heating Valve Signal",
+    "Space Temperature",
+    "Occupied Clg Setpoint",
+    "Occupied Htg Setpoint",
+    "Unoccupied Clg Sp",
+    "Unoccupied Htg Sp",
+    "Occupied status"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-071c and its points' haystack_tags"
+  },
+  {
+   "id": "a-0787",
+   "set": "alpha",
+   "name": "CH-2",
+   "template": "chiller",
+   "class": "Chiller",
+   "points": [
+    "Alpha Waterside CH-2 Chilled Water Entering Temp",
+    "CH-2 Evap ISO Valve OPEN",
+    "CH-2 Evap ISO Valve",
+    "Alpha Waterside CH-2 Chilled Water Leaving Temp",
+    "Alpha Waterside CH-2 Chilled Water Temp Setpoint",
+    "Alpha Waterside CH-2 Cond Water Entering Temp",
+    "CH-2 Cond ISO Valve",
+    "CH-2 Cond ISO Valve OPEN",
+    "Alpha Waterside CH-2 Cond Water Leaving Temp",
+    "CH-2 Status"
+   ],
+   "key": {
+    "water_cooled": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0787 and its points' haystack_tags"
+  },
+  {
+   "id": "a-0792",
+   "set": "alpha",
+   "name": "CH-3",
+   "template": "chiller",
+   "class": "Chiller",
+   "points": [
+    "Alpha Waterside CH-3 Chilled Water Entering Temp",
+    "CH-3 Evap ISO Valve",
+    "CH-3 Evap ISO Valve OPEN",
+    "Alpha Waterside CH-3 Chilled Water Leaving Temp",
+    "Alpha Waterside CH-3 Chilled Water Temp Setpoint",
+    "Alpha Waterside CH-3 Cond Water Entering Temp",
+    "CH-3 Cond ISO Valve OPEN",
+    "CH-3 Cond ISO Valve",
+    "Alpha Waterside CH-3 Cond Water Leaving Temp",
+    "CH-3 Status"
+   ],
+   "key": {
+    "water_cooled": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-0792 and its points' haystack_tags"
+  },
+  {
+   "id": "a-07dd",
+   "set": "alpha",
+   "name": "PCHWP-1A",
+   "template": "pump",
+   "class": "Pump",
+   "points": [
+    "Alpha Waterside PCHWP-1A Frequency",
+    "PCHWP-1A Speed Command",
+    "PCHWP-1A Status"
+   ],
+   "key": {
+    "vfd": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-07dd and its points' haystack_tags"
+  },
+  {
+   "id": "a-07e1",
+   "set": "alpha",
+   "name": "PCHWP-1B",
+   "template": "pump",
+   "class": "Pump",
+   "points": [
+    "Alpha Waterside PCHWP-1B Frequency",
+    "PCHWP-1B Speed Command",
+    "PCHWP-1B Status"
+   ],
+   "key": {
+    "vfd": true
+   },
+   "source": "data/ground_truth/alpha equipment.csv a-07e1 and its points' haystack_tags"
+  },
+  {
+   "id": "td-VAV01",
+   "set": "troop_d",
+   "name": "VAV01",
+   "template": "vav",
+   "class": "VAV",
+   "points": [
+    "ZN-T",
+    "ZN-SP",
+    "DA-T",
+    "SA-F",
+    "DPR-O",
+    "SAFLOW-SP",
+    "OCC-SCHEDULE",
+    "OCC-CLG-SP",
+    "OCC-HTG-SP",
+    "UNOCC-CLG-SP",
+    "UNOCC-HTG-SP"
+   ],
+   "key": {
+    "reheat": false,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/troop_d/points.csv td-VAV01 roles"
+  },
+  {
+   "id": "td-VAVE01",
+   "set": "troop_d",
+   "name": "VAVE01",
+   "template": "vav",
+   "class": "RVAV",
+   "points": [
+    "ZN-T",
+    "ZN-SP",
+    "DA-T",
+    "SA-F",
+    "DPR-O",
+    "SAFLOW-SP",
+    "OCC-SCHEDULE",
+    "OCC-CLG-SP",
+    "OCC-HTG-SP",
+    "UNOCC-CLG-SP",
+    "UNOCC-HTG-SP",
+    "HTG-E",
+    "HTG-O"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": false,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/troop_d/points.csv td-VAVE01 roles"
+  },
+  {
+   "id": "td-FVAV01",
+   "set": "troop_d",
+   "name": "FVAV01",
+   "template": "vav",
+   "class": "RVAV",
+   "points": [
+    "ZN-T",
+    "ZN-SP",
+    "DA-T",
+    "SA-F",
+    "DPR-O",
+    "SAFLOW-SP",
+    "OCC-SCHEDULE",
+    "OCC-CLG-SP",
+    "OCC-HTG-SP",
+    "UNOCC-CLG-SP",
+    "UNOCC-HTG-SP",
+    "HTG-E",
+    "HTG-O",
+    "FAN-C",
+    "FAN-S"
+   ],
+   "key": {
+    "reheat": true,
+    "fan_powered": true,
+    "dual_duct": false
+   },
+   "source": "data/ground_truth/troop_d/points.csv td-FVAV01 roles"
+  },
+  {
+   "id": "td-CH01a",
+   "set": "troop_d",
+   "name": "CH01a",
+   "template": "chiller",
+   "class": "Chiller",
+   "points": [
+    "CH-E",
+    "ISOV-C",
+    "COMM",
+    "MODE",
+    "EEWT",
+    "LEWT",
+    "AMB-T",
+    "EVAP-FS",
+    "SUCT-T",
+    "COND-P",
+    "EVAP-P",
+    "LCHWT-SP"
+   ],
+   "key": {
+    "water_cooled": false
+   },
+   "source": "data/ground_truth/troop_d/points.csv td-CH01a roles; M-401 air cooled chiller schedule"
+  },
+  {
+   "id": "td-CWP01",
+   "set": "troop_d",
+   "name": "CWP01",
+   "template": "pump",
+   "class": "Chilled_Water_Pump",
+   "points": [
+    "C",
+    "S",
+    "O",
+    "A"
+   ],
+   "key": {
+    "vfd": true
+   },
+   "source": "data/ground_truth/troop_d/points.csv td-CWP01 roles"
+  }
+ ]
+}

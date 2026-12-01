@@ -24,6 +24,7 @@ from ..equipment_library import seek as _library_seek
 from ..systest import author as _systest_author
 from ..iolist import ai as _point_schedule
 from ..sketch import read as _sketch_read
+from . import job_io as _io
 from .calls import Router, default_router
 from .providers import ModelError, ModelRequest, ModelUnavailable
 from .prompts import load_prompt
@@ -156,49 +157,87 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("plan_meaning", "Floor plans: meaning", "argon", ("hydrogen",), ("opus",), prompt="plan_meaning",
         schema=PLAN_MEANING_SCHEMA, check=_check_plan_meaning, max_tokens=16000, effort="low", status="built",
         people="Answer asks"),
-    Job("schedule_layout", "Schedules: draft a layout per firm", "opus", ("argon",), (),
-        people="Approve the layout"),
-    # Hydrogen: best on the Troop D bake-off (F1 84.9 vs Opus 79.4 and Argon 78.6, 2026-11-29), escalating to Opus
-    # when its answer fails the checks; Argon stands in when neither answers. Schema and check: intake/sequence_ai.py.
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # Hydrogen 100% of 397 values, Opus 98.7, Argon 90.4.
+    Job("schedule_layout", "Schedules: draft a layout per firm", "hydrogen", ("argon",), ("opus",),
+        prompt="schedule_layout", schema=_io.SCHEDULE_LAYOUT_SCHEMA, check=_io.check_schedule_layout,
+        max_tokens=3000, effort="low", status="built", people="Approve the layout"),
+    # Hydrogen: best on the Troop D bake-off. Prompt v2 with whole sections (2026-11-30), three fresh runs: F1 93.6,
+    # 98.5, 98.5, against Opus 92.4/92.1/93.6, Argon 91.2/92.1/95.3 and the best vote (Argon + Hydrogen) 94.1/96.2/97.8
+    # at twice the cost. Escalates to Opus when its answer fails the checks; Argon stands in when neither answers.
+    # Schema and check: intake/sequence_ai.py.
     Job("sequence_read", "Sequences", "hydrogen", ("argon",), ("opus",), prompt="sequence_read",
         schema=_sequence_ai.SCHEMA, check=_sequence_ai.check, max_tokens=32000, effort="low", status="built",
         people="Confirm the logic"),
-    Job("submittal_read", "Controls submittal", "hydrogen", (), ("opus",), people="Answer asks"),
-    Job("bms_headers", "BMS export: unknown headers", None, (), ("opus",)),
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # a three-way tie at 100% of 138 riser items; Hydrogen is the
+    # cheapest ($0.06 a page set against Argon's $0.07 and Opus's $0.10). 16k tokens: 8k cut its riser off.
+    Job("submittal_read", "Controls submittal", "hydrogen", ("argon",), ("opus",), prompt="submittal_read",
+        schema=_io.SUBMITTAL_READ_SCHEMA, check=_io.check_submittal_read, max_tokens=16000, effort="low",
+        status="built", people="Answer asks"),
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # a three-way tie at 100% of 72 fields; Hydrogen is the cheapest.
+    Job("bms_headers", "BMS export: unknown headers", "hydrogen", ("argon",), ("opus",), prompt="bms_headers",
+        schema=_io.BMS_HEADERS_SCHEMA, check=_io.check_bms_headers, max_tokens=2000, effort="low", status="built"),
     # Argon (live: right class on the sample point, 4.7 s, $0.0023 a point vs Hydrogen's 17 s, $0.0037); the setup's
     # vote adds Opus as the second family (ai/jobs.run_vote).
     Job("point_class", "Point → class", "argon", (), ("opus",), prompt="point_class", schema=POINT_CLASS_SCHEMA,
         check=_check_point_class, max_tokens=1000, effort="low", status="built",
         people="Review below the threshold"),
-    Job("same_unit", "Same unit across documents", "hydrogen", people="Confirm"),
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # a three-way tie at 100% of 83 units; Opus is the cheapest
+    # here ($0.0025 a question: short answers) and the fastest.
+    Job("same_unit", "Same unit across documents", "opus", ("argon",), ("hydrogen",), prompt="same_unit",
+        schema=_io.PICK_SCHEMA, check=_io.check_pick, max_tokens=1000, effort="low", status="built",
+        people="Confirm"),
     # W7: for a submittal point the rules could not bind, pick its BMS object from the device's free objects
     # (intake/binding.py). Hydrogen stands in when Argon does not answer.
     Job("point_bind", "Point binding: submittal point to BMS object", "argon", ("hydrogen",), ("opus",),
         prompt="point_bind", schema=POINT_BIND_SCHEMA, check=_check_point_bind, max_tokens=1000, effort="low",
         status="built", people="Confirm below the threshold"),
-    Job("equipment_variant", "Equipment 3D: pick the variant", "hydrogen"),
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # Argon 99.6% of 445 options, Opus and Hydrogen 99.3.
+    Job("equipment_variant", "Equipment 3D: pick the variant", "argon", ("hydrogen",), ("opus",),
+        prompt="equipment_variant", schema=_io.VARIANT_SCHEMA, check=_io.check_variant, max_tokens=1500,
+        effort="low", status="built"),
     # The learning loop (curator.py): the rules find repeated fixes and the patterns that cover them; the model only
-    # picks one of those patterns per candidate and phrases the proposal. Hydrogen stands in when Opus is off.
-    Job("memory_curator", "Memory curator", "opus", ("hydrogen", "argon"), (),
+    # picks one of those patterns per candidate and phrases the proposal. Q1 bake-off (2026-11-30, Alpha's learning
+    # loop): Hydrogen and Argon 98.5% of 66 items, Opus 97.0, the rules' own choice 93.9; Hydrogen is the cheaper.
+    Job("memory_curator", "Memory curator", "hydrogen", ("argon",), ("opus",),
         prompt="memory_curator", schema=MEMORY_CURATOR_SCHEMA, check=_check_memory_curator, max_tokens=4000,
         effort="low", status="built", people="Approve"),
     Job("agent_chat", "Agent, text", "opus", ("argon",), (), prompt="agent_chat", max_tokens=16000,
         effort="low", status="built", people="Ask, correct, confirm writes"),
     Job("agent_reason", "Agent, reasoning", "opus", ("argon",), (), prompt="agent_chat", max_tokens=32000,
         effort="high", status="built"),
-    Job("name_resolve", "Name to entity, when rules are ambiguous", "hydrogen"),
-    Job("snapshot_question", "Snapshot and photo questions", "hydrogen"),
+    # Q1 bake-off (2026-11-30): a three-way tie at 100% of 30 phrases (prompt v2); Hydrogen is the cheapest.
+    Job("name_resolve", "Name to entity, when rules are ambiguous", "hydrogen", ("argon",), ("opus",),
+        prompt="name_resolve", schema=_io.PICK_SCHEMA, check=_io.check_pick, max_tokens=1000, effort="low",
+        status="built"),
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # a three-way tie at 100% of 21 questions; Hydrogen is the
+    # cheapest.
+    Job("snapshot_question", "Snapshot and photo questions", "hydrogen", ("argon",), ("opus",),
+        prompt="snapshot_question", schema=_io.SNAPSHOT_SCHEMA, check=_io.check_snapshot, max_tokens=2000,
+        effort="low", status="built"),
     # Any file a person gives (fileread.py reads it): the knowledge it teaches, each item quoting the file, for the
     # person to confirm (file_ai.py); and what a project document is, for the Documentation page.
-    Job("knowledge_extract", "Knowledge from any file", "hydrogen", ("argon",), ("opus",), prompt="knowledge_extract",
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # Argon 91.5%, Hydrogen 89.0, Opus 83.3 (Troop D's submittal).
+    Job("knowledge_extract", "Knowledge from any file", "argon", ("hydrogen",), ("opus",), prompt="knowledge_extract",
         schema=_file_ai.KNOWLEDGE_SCHEMA, check=_file_ai.check_knowledge, max_tokens=8000, effort="low",
         status="built", people="Confirm each rule and note"),
+    # Q1 bake-off (2026-11-30, scripts/eval.py jobs, docs/accuracy.md):
+    # Hydrogen and Opus 100% of 19 files, Argon 94.7; Hydrogen is
+    # the cheaper.
     Job("document_digest", "Documents: what a file is", "hydrogen", ("argon",), ("opus",), prompt="document_digest",
         schema=_file_ai.DIGEST_SCHEMA, check=_file_ai.check_digest, max_tokens=3000, effort="low", status="built",
         people="Change the category if wrong"),
     # Equipment library (equipment_library/seek.py): a make and model's public documents read into a proposed entry,
     # protocols and point list with page citations, for a person to approve once.
-    Job("library_seek", "Equipment library: read a model's documents", "hydrogen", ("argon",), ("opus",),
+    # Q1 bake-off (2026-11-30): Opus 100% of 68 objects, Argon and Hydrogen 86.8 (sibling classes: Fan_Command for a
+    # start/stop). Argon escalates, so a project without Opus still gets an answer.
+    Job("library_seek", "Equipment library: read a model's documents", "opus", ("hydrogen",), ("argon",),
         prompt="library_seek", schema=_library_seek.SCHEMA, check=_library_seek.check_seek, max_tokens=32000,
         effort="low", status="built", people="Approve the entry"),
     # D3 point schedule, estimate mode (iolist/ai.py): counts and points the rules leave, per unit type, from a short
@@ -211,7 +250,9 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("sketch_read", "Sketches, single lines and risers", "opus", ("argon", "hydrogen"), ("argon",),
         prompt="sketch_read", schema=_sketch_read.SCHEMA, check=_sketch_read.check, max_tokens=16000, effort="low",
         status="built", people="Confirm each proposed unit and link"),
-    Job("systest_scenario", "System test: scenario from a sentence", "opus", ("hydrogen", "argon"), (),
+    # Q1 bake-off (2026-11-30, leave one out over the library, scored by simulation on Troop D): Argon 98.6% of 70
+    # items, Hydrogen 90.0, Opus 74.3 (7 of 25 answers miss a required field or a valid window).
+    Job("systest_scenario", "System test: scenario from a sentence", "argon", ("hydrogen",), ("opus",),
         prompt="systest_scenario", schema=_systest_author.SCHEMA, check=_systest_author.check, max_tokens=6000,
         effort="low", status="built", people="Confirm the proposed scenario"),
 ]}

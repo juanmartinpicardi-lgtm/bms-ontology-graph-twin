@@ -9,6 +9,7 @@ and the bake-off verdict (§6.4). Results go to reports/eval/<job>.json.
     .venv/bin/python scripts/eval.py all --fit               # recompute every job's calibration, in order
     .venv/bin/python scripts/eval.py learning                # the learning loop on Alpha (scripts/learning_loop.py)
     .venv/bin/python scripts/eval.py sequence_read --models argon hydrogen --fit   # sequences vs the hand-built key
+    .venv/bin/python scripts/eval.py sequence_read --fresh   # a new run: ask again, not the logged answers
     .venv/bin/python scripts/eval.py point_bind --models argon hydrogen --fit      # binding on Troop D's variations
     .venv/bin/python scripts/eval.py agent --models argon    # the agent's question set on Troop D (scoring/agent.py)
     .venv/bin/python scripts/eval.py point_class --models argon hydrogen vote   # two models vote (ai/jobs.run_vote)
@@ -49,18 +50,36 @@ ORDER = ["mapper", "intake", "point_class", "plan_meaning", "sequence_read", "po
 EXTRA = ["learning", "agent"]  # not in `all`, not calibrated jobs: the learning loop (W10), the agent (W11)
 D3 = "point_schedule"          # the point schedule (iolist/evaluate.py): in `all`, offline unless --fresh
 D10 = "sketch_read"            # sketches, single lines and risers (sketch/evaluate.py): in `all`, saved answers
+# Q1: every other model job, scored on a small dev-set key (scoring/model_jobs.py, job_cases.py): in `all`, saved
+# answers; `jobs` runs them all.
+from projectmodel.scoring import job_cases  # noqa: E402
+from projectmodel.scoring import model_jobs  # noqa: E402
+
+JOBS = list(job_cases.specs())
+
+
+def run_model_jobs(names: list[str], args, store) -> None:
+    specs = job_cases.specs()
+    for name in names:
+        if args.build_key:
+            print(f"  key -> {job_cases.build_key(name).relative_to(ROOT)}")
+        r = model_jobs.run(specs[name], args.models, fresh=args.fresh, fit=args.fit, store=store)
+        model_jobs.print_report(r)
+        print(f"\n  -> {model_jobs.write(r).relative_to(ROOT)}")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("job", choices=[*ORDER, *EXTRA, D3, D10, "all", "accuracy"])
+    ap.add_argument("job", choices=[*ORDER, *EXTRA, D3, D10, *JOBS, "jobs", "all", "accuracy"])
+    ap.add_argument("--build-key", action="store_true",
+                    help="Q1 jobs with a built key: rebuild tests/fixtures/model_jobs/<job>.json from the dev set")
     ap.add_argument("--set", nargs="+", dest="sets", help="dev sets (default: the job's own)")
     ap.add_argument("--models", nargs="+",
                     help="point_class, plan_meaning, sequence_read: models to run (default: the job's chain and "
                          "contender)")
     ap.add_argument("--fit", action="store_true", help="store the calibration fitted on all dev items")
     ap.add_argument("--fresh", action="store_true",
-                    help="point_schedule, sketch_read: ask the models again, not the saved answers")
+                    help="point_schedule, sketch_read, sequence_read: ask the models again, not the saved answers")
     ap.add_argument("--budget", type=float, default=None,
                     help="bake-off budget, USD per 1,000 items (default: PM_BUDGET_USD_PER_1000, else no limit; "
                          "cost is always reported)")
@@ -70,12 +89,17 @@ def main() -> int:
 
     budget = args.budget if args.budget is not None else cal.budget_usd_per_1000()
     store = None
-    if args.job in ("point_class", "plan_meaning", "sequence_read", "point_bind", "agent", "all", "accuracy", D3, D10):
+    if args.job in ("point_class", "plan_meaning", "sequence_read", "point_bind", "agent", "all", "accuracy", D3, D10,
+                    "jobs", *JOBS):
         from projectmodel.db.store import Store
         store = Store(args.db)
+    if args.job in JOBS or args.job == "jobs":
+        run_model_jobs(JOBS if args.job == "jobs" else [args.job], args, store)
+        return 0
     for job in ORDER if args.job == "all" else [] if args.job in ("accuracy", D3, D10) else [args.job]:
         r = ev.evaluate(job, args.sets if args.job != "all" else None, args.models, store=store, fit=args.fit,
-                        budget=budget, max_questions=args.max_questions)
+                        budget=budget, max_questions=args.max_questions,
+                        **({"fresh": True} if args.fresh and job == "sequence_read" else {}))
         ev.print_report(r)
         print(f"\n  -> {ev.write_report(r).relative_to(ROOT)}")
     if args.job in ("all", D3):
@@ -88,6 +112,8 @@ def main() -> int:
         r = d10.run(args.models if args.job == D10 else None, fresh=args.fresh, store=store)
         d10.print_report(r)
         print(f"\n  -> {d10.write(r).relative_to(ROOT)}")
+    if args.job == "all":
+        run_model_jobs(JOBS, args, store)
     if args.job in ("all", "accuracy", D3, D10):
         from projectmodel.ai.calls import Router
         router = Router()

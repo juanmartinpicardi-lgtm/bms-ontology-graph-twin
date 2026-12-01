@@ -172,10 +172,11 @@ def test_the_model_picks_an_option_and_phrases_it(mapped, km):
     oid = c.options[-1].id
     answer = {"choices": [{"candidate": "C1", "option": f"C1.{oid}", "title": "VAV occupied status is a command",
                            "why": "Two fixes; the rest of the VAVs follow."}]}
-    router = Router(AIConfig(project="test"), providers={"claude": Scripted([json.dumps(answer)])})
+    # Hydrogen is the job's default since the Q1 bake-off (ai/jobs.py)
+    router = Router(AIConfig(project="test"), providers={"gemini": Scripted([json.dumps(answer)])})
     [p] = curator.propose(mapped, km, P, router=router)
     assert p["payload"]["chosen"] == oid and p["payload"]["title"] == "VAV occupied status is a command"
-    assert p["checks"]["phrased_by"] == "opus" and p["payload"]["entry"]["class"] == WANT
+    assert p["checks"]["phrased_by"] == "hydrogen" and p["payload"]["entry"]["class"] == WANT
     calls = mapped.conn.execute("SELECT job, ok FROM llm_calls").fetchall()
     assert [tuple(r) for r in calls] == [("memory_curator", 1)]
 

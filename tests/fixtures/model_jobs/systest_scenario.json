@@ -1,0 +1,345 @@
+{
+ "job": "systest_scenario",
+ "sets": [
+  "troop_d"
+ ],
+ "built_by": "scoring/job_cases.py build_systest_scenario",
+ "about": "Leave one out over the scenario library (ahu, chw_plant, vav; Troop D has no hot water plant). The request is the scenario's own title and step sentences with Troop D's values filled in, so it says what to check in the library's words: optimistic. Scored by simulation on Troop D, not by text.",
+ "cases": [
+  {
+   "id": "ahu.startup",
+   "set": "troop_d",
+   "system": "ahu",
+   "unit": "AHU01",
+   "sentence": "Occupied startup (The schedule turns the unit on; fans start and prove, static and supply air reach their setpoints). Check that: In occupied mode the supply and exhaust fans are commanded on; The supply fan proves it runs within 30 s of its command; Duct static reaches 1.5 in.wc (±0.15 in.wc) within 4 min and holds; The minimum outdoor air damper opens when the unit is occupied; Supply air reaches 53 °F (±1 °F) within 15 min and holds.",
+   "key": {
+    "healthy": "pass",
+    "caught": []
+   },
+   "source": "knowledge_model/tests/ahu.yaml ahu.startup: run on Troop D AHU01 (healthy: pass; fails with no behaviour off)"
+  },
+  {
+   "id": "ahu.fan_failure",
+   "set": "troop_d",
+   "system": "ahu",
+   "unit": "AHU01",
+   "sentence": "Supply fan fails to prove. Check that: A fan that does not turn never shows proof of run; An alarm is raised when proof of run does not come within 30 s of the command.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "fan_proof_alarm"
+    ]
+   },
+   "source": "knowledge_model/tests/ahu.yaml ahu.fan_failure: run on Troop D AHU01 (healthy: pass; fails with fan_proof_alarm off)"
+  },
+  {
+   "id": "ahu.economizer",
+   "set": "troop_d",
+   "system": "ahu",
+   "unit": "AHU01",
+   "sentence": "Economizer free cooling and its humidity lockout. Check that: Below 55 °F outdoors the economizer is enabled; The economizer holds the mixed air at or below 60 °F (+1 °F); While the economizer is open the exhaust fans run; Supply air holds 53 °F (±1.5 °F) on free cooling and the coil; Above 60 %RH the economizer is disabled.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "econ_humidity_lockout"
+    ]
+   },
+   "source": "knowledge_model/tests/ahu.yaml ahu.economizer: run on Troop D AHU01 (healthy: pass; fails with econ_humidity_lockout off)"
+  },
+  {
+   "id": "ahu.changeover",
+   "set": "troop_d",
+   "system": "ahu",
+   "unit": "AHU01",
+   "sentence": "Economizer to mechanical cooling changeover. Check that: Below 55 °F outdoors the unit cools with outdoor air first; When outdoor air rises above 55 °F, the economizer is disabled; and the outdoor air goes back to its minimum position; The chilled water coil then holds supply air at 53 °F (±1.5 °F).",
+   "key": {
+    "healthy": "pass",
+    "caught": []
+   },
+   "source": "knowledge_model/tests/ahu.yaml ahu.changeover: run on Troop D AHU01 (healthy: pass; fails with no behaviour off)"
+  },
+  {
+   "id": "ahu.cooling_lockout",
+   "set": "troop_d",
+   "system": "ahu",
+   "unit": "AHU01",
+   "sentence": "No mechanical cooling in cold weather. Check that: Below 40 °F outdoors the chilled water valve stays closed.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "cooling_lockout"
+    ]
+   },
+   "source": "knowledge_model/tests/ahu.yaml ahu.cooling_lockout: run on Troop D AHU01 (healthy: pass; fails with cooling_lockout off)"
+  },
+  {
+   "id": "ahu.freeze",
+   "set": "troop_d",
+   "system": "ahu",
+   "unit": "AHU01",
+   "sentence": "Freezestat trip and manual reset. Check that: Within 5 s of a freezestat trip the supply fan is stopped; and the exhaust fans are stopped; The cooling coil valve opens to 100 %; The chilled water pump is asked to run at 25 %; The fans stay off after the freezestat clears, until a manual reset; After the manual reset the unit starts again.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "freeze_enables_pump",
+     "freeze_opens_valve",
+     "freeze_stops_exhaust_fan",
+     "freeze_stops_supply_fan",
+     "manual_reset"
+    ]
+   },
+   "source": "knowledge_model/tests/ahu.yaml ahu.freeze: run on Troop D AHU01 (healthy: pass; fails with freeze_enables_pump, freeze_opens_valve, freeze_stops_exhaust_fan, freeze_stops_supply_fan, manual_reset off)"
+  },
+  {
+   "id": "ahu.high_static",
+   "set": "troop_d",
+   "system": "ahu",
+   "unit": "AHU01",
+   "sentence": "High duct static shutdown. Check that: With the duct shut, static passes 3 in.wc and the high static switch trips; The supply and exhaust fans shut down.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "high_static_stops_fans"
+    ]
+   },
+   "source": "knowledge_model/tests/ahu.yaml ahu.high_static: run on Troop D AHU01 (healthy: pass; fails with high_static_stops_fans off)"
+  },
+  {
+   "id": "ahu.sensor_fault",
+   "set": "troop_d",
+   "system": "ahu",
+   "unit": "AHU01",
+   "sentence": "Outdoor air sensor fault. Check that: A failed outdoor air sensor raises an alarm within 1 min; and the economizer is locked out.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "sensor_fault_econ_lockout"
+    ]
+   },
+   "source": "knowledge_model/tests/ahu.yaml ahu.sensor_fault: run on Troop D AHU01 (healthy: pass; fails with sensor_fault_econ_lockout off)"
+  },
+  {
+   "id": "ahu.shutdown",
+   "set": "troop_d",
+   "system": "ahu",
+   "unit": "AHU01",
+   "sentence": "Stop command shutdown. Check that: On a stop the supply and exhaust fans are off; and their drives are commanded to 0 %; The outdoor air dampers shut; Above 32 °F outdoors the chilled water valve closes.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "shutdown_closes_oa",
+     "shutdown_vfd_zero"
+    ]
+   },
+   "source": "knowledge_model/tests/ahu.yaml ahu.shutdown: run on Troop D AHU01 (healthy: pass; fails with shutdown_closes_oa, shutdown_vfd_zero off)"
+  },
+  {
+   "id": "ahu.cold_shutdown",
+   "set": "troop_d",
+   "system": "ahu",
+   "unit": "AHU01",
+   "sentence": "Shutdown in freezing weather. Check that: Below 32 °F outdoors a stopped unit keeps its chilled water valve 25 % open.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "shutdown_cold_valve"
+    ]
+   },
+   "source": "knowledge_model/tests/ahu.yaml ahu.cold_shutdown: run on Troop D AHU01 (healthy: pass; fails with shutdown_cold_valve off)"
+  },
+  {
+   "id": "chw_plant.startup",
+   "set": "troop_d",
+   "system": "chw_plant",
+   "unit": "Chilled Water System",
+   "sentence": "Start on a call for cooling. Check that: On a call for cooling the duty pump runs within 1 min; The lead chiller's valve opens; With the pumps running, the lead chiller runs within 10 min; Once the loop has pulled down, at half load only the lead chiller runs (the lag may help during pull-down); The plant reaches 42 °F (±1.5 °F) within 20 min.",
+   "key": {
+    "healthy": "pass",
+    "caught": []
+   },
+   "source": "knowledge_model/tests/chw_plant.yaml chw_plant.startup: run on Troop D Chilled Water System (healthy: pass; fails with no behaviour off)"
+  },
+  {
+   "id": "chw_plant.staging",
+   "set": "troop_d",
+   "system": "chw_plant",
+   "unit": "Chilled Water System",
+   "sentence": "Staging the lag chiller on and off. Check that: When loop flow passes 140 gpm for 5 min, the lag chiller runs (within 15 min of the load rise); The lag chiller's valve opens with it; With both chillers the plant holds 42 °F (+2 °F) at near design load; When loop flow falls below 130 gpm, the lag chiller stops; The lag chiller starts once: no short-cycling between 130 gpm and 140 gpm.",
+   "key": {
+    "healthy": "pass",
+    "caught": []
+   },
+   "source": "knowledge_model/tests/chw_plant.yaml chw_plant.staging: run on Troop D Chilled Water System (healthy: pass; fails with no behaviour off)"
+  },
+  {
+   "id": "chw_plant.rotation",
+   "set": "troop_d",
+   "system": "chw_plant",
+   "unit": "Chilled Water System",
+   "sentence": "Weekly lead/lag rotation. Check that: After 1 week the lead moves to the second chiller; and the duty moves to the second pump; The new lead chiller runs within 10 min; Once it runs, the old lead stops (one chiller is enough at this load); Cooling is kept through the change: supply stays within 3 °F of 42 °F.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "rotation"
+    ]
+   },
+   "source": "knowledge_model/tests/chw_plant.yaml chw_plant.rotation: run on Troop D Chilled Water System (healthy: pass; fails with rotation off)"
+  },
+  {
+   "id": "chw_plant.failover",
+   "set": "troop_d",
+   "system": "chw_plant",
+   "unit": "Chilled Water System",
+   "sentence": "Lead chiller trip. Check that: Within 10 min of a lead chiller trip, the lag chiller runs; The plant is back at 42 °F (±1.5 °F) within 30 min.",
+   "key": {
+    "healthy": "pass",
+    "caught": []
+   },
+   "source": "knowledge_model/tests/chw_plant.yaml chw_plant.failover: run on Troop D Chilled Water System (healthy: pass; fails with no behaviour off)"
+  },
+  {
+   "id": "chw_plant.pump_failover",
+   "set": "troop_d",
+   "system": "chw_plant",
+   "unit": "Chilled Water System",
+   "sentence": "Duty pump fault. Check that: Within 1 min of a duty pump fault, the standby pump runs; The lead chiller keeps running through the pump change.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "standby_on_fault"
+    ]
+   },
+   "source": "knowledge_model/tests/chw_plant.yaml chw_plant.pump_failover: run on Troop D Chilled Water System (healthy: pass; fails with standby_on_fault off)"
+  },
+  {
+   "id": "chw_plant.sensor_fault",
+   "set": "troop_d",
+   "system": "chw_plant",
+   "unit": "Chilled Water System",
+   "sentence": "Supply temperature sensor fault. Check that: A failed supply sensor raises an alarm within 1 min; The chillers keep 42 °F (±1.5 °F) on their own leaving water sensors.",
+   "key": {
+    "healthy": "pass",
+    "caught": []
+   },
+   "source": "knowledge_model/tests/chw_plant.yaml chw_plant.sensor_fault: run on Troop D Chilled Water System (healthy: pass; fails with no behaviour off)"
+  },
+  {
+   "id": "chw_plant.shutdown",
+   "set": "troop_d",
+   "system": "chw_plant",
+   "unit": "Chilled Water System",
+   "sentence": "End of the call for cooling. Check that: When the call for cooling ends, the chillers stop; The pumps keep running for 10 min after the valve closes; then stop.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "pumps_run_on"
+    ]
+   },
+   "source": "knowledge_model/tests/chw_plant.yaml chw_plant.shutdown: run on Troop D Chilled Water System (healthy: pass; fails with pumps_run_on off)"
+  },
+  {
+   "id": "chw_plant.freeze",
+   "set": "troop_d",
+   "system": "chw_plant",
+   "unit": "Chilled Water System",
+   "sentence": "Air handler freezestat runs the pump. Check that: On an air handler freezestat trip the duty pump runs within 1 min; at 25 %.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "freeze_pump"
+    ]
+   },
+   "source": "knowledge_model/tests/chw_plant.yaml chw_plant.freeze: run on Troop D Chilled Water System (healthy: pass; fails with freeze_pump off)"
+  },
+  {
+   "id": "vav.startup",
+   "set": "troop_d",
+   "system": "vav",
+   "unit": "FVAV01",
+   "sentence": "Occupied startup in the deadband. Check that: In occupied mode with the zone between its setpoints, airflow goes to the minimum 380 cfm (±10 %); Between the setpoints there is no reheat.",
+   "key": {
+    "healthy": "pass",
+    "caught": []
+   },
+   "source": "knowledge_model/tests/vav.yaml vav.startup: run on Troop D FVAV01 (healthy: pass; fails with no behaviour off)"
+  },
+  {
+   "id": "vav.cooling",
+   "set": "troop_d",
+   "system": "vav",
+   "unit": "FVAV01",
+   "sentence": "Cooling to maximum airflow and back. Check that: As the zone warms above 75 °F, the damper opens to the cooling airflow 1255 cfm (90 %); At design load the zone stays within 2 °F of 75 °F; No reheat while the zone cools; When the zone is satisfied the damper closes to its minimum 380 cfm.",
+   "key": {
+    "healthy": "pass",
+    "caught": []
+   },
+   "source": "knowledge_model/tests/vav.yaml vav.cooling: run on Troop D FVAV01 (healthy: pass; fails with no behaviour off)"
+  },
+  {
+   "id": "vav.heating",
+   "set": "troop_d",
+   "system": "vav",
+   "unit": "FVAV01",
+   "sentence": "Reheat. Check that: As the zone falls below 70 °F, the reheat coil enables; Reheat holds the discharge air at or below 90 °F (+2 °F); In heating the damper opens to the heating airflow 620 cfm; A fan powered box runs its parallel fan in heating; The zone stays within 1.5 °F of 70 °F.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "fan_in_heating"
+    ]
+   },
+   "source": "knowledge_model/tests/vav.yaml vav.heating: run on Troop D FVAV01 (healthy: pass; fails with fan_in_heating off)"
+  },
+  {
+   "id": "vav.changeover",
+   "set": "troop_d",
+   "system": "vav",
+   "unit": "FVAV01",
+   "sentence": "Cooling to heating changeover. Check that: Heating and cooling never run at once; When the load turns to heating, the reheat coil takes over.",
+   "key": {
+    "healthy": "pass",
+    "caught": []
+   },
+   "source": "knowledge_model/tests/vav.yaml vav.changeover: run on Troop D FVAV01 (healthy: pass; fails with no behaviour off)"
+  },
+  {
+   "id": "vav.unoccupied",
+   "set": "troop_d",
+   "system": "vav",
+   "unit": "FVAV01",
+   "sentence": "Unoccupied setback. Check that: In unoccupied mode the setpoints set back to 85 °F cooling and 60 °F heating; and the minimum airflow drops to 0 cfm: in the deadband the damper closes.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "unocc_min_zero"
+    ]
+   },
+   "source": "knowledge_model/tests/vav.yaml vav.unoccupied: run on Troop D FVAV01 (healthy: pass; fails with unocc_min_zero off)"
+  },
+  {
+   "id": "vav.sensor_fault",
+   "set": "troop_d",
+   "system": "vav",
+   "unit": "FVAV01",
+   "sentence": "Zone sensor fault. Check that: A failed zone sensor raises an alarm within 1 min; and the box goes to its minimum airflow 380 cfm.",
+   "key": {
+    "healthy": "pass",
+    "caught": []
+   },
+   "source": "knowledge_model/tests/vav.yaml vav.sensor_fault: run on Troop D FVAV01 (healthy: pass; fails with no behaviour off)"
+  },
+  {
+   "id": "vav.airflow_fault",
+   "set": "troop_d",
+   "system": "vav",
+   "unit": "FVAV01",
+   "sentence": "Stuck damper, low airflow alarm. Check that: No airflow alarm while the box works; With airflow below 70 % of setpoint for 5 min, a low airflow alarm.",
+   "key": {
+    "healthy": "pass",
+    "caught": [
+     "low_flow_alarm"
+    ]
+   },
+   "source": "knowledge_model/tests/vav.yaml vav.airflow_fault: run on Troop D FVAV01 (healthy: pass; fails with low_flow_alarm off)"
+  }
+ ]
+}
