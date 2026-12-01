@@ -133,11 +133,13 @@ function pageSearch(value: string): boolean {
 
 function pageChip(label: string): string | null {
   const want = label.toLowerCase().replace(/s$/, "");
-  const chips = [...document.querySelectorAll<HTMLButtonElement>(".page button.chip, .page .seg button")]; // chips and sub-tabs
+  // chips, sub-tabs and the guided setup's steps ("6 Knowledge": the number is left out when matching)
+  const chips = [...document.querySelectorAll<HTMLButtonElement>(".page button.chip, .page .seg button, .page .setup-steps button")];
+  const text = (b: HTMLButtonElement) => (b.textContent ?? "").trim().toLowerCase().replace(/^\d+\s+/, "");
   const hit = chips.find((b) => (b.firstChild?.textContent ?? b.textContent ?? "").trim().toLowerCase().replace(/s$/, "") === want)
-    ?? chips.find((b) => (b.textContent ?? "").toLowerCase().startsWith(want));
+    ?? chips.find((b) => text(b).startsWith(want));
   hit?.click();
-  return hit ? (hit.firstChild?.textContent ?? "").trim() : null;
+  return hit ? ((hit.firstChild?.textContent ?? "").trim() || (hit.textContent ?? "").trim()) : null;
 }
 
 // viewers ----------------------------------------------------------------------------------------------------------

@@ -15,6 +15,7 @@ import { SaveAsRule } from "../../memory/SaveAsRule";
 import { UsedRules } from "../../memory/UsedRules";
 import "../../memory/memory.css";
 import { CostButton, StepCost, useBuildingCost } from "../../costs/Cost";
+import { DownloadGraph, KnowledgeStep, SpotReport, Waiting } from "./SetupKnowledge";
 
 type Place = { address: string; lat: number; lng: number; provider: string; kind: string; components: Record<string, string> };
 
@@ -26,7 +27,7 @@ const where = (f: Fact) => {
 
 export type View = "site" | "twin" | "graph" | "seq" | "review";
 type Mode = "side" | "full" | "hidden";
-const SHORT: Record<string, string> = { locate: "Locate", plans: "Floor plans", schedules: "Schedules", sequences: "Sequences", submittal: "Submittal", bms: "BMS export", review: "Review" };
+const SHORT: Record<string, string> = { locate: "Locate", plans: "Floor plans", schedules: "Schedules", sequences: "Sequences", submittal: "Submittal", bms: "BMS export", knowledge: "Knowledge", review: "Review" };
 
 export function SetupBuilding() {
   const { slug = "", step } = useParams();
@@ -53,7 +54,7 @@ export function SetupBuilding() {
   const [preview, setPreview] = useState<Place | null>(null); // a place picked in step 0, before it is saved
 
   const current = step ?? (b ? (!b.location ? "locate" : b.steps.find((s) => !s.done)?.id ?? "review") : "locate");
-  const stepTitle = current === "locate" ? "Where it is" : current === "review" ? "Review and finish" : b?.steps.find((s) => s.id === current)?.title ?? current;
+  const stepTitle = current === "locate" ? "Where it is" : current === "knowledge" ? "What people know" : current === "review" ? "Review and finish" : b?.steps.find((s) => s.id === current)?.title ?? current;
   usePublishScreen({ page: "Add_building", title: b ? `Add a building · ${b.name}` : "Add a building", setup_step: { kind: "setup_step", id: current, label: stepTitle } });
   const { data: all } = useQuery({ queryKey: ["facts", slug, "all", b?.updated], enabled: !!b, queryFn: () => get<{ facts: Fact[] }>(`${base}/facts`) });
   const selFact = useMemo(() => all?.facts.find((f) => f.id === sel) ?? null, [all, sel]);
@@ -77,7 +78,8 @@ export function SetupBuilding() {
   const flow: { id: string; n: number; state: "done" | "open" | "todo"; open: number }[] = [
     { id: "locate", n: 0, state: b.location ? "done" : "todo", open: 0 },
     ...b.steps.map((s) => ({ id: s.id, n: s.n, state: (!s.done ? "todo" : s.questions ? "open" : "done") as "done" | "open" | "todo", open: s.done ? s.questions : 0 })),
-    { id: "review", n: b.steps.length + 1, state: (b.published ? "done" : "todo") as "done" | "todo", open: 0 },
+    { id: "knowledge", n: b.steps.length + 1, state: (b.knowledge && b.knowledge.tags + b.knowledge.terms + b.knowledge.notes > 0 ? "done" : "todo") as "done" | "todo", open: 0 },
+    { id: "review", n: b.steps.length + 2, state: (b.published ? "done" : "todo") as "done" | "todo", open: 0 },
   ];
   const i = flow.findIndex((f) => f.id === current);
   const go = (id: string) => { setWork(null); nav(`/setup/${slug}/${id}`); };
@@ -124,6 +126,7 @@ export function SetupBuilding() {
         {doc && <DocStep key={doc.id} b={b} s={doc} base={base} slug={slug} set={set} refresh={refresh} sel={selFact}
           work={work} setWork={setWork} onPick={(id) => setSel(id, { work: "doc" })}
           toReview={() => { setView("review"); if (mode === "hidden") putMode("side"); }} />}
+        {current === "knowledge" && <KnowledgeStep slug={slug} goStep={go} />}
         {current === "review" && <Finish b={b} base={base} slug={slug} set={set} onPick={(id) => setSel(id, { work: "doc" })} sel={selFact} />}
       </div>
     </section>
@@ -785,6 +788,9 @@ function Finish({ b, base, slug, set, onPick, sel }: { b: Building; base: string
       {failed && <div className="note bad"><AlertTriangle size={15} /><span>Finishing stopped: {failed}. Nothing was half written: the graph is written in one transaction. Try again; if it fails again the log says where.</span></div>}
       {(busy || run.stages.length > 0) && <StageList stages={run.stages} live={busy} title="Making the project" />}
       {r.open_questions > 0 && <Questions slug={slug} base={base} refresh={refresh} onPick={onPick} first={sel?.id} />}
+      {r.waiting > 0 && <Waiting slug={slug} onPick={onPick} refresh={refresh} />}
+      <SpotReport slug={slug} />
+      {read > 0 && <div className="row"><DownloadGraph slug={slug} /></div>}
     </div>
   );
 }

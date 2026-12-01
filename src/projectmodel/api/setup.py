@@ -104,7 +104,8 @@ def building(it: Intake) -> dict:
             "review": {**_counts(allf), "open_questions": len(it.open_questions()),
                        "waiting": sum(1 for f in allf if f["status"] == "proposed" and not f.get("ask")),
                        "answer_key": _answer_key(it)},
-            "published": published, "project": published["project"] if published else intake_project(it)}
+            "published": published, "project": published["project"] if published else intake_project(it),
+            "knowledge": {k: len(it.s.get("knowledge", {}).get(k, [])) for k in ("tags", "terms", "notes")}}
 
 
 def _answer_key(it: Intake) -> str | None:

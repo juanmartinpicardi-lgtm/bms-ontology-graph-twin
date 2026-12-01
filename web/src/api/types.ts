@@ -168,6 +168,7 @@ export interface Building {
   review: { facts: number; confirmed: number; proposed: number; rejected: number; questions: number; open_questions: number; waiting: number; answer_key: string | null };
   published: { project: string; at: number; revision: number } | null;
   project: string;
+  knowledge?: { tags: number; terms: number; notes: number };
 }
 
 export interface Turn {
