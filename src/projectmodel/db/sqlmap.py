@@ -46,7 +46,7 @@ _CODE = [
     (re.compile(r"(?<![\w.])NOT\s+LIKE\b", re.I), "NOT ILIKE"),
     (re.compile(r"(?<![\w.])(?<!NOT )LIKE\b", re.I), "ILIKE"),
     (re.compile(r"\bIFNULL\(", re.I), "COALESCE("),
-    (re.compile(r"(?<![\w.])rowid\b", re.I), "ctid"),
+    (re.compile(r"(?<!\w)rowid\b", re.I), "ctid"),  # e.rowid too: e.ctid
 ]
 PRAGMA = re.compile(r"^\s*PRAGMA\s+table_info\(\s*[\"']?(\w+)[\"']?\s*\)\s*;?\s*$", re.I)
 TABLE_INFO = ("SELECT c.ordinal_position - 1 AS cid, c.column_name::text AS name, c.data_type::text AS type,"

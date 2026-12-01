@@ -6,6 +6,8 @@ the BMS against the submittal. A step can be re-read after earlier answers chang
 """
 from __future__ import annotations
 
+import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -60,15 +62,44 @@ STEPS = [
 BY_ID = {s.id: s for s in STEPS}
 
 
-def run(it: Intake, step_id: str, log) -> int:
-    """Read the step's files with what the earlier steps established. Returns the number of facts."""
+class Stages:
+    """The stages of one reading, said as they start and end: what runs (rules, or a job and the model it tries
+    first), how long it took. The browser lists them live, and the model calls of each stage under it, with their
+    cost and time (api/setup.py streams `stage` and `call` events)."""
+
+    def __init__(self, emit=None):
+        self.emit = emit or (lambda **_: None)
+        self.n = 0
+
+    @contextmanager
+    def __call__(self, title: str, job: str | None = None, detail: str = ""):
+        from ..ai.calls import job_model
+        self.n += 1
+        sid, t0 = f"s{self.n}", time.perf_counter()
+        by = job_model(job) if job else "rules"
+        self.emit(id=sid, title=title, by=by, job=job, detail=detail, state="running")
+        try:
+            yield
+        except Exception as e:
+            self.emit(id=sid, title=title, by=by, job=job, detail=str(e)[:300], state="failed",
+                      seconds=round(time.perf_counter() - t0, 2))
+            raise
+        self.emit(id=sid, title=title, by=by, job=job, detail=detail, state="done",
+                  seconds=round(time.perf_counter() - t0, 2))
+
+
+def run(it: Intake, step_id: str, log, stage=None) -> int:
+    """Read the step's files with what the earlier steps established. Returns the number of facts. `stage(**event)`
+    hears each stage start and end (Stages)."""
     lines: list[str] = []
+    stages = Stages(stage)
 
     def say(msg: str) -> None:
         lines.append(msg)
         log(msg)
 
-    knowledge.apply(it)
+    with stages("Your rules for this building", detail="tags, terms and notes added in the setup"):
+        knowledge.apply(it)
     files = [(it.path(f), f["name"]) for f in it.files(step_id)]
     if not files:
         it.clear_step(step_id)
@@ -78,30 +109,40 @@ def run(it: Intake, step_id: str, log) -> int:
         facts = []
         for path, name in files:
             say(f"Reading {name}…")
-            read = floorplans.read(path, name, say)
+            with stages(f"Floor plans by rule: {name}", detail="levels, rooms, room numbers and equipment tags"):
+                read = floorplans.read(path, name, say)
             # the AI plan reader (plan_meaning) checks and adds to the rules' reading; nothing when PM_AI=off
-            plan_ai.refine(path, name, read, say, project=f"intake:{it.slug}",
-                           cache=it.s.setdefault("ai_plan_meaning", {}))
+            with stages(f"Floor plans, what each page means: {name}", job="plan_meaning",
+                        detail="the page image read with the rules' candidates"):
+                plan_ai.refine(path, name, read, say, project=f"intake:{it.slug}",
+                               cache=it.s.setdefault("ai_plan_meaning", {}))
             facts += read
     elif step_id == "schedules":
         plan = {p["data"]["normal"]: p for p in live("placement")}
-        facts = schedules.read(files, plan, say)
+        with stages("Equipment schedules and flow diagrams by rule", detail="units, their families and what feeds what"):
+            facts = schedules.read(files, plan, say)
     elif step_id == "sequences":
-        facts = sequence_text.read(files, [e for e in live("equipment")], say)
+        with stages("Sequences of operation by rule", detail="one sequence per unit type, its sections and setpoints"):
+            facts = sequence_text.read(files, [e for e in live("equipment")], say)
     elif step_id == "submittal":
-        facts = submittal.read(files, live("equipment"), live("placement"), say)
+        with stages("Controls submittal by rule", detail="controllers, their network, points and rooms"):
+            facts = submittal.read(files, live("equipment"), live("placement"), say)
     elif step_id == "bms":
         facts = []
         for path, name in files:
             # the BMS objects the rules cannot bind go to the point_bind job; nothing when PM_AI=off
-            facts += bms.read(path, name, live("equipment"), live("controller"), live("point"), say,
-                              ai=binding.AI(project=f"intake:{it.slug}", cache=it.s.setdefault("ai_point_bind", {})))
+            with stages(f"BMS export: rules, then a model for the objects they cannot bind: {name}", job="point_bind",
+                        detail="which BMS device is which unit, and each object's point"):
+                facts += bms.read(path, name, live("equipment"), live("controller"), live("point"), say,
+                                  ai=binding.AI(project=f"intake:{it.slug}", cache=it.s.setdefault("ai_point_bind", {})))
     else:
         facts = []
     if step_id in ("submittal", "bms"):  # points the rules leave unsure: the point_class job proposes a class
-        point_ai.refine(facts, live("equipment"), say, project=f"intake:{it.slug}:{step_id}",  # the step: costs.py
-                        cache=it.s.setdefault("ai_point_class", {}))
-    gaps = coverage.check(step_id, facts, files)  # never end with nothing found and nothing said
+        with stages("Point classes the rules are unsure of", job="point_class", detail="a Brick class per point"):
+            point_ai.refine(facts, live("equipment"), say, project=f"intake:{it.slug}:{step_id}",  # the step: costs.py
+                            cache=it.s.setdefault("ai_point_class", {}))
+    with stages("Coverage check", detail="never end with nothing found and nothing said"):
+        gaps = coverage.check(step_id, facts, files)
     for g in gaps:
         say(f"Coverage: {g['label']}")
     facts += gaps
@@ -109,7 +150,8 @@ def run(it: Intake, step_id: str, log) -> int:
     asks = sum(1 for f in facts if f.get("ask"))
     say(f"Done: {len(facts)} facts — {auto} accepted by rule, {asks} questions for you, "
         f"{len(facts) - auto - asks} proposed and waiting for another source.")
-    it.set_step(step_id, facts, lines)
+    with stages("Saving the facts", detail=f"{len(facts)} facts, with their source and confidence"):
+        it.set_step(step_id, facts, lines)
     return len(facts)
 
 
