@@ -11,6 +11,8 @@ memory/customer/<name>.yaml              the owner's standards (2,500)
 memory/site/<slug>.yaml                  one building (2,500)
 people/<name>.yaml                       one person's profile (1,200; never changes outputs)
 skills/<scope path>/<skill-name>/        SKILL.md, optional rules/*.yaml and references/*.md
+commands/<name>.md                       a slash command in the agent chat (/check, /troubleshoot…): which skills
+                                         it loads, what it runs on, its instructions (commands/README.md)
 ```
 
 Which scopes apply to a project: `conventions/projects.yaml`. The more specific scope wins; a conflict between

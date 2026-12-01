@@ -4,7 +4,7 @@
     kb.scopes_for("alpha/names_paths")               # ["global", "site/alpha"]
     kb.memory_text(scopes, person="ana")             # memory for a prompt, general first, within the caps
     kb.skills_index(scopes)                          # name, description, scope of the active skills
-    kb.skill_view("troubleshoot-warm-zone")          # SKILL.md body; skill_view(name, "references/x.md")
+    kb.skill_view("troubleshoot-symptom")            # SKILL.md body; skill_view(name, "references/x.md")
 
 Layout:
     knowledge/memory/global.yaml                     principles and methods for every project

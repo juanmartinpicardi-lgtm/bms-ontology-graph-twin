@@ -244,9 +244,9 @@ def test_memory_and_skills_in_the_prompt(kb):
     a, _ = agent("ok", kb=kb)
     system, ref = a.system()
     assert ref.startswith("agent_chat@") and "# Memory" in system and "m-0001" in system
-    assert "troubleshoot-warm-zone" in system and SKILL_TOOL in a.tool_defs()
+    assert "troubleshoot-symptom" in system and SKILL_TOOL in a.tool_defs()
     assert "no skill" in a._run_tool("skill_view", {"name": "nope"})["error"]
-    assert "#" in a._run_tool("skill_view", {"name": "troubleshoot-warm-zone"})["text"]
+    assert "#" in a._run_tool("skill_view", {"name": "troubleshoot-symptom"})["text"]
 
 
 from projectmodel.agent.actions import SCREEN_TOOLS  # noqa: E402

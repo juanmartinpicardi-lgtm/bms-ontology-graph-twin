@@ -33,7 +33,7 @@ def tmp_kb(tmp_path):
 
 def test_seed_content_loads_and_validates(kb):
     assert {"global", "designer/true-engineering-group", "contractor/ozark-valley-controls", "site/alpha"} <= set(kb.memory)
-    assert {"troubleshoot-warm-zone", "classify-vav-points", "read-metasys-submittal",
+    assert {"troubleshoot-symptom", "commissioning-checks", "classify-vav-points", "read-metasys-submittal",
             "read-true-engineering-schedules"} <= set(kb.skills)
     principles = [e.text for e in kb.memory["global"].active if e.kind == "principle"]
     assert any("intent" in t and "installed" in t for t in principles)
@@ -62,13 +62,13 @@ def test_memory_text_is_general_first_with_citable_ids(kb):
 def test_skills_index_and_view(kb):
     idx = kb.skills_index(kb.scopes_for("crime-lab-demo/documents"))
     names = [s["name"] for s in idx]
-    assert names[:2] == ["classify-vav-points", "troubleshoot-warm-zone"]  # global first
+    assert names[:3] == ["classify-vav-points", "commissioning-checks", "troubleshoot-symptom"]  # global first
     assert "read-true-engineering-schedules" in names and "read-metasys-submittal" in names
     assert "read-true-engineering-schedules" not in [s["name"] for s in kb.skills_index(["global", "site/alpha"])]
-    assert "## Procedure" in kb.skill_view("troubleshoot-warm-zone")
+    assert "## Procedure" in kb.skill_view("troubleshoot-symptom")
     assert "FAN POWERED" in kb.skill_view("read-true-engineering-schedules", "rules/layouts.yaml")
     with pytest.raises(KeyError):
-        kb.skill_view("troubleshoot-warm-zone", "../../memory/global.yaml")
+        kb.skill_view("troubleshoot-symptom", "../../memory/global.yaml")
 
 
 def test_layouts_skill_matches_the_schedule_reader(kb):
@@ -141,8 +141,8 @@ def test_entry_fields_are_checked(tmp_kb):
 
 
 def test_skill_name_must_match_folder_and_have_a_procedure(tmp_kb):
-    md = tmp_kb / "skills/global/troubleshoot-warm-zone/SKILL.md"
-    md.write_text(md.read_text().replace("name: troubleshoot-warm-zone", "name: Troubleshoot_Zone")
+    md = tmp_kb / "skills/global/troubleshoot-symptom/SKILL.md"
+    md.write_text(md.read_text().replace("name: troubleshoot-symptom", "name: Troubleshoot_Zone")
                   .replace("## Procedure", "## Steps"))
     with pytest.raises(KnowledgeError) as e:
         load_knowledge(tmp_kb)

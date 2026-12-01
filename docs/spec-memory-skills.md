@@ -312,6 +312,7 @@ Global principles (examples):
 Skills to write first: `read-metasys-submittal` (contractor), `read-troop-d-designer-schedules` (designer, from
 today's `LAYOUTS`), `classify-vav-points` (global), `troubleshoot-warm-zone` (global, the agent tour's walk as a
 procedure: zone temperature → VAV damper and airflow → AHU discharge air → chilled water plant → chillers).
+Since backlog item 17 it is `troubleshoot-symptom` (any symptom, not only a warm zone), the skill `/troubleshoot` runs.
 
 ## 10. Build phases
 
