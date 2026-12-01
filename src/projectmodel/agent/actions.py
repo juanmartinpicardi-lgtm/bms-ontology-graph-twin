@@ -107,7 +107,9 @@ SCREEN_TOOLS = [
                     "(true = 0.6, false = 0); xray, section, labels, flow, tags, systems, surroundings, rotate: on/off; "
                     "section_axis x|y|z and section_at 0-1; color_by: status|system|mapping (twin); quality: "
                     "ultra|high|medium|low|auto; play: true to run the simulation, false to pause; speed 0.1-64; "
-                    "scenario: normal|hot|stuck|chw_warm; hour 0-24; theme: light|dark|system; dock: open|closed; cutaway: "
+                    "scenario: normal|hot|stuck|chw_warm; hour 0-24 (twin: the building's local time); date "
+                    "YYYY-MM-DD, a month or a season, now: true to follow the building's clock, season and weather: "
+                    "on/off (twin's realistic view: the season's trees and snow, the weather now); theme: light|dark|system; dock: open|closed; cutaway: "
                     "covers off to see inside; test: play a system test on the unit or plant on screen, by its name "
                     "(\"stop\" to end one); seek_step / seek_t: move a playing test to a step or a time in seconds.",
      "input_schema": {"type": "object", "properties": {
@@ -123,7 +125,8 @@ SCREEN_TOOLS = [
          "color_by": {"type": "string", "enum": ["status", "system", "mapping"]},
          "quality": {"type": "string", "enum": ["ultra", "high", "medium", "low", "auto"]},
          "play": _B, "speed": {"type": "number"}, "scenario": {"type": "string", "enum": ["normal", "hot", "stuck", "chw_warm"]},
-         "hour": {"type": "number"}, "theme": {"type": "string", "enum": ["light", "dark", "system"]},
+         "hour": {"type": "number"}, "date": {"type": "string", "description": "YYYY-MM-DD, a month or a season"},
+         "now": _B, "season": _B, "weather": _B, "theme": {"type": "string", "enum": ["light", "dark", "system"]},
          "dock": {"type": "string", "enum": ["open", "closed"]}}}},
     {"name": "open_document",
      "description": "Open a project document (by file name or words of its title), at a page when given.",
@@ -269,6 +272,10 @@ COVERAGE = {
     "twin: floor plan (2D)": ("set_view", {"mode": "2d"}),
     "twin: reset view": ("set_view", {"preset": "reset"}),
     "twin: time of day": ("set_view", {"hour": 9}),
+    "twin: now (the building's local time)": ("set_view", {"now": True}),
+    "twin: date / time of year": ("set_view", {"date": "winter"}),
+    "twin: season": ("set_view", {"season": False}),
+    "twin: weather": ("set_view", {"weather": False}),
     "twin: high quality": ("set_view", {"quality": "high"}),
     "twin: pick a unit": ("select", {"target": "VAV-1-2-14"}),
     # F1: the pages moved from Streamlit

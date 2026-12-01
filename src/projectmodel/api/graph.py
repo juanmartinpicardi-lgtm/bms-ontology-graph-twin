@@ -314,6 +314,9 @@ def viewer(site: str, input: str, view: str, s: Store = Depends(store), theme: s
         payload = twin_payload(s, p, site_of(p).name)
         payload["links"] = {e["id"]: app_link(p, "equipment", equip=e["id"])
                             for e in payload["equip"] if e["type"] in TWIN_MODELLED}
+        # where the building is (its sun, season and weather): the place now, the weather fetched by the page
+        from ..weather import place
+        payload["env"] = {"place": place(s, site), "weather_url": f"/api/projects/{site}/{input}/weather"}
         html = render_html(payload, theme)
     elif view == "graph":
         from ..viz import graph_payload, render_html

@@ -1,5 +1,6 @@
 // The site around the building (Realistic mode): a painted ground plan, trees, parked cars, street lights and a
-// few neighbouring blocks. Everything is procedural; nothing here is data.
+// few neighbouring blocks. Everything is procedural; nothing here is data. `setSeason` dresses it for the time of
+// year and the weather (env.js): autumn colours, bare winter crowns, snow lying, wet ground.
 import * as THREE from "three";
 import { W, DEP } from "./data.js";
 
@@ -37,6 +38,21 @@ function groundTexture() {
   return t;
 }
 
+function snowTexture() {
+  const N = 1024, k = N / SIZE, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d");
+  const at = v => (v + SIZE / 2) * k;
+  g.fillStyle = "rgba(250,252,255,.97)"; g.fillRect(0, 0, N, N);
+  for (let i = 0; i < 40000; i++) { g.fillStyle = `rgba(200,210,225,${Math.random() * .25})`; g.fillRect(Math.random() * N, Math.random() * N, 2, 2); }
+  // cleared: roads and sidewalks, the plaza and the entry walk, the car park; a little slush stays
+  g.globalCompositeOperation = "destination-out";
+  const clear = (x0, z0, x1, z1, a) => { g.fillStyle = `rgba(0,0,0,${a})`; g.fillRect(at(x0), at(z0), (x1 - x0) * k, (z1 - z0) * k); };
+  clear(-SIZE / 2, 58, SIZE / 2, 78, .8); clear(-92, -SIZE / 2, -74, SIZE / 2, .8);
+  clear(-W / 2 - 7, -DEP / 2 - 6, W / 2 + 7, DEP / 2 + 9, .6); clear(-10, DEP / 2 + 9, -2, 58, .65);
+  clear(W / 2 + 14, -DEP / 2 - 4, W / 2 + 74, DEP / 2 + 26, .55); clear(W / 2 + 7, 2, W / 2 + 14, 8, .6);
+  g.globalCompositeOperation = "source-over";
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
 export function buildSite() {
   const site = new THREE.Group();
   // ground with a hole for the basement, so peeling floors reveals the plant room
@@ -45,7 +61,8 @@ export function buildSite() {
   const gg = new THREE.ShapeGeometry(shape);
   const uv = gg.attributes.uv, p = gg.attributes.position;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + SIZE / 2) / SIZE, (p.getY(i) + SIZE / 2) / SIZE);
-  const ground = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({ map: groundTexture(), roughness: .95 }));
+  const groundMat = new THREE.MeshStandardMaterial({ map: groundTexture(), roughness: .95 });
+  const ground = new THREE.Mesh(gg, groundMat);
   ground.rotation.x = -Math.PI / 2; ground.position.y = -.02; ground.receiveShadow = true;
   // Rotating -90° about X maps local +Y to world -Z; with the canvas's flipY that keeps north (−z) at the top row.
   site.add(ground);
@@ -76,6 +93,10 @@ export function buildSite() {
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); return t; })();
   const leaves = new THREE.InstancedMesh(leafGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95, bumpMap: leafTex, bumpScale: 2.5 }), trees.length * 2);
   const o = new THREE.Object3D(), col = new THREE.Color();
+  // per leaf cluster: where it sits, its summer and autumn colours, whether its tree keeps its leaves (a quarter are
+  // evergreens) and when in the season it turns (so a street doesn't change colour all at once)
+  const leafData = [];
+  const AUTUMN = [[.02, .62, .28], [.05, .68, .31], [.08, .72, .34], [.11, .66, .36], [.13, .55, .32], [.0, .5, .23]];
   trees.forEach(([x, z], i) => {
     const s = rnd(.8, 1.4), h = rnd(3, 5) * s;
     o.position.set(x, 0, z); o.scale.set(s, h, s); o.rotation.set(0, 0, 0); o.updateMatrix(); trunk.setMatrixAt(i, o.matrix);
@@ -83,6 +104,9 @@ export function buildSite() {
       o.position.set(x + rnd(-.6, .6) * s, h + (k ? 1.6 : .6) * s, z + rnd(-.6, .6) * s); const r = (k ? 1.7 : 2.4) * s;
       o.scale.set(r, r * rnd(.85, 1.1), r); o.rotation.y = Math.random() * 6; o.updateMatrix(); leaves.setMatrixAt(i * 2 + k, o.matrix);
       leaves.setColorAt(i * 2 + k, col.setHSL(rnd(.2, .29), rnd(.3, .48), rnd(.18, .28)));
+      if (k === 0) leafData.push({ ever: Math.random() < .25, when: Math.random(), blossom: Math.random() < .15,
+        autumn: new THREE.Color().setHSL(...AUTUMN[Math.floor(Math.random() * AUTUMN.length)]) });
+      const d = leafData[i]; (d.parts ??= []).push({ m: o.matrix.clone(), summer: col.clone() });
     }
   });
   // Everything that is not the building or its ground sits in `extras`, so it can be switched off.
@@ -127,5 +151,40 @@ export function buildSite() {
     const cap = new THREE.Mesh(new THREE.BoxGeometry(w + .6, .8, d + .6), stone); cap.position.set(x, h + .4, z); ctx.add(cap);
   }
   extras.add(ctx);
-  return { site, lampHeads: headMat, extras };
+
+  // snow on the ground: a white layer over the lawn, thinner on the roads, paths and car park (cleared and driven on)
+  const snowMat = new THREE.MeshStandardMaterial({ map: snowTexture(), transparent: true, opacity: 0, roughness: .85,
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  const snowLayer = new THREE.Mesh(gg, snowMat); snowLayer.rotation.x = -Math.PI / 2; snowLayer.position.y = .01;
+  snowLayer.receiveShadow = true; snowLayer.visible = false; site.add(snowLayer);
+
+  const EVER = new THREE.Color().setHSL(.33, .32, .15), BARE = new THREE.Color().setHSL(.07, .14, .2);
+  const FRESH = new THREE.Color().setHSL(.24, .55, .34), BLOSSOM = new THREE.Color().setHSL(.95, .45, .82);
+  const SNOWY = new THREE.Color(0xf4f7fa), STONE = stone.color.clone(), LAWN = new THREE.Color(1, 1, 1);
+  const scaleM = new THREE.Matrix4(), m4 = new THREE.Matrix4(), c = new THREE.Color();
+  /** The season on the site (env.js seasonState): leaf colours and crowns, the lawn's tint, snow lying (0-1) and wet
+   *  ground after rain (0-1). */
+  function setSeason({ phase = "summer", k = 0, snow = 0, wet = 0 } = {}) {
+    leafData.forEach((d, i) => d.parts.forEach((part, j) => {
+      let s = 1; c.copy(part.summer);
+      if (d.ever) c.copy(EVER);
+      else if (phase === "bare") { c.copy(BARE); s = .72; }
+      else if (phase === "bud") { const g = THREE.MathUtils.clamp(k * 1.5 - d.when * .5, 0, 1);
+        c.copy(BARE).lerp(d.blossom && k > .25 && k < .8 ? BLOSSOM : FRESH, g); s = .72 + .28 * g; }
+      else if (phase === "turn") c.lerp(d.autumn, THREE.MathUtils.clamp(k * 1.7 - d.when * .7, 0, 1));
+      else if (phase === "fall") { const g = THREE.MathUtils.clamp(k * 1.4 - d.when * .4, 0, 1); c.copy(d.autumn).lerp(BARE, g); s = 1 - .28 * g; }
+      if (snow) c.lerp(SNOWY, (d.ever ? .45 : .3) * snow);
+      leaves.setColorAt(i * 2 + j, c);
+      leaves.setMatrixAt(i * 2 + j, s === 1 ? part.m : m4.copy(part.m).multiply(scaleM.makeScale(s, s, s)));
+    }));
+    leaves.instanceColor.needsUpdate = true; leaves.instanceMatrix.needsUpdate = true;
+    // lawn: dormant and browner in a bare winter, a little gold in autumn; darker and glossy when wet
+    LAWN.setRGB(1, 1, 1);
+    if (phase === "bare") LAWN.setRGB(.9, .86, .74); else if (phase === "fall") LAWN.setRGB(.96, .92, .8);
+    else if (phase === "turn") LAWN.setRGB(1, .97, .88);
+    groundMat.color.copy(LAWN).multiplyScalar(1 - .22 * wet); groundMat.roughness = .95 - .5 * wet;
+    snowMat.opacity = snow; snowLayer.visible = snow > .01;
+    stone.color.copy(STONE).lerp(SNOWY, .8 * snow);
+  }
+  return { site, lampHeads: headMat, extras, setSeason };
 }

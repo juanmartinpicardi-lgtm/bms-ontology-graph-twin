@@ -100,7 +100,17 @@ main { display: grid; grid-template-columns: 200px 1fr 360px; min-height: 0; }
 .legend .grad { width: 110px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #3A7BD5, #2BB5A8 35%, #3FB27F 50%, #E3A33B 70%, #E5534B); }
 .timebox { position: absolute; right: 12px; bottom: 12px; z-index: 5; padding: 9px 12px; display: none; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
 .timebox.on { display: flex; }
-.timebox input { width: 180px; accent-color: #F0C27A; }
+.timebox input[type=range] { width: 150px; accent-color: #F0C27A; }
+.timebox input[type=date] { background: none; border: 1px solid var(--glass-line); border-radius: 4px; color: var(--text);
+  font: inherit; padding: 4px 6px; color-scheme: dark; }
+:root[data-theme="light"] .timebox input[type=date] { color-scheme: light; }
+.wxchip { position: absolute; right: 12px; bottom: 62px; z-index: 5; padding: 8px 12px; display: none; gap: 2px;
+  flex-direction: column; font-size: 12px; color: var(--muted); border-radius: 4px; max-width: 340px; }
+.wxchip.on { display: flex; }
+.wxchip .l1 { display: flex; gap: 8px; align-items: center; color: var(--text); }
+.wxchip .l1 svg { width: 18px; height: 18px; flex: none; }
+.wxchip .t { font-variant-numeric: tabular-nums; }
+.wxchip .src { color: var(--faint); font-size: 11px; }
 .timebox b { color: var(--text); font-variant-numeric: tabular-nums; min-width: 42px; display: inline-block; }
 .cutbox { display: none; align-items: center; gap: 8px; padding: 4px 10px; }
 .cutbox.on { display: inline-flex; }
@@ -188,8 +198,8 @@ main { display: grid; grid-template-columns: 200px 1fr 360px; min-height: 0; }
         <div id="view3d"><div class="loading" id="loading">Building the twin…</div></div>
         <div class="toolbar">
           <div class="seg glass modeSeg" id="modeSeg">
-            <button data-m="analysis" class="on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/></svg>Analysis</button>
-            <button data-m="realistic"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>Realistic</button>
+            <button data-m="analysis"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/></svg>Analysis</button>
+            <button data-m="realistic" class="on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>Realistic</button>
           </div>
           <div class="seg glass" id="explodeSeg"><button data-x="0" class="on">Stacked</button><button data-x="1">Exploded</button></div>
           <button class="tbtn" id="overlayBtn" title="Tint zones with the colour mode">Data overlay</button>
@@ -203,7 +213,13 @@ main { display: grid; grid-template-columns: 200px 1fr 360px; min-height: 0; }
           <button class="tbtn" id="resetCam">Reset view</button>
         </div>
         <div class="legend glass" id="legend"></div>
-        <div class="timebox glass" id="timeBox">☀︎ <input type="range" id="timeRange" min="5" max="21.5" step=".25" value="15.5"><b id="timeLbl">15:30</b>
+        <div class="wxchip glass" id="wxChip" aria-live="polite"></div>
+        <div class="timebox glass" id="timeBox">
+          <button class="tbtn on" id="nowBtn" title="Follow the building's local time and date, now">Now</button>
+          <input type="date" id="dateIn" title="The day: the sun's path and the season follow it">
+          <input type="range" id="timeRange" min="0" max="23.75" step=".25" value="15.5" title="Local time at the building"><b id="timeLbl">15:30</b>
+          <button class="tbtn on" id="seasonBtn" title="Trees, lawn and snow for the time of year, where the climate brings it">Season</button>
+          <button class="tbtn on" id="weatherBtn" title="Clouds, rain, snow and fog now, from Open-Meteo, for today">Weather</button>
           <button class="tbtn" id="hqBtn" title="Ambient occlusion and soft shadows">High quality</button></div>
         <div class="hint glass">Drag to orbit · right-drag to pan · scroll to zoom · click a floor, then a zone · [ ] floors · Esc back</div>
       </div>
@@ -220,7 +236,7 @@ main { display: grid; grid-template-columns: 200px 1fr 360px; min-height: 0; }
     <li><b>Inferred</b>: which floor each asset is on. The source has no floor or space tags; AHUs in name order take Level 1–4 and their zones follow them, plant goes in the basement, AHUs, fans and towers on the roof.</li>
     <li><b>Generated</b>: rooms, furniture, facade, site, equipment models. Parametric per type, at real-world sizes, not the actual building.</li>
     <li><b>Simulated</b>: temperatures, alarms, fan speeds, point values. On Alpha, VAV 1-2-81 and CH-2 run warm on purpose, to match the agent tour. Units are inferred from each point's class.</li>
-    <li><b>Analysis</b> is for reading data; <b>Realistic</b> is the building as it would look, with time of day.</li>
+    <li><b>Analysis</b> is for reading data; <b>Realistic</b> (the default) is the building as it would look: the real sun for its location and local time, the season (autumn colours, bare winter trees, snow where the climate brings it), and the weather now from Open-Meteo (clouds, rain, snow, fog). <b>Now</b> follows the building's clock; pick a day and an hour to see another one. Without a confirmed location the sun is for 45° N at your own time.</li>
   </ul>
 </div>
 
