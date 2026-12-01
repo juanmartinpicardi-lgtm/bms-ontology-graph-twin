@@ -11,6 +11,7 @@ import { useActiveProject } from "../../shell/Shell";
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner } from "../../ui";
 import { Chips, Table } from "./Table";
+import { Page } from "../../shell/PageLayout";
 
 export type Proposal = { id: string; project: string; project_label: string; scope: string; title: string; why: string; phrased_by: string;
   rule: { says: string; class: string; template?: string | null; instead_of?: string | null };
@@ -38,18 +39,12 @@ export function Tribal() {
     onSuccess: (r) => { qc.invalidateQueries(); toast(`Mapped ${r.mapped.length} project${r.mapped.length === 1 ? "" : "s"} again with the approved conventions`); },
     onError: (e) => toast(`Not mapped: ${(e as Error).message}`),
   });
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Reading the tribal knowledge" />;
 
   return (
-    <div className="page fade-in">
-      <div className="page-head">
-        <div className="grow">
-          <h1>Tribal knowledge</h1>
-          <p>What engineers know about a building or a contractor that is written down nowhere. Captured, it makes the next mapping
-            better and gives agents the context people have.</p>
-        </div>
-      </div>
+    <Page className="fade-in" intro={<>What engineers know about a building or a contractor that is written down nowhere. Captured, it makes the next mapping
+            better and gives agents the context people have.</>}>
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="card-head"><h3 className="grow">Where it lives</h3>
@@ -118,7 +113,7 @@ export function Tribal() {
           <Table rows={data.conventions} empty="None yet." />
         </div>
       )}
-    </div>
+    </Page>
   );
 }
 

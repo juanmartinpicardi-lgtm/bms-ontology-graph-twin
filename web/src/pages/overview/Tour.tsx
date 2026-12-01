@@ -1,5 +1,6 @@
-// Agent tours: an agent answering a real question by walking Alpha's knowledge graph. The chips switch the use case
-// (root cause, functional test, impact, tribal knowledge); each tour is its own page (agent_tour.html,
+// Agent tours. First, Voice commands (VoiceTour.tsx): what you can say to the agent today, played as worked examples
+// on the real viewers. Then an agent answering a real question by walking Alpha's knowledge graph: the chips switch the
+// use case (root cause, functional test, impact, tribal knowledge); each of those is its own page (agent_tour.html,
 // use_cases.html), served by api/overview.py in the app's theme. The tours always run on Alpha (names + folders).
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
@@ -8,6 +9,10 @@ import { get } from "../../api/client";
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, ViewerFrame } from "../../ui";
 import { Chips } from "../shared/Table";
+import { Page } from "../../shell/PageLayout";
+import { VoiceTour } from "./VoiceTour";
+
+const VOICE = { key: "voice", label: "Voice commands", caption: "" };
 
 type TourData = { project: string; project_label: string; mapped: boolean; map_command: string;
   cases: { key: string; label: string; caption: string }[] };
@@ -16,29 +21,32 @@ export function Tour() {
   const { theme } = useApp();
   const [sp, setSp] = useSearchParams();
   const { data, error, isLoading } = useQuery({ queryKey: ["overview-tour"], queryFn: () => get<TourData>("/api/overview/tour") });
-  const key = sp.get("case") ?? "root";
-  const c = data?.cases.find((x) => x.key === key) ?? data?.cases[0];
+  const key = sp.get("case") ?? "voice";
+  const cases = data ? [VOICE, ...data.cases] : [];
+  const c = cases.find((x) => x.key === key) ?? cases[0];
   usePublishScreen({ page: "tour", title: `Agent tour${c ? ` · ${c.label}` : ""}` });
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data || !c) return <Loading what="Reading the tours" />;
   if (!data.mapped)
     return (
-      <div className="page">
+      <Page>
         <Empty icon={<Bot size={22} />} title={`The tours run on ${data.project_label}`}>
           It is not mapped yet. Run <code>{data.map_command}</code>.
         </Empty>
-      </div>
+      </Page>
     );
   return (
-    <div className="page full fade-in">
+    <Page full className="fade-in">
       <div className="row wrap" style={{ gap: 12, marginBottom: 10 }}>
         <Chips value={c.key} onChange={(k) => setSp({ case: k }, { replace: true })}
-          options={data.cases.map((x) => [x.key, x.label] as [string, string])} />
+          options={cases.map((x) => [x.key, x.label] as [string, string])} />
       </div>
+      {c.key === "voice" ? <VoiceTour key={theme} /> : <>
       <ViewerFrame key={`${c.key}-${theme}`} src={`/api/overview/tour/page?case=${c.key}&theme=${theme}`} title={`${c.label} tour`} />
       <p className="xs mute" style={{ marginTop: 8 }}>
         {c.key === "root" ? c.caption : `Scripted agent over the knowledge graph of Project Haystack site Alpha (names and folders only). ${c.caption}`}
       </p>
-    </div>
+      </>}
+    </Page>
   );
 }

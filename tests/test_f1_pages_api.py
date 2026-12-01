@@ -83,7 +83,7 @@ def test_overview_pages_are_documents_in_both_themes(client, key, title, theme):
 
 def test_overview_page_list_and_unknown_page(client):
     keys = {p["key"] for p in client.get("/api/overview").json()["pages"]}
-    assert keys == {"idea", "why", "how", "architecture", "ontology", "roadmap", "complete", "tour"}
+    assert keys == {"idea", "why", "how", "architecture", "ontology", "roadmap", "tour"}
     assert client.get("/api/overview/nope/page").status_code == 404
 
 
@@ -103,15 +103,10 @@ def test_how_reads_the_graph(client):
     assert "Clg_Valve_Cmd" in html and "One record per point" in html  # one real point, as stored
 
 
-def test_complete_graph(client):
-    d = client.get("/api/overview/complete").json()
-    assert d["project"] == P and d["mapped"]
-    for rep in d["reports"]:
-        for sc in rep["scopes"]:
-            assert {"nodes", "edges", "rules", "brick_violations"} <= set(sc)
-            assert all(r["fail"] == 0 or "failing" in r for r in sc["rules"])
-    r = client.get("/api/overview/complete/page", params={"theme": "light"})
-    assert r.status_code == 200 and 'data-theme="light"' in r.text
+def test_complete_graph_page_is_gone(client):
+    """Round 2, item 11: the Complete graph section left the React app (Overview, nav, routes, agent actions)."""
+    assert client.get("/api/overview/complete").status_code in (404, 405)
+    assert "complete" not in {p["key"] for p in client.get("/api/overview").json()["pages"]}
 
 
 def test_agent_tours(client):
@@ -271,3 +266,29 @@ def test_streamlit_overview_views_run(view):
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(ROOT / f"src/projectmodel/app/views/{view}.py"), default_timeout=120).run()
     assert not at.exception
+
+
+def test_twin_is_realistic_with_its_place_and_weather(client, monkeypatch):
+    """Round 2 items 5-7: the twin opens realistic, knows where the building is, and asks the app for the weather;
+    the app reads it from Open-Meteo (no key, only coordinates), cached and logged."""
+    from projectmodel import weather
+    weather._cache.clear()
+    sent = []
+    def http(url):
+        sent.append(url)
+        if url.startswith(weather.FORECAST_URL):
+            return {"timezone": "Europe/Zurich", "utc_offset_seconds": 3600, "current": {
+                "weather_code": 61, "cloud_cover": 90, "rain": 1.2, "temperature_2m": 7.5, "is_day": 1}}
+        return {"daily": {"time": [], "snowfall_sum": []}}
+    monkeypatch.setattr(weather, "_http", http)
+    page = client.get(f"{API}/views/twin").text
+    assert f'"weather_url":"{API}/weather"' in page and '"label":"Rolle, Switzerland"' in page
+    assert 'data-m="realistic" class="on"' in page and "env.js" in page
+    env = client.get(f"{API}/weather").json()
+    assert env["place"]["label"] == "Rolle, Switzerland"
+    assert env["weather"]["kind"] == "rain" and env["weather"]["rain_mm"] == 1.2
+    assert env["climate"]["from"].startswith("latitude")  # the archive answered nothing: the latitude rule
+    assert all("Rolle" not in u and "latitude=46.46&longitude=6.32" in u for u in sent)
+    client.get(f"{API}/weather")
+    assert len(sent) == 2  # forecast and archive once each: the second visit is cached
+    weather._cache.clear()

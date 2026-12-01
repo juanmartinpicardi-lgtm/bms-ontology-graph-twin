@@ -42,7 +42,7 @@ PAGES = {
     "notes": "Notes: tribal knowledge on the building, its units and points",
     "project-tribal": "This site's tribal knowledge",
     "points": "Point schedule: points, controllers and what to order (I/O plan)",
-    "outputs": "Outputs: every file to ship, in the contractor's format, with what is still unconfirmed",
+    "outputs": "Deliverables (the outputs page): every file to ship, in the contractor's format, with what is still unconfirmed",
     "sketches": "Sketches: upload, photograph or draw a sketch, single line or riser; it becomes proposed units and "
                 "links",
     "niagara": "Niagara: a new station built from the I/O plan with its wiresheet logic and graphics per unit, and "
@@ -53,14 +53,14 @@ PAGES = {
     # the app
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
     "how": "How it works", "architecture": "Architecture", "ontology": "Ontology", "roadmap": "Roadmap",
-    "complete": "Complete graph", "tour": "Agent tour", "km": "Knowledge model", "tribal": "Shared tribal knowledge",
+    "tour": "Agent tour: worked examples of voice commands, and the agent answering real questions on Alpha", "km": "Knowledge model", "tribal": "Shared tribal knowledge",
     "equipment-library": "Equipment library: OEM equipment and their point lists; approve or reject a proposed entry",
     "accuracy": "Accuracy: per AI job, what the machine gets right against the 85% floor, the auto-accept band, the "
                 "model and its cost",
     "memory": "Memory: what applies here and what this project taught (the app-wide page when no project is open)",
     "all-memory": "Memory for every project: what the app learned from your work",
     # the menu's three areas (web/src/nav.ts AREAS): each opens its first page, its other pages are tabs
-    "overview": "Overview: the idea, why, how, architecture, ontology, roadmap, complete graph, agent tour",
+    "overview": "Overview: the idea, why, how, architecture, ontology, roadmap, accuracy, agent tour",
     "shared": "Shared knowledge: knowledge model, tribal knowledge, equipment library, memory",
 }  # the menu's pages (web/src/nav.ts); the coverage test keeps the two in step
 PRESETS = ["hero", "front", "top", "side", "back", "iso", "fit", "air", "water", "reset"]
@@ -107,7 +107,9 @@ SCREEN_TOOLS = [
                     "(true = 0.6, false = 0); xray, section, labels, flow, tags, systems, surroundings, rotate: on/off; "
                     "section_axis x|y|z and section_at 0-1; color_by: status|system|mapping (twin); quality: "
                     "ultra|high|medium|low|auto; play: true to run the simulation, false to pause; speed 0.1-64; "
-                    "scenario: normal|hot|stuck|chw_warm; hour 0-24; theme: light|dark|system; dock: open|closed; cutaway: "
+                    "scenario: normal|hot|stuck|chw_warm; hour 0-24 (twin: the building's local time); date "
+                    "YYYY-MM-DD, a month or a season, now: true to follow the building's clock, season and weather: "
+                    "on/off (twin's realistic view: the season's trees and snow, the weather now); theme: light|dark|system; dock: open|closed; cutaway: "
                     "covers off to see inside; test: play a system test on the unit or plant on screen, by its name "
                     "(\"stop\" to end one); seek_step / seek_t: move a playing test to a step or a time in seconds.",
      "input_schema": {"type": "object", "properties": {
@@ -123,7 +125,8 @@ SCREEN_TOOLS = [
          "color_by": {"type": "string", "enum": ["status", "system", "mapping"]},
          "quality": {"type": "string", "enum": ["ultra", "high", "medium", "low", "auto"]},
          "play": _B, "speed": {"type": "number"}, "scenario": {"type": "string", "enum": ["normal", "hot", "stuck", "chw_warm"]},
-         "hour": {"type": "number"}, "theme": {"type": "string", "enum": ["light", "dark", "system"]},
+         "hour": {"type": "number"}, "date": {"type": "string", "description": "YYYY-MM-DD, a month or a season"},
+         "now": _B, "season": _B, "weather": _B, "theme": {"type": "string", "enum": ["light", "dark", "system"]},
          "dock": {"type": "string", "enum": ["open", "closed"]}}}},
     {"name": "open_document",
      "description": "Open a project document (by file name or words of its title), at a page when given.",
@@ -269,6 +272,10 @@ COVERAGE = {
     "twin: floor plan (2D)": ("set_view", {"mode": "2d"}),
     "twin: reset view": ("set_view", {"preset": "reset"}),
     "twin: time of day": ("set_view", {"hour": 9}),
+    "twin: now (the building's local time)": ("set_view", {"now": True}),
+    "twin: date / time of year": ("set_view", {"date": "winter"}),
+    "twin: season": ("set_view", {"season": False}),
+    "twin: weather": ("set_view", {"weather": False}),
     "twin: high quality": ("set_view", {"quality": "high"}),
     "twin: pick a unit": ("select", {"target": "VAV-1-2-14"}),
     # F1: the pages moved from Streamlit
@@ -300,7 +307,6 @@ COVERAGE = {
     "architecture: open the page": ("navigate", {"page": "architecture"}),
     "ontology: open the page": ("navigate", {"page": "ontology"}),
     "roadmap: open the page": ("navigate", {"page": "roadmap"}),
-    "complete: open the page": ("navigate", {"page": "complete"}),
     "tour: open the page": ("navigate", {"page": "tour"}),
     "km: open the page": ("navigate", {"page": "km"}),
     "tribal: open the page": ("navigate", {"page": "tribal"}),
@@ -309,7 +315,7 @@ COVERAGE = {
     "accuracy: open the page": ("navigate", {"page": "accuracy"}),
     "overview: a link inside a page": ("navigate", {"page": "<key>"}),
     "tour: use case chips": ("navigate", {"page": "tour", "filter": "Impact before maintenance"}),
-    "complete: SHACL project and facts chips": ("navigate", {"page": "complete", "filter": "Troop D"}),
+    "tour: voice commands (worked examples)": ("navigate", {"page": "tour", "filter": "Voice commands"}),
     "km: tabs (classes, templates, unknown words, relations, missing, conventions)":
         ("navigate", {"page": "km", "filter": "Templates"}),
     "km: find a class": ("navigate", {"page": "km", "search": "VAV"}),
@@ -317,6 +323,7 @@ COVERAGE = {
     "equipment-library: find an entry": ("navigate", {"page": "equipment-library", "search": "Carrier"}),
     "tribal: tabs (proposed, learned, captured, conventions)": ("navigate", {"page": "tribal", "filter": "Learned"}),
     "accuracy: below the floor only": ("navigate", {"page": "accuracy", "filter": "Below the floor"}),
+    "accuracy: job type buttons (filter the jobs below)": ("navigate", {"page": "accuracy", "filter": "Point classes"}),
 }
 # The viewers' own commands that a tool above sends (the rest, state/list/stats/camera/undo, are read-only or internal).
 VIEWER_COMMANDS_COVERED = {"set_view", "explode", "xray", "section", "focus", "select", "highlight", "play", "pause",

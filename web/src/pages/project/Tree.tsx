@@ -13,6 +13,7 @@ import { UsedRules } from "../../memory/UsedRules";
 import { ModelCardView } from "../../library/ModelCard";
 import { useProjectId } from "./ProjectLayout";
 import { SourceLink, hasDoc, useSource } from "../../viewers/Source";
+import { Page } from "../../shell/PageLayout";
 
 type Row = { item: TreeItem; depth: number; parent: string | null; hasKids: boolean };
 
@@ -95,10 +96,10 @@ export function Tree() {
   const sel = selected ? idx.byId.get(selected) : undefined;
   usePublishScreen({ page: "tree", title: "Tree", project, focus: sel ? { kind: sel.kind, id: sel.id, label: sel.label } : null });
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Building the tree" />;
   return (
-    <div className="page full" style={{ flexDirection: "row", gap: 14 }}>
+    <Page full style={{ flexDirection: "row", gap: 14 }}>
       <div className="card" style={{ width: "min(46%, 560px)", flex: "none", display: "flex", flexDirection: "column", minHeight: 0 }}>
         <div className="row" style={{ padding: 12, borderBottom: "1px solid var(--line)" }}>
           <div className="input-icon grow">
@@ -147,7 +148,7 @@ export function Tree() {
           </div>
         )}
       </div>
-    </div>
+    </Page>
   );
 }
 

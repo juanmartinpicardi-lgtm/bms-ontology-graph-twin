@@ -241,12 +241,13 @@ def test_every_viewer_command_and_control_is_covered():
     assert set(table) - read_only <= actions.VIEWER_COMMANDS_COVERED, set(table) - read_only
     # the twin's toolbar buttons (app/digital_twin.html) each map to a COVERAGE row
     twin = (ROOT / "src/projectmodel/app/digital_twin.html").read_text()
-    buttons = set(re.findall(r'id="(\w+Btn|resetCam|timeRange|modeSeg|explodeSeg|cutRange)"', twin))
+    buttons = set(re.findall(r'id="(\w+Btn|resetCam|timeRange|dateIn|modeSeg|explodeSeg|cutRange)"', twin))
     keys = " ".join(actions.COVERAGE)
     want = {"overlayBtn": "data overlay", "surrBtn": "surroundings", "systemsBtn": "systems", "labelsBtn": "labels",
             "cutBtn": "section", "planBtn": "floor plan", "resetCam": "reset view", "timeRange": "time of day",
             "hqBtn": "high quality", "modeSeg": "analysis", "explodeSeg": "exploded", "notesBtn": None,
-            "cutRange": "section"}
+            "cutRange": "section", "nowBtn": "twin: now", "dateIn": "time of year", "seasonBtn": "twin: season",
+            "weatherBtn": "twin: weather"}
     for b in buttons:
         assert b in want, f"twin control {b} has no voice mapping"
         assert want[b] is None or want[b] in keys, b

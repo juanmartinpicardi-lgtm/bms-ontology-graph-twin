@@ -1,12 +1,13 @@
 // The Overview pages (F1): the same pages as the Streamlit app, built once on the server (projectmodel/overview/,
 // api/overview.py) and shown here in a frame, in the app's theme, like the viewers. A link inside a page posts
 // {name: "go", to} and opens that page here. The idea, why, how, architecture, ontology and roadmap pages are this
-// one component; the complete graph and the agent tours add their own controls (Complete.tsx, Tour.tsx).
+// one component; the agent tours add their own controls (Tour.tsx).
 import { useNavigate } from "react-router";
 import { OVERVIEW, PROJECT_PAGES, SHARED } from "../../nav";
 import { useActiveProject } from "../../shell/Shell";
 import { useApp, usePublishScreen } from "../../state";
 import { ViewerFrame } from "../../ui";
+import { Page } from "../../shell/PageLayout";
 
 const TITLES: Record<string, string> = Object.fromEntries(OVERVIEW.map((i) => [i.key, i.title]));
 
@@ -43,8 +44,8 @@ export function OverviewPage({ which }: { which: "idea" | "why" | "how" | "archi
   const title = TITLES[which] ?? which;
   usePublishScreen({ page: which, title });
   return (
-    <div className="page full fade-in">
+    <Page full className="fade-in">
       <ViewerFrame key={`${which}-${theme}`} src={`/api/overview/${which}/page?theme=${theme}`} title={title} onEvent={go} />
-    </div>
+    </Page>
   );
 }

@@ -6,6 +6,7 @@ searched for, and who confirmed it and when (locate.py).
     GET  /api/projects/{site}/{input}/location/search?q=         candidates from the map provider
     POST /api/projects/{site}/{input}/location                   {location, confirmed_by?}: save the one picked
     GET  /api/projects/{site}/{input}/location/map?lat=&lng=&theme=   Google's 2D and 3D map page (with a key only)
+    GET  /api/projects/{site}/{input}/weather                    the weather now and the climate there (weather.py)
 
 With GOOGLE_MAPS_API_KEY set the search uses Google and the map is Google's (GOOGLE_MAPS_BROWSER_KEY, else the same
 key, is the one the browser sees); without one, OpenStreetMap. The searched text is the only thing sent out. Saving
@@ -118,3 +119,12 @@ def map_page(site: str, input: str, lat: float, lng: float, theme: str = "dark",
         raise HTTPException(404, "No Google Maps key on this server: the page shows OpenStreetMap.")
     return HTMLResponse(locate.google_map_html(lat, lng, site_of(p).name, key, "light" if theme == "light" else "dark"),
                         headers={"Cache-Control": "no-store"})
+
+
+@router.get("/{site}/{input}/weather")
+def weather_now(site: str, input: str, s: Store = Depends(store)) -> dict:
+    """The weather now at the site's confirmed location and whether it gets snow, for the twin's realistic view
+    (weather.py: Open-Meteo, no key, inbound only, cached, every call logged). Without a location, nothing."""
+    from .. import weather
+    require_project(s, project_id(site, input))
+    return weather.environment(s, site)

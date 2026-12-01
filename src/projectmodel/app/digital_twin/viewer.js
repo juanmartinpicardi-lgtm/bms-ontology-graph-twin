@@ -1,6 +1,7 @@
 // The 3D viewer. Two looks over the same scene:
 //   analysis  – dark, schematic, everything coloured by data, floors can be stacked or exploded
-//   realistic – the building as built: curtain wall, site, sky and sun by time of day, furniture, interior lights
+//   realistic – the building as built (the default): curtain wall, site, furniture, interior lights, under the real
+//               sun for its place, date and local time, dressed for the season, in the weather now (env.js)
 // Both peel floors (floors above lift away), show what feeds the selected asset as animated flow lines, and float
 // alarm beacons over anything that is not normal.
 import * as THREE from "three";
@@ -18,11 +19,12 @@ import { W, DEP, FH, FLOORS, FLOOR_IDX, elevation, floorById, equip, byId, sim, 
 import { baseMaterials, flowTex } from "./materials.js";
 import { buildBuilding } from "./building.js";
 import { buildSite } from "./site.js";
+import { createWeather } from "./env.js";
 
 const WHITE = new THREE.Color(0xffffff);
 
 export function createViewer(host, cb) {
-  const V = { mode: "analysis", color: "status", match: () => true, sel: null, floor: null, exploded: false, hours: 15.5,
+  const V = { mode: "realistic", sky: null, wx: null, season: null, color: "status", match: () => true, sel: null, floor: null, exploded: false, hours: 15.5,
     cut: null, overlay: false, systems: true, labels: true, hq: true, hover: null };
 
   // ---------- renderer and post ----------
@@ -81,7 +83,8 @@ export function createViewer(host, cb) {
     const div = document.createElement("div"); div.className = "flabel"; div.onclick = () => cb.onFloor?.(V.floor === fl.id ? null : fl.id);
     fl.labelEl = div; const lab = new CSS2DObject(div); lab.position.set(-W / 2 - 4, 1, DEP / 2); fl.group.add(lab); fl.label = lab;
   }
-  const { site, lampHeads, extras } = buildSite(); scene.add(site);
+  const { site, lampHeads, extras, setSeason } = buildSite(); scene.add(site);
+  const weather = createWeather(scene), WX_AT = new THREE.Vector3();
 
   // beacons over anything not normal; rebuilt when statuses change
   const beacons = new Map();
@@ -175,12 +178,19 @@ export function createViewer(host, cb) {
   }
 
   // ---------- state application ----------
-  function isNight() { return sunElevation(V.hours) < 2; }
-  function sunElevation(h) { return Math.sin((h - 6) / 13 * Math.PI) * 64 - 4; }
+  // The sun: V.sky ({ elev, az } from env.js sunPosition, for the building's place and time) when main.js gives it;
+  // otherwise a generic day from the hour alone.
+  function sunElevation(h) { return V.sky ? V.sky.elev : Math.sin((h - 6) / 13 * Math.PI) * 64 - 4; }
+  const SKY0 = { turbidity: 4, rayleigh: 1.6, mieCoefficient: .004 };
+  const FOG_CLEAR = new THREE.Color(0xc6d3df), FOG_GREY = new THREE.Color(0xa7aeb5), SNOWC = new THREE.Color(0xf2f5f8);
   function applyEnvironment() {
     const real = V.mode === "realistic";
     if (real) {
-      const elev = sunElevation(V.hours), az = 100 + (V.hours - 6) / 13 * 160;
+      const elev = sunElevation(V.hours), az = V.sky ? 180 - V.sky.az : 100 + (V.hours - 6) / 13 * 160;  // north is -z
+      const w = V.wx, cloud = w ? w.cloud : 0, murk = w ? Math.max(w.fog, w.snow * .6, w.rain * .35) : 0;
+      for (const s of [sky, skyForEnv]) { const u = s.material.uniforms;
+        u.turbidity.value = SKY0.turbidity + 9 * cloud + 6 * murk; u.rayleigh.value = SKY0.rayleigh * (1 - .55 * cloud);
+        u.mieCoefficient.value = SKY0.mieCoefficient + .012 * cloud; }
       const phi = THREE.MathUtils.degToRad(90 - elev), theta = THREE.MathUtils.degToRad(az);
       const dir = new THREE.Vector3().setFromSphericalCoords(1, phi, theta);
       sky.material.uniforms.sunPosition.value.copy(dir); skyForEnv.material.uniforms.sunPosition.value.copy(dir);
@@ -188,10 +198,14 @@ export function createViewer(host, cb) {
       skyEnv?.dispose(); skyEnv = pmrem.fromScene(skyScene).texture;
       const day = THREE.MathUtils.clamp((elev + 4) / 18, 0, 1);
       scene.environment = skyEnv; scene.background = null; scene.environmentIntensity = .12 + .5 * day;
-      sun.position.copy(dir).multiplyScalar(220); sun.intensity = 4.2 * day; sun.color.setHSL(.09, .7 * (1 - day) + .12, .5 + .42 * day);
-      hemi.intensity = .12 + .38 * day; hemi.color.set(day > .3 ? 0xd6e4f5 : 0x5b6b94); hemi.groundColor.set(0x4a4436);
-      renderer.toneMappingExposure = .42 + .3 * (1 - day);
-      scene.fog = new THREE.Fog(day > .3 ? 0xc6d3df : 0x1a2233, 260, 900);
+      // clouds take the direct sun and leave a soft, brighter sky light; fog, rain and snow close the distance in
+      sun.position.copy(dir).multiplyScalar(220); sun.intensity = 4.2 * day * (1 - .85 * cloud); sun.color.setHSL(.09, .7 * (1 - day) + .12, .5 + .42 * day);
+      hemi.intensity = (.12 + .38 * day) * (1 + .45 * cloud); hemi.color.set(day > .3 ? 0xd6e4f5 : 0x5b6b94); hemi.groundColor.set(0x4a4436);
+      V.hemiBase = hemi.intensity;
+      renderer.toneMappingExposure = .42 + .3 * (1 - day) + .08 * cloud;
+      const far = w ? (w.fog ? 300 : w.snow ? 430 : w.rain ? 560 : 900 - 260 * cloud) : 900;
+      scene.fog = new THREE.Fog(day > .3 ? FOG_CLEAR.clone().lerp(FOG_GREY, Math.max(cloud, murk)) : new THREE.Color(0x1a2233), w?.fog ? 25 : 260 * far / 900, far);
+      weather.set(w, day < .3); weather.group.visible = !!w;
       bloom.strength = .12 + .55 * (1 - day); bloom.threshold = day > .3 ? .95 : .6;
       const lit = THREE.MathUtils.clamp(1.6 - day * 1.5, .25, 1.6);
       for (const fl of B.floors.values()) fl.M.light.emissiveIntensity = lit * 2.2;
@@ -205,9 +219,20 @@ export function createViewer(host, cb) {
       renderer.toneMappingExposure = .9; bloom.strength = .18; bloom.threshold = .97;
       for (const fl of B.floors.values()) fl.M.light.emissiveIntensity = 0;
       interiorGlow(0);
-      grid.visible = true; site.visible = false;
+      grid.visible = true; site.visible = false; weather.group.visible = false;
     }
     if (gtao) gtao.enabled = V.hq && real;
+  }
+  // The season and the ground (env.js seasonState): leaves, lawn, snow lying (by the season where the climate gets
+  // snow, or because the weather says so), wet ground while it rains; snow on the roof too.
+  function applySeason() {
+    const s = V.season || {}, snow = Math.max(s.snow || 0, V.wx?.lying || 0), wet = !snow && V.wx?.rain ? 1 : 0;
+    setSeason({ phase: s.phase, k: s.k, snow, wet });
+    for (const fl of B.floors.values()) { const r = fl.M.roof; if (!r) continue;  // the roof: white under snow
+      if (!("map0" in r.userData)) r.userData.map0 = r.map;
+      const want = snow > .5 ? null : r.userData.map0;
+      if (r.map !== want) { r.map = want; r.needsUpdate = true; }
+      r.color.set(snow > .5 ? SNOWC : 0xffffff); }
   }
   // Lights in the ceiling don't light anything by themselves; at night interiors get a warm self-glow instead
   // (cheap stand-in for hundreds of real lights) and the curtain wall turns more transparent, as glass does after dark.
@@ -337,6 +362,13 @@ export function createViewer(host, cb) {
       for (const [part, axis, speed] of q.spin) part.rotation[axis] += dt * speed * s;
     }
     if (moving && V.sel) drawChain();
+    if (V.mode === "realistic" && V.wx) {
+      weather.tick(dt, WX_AT.copy(controls.target).lerp(camera.position, .55));  // around the viewer, not only the building
+      if (V.wx.storm) {  // now and then, lightning
+        if (V.flash > 0) { V.flash -= dt; hemi.intensity = V.flash > 0 ? V.hemiBase + 4 : V.hemiBase; }
+        else if (Math.random() < dt * .12) V.flash = .12 + Math.random() * .1;
+      }
+    }
     for (const o of chain.children) if (o.material.map) o.material.map.offset.x -= dt * .9;
     if (V.camGoal) {
       const k = Math.min(1, dt * 3.2);
@@ -355,7 +387,7 @@ export function createViewer(host, cb) {
     outline.resolution.set(w, h); hoverPass.resolution.set(w, h); if (gtao) gtao.setSize(w * renderer.getPixelRatio(), h * renderer.getPixelRatio());
   }
   new ResizeObserver(resize).observe(host); resize();
-  applyEnvironment(); layout(); paint();
+  applyEnvironment(); applySeason(); layout(); paint();
   for (const fl of B.floors.values()) fl.group.position.y = fl.ty;
   V.camGoal = null; flyTo(null); camera.position.copy(V.camGoal.p); controls.target.copy(V.camGoal.t); V.camGoal = null;
   frame();
@@ -364,7 +396,8 @@ export function createViewer(host, cb) {
     set(opts) {
       const prev = { ...V }; Object.assign(V, opts);
       if ("cut" in opts) { V.cut = opts.cut == null ? null : cutPlane; cutPlane.constant = opts.cut ?? 0; }
-      if ("mode" in opts || "hours" in opts || "hq" in opts) applyEnvironment();
+      if (["mode", "hours", "hq", "sky", "wx"].some(k => k in opts)) applyEnvironment();
+      if ("season" in opts || "wx" in opts) applySeason();
       if ("cut" in opts) applyCut();
       if ("surroundings" in opts) extras.visible = !!opts.surroundings;  // trees, cars, lights, neighbours
       if (["mode", "floor", "sel", "exploded", "systems", "labels"].some(k => k in opts && opts[k] !== prev[k])) layout();

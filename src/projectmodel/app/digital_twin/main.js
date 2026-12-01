@@ -2,12 +2,14 @@
 import { D, REAL, FLOORS, FLOOR_IDX, equip, byId, up, down, parts, sim, isZone, servedBy, chainUp, colorOf, C, pointValue, drift, floorById, IMPACT, mountOf } from "./data.js";
 import { createViewer } from "./viewer.js";
 import { createPlan } from "./plan.js";
+import { sunPosition, seasonState, weatherState, SEASON_WORDS } from "./env.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ALL = { sys: ["Airside", "Waterside", "Metering"], type: [...new Set(equip.map(e => e.type))] };
 const S = { surroundings: true, floor: null, sel: null, color: "status", q: "", f: { sys: new Set(), status: new Set(), type: new Set() },
-  mode: "analysis", exploded: false, plan: false, hours: 15.5, cut: null, overlay: false, systems: true, labels: true, hq: true };
+  mode: "realistic", exploded: false, plan: false, hours: 15.5, cut: null, overlay: false, systems: true, labels: true, hq: true,
+  now: true, date: null, season: true, weather: true };
 const matchesExcept = (e, skip) => {
   if (S.q) { const q = S.q.toLowerCase();
     if (!(e.label + " " + e.name + " " + e.type + " " + e.cls + " " + e.points.map(p => p.n + " " + p.c).join(" ")).toLowerCase().includes(q)) return false; }
@@ -17,6 +19,72 @@ const matchesExcept = (e, skip) => {
 const matches = e => matchesExcept(e, null);
 const filtersOn = () => !!S.q || Object.values(S.f).some(s => s.size);
 const pill = st => `<span class="badge" style="border-color:${C[st]};color:${C[st]}"><i class="dot" style="background:${C[st]}"></i>${st}</span>`;
+
+// ---------- where and when: the building's place, local time, season and weather (env.js, weather.py) ----------
+// The page gets the place (the confirmed location) and where to ask for the weather; the weather comes from the app
+// (Open-Meteo through weather.py, cached there) and is asked again every ten minutes. Without a location the sun is
+// for 45° N at the viewer's own clock; without weather (offline, no location) the sky is clear.
+const ENV = D.env || {};
+const PLACE = ENV.place || null;
+const LAT = PLACE ? PLACE.lat : 45, LNG = PLACE ? PLACE.lng : -new Date().getTimezoneOffset() / 4;
+let WX = ENV.weather || null, CLIMATE = ENV.climate || null, wxStatus = WX ? "live" : ENV.weather_url && PLACE ? "loading" : "none";
+// the building's UTC offset: Open-Meteo's for its time zone; before that, the longitude's (whole hours)
+const offsetS = () => WX?.utc_offset_s ?? (PLACE ? Math.round(PLACE.lng / 15) * 3600 : -new Date().getTimezoneOffset() * 60);
+const localNow = () => new Date(Date.now() + offsetS() * 1000);  // read with getUTC*: the building's wall clock
+const todayLocal = () => localNow().toISOString().slice(0, 10);
+function syncNow() {
+  if (!S.now) return;
+  const t = localNow(); S.date = t.toISOString().slice(0, 10); S.hours = t.getUTCHours() + t.getUTCMinutes() / 60;
+}
+syncNow();
+function envOpts() {
+  const [y, m, d] = S.date.split("-").map(Number);
+  const ms = Date.UTC(y, m - 1, d) + S.hours * 3600e3 - offsetS() * 1e3;
+  const wx = S.weather && WX && S.date === todayLocal() ? weatherState(WX) : null;  // the weather is today's
+  return { sky: sunPosition(ms, LAT, LNG), wx, season: seasonState(S.season ? S.date : null, LAT, CLIMATE), hours: S.hours };
+}
+const WX_ICON = {
+  clear: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+  night: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  cloudy: '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/><path d="M8 5.5l.8 1.2M3.5 9.5l1.3.6M12 3v1.4"/>',
+  overcast: '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
+  fog: '<path d="M4 9h16M3 13h18M5 17h14"/>',
+  rain: '<path d="M7 14h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
+  snow: '<path d="M7 14h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M8 18h.01M12 20h.01M16 18h.01M10 21.5h.01M14 21.5h.01"/>',
+  storm: '<path d="M7 14h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 14z"/><path d="M12 14l-2 4h3l-2 4"/>',
+};
+const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${WX_ICON[k] || WX_ICON.clear}</svg>`;
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function renderWx() {
+  const el = $("#wxChip"); el.classList.toggle("on", S.mode === "realistic");
+  if (S.mode !== "realistic") return;
+  const [y, m, d] = S.date.split("-").map(Number), wd = DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  const off = offsetS() / 3600, utc = `UTC${off >= 0 ? "+" : "−"}${Math.abs(off) % 1 ? Math.abs(off).toFixed(1) : Math.abs(off)}`;
+  const sun = envOpts().sky, season = seasonState(S.season ? S.date : null, LAT, CLIMATE);
+  const today = S.date === todayLocal();
+  let l1;
+  if (!S.weather) l1 = `${icon(sun.elev > 0 ? "clear" : "night")}<span>Weather off</span>`;
+  else if (WX && today) l1 = `${icon(WX.kind === "clear" && !WX.is_day ? "night" : WX.kind)}<span>${esc(WX.text)}${WX.temp_c != null ? ` · ${Math.round(WX.temp_c)} °C` : ""}${WX.wind_kmh ? ` · wind ${Math.round(WX.wind_kmh)} km/h` : ""}</span>`;
+  else if (WX) l1 = `${icon(sun.elev > 0 ? "clear" : "night")}<span>Weather is for today: clear sky on other days</span>`;
+  else l1 = `${icon(sun.elev > 0 ? "clear" : "night")}<span>${wxStatus === "loading" ? "Asking for the weather…" : wxStatus === "offline" ? "Weather unavailable: clear sky" : "No weather without a location"}</span>`;
+  const where = PLACE ? esc(PLACE.label) : "No location: set it on the Location page";
+  const seasonWords = !S.season ? "Season off (summer)" : season.tropics ? "Tropics: green all year"
+    : `${SEASON_WORDS[season.name]}${season.snow ? " · snow lying" : season.name === "winter" && CLIMATE && !CLIMATE.snowy ? " · little snow here" : ""}`;
+  el.innerHTML = `<div class="l1">${l1}</div>
+    <div class="t">${where} · ${wd} ${d} ${MONTHS[m - 1]} · ${fmt(S.hours)} ${PLACE ? utc : "your time"}${S.now ? " · now" : ""}</div>
+    <div>${seasonWords} · sun ${sun.elev > 0 ? Math.round(sun.elev) + "° up" : "down"}</div>
+    ${WX && S.weather ? `<div class="src" title="${esc(CLIMATE?.from || "")}">Open-Meteo, ${WX.fetched_at ? Math.max(0, Math.round((Date.now() / 1000 - WX.fetched_at) / 60)) + " min ago" : "now"}</div>` : ""}`;
+}
+async function loadWeather() {
+  if (!ENV.weather_url || !PLACE) return;
+  try {
+    const r = await fetch(ENV.weather_url, { headers: { Accept: "application/json" } });
+    if (!r.ok) throw new Error(r.status);
+    const env = await r.json();
+    WX = env.weather || null; CLIMATE = env.climate || CLIMATE; wxStatus = WX ? "live" : "offline";
+  } catch (err) { wxStatus = WX ? "live" : "offline"; }
+  syncNow(); applyEnv();
+}
 
 // ---------- viewer + plan ----------
 const tip = $("#tip");
@@ -167,6 +235,9 @@ function renderToolbar() {
   for (const [id, on] of [["overlayBtn", S.overlay], ["systemsBtn", S.systems], ["labelsBtn", S.labels], ["cutBtn", S.cut != null], ["planBtn", S.plan], ["hqBtn", S.hq], ["surrBtn", S.surroundings]]) $("#" + id).classList.toggle("on", on);
   $("#cutBox").classList.toggle("on", S.cut != null);
   $("#timeBox").classList.toggle("on", S.mode === "realistic");
+  for (const [id, on] of [["nowBtn", S.now], ["seasonBtn", S.season], ["weatherBtn", S.weather]]) $("#" + id).classList.toggle("on", on);
+  $("#timeRange").value = S.hours; $("#timeLbl").textContent = fmt(S.hours); $("#dateIn").value = S.date;
+  renderWx();
   $("#dock").classList.toggle("on", S.plan);
   $("#legend").innerHTML = legendHTML();
 }
@@ -202,10 +273,18 @@ $("#cutBtn").onclick = () => { S.cut = S.cut == null ? +$("#cutRange").value : n
 $("#cutRange").oninput = ev => { S.cut = +ev.target.value; viewer.set({ cut: S.cut }); };
 $("#planBtn").onclick = () => { S.plan = !S.plan; update(); };
 $("#resetCam").onclick = () => viewer.resetCamera();
-const fmt = h => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
+function fmt(h) { const m = Math.round(h * 60) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
 let tTimer = 0;
-$("#timeRange").oninput = ev => { S.hours = +ev.target.value; $("#timeLbl").textContent = fmt(S.hours);
-  clearTimeout(tTimer); tTimer = setTimeout(() => viewer.set({ hours: S.hours }), 40); };
+function applyEnv() { update(envOpts()); }
+$("#timeRange").oninput = ev => { S.hours = +ev.target.value; S.now = false; $("#timeLbl").textContent = fmt(S.hours);
+  $("#nowBtn").classList.remove("on"); clearTimeout(tTimer); tTimer = setTimeout(applyEnv, 40); };
+$("#dateIn").onchange = ev => { if (!ev.target.value) return; S.date = ev.target.value; S.now = false; applyEnv(); };
+$("#nowBtn").onclick = () => { S.now = !S.now; syncNow(); applyEnv(); };
+$("#seasonBtn").onclick = () => { S.season = !S.season; applyEnv(); };
+$("#weatherBtn").onclick = () => { S.weather = !S.weather; applyEnv(); };
+// Now follows the building's clock: once a minute, the sun moves on
+setInterval(() => { if (S.now && S.mode === "realistic") { syncNow(); applyEnv(); } }, 60000);
+setInterval(loadWeather, 10 * 60000);
 $("#notesBtn").onclick = () => $("#notes").classList.toggle("on");
 document.addEventListener("keydown", ev => {
   if (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") { if (ev.key === "Escape") ev.target.blur(); return; }
@@ -218,7 +297,8 @@ document.addEventListener("keydown", ev => {
 });
 setInterval(() => { drift(); viewer.repaint(); renderFloorNav();
   if (S.sel && isZone(byId.get(S.sel))) { const k = $("#detail .kpi .v"); if (k) k.innerHTML = sim.get(S.sel).temp.toFixed(1) + " <small>°F</small>"; } }, 3000);
-update();
+update(envOpts());
+loadWeather();
 // impact(src, ids): colour the twin by what a shutdown of `src` takes out (agent tours); impact(null) clears it.
 function impact(src, ids = []) {
   IMPACT.src = src; IMPACT.ids = new Set(ids); S.color = src ? "impact" : "status"; update();
@@ -257,14 +337,30 @@ function equipOf(text) {
 function twinState() {
   return { floor: S.floor, selected: S.sel, mode: S.plan ? "2d" : "3d", style: S.mode, explode: S.exploded ? 1 : 0,
     labels: S.labels, systems: S.systems, surroundings: S.surroundings, overlay: S.overlay, color: S.color, q: S.q,
-    section: { on: S.cut != null, at: S.cut == null ? null : (S.cut + 36) / 72 }, hour: S.hours, quality: S.hq ? "high" : "low" };
+    section: { on: S.cut != null, at: S.cut == null ? null : (S.cut + 36) / 72 }, hour: S.hours, quality: S.hq ? "high" : "low",
+    now: S.now, date: S.date, season: S.season, weather: S.weather,
+    place: PLACE ? PLACE.label : null, weather_now: WX && S.weather ? `${WX.text}, ${Math.round(WX.temp_c)} °C` : null };
 }
 function twinRestore(st) {
   Object.assign(S, { floor: st.floor, sel: st.selected, plan: st.mode === "2d", mode: st.style, exploded: !!st.explode,
     labels: st.labels, systems: st.systems, surroundings: st.surroundings, overlay: st.overlay, color: st.color, q: st.q,
-    cut: st.section.on ? st.section.at * 72 - 36 : null, hours: st.hour, hq: st.quality !== "low" });
+    cut: st.section.on ? st.section.at * 72 - 36 : null, hours: st.hour, hq: st.quality !== "low",
+    now: st.now ?? S.now, date: st.date ?? S.date, season: st.season ?? S.season, weather: st.weather ?? S.weather });
+  syncNow();
   update({ mode: S.mode, exploded: S.exploded, labels: S.labels, systems: S.systems, surroundings: S.surroundings,
-    overlay: S.overlay, cut: S.cut, hours: S.hours, hq: S.hq });
+    overlay: S.overlay, cut: S.cut, hq: S.hq, ...envOpts() });
+}
+// "2026-07-15", a month ("July"), or a season ("winter": its middle, in the building's hemisphere)
+const MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+function dateOf(text) {
+  const t = String(text ?? "").trim().toLowerCase(), year = +todayLocal().slice(0, 4);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+  if (t === "today" || t === "now") return todayLocal();
+  const mi = MONTH_NAMES.findIndex(n => t.startsWith(n.slice(0, 3)));
+  const season = { winter: 0, spring: 3, summer: 6, autumn: 9, fall: 9 }[t];
+  const month = mi >= 0 ? mi : season != null ? (season + (LAT < 0 ? 6 : 0)) % 12 : null;
+  if (month == null) throw new Error(`date is YYYY-MM-DD, a month or a season, not “${text}”`);
+  return `${year}-${String(month + 1).padStart(2, "0")}-${season != null ? "20" : "15"}`;
 }
 const bool = (v, cur) => (v === undefined || v === null || v === "toggle") ? !cur : !!v;
 if (window.Commands) window.Commands.create({
@@ -293,7 +389,11 @@ if (window.Commands) window.Commands.create({
         S.cut = on ? ("section_at" in a ? window.Commands.num(a.section_at, "section_at") * 72 - 36 : (S.cut ?? 6)) : null; v.cut = S.cut;
       }
       if (a.color_by) { if (!["status", "system", "mapping"].includes(a.color_by)) throw new Error("color_by is status, system or mapping"); S.color = a.color_by; }
-      if ("hour" in a) { S.hours = window.Commands.num(a.hour, "hour", 5, 21.5); v.hours = S.hours; $("#timeRange").value = S.hours; $("#timeLbl").textContent = fmt(S.hours); }
+      if ("hour" in a) { S.hours = window.Commands.num(a.hour, "hour", 0, 24) % 24; S.now = false; }
+      if ("date" in a) { S.date = dateOf(a.date); S.now = false; }
+      if ("now" in a) { S.now = bool(a.now, S.now); syncNow(); }
+      for (const k of ["season", "weather"]) if (k in a) S[k] = bool(a[k], S[k]);
+      if (["hour", "date", "now", "season", "weather"].some(k => k in a)) Object.assign(v, envOpts());
       if (a.quality) { S.hq = a.quality !== "low" && a.quality !== "medium"; v.hq = S.hq; }
       update(v);
       if (a.preset || a.view) viewer.resetCamera();

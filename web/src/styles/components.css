@@ -234,11 +234,12 @@
 .main > * {
   flex: none;
 }
+/* A page's body (shell/PageLayout.tsx Page): the full width of the main column, aligned left, never centred. */
 .page {
-  padding: 18px 24px 40px;
-  max-width: 1440px;
+  padding: 14px 24px 40px;
+  max-width: none;
   width: 100%;
-  margin: 0 auto;
+  margin: 0;
 }
 .main > .page.full,
 .main > .area-head + * {
@@ -328,6 +329,11 @@
 .tab:hover {
   color: var(--text);
   background: var(--tab-hover);
+}
+button.tab {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
 }
 .tab.active,
 .tab.active:hover {
@@ -770,15 +776,29 @@ table.plain tr:last-child td {
 }
 
 /* ---------------------------------------------------------------- feedback */
+/* An empty or loading state: aligned left like everything on the page (round 2 item 2), the icon beside the words;
+   directly on a page it is a box of its own at the full width. */
 .empty {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 48px 20px;
+  justify-items: start;
+  column-gap: 12px;
+  row-gap: 2px;
+  padding: 16px 24px;
   color: var(--mute);
-  text-align: center;
+  text-align: left;
+}
+.empty > svg {
+  grid-row: span 2;
+}
+.empty > :not(svg) {
+  grid-column: 2;
+}
+.page > .empty {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 16px;
 }
 .empty svg {
   color: var(--faint);
@@ -1808,3 +1828,340 @@ table.plain tr.on td {
   object-fit: cover;
   object-position: top;
 }
+
+/* ---------------------------------------------------------------- the one page layout (shell/PageLayout.tsx)
+   Title and subtitle on one line, the area's tabs, the section's sub-tabs, then the boxes at the full width. */
+.pl-title {
+  align-items: baseline;
+}
+.pl-title .pl-sub {
+  min-width: 0;
+}
+.pl-tabs {
+  margin-top: 6px;
+}
+.pl-subrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.pl-subtabs {
+  min-width: 0;
+}
+.pl-subaside {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pl-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.pl-intro p {
+  color: var(--mute);
+  margin: 0;
+  min-width: 260px;
+}
+.pl-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* a project's pages as sub-tabs: they wrap rather than hide off the right edge */
+.pl-subtabs .setup-step {
+  padding: 0 8px;
+}
+.pl-subtabs .setup-step .count {
+  height: 18px;
+  min-width: 18px;
+  padding: 0 6px;
+  font-size: var(--fs-xs);
+}
+.proj-main {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.proj-sub {
+  padding: 12px 24px 0;
+  flex: none;
+}
+.proj-sub .pl-subrow {
+  margin-bottom: 0;
+}
+
+/* The voice mark (shell/AiMark.tsx VoiceBars): bars that move like a level meter while a call is on. */
+.vbars rect {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.vbars.live rect {
+  animation: vbar 0.9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.18s);
+}
+@keyframes vbar {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vbars.live rect {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- Finish, make it a project (setup/FinishShow.tsx)
+   The page dims; a centred panel shows the graph forming and the building rising as the real stages run. */
+.fin-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(6px) saturate(0.8);
+  -webkit-backdrop-filter: blur(6px) saturate(0.8);
+  animation: fin-in var(--t) var(--ease);
+}
+@keyframes fin-in {
+  from {
+    opacity: 0;
+  }
+}
+.fin-panel {
+  width: min(600px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+}
+.fin-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.fin-head h2 {
+  margin: 2px 0 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--w);
+}
+.fin-pic {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--band);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.fin-link {
+  stroke: var(--accent-line);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 700ms var(--ease);
+}
+.fin-link.on {
+  stroke-dashoffset: 0;
+}
+.fin-node {
+  fill: var(--surface-3);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 420ms var(--ease);
+}
+.fin-node.on {
+  transform: scale(1);
+}
+.fin-node.hub {
+  fill: var(--accent-soft);
+}
+.fin-pic.live .fin-node.hub {
+  animation: fin-pulse 1.4s ease-in-out infinite;
+}
+@keyframes fin-pulse {
+  50% {
+    stroke-width: 3;
+  }
+}
+.fin-flow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 2 7;
+  opacity: 0.35;
+}
+.fin-pic.live .fin-flow {
+  opacity: 1;
+  animation: fin-flow 0.9s linear infinite;
+}
+@keyframes fin-flow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.fin-ground {
+  fill: var(--surface-2);
+  stroke: var(--line);
+}
+.fin-floor {
+  opacity: 0;
+  transform: translateY(-14px);
+  transition: opacity 380ms var(--ease), transform 380ms var(--ease);
+}
+.fin-floor.on {
+  opacity: 1;
+  transform: none;
+}
+.fin-floor polygon {
+  stroke: var(--accent-line);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.fin-floor .l {
+  fill: color-mix(in srgb, var(--accent) 22%, var(--surface));
+}
+.fin-floor .r {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.fin-floor .t {
+  fill: color-mix(in srgb, var(--accent) 34%, var(--surface));
+}
+.fin-pt {
+  fill: var(--good);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+}
+.fin-pt.on {
+  opacity: 1;
+}
+.fin-pic.done .fin-node,
+.fin-pic.done .fin-floor .t {
+  stroke: var(--good);
+}
+.fin-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+.fin-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 500ms var(--ease);
+}
+.fin-now {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.fin-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.fin-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+}
+.fin-step.pending {
+  color: var(--faint);
+}
+.fin-step.running {
+  background: var(--accent-soft);
+}
+.fin-icon {
+  width: 16px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.fin-step.done .fin-icon {
+  color: var(--good);
+}
+.fin-step.failed .fin-icon {
+  color: var(--bad);
+}
+.fin-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+  min-height: 32px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fin-node,
+  .fin-floor,
+  .fin-link,
+  .fin-pt {
+    transition: none;
+  }
+  .fin-pic.live .fin-flow,
+  .fin-pic.live .fin-node.hub {
+    animation: none;
+  }
+}
+
+/* Voice commands tour (round 2 item 8): working panel | main window | voice chat ------------------------------- */
+.vt { flex: 1; min-height: 0; display: grid; grid-template-columns: 290px minmax(0, 1fr) 340px; gap: 12px; }
+.vt > .card { margin: 0; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.vt-work { padding: 12px; }
+.vt-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; overflow: auto; min-height: 0; flex: 0 1 auto; }
+.vt-steps button { width: 100%; display: flex; align-items: center; gap: 8px; padding: 5px 6px; border: 0; background: none;
+  color: var(--text-2); font: inherit; font-size: var(--fs-sm); text-align: left; border-radius: var(--r-sm); cursor: pointer; }
+.vt-steps button:hover { background: var(--surface-2); color: var(--text); }
+.vt-steps li.on button { background: var(--accent-soft); color: var(--text); }
+.vt-steps li.done .vt-n { color: var(--good); border-color: var(--good); }
+.vt-n { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid var(--line-strong);
+  border-radius: 50%; font-size: var(--fs-xs); color: var(--mute); }
+.vt-steps li.on .vt-n { border-color: var(--accent); color: var(--accent); }
+.vt-calls { display: flex; flex-direction: column; gap: 6px; overflow: auto; min-height: 60px; }
+.vt-call, .vt-card { display: flex; gap: 8px; align-items: flex-start; padding: 7px 8px; border: 1px solid var(--line);
+  border-radius: var(--r-sm); background: var(--surface-2); font-size: var(--fs-sm); }
+.vt-call code { font-size: var(--fs-xs); overflow-wrap: anywhere; }
+.vt-call.ok .vt-icon { color: var(--good); }
+.vt-call.bad .vt-icon { color: var(--bad); }
+.vt-icon { flex: none; width: 16px; display: grid; place-items: center; padding-top: 1px; color: var(--mute); }
+.vt-card { border-color: var(--accent); }
+.vt-card > svg { color: var(--accent); flex: none; margin-top: 2px; }
+.vt-card code { display: block; color: var(--mute); margin-top: 2px; }
+.vt-foot { margin: auto 0 0; padding-top: 10px; }
+.vt-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+.vt-main .viewer { min-height: 0; }
+.vt-controls { margin: 0; display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+.vt-controls .btn.on { color: var(--accent); }
+.vt-chat-head { display: flex; align-items: center; gap: 10px; padding: 12px; border-bottom: 1px solid var(--line); }
+.vt-voice { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-strong); color: var(--mute); }
+.vt-voice.live { border-color: var(--accent); color: var(--accent); }
+.vt-chat-log { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.vt-turn { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 1280px) { .vt { grid-template-columns: 240px minmax(0, 1fr) 290px; } }

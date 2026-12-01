@@ -7,6 +7,7 @@ import { useApp, usePublishScreen, type Ref } from "../../state";
 import { ViewerFrame } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { SourceLink } from "../../viewers/Source";
+import { Page } from "../../shell/PageLayout";
 
 export function Graph3D() {
   const project = useProjectId();
@@ -15,7 +16,7 @@ export function Graph3D() {
   const [focus, setFocus] = useState<Ref | null>(null);
   usePublishScreen({ page: "Graph_3D", title: "Graph 3D", project, focus });
   return (
-    <div className="page full">
+    <Page full>
       <div className="row" style={{ marginBottom: 10, minHeight: 28 }}>
         <span className="mute small grow">Drag to turn, scroll to zoom, click a node for its provenance. Colour by kind, class, confidence or method in the viewer's panel.</span>
         {focus && (
@@ -32,6 +33,6 @@ export function Graph3D() {
           if (v?.name === "select" && ["equipment", "point", "location"].includes(v.kind)) setFocus({ kind: v.kind, id: v.id, label: v.label || v.id });
         }}
       />
-    </div>
+    </Page>
   );
 }

@@ -31,13 +31,13 @@ import { MemoryPage } from "./memory/MemoryPage";
 import { ProjectMemory } from "./memory/ProjectMemory";
 import { ConsentAsk } from "./memory/Consent";
 import { OverviewPage } from "./pages/overview/Overview";
-import { Complete } from "./pages/overview/Complete";
 import { Tour } from "./pages/overview/Tour";
 import { Accuracy } from "./pages/Accuracy";
 import { KnowledgeModel } from "./pages/shared/KnowledgeModel";
 import { Tribal } from "./pages/shared/Tribal";
 import { EquipmentLibrary } from "./pages/shared/EquipmentLibrary";
 import { ProjectTribal } from "./pages/project/ProjectTribal";
+import { Page } from "./shell/PageLayout";
 
 // The data grid is large: it loads with the review page, not before.
 const Review = lazy(() => import("./pages/project/Review").then((m) => ({ default: m.Review })));
@@ -50,9 +50,9 @@ const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, ret
 function RouteError() {
   const e = useRouteError() as Error;
   return (
-    <div className="page">
+    <Page>
       <div className="note bad">Something went wrong on this page: {e?.message ?? String(e)}</div>
-    </div>
+    </Page>
   );
 }
 
@@ -89,7 +89,6 @@ const router = createBrowserRouter([
       { path: "architecture", element: <OverviewPage which="architecture" /> },
       { path: "ontology", element: <OverviewPage which="ontology" /> },
       { path: "roadmap", element: <OverviewPage which="roadmap" /> },
-      { path: "complete", element: <Complete /> },
       { path: "tour", element: <Tour /> },
       { path: "accuracy", element: <Accuracy /> },
       { path: "km", element: <KnowledgeModel /> },

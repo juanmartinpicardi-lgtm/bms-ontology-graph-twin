@@ -17,6 +17,7 @@ import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner, fmtBytes, fmtWhen } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { Steps34Card } from "./NiagaraSteps34";
+import { Page } from "../../shell/PageLayout";
 
 const PAGE = 150; // points shown at once in the diff
 
@@ -47,21 +48,13 @@ export function Niagara() {
     onError: (e) => toast(`Could not add the example: ${(e as Error).message}`),
   });
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Reading the Niagara package" />;
   const station = data.stations.find((s) => s.name === (picked ?? data.stations[0]?.name)) ?? null;
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <div className="grow">
-          <h2 style={{ fontSize: 18 }}>Niagara</h2>
-          <p>
-            A new station built from the I/O plan, and tags written into a <b>copy</b> of an existing station. Nothing
-            is written unless you look at the change and confirm it; every write is logged and can be undone.
-          </p>
-        </div>
-      </div>
+    <Page intro={<>A new station built from the I/O plan, and tags written into a <b>copy</b> of an existing station. Nothing
+            is written unless you look at the change and confirm it; every write is logged and can be undone.</>}>
 
       <PackageCard project={project} data={data} />
       {data.package && <Steps34Card project={project} base={base} />}
@@ -99,7 +92,7 @@ export function Niagara() {
       </section>
 
       <WriteLog base={base} history={data.history} />
-    </div>
+    </Page>
   );
 }
 
@@ -121,7 +114,7 @@ function PackageCard({ project, data }: { project: string; data: NiagaraPage }) 
         <Server size={18} className="mute" />
         <b className="grow">New station from the I/O plan (steps 1 and 2)</b>
         <span className={`badge ${p.checks.ok ? "good" : "bad"}`}>{p.checks.ok ? "All checks pass" : "A check failed"}</span>
-        <Link className="btn sm" to={`/p/${project}/outputs`}><Download size={14} /> Download in Outputs</Link>
+        <Link className="btn sm" to={`/p/${project}/outputs`}><Download size={14} /> Download in Deliverables</Link>
       </div>
       <div className="kpis">
         <div className="kpi"><b>{p.points.toLocaleString()}</b><span>confirmed points</span></div>

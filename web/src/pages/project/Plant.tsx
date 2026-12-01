@@ -10,6 +10,7 @@ import { useApp, usePublishScreen, type Ref } from "../../state";
 import { Empty, ErrorNote, Loading } from "../../ui";
 import { PLANT_VIEWS, Viewer3D } from "../../viewer3d/Viewer3D";
 import { useProjectId } from "./ProjectLayout";
+import { Page } from "../../shell/PageLayout";
 
 type PlantSys = { id: string; label: string; medium: string; units: number };
 const MEDIUM: Record<string, string> = { chilled_water: "Chilled water", hot_water: "Hot water", condenser_water: "Condenser water", water: "Water" };
@@ -25,7 +26,7 @@ export function Plant() {
   const current = plants.find((p) => p.id === params.get("system")) ?? plants[0];
   usePublishScreen({ page: "Plant_view", title: "Plant view", project, focus: picked ?? (current ? { kind: "equipment", id: current.id, label: current.label } : null) });
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading) return <Loading what="Finding the plants in the graph" />;
   if (!current) return (
     <Empty icon={<Factory size={28} />} title="No plant in this project yet">
@@ -34,7 +35,7 @@ export function Plant() {
   );
   const openEquipment = (id: string) => nav(`/p/${project}/equipment?equip=${encodeURIComponent(id)}`);
   return (
-    <div className="page full">
+    <Page full>
       <div className="row" style={{ marginBottom: 10, minHeight: 30, gap: 10 }}>
         {plants.length > 1 ? (
           <div className="seg">
@@ -64,6 +65,6 @@ export function Plant() {
           else if (e.point) setPicked({ kind: "point", id: e.point.id, label: e.point.label || e.point.id });
         }}
       />
-    </div>
+    </Page>
   );
 }

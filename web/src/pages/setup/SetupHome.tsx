@@ -7,6 +7,7 @@ import { get, send } from "../../api/client";
 import type { Building, Example, SetupStep } from "../../api/types";
 import { useApp, usePublishScreen } from "../../state";
 import { ErrorNote, Loading, Spinner, fmtWhen } from "../../ui";
+import { Page } from "../../shell/PageLayout";
 
 type Index = { buildings: { slug: string; name: string; updated: number; created: number }[]; examples: Example[]; steps: SetupStep[] };
 
@@ -29,14 +30,10 @@ export function SetupHome() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["setup"] }),
   });
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading />;
   return (
-    <div className="page" style={{ maxWidth: 1100 }}>
-      <div className="page-head">
-        <h1>Add a building</h1>
-        <p className="mute">Give it the documents you have, one kind at a time. Each step reads them, builds part of the graph, and asks you only what it cannot tell.</p>
-      </div>
+    <Page intro={<>Give it the documents you have, one kind at a time. Each step reads them, builds part of the graph, and asks you only what it cannot tell.</>}>
 
       <ol className="steps-line">
         {data.steps.map((s) => <li key={s.id}><span className="n">{s.n}</span>{s.title}</li>)}
@@ -90,6 +87,6 @@ export function SetupHome() {
           </div>
         </>
       )}
-    </div>
+    </Page>
   );
 }

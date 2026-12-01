@@ -119,7 +119,7 @@ def build(store, km) -> Page:
                 p("Every point and equipment gets the best guess, linked into one graph: points on equipment, parts, "
                   "and what feeds what.",
                   "Each fact keeps its source, method and confidence."),
-                graph, [Go("What a complete graph is", "views/complete_graph.py")]),
+                graph),
         Section("Use", "explore", "The graph powers every view here.",
                 p("Every page reads the same graph. So does the agent on the right of every page: ask it in plain words, "
                   "it answers from the graph and cites every fact."),

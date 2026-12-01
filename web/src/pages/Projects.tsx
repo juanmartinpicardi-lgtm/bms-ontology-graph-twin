@@ -8,6 +8,7 @@ import { CostButton, useAllCosts } from "../costs/Cost";
 import { useProjects } from "../shell/Shell";
 import { usePublishScreen } from "../state";
 import { Empty, ErrorNote, fmtWhen } from "../ui";
+import { Page } from "../shell/PageLayout";
 
 function ProjectCard({ p, cost }: { p: Project; cost?: BuildingCost }) {
   const n = p.numbers;
@@ -61,14 +62,7 @@ export function Projects() {
   const projectSites = new Set((data?.all ?? []).map((p) => p.split("/")[0]));
   const inProgress = (setup?.buildings ?? []).filter((b) => !projectSites.has(b.slug));
   return (
-    <div className="page">
-      <div className="page-head">
-        <div className="grow">
-          <h1>All projects</h1>
-          <p>Every building, with how much of its graph is confirmed and what waits for review.</p>
-        </div>
-        <button className="btn primary" onClick={() => nav("/setup")}><Plus size={15} /> Add a building</button>
-      </div>
+    <Page intro={<>Every building, with how much of its graph is confirmed and what waits for review.</>} actions={<><button className="btn primary" onClick={() => nav("/setup")}><Plus size={15} /> Add a building</button></>}>
       {error && <ErrorNote error={error} />}
       {isLoading && (
         <div className="grid-cards">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 228 }} />)}</div>
@@ -94,6 +88,6 @@ export function Projects() {
           </div>
         </>
       )}
-    </div>
+    </Page>
   );
 }

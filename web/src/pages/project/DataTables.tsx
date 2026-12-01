@@ -14,6 +14,7 @@ import { Confidence, ErrorNote, Loading, Method, StatusBadge } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { hasDoc, useSource } from "../../viewers/Source";
 import { shortPath } from "./Prov";
+import { Page } from "../../shell/PageLayout";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -54,7 +55,7 @@ export function DataTables() {
 
   const count = (n: string) => counts?.tables.find((t) => t.name === n)?.rows;
   return (
-    <div className="page full">
+    <Page full>
       <div className="row wrap" style={{ marginBottom: 12, gap: 12 }}>
         <div className="seg">
           {NAMES.map(([k, t]) => (
@@ -95,6 +96,6 @@ export function DataTables() {
           <span>Double-click a row to open it in the tree with its links; a source reference opens the document at that place.</span>
         </div>
       )}
-    </div>
+    </Page>
   );
 }

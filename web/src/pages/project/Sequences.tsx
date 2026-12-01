@@ -13,6 +13,7 @@ import { Empty, ErrorNote, Loading, ViewerFrame } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { ProvBadges, ProvLine, shortPath, type ProvLike } from "./Prov";
 import { SourceLink, hasDoc } from "../../viewers/Source";
+import { Page } from "../../shell/PageLayout";
 
 type Linked = { id: string; label: string; class: string | null; kind: string; prov: ProvLike | null };
 type Finding = { ref: string; status: "conflict" | "gap"; label: string | null; expected: string | null; node: Linked | null };
@@ -31,9 +32,9 @@ export function Sequences() {
   const project = useProjectId();
   const { data, error, isLoading } = useQuery({ queryKey: ["sequences", project], queryFn: () => get<Payload>(`${pp(project)}/sequences`) });
   usePublishScreen({ page: "sequences", title: "Sequences", project });
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Linking the sequences to the graph" />;
-  if (data.kind === "none" || data.kind === "unbound") return <div className="page"><div className="note"><Info size={15} /><div>{data.why}</div></div></div>;
+  if (data.kind === "none" || data.kind === "unbound") return <Page><div className="note"><Info size={15} /><div>{data.why}</div></div></Page>;
   if (data.kind === "setup") return <SetupSequences read={data.read} />;
   return <DocumentSequences project={project} d={data} />;
 }
@@ -49,7 +50,7 @@ function DocumentSequences({ project, d }: { project: string; d: Extract<Payload
   const msg = useMemo(() => ({ seq: seq || d.sequences[0]?.id, mode }), [seq, mode, d.sequences]);
   const total = (k: string) => d.sequences.reduce((n, s) => n + (s.counts[k] ?? 0), 0);
   return (
-    <div className="page" style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: "none" }}>
+    <Page style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: "none" }}>
       <div className="row wrap" style={{ gap: 12 }}>
         <div className="seg">
           <button className={mode === "read" ? "on" : ""} onClick={() => set("mode", "read")}>Read</button>
@@ -86,7 +87,7 @@ function DocumentSequences({ project, d }: { project: string; d: Extract<Payload
           </tbody>
         </table>
       </section>
-    </div>
+    </Page>
   );
 }
 
@@ -138,7 +139,7 @@ function SetupSequences({ read }: { read: Read[] }) {
   const [open, setOpen] = useState<string | null>(read[0]?.id ?? null);
   if (!read.length) return <Empty icon={<Workflow size={28} />} title="No sequence of operation was read for this building" />;
   return (
-    <div className="page">
+    <Page>
       <div className="small mute" style={{ marginBottom: 12 }}>Sequences of operation, as the guided setup read them from the documents.</div>
       <div className="col" style={{ gap: 10 }}>
         {read.map((s) => (
@@ -168,6 +169,6 @@ function SetupSequences({ read }: { read: Read[] }) {
           </section>
         ))}
       </div>
-    </div>
+    </Page>
   );
 }

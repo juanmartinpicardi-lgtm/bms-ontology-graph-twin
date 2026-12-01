@@ -22,6 +22,7 @@ from projectmodel.app.shell import THEME, active_project, box, get_store, theme 
 from projectmodel.completeness import completeness  # noqa: E402
 from projectmodel.projects import list_projects, site_of  # noqa: E402
 from projectmodel.twin_view import render_html, twin_payload  # noqa: E402
+from projectmodel.weather import environment  # noqa: E402
 
 store = get_store()
 projects = list_projects(store)
@@ -41,6 +42,8 @@ MODELLED = ("AHU", "VAV", "VAV (dual duct)", "VAV (fan powered)", "Chiller", "Bo
 # Equipment with a 3D model opens on the Equipment 3D page (the top window, not inside the iframe).
 payload["links"] = {e["id"]: "/Equipment_3D?" + urlencode({"project": project, "equip": e["id"]})
                     for e in payload["equip"] if e["type"] in MODELLED}
+# Where the building is, for the realistic view's sun, season and weather (weather.py: Open-Meteo, cached, logged).
+payload["env"] = environment(store, project.split("/")[0])
 # On top: how complete the graph and the twin are (completeness.py), one card per measure.
 c = THEME[theme()]
 HUE = {"trusted": "#3BA7FF", "grouped": "#C77DFF", "classed": "#E8A33D", "linked": c["good"], "twin": "#E05FA8"}

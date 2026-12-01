@@ -10,6 +10,7 @@ import { useApp, usePublishScreen, type Ref } from "../../state";
 import { ViewerFrame } from "../../ui";
 import { lastUnit, preload, unitViewerSrc, withShell } from "../../viewer3d/pool";
 import { useProject, useProjectId } from "./ProjectLayout";
+import { Page } from "../../shell/PageLayout";
 
 const TONE: Record<string, string> = { good: "var(--good)", warn: "var(--warn)", bad: "var(--bad)" };
 
@@ -74,7 +75,7 @@ export function Twin() {
     return () => { off = true; };
   }, [sel]);
   return (
-    <div className="page full">
+    <Page full>
       {picked.focus && (
         <div className="row sel-bar">
           <b className="ellipsis">{picked.focus.label}</b>
@@ -107,6 +108,6 @@ export function Twin() {
           });
         }}
       />
-    </div>
+    </Page>
   );
 }

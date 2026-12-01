@@ -7,6 +7,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, Boxes, Building2, Check, CheckChe
 import { ApiError, enc, get, send, stream, upload } from "../../api/client";
 import type { Building, Fact, SetupStep } from "../../api/types";
 import { prefs, useApp, usePublishScreen } from "../../state";
+import { SubTabs } from "../../shell/PageLayout";
 import { Confidence, ErrorNote, Loading, Method, Popover, Spinner, StatusBadge, ViewerFrame, fmtBytes, fmtWhen } from "../../ui";
 import { StageList, useStages } from "./Stages";
 import { ExampleDoc, SetupDoc } from "./SetupDoc";
@@ -16,6 +17,8 @@ import { UsedRules } from "../../memory/UsedRules";
 import "../../memory/memory.css";
 import { CostButton, StepCost, useBuildingCost } from "../../costs/Cost";
 import { DownloadGraph, KnowledgeStep, SpotReport, Waiting } from "./SetupKnowledge";
+import { FinishShow } from "./FinishShow";
+import { Page } from "../../shell/PageLayout";
 
 type Place = { address: string; lat: number; lng: number; provider: string; kind: string; components: Record<string, string> };
 
@@ -73,7 +76,7 @@ export function SetupBuilding() {
     onError: (e) => toast((e as Error).message),
   });
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !b) return <Loading what="Opening the building" />;
   const flow: { id: string; n: number; state: "done" | "open" | "todo"; open: number }[] = [
     { id: "locate", n: 0, state: b.location ? "done" : "todo", open: 0 },
@@ -133,18 +136,7 @@ export function SetupBuilding() {
   );
 
   return (
-    <div className="page full setup-page">
-      <div className="setup-head">
-        <nav className="setup-steps" aria-label="Setup steps">
-          {flow.map((f) => (
-            <button key={f.id} className={`setup-step ${f.state}${f.id === current ? " on" : ""}`} onClick={() => go(f.id)} title={f.id === "locate" ? "Locate the building" : b.steps.find((s) => s.id === f.id)?.title ?? "Review and finish"}>
-              {f.state === "done" ? <CircleCheck size={15} /> : f.state === "open" ? <CircleDot size={15} /> : null}
-              {f.n} {SHORT[f.id]}{f.open ? ` (${f.open})` : ""}
-            </button>
-          ))}
-        </nav>
-        <span className="grow" />
-        <div className="setup-prog" title={`${read} of ${b.steps.length} documents read · ${b.review.open_questions} questions open`}><div className="bar"><i style={{ width: `${share}%` }} /></div>{share}% built</div>
+    <Page full className="setup-page" subtabs={<SubTabs label="Setup steps" aside={<><div className="setup-prog" title={`${read} of ${b.steps.length} documents read · ${b.review.open_questions} questions open`}><div className="bar"><i style={{ width: `${share}%` }} /></div>{share}% built</div>
         <Popover align="right" width={380} trigger={(_, toggle) => <button className="btn sm" onClick={toggle} title="What is missing"><ListChecks size={14} /> Missing · {gaps.length}</button>}>
           {(close) => (
             <div style={{ padding: 6 }}>
@@ -169,8 +161,14 @@ export function SetupBuilding() {
               <button className="pop-item" onClick={() => { close(); confirm(`Remove ${b.name} from the setup?`) && remove.mutate(); }}><Trash2 size={14} /> Remove this building</button>
             </div>
           )}
-        </Popover>
-      </div>
+        </Popover></>}>
+          {flow.map((f) => (
+            <button key={f.id} className={`setup-step ${f.state}${f.id === current ? " on" : ""}`} onClick={() => go(f.id)} title={f.id === "locate" ? "Locate the building" : b.steps.find((s) => s.id === f.id)?.title ?? "Review and finish"}>
+              {f.state === "done" ? <CircleCheck size={15} /> : f.state === "open" ? <CircleDot size={15} /> : null}
+              {f.n} {SHORT[f.id]}{f.open ? ` (${f.open})` : ""}
+            </button>
+          ))}
+        </SubTabs>}>
       <div className={`setup-split ${mode}`}>
         {mode !== "full" && left}
         {mode === "hidden" ? (
@@ -180,7 +178,7 @@ export function SetupBuilding() {
             setSel={setSel} onEvent={onEvent} mode={mode} setMode={putMode} preview={preview} refresh={refresh} />
         )}
       </div>
-    </div>
+    </Page>
   );
 }
 
@@ -729,16 +727,20 @@ function Finish({ b, base, slug, set, onPick, sel }: { b: Building; base: string
   const run = useStages();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
+  const [show, setShow] = useState(false); // the finish animation over the dimmed page (FinishShow)
+  const [made, setMade] = useState<string | null>(null);
   const finish = async () => {
     setBusy(true);
     setFailed(null);
+    setMade(null);
+    setShow(true);
     run.reset();
     try {
       const r = await stream<{ project: string; building: Building }>(`${base}/finish/stream`, {}, run.on);
       set(r.building);
       ["projects", "project", "tree", "review", "documents", "cost"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
-      toast(`${b.name} is a project now.`);
-      nav(`/p/${r.project}/twin`);
+      toast(b.published ? `${b.name}: published again as revision ${r.building.published?.revision ?? ""}.` : `${b.name} is a project now.`);
+      setMade(r.project);
     } catch (e) {
       setFailed((e as Error).message);
       toast(`Could not finish: ${(e as Error).message}`);
@@ -787,6 +789,10 @@ function Finish({ b, base, slug, set, onPick, sel }: { b: Building; base: string
       </div>
       {failed && <div className="note bad"><AlertTriangle size={15} /><span>Finishing stopped: {failed}. Nothing was half written: the graph is written in one transaction. Try again; if it fails again the log says where.</span></div>}
       {(busy || run.stages.length > 0) && <StageList stages={run.stages} live={busy} title="Making the project" />}
+      {show && (
+        <FinishShow name={b.name} plan={run.plan} stages={run.stages} live={busy} failed={failed} project={made}
+          onOpen={() => { setShow(false); if (made) nav(`/p/${made}/twin`); }} onClose={() => setShow(false)} />
+      )}
       {r.open_questions > 0 && <Questions slug={slug} base={base} refresh={refresh} onPick={onPick} first={sel?.id} />}
       {r.waiting > 0 && <Waiting slug={slug} onPick={onPick} refresh={refresh} />}
       <SpotReport slug={slug} />

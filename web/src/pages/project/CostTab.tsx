@@ -12,6 +12,7 @@ import { useAllCosts, useBuildingCost } from "../../costs/Cost";
 import { usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { Page } from "../../shell/PageLayout";
 
 type Call = {
   id: number; at: string; project: string; step: string; step_label: string; job: string; prompt: string | null;
@@ -154,11 +155,11 @@ export function CostTab() {
   const building = project.split("/")[0];
   const { data: c, error, isLoading } = useBuildingCost(project);
   usePublishScreen({ page: "cost", title: "Cost", project });
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !c) return <Loading what="Adding up the call log" />;
   const ex = c;
   return (
-    <div className="page">
+    <Page>
       {!c.calls ? (
         <Empty icon={<Receipt size={28} />} title="No model calls for this building">
           It was built by rules alone, or before the call log existed. Each model call a setup step or the agent makes is added here.
@@ -184,6 +185,6 @@ export function CostTab() {
           <Calls building={building} />
         </div>
       )}
-    </div>
+    </Page>
   );
 }

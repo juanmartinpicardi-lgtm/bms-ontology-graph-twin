@@ -35,3 +35,16 @@ export function AiAvatar({ size = 34, on = true, busy = false, dot = true }: { s
     </span>
   );
 }
+
+/** The voice mark (round 2 item 9): small vertical bars, the audio waveform voice agents use, never a telephone.
+ *  `live`: a call is on, the bars move as a level meter does. */
+export function VoiceBars({ size = 16, live = false }: { size?: number; live?: boolean }) {
+  const bars = [[3, 9, 6], [7.5, 5, 14], [12, 2, 20], [16.5, 6, 12], [21, 9.5, 5]];
+  return (
+    <svg className={`vbars${live ? " live" : ""}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      {bars.map(([x, y, h], i) => (
+        <rect key={i} x={x - 1.1} y={y} width={2.2} height={h} rx={1.1} fill="currentColor" style={{ ["--i" as string]: i }} />
+      ))}
+    </svg>
+  );
+}

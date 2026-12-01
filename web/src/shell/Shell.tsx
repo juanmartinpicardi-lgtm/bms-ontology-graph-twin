@@ -1,7 +1,7 @@
 // The frame around every page, as in the Streamlit app (app/shell.py): the top bar; the menu, which holds only the
 // three areas (an icon rail; the menu button shows their names); the area's title and its pages as tabs (a project's
 // pages are the tabs of its own header, ProjectLayout); the page; and the agent dock in its own column on the right.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Menu, Monitor, Moon, Search, Sun } from "lucide-react";
@@ -13,6 +13,7 @@ import { Popover } from "../ui";
 import { Dock } from "../dock/Dock";
 import { Palette } from "./Palette";
 import { Sparkle } from "./AiMark";
+import { PageFrame } from "./PageLayout";
 
 export function useProjects() {
   return useQuery({ queryKey: ["projects"], queryFn: () => get<{ projects: Project[]; all: string[] }>("/api/projects") });
@@ -61,31 +62,33 @@ function AreaLink({ area, on, to }: { area: Area; on: boolean; to: string }) {
   );
 }
 
-/** Above every page outside a project: the area's title and line, then its pages as folder tabs (Streamlit's
- * area_header). The open project is a tab of Projects too, so it is one click away. */
-function AreaHeader({ area, project, projectName }: { area: Area; project: string | null; projectName?: string }) {
+/** The area's pages as folder tabs (Streamlit's area_header). In Projects the open building is a tab too, so it is
+ * one click away; inside a project that tab is the open one and switches the building (ProjectLayout). */
+export function AreaTabs({ area, project, projectName, projectTab }: {
+  area: Area; project: string | null; projectName?: string; projectTab?: ReactNode;
+}) {
   return (
-    <div className="area-head">
-      <div className="phead">
-        <h1>{area.title}</h1>
-        <span className="meta ellipsis">{area.sub}</span>
-      </div>
-      <nav className="tabs" style={{ marginTop: 6 }} aria-label={`${area.title} pages`}>
-        {area.items.map((it) => (
-          <NavLink key={it.key} to={itemPath(area.key, it)} end={it.key === "projects"} className={({ isActive }) => `tab${isActive ? " active" : ""}`} title={it.hint}>
-            <it.icon size={15} strokeWidth={1.8} />
-            {it.title}
-            {it.later !== undefined && <ExternalLink size={12} className="mute" />}
-          </NavLink>
-        ))}
-        {area.key === "projects" && project && (
-          <NavLink to={`/p/${project}/twin`} className="tab" title="Open this building: its digital twin, then every project page">
-            {projectName ?? project.split("/")[0]}
-          </NavLink>
-        )}
-      </nav>
-    </div>
+    <>
+      {area.items.map((it) => (
+        <NavLink key={it.key} to={itemPath(area.key, it)} end={it.key === "projects"} className={({ isActive }) => `tab${isActive && !projectTab ? " active" : ""}`} title={it.hint}>
+          <it.icon size={15} strokeWidth={1.8} />
+          {it.title}
+          {it.later !== undefined && <ExternalLink size={12} className="mute" />}
+        </NavLink>
+      ))}
+      {area.key === "projects" && (projectTab ?? (project && (
+        <NavLink to={`/p/${project}/twin`} className="tab" title="Open this building: its digital twin, then every project page">
+          {projectName ?? project.split("/")[0]}
+        </NavLink>
+      )))}
+    </>
   );
+}
+
+/** Above every page outside a project: the area's title and line, then its pages as tabs (shell/PageLayout.tsx). */
+function AreaHeader({ area, project, projectName }: { area: Area; project: string | null; projectName?: string }) {
+  return <PageFrame title={area.title} sub={area.sub} label={`${area.title} pages`}
+    tabs={<AreaTabs area={area} project={project} projectName={projectName} />} />;
 }
 
 function ThemeMenu() {

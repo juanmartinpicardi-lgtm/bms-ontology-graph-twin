@@ -18,6 +18,7 @@ import { ProposalsPanel } from "../../dock/ProposalsPanel";
 import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import "../../memory/memory.css";
+import { Page } from "../../shell/PageLayout";
 
 /** A document place from a file and a reference ("M-102 page 2", "row 12"), as the agent cites it. */
 const citeOf = (file: string, ref?: string | null) => {
@@ -109,13 +110,13 @@ export function Review() {
     },
   ], []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Gathering what waits for review" />;
   const n = data.nodes;
   const all = (n.confirmed ?? 0) + (n.proposed ?? 0) + (n.rejected ?? 0);
 
   return (
-    <div className="page full">
+    <Page full>
       <ProposalsPanel project={project} />
       <div className="kpis" style={{ marginBottom: 12 }}>
         <div className="kpi"><small>Waiting</small><b className="num">{data.total.toLocaleString()}</b></div>
@@ -172,7 +173,7 @@ export function Review() {
           <div className="xs mute" style={{ marginTop: 6 }}>Double-click a row to see it in the tree with its provenance.</div>
         </>
       )}
-    </div>
+    </Page>
   );
 }
 

@@ -15,6 +15,7 @@ import { SaveAsRule } from "../../memory/SaveAsRule";
 import { useApp, usePublishScreen } from "../../state";
 import { Confidence, Empty, ErrorNote, Loading, Spinner, fmtWhen } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { Page } from "../../shell/PageLayout";
 
 const STATUS: Record<Sketch["status"], [string, string]> = {
   uploaded: ["", "Not read"],
@@ -112,20 +113,12 @@ export function Sketches() {
     onError: fail("Could not add the sketch"),
   });
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Opening the sketches" />;
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <div className="grow">
-          <h1>Sketches</h1>
-          <p>
-            A hand sketch, single line or riser becomes units and links. Nothing goes into the graph until a person
-            confirms it: each one waits here and in Review, with where on the image it was read.
-          </p>
-        </div>
-      </div>
+    <Page intro={<>A hand sketch, single line or riser becomes units and links. Nothing goes into the graph until a person
+            confirms it: each one waits here and in Review, with where on the image it was read.</>}>
 
       <AddSketch busy={add.isPending} onAdd={(a) => add.mutate(a)} />
 
@@ -155,7 +148,7 @@ export function Sketches() {
           </div>
         </div>
       )}
-    </div>
+    </Page>
   );
 }
 

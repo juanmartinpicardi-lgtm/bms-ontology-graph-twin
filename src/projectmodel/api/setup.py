@@ -37,7 +37,7 @@ from .. import journal
 from ..db.blobs import get_blobs
 from ..db.store import Store
 from ..intake import examples, score as scoring, steps
-from ..intake.publish import project_id as intake_project, publish
+from ..intake.publish import STAGES, project_id as intake_project, publish
 from ..intake.state import Intake, list_intakes
 from ..memory_hooks import asks_for
 from .auth import User, current_user
@@ -363,10 +363,51 @@ def score(slug: str) -> dict:
     return {"answer_key": key, "rows": scoring.score(it, key)}
 
 
-def _publish(slug: str, s: Store, user: User, stage=None) -> dict:
+# What Finish does after the graph is written: real work on the new graph, which also makes the project's first
+# pages open at once. Each is a stage the browser shows as it runs (the finish animation, round 2 item 4).
+AFTER = (("Binding points to the graphics", "each unit's points on its template's anchors"),
+         ("Building the graphics", "the water side, the air side and each floor, drawn from the graph"),
+         ("Setting up the 3D render", "the digital twin's levels, rooms and units, and each unit's 3D model"),
+         ("Preparing the agent", "its view of the new graph, so it answers about this building at once"))
+FINISH_STAGES = (*STAGES, *(t for t, _ in AFTER))
+
+
+def _after_publish(request: Request, s: Store, project: str, stage=None) -> None:
+    from ..graphics.floor import render_floor
+    from ..graphics.system import render_air, render_water
+    from ..intake.steps import Stages
+    from ..projects import site_of
+    from ..twin_view import twin_payload
+    from .deps import graph_tools
+    from .graph import equipment_models
+    from .graphics import _coverage
+    stages = Stages(stage, prefix="after")  # publish's own stages are s1, s2, s3
+    (bind, bind_d), (draw, draw_d), (three, three_d), (agent, agent_d) = AFTER
+    with stages(bind, detail=bind_d) as said:
+        rows = _coverage(request, s, project)[1]
+        said["detail"] = (f"{sum(r.bound for r in rows):,} of {sum(r.points for r in rows):,} points on "
+                          f"{len(rows):,} units bound")
+    with stages(draw, detail=draw_d) as said:
+        twin = twin_payload(s, project, site_of(project).name)
+        made = [render_water(twin), render_air(twin)]
+        if twin.get("source") == "graph":
+            made += [render_floor(twin, lv["id"]) for lv in twin["levels"]]
+        said["detail"] = f"{len(made)} drawings, {sum(len(g.placed) for g in made):,} units placed"
+    with stages(three, detail=three_d) as said:
+        models = equipment_models(s, project)
+        said["detail"] = (f"{len(twin.get('levels') or [])} levels, {len(twin['equip']):,} units in the twin, "
+                          f"{len(models['equipment']):,} with a 3D model")
+    with stages(agent, detail=agent_d):
+        graph_tools(request, s, project)
+
+
+def _publish(slug: str, s: Store, user: User, stage=None, request: Request | None = None) -> dict:
     with _lock(slug):
         it = Intake(slug)
         project = publish(it, s, stage=stage)
+        if request is not None:
+            changed(request)
+            _after_publish(request, s, project, stage)
     journal.record(s, "setup_published", user.email, f"Published {it.name} as {project}", {"slug": slug},
                    project=project, action="published")
     _saved(it)
@@ -382,7 +423,7 @@ def _ready_to_finish(slug: str) -> None:
 @router.post("/{slug}/finish")
 def finish(slug: str, request: Request, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
     _ready_to_finish(slug)
-    out = _publish(slug, s, user)
+    out = _publish(slug, s, user, request=request)
     changed(request)
     return out
 
@@ -390,12 +431,14 @@ def finish(slug: str, request: Request, s: Store = Depends(store), user: User = 
 @router.post("/{slug}/finish/stream")
 def finish_stream(slug: str, request: Request, s: Store = Depends(store), user: User = Depends(current_user)):
     """Finish, with each stage and model call as an event (the React app shows them as they run), then `done` with
-    {project, building}."""
+    {project, building}. First a `plan` event names every stage, so the browser can list them before they run.
+    Finishing a building that was published before writes a new revision of the same project (publish.py)."""
     _ready_to_finish(slug)
 
     def work(emit):
+        emit("plan", {"stages": list(FINISH_STAGES)})  # every stage, before the first starts (the finish animation)
         with _calls_to(emit, slug):
-            out = _publish(slug, s, user, stage=lambda **e: emit("stage", e))
+            out = _publish(slug, s, user, stage=lambda **e: emit("stage", e), request=request)
         changed(request)
         return out
 

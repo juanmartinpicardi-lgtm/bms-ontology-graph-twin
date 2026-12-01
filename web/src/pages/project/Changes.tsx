@@ -12,6 +12,7 @@ import type { ChangeItem, ChangeRevision, ChangesPage, ImpactArea, ImpactEntry }
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner, fmtWhen } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { Page } from "../../shell/PageLayout";
 
 const AREAS: [ImpactArea, string, string][] = [
   ["points", "Point schedule rows", "points"],
@@ -19,7 +20,7 @@ const AREAS: [ImpactArea, string, string][] = [
   ["order", "Controllers and modules to order", "points"],
   ["tests", "System-test scenarios", "plant"],
   ["graphics", "Graphics and 3D", "graphics"],
-  ["outputs", "Outputs", "outputs"],
+  ["outputs", "Deliverables", "outputs"],
 ];
 const OP: Record<string, [string, string]> = {
   added: ["good", "Added"],
@@ -87,22 +88,14 @@ export function Changes() {
     onError: (e) => toast(`Could not save: ${(e as Error).message}`),
   });
 
-  if (page.error) return <div className="page"><ErrorNote error={page.error} /></div>;
+  if (page.error) return <Page><ErrorNote error={page.error} /></Page>;
   if (page.isLoading || !page.data) return <Loading what="Checking the revisions" />;
   const d = page.data;
   const reading = up.isPending || test.isPending;
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <div className="grow">
-          <h2 style={{ fontSize: 18 }}>Changes</h2>
-          <p>
-            Upload a revised document: the app reads it again and lists what it changes in the graph and everything that touches,
-            before anything changes. Nothing moves until you accept.
-          </p>
-        </div>
-      </div>
+    <Page intro={<>Upload a revised document: the app reads it again and lists what it changes in the graph and everything that touches,
+            before anything changes. Nothing moves until you accept.</>}>
 
       {!d.available ? (
         <Empty icon={<GitCompare size={28} />} title="Not for this project">{d.why}</Empty>
@@ -140,7 +133,7 @@ export function Changes() {
           )}
         </>
       )}
-    </div>
+    </Page>
   );
 }
 

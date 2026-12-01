@@ -2,7 +2,7 @@
 // (Overview, Projects, Shared knowledge); each area's pages are a row of tabs at the top of the area, and a project's
 // pages are the tabs of the project header. Pages that have not moved say so (`later`).
 import {
-  Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, CircleCheckBig, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
+  Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
   Network, Orbit, Package, PenTool, Plus, Route, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, Zap, type LucideIcon,
   Receipt,
 } from "lucide-react";
@@ -18,7 +18,6 @@ export const OVERVIEW: Item[] = [
   { key: "architecture", title: "Architecture", icon: Network },
   { key: "ontology", title: "Ontology", icon: Shapes },
   { key: "roadmap", title: "Roadmap", icon: Route },
-  { key: "complete", title: "Complete graph", icon: CircleCheckBig },
   { key: "accuracy", title: "Accuracy", icon: Target, hint: "Per AI job: right on its own against the 85% floor, the auto-accept band, model and cost" },
   { key: "tour", title: "Agent tour", icon: Bot },
 ];
@@ -45,7 +44,7 @@ export const PROJECT_PAGES: Item[] = [
   { key: "documents", title: "Documentation", icon: FolderOpen, hint: "Every document of the project" },
   { key: "cost", title: "Cost", icon: Receipt, hint: "What the models cost: per step, job and model, per 1,000 points, every call, against the other buildings" },
   { key: "changes", title: "Changes", icon: GitCompare, hint: "A revised document: what it changes and what it touches" },
-  { key: "outputs", title: "Outputs", icon: FileOutput, hint: "Every file to ship, in the contractor's format, with what is still unconfirmed" },
+  { key: "outputs", title: "Deliverables", icon: FileOutput, hint: "Every file to ship, in the contractor's format, with what is still unconfirmed" },
   { key: "niagara", title: "Niagara", icon: Server, hint: "A new station from the I/O plan; tags written into a copy of an existing one, only when you confirm" },
   { key: "notes", title: "Notes", icon: StickyNote, hint: "Tribal knowledge on the building, its units and points" },
   { key: "project-tribal", title: "Tribal knowledge", icon: Users, hint: "Notes, rules and an interview for this building" },

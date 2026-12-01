@@ -10,6 +10,7 @@ import { prefs, useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner, fmtBytes, fmtWhen } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { useSource } from "../../viewers/Source";
+import { Page } from "../../shell/PageLayout";
 
 type Doc = { id: string; name: string; category: string; size: number; added: number; origin: "setup" | "library" | "source"; step: string | null; note: string; ext: string; kind: string; editable: boolean };
 type Docs = { documents: Doc[]; categories: string[]; summary: { count: number; bytes: number; by_category: Record<string, number> } };
@@ -64,7 +65,7 @@ export function Documents() {
     return [...m];
   }, [data, q, cats]);
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Listing the documents" />;
   const Actions = ({ d }: { d: Doc }) => (
     <>
@@ -97,8 +98,8 @@ export function Documents() {
   const drop = (files: FileList | null) => files && files.length && add.mutate([...files]);
 
   return (
-    <div
-      className={`page${drag ? " dropping" : ""}`}
+    <Page
+      className={drag ? "dropping" : undefined}
       onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
       onDragLeave={(e) => e.currentTarget === e.target && setDrag(false)}
       onDrop={(e) => { e.preventDefault(); setDrag(false); drop(e.dataTransfer.files); }}
@@ -171,7 +172,7 @@ export function Documents() {
           </section>
         ))}
       </div>
-    </div>
+    </Page>
   );
 }
 

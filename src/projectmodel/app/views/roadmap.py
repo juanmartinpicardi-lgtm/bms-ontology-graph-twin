@@ -1,10 +1,5 @@
-"""Roadmap: docs/plan-workflow-ai.md in plain words for a new user. What the app does, the principles, where AI
-plays (today and next), Brick versus what we add, the harsh reality (the stress test), the work packages, and how
-complete each project is with what to do next.
-
-A scroll-synced story (app/story.py) like How it works and Ontology. Live data: the stages and packages from
-projectmodel/roadmap.py, the stress results from reports/stress_intake.json (scripts/stress_intake.py), and each
-project's completeness from projectmodel/progress.py (the graph standard behind the Complete graph page)."""
+"""Roadmap, high level and in plain words: what the app does, what you can do with it today, how it stays
+trustworthy, and what comes next. Built by overview/roadmap.py, so Streamlit and the React app show the same page."""
 
 import sys
 from pathlib import Path

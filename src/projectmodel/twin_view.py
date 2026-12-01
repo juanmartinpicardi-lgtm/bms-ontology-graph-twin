@@ -26,7 +26,7 @@ from .value_model import describe
 
 APP = Path(__file__).resolve().parent / "app"
 # Inlined in this order; each may import only the ones before it (the page rewrites "./x.js" to the inlined module).
-MODULES = ("data.js", "materials.js", "models.js", "building.js", "site.js", "plan.js", "viewer.js", "main.js")
+MODULES = ("data.js", "materials.js", "models.js", "building.js", "site.js", "env.js", "plan.js", "viewer.js", "main.js")
 ZONE_FLOORS = ("L1", "L2", "L3", "L4")  # the generated building has four office floors
 ROOF = ("AHU", "Exhaust fan", "Cooling tower", "Fan VFD")
 TYPES = {"AHU": "AHU", "Chiller": "Chiller", "Boiler": "Boiler", "Pump": "Pump", "Heat_Exchanger": "Heat exchanger",

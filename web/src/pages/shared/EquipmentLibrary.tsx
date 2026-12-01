@@ -9,6 +9,7 @@ import { get, send } from "../../api/client";
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner } from "../../ui";
 import { Chips, Kpis, Table } from "./Table";
+import { Page } from "../../shell/PageLayout";
 
 type Row = { id: string; kind: string; manufacturer: string; family: string; model_family: string; model_codes: string[];
   status: string; approved_by: string | null; documents: number; points: number; point_list: boolean; protocols: string[];
@@ -35,23 +36,15 @@ export function EquipmentLibrary() {
       words.every((w) => `${r.id} ${r.manufacturer} ${r.family} ${r.model_family} ${r.model_codes.join(" ")}`.toLowerCase().includes(w)));
   }, [data, show, kind, q]);
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Reading the equipment library" />;
   const c = data.counts;
   const open = pick ?? view[0]?.id ?? null;
 
   return (
-    <div className="page fade-in">
-      <div className="page-head">
-        <div className="grow">
-          <h1>Equipment library</h1>
-          <p>
-            What we know about each make and model: its manufacturer's documents, the protocols it speaks and its point
+    <Page className="fade-in" intro={<>What we know about each make and model: its manufacturer's documents, the protocols it speaks and its point
             list, every row with the page it comes from. A machine proposes an entry; a person approves it once, and every
-            later project reuses it.
-          </p>
-        </div>
-      </div>
+            later project reuses it.</>}>
       <div className="card pad" style={{ marginBottom: 16 }}>
         <Kpis items={[
           [c.models, "Model entries"], [c.with_point_list, "With a point list"], [c.waiting, "Waiting for a person"],
@@ -96,7 +89,7 @@ export function EquipmentLibrary() {
           {ctl.error ? <ErrorNote error={ctl.error} /> : <Table rows={ctl.data?.controllers ?? []} rowKey={(r, i) => String(r.id ?? i)} />}
         </div>
       </div>
-    </div>
+    </Page>
   );
 }
 

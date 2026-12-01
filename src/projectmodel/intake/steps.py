@@ -67,24 +67,26 @@ class Stages:
     first), how long it took. The browser lists them live, and the model calls of each stage under it, with their
     cost and time (api/setup.py streams `stage` and `call` events)."""
 
-    def __init__(self, emit=None):
+    def __init__(self, emit=None, prefix: str = "s"):
         self.emit = emit or (lambda **_: None)
         self.n = 0
+        self.prefix = prefix  # stage ids are prefix + n: two Stages in one run need two prefixes
 
     @contextmanager
     def __call__(self, title: str, job: str | None = None, detail: str = ""):
         from ..ai.calls import job_model
         self.n += 1
-        sid, t0 = f"s{self.n}", time.perf_counter()
+        sid, t0 = f"{self.prefix}{self.n}", time.perf_counter()
         by = job_model(job) if job else "rules"
         self.emit(id=sid, title=title, by=by, job=job, detail=detail, state="running")
+        said = {"detail": detail}  # a stage may say what it found when it ends: said["detail"] = "12 drawings"
         try:
-            yield
+            yield said
         except Exception as e:
             self.emit(id=sid, title=title, by=by, job=job, detail=str(e)[:300], state="failed",
                       seconds=round(time.perf_counter() - t0, 2))
             raise
-        self.emit(id=sid, title=title, by=by, job=job, detail=detail, state="done",
+        self.emit(id=sid, title=title, by=by, job=job, detail=said["detail"], state="done",
                   seconds=round(time.perf_counter() - t0, 2))
 
 
