@@ -2,7 +2,7 @@
 // (Overview, Projects, Shared knowledge); each area's pages are a row of tabs at the top of the area, and a project's
 // pages are the tabs of the project header. Pages that have not moved say so (`later`).
 import {
-  Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, CircleCheckBig, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
+  Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
   Network, Orbit, Package, PenTool, Plus, Route, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, Zap, type LucideIcon,
   Receipt,
 } from "lucide-react";
@@ -18,7 +18,6 @@ export const OVERVIEW: Item[] = [
   { key: "architecture", title: "Architecture", icon: Network },
   { key: "ontology", title: "Ontology", icon: Shapes },
   { key: "roadmap", title: "Roadmap", icon: Route },
-  { key: "complete", title: "Complete graph", icon: CircleCheckBig },
   { key: "accuracy", title: "Accuracy", icon: Target, hint: "Per AI job: right on its own against the 85% floor, the auto-accept band, model and cost" },
   { key: "tour", title: "Agent tour", icon: Bot },
 ];

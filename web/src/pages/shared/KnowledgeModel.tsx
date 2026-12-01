@@ -9,6 +9,7 @@ import { useActiveProject } from "../../shell/Shell";
 import { usePublishScreen } from "../../state";
 import { ErrorNote, Loading, Spinner } from "../../ui";
 import { Chips, Kpis, Table, cell } from "./Table";
+import { Page } from "../../shell/PageLayout";
 
 type Summary = { classes: number; equipment: number; points: number; ba: number; templates: number; abbreviations: number; words: number;
   brick_version: string; relations: string[]; ba_relations: string[]; project: string | null; project_label: string | null;
@@ -35,21 +36,13 @@ export function KnowledgeModel() {
   const ex = useQuery({ queryKey: ["km-explore", p, a], enabled: !!p, queryFn: () => get<Explore>(`/api/km/explore?${q({ project: p, accept: a })}`) });
   usePublishScreen({ page: "km", title: "Knowledge model", project: p });
 
-  if (sum.error) return <div className="page"><ErrorNote error={sum.error} /></div>;
+  if (sum.error) return <Page><ErrorNote error={sum.error} /></Page>;
   if (sum.isLoading || !sum.data) return <Loading what="Reading the knowledge model" />;
   const s = sum.data;
   const d = ex.data;
   return (
-    <div className="page fade-in">
-      <div className="page-head">
-        <div className="grow">
-          <h1>Knowledge model</h1>
-          <p>
-            Shared by every project. Edit it in <code>{s.edit_in}</code> and run the mapper again; this page is read-only.
-            {p ? <> Measured against <b>{s.project_label}</b>{s.ground_truth ? " with ground truth" : " (no ground truth)"}.</> : " No mapped projects yet, so only the model itself is shown."}
-          </p>
-        </div>
-        <div className="row" style={{ gap: 8 }}>
+    <Page className="fade-in" intro={<>Shared by every project. Edit it in <code>{s.edit_in}</code> and run the mapper again; this page is read-only.
+            {p ? <> Measured against <b>{s.project_label}</b>{s.ground_truth ? " with ground truth" : " (no ground truth)"}.</> : " No mapped projects yet, so only the model itself is shown."}</>} actions={<><div className="row" style={{ gap: 8 }}>
           {s.projects.length > 1 && (
             <select className="input" value={p ?? ""} onChange={(e) => setProject(e.target.value)} title="The project the model is measured against">
               {s.projects.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
@@ -60,8 +53,7 @@ export function KnowledgeModel() {
             <input className="input" type="number" min={0} max={1} step={0.05} value={a} style={{ width: 70 }}
               onChange={(e) => setAccept(Math.min(1, Math.max(0, Number(e.target.value))))} />
           </label>
-        </div>
-      </div>
+        </div></>}>
 
       <div className="card pad" style={{ marginBottom: 16 }}>
         <Kpis items={[
@@ -126,7 +118,7 @@ export function KnowledgeModel() {
           )}
         </>
       )}
-    </div>
+    </Page>
   );
 }
 

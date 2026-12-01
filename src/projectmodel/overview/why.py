@@ -113,7 +113,7 @@ def build(store, km) -> Page:
         Section("What you can build", "widgets", "One graph, many applications.",
                 p("Once software knows what each point means and what it affects, the same applications run on every "
                   "building."),
-                USES, [Go("What a complete graph is", "views/complete_graph.py")]),
+                USES),
         Section("Why it compounds", "trending_up", "Every building makes the next one easier.",
                 p("Rules and templates give every point and equipment a best guess. Each site's naming habits become "
                   "conventions for that contractor or customer.",

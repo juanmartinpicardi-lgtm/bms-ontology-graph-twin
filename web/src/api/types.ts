@@ -31,6 +31,8 @@ export interface Project {
   numbers: Numbers;
   completeness?: { key: string; title: string; icon: string; share: number; sub: string; tone: string }[];
   inputs?: string[];
+  /** The guided setup it was published from, while that setup is kept: open it to read more and publish again. */
+  setup?: { slug: string; name: string; revision: number | null; published_at: number | null } | null;
 }
 
 export interface TreeItem {

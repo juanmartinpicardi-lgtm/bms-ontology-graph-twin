@@ -66,8 +66,9 @@ PAGES = [
     ("Overview", "Architecture", "The components and how data moves between them."),
     ("Overview", "Ontology", "The Brick classes and relations used, and our extension."),
     ("Overview", "Roadmap", "Each workflow stage: what rules, models and people do today and next; work packages."),
-    ("Overview", "Complete graph", "What a complete graph of a building must hold, and how each project scores."),
-    ("Overview", "Agent tour", "Recorded agent walks on Alpha: root cause, functional test, impact, tribal knowledge."),
+    ("Overview", "Accuracy", "Per AI job: what the machine gets right on its own, the auto-accept band, model and cost."),
+    ("Overview", "Agent tour", "What voice commands can do, with worked examples; recorded agent walks on Alpha: root "
+                               "cause, functional test, impact, tribal knowledge."),
     ("Projects", "All projects", "Every building with its counts; open one."),
     ("Projects", "Add a building", "The guided setup: start from your own documents or one of three example "
                                    "projects, then read plans, schedules, sequences, submittal, BMS export, review."),

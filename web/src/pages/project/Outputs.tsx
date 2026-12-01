@@ -12,6 +12,7 @@ import type { OutputCard, OutputProfile, OutputsPage, ProfilePreview } from "../
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner, fmtBytes, fmtWhen } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { Page } from "../../shell/PageLayout";
 
 const STATUS: Record<string, [string, string]> = {
   fresh: ["good", "Up to date"],
@@ -76,23 +77,15 @@ export function Outputs() {
     return [...m].sort((a, b) => GROUPS.indexOf(a[0]) - GROUPS.indexOf(b[0]));
   }, [data]);
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Checking the outputs" />;
   const c = data.counts;
   const busy = rebuild.isPending || build.isPending;
   const unbuilt = c.not_built + c.failed;
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <div className="grow">
-          <h2 style={{ fontSize: 18 }}>Outputs</h2>
-          <p>
-            Every file a contractor ships or a tool imports, rebuilt from the graph in {data.profile.name === "Neutral" ? "a neutral format" : <b>{data.profile.name}</b>}'s format.
-            Anything not yet confirmed is marked inside each file.
-          </p>
-        </div>
-        <label className="row small" style={{ gap: 6, cursor: "pointer" }} title="Rebuild stale outputs as soon as this page sees them">
+    <Page intro={<>Every file a contractor ships or a tool imports, rebuilt from the graph in {data.profile.name === "Neutral" ? "a neutral format" : <b>{data.profile.name}</b>}'s format.
+            Anything not yet confirmed is marked inside each file.</>} actions={<><label className="row small" style={{ gap: 6, cursor: "pointer" }} title="Rebuild stale outputs as soon as this page sees them">
           <input type="checkbox" checked={data.settings.auto_rebuild} disabled={settings.isPending}
             onChange={(e) => settings.mutate({ auto_rebuild: e.target.checked })} />
           Rebuild automatically
@@ -104,8 +97,7 @@ export function Outputs() {
         )}
         <button className={`btn sm${c.stale ? " primary" : ""}`} disabled={busy || !c.stale} onClick={() => rebuild.mutate(true)}>
           {rebuild.isPending ? <Spinner size={14} /> : <RefreshCw size={14} />} Rebuild stale{c.stale ? ` (${c.stale})` : ""}
-        </button>
-      </div>
+        </button></>}>
 
       <div className="kpis card pad" style={{ marginBottom: 14 }}>
         <div className="kpi"><b>{c.fresh}</b><span>up to date</span></div>
@@ -130,7 +122,7 @@ export function Outputs() {
           </section>
         ))}
       </div>
-    </div>
+    </Page>
   );
 }
 

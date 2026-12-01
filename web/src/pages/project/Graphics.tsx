@@ -16,6 +16,7 @@ import { Empty, ErrorNote, Loading } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { SourceLink, hasDoc } from "../../viewers/Source";
 import { ProvBadges, ProvLine, type ProvLike } from "./Prov";
+import { Page } from "../../shell/PageLayout";
 
 type Unit = {
   id: string; label: string; class: string; template: string | null; points: number; bound: number; status: string;
@@ -50,11 +51,11 @@ export function Graphics() {
   const { data, error, isLoading } = useQuery({ queryKey: ["graphics", project], queryFn: () => get<Coverage>(`${pp(project)}/graphics`) });
   usePublishScreen({ page: "graphics", title: "Graphics", project, view: { tab } });
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Rendering every equipment graphic" />;
   if (!data.types.length) return <Empty icon={<Gauge size={28} />} title="This project has no equipment yet" />;
   return (
-    <div className="page">
+    <Page>
       <div className="row" style={{ marginBottom: 14, gap: 12 }}>
         <div className="seg">
           {TABS.map(([k, t]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => set("tab", k)}>{t}</button>)}
@@ -77,7 +78,7 @@ export function Graphics() {
           <DrawingCard project={project} kind="system" choices={[["water", "Water side"], ["air", "Air side"]]} param="sys" params={params} set={set} />
         </>
       )}
-    </div>
+    </Page>
   );
 }
 

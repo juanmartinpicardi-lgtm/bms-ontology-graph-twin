@@ -53,14 +53,14 @@ PAGES = {
     # the app
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
     "how": "How it works", "architecture": "Architecture", "ontology": "Ontology", "roadmap": "Roadmap",
-    "complete": "Complete graph", "tour": "Agent tour", "km": "Knowledge model", "tribal": "Shared tribal knowledge",
+    "tour": "Agent tour: worked examples of voice commands, and the agent answering real questions on Alpha", "km": "Knowledge model", "tribal": "Shared tribal knowledge",
     "equipment-library": "Equipment library: OEM equipment and their point lists; approve or reject a proposed entry",
     "accuracy": "Accuracy: per AI job, what the machine gets right against the 85% floor, the auto-accept band, the "
                 "model and its cost",
     "memory": "Memory: what applies here and what this project taught (the app-wide page when no project is open)",
     "all-memory": "Memory for every project: what the app learned from your work",
     # the menu's three areas (web/src/nav.ts AREAS): each opens its first page, its other pages are tabs
-    "overview": "Overview: the idea, why, how, architecture, ontology, roadmap, complete graph, agent tour",
+    "overview": "Overview: the idea, why, how, architecture, ontology, roadmap, accuracy, agent tour",
     "shared": "Shared knowledge: knowledge model, tribal knowledge, equipment library, memory",
 }  # the menu's pages (web/src/nav.ts); the coverage test keeps the two in step
 PRESETS = ["hero", "front", "top", "side", "back", "iso", "fit", "air", "water", "reset"]
@@ -300,7 +300,6 @@ COVERAGE = {
     "architecture: open the page": ("navigate", {"page": "architecture"}),
     "ontology: open the page": ("navigate", {"page": "ontology"}),
     "roadmap: open the page": ("navigate", {"page": "roadmap"}),
-    "complete: open the page": ("navigate", {"page": "complete"}),
     "tour: open the page": ("navigate", {"page": "tour"}),
     "km: open the page": ("navigate", {"page": "km"}),
     "tribal: open the page": ("navigate", {"page": "tribal"}),
@@ -309,7 +308,6 @@ COVERAGE = {
     "accuracy: open the page": ("navigate", {"page": "accuracy"}),
     "overview: a link inside a page": ("navigate", {"page": "<key>"}),
     "tour: use case chips": ("navigate", {"page": "tour", "filter": "Impact before maintenance"}),
-    "complete: SHACL project and facts chips": ("navigate", {"page": "complete", "filter": "Troop D"}),
     "km: tabs (classes, templates, unknown words, relations, missing, conventions)":
         ("navigate", {"page": "km", "filter": "Templates"}),
     "km: find a class": ("navigate", {"page": "km", "search": "VAV"}),

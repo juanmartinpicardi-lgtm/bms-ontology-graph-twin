@@ -11,6 +11,7 @@ import { memoryKeys } from "./api";
 import { ScopeGroups, WhyBox } from "./Entry";
 import { Activity, Pending, Teach, useItems } from "./MemoryPage";
 import "./memory.css";
+import { Page } from "../shell/PageLayout";
 
 export function ProjectMemory() {
   const project = useProjectId();
@@ -30,7 +31,7 @@ export function ProjectMemory() {
   const scopes = data?.items ? [...new Set(data.items.map((i) => i.scope))] : [];
   const site = `site/${project.split("/")[0]}`;
   return (
-    <div className="page">
+    <Page>
       <WhyBox why={data?.why} how={data?.how} />
       {error && <ErrorNote error={error} />}
       {isLoading && <Loading what="Reading what applies here" />}
@@ -70,6 +71,6 @@ export function ProjectMemory() {
           </section>
         </>
       )}
-    </div>
+    </Page>
   );
 }

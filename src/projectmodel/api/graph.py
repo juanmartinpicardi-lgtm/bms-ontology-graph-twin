@@ -92,7 +92,23 @@ def project(site: str, input: str, s: Store = Depends(store)) -> dict:
     card["completeness"] = [{"key": c.key, "title": c.title, "icon": c.icon, "share": round(c.share, 4),
                              "sub": c.sub, "tone": c.tone} for c in completeness(s, p, payload)]
     card["inputs"] = [x for x in list_projects(s) if x.split("/")[0] == site]
+    card["setup"] = setup_of(p)
     return card
+
+
+def setup_of(project: str) -> dict | None:
+    """The guided setup a project was published from, while it is still in the setup: the way back into the build
+    phase, with every document, answer and rule loaded, to read more and publish a new revision."""
+    from ..intake.publish import INPUT
+    from ..intake.state import Intake
+    site, _, inp = project.partition("/")
+    if inp != INPUT:
+        return None
+    it = Intake(site)
+    if not it.s:
+        return None
+    pub = it.s.get("published") or {}
+    return {"slug": site, "name": it.name, "revision": pub.get("revision"), "published_at": pub.get("at")}
 
 
 @router.delete("/{site}")

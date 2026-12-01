@@ -367,7 +367,7 @@ class Page:
 # names (query "project"), else on the project open in the app ("{project}", filled in by the React page).
 ROUTES = {
     "views/pitch.py": "/idea", "views/why.py": "/why", "views/how.py": "/how", "views/architecture.py": "/architecture",
-    "views/ontology.py": "/ontology", "views/roadmap.py": "/roadmap", "views/complete_graph.py": "/complete",
+    "views/ontology.py": "/ontology", "views/roadmap.py": "/roadmap",
     "views/agent_tour.py": "/tour", "views/projects.py": "/projects", "views/add_building.py": "/setup",
     "views/knowledge_model.py": "/km", "views/tribal.py": "/tribal", "views/equipment_library.py": "/equipment-library",
     "views/digital_twin.py": "twin", "views/location.py": "location", "tree_app.py": "tree",

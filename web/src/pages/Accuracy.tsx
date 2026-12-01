@@ -9,6 +9,7 @@ import { get } from "../api/client";
 import { usePublishScreen } from "../state";
 import { Empty, ErrorNote, Loading } from "../ui";
 import { Chips, Kpis, Table } from "./shared/Table";
+import { Page } from "../shell/PageLayout";
 
 type Job = {
   job: string; title: string; metric: string; sets: string[]; best: string; machine_pct: number | null;
@@ -128,22 +129,14 @@ export function Accuracy() {
   usePublishScreen({ page: "accuracy", title: "Accuracy" });
   const { data, error, isLoading } = useQuery({ queryKey: ["accuracy"], queryFn: () => get<AccuracyData>("/api/accuracy") });
   const [show, setShow] = useState<"all" | "below">("all");
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Reading the accuracy report" />;
   const below = data.jobs.filter((j) => j.below_floor);
   const jobs = show === "below" ? below : data.jobs;
   return (
-    <div className="page fade-in">
-      <div className="page-head">
-        <div className="grow">
-          <h1>Accuracy</h1>
-          <p>
-            Per AI job: what the machine gets right on its own against the dev sets' answer keys (floor {data.floor_pct}%, aim
+    <Page className="fade-in" intro={<>Per AI job: what the machine gets right on its own against the dev sets' answer keys (floor {data.floor_pct}%, aim
             100%), and the auto-accept band, the facts confirmed with no person (target {data.auto_target_pct}% right).
-            Everything else goes to a person, so nothing unconfirmed ships unmarked.
-          </p>
-        </div>
-      </div>
+            Everything else goes to a person, so nothing unconfirmed ships unmarked.</>}>
       <div className="card pad" style={{ marginBottom: 16 }}>
         <Kpis items={[
           [data.jobs.length, "Jobs measured"],
@@ -170,6 +163,6 @@ export function Accuracy() {
       <p className="xs mute" style={{ marginTop: 12 }}>
         From <code>{data.file}</code>, read as is{data.baseline && <> (baseline {data.baseline})</>}. It is written by <code>{data.command}</code>.
       </p>
-    </div>
+    </Page>
   );
 }

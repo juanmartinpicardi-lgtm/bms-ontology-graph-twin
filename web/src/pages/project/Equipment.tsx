@@ -13,6 +13,7 @@ import { setLastUnit, unitViewerSrc } from "../../viewer3d/pool";
 import { useProjectId } from "./ProjectLayout";
 import { ModelCardView } from "../../library/ModelCard"; // D2: the unit's model card, or "representative"
 import { SourceLink } from "../../viewers/Source";
+import { Page } from "../../shell/PageLayout";
 
 type Eq = { id: string; label: string; type: string; type_label: string; points: number; fed_by: { id: string; label: string }[] };
 const SCENARIOS: Record<string, string> = { normal: "Normal day", hot: "Hot afternoon", stuck: "Stuck reheat valve", chw_warm: "Chilled water running warm" };
@@ -56,14 +57,14 @@ export function Equipment() {
   // A deep link names the unit: its viewer starts loading at once, in parallel with the list (the slow part of
   // opening this page was the list first, then the viewer).
   const viewId = current?.id ?? (isLoading ? asked : null);
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading && !asked) return <Loading what="Finding the equipment with a 3D model" />;
   if (!isLoading && !data?.equipment.length) return <Empty icon={<Box size={28} />} title="No equipment with a 3D model yet" />;
   const idx = current ? list.findIndex((e) => e.id === current.id) : -1;
   const total = data?.equipment.length ?? 0;
 
   return (
-    <div className="page full" style={{ flexDirection: "row", gap: 14 }}>
+    <Page full style={{ flexDirection: "row", gap: 14 }}>
       <div className="card" style={{ width: 290, flex: "none", display: "flex", flexDirection: "column", minHeight: 0 }}>
         <div style={{ padding: 12, borderBottom: "1px solid var(--line)" }} className="col">
           <div className="input-icon">
@@ -125,6 +126,6 @@ export function Equipment() {
           />
         )}
       </div>
-    </div>
+    </Page>
   );
 }

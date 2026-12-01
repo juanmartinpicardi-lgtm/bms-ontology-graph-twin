@@ -12,6 +12,7 @@ import { useSetRecording } from "./Consent";
 import { ScopeGroups, WhyBox, scopeLabel } from "./Entry";
 import { AskLine } from "./SaveAsRule";
 import "./memory.css";
+import { Page } from "../shell/PageLayout";
 
 const TABS = [
   ["rules", "Rules"],
@@ -55,13 +56,7 @@ export function MemoryPage() {
   const counts: Partial<Record<Tab, number>> = { rules: count("rule"), remembered: count("remembered"), pending: pending.data?.pending.length };
 
   return (
-    <div className="page">
-      <div className="page-head">
-        <div className="grow">
-          <h1>Memory</h1>
-          <p>What the app learned from people's work and from tribal knowledge, for every project.</p>
-        </div>
-      </div>
+    <Page intro={<>What the app learned from people's work and from tribal knowledge, for every project.</>}>
       <WhyBox why={data?.why} how={data?.how} />
       <nav className="tabs" style={{ padding: 0, marginBottom: 16 }}>
         {TABS.map(([k, label]) => (
@@ -90,7 +85,7 @@ export function MemoryPage() {
       {tab === "pending" && <Pending />}
       {tab === "activity" && <Activity />}
       {tab === "journal" && <Journal highlight={eid} />}
-    </div>
+    </Page>
   );
 }
 

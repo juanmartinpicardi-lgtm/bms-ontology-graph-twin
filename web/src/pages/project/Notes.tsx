@@ -14,6 +14,7 @@ import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import { useProjectId } from "./ProjectLayout";
 import { ProvBadges, ProvLine, type ProvLike } from "./Prov";
+import { Page } from "../../shell/PageLayout";
 
 type Note = {
   id: number; target_kind: "node" | "edge" | "project"; target_id: string; target_label: string; topic: string; body: string; author: string;
@@ -59,11 +60,11 @@ export function Notes() {
       && (!author || n.author === author) && (!s || `${n.body} ${n.target_label} ${n.author}`.toLowerCase().includes(s)));
   }, [data, topics, statuses, author, q]);
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Reading the notes" />;
   const flip = (list: string[], set: (v: string[]) => void, v: string) => set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   return (
-    <div className="page">
+    <Page>
       <div className="small mute" style={{ marginBottom: 12 }}>Tribal knowledge: context about the building, never graph facts. A note does not change a class or a score.</div>
       <div className="row wrap" style={{ gap: 8, marginBottom: 10 }}>
         <div className="input-icon" style={{ width: 260 }}>
@@ -136,7 +137,7 @@ export function Notes() {
           </table>
         </section>
       )}
-    </div>
+    </Page>
   );
 }
 

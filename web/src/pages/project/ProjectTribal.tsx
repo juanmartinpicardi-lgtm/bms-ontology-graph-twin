@@ -11,6 +11,7 @@ import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner, fmtWhen } from "../../ui";
 import { Kpis, Table } from "../shared/Table";
 import { useProjectId } from "./ProjectLayout";
+import { Page } from "../../shell/PageLayout";
 
 type Note = { id: number; topic: string; body: string; author: string; source: string; updated_at: string; target_label: string | null };
 type Data = { project: string; label: string; notes: Note[]; notes_closed: number; topics: [string, number][];
@@ -23,18 +24,12 @@ export function ProjectTribal() {
   const project = useProjectId();
   usePublishScreen({ page: "project-tribal", title: "Tribal knowledge", project });
   const { data, error, isLoading } = useQuery({ queryKey: ["project-tribal", project], queryFn: () => get<Data>(`${pp(project)}/tribal`) });
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Reading this building's tribal knowledge" />;
   const taught = data.taught.length;
   return (
-    <div className="page fade-in">
-      <div className="page-head">
-        <div className="grow">
-          <h2 style={{ fontSize: 18 }}>Tribal knowledge</h2>
-          <p>What engineers, operators and contractors know about this building that no document says. Notes travel with the graph as
-            context; conventions and rules change how the names are read.</p>
-        </div>
-      </div>
+    <Page className="fade-in" intro={<>What engineers, operators and contractors know about this building that no document says. Notes travel with the graph as
+            context; conventions and rules change how the names are read.</>}>
       <div className="card pad" style={{ marginBottom: 16 }}>
         <Kpis items={[
           [data.notes.length, `Notes${data.notes_closed ? ` (${data.notes_closed} resolved or superseded)` : ""}`],
@@ -92,7 +87,7 @@ export function ProjectTribal() {
       </div>
 
       <InterviewCard project={project} questions={data.questions} />
-    </div>
+    </Page>
   );
 }
 

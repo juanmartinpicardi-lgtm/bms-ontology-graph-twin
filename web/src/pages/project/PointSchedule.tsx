@@ -16,6 +16,7 @@ import { UsedRules } from "../../memory/UsedRules";
 import { useApp, usePublishScreen } from "../../state";
 import { Confidence, Empty, ErrorNote, Loading, Method, Popover, Spinner } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { Page } from "../../shell/PageLayout";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -109,11 +110,11 @@ export function PointSchedule() {
     call.mutate({ path: "edit", body: { id: e.data.id, field, value: e.newValue }, said: () => `Saved: ${e.data!.unit} ${field} → ${e.newValue}` });
   };
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Opening the point schedule" />;
   if (!doc) {
     return (
-      <div className="page">
+      <Page>
         <Empty icon={<Sparkles size={28} />} title="No point schedule yet">
           <div className="col" style={{ gap: 10, alignItems: "center" }}>
             <span>Build it from the plans, schedules and sequences (an estimate, before any submittal), or from the submittal's point list and the BMS export (as built).</span>
@@ -124,7 +125,7 @@ export function PointSchedule() {
             {build.isPending && <span className="small mute">Reading the documents and asking the models what the rules leave; this can take a minute.</span>}
           </div>
         </Empty>
-      </div>
+      </Page>
     );
   }
 
@@ -133,7 +134,7 @@ export function PointSchedule() {
   const ids = picked.map((p) => p.id);
   const suggPicked = picked.filter((p) => p.status === "suggested").length;
   return (
-    <div className="page full" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 320px", gap: 14 }}>
+    <Page full style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) 320px", gap: 14 }}>
       <div className="col" style={{ minWidth: 0, minHeight: 0 }}>
         <div className="kpis" style={{ marginBottom: 10 }}>
           <div className="kpi"><small>Points</small><b className="num">{s.points.toLocaleString()}</b></div>
@@ -198,7 +199,7 @@ export function PointSchedule() {
         onContractor={(contractor) => call.mutate({ path: "contractor", body: { contractor }, said: () => `Contractor: ${contractor}` })}
         onRebuild={() => build.mutate({ mode: doc.mode, use_ai: doc.mode === "estimate" })}
         base={base} />
-    </div>
+    </Page>
   );
 }
 

@@ -11,6 +11,7 @@ import { ErrorNote, Loading, Spinner, StatusBadge, Method } from "../../ui";
 import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import { useProjectId } from "./ProjectLayout";
+import { Page } from "../../shell/PageLayout";
 
 type MapRef = { kind: "google" | "openstreetmap"; url: string } | null;
 type Place = { address: string; lat: number; lng: number; provider: string; place_id: string; components: Record<string, string>; kind: string; query: string; map?: MapRef };
@@ -49,7 +50,7 @@ export function Location() {
   });
   usePublishScreen({ page: "location", title: "Location", project, focus: data?.saved ? { kind: "site", id: data.site, label: data.saved.address } : null });
 
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Finding the building" />;
   const s = data.saved;
   const parts = s?.components ?? {};
@@ -61,7 +62,7 @@ export function Location() {
     ["Found as", s.kind], ["Place id", s.place_id], ["Searched for", s.query],
   ] : [];
   return (
-    <div className="page" style={{ display: "grid", gridTemplateColumns: "minmax(320px, 2fr) minmax(0, 3fr)", gap: 14, maxWidth: "none" }}>
+    <Page style={{ display: "grid", gridTemplateColumns: "minmax(320px, 2fr) minmax(0, 3fr)", gap: 14, maxWidth: "none" }}>
       <div className="col" style={{ gap: 14, minWidth: 0 }}>
         <section className="card pad">
           <div className="panel-title" style={{ marginBottom: 8 }}>Where it is</div>
@@ -121,6 +122,6 @@ export function Location() {
           <div className="empty"><MapPin size={28} /><span>The map appears once the building is found.</span></div>
         )}
       </section>
-    </div>
+    </Page>
   );
 }

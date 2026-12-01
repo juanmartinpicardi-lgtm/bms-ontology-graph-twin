@@ -3,19 +3,20 @@ import { useParams } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import { ALL_LATER, STREAMLIT } from "../nav";
 import { usePublishScreen } from "../state";
+import { Page } from "../shell/PageLayout";
 
 export function Later() {
   const { page, site, input } = useParams();
   const item = ALL_LATER.find((i) => i.key === page);
   const project = site && input ? `${site}/${input}` : null;
   usePublishScreen({ page: item?.later ?? "", title: item?.title ?? "Page", project });
-  if (!item) return <div className="page"><div className="note">No such page.</div></div>;
+  if (!item) return <Page><div className="note">No such page.</div></Page>;
   const href = `${STREAMLIT}/${item.later}${project ? `?project=${encodeURIComponent(project)}` : ""}`;
   const Icon = item.icon;
   return (
-    <div className="page fade-in">
-      <div className="card pad" style={{ maxWidth: 560, margin: "8vh auto", textAlign: "center", padding: "40px 32px" }}>
-        <div style={{ width: 48, height: 48, borderRadius: "var(--r)", background: "var(--surface-3)", display: "grid", placeItems: "center", margin: "0 auto 16px" }}>
+    <Page className="fade-in">
+      <div className="card pad" style={{ padding: "24px 24px" }}>
+        <div style={{ width: 48, height: 48, borderRadius: "var(--r)", background: "var(--surface-3)", display: "grid", placeItems: "center", marginBottom: 16 }}>
           <Icon size={22} color="var(--mute)" />
         </div>
         <h2>{item.title}</h2>
@@ -27,6 +28,6 @@ export function Later() {
           Open in the current app <ArrowUpRight size={15} />
         </a>
       </div>
-    </div>
+    </Page>
   );
 }

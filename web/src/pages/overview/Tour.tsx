@@ -8,6 +8,7 @@ import { get } from "../../api/client";
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, ViewerFrame } from "../../ui";
 import { Chips } from "../shared/Table";
+import { Page } from "../../shell/PageLayout";
 
 type TourData = { project: string; project_label: string; mapped: boolean; map_command: string;
   cases: { key: string; label: string; caption: string }[] };
@@ -19,18 +20,18 @@ export function Tour() {
   const key = sp.get("case") ?? "root";
   const c = data?.cases.find((x) => x.key === key) ?? data?.cases[0];
   usePublishScreen({ page: "tour", title: `Agent tour${c ? ` · ${c.label}` : ""}` });
-  if (error) return <div className="page"><ErrorNote error={error} /></div>;
+  if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data || !c) return <Loading what="Reading the tours" />;
   if (!data.mapped)
     return (
-      <div className="page">
+      <Page>
         <Empty icon={<Bot size={22} />} title={`The tours run on ${data.project_label}`}>
           It is not mapped yet. Run <code>{data.map_command}</code>.
         </Empty>
-      </div>
+      </Page>
     );
   return (
-    <div className="page full fade-in">
+    <Page full className="fade-in">
       <div className="row wrap" style={{ gap: 12, marginBottom: 10 }}>
         <Chips value={c.key} onChange={(k) => setSp({ case: k }, { replace: true })}
           options={data.cases.map((x) => [x.key, x.label] as [string, string])} />
@@ -39,6 +40,6 @@ export function Tour() {
       <p className="xs mute" style={{ marginTop: 8 }}>
         {c.key === "root" ? c.caption : `Scripted agent over the knowledge graph of Project Haystack site Alpha (names and folders only). ${c.caption}`}
       </p>
-    </div>
+    </Page>
   );
 }
