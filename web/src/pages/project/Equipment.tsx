@@ -93,11 +93,11 @@ export function Equipment() {
       </div>
 
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
-        <div className="row" style={{ minHeight: 32 }}>
+        <div className="row wrap" style={{ minHeight: 32, rowGap: 6 }}>
           <button className="btn icon sm" onClick={() => step(-1)} title="Previous (↑ or K)"><ChevronLeft size={15} /></button>
           <button className="btn icon sm" onClick={() => step(1)} title="Next (↓ or J)"><ChevronRight size={15} /></button>
           <b>{current?.label ?? ""}</b>
-          <span className="mute small">{isLoading ? "" : idx >= 0 ? `${idx + 1} of ${list.length}` : "not in the filtered list"}</span>
+          <span className="mute small nowrap">{isLoading ? "" : idx >= 0 ? `${idx + 1} of ${list.length}` : "not in the filtered list"}</span>
           {current?.fed_by.slice(0, 2).map((f) => (
             byId.has(f.id)
               ? <button key={f.id} className="btn ghost sm" onClick={() => go(f.id)} title={`${current.label} is fed by ${f.label}`}><ArrowUp size={13} /> {f.label}</button>
@@ -105,7 +105,7 @@ export function Equipment() {
           ))}
           <span className="grow" />
           {current && <SourceLink refId={current.id} label="Where it was read" />}
-          <select className="input" style={{ width: 210, height: 28 }} value={scenario} title="Simulated values: the scenario keeps running as you move between equipment"
+          <select className="input" style={{ width: "auto", minWidth: 140, maxWidth: 210, height: 28 }} value={scenario} title="Simulated values: the scenario keeps running as you move between equipment"
             onChange={(e) => setParams((p) => { e.target.value === "normal" ? p.delete("scenario") : p.set("scenario", e.target.value); return p; }, { replace: true })}>
             {Object.entries(SCENARIOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>

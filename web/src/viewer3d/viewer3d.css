@@ -1,8 +1,9 @@
 /* The 3D viewers in the shell (Viewer3D.tsx): the frame full size, the shell's controls floating over it on glass. */
 .v3d {
   position: relative;
-  flex: 1;
-  min-height: 460px;
+  /* takes the height left in its column and no more, so the view and its toolbars stay inside the window (item 10) */
+  flex: 1 1 0;
+  min-height: 320px;
   border-radius: var(--r-lg);
   overflow: hidden;
   border: 1px solid var(--line-strong);

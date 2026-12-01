@@ -28,7 +28,15 @@ export const PLANT_VIEWS: ViewPreset[] = [
   { key: "water", label: "Water side" },
 ];
 const SPEEDS = [0.5, 1, 4, 16];
-const QUALITY = ["auto", "ultra", "high", "medium", "low"];
+// The render quality levels (equipment3d/core.js QUALITY), each with what it means, for the picker's tooltip (item 11).
+const QUALITY: [string, string][] = [
+  ["auto", "starts at high and steps down while the view drops under 55 fps, so it holds 60"],
+  ["ultra", "screen resolution, ambient occlusion (soft shading where parts meet), glow and soft shadows: the heaviest"],
+  ["high", "screen resolution, smooth edges (4x multisampling), glow and soft shadows: the default"],
+  ["medium", "up to 1.5x resolution, smooth edges and shadows, no glow"],
+  ["low", "1x resolution, no shadows or glow: for a slow machine"],
+];
+const QUALITY_TIP = `Render quality\n${QUALITY.map(([k, v]) => `${k}: ${v}`).join("\n")}`;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 
 export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, onOpenEquipment, toolbar, variant, keep }: {
@@ -78,6 +86,26 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
     },
   });
   useEffect(() => { setPoint(null); }, [url]);
+  // Tell the view how much of it the bars cover (top bar, mode bar), so its camera presets frame the model in the
+  // band between them at any size (item 10). Sent again whenever the box or the bars change size.
+  const box = useRef<HTMLDivElement>(null);
+  const bars = ch.ready && !!ch.state;
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !bars) return;
+    const send = () => {
+      const r = el.getBoundingClientRect();
+      const top = el.querySelector(".v3d-top")?.getBoundingClientRect();
+      const modes = [...el.querySelectorAll(".v3d-modes, .v3d-scen")].map((m) => m.getBoundingClientRect().top);
+      const inset = { pm: "inset", top: top ? Math.round(top.bottom - r.top) : 0, bottom: modes.length ? Math.round(r.bottom - Math.min(...modes)) : 0 };
+      frame.current?.contentWindow?.postMessage(inset, "*");
+    };
+    const ro = new ResizeObserver(send);
+    ro.observe(el);
+    el.querySelectorAll(".v3d-top, .v3d-modes, .v3d-scen").forEach((m) => ro.observe(m));
+    send();
+    return () => ro.disconnect();
+  }, [bars, url]);
   const s = ch.state;
   // what the agent sees of the view (Screen.view)
   const summary = s && JSON.stringify({ viewer: ch.viewer, view: s.view, xray: s.xray, explode: s.explode, section: s.section.on ? s.section : false,
@@ -85,7 +113,7 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
   useEffect(() => { if (summary) patchScreen({ view: JSON.parse(summary) }); }, [summary, patchScreen]);
 
   return (
-    <div className={`v3d${variant ? " v3d-" + variant : ""}`}>
+    <div ref={box} className={`v3d${variant ? " v3d-" + variant : ""}`}>
       <div ref={host} className="v3d-frame" />
       {!ch.ready && (
         <div className="v3d-loading">
@@ -106,9 +134,9 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
               <Toggle on={s.labels} onClick={() => ch.run("set_view", { labels: !s.labels })} title="Point pins (L)"><Tag size={14} /> Points</Toggle>
               {s.tags !== undefined && <Toggle on={!!s.tags} onClick={() => ch.run("set_view", { tags: !s.tags })} title="Unit and terminal tags"><Layers size={14} /> Tags</Toggle>}
               <Toggle on={s.flow} onClick={() => ch.run("set_view", { flow: !s.flow })} title="Animated flow in pipes and ducts"><Waves size={14} /> Flow</Toggle>
-              <select className="v3d-select" aria-label="Quality" title="Render quality: auto holds 60 fps"
+              <select className="v3d-select" aria-label="Quality" title={QUALITY_TIP}
                 onChange={(e) => ch.run("set_view", { quality: e.target.value })} defaultValue="auto">
-                {QUALITY.map((q) => <option key={q} value={q}>{q}</option>)}
+                {QUALITY.map(([q, what]) => <option key={q} value={q} title={what}>{q}</option>)}
               </select>
             </div>
           </div>

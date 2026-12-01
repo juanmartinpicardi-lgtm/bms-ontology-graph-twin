@@ -18,14 +18,25 @@ const Core = (() => {
   });
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  // Quality steps, best first. The viewer starts at the best and steps down while the frame rate stays under 50 fps
-  // (and back up when there is room), so a laptop holds 60 fps and a desktop gets everything.
+  // Quality steps, best first (item 11). The viewer starts at "high" (crisp at the screen's own pixel ratio, 4x MSAA,
+  // bloom and shadows: what looks best and holds 60 fps on a laptop) and, on auto, steps down while the frame rate
+  // stays under 55 fps. Each level renders at the screen's own resolution or the stated cap, never upscaled more:
+  //   ultra   screen resolution, ambient occlusion at full resolution, bloom, soft shadows, FXAA (AO needs the
+  //           depth and normals, so no MSAA here)
+  //   high    screen resolution, 4x MSAA, bloom, soft shadows            (the default)
+  //   medium  up to 1.5x, 4x MSAA, soft shadows, no bloom
+  //   low     1x, FXAA only, no bloom
+  // Shadows stay on at every level: the shadow map is redrawn only when the scene changes, so it costs next to nothing
+  // per frame, and turning the light's shadow off and on again left it without a shadow map (a black view after
+  // going from low back up). Before, every level used FXAA alone and ambient occlusion at half resolution, which left
+  // blocky edges on ultra, high and medium: that is why "low" (no AO) looked cleanest.
   const QUALITY = [
-    { name: "ultra", dpr: 2, ao: true, bloom: true, shadows: true },
-    { name: "high", dpr: 1.5, ao: true, bloom: true, shadows: true },
-    { name: "medium", dpr: 1.25, ao: false, bloom: true, shadows: true },
-    { name: "low", dpr: 1, ao: false, bloom: false, shadows: false },
+    { name: "ultra", dpr: 2, msaa: 0, ao: true, bloom: true, shadows: true },
+    { name: "high", dpr: 2, msaa: 4, ao: false, bloom: true, shadows: true },
+    { name: "medium", dpr: 1.5, msaa: 4, ao: false, bloom: false, shadows: true },
+    { name: "low", dpr: 1, msaa: 0, ao: false, bloom: false, shadows: true },
   ];
+  const DEFAULT_QUALITY = 1;
 
   // A soft floor: fine grid with a radial fade, drawn once on a canvas (no asset file).
   function floorTexture(dark) {
@@ -119,27 +130,32 @@ const Core = (() => {
     grid.renderOrder = -1;
     scene.add(ground, grid);
 
-    // Post-processing (TSL): scene pass with normals -> ground-truth ambient occlusion (GTAO, half resolution) ->
-    // bloom on emissive status lights and flow -> output transform -> FXAA.
+    // Post-processing (TSL), one chain per quality level, made when first used:
+    //   AO:    scene pass with normals -> ground-truth ambient occlusion (GTAO, full resolution) -> bloom -> FXAA
+    //   MSAA:  scene pass with 4x multisampling -> bloom -> output transform (the edges are already smooth)
+    //   plain: scene pass -> output transform -> FXAA
     const post = new THREE.PostProcessing(renderer);
-    const scenePass = TSL.pass(scene, camera);
-    scenePass.setMRT(TSL.mrt({ output: TSL.output, normal: TSL.normalView }));
-    const sColor = scenePass.getTextureNode("output"), sDepth = scenePass.getTextureNode("depth"),
-          sNormal = scenePass.getTextureNode("normal");
-    const aoPass = ao(sDepth, sNormal, camera);
-    aoPass.resolutionScale = 0.5;
-    aoPass.radius.value = 0.35;
-    aoPass.thickness.value = 1;
-    const aoAmount = TSL.uniform(1), bloomAmount = TSL.uniform(0.6);
-    const lit = TSL.vec4(sColor.rgb.mul(TSL.mix(TSL.float(1), aoPass.getTextureNode().r, aoAmount)), sColor.a);
-    const bloomPass = bloom(lit, 0.6, 0.45, 0.85);
+    const bloomAmount = TSL.uniform(0.6), aoAmount = TSL.uniform(1), aoRadius = TSL.uniform(0.35);
     const graphs = {};
     function buildGraph(q) {
-      const k = `${q.ao}|${q.bloom}`;
+      const k = `${q.msaa}|${q.ao}|${q.bloom}`;
       if (!graphs[k]) {
-        let n = q.ao ? lit : sColor;
-        if (q.bloom) n = n.add(bloomPass.mul(bloomAmount));
-        graphs[k] = fxaa(TSL.renderOutput(n));
+        let n;
+        if (q.ao) {
+          const p = TSL.pass(scene, camera);
+          p.setMRT(TSL.mrt({ output: TSL.output, normal: TSL.normalView }));
+          const color = p.getTextureNode("output");
+          const aoPass = ao(p.getTextureNode("depth"), p.getTextureNode("normal"), camera);
+          aoPass.resolutionScale = 1;
+          aoPass.radius = aoRadius;  // set to the model's size (fitLights)
+          aoPass.thickness.value = 1;
+          n = TSL.vec4(color.rgb.mul(TSL.mix(TSL.float(1), aoPass.getTextureNode().r, aoAmount)), color.a);
+        } else {
+          n = TSL.pass(scene, camera, q.msaa ? { samples: q.msaa } : {}).getTextureNode("output");
+        }
+        if (q.bloom) n = n.add(bloom(n, 0.6, 0.45, 0.85).mul(bloomAmount));
+        n = TSL.renderOutput(n);
+        graphs[k] = q.msaa ? n : fxaa(n);
       }
       post.outputColorTransform = false;
       post.outputNode = graphs[k];
@@ -147,15 +163,14 @@ const Core = (() => {
     }
 
     const frameFns = [];
-    let model = null, P = theme(), fly = null, qi = 0, xrayOn = false, explodeF = 0, isolated = null, highlighted = null;
+    let model = null, P = theme(), fly = null, qi = DEFAULT_QUALITY, xrayOn = false, explodeF = 0, isolated = null, highlighted = null;
 
     function setQuality(i) {
       qi = Math.max(0, Math.min(QUALITY.length - 1, i));
       const q = QUALITY[qi];
       renderer.setPixelRatio(Math.min(q.dpr, devicePixelRatio));
-      key.castShadow = q.shadows;
       shadowDirty();
-      buildGraph({ ao: q.ao && !xrayOn && P.ao !== false, bloom: q.bloom && P.bloom > 0 });
+      buildGraph({ msaa: q.msaa, ao: q.ao && !xrayOn && P.ao !== false, bloom: q.bloom && P.bloom > 0 });
       resize();
     }
 
@@ -194,7 +209,7 @@ const Core = (() => {
       const fwd = dir.clone().negate(), right = fwd.clone().cross(camera.up).normalize(), up = right.clone().cross(fwd);
       const H = container.clientHeight || innerHeight, free = Math.max(0.4, 1 - (inset.top + inset.bottom) / H);
       const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * free, th = tv / free * camera.aspect;
-      const margin = name === "fit" ? 1.12 : 1.04;
+      const margin = name === "fit" ? 1.12 : 1.08;  // room for the pins round the model
       // Centre the bounds on screen: shift the target to the middle of the corners' extent across the view.
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
       const corners = [];
@@ -219,6 +234,16 @@ const Core = (() => {
     let lastView = "hero", userMoved = false;
     controls.addEventListener("start", () => { userMoved = true; fly = null; });
     addEventListener("resize", () => { if (model && !userMoved && lastView) view(lastView, false); });
+    // The React shell draws its bars over the view and says how much they cover ({pm: "inset", top, bottom} in px),
+    // so the camera presets frame the model in the band left between them (item 10).
+    addEventListener("message", (e) => {
+      const d = e.data;
+      if (!d || d.pm !== "inset" || e.source !== parent) return;
+      const next = { top: Math.max(0, +d.top || 0), bottom: Math.max(0, +d.bottom || 0) };
+      if (next.top === inset.top && next.bottom === inset.bottom) return;
+      inset = next;
+      if (model && !userMoved && lastView) view(lastView, false);
+    });
     const flyTo = (to, secs = 0.8) => { fly = { from: camera.position.clone(), fromT: controls.target.clone(), to, t: 0, secs }; };
     function view(name, animate = true) {
       if (!DIRS[name]) throw new Error(`unknown view ${name}; known: ${Object.keys(DIRS).join(", ")}`);
@@ -272,7 +297,7 @@ const Core = (() => {
       shadowDirty();
       grid.scale.set(r * 2.6, r * 2.6, 1);
       grid.position.set(c.x, 0.002, c.z);
-      aoPass.radius.value = THREE.MathUtils.clamp(s.length() * 0.02, 0.25, 0.9);
+      aoRadius.value = THREE.MathUtils.clamp(s.length() * 0.02, 0.25, 0.9);
     }
 
     function setModel(m) {
@@ -493,8 +518,17 @@ const Core = (() => {
           // Below 55 fps for 2 s: one step down, and never back above it (a level that could not hold 60 once will
           // not later; going back up only to drop again shows as stutter). Above 58 for 10 s: try one step up.
           if (adapt.fps < 55) { adapt.lowFor++; adapt.highFor = 0; } else if (adapt.fps > 58) { adapt.highFor++; adapt.lowFor = 0; }
-          if (adapt.lowFor >= 4 && qi < QUALITY.length - 1) { setQuality(qi + 1); adapt.lowFor = 0; adapt.cap = qi; }
-          if (adapt.highFor >= 20 && qi > (adapt.cap ?? 0)) { setQuality(qi - 1); adapt.highFor = 0; adapt.lowFor = -6; }
+          // A step down that did not raise the frame rate means the browser caps it (battery saver, a 30 Hz screen,
+          // a background tab), not the GPU: go back up and stop stepping down, rather than ending at "low" for nothing.
+          if (adapt.tried && ++adapt.tried.windows >= 4) {
+            if (adapt.fps < adapt.tried.fps + 4) { setQuality(adapt.tried.qi); adapt.cap = adapt.tried.qi; adapt.floor = adapt.tried.qi; }
+            adapt.tried = null; adapt.lowFor = 0;
+          }
+          if (adapt.lowFor >= 4 && qi < QUALITY.length - 1 && !adapt.tried && (adapt.floor === undefined || qi < adapt.floor)) {
+            adapt.tried = { qi, fps: adapt.fps, windows: 0 };
+            setQuality(qi + 1); adapt.lowFor = 0; adapt.cap = qi;
+          }
+          if (adapt.highFor >= 20 && qi > (adapt.cap ?? DEFAULT_QUALITY)) { setQuality(qi - 1); adapt.highFor = 0; adapt.lowFor = -6; }
         }
       }
       if (fly) {
@@ -549,7 +583,7 @@ const Core = (() => {
       theme: () => P,
       views: () => Object.keys(DIRS).filter(k => !k.startsWith("_")),
       setQuality: (name) => {
-        if (name === "auto") { adapt.auto = true; return; }
+        if (name === "auto") { Object.assign(adapt, { auto: true, tried: null, floor: undefined, cap: undefined }); return; }
         const i = QUALITY.findIndex(q => q.name === name);
         if (i < 0) throw new Error(`unknown quality ${name}; known: auto, ${QUALITY.map(q => q.name).join(", ")}`);
         adapt.auto = false;

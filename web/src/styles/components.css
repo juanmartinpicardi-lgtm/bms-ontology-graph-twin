@@ -1734,3 +1734,44 @@ table.plain tr.on td {
   border: 1px solid var(--line);
   border-radius: var(--r);
 }
+/* Graphics drawings (item 10): the SVG fits its box, width and the window's height, at any window size; the side panel
+   goes under it when the page is narrow (a small window, or the agent docked beside it) */
+.drawing-row {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-start;
+}
+.drawing-row > .card.grow {
+  flex: 1 1 520px;
+}
+.drawing-side {
+  flex: 0 0 300px;
+}
+@container (max-width: 860px) {
+  .drawing-side {
+    flex: 1 1 100%;
+  }
+}
+.drawing {
+  cursor: pointer;
+  overflow: hidden;
+}
+.drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 300px);
+  min-height: 240px;
+}
+.drawing.actual {
+  overflow: auto;
+  max-height: 78vh;
+}
+.drawing.actual svg {
+  width: auto;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+}

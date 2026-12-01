@@ -45,6 +45,12 @@ which returns the same receipt.
 | `scenario` | `playback`: a system test run from `GET /api/projects/{site}/{input}/systest/playback?scenario=&unit=`; `step` or `t` to start at; `play` (default true); or `clear: true` | Plays the run on the pins: each point the run reads shows its value, the current step's points are flagged, plant units run as the run says. Values are simulated |
 | `seek` | `t` (seconds into the run) or `step` (index or step id) | Moves a loaded run |
 | `stats` | — | Renderer (`webgpu` or `webgl`), quality, fps, draw calls, triangles; plant adds points, pinned, units, terminals |
+
+Quality levels (equipment and plant, `core.js` QUALITY): **ultra** screen resolution with full-resolution ambient
+occlusion, glow and shadows (FXAA); **high** (the default) screen resolution, 4x MSAA, glow and shadows; **medium** up
+to 1.5x, 4x MSAA and shadows; **low** 1x and FXAA. **auto** starts at high, steps down while under 55 fps, and steps
+back when a lower level does not raise the frame rate (the browser caps it, not the GPU). The shell sends
+`{pm: "inset", top, bottom}` (px its bars cover) so camera presets frame the model between them.
 | `parts` | — | The named parts and the source point ids on each (plant: per unit, plus the plant's own parts). Read only, used by the engineering check's traceability items |
 | `state` | — | The view state, nothing changes |
 | `list` | — | The commands this viewer knows |
