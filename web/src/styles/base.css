@@ -104,6 +104,9 @@ code,
 .wrap {
   flex-wrap: wrap;
 }
+.nowrap {
+  white-space: nowrap;
+}
 .ellipsis {
   overflow: hidden;
   text-overflow: ellipsis;

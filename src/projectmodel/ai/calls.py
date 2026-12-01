@@ -10,8 +10,10 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
 import time
-from typing import Any
+from contextlib import contextmanager
+from typing import Any, Callable
 
 from ..db.store import Store
 from .config import AIConfig, load_config
@@ -20,6 +22,50 @@ from .providers import (ModelError, ModelNotEnabled, ModelRequest, ModelResponse
                         NoModel, OnText, Provider, Scripted, VertexClaude, VertexGemini, not_enabled)
 
 RETRIES_ON_TIMEOUT = 1  # a request that timed out (no answer seen, see providers.ModelTimeout) is tried once more
+
+# Who wants to hear about each call as it ends: the setup's reading streams them to the browser, so a person sees which
+# model each stage used, what it cost and how long it took (api/setup.py). Calls run in worker threads too, so this
+# is a plain list under a lock, not a context variable.
+_watchers: list[Callable[[dict], None]] = []
+_watch_lock = threading.Lock()
+
+
+@contextmanager
+def watch(fn: Callable[[dict], None]):
+    """Call `fn({project, job, model, model_key, cost_usd, latency_s, ok, error})` after every model call."""
+    with _watch_lock:
+        _watchers.append(fn)
+    try:
+        yield
+    finally:
+        with _watch_lock:
+            _watchers.remove(fn)
+
+
+def _tell(**call) -> None:
+    with _watch_lock:
+        fns = list(_watchers)
+    for fn in fns:
+        try:
+            fn(call)
+        except Exception:  # noqa: BLE001 - a watcher never breaks a call
+            pass
+
+
+def job_model(job_id: str, router: "Router | None" = None) -> str:
+    """The model a job will try first, as people read it, or why no model runs ("rules only", "AI off")."""
+    from .jobs import JOBS
+    job = JOBS.get(job_id)
+    if job is None or not job.default:
+        return "rules only"
+    router = router or default_router()
+    if not router.ready:
+        return "AI off: rules only"
+    try:
+        key = router.first_enabled(job.chain)
+    except Exception:  # noqa: BLE001 - nothing enabled
+        key = job.default
+    return get_model(key).label.split(" (")[0]
 
 
 def _redact(value: Any) -> Any:
@@ -120,6 +166,8 @@ class Router:
                     store.log_llm_call(project, revision, provider.name, m.id, request_log(req), None, 0.0,
                                        round(time.perf_counter() - t0, 3), job=job, prompt=prompt, ok=False,
                                        error=str(e)[:2000])
+                _tell(project=project, job=job, model=m.label.split(" (")[0], model_key=m.key, cost_usd=0.0,
+                      latency_s=round(time.perf_counter() - t0, 3), ok=False, error=str(e)[:300])
                 if isinstance(e, ModelTimeout) and attempt < RETRIES_ON_TIMEOUT:
                     continue
                 raise e if isinstance(e, ModelError) else ModelError(f"{m.label}: {e}") from e
@@ -142,6 +190,8 @@ class Router:
                 resp.cost_usd, resp.latency_s, job=job, prompt=prompt,
                 input_tokens=resp.input_tokens + resp.cache_write, output_tokens=resp.output_tokens,
                 cached_tokens=resp.cache_read, ok=error is None, error=error)
+        _tell(project=project, job=job, model=m.label.split(" (")[0], model_key=m.key, cost_usd=resp.cost_usd,
+              latency_s=resp.latency_s, ok=error is None, error=error)
         if error:
             raise ModelError(error)
         return resp

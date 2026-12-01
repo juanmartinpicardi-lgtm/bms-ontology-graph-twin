@@ -1,8 +1,10 @@
-// The left menu: the same pages as the Streamlit app (src/projectmodel/app/main.py), in the same groups. Pages that
-// have moved open here; the others say so and open in the current app until they move (`later`).
+// The navigation, as in the Streamlit app (src/projectmodel/app/main.py): the menu holds only the three areas
+// (Overview, Projects, Shared knowledge); each area's pages are a row of tabs at the top of the area, and a project's
+// pages are the tabs of the project header. Pages that have not moved say so (`later`).
 import {
   Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, CircleCheckBig, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
   Network, Orbit, Package, PenTool, Plus, Route, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, Zap, type LucideIcon,
+  Receipt,
 } from "lucide-react";
 
 export const STREAMLIT = (import.meta.env.VITE_STREAMLIT_URL as string | undefined) ?? "https://bms-ontology-graph-twin.streamlit.app";
@@ -41,6 +43,7 @@ export const PROJECT_PAGES: Item[] = [
   { key: "sequences", title: "Sequences", icon: Workflow, hint: "Sequences of operation linked to the graph, read or simulated" },
   { key: "data", title: "Data tables", icon: Table2, hint: "Points, equipment and links, flat, with their provenance" },
   { key: "documents", title: "Documentation", icon: FolderOpen, hint: "Every document of the project" },
+  { key: "cost", title: "Cost", icon: Receipt, hint: "What the models cost: per step, job and model, per 1,000 points, every call, against the other buildings" },
   { key: "changes", title: "Changes", icon: GitCompare, hint: "A revised document: what it changes and what it touches" },
   { key: "outputs", title: "Outputs", icon: FileOutput, hint: "Every file to ship, in the contractor's format, with what is still unconfirmed" },
   { key: "niagara", title: "Niagara", icon: Server, hint: "A new station from the I/O plan; tags written into a copy of an existing one, only when you confirm" },
@@ -49,13 +52,44 @@ export const PROJECT_PAGES: Item[] = [
   { key: "memory", title: "Memory", icon: Brain, hint: "What applies here and what this project taught" },
 ];
 
+// In the Streamlit order (knowledge model first); Memory is new here.
 export const SHARED: Item[] = [
-  { key: "memory", title: "Memory", icon: Brain, hint: "What the app learned from your work, for every project" },
   { key: "km", title: "Knowledge model", icon: BookOpen, hint: "The shared model, measured on a project" },
   { key: "tribal", title: "Tribal knowledge", icon: Users, hint: "Conventions proposed from review fixes, to approve or reject" },
   { key: "equipment-library", title: "Equipment library", icon: Package, hint: "OEM equipment and their point lists, shared by every project" },
+  { key: "memory", title: "Memory", icon: Brain, hint: "What the app learned from your work, for every project" },
 ];
 
+export type AreaKey = "overview" | "projects" | "shared";
+export type Area = { key: AreaKey; title: string; sub: string; items: Item[]; home: string };
+
+// The menu's three entries; `sub` is the line beside the area's title (Streamlit's AREA_SUBTITLES).
+export const AREAS: Area[] = [
+  { key: "overview", title: "Overview", home: "/idea", items: OVERVIEW,
+    sub: "Why a knowledge graph of the building matters, how it is built, and what a complete one looks like." },
+  { key: "projects", title: "Projects", home: "/projects", items: PROJECTS,
+    sub: "Every building mapped into the knowledge graph, and a guided setup to add one." },
+  { key: "shared", title: "Shared knowledge", home: "/km", items: SHARED,
+    sub: "What every project reuses: the knowledge model, the team's tribal knowledge and the equipment library." },
+];
+
+/** The path of an area's page. */
+export const itemPath = (area: AreaKey, it: Item) =>
+  it.later !== undefined ? `/later/${it.key}` : area === "projects" ? (it.key === "projects" ? "/projects" : "/setup") : `/${it.key}`;
+
+/** The area a path belongs to. */
+export function areaOf(pathname: string): AreaKey {
+  if (/^\/(p|projects|setup)(\/|$)/.test(pathname)) return "projects";
+  const first = pathname.split("/")[1] ?? "";
+  if (first === "memory" || SHARED.some((i) => i.key === first)) return "shared";
+  if (first === "later") {
+    const k = pathname.split("/")[2];
+    if (SHARED.some((i) => i.key === k)) return "shared";
+  }
+  return "overview";
+}
+
+export const ALL_PAGES = [...OVERVIEW, ...PROJECTS, ...SHARED];
 export const ALL_LATER = [...OVERVIEW, ...PROJECT_PAGES, ...SHARED].filter((i) => i.later !== undefined);
 
 export const projectPath = (project: string, page = "twin") => `/p/${project}/${page}`;

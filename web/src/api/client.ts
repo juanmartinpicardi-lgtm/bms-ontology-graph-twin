@@ -32,11 +32,12 @@ export async function send<T = any>(method: "POST" | "PATCH" | "DELETE", path: s
   );
 }
 
-export async function upload<T = any>(path: string, files: File[], extra: Record<string, string> = {}): Promise<T> {
+export async function upload<T = any>(path: string, files: File[], extra: Record<string, string> = {},
+                                      { method = "POST", field = "files" }: { method?: string; field?: string } = {}): Promise<T> {
   const fd = new FormData();
-  files.forEach((f) => fd.append("files", f, f.name));
+  files.forEach((f) => fd.append(field, f, f.name));
   Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
-  return parse(await fetch(path, { method: "POST", body: fd }));
+  return parse(await fetch(path, { method, body: fd }));
 }
 
 /** POST, then read server-sent events (api/stream.py) as they come. Resolves with the `done` event's data. */

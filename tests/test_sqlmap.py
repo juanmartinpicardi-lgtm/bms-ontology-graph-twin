@@ -30,6 +30,7 @@ def test_functions():
         "SELECT ((attrs)::jsonb ->> 'template') FROM nodes"
     assert t("SELECT json_array_length(log) FROM chats") == "SELECT json_array_length((log)::json) FROM chats"
     assert t("SELECT IFNULL(a, 0) FROM x ORDER BY rowid") == "SELECT COALESCE(a, 0) FROM x ORDER BY ctid"
+    assert t("SELECT e.* FROM episodes e ORDER BY e.rowid DESC") == "SELECT e.* FROM episodes e ORDER BY e.ctid DESC"
     assert t("SELECT * FROM x WHERE a NOT LIKE ?") == "SELECT * FROM x WHERE a NOT ILIKE %s"
 
 

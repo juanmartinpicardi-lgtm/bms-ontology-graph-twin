@@ -1,18 +1,21 @@
 // One building in the guided setup: where it is, then one step per kind of document, then review and finish.
 // Each document step: add the files (or the example's), read them (the reader's log streams), answer what it asks.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, Check, CheckCheck, CircleDot, FileUp, MapPin, Play, RotateCcw, Search, Target, Trash2, Undo2, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Boxes, Building2, Check, CheckCheck, CircleCheck, CircleDot, ExternalLink, Eye, FileText, FileUp, FolderOpen, ListChecks, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Play, RotateCcw, Search, Settings, Target, Trash2, Undo2, X } from "lucide-react";
 import { ApiError, enc, get, send, stream, upload } from "../../api/client";
 import type { Building, Fact, SetupStep } from "../../api/types";
-import { useApp, usePublishScreen } from "../../state";
-import { Confidence, ErrorNote, Loading, Method, Spinner, StatusBadge, fmtBytes, fmtWhen } from "../../ui";
+import { prefs, useApp, usePublishScreen } from "../../state";
+import { Confidence, ErrorNote, Loading, Method, Popover, Spinner, StatusBadge, ViewerFrame, fmtBytes, fmtWhen } from "../../ui";
+import { StageList, useStages } from "./Stages";
+import { ExampleDoc, SetupDoc } from "./SetupDoc";
 import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import { UsedRules } from "../../memory/UsedRules";
 import "../../memory/memory.css";
 import { CostButton, StepCost, useBuildingCost } from "../../costs/Cost";
+import { DownloadGraph, KnowledgeStep, SpotReport, Waiting } from "./SetupKnowledge";
 
 type Place = { address: string; lat: number; lng: number; provider: string; kind: string; components: Record<string, string> };
 
@@ -22,8 +25,13 @@ const where = (f: Fact) => {
   return `${s.sheet || s.file || ""}${s.page != null ? ` p${s.page + 1}` : ""}`;
 };
 
+export type View = "site" | "twin" | "graph" | "seq" | "review";
+type Mode = "side" | "full" | "hidden";
+const SHORT: Record<string, string> = { locate: "Locate", plans: "Floor plans", schedules: "Schedules", sequences: "Sequences", submittal: "Submittal", bms: "BMS export", knowledge: "Knowledge", review: "Review" };
+
 export function SetupBuilding() {
   const { slug = "", step } = useParams();
+  const [params, setParams] = useSearchParams();
   const nav = useNavigate();
   const qc = useQueryClient();
   const { toast } = useApp();
@@ -31,76 +39,303 @@ export function SetupBuilding() {
   const { data: b, error, isLoading } = useQuery({ queryKey: key, queryFn: () => get<Building>(`/api/setup/${enc(slug)}`) });
   const base = `/api/setup/${enc(slug)}`;
   const set = (x: Building) => qc.setQueryData(key, x);
-  const refresh = () => { qc.invalidateQueries({ queryKey: key }); qc.invalidateQueries({ queryKey: ["questions", slug] }); qc.invalidateQueries({ queryKey: ["facts", slug] }); };
+  const refresh = () => { qc.invalidateQueries({ queryKey: key }); qc.invalidateQueries({ queryKey: ["questions", slug] }); qc.invalidateQueries({ queryKey: ["facts", slug] }); qc.invalidateQueries({ queryKey: ["setup-doc", slug] }); };
+  // the selection (a fact) is in the address, so a link can open a unit, a room or a point at its place in the document
+  const sel = params.get("sel");
+  const setSel = (id: string | null, also?: { view?: View; work?: Work }) => {
+    setParams((p) => { const n = new URLSearchParams(p); if (id) n.set("sel", id); else n.delete("sel"); return n; }, { replace: true });
+    if (also?.view) setView(also.view);
+    if (also?.work) setWork(also.work);
+  };
+  const [view, setView] = useState<View | null>(null);
+  const [work, setWork] = useState<Work | null>(null);
+  const [mode, setMode] = useState<Mode>(() => (prefs.get("pm.setup-out", "side") as Mode));
+  const putMode = (m: Mode) => { setMode(m); prefs.set("pm.setup-out", m); };
+  const [preview, setPreview] = useState<Place | null>(null); // a place picked in step 0, before it is saved
 
   const current = step ?? (b ? (!b.location ? "locate" : b.steps.find((s) => !s.done)?.id ?? "review") : "locate");
-  const stepTitle = current === "locate" ? "Where it is" : current === "review" ? "Review and finish" : b?.steps.find((s) => s.id === current)?.title ?? current;
+  const stepTitle = current === "locate" ? "Where it is" : current === "knowledge" ? "What people know" : current === "review" ? "Review and finish" : b?.steps.find((s) => s.id === current)?.title ?? current;
   usePublishScreen({ page: "Add_building", title: b ? `Add a building · ${b.name}` : "Add a building", setup_step: { kind: "setup_step", id: current, label: stepTitle } });
+  const { data: all } = useQuery({ queryKey: ["facts", slug, "all", b?.updated], enabled: !!b, queryFn: () => get<{ facts: Fact[] }>(`${base}/facts`) });
+  const selFact = useMemo(() => all?.facts.find((f) => f.id === sel) ?? null, [all, sel]);
 
   const reset = useMutation({
     mutationFn: () => send<Building>("POST", `${base}/reset`),
     onSuccess: (x) => { set(x); refresh(); toast("Started over: uploads, facts and answers are gone."); nav(`/setup/${slug}`); },
   });
+  const remove = useMutation({
+    mutationFn: () => send("DELETE", base),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["setup"] }); toast("Building removed from the setup."); nav("/setup"); },
+  });
+  const answer = useMutation({
+    mutationFn: ({ id, body }: { id: string; body: Record<string, unknown> }) => send<{ fact: Fact }>("POST", `${base}/facts/${enc(id)}/answer`, body),
+    onSuccess: (r) => { toast(`Saved: ${r.fact.label}`); refresh(); },
+    onError: (e) => toast((e as Error).message),
+  });
 
   if (error) return <div className="page"><ErrorNote error={error} /></div>;
   if (isLoading || !b) return <Loading what="Opening the building" />;
-  const rail: { id: string; n: number; title: string; done: boolean; sub: string; warn?: boolean }[] = [
-    { id: "locate", n: 0, title: "Where it is", done: !!b.location, sub: b.location ? b.location.address.split(",").slice(0, 2).join(",") : "Find it on a map" },
-    ...b.steps.map((s) => ({ id: s.id, n: s.n, title: s.title, done: s.done, warn: s.stale.length > 0,
-      sub: s.done ? `${s.facts} facts${s.questions ? ` · ${s.questions} to answer` : ""}` : s.files.length ? "Ready to read" : "Not added yet" })),
-    { id: "review", n: b.steps.length + 1, title: "Review and finish", done: !!b.published, sub: b.published ? "Published" : `${b.review.open_questions} questions open` },
+  const flow: { id: string; n: number; state: "done" | "open" | "todo"; open: number }[] = [
+    { id: "locate", n: 0, state: b.location ? "done" : "todo", open: 0 },
+    ...b.steps.map((s) => ({ id: s.id, n: s.n, state: (!s.done ? "todo" : s.questions ? "open" : "done") as "done" | "open" | "todo", open: s.done ? s.questions : 0 })),
+    { id: "knowledge", n: b.steps.length + 1, state: (b.knowledge && b.knowledge.tags + b.knowledge.terms + b.knowledge.notes > 0 ? "done" : "todo") as "done" | "todo", open: 0 },
+    { id: "review", n: b.steps.length + 2, state: (b.published ? "done" : "todo") as "done" | "todo", open: 0 },
+  ];
+  const i = flow.findIndex((f) => f.id === current);
+  const go = (id: string) => { setWork(null); nav(`/setup/${slug}/${id}`); };
+  const read = b.steps.filter((s) => s.done).length;
+  const share = Math.round(100 * ((b.location ? 1 : 0) + read + (b.published ? 1 : 0)) / (b.steps.length + 2));
+  const gaps: [string, string, string][] = [
+    ...(!b.location ? [["locate", "todo", "The building is not located yet"] as [string, string, string]] : []),
+    ...b.steps.filter((s) => !s.done).map((s) => [s.id, "todo", `${s.title}: not read yet`] as [string, string, string]),
+    ...b.steps.filter((s) => s.done && s.questions).map((s) => [s.id, "ask", `${s.title}: ${s.questions} question${s.questions > 1 ? "s" : ""} for you`] as [string, string, string]),
+    ...b.steps.filter((s) => s.stale.length).map((s) => [s.id, "gap", `${s.title}: read it again (${s.stale.join(", ")} changed)`] as [string, string, string]),
   ];
   const doc = b.steps.find((s) => s.id === current);
+  const onEvent = (ev: { name?: string; id?: string; view?: string; status?: string; value?: unknown; doc?: boolean }) => {
+    if (!ev?.id) return;
+    if (ev.name === "view") setSel(ev.id, { view: (ev.view === "graph" ? "graph" : ev.view === "seq" || ev.view === "sequences" ? "seq" : "twin") });
+    else if (ev.name === "pick") setSel(ev.id, { work: "doc" });
+    else if (ev.name === "answer") {
+      const f = all?.facts.find((x) => x.id === ev.id);
+      if (!f?.ask || f.status !== "proposed") return;
+      const ask = f.ask;
+      if (ask.spot) {
+        if (ev.status === "rejected") answer.mutate({ id: f.id, body: { status: "rejected", given: null } });
+        else if (ev.status === "fixed") answer.mutate({ id: f.id, body: { status: "fixed", given: typeof ev.value === "string" ? ev.value.trim().slice(0, 60) : ev.value } });
+      } else if (ev.status === "fixed" && ask.field === "name" && typeof ev.value === "string" && ev.value.trim()) {
+        answer.mutate({ id: f.id, body: { status: "fixed", value: ev.value.trim().slice(0, 60).replace(/\b\w/g, (c) => c.toUpperCase()), field: "name" } });
+      } else if (ev.status === "fixed" && ask.options.some((o) => o.value === ev.value)) {
+        answer.mutate({ id: f.id, body: { status: "fixed", value: ev.value, field: ask.field } });
+      } else if (ev.status === "confirmed" || ev.status === "rejected") {
+        answer.mutate({ id: f.id, body: { status: ev.status } });
+      }
+    }
+  };
+
+  const left = (
+    <section className="setup-box card" aria-label={`Step ${flow[i]?.n ?? ""}`}>
+      <div className="setup-box-head">
+        <b className="row" style={{ gap: 8 }}>Step {flow[i]?.n} · {SHORT[current] ?? stepTitle}</b>
+        <span className="grow" />
+        {i > 0 && <button className="btn ghost icon sm" onClick={() => go(flow[i - 1].id)} title={`Back: ${SHORT[flow[i - 1].id]}`}><ArrowLeft size={15} /></button>}
+        {i + 1 < flow.length && <button className="btn primary sm" onClick={() => go(flow[i + 1].id)} title={SHORT[flow[i + 1].id]}>Next · {SHORT[flow[i + 1].id]} <ArrowRight size={14} /></button>}
+      </div>
+      <div className="setup-box-body">
+        {current === "locate" && <Locate b={b} base={base} onPreview={(p) => { setPreview(p); setView("site"); }} onDone={(x) => { set(x); setPreview(null); nav(`/setup/${slug}/${x.steps[0].id}`); }} />}
+        {doc && <DocStep key={doc.id} b={b} s={doc} base={base} slug={slug} set={set} refresh={refresh} sel={selFact}
+          work={work} setWork={setWork} onPick={(id) => setSel(id, { work: "doc" })}
+          toReview={() => { setView("review"); if (mode === "hidden") putMode("side"); }} />}
+        {current === "knowledge" && <KnowledgeStep slug={slug} goStep={go} />}
+        {current === "review" && <Finish b={b} base={base} slug={slug} set={set} onPick={(id) => setSel(id, { work: "doc" })} sel={selFact} />}
+      </div>
+    </section>
+  );
 
   return (
-    <div className="page" style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
-      <aside className="card" style={{ width: 250, flex: "none", padding: 10, position: "sticky", top: 0 }}>
-        <div style={{ padding: "6px 8px 10px" }}>
-          <b>{b.name}</b>
-          {b.example && <div className="xs mute">Example project · {b.example.owner}</div>}
-        </div>
-        <nav className="col" style={{ gap: 2 }} aria-label="Setup steps">
-          {rail.map((r) => (
-            <button key={r.id} className={`step-item${r.id === current ? " on" : ""}`} onClick={() => nav(`/setup/${slug}/${r.id}`)}>
-              <span className={`step-n${r.done ? " done" : ""}${r.warn ? " warn" : ""}`}>{r.done ? <Check size={12} /> : r.n || <MapPin size={12} />}</span>
-              <span className="col" style={{ gap: 0, minWidth: 0 }}>
-                <span className="ellipsis">{r.title}</span>
-                <span className="xs mute ellipsis">{r.warn ? "Changed: read again" : r.sub}</span>
-              </span>
+    <div className="page full setup-page">
+      <div className="setup-head">
+        <nav className="setup-steps" aria-label="Setup steps">
+          {flow.map((f) => (
+            <button key={f.id} className={`setup-step ${f.state}${f.id === current ? " on" : ""}`} onClick={() => go(f.id)} title={f.id === "locate" ? "Locate the building" : b.steps.find((s) => s.id === f.id)?.title ?? "Review and finish"}>
+              {f.state === "done" ? <CircleCheck size={15} /> : f.state === "open" ? <CircleDot size={15} /> : null}
+              {f.n} {SHORT[f.id]}{f.open ? ` (${f.open})` : ""}
             </button>
           ))}
         </nav>
-        <div className="row" style={{ padding: "10px 6px 2px", borderTop: "1px solid var(--line)", marginTop: 8 }}>
-          <button className="btn ghost sm" onClick={() => confirm("Start over? Uploads, facts and answers go.") && reset.mutate()}><RotateCcw size={13} /> Start over</button>
-        </div>
-      </aside>
-      <div className="grow" style={{ minWidth: 0 }}>
-        {current === "locate" && <Locate b={b} base={base} onDone={(x) => { set(x); nav(`/setup/${slug}/${x.steps[0].id}`); }} />}
-        {doc && <DocStep key={doc.id} b={b} s={doc} base={base} slug={slug} set={set} refresh={refresh}
-          next={() => { const i = b.steps.findIndex((s) => s.id === doc.id); nav(`/setup/${slug}/${b.steps[i + 1]?.id ?? "review"}`); }} />}
-        {current === "review" && <Finish b={b} base={base} slug={slug} set={set} />}
+        <span className="grow" />
+        <div className="setup-prog" title={`${read} of ${b.steps.length} documents read · ${b.review.open_questions} questions open`}><div className="bar"><i style={{ width: `${share}%` }} /></div>{share}% built</div>
+        <Popover align="right" width={380} trigger={(_, toggle) => <button className="btn sm" onClick={toggle} title="What is missing"><ListChecks size={14} /> Missing · {gaps.length}</button>}>
+          {(close) => (
+            <div style={{ padding: 6 }}>
+              {!gaps.length && <div className="small" style={{ padding: 6 }}>Nothing: the building is located, every document is read and every question answered.</div>}
+              {gaps.map(([sid, kind, text], k) => (
+                <button key={k} className="pop-item" onClick={() => { close(); go(sid); if (kind === "ask") setView("review"); }}>
+                  {kind === "ask" ? <CircleDot size={14} /> : kind === "gap" ? <AlertTriangle size={14} /> : <FileUp size={14} />}
+                  <div>{text}<small>Go to step {flow.find((f) => f.id === sid)?.n}</small></div>
+                </button>
+              ))}
+            </div>
+          )}
+        </Popover>
+        <Popover align="right" width={300} trigger={(_, toggle) => <button className="btn ghost icon sm" onClick={toggle} title={`Manage ${b.name}`}><Settings size={16} /></button>}>
+          {(close) => (
+            <div style={{ padding: 8 }} className="col">
+              <b>{b.name}</b>
+              {b.example && <span className="xs mute">Example project · {b.example.owner}</span>}
+              <button className="pop-item" onClick={() => { close(); nav("/setup"); }}><Building2 size={14} /> Other buildings</button>
+              <div className="xs mute" style={{ padding: "4px 2px" }}>Start over keeps the name and the location and removes every document, answer and fact. Remove takes the building out of the setup{b.published ? "; its project stays" : ""}.</div>
+              <button className="pop-item" onClick={() => { close(); confirm("Start over? Uploads, facts and answers go.") && reset.mutate(); }}><RotateCcw size={14} /> Start over</button>
+              <button className="pop-item" onClick={() => { close(); confirm(`Remove ${b.name} from the setup?`) && remove.mutate(); }}><Trash2 size={14} /> Remove this building</button>
+            </div>
+          )}
+        </Popover>
       </div>
+      <div className={`setup-split ${mode}`}>
+        {mode !== "full" && left}
+        {mode === "hidden" ? (
+          <button className="setup-reopen" onClick={() => putMode("side")} title="Show the site, the building, the knowledge graph and the review"><PanelRightOpen size={15} /> Built so far</button>
+        ) : (
+          <Built b={b} slug={slug} base={base} step={current} view={view} setView={setView} sel={sel} selFact={selFact} facts={all?.facts ?? []}
+            setSel={setSel} onEvent={onEvent} mode={mode} setMode={putMode} preview={preview} refresh={refresh} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+// what is built so far (right) --------------------------------------------------------------------------------------
+
+function Built({ b, slug, base, step, view, setView, sel, selFact, facts, setSel, onEvent, mode, setMode, preview, refresh }: {
+  b: Building; slug: string; base: string; step: string; view: View | null; setView: (v: View) => void; sel: string | null; selFact: Fact | null; facts: Fact[];
+  setSel: (id: string | null, also?: { view?: View; work?: Work }) => void; onEvent: (e: any) => void; mode: Mode; setMode: (m: Mode) => void; preview: Place | null; refresh: () => void;
+}) {
+  const { theme } = useApp();
+  const loc = preview ?? b.location;
+  const seqs = b.steps.find((s) => s.id === "sequences")?.kinds?.sequence ?? 0;
+  const tabs: [View, string, number?][] = [
+    ...(loc ? [["site", "Site"] as [View, string]] : []),
+    ["twin", "Building"], ["graph", "Knowledge graph"],
+    ...(seqs ? [["seq", "Sequences", seqs] as [View, string, number]] : []),
+    ["review", "Review", b.review.open_questions],
+  ];
+  const v: View = view && tabs.some((t) => t[0] === view) ? view : loc && step === "locate" ? "site" : "graph";
+  const stamp = b.updated;
+  const { data: twinData } = useQuery({ queryKey: ["setup-view", slug, "twin", stamp, theme], enabled: v === "twin", queryFn: () => get(`${base}/views/twin/data?theme=${theme}`) });
+  const twinMsg = useMemo(() => (twinData ? { ...(twinData as object), selected: sel } : undefined), [twinData, sel]);
+  const graphMsg = useMemo(() => ({ select: sel }), [sel]);
+  const empty = !b.steps.some((s) => s.done);
+  return (
+    <section className={`setup-box card built${mode === "full" ? " full" : ""}`} aria-label="Built so far">
+      <div className="setup-box-head">
+        <b className="row" style={{ gap: 6 }}><Boxes size={15} /> Built so far</b>
+        <nav className="seg" aria-label="What is built">
+          {tabs.map(([k, label, n]) => <button key={k} className={v === k ? "on" : ""} onClick={() => setView(k)}>{label}{n ? <span className="count">{n}</span> : null}</button>)}
+        </nav>
+        <span className="grow" />
+        {mode === "full"
+          ? <button className="btn ghost sm" onClick={() => setMode("side")} title="Back beside the step"><Minimize2 size={14} /> Exit full screen</button>
+          : <>
+            <button className="btn ghost icon sm" onClick={() => setMode("full")} title="Open full screen"><Maximize2 size={15} /></button>
+            <button className="btn ghost icon sm" onClick={() => setMode("hidden")} title="Hide what is built"><PanelRightClose size={15} /></button>
+          </>}
+      </div>
+      {(v === "twin" || v === "graph") && selFact && <Selection f={selFact} facts={facts} onShow={(id) => setSel(id, { work: "doc" })} onClear={() => setSel(null)} onAnswer={() => setView("review")} />}
+      <div className="setup-box-body built-body">
+        {v === "site" && loc && (
+          <div className="col" style={{ gap: 6, height: "100%" }}>
+            {preview && <div className="xs mute">Preview of <b>{preview.address}</b>. It is saved only when you press <b>This is the place</b>.</div>}
+            <SiteMap lat={loc.lat} lng={loc.lng} />
+          </div>
+        )}
+        {v === "twin" && (empty ? <EmptyBuilt what="building" /> : <ViewerFrame src={`${base}/views/twin/page?theme=${theme}`} title="Building" msg={twinMsg} onEvent={onEvent} />)}
+        {v === "graph" && (empty ? <EmptyBuilt what="graph" /> : <ViewerFrame src={`${base}/views/graph/page?theme=${theme}&v=${stamp}`} title="Knowledge graph" msg={graphMsg} onEvent={onEvent} />)}
+        {v === "seq" && <SetupSequences slug={slug} base={base} stamp={stamp} sel={selFact} onEvent={onEvent} />}
+        {v === "review" && <ReviewLive b={b} base={base} slug={slug} step={step} refresh={refresh} onPick={(id) => setSel(id, { work: "doc" })} sel={selFact} />}
+      </div>
+    </section>
+  );
+}
+
+/** The sequences read so far, linked to the building (app/intake_sequences.html), opened on the selected one. */
+function SetupSequences({ slug, base, stamp, sel, onEvent }: { slug: string; base: string; stamp: unknown; sel: Fact | null; onEvent?: (e: any) => void }) {
+  const { theme } = useApp();
+  const { data } = useQuery({ queryKey: ["setup-view", slug, "seq", stamp, theme], queryFn: () => get<{ start: string | null }>(`${base}/views/sequences/data?theme=${theme}`) });
+  const msg = useMemo(() => (data ? { ...data, start: sel?.kind === "sequence" ? sel.id : data.start } : undefined), [data, sel]);
+  if (!data) return <Loading what="Linking the sequences" />;
+  return <ViewerFrame src={`${base}/views/sequences/page?theme=${theme}`} title="Sequences" msg={msg} onEvent={onEvent} />;
+}
+
+function EmptyBuilt({ what }: { what: string }) {
+  return (
+    <div className="note" style={{ margin: 4 }}>
+      <Boxes size={15} />
+      <span>The {what} is empty until the first document is read. Every document then adds to it: floors and rooms, units, their links, their points, the sequences that control them.</span>
+    </div>
+  );
+}
+
+const KIND_NAME: Record<string, string> = { floor: "Floor", room: "Room", placement: "Where a unit is", equipment: "Equipment", relation: "Connection", sequence: "Sequence", issue: "Check", controller: "Controller", point: "Point", room_check: "Room schedule check", alias: "BMS device", bms_object: "BMS object" };
+
+/** One line above the building or the graph: what is selected, every document place that mentions it (a click opens
+ * it on the left), its question, and a way to clear it. */
+function Selection({ f, facts, onShow, onClear, onAnswer }: { f: Fact; facts: Fact[]; onShow: (id: string) => void; onClear: () => void; onAnswer: () => void }) {
+  const tag = (f.data?.tag as string | undefined) ?? (f.data?.unit as string | undefined);
+  const same = facts.filter((x) => x.id === f.id || (tag && (x.data?.tag === tag || x.data?.unit === tag) && x.src?.file)).slice(0, 8);
+  const open = same.find((x) => x.status === "proposed" && x.ask);
+  return (
+    <div className="setup-sel">
+      <b className="ellipsis" style={{ maxWidth: 220 }}>{tag ?? f.label}</b>
+      <span className="xs mute">{KIND_NAME[f.kind] ?? f.kind}</span>
+      {same.map((x) => (
+        <button key={x.id} className={`chip${x.id === f.id ? " on" : ""}`} onClick={() => onShow(x.id)} title={`${KIND_NAME[x.kind] ?? x.kind}: open it in the document`}>
+          <FileText size={12} /> {where(x) || x.label}
+        </button>
+      ))}
+      {open && <button className="btn sm" onClick={onAnswer} title={open.ask!.q}><CircleDot size={13} /> Answer</button>}
+      <span className="grow" />
+      <button className="btn ghost icon sm" onClick={onClear} title="Clear the selection"><X size={14} /></button>
+    </div>
+  );
+}
+
+/** The map of the site (OpenStreetMap). */
+function SiteMap({ lat, lng }: { lat: number; lng: number }) {
+  const d = 0.004;
+  const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d * 1.6},${lat - d},${lng + d * 1.6},${lat + d}&layer=mapnik&marker=${lat},${lng}`;
+  return <iframe title="Map" src={src} style={{ width: "100%", flex: 1, minHeight: 300, border: 0, borderRadius: "var(--r)", background: "var(--sunken)" }} loading="lazy" />;
+}
+
+/** The Review tab beside a step: this step's questions first, then the whole building as it stands. */
+function ReviewLive({ b, base, slug, step, refresh, onPick, sel }: { b: Building; base: string; slug: string; step: string; refresh: () => void; onPick: (id: string) => void; sel: Fact | null }) {
+  const s = b.steps.find((x) => x.id === step);
+  const r = b.review;
+  return (
+    <div className="col" style={{ gap: 14, overflowY: "auto", height: "100%", paddingRight: 4 }}>
+      {s && s.done && (
+        <>
+          <h4 style={{ margin: 0 }}>{s.title} · {s.questions ? `${s.questions} to answer` : "nothing to answer"}</h4>
+          {sel?.ask && sel.status === "proposed" && <div className="xs mute">About <b>{sel.label}</b>, selected:</div>}
+          <Questions slug={slug} step={s.id} base={base} refresh={refresh} onPick={onPick} first={sel?.id} />
+        </>
+      )}
+      <h4 style={{ margin: 0 }}>The whole building</h4>
+      {!r.facts && !b.location ? (
+        <div className="note">Nothing to review yet. Every fact the reader finds lands here, with its source and confidence, as each document is read.</div>
+      ) : (
+        <>
+          <div className="kpis">
+            <div className="kpi"><small>Facts read</small><b className="num">{r.facts.toLocaleString()}</b></div>
+            <div className="kpi"><small>Confirmed</small><b className="num">{r.confirmed.toLocaleString()}</b><small>{Math.round((100 * r.confirmed) / Math.max(1, r.facts))}%</small></div>
+            <div className="kpi"><small>Waiting for you</small><b className="num">{r.waiting.toLocaleString()}</b></div>
+            <div className="kpi"><small>Questions</small><b className="num">{r.open_questions.toLocaleString()}</b></div>
+          </div>
+          <table className="plain">
+            <thead><tr><th>Step</th><th>Status</th><th className="num">Facts</th><th className="num">Confirmed</th><th className="num">Need you</th></tr></thead>
+            <tbody>
+              <tr><td>0 · Locate</td><td>{b.location ? "confirmed" : "to do"}</td><td className="num">{b.location ? 1 : 0}</td><td className="num">{b.location ? 1 : 0}</td><td className="num">0</td></tr>
+              {b.steps.map((x) => <tr key={x.id}><td>{x.n} · {x.title}</td><td>{x.done ? "read" : "to do"}</td><td className="num">{x.facts}</td><td className="num">{x.confirmed}</td><td className="num">{x.questions}</td></tr>)}
+            </tbody>
+          </table>
+          {!s && r.open_questions > 0 && <Questions slug={slug} base={base} refresh={refresh} onPick={onPick} first={sel?.id} />}
+        </>
+      )}
     </div>
   );
 }
 
 // where it is -----------------------------------------------------------------------------------------------------
 
-function Map({ lat, lng }: { lat: number; lng: number }) {
-  const d = 0.004;
-  const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d * 1.6},${lat - d},${lng + d * 1.6},${lat + d}&layer=mapnik&marker=${lat},${lng}`;
-  return <iframe title="Map" src={src} style={{ width: "100%", height: 300, border: 0, borderRadius: "var(--r)", background: "var(--sunken)" }} loading="lazy" />;
-}
-
-function Locate({ b, base, onDone }: { b: Building; base: string; onDone: (b: Building) => void }) {
+function Locate({ b, base, onDone, onPreview }: { b: Building; base: string; onDone: (b: Building) => void; onPreview: (p: Place | null) => void }) {
   const [q, setQ] = useState(b.location?.address ?? (b.address || b.name));
   const [places, setPlaces] = useState<Place[] | null>(null);
-  const [pick, setPick] = useState<Place | null>(b.location ?? null);
+  const [pick, setPickRaw] = useState<Place | null>(b.location ?? null);
+  const setPick = (p: Place | null) => { setPickRaw(p); onPreview(p && p.address !== b.location?.address ? p : null); };
   const find = useMutation({ mutationFn: () => get<{ provider: string; places: Place[] }>(`${base}/locate?q=${enc(q)}`), onSuccess: (r) => { setPlaces(r.places); r.places[0] && setPick(r.places[0]); } });
   const save = useMutation({ mutationFn: (p: Place) => send<Building>("POST", `${base}/location`, { location: p }), onSuccess: onDone });
   return (
     <div className="col" style={{ gap: 14 }}>
-      <div><h2>Where is the building?</h2><p className="mute small">The address places it on the map, and names the project. Search by address or by the building's name.</p></div>
+      <div><h3 style={{ margin: 0 }}>Where is the building?</h3><p className="mute small" style={{ margin: "4px 0 0" }}>The address places it on the map (beside, under Site), and names the project. Search by address or by the building's name.</p></div>
       <form className="row" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); q.trim() && find.mutate(); }}>
         <div className="input-icon grow"><Search size={14} /><input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Address or building name" autoFocus /></div>
         <button className="btn" disabled={find.isPending}>{find.isPending ? <Spinner size={14} /> : "Find"}</button>
@@ -116,7 +351,6 @@ function Locate({ b, base, onDone }: { b: Building; base: string; onDone: (b: Bu
           ))}
         </div>
       )}
-      {pick && <Map lat={pick.lat} lng={pick.lng} />}
       <div className="row">
         <button className="btn primary" disabled={!pick || save.isPending} onClick={() => pick && save.mutate(pick)}>
           {save.isPending ? <Spinner size={14} /> : <Check size={15} />} {b.location && pick?.address === b.location.address ? "Keep this place" : "This is the place"}
@@ -129,32 +363,44 @@ function Locate({ b, base, onDone }: { b: Building; base: string; onDone: (b: Bu
 
 // a document step -------------------------------------------------------------------------------------------------
 
-function DocStep({ b, s, base, slug, set, refresh, next }: {
-  b: Building; s: SetupStep; base: string; slug: string; set: (b: Building) => void; refresh: () => void; next: () => void;
+type Work = "doc" | "built" | "log";
+
+function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, toReview }: {
+  b: Building; s: SetupStep; base: string; slug: string; set: (b: Building) => void; refresh: () => void;
+  sel: Fact | null; work: Work | null; setWork: (w: Work) => void; onPick: (id: string) => void; toReview: () => void;
 }) {
   const { toast } = useApp();
   const qc = useQueryClient();
   const [log, setLog] = useState<string[] | null>(null);
   const [reading, setReading] = useState(false);
   const [drag, setDrag] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [file, setFile] = useState<string | null>(null);
+  const run = useStages();
   const input = useRef<HTMLInputElement>(null);
   const logBox = useRef<HTMLDivElement>(null);
   const sb = `${base}/steps/${s.id}`;
   useEffect(() => { logBox.current?.scrollTo(0, logBox.current.scrollHeight); }, [log]);
+  // the selected fact's document opens when the selection changes (a click on the building, the graph or a question)
+  useEffect(() => { if (sel?.src?.file && s.files.some((f) => f.name === sel.src!.file)) setFile(sel.src.file); }, [sel?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const read = async () => {
     setReading(true);
     setLog([]);
+    run.reset();
+    setWork("log");
     try {
-      const r = await stream<{ facts: number; building: Building }>(`${sb}/read`, {}, (ev, d) => ev === "log" && setLog((l) => [...(l ?? []), d.line]));
+      const r = await stream<{ facts: number; building: Building }>(`${sb}/read`, {}, (ev, d) => { if (ev === "log") setLog((l) => [...(l ?? []), d.line]); else run.on(ev, d); });
       set(r.building);
       refresh();
-      toast(`Read: ${r.facts.toLocaleString()} facts.`);
+      toast(`${s.title}: ${r.facts.toLocaleString()} facts read.`);
+      setWork("doc");
     } catch (e) {
       toast(`Reading failed: ${(e as Error).message}`);
     } finally {
       setReading(false);
       qc.invalidateQueries({ queryKey: ["cost", slug] }); // what this reading cost (D1)
+      qc.invalidateQueries({ queryKey: ["setup-view", slug] });
     }
   };
   const add = useMutation({
@@ -164,7 +410,7 @@ function DocStep({ b, s, base, slug, set, refresh, next }: {
   });
   const example = useMutation({
     mutationFn: () => send<{ building: Building }>("POST", `${sb}/example`),
-    onSuccess: (r) => { set(r.building); read(); },
+    onSuccess: (r) => { set(r.building); setPreviewing(false); read(); },
     onError: (e) => toast((e as Error).message),
   });
   const remove = useMutation({
@@ -174,78 +420,122 @@ function DocStep({ b, s, base, slug, set, refresh, next }: {
   const ex = s.example && "name" in s.example ? s.example : null;
   const busy = reading || add.isPending || example.isPending;
   const shown = log ?? (s.log.length ? s.log : null);
+  const files = s.files.map((f) => f.name);
+  const cur = file && files.includes(file) ? file : files[0];
+  const tab: Work = work ?? (reading ? "log" : s.id === "sequences" && s.done ? "built" : "doc");
+  const hidden = <input ref={input} type="file" multiple hidden accept={s.types.map((t) => "." + t).join(",")} onChange={(e) => { e.target.files?.length && add.mutate([...e.target.files]); e.target.value = ""; }} />;
 
-  return (
-    <div className="col" style={{ gap: 16 }}>
-      <div>
-        <div className="xs mute" style={{ textTransform: "uppercase", letterSpacing: "var(--track-caps)", fontWeight: 500 }}>Step {s.n}</div>
-        <h2>{s.title}</h2>
-        <p className="mute small" style={{ maxWidth: 720 }}>{s.ask}{/[.?!]$/.test(s.ask.trim()) ? "" : "."} It looks for {s.looks_for}; it builds {s.builds}.</p>
-        {s.needs.length > 0 && <p className="xs mute">Reads best after: {s.needs.join(", ")}.</p>}
-        {(s.done || s.files.length > 0) && <StepCost building={slug} step={s.id} files={s.files.length} />}
-      </div>
+  const head = (
+    <div>
+      <h3 style={{ margin: "0 0 4px" }}>{s.title}</h3>
+      <p className="mute small" style={{ maxWidth: 720, margin: 0 }}>{s.ask}{/[.?!]$/.test(s.ask.trim()) ? "" : "."} It looks for {s.looks_for}; it builds {s.builds}</p>
+      {s.needs.length > 0 && <p className="xs mute" style={{ margin: "2px 0 0" }}>Reads best after: {s.needs.join(", ")}.</p>}
+    </div>
+  );
 
-      {s.stale.length > 0 && (
-        <div className="note warn"><AlertTriangle size={15} /><div className="grow">Something this step depends on changed ({s.stale.join(", ")}). Read it again so its facts match.</div>
-          <button className="btn sm" onClick={read} disabled={busy}>Read again</button></div>
-      )}
-
-      <div
-        className={`drop${drag ? " on" : ""}`}
-        onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
-        onDragLeave={() => setDrag(false)}
-        onDrop={(e) => { e.preventDefault(); setDrag(false); e.dataTransfer.files.length && add.mutate([...e.dataTransfer.files]); }}
-      >
-        <input ref={input} type="file" multiple hidden accept={s.types.map((t) => "." + t).join(",")} onChange={(e) => { e.target.files?.length && add.mutate([...e.target.files]); e.target.value = ""; }} />
-        {s.files.length > 0 ? (
-          <div className="col" style={{ gap: 4, width: "100%" }}>
-            {s.files.map((f) => (
-              <div key={f.name} className="row" style={{ gap: 8 }}>
-                <FileUp size={15} className="mute" /><span className="ellipsis grow">{f.name}</span>
-                <span className="xs mute">{fmtBytes(f.size)} · {fmtWhen(f.added)}</span>
-                <button className="btn icon ghost sm" title="Remove: the step is read again without it" disabled={busy} onClick={() => remove.mutate(f.name)}><Trash2 size={14} /></button>
+  if (!s.files.length && !reading) {
+    // an empty step: drop the files, or look through the example's document and use it
+    return (
+      <div className="col" style={{ gap: 12, minHeight: 0, height: "100%" }}>
+        {head}
+        {!previewing && (
+          <div className={`drop big${drag ? " on" : ""}`}
+            onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
+            onDrop={(e) => { e.preventDefault(); setDrag(false); e.dataTransfer.files.length && add.mutate([...e.dataTransfer.files]); }}>
+            {hidden}
+            <FileUp size={30} color="var(--accent)" />
+            <b>Drop the {s.title.toLowerCase()} here</b>
+            <div className="small mute">{s.types.map((t) => t.toUpperCase()).join(" or ")} · or <button className="link" onClick={() => input.current?.click()}>choose the files</button></div>
+          </div>
+        )}
+        {ex && (
+          <div className="card" style={{ padding: 12 }}>
+            <div className="row wrap" style={{ gap: 8 }}>
+              <FileText size={16} className="mute" />
+              <div className="grow" style={{ minWidth: 200 }}>
+                <div>The example has <b>{ex.name}</b>: {ex.what}{ex.stand_in ? ` (${ex.stand_in})` : ""}</div>
+                <div className="xs mute">Look through it first: its pages, zoom and scroll. Nothing is read until you use it.</div>
               </div>
-            ))}
-            <div className="row" style={{ marginTop: 6 }}>
-              <button className="btn sm" onClick={() => input.current?.click()} disabled={busy}>Add another</button>
-              <button className="btn sm" onClick={read} disabled={busy}>{reading ? <Spinner size={14} /> : <Play size={14} />} {s.done ? "Read again" : "Read"}</button>
+              <button className="btn sm" onClick={() => setPreviewing((p) => !p)} disabled={!ex.ready} title={ex.ready ? "" : "The file is not on this server"}>
+                {previewing ? <><X size={14} /> Close the preview</> : <><Eye size={14} /> Preview</>}
+              </button>
+              <button className="btn primary sm" disabled={busy || !ex.ready} onClick={() => example.mutate()} title={ex.ready ? "Add it to this step and read it" : "The file is not on this server"}>
+                {example.isPending ? <Spinner size={14} /> : <Play size={14} />} Use this document
+              </button>
             </div>
           </div>
-        ) : (
-          <div className="col" style={{ alignItems: "center", gap: 8, textAlign: "center" }}>
-            <FileUp size={24} className="mute" />
-            <div>Drop {s.types.map((t) => t.toUpperCase()).join(" or ")} files here, or <button className="link" onClick={() => input.current?.click()}>choose them</button>.</div>
-            {ex && (
-              <div className="col" style={{ alignItems: "center", gap: 6, marginTop: 6 }}>
-                <div className="small mute">The example has <b>{ex.name}</b>: {ex.what}{ex.stand_in ? ` (${ex.stand_in})` : ""}</div>
-                <button className="btn primary sm" disabled={busy || !ex.ready} onClick={() => example.mutate()} title={ex.ready ? "" : "The file is not on this server"}>
-                  {example.isPending ? <Spinner size={14} /> : <Play size={14} />} Use this document
-                </button>
+        )}
+        {previewing && b.example && <div style={{ flex: 1, minHeight: 420 }}><ExampleDoc example={b.example.slug} step={s.id} height="100%" /></div>}
+        {s.example && "missing" in s.example && <div className="small mute">{s.example.missing}</div>}
+      </div>
+    );
+  }
+
+  return (
+    <div className="col" style={{ gap: 10, minHeight: 0, height: "100%" }}>
+      <div className="row wrap" style={{ gap: 8 }}>
+        <nav className="seg" aria-label="Step views">
+          <button className={tab === "doc" ? "on" : ""} onClick={() => setWork("doc")}>Document</button>
+          <button className={tab === "built" ? "on" : ""} onClick={() => setWork("built")}>{s.id === "sequences" ? "Sequences" : "Results"}{s.facts ? <span className="count">{s.facts}</span> : null}</button>
+          <button className={tab === "log" ? "on" : ""} onClick={() => setWork("log")}>{reading ? <><Spinner size={12} /> Reading</> : "Log"}</button>
+        </nav>
+        <span className="grow" />
+        {files.length > 1 && tab === "doc" && (
+          <select className="input" style={{ width: 220, height: 30 }} value={cur} onChange={(e) => setFile(e.target.value)} aria-label="File">
+            {files.map((f) => <option key={f}>{f}</option>)}
+          </select>
+        )}
+        {hidden}
+        <Popover align="right" width={340} trigger={(_, toggle) => <button className="btn sm" onClick={toggle} title={`${files.length} file(s): add, remove, read again`}><FolderOpen size={14} /> {files.length}</button>}>
+          {() => (
+            <div style={{ padding: 8 }} className="col">
+              {s.files.map((f) => (
+                <div key={f.name} className="row small" style={{ gap: 6 }}>
+                  <FileText size={14} className="mute" /><span className="ellipsis grow">{f.name}</span><span className="xs mute">{fmtBytes(f.size)}</span>
+                  <a className="btn ghost icon sm" href={`${base}/file?file=${enc(f.name)}`} target="_blank" rel="noreferrer" title="Open the file"><ExternalLink size={13} /></a>
+                  <button className="btn ghost icon sm" disabled={busy} title={`Remove ${f.name}: the step is read again without it`} onClick={() => remove.mutate(f.name)}><Trash2 size={13} /></button>
+                </div>
+              ))}
+              <div className="row" style={{ marginTop: 6 }}>
+                <button className="btn sm" onClick={() => input.current?.click()} disabled={busy}><FileUp size={14} /> Add a file</button>
+                <button className="btn sm" onClick={read} disabled={busy} title="Reads the files again with what the earlier steps know now. Your answers are kept.">{reading ? <Spinner size={14} /> : <RotateCcw size={14} />} Read again</button>
+              </div>
+            </div>
+          )}
+        </Popover>
+      </div>
+      {(s.done || s.files.length > 0) && <StepCost building={slug} step={s.id} files={s.files.length} />}
+      {s.stale.length > 0 && (
+        <div className="note warn"><AlertTriangle size={15} /><div className="grow">{s.stale.join(", ")} changed since this step was read. Read it again to use the latest.</div>
+          <button className="btn sm" onClick={read} disabled={busy}>Read again</button></div>
+      )}
+      {s.done && s.questions > 0 && !reading && <button className="link small" style={{ alignSelf: "flex-start" }} onClick={toReview}><CircleDot size={13} /> {s.questions} question{s.questions > 1 ? "s" : ""} from this document wait for you in Review</button>}
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+        {tab === "doc" && cur && <SetupDoc slug={slug} file={cur} sel={sel} onPick={onPick} stamp={b.updated} />}
+        {tab === "built" && (s.id === "sequences"
+          ? <SetupSequences slug={slug} base={base} stamp={b.updated} sel={sel} onEvent={(e) => e?.id && onPick(e.id)} />
+          : <Facts slug={slug} step={s.id} base={base} onPick={onPick} sel={sel?.id} />)}
+        {tab === "log" && (
+          <div className="col" style={{ gap: 10, overflowY: "auto" }}>
+            {(reading || run.stages.length > 0) && <StageList stages={run.stages} live={reading} />}
+            {shown && shown.length > 0 && (
+              <div className="card">
+                <div className="card-head"><b className="row" style={{ gap: 6 }}>{reading ? <Spinner size={14} /> : <CircleDot size={14} className="mute" />} What the reader did</b>
+                  {s.read_at && !reading && <span className="xs mute">{fmtWhen(s.read_at)}</span>}</div>
+                <div ref={logBox} className="log">{shown.map((l, k) => <div key={k}>{l}</div>)}</div>
               </div>
             )}
-            {s.example && "missing" in s.example && <div className="small mute">{s.example.missing}</div>}
+            {!shown && !run.stages.length && <div className="note">Nothing read yet for this step.</div>}
           </div>
         )}
       </div>
-
-      {shown && shown.length > 0 && (
-        <div className="card">
-          <div className="card-head"><b className="row" style={{ gap: 6 }}>{reading ? <Spinner size={14} /> : <CircleDot size={14} className="mute" />} What the reader did</b>
-            {s.read_at && !reading && <span className="xs mute">{fmtWhen(s.read_at)}</span>}</div>
-          <div ref={logBox} className="log">{shown.map((l, i) => <div key={i}>{l}</div>)}</div>
-        </div>
-      )}
-
-      {s.done && !reading && <Questions slug={slug} step={s.id} base={base} refresh={refresh} />}
-      {s.done && !reading && <Facts slug={slug} step={s.id} base={base} />}
-      {s.done && !reading && <div className="row"><button className="btn primary" onClick={next}>Next step</button>{b.review.open_questions > 0 && <span className="small mute">{b.review.open_questions} questions open across the building. You can answer them later.</span>}</div>}
     </div>
   );
 }
 
 // questions -------------------------------------------------------------------------------------------------------
 
-function Questions({ slug, step, base, refresh }: { slug: string; step?: string; base: string; refresh: () => void }) {
+function Questions({ slug, step, base, refresh, onPick, first }: { slug: string; step?: string; base: string; refresh: () => void; onPick?: (id: string) => void; first?: string | null }) {
   const { toast } = useApp();
   const key = ["questions", slug, step ?? "all"];
   const { data } = useQuery({ queryKey: key, queryFn: () => get<{ questions: Fact[]; answered: Fact[] }>(`${base}/questions${step ? `?step=${step}` : ""}`) });
@@ -269,7 +559,8 @@ function Questions({ slug, step, base, refresh }: { slug: string; step?: string;
     onSuccess: (r) => { toast(`Confirmed ${r.confirmed} suggestions.`); refresh(); },
   });
   if (!data) return null;
-  const qs = data.questions;
+  // the selected fact's question comes first (a click on the building, the graph or a document outline)
+  const qs = first ? [...data.questions.filter((f) => f.id === first), ...data.questions.filter((f) => f.id !== first)] : data.questions;
   const spots = qs.filter((f) => f.ask?.spot).length;
   const PER = 8;
   const pg = Math.min(page, Math.max(0, Math.ceil(qs.length / PER) - 1));
@@ -285,7 +576,7 @@ function Questions({ slug, step, base, refresh }: { slug: string; step?: string;
       {spots > 0 && <div className="xs mute"><Target size={12} /> {spots} are spot checks: facts the reader was sure of, asked blind to measure it. Its answer shows after yours.</div>}
       {said && <div className="note accent"><Target size={15} /><span className="grow">{said}</span><button className="btn icon ghost sm" onClick={() => setSaid(null)}><X size={14} /></button></div>}
       {!qs.length && <div className="note good"><Check size={15} /> {data.answered.length} answered.</div>}
-      {qs.slice(pg * PER, (pg + 1) * PER).map((f) => <QuestionCard key={f.id} f={f} go={go} busy={answer.isPending} />)}
+      {qs.slice(pg * PER, (pg + 1) * PER).map((f) => <QuestionCard key={f.id} f={f} go={go} busy={answer.isPending} onPick={onPick} on={f.id === first} />)}
       {qs.length > PER && (
         <div className="row">
           <button className="btn sm" disabled={pg === 0} onClick={() => setPage(pg - 1)}>Previous</button>
@@ -311,7 +602,11 @@ function Questions({ slug, step, base, refresh }: { slug: string; step?: string;
   );
 }
 
-function QuestionCard({ f, go, busy }: { f: Fact; go: (f: Fact, body: Record<string, unknown>) => void; busy: boolean }) {
+function QuestionCard({ f, go, busy, onPick, on }: { f: Fact; go: (f: Fact, body: Record<string, unknown>) => void; busy: boolean; onPick?: (id: string) => void; on?: boolean }) {
+  // where it was read, as a link: it opens the page (and the place on it) in the step's document view
+  const src = f.src?.file && onPick
+    ? <button className="link xs" onClick={() => onPick(f.id)} title="Open it in the document, at its place"><FileText size={12} /> {where(f)}</button>
+    : <span>{where(f)}</span>;
   const ask = f.ask!;
   const [typed, setTyped] = useState("");
   const [choice, setChoice] = useState<number | "">("");
@@ -321,9 +616,9 @@ function QuestionCard({ f, go, busy }: { f: Fact; go: (f: Fact, body: Record<str
 
   if (ask.spot) {
     return (
-      <div className="card q-card">
+      <div className={`card q-card${on ? " on" : ""}`}>
         <div className="row" style={{ gap: 6 }}><Target size={15} color="var(--accent)" /><span>{ask.q}</span></div>
-        <div className="xs mute">{where(f)} · spot check: answer from the document; the reader's answer shows after yours</div>
+        <div className="xs mute row" style={{ gap: 6 }}>{src} · spot check: answer from the document; the reader's answer shows after yours</div>
         <div className="row wrap" style={{ gap: 6 }}>
           {ask.field === "name" ? (
             <>
@@ -346,10 +641,10 @@ function QuestionCard({ f, go, busy }: { f: Fact; go: (f: Fact, body: Record<str
     );
   }
   return (
-    <div className="card q-card">
+    <div className={`card q-card${on ? " on" : ""}`}>
       <div>{ask.q}</div>
       <div className="row xs mute" style={{ gap: 8 }}>
-        <span>{where(f)}</span><Method m={f.method} /><Confidence value={f.conf} />
+        {src}<Method m={f.method} /><Confidence value={f.conf} />
         {shownProposed != null && shownProposed !== "" && typeof shownProposed !== "object" && <span>proposed: <b className="text">{String(shownProposed)}</b></span>}
       </div>
       <div className="row wrap" style={{ gap: 6 }}>
@@ -381,26 +676,30 @@ function QuestionCard({ f, go, busy }: { f: Fact; go: (f: Fact, body: Record<str
 
 // what was read ---------------------------------------------------------------------------------------------------
 
-function Facts({ slug, step, base }: { slug: string; step: string; base: string }) {
+function Facts({ slug, step, base, onPick, sel }: { slug: string; step: string; base: string; onPick: (id: string) => void; sel?: string }) {
   const { data } = useQuery({ queryKey: ["facts", slug, step], queryFn: () => get<{ facts: Fact[]; kinds: Record<string, number> }>(`${base}/facts?step=${step}`) });
   const [kind, setKind] = useState("all");
-  const rows = useMemo(() => (data?.facts ?? []).filter((f) => kind === "all" || f.kind === kind), [data, kind]);
-  if (!data || !data.facts.length) return null;
+  const [q, setQ] = useState("");
+  const rows = useMemo(() => (data?.facts ?? []).filter((f) => (kind === "all" || f.kind === kind) && (!q || f.label.toLowerCase().includes(q.toLowerCase()))), [data, kind, q]);
+  if (!data) return <Loading what="Reading the facts" />;
+  if (!data.facts.length) return <div className="note">Nothing read from this step yet.</div>;
   return (
-    <details className="card">
-      <summary className="card-head" style={{ cursor: "pointer" }}><b>What it read · {data.facts.length.toLocaleString()} facts</b></summary>
-      <div className="row wrap" style={{ gap: 4, padding: "0 14px 8px" }}>
-        <button className={`chip${kind === "all" ? " on" : ""}`} onClick={() => setKind("all")}>All</button>
-        {Object.entries(data.kinds).map(([k, n]) => <button key={k} className={`chip${kind === k ? " on" : ""}`} onClick={() => setKind(k)}>{k} <span className="n">{n}</span></button>)}
+    <div className="col" style={{ gap: 6, minHeight: 0, height: "100%" }}>
+      <div className="row wrap" style={{ gap: 4 }}>
+        <button className={`chip${kind === "all" ? " on" : ""}`} onClick={() => setKind("all")}>All <span className="n">{data.facts.length}</span></button>
+        {Object.entries(data.kinds).map(([k, n]) => <button key={k} className={`chip${kind === k ? " on" : ""}`} onClick={() => setKind(k)}>{KIND_NAME[k] ?? k} <span className="n">{n}</span></button>)}
+        <span className="grow" />
+        <div className="input-icon" style={{ width: 200 }}><Search size={13} /><input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a fact" /></div>
       </div>
-      <div style={{ maxHeight: 420, overflowY: "auto" }}>
+      <div className="xs mute">A row opens its page and place in the document, and selects it in the building and the graph.</div>
+      <div style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
         <table className="plain">
           <thead><tr><th>Fact</th><th>Kind</th><th>Where</th><th>How</th><th>Sure</th><th>Status</th></tr></thead>
           <tbody>
-            {rows.slice(0, 400).map((f) => (
-              <tr key={f.id}>
+            {rows.slice(0, 600).map((f) => (
+              <tr key={f.id} className={`click${f.id === sel ? " on" : ""}`} onClick={() => onPick(f.id)}>
                 <td style={{ maxWidth: 320 }}><div className="ellipsis">{f.label}</div>{f.rules && <UsedRules refs={f.rules} compact />}</td>
-                <td className="small mute">{f.kind}</td>
+                <td className="small mute">{KIND_NAME[f.kind] ?? f.kind}</td>
                 <td className="small mute">{where(f)}</td>
                 <td><Method m={f.method} /></td>
                 <td><Confidence value={f.conf} /></td>
@@ -409,15 +708,15 @@ function Facts({ slug, step, base }: { slug: string; step: string; base: string 
             ))}
           </tbody>
         </table>
-        {rows.length > 400 && <div className="xs mute" style={{ padding: 10 }}>Showing 400 of {rows.length.toLocaleString()}.</div>}
+        {rows.length > 600 && <div className="xs mute" style={{ padding: 10 }}>Showing 600 of {rows.length.toLocaleString()}. Filter by kind or name.</div>}
       </div>
-    </details>
+    </div>
   );
 }
 
 // review and finish -----------------------------------------------------------------------------------------------
 
-function Finish({ b, base, slug, set }: { b: Building; base: string; slug: string; set: (b: Building) => void }) {
+function Finish({ b, base, slug, set, onPick, sel }: { b: Building; base: string; slug: string; set: (b: Building) => void; onPick: (id: string) => void; sel: Fact | null }) {
   const nav = useNavigate();
   const qc = useQueryClient();
   const { toast } = useApp();
@@ -426,22 +725,33 @@ function Finish({ b, base, slug, set }: { b: Building; base: string; slug: strin
     queryKey: ["score", slug, b.updated], enabled: !!b.review.answer_key,
     queryFn: () => get<{ answer_key: string | null; rows: { measure: string; what: string; machine: number; "with you": number; "out of": number }[] }>(`${base}/score`),
   });
-  const finish = useMutation({
-    mutationFn: () => send<{ project: string; building: Building }>("POST", `${base}/finish`),
-    onSuccess: (r) => {
+  // publishing streams its stages (facts to nodes, what each sequence controls, writing the graph) and its model calls
+  const run = useStages();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const finish = async () => {
+    setBusy(true);
+    setFailed(null);
+    run.reset();
+    try {
+      const r = await stream<{ project: string; building: Building }>(`${base}/finish/stream`, {}, run.on);
       set(r.building);
-      ["projects", "project", "tree", "review", "documents"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+      ["projects", "project", "tree", "review", "documents", "cost"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
       toast(`${b.name} is a project now.`);
       nav(`/p/${r.project}/twin`);
-    },
-    onError: (e) => toast(`Could not finish: ${(e as Error).message}`),
-  });
+    } catch (e) {
+      setFailed((e as Error).message);
+      toast(`Could not finish: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
   const r = b.review;
   const read = b.steps.filter((s) => s.done).length;
   const { data: cost } = useBuildingCost(slug); // D1: the setup's model cost so far
   return (
     <div className="col" style={{ gap: 16 }}>
-      <div><h2>Review and finish</h2><p className="mute small">Finishing turns what was read into the building's knowledge graph. Open questions stay in Review, and you can read more documents later.</p></div>
+      <div><h3 style={{ margin: 0 }}>Review and finish</h3><p className="mute small" style={{ margin: "4px 0 0" }}>Finishing turns what was read into the building's knowledge graph. Open questions stay in Review, and you can read more documents later.</p></div>
       <div className="kpis">
         <div className="kpi"><small>Steps read</small><b className="num">{read} of {b.steps.length}</b></div>
         <div className="kpi"><small>Facts</small><b className="num">{r.facts.toLocaleString()}</b></div>
@@ -467,15 +777,20 @@ function Finish({ b, base, slug, set }: { b: Building; base: string; slug: strin
           </table>
         </div>
       )}
-      {r.open_questions > 0 && <Questions slug={slug} base={base} refresh={refresh} />}
       <div className="row">
-        <button className="btn primary" disabled={!read || finish.isPending} onClick={() => finish.mutate()}>
-          {finish.isPending ? <Spinner size={14} /> : <Check size={15} />} {b.published ? "Publish again" : "Finish: make it a project"}
+        <button className="btn primary" disabled={!read || busy} onClick={finish}>
+          {busy ? <Spinner size={14} /> : <Check size={15} />} {b.published ? "Publish again" : "Finish: make it a project"}
         </button>
         {b.published && <button className="btn" onClick={() => nav(`/p/${b.published!.project}/twin`)}>Open the project</button>}
         {!read && <span className="small mute">Read at least one document first.</span>}
         {b.published && <span className="small mute">Published {fmtWhen(b.published.at)} · revision {b.published.revision}</span>}
       </div>
+      {failed && <div className="note bad"><AlertTriangle size={15} /><span>Finishing stopped: {failed}. Nothing was half written: the graph is written in one transaction. Try again; if it fails again the log says where.</span></div>}
+      {(busy || run.stages.length > 0) && <StageList stages={run.stages} live={busy} title="Making the project" />}
+      {r.open_questions > 0 && <Questions slug={slug} base={base} refresh={refresh} onPick={onPick} first={sel?.id} />}
+      {r.waiting > 0 && <Waiting slug={slug} onPick={onPick} refresh={refresh} />}
+      <SpotReport slug={slug} />
+      {read > 0 && <div className="row"><DownloadGraph slug={slug} /></div>}
     </div>
   );
 }

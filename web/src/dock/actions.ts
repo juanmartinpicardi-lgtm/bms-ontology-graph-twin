@@ -1,9 +1,9 @@
 // The agent's screen actions (D4a, spec-agent §6 "Drive the screen"): navigate, show_floor, select, highlight,
-// focus, set_view, open_document, undo. Both brains call them: the text agent's tool calls arrive as `ui` events,
+// focus, set_view, open_document, open_source, undo. Both brains call them: the text agent's tool calls arrive as `ui` events,
 // the voice model's as Live function calls. Each runs here, in the browser, with React routing (no reload) and the
 // viewers' command API (viewerBus.ts), and returns a receipt the dock shows with Undo. Nothing here writes data.
 import { get, pp } from "../api/client";
-import { OVERVIEW, PROJECTS, PROJECT_PAGES, SHARED, projectPath, type Item } from "../nav";
+import { AREAS, OVERVIEW, PROJECTS, PROJECT_PAGES, SHARED, projectPath, type Item } from "../nav";
 import type { Screen, ThemePref } from "../state";
 import * as bus from "./viewerBus";
 
@@ -51,6 +51,8 @@ function pageItem(key: string, project?: string | null): { item: Item; scope: "p
 }
 
 function pagePath(key: string, project: string | null): string {
+  const area = AREAS.find((a) => a.key === key && key !== "projects"); // the menu's areas: their first page
+  if (area) return area.home;
   const found = pageItem(key, project);
   if (!found) throw new Error(`no page “${key}” in this app yet`);
   const { item, scope } = found;
@@ -62,7 +64,34 @@ function pagePath(key: string, project: string | null): string {
   return item.later !== undefined ? `/later/${item.key}` : `/${item.key}`;
 }
 
-const titleOf = (key: string) => pageItem(key)?.item.title ?? key;
+const titleOf = (key: string) => pageItem(key)?.item.title ?? AREAS.find((a) => a.key === key)?.title ?? key;
+
+// citations -------------------------------------------------------------------------------------------------------
+
+const CITE_KINDS = /^(src|seq|issue|rel):/;
+const NODE_IDS = /^(eq|pt|loc|ctl|ctrl|net|unit|floor|room|building|site|sys):/;
+const citeName = (id: string) => {
+  const bare = id.replace(/^[a-z]+:/, "");
+  return (bare.split("/").pop() ?? bare).replace(/#p(\d+)$/, " page $1").replace(/#r(\d+)$/, " row $1");
+};
+
+/** A citation in an answer, clicked (item 12): a unit, point or place is shown on the page that is open when that
+ * page can show it (the twin, the graph, the unit's 3D page, the plant), else opened in the tree; a page, a sequence,
+ * an issue or a link opens where it was read, beside the page (item 3). Same actions, receipts and Undo as the agent's
+ * own (D4). */
+export async function openCite(id: string, ctx: Ctx): Promise<ActionReceipt> {
+  if (CITE_KINDS.test(id)) return runAction("open_source", { ref: id }, ctx);
+  if (!NODE_IDS.test(id)) return runAction("open_source", { ref: id }, ctx); // a name: resolved to a node first
+  const path = ctx.path();
+  const point = id.startsWith("pt:");
+  if (/\/(twin|graph|plant)(\?|$)/.test(path) || (/\/equipment(\?|$)/.test(path) && point)) {
+    const r = await runAction("select", { target: id }, ctx);
+    if (r.ok) return r;
+  }
+  if (!point && !/^(loc|floor|room|building|site):/.test(id) && !/\/tree(\?|$)/.test(path))
+    return runAction("navigate", { page: "equipment", equipment: id }, ctx, { equipment: { id, name: citeName(id) } });
+  return runAction("navigate", { page: "tree", node: id }, ctx, { node: { id, name: citeName(id) } });
+}
 
 // names -> nodes ---------------------------------------------------------------------------------------------------
 
@@ -104,11 +133,13 @@ function pageSearch(value: string): boolean {
 
 function pageChip(label: string): string | null {
   const want = label.toLowerCase().replace(/s$/, "");
-  const chips = [...document.querySelectorAll<HTMLButtonElement>(".page button.chip, .page .seg button")]; // chips and sub-tabs
+  // chips, sub-tabs and the guided setup's steps ("6 Knowledge": the number is left out when matching)
+  const chips = [...document.querySelectorAll<HTMLButtonElement>(".page button.chip, .page .seg button, .page .setup-steps button")];
+  const text = (b: HTMLButtonElement) => (b.textContent ?? "").trim().toLowerCase().replace(/^\d+\s+/, "");
   const hit = chips.find((b) => (b.firstChild?.textContent ?? b.textContent ?? "").trim().toLowerCase().replace(/s$/, "") === want)
-    ?? chips.find((b) => (b.textContent ?? "").toLowerCase().startsWith(want));
+    ?? chips.find((b) => text(b).startsWith(want));
   hit?.click();
-  return hit ? (hit.firstChild?.textContent ?? "").trim() : null;
+  return hit ? ((hit.firstChild?.textContent ?? "").trim() || (hit.textContent ?? "").trim()) : null;
 }
 
 // viewers ----------------------------------------------------------------------------------------------------------
@@ -372,6 +403,29 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         const url = `${pp(ctx.project)}/documents/file?id=${encodeURIComponent(best.id)}${args.page ? `#page=${args.page}` : ""}`;
         ctx.showDocument({ url, name: best.name, page: args.page });
         text = `Opened ${best.name}${args.page ? ` at page ${args.page}` : ""}`;
+        break;
+      }
+      case "open_source": {
+        if (!ctx.project) throw new Error("open a project first");
+        const here = ctx.path();
+        const [path, query] = here.split("?");
+        const qs = new URLSearchParams(query ?? "");
+        if (args.close) {
+          if (!qs.has("src")) throw new Error("no source is open");
+          qs.delete("src");
+          go(`${path}${qs.size ? `?${qs}` : ""}`);
+          text = "Closed the source";
+          break;
+        }
+        let ref = String(args.ref ?? "");
+        if (!CITE_KINDS.test(ref) && !NODE_IDS.test(ref)) ref = (resolved?.ref as Node | undefined)?.id ?? (await resolve(ctx, ref)).node.id;
+        // beside the page that is open when it is one of this project's; else beside the tree
+        const onProject = path.startsWith(`/p/${ctx.project}/`);
+        const base = onProject ? path : projectPath(ctx.project, "tree");
+        const q = onProject ? qs : new URLSearchParams();
+        q.set("src", ref);
+        go(`${base}?${q}`);
+        text = `Opened where ${citeName(ref)} was read`;
         break;
       }
       case "undo": {

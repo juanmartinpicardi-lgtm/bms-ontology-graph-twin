@@ -45,6 +45,12 @@ which returns the same receipt.
 | `scenario` | `playback`: a system test run from `GET /api/projects/{site}/{input}/systest/playback?scenario=&unit=`; `step` or `t` to start at; `play` (default true); or `clear: true` | Plays the run on the pins: each point the run reads shows its value, the current step's points are flagged, plant units run as the run says. Values are simulated |
 | `seek` | `t` (seconds into the run) or `step` (index or step id) | Moves a loaded run |
 | `stats` | — | Renderer (`webgpu` or `webgl`), quality, fps, draw calls, triangles; plant adds points, pinned, units, terminals |
+
+Quality levels (equipment and plant, `core.js` QUALITY): **ultra** screen resolution with full-resolution ambient
+occlusion, glow and shadows (FXAA); **high** (the default) screen resolution, 4x MSAA, glow and shadows; **medium** up
+to 1.5x, 4x MSAA and shadows; **low** 1x and FXAA. **auto** starts at high, steps down while under 55 fps, and steps
+back when a lower level does not raise the frame rate (the browser caps it, not the GPU). The shell sends
+`{pm: "inset", top, bottom}` (px its bars cover) so camera presets frame the model between them.
 | `parts` | — | The named parts and the source point ids on each (plant: per unit, plus the plant's own parts). Read only, used by the engineering check's traceability items |
 | `state` | — | The view state, nothing changes |
 | `list` | — | The commands this viewer knows |
@@ -91,6 +97,19 @@ The twin uses the same channel, receipts and `undo` (50 steps), with its own com
 | `set_view` | `mode` 3d / 2d (floor plan), `style` analysis / realistic, `explode` (number > 0 or true: exploded), `labels`, `systems`, `surroundings`, `overlay`, `section` with `section_at` 0–1, `color_by` status / system / mapping, `hour` 5–21.5, `quality`, `preset` (any: reset view) | The toolbar |
 
 Its state: `{ floor, selected, mode, style, explode, labels, systems, surroundings, overlay, color, q, section: { on, at }, hour, quality }`.
+
+## Sequences (item 13)
+
+The sequences viewer (`app/sequences.html`) takes the same channel. Embedded in the React page (`?embed=1`) it hides
+its own sequence buttons and Read/Simulate switch: the page's chips (with their conflict and gap counts) and switch
+drive it, so each control is shown once. It announces `viewer: "sequences"`.
+
+| Command | Arguments | What it does |
+|---|---|---|
+| `set_sequence` | `id`: a sequence id | Opens that sequence, as a click on its chip |
+| `set_mode` | `mode`: read or sim | Reads the text with its links, or simulates it on the graph |
+
+Its state: `{ sequence, mode, step, selected }`. It also takes `{ pm: "data", data: { seq, mode } }` (ViewerFrame).
 
 ## State
 

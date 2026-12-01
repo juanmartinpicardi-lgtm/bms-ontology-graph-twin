@@ -109,39 +109,46 @@ def delete_project(store: Store, project: str, keep_notes: bool = False) -> None
             store.conn.execute("DELETE FROM notes WHERE project = ?", (project,))
 
 
-def publish(it: Intake, store: Store, steps: list[str] | None = None) -> str:
+def publish(it: Intake, store: Store, steps: list[str] | None = None, stage=None) -> str:
     """Write the building into the store as a project. Returns the project id. `steps`: re-publish only these steps
-    of the setup (e.g. ["bms"]); the other steps' rows stay as they are."""
+    of the setup (e.g. ["bms"]); the other steps' rows stay as they are. `stage(**event)` hears each stage start and
+    end (intake/steps.py Stages), for the browser."""
+    from .steps import Stages
+    stages = Stages(stage)
     project = project_id(it)
-    knowledge.apply(it)
-    out = statements(it)
-    out.update(sequence_ai.statements(it, out))  # W8: the sequences' control logic, its own source
+    with stages("The building's facts as nodes and links", detail="every confirmed and proposed fact, with its source"):
+        knowledge.apply(it)
+        out = statements(it)
+    with stages("What each sequence controls", job="sequence_read",
+                detail="the control logic of each sequence, linked to the units and points it acts on"):
+        out.update(sequence_ai.statements(it, out))  # W8: the sequences' control logic, its own source
     started = time.time()
-    revision = store.start_run(project, "guided setup" + (f": {', '.join(steps)}" if steps else ""))
-    if steps is None:
-        for gone in set(store.sources(project)) - set(out):
-            store.remove_source(project, gone)
-        todo = sorted(out, key=_order)
-    else:
-        todo = sorted({f"setup:{s}" for s in steps}, key=_order)
-    written = {}
-    for source in todo:
-        st = out.get(source, {})
-        written[source] = store.write_source(project, source, revision, st.get("nodes", []), st.get("edges", []),
-                                             st.get("claims", []))
-    with store.conn:
-        store.conn.execute("DELETE FROM notes WHERE project = ? AND source = 'interview' AND source_ref = ?",
-                           (project, "guided setup"))
-    units = {r["id"] for r in store.nodes(project, "equipment")}
-    _notes(it, store, project, units)
-    if loc := it.location:
-        fields = Location.__dataclass_fields__
-        save_location(store, it.slug, Location(**{k: v for k, v in loc.items() if k in fields}),
-                      loc.get("confirmed_by", "you"))
-    store.finish_run(project, revision, round(time.time() - started, 2),
-                     {"source": "guided setup", "steps": [s.split(":", 1)[1] for s in todo], "written": written,
-                      "equipment": len(units), "points": len(store.nodes(project, "point")),
-                      "links": len(store.edges(project))})
+    with stages("Writing the knowledge graph", detail="nodes, links, notes and the location, as one revision"):
+        revision = store.start_run(project, "guided setup" + (f": {', '.join(steps)}" if steps else ""))
+        if steps is None:
+            for gone in set(store.sources(project)) - set(out):
+                store.remove_source(project, gone)
+            todo = sorted(out, key=_order)
+        else:
+            todo = sorted({f"setup:{s}" for s in steps}, key=_order)
+        written = {}
+        for source in todo:
+            st = out.get(source, {})
+            written[source] = store.write_source(project, source, revision, st.get("nodes", []), st.get("edges", []),
+                                                 st.get("claims", []))
+        with store.conn:
+            store.conn.execute("DELETE FROM notes WHERE project = ? AND source = 'interview' AND source_ref = ?",
+                               (project, "guided setup"))
+        units = {r["id"] for r in store.nodes(project, "equipment")}
+        _notes(it, store, project, units)
+        if loc := it.location:
+            fields = Location.__dataclass_fields__
+            save_location(store, it.slug, Location(**{k: v for k, v in loc.items() if k in fields}),
+                          loc.get("confirmed_by", "you"))
+        store.finish_run(project, revision, round(time.time() - started, 2),
+                         {"source": "guided setup", "steps": [s.split(":", 1)[1] for s in todo], "written": written,
+                          "equipment": len(units), "points": len(store.nodes(project, "point")),
+                          "links": len(store.edges(project))})
     it.s["published"] = {"project": project, "at": time.time(), "revision": revision}
     it.save()
     return project

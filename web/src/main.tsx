@@ -17,6 +17,7 @@ import { Twin } from "./pages/project/Twin";
 import { Tree } from "./pages/project/Tree";
 import { Graph3D } from "./pages/project/Graph3D";
 import { Equipment } from "./pages/project/Equipment";
+import { CostTab } from "./pages/project/CostTab";
 import { Documents } from "./pages/project/Documents";
 import { Plant } from "./pages/project/Plant";
 import { Outputs } from "./pages/project/Outputs";
@@ -107,6 +108,7 @@ const router = createBrowserRouter([
           { path: "review", element: <Suspense fallback={<Loading what="Opening the review" />}><Review /></Suspense> },
           { path: "points", element: <Suspense fallback={<Loading what="Opening the point schedule" />}><PointSchedule /></Suspense> },
           { path: "documents", element: <Documents /> },
+          { path: "cost", element: <CostTab /> },
           { path: "outputs", element: <Outputs /> },
           { path: "sketches", element: <Sketches /> },
           { path: "niagara", element: <Niagara /> },

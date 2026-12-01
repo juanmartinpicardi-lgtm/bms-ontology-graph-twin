@@ -189,3 +189,28 @@ def test_the_breakdown_draws_the_same_numbers(store):
     text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
     assert "**$0.60** in 10 model calls" in text  # 0.60 = the sum in llm_calls
     assert "2 calls, $0.21, 1 min" in text         # the plans step: 70 s of model time
+
+
+def test_the_cost_tab_lists_every_call_of_the_building(store):
+    """The Cost tab's call list (item 7): the building's calls, newest first, with their step; they add up to the
+    building's total, and a failed call is in it and marked."""
+    calls = costs.calls_of(store, f"{TROOP}/documents")
+    c = costs.building_cost(store, TROOP)
+    assert len(calls) == c.calls == 10
+    assert sum(x["cost_usd"] for x in calls) == pytest.approx(c.cost_usd)
+    assert [x["id"] for x in calls] == sorted((x["id"] for x in calls), reverse=True)
+    assert {x["step"] for x in calls} >= {"plans", "sequences", "submittal", "bms", "knowledge", "agent", "setup"}
+    assert [x["job"] for x in calls if not x["ok"]] == ["point_bind"]
+    assert all(costs.building_of(x["project"]) == TROOP for x in calls)
+    assert len(costs.calls_of(store, TROOP, limit=3)) == 3
+
+
+def test_the_calls_endpoint(store, tmp_path):
+    from fastapi.testclient import TestClient
+
+    from projectmodel.api.main import create_app
+    r = TestClient(create_app(tmp_path / "kg.sqlite", seed=False)).get(f"/api/costs/{TROOP}/documents/calls",
+                                                                       params={"limit": 4})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["building"] == TROOP and body["shown"] == 4 and body["calls"][0]["step_label"]

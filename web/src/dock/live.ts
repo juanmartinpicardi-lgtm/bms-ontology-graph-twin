@@ -27,7 +27,7 @@ export type LiveHandlers = {
   tool: (name: string, args: any, turn: LiveTurn) => Promise<{ result: any; screenAt?: number }>;
 };
 
-const SCREEN = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_document"]);
+const SCREEN = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_document", "open_source"]);
 const IN_RATE = 16000;
 const OUT_RATE = 24000;
 const CHUNK_MS = 40;

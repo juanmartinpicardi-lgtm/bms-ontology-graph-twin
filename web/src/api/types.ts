@@ -110,7 +110,7 @@ export interface Fact {
   kind: string;
   label: string;
   data: Record<string, any>;
-  src: { file?: string; page?: number; sheet?: string; bbox?: number[] } | null;
+  src: { file?: string; page?: number; sheet?: string; bbox?: number[]; row?: number } | null;
   method: string;
   conf: number;
   step: string;
@@ -168,6 +168,7 @@ export interface Building {
   review: { facts: number; confirmed: number; proposed: number; rejected: number; questions: number; open_questions: number; waiting: number; answer_key: string | null };
   published: { project: string; at: number; revision: number } | null;
   project: string;
+  knowledge?: { tags: number; terms: number; notes: number };
 }
 
 export interface Turn {
@@ -536,6 +537,9 @@ export interface CostLine {
   failed: number;
   cost_usd: number;
   seconds: number;
+  input_tokens?: number;
+  output_tokens?: number;
+  cached_tokens?: number;
   summary: string; // "41 calls, $0.31, 2 min"
   cost: string;
   time: string;
@@ -547,6 +551,9 @@ export interface BuildingCost {
   failed: number;
   cost_usd: number;
   seconds: number;
+  input_tokens?: number;
+  output_tokens?: number;
+  cached_tokens?: number;
   points: number | null;
   per_1000_points: number | null;
   per_1000: string | null;

@@ -19,6 +19,7 @@
     POST   /api/setup/{slug}/questions/accept-all         confirm what the readers proposed (spot checks stay)
     GET    /api/setup/{slug}/score                        the readers against the answer key, when there is one
     POST   /api/setup/{slug}/finish                       publish: the building becomes a project
+    POST   /api/setup/{slug}/finish/stream                the same, its stages and model calls as server-sent events
 
 After every change the building's folder is saved to Cloud Storage when a bucket is set (db/blobs.py), so a restart
 loses nothing.
@@ -103,7 +104,8 @@ def building(it: Intake) -> dict:
             "review": {**_counts(allf), "open_questions": len(it.open_questions()),
                        "waiting": sum(1 for f in allf if f["status"] == "proposed" and not f.get("ask")),
                        "answer_key": _answer_key(it)},
-            "published": published, "project": published["project"] if published else intake_project(it)}
+            "published": published, "project": published["project"] if published else intake_project(it),
+            "knowledge": {k: len(it.s.get("knowledge", {}).get(k, [])) for k in ("tags", "terms", "notes")}}
 
 
 def _answer_key(it: Intake) -> str | None:
@@ -257,13 +259,24 @@ def read(slug: str, step: str, user: User = Depends(current_user)):
     _doc_step(step)
 
     def work(emit):
-        with _lock(slug):
+        with _lock(slug), _calls_to(emit, slug):
             it = Intake(slug)
-            n = steps.run(it, step, lambda line: emit("log", {"line": line}))
+            n = steps.run(it, step, lambda line: emit("log", {"line": line}), stage=lambda **e: emit("stage", e))
         _saved(it)
         return {"facts": n, "building": building(Intake(slug))}
 
     return sse(work)
+
+
+def _calls_to(emit, slug: str):
+    """Every model call made for this building while the work runs, as a `call` event: the job, the model, its cost
+    and time (the same numbers as the llm_calls log)."""
+    from ..ai.calls import watch
+
+    def heard(c: dict) -> None:
+        if str(c.get("project", "")).startswith(f"intake:{slug}"):
+            emit("call", {k: c.get(k) for k in ("job", "model", "cost_usd", "latency_s", "ok", "error")})
+    return watch(heard)
 
 
 # facts and answers ---------------------------------------------------------------------------------------------------
@@ -350,16 +363,40 @@ def score(slug: str) -> dict:
     return {"answer_key": key, "rows": scoring.score(it, key)}
 
 
-@router.post("/{slug}/finish")
-def finish(slug: str, request: Request, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
-    it = _open(slug)
-    if not any(it.done(x.id) for x in DOC_STEPS):
-        raise HTTPException(422, "Read at least one document first.")
+def _publish(slug: str, s: Store, user: User, stage=None) -> dict:
     with _lock(slug):
         it = Intake(slug)
-        project = publish(it, s)
+        project = publish(it, s, stage=stage)
     journal.record(s, "setup_published", user.email, f"Published {it.name} as {project}", {"slug": slug},
                    project=project, action="published")
     _saved(it)
-    changed(request)
     return {"project": project, "building": building(it)}
+
+
+def _ready_to_finish(slug: str) -> None:
+    it = _open(slug)
+    if not any(it.done(x.id) for x in DOC_STEPS):
+        raise HTTPException(422, "Read at least one document first.")
+
+
+@router.post("/{slug}/finish")
+def finish(slug: str, request: Request, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
+    _ready_to_finish(slug)
+    out = _publish(slug, s, user)
+    changed(request)
+    return out
+
+
+@router.post("/{slug}/finish/stream")
+def finish_stream(slug: str, request: Request, s: Store = Depends(store), user: User = Depends(current_user)):
+    """Finish, with each stage and model call as an event (the React app shows them as they run), then `done` with
+    {project, building}."""
+    _ready_to_finish(slug)
+
+    def work(emit):
+        with _calls_to(emit, slug):
+            out = _publish(slug, s, user, stage=lambda **e: emit("stage", e))
+        changed(request)
+        return out
+
+    return sse(work)

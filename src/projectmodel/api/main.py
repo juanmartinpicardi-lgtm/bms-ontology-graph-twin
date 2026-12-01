@@ -7,7 +7,7 @@ Routes, by area (each module's docstring lists its own):
     /api/health, /api/me                         is it up, where the data lives, who is signed in
     /api/projects/...                            projects, the graph, the 3D viewers (graph.py), review (review.py),
                                                  documents (documents.py)
-    /api/setup/...                               the guided setup (setup.py)
+    /api/setup/...                               the guided setup (setup.py), its viewers and documents (setup_views.py), knowledge (setup_knowledge.py)
     /api/agent/...                               the agent dock, streaming (agent.py); voice, tools, proposals
                                                  (actions.py)
     /api/memory/...                              memory, the person's journal, "save as a rule?" (memory.py)
@@ -42,7 +42,7 @@ from ..db.blobs import get_blobs, restore_all
 from ..db.store import Store
 from ..projects import list_projects
 from . import actions, agent, changes, documents, graph, iolist, memory, niagara, outputs, review, setup, viewer3d
-from . import costs, sketches
+from . import costs, setup_knowledge, setup_views, sketches, sources
 from . import graphics, location, notes, sequences, tables  # F1: pages moved from Streamlit
 from . import accuracy, km, library, overview, tribal  # F1 part 2: Overview, shared knowledge, accuracy (Q1)
 from .auth import User, current_user, mode
@@ -106,11 +106,11 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
     def me(user: User = Depends(current_user)) -> dict:
         return user.to_dict()
 
-    for r in (graph.router, review.router, documents.router, setup.router, agent.router, actions.router,
+    for r in (graph.router, review.router, documents.router, setup_views.router, setup_knowledge.router, setup.router, agent.router, actions.router,
               memory.router, outputs.router, outputs.shared, viewer3d.router, iolist.router, changes.router,
               niagara.router,
               sketches.router, costs.router,
-              graphics.router, sequences.router, tables.router, location.router, notes.router,
+              graphics.router, sequences.router, sources.router, tables.router, location.router, notes.router,
               accuracy.router, km.router, library.router, overview.router, tribal.router):
         app.include_router(r, dependencies=[Depends(current_user)])
 

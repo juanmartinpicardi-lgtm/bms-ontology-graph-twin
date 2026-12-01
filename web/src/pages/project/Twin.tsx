@@ -1,6 +1,10 @@
 // The digital twin: how complete the graph is, then the building in 3D (app/digital_twin.html, unchanged).
 import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
+import { ListTree } from "lucide-react";
+import * as bus from "../../dock/viewerBus";
+import { SourceLink } from "../../viewers/Source";
 import { get, pp } from "../../api/client";
 import { useApp, usePublishScreen, type Ref } from "../../state";
 import { ViewerFrame } from "../../ui";
@@ -59,8 +63,27 @@ export function Twin() {
   const [picked, setPicked] = useState<{ floor?: Ref | null; focus?: Ref | null }>({});
   usePublishScreen({ page: "digital-twin", title: "Digital twin", project, ...picked });
   useWarmUnit(project, theme, picked.focus?.id ?? null);
+  const nav = useNavigate();
+  // ?sel=<id>: a link from elsewhere (the source panel, a citation) selects that unit or room once the view is up
+  const [params] = useSearchParams();
+  const sel = params.get("sel");
+  useEffect(() => {
+    if (!sel) return;
+    let off = false;
+    bus.waitFor("digital_twin", 20000).then((v) => { if (v && !off) bus.command(v, "select", { target: sel }); });
+    return () => { off = true; };
+  }, [sel]);
   return (
     <div className="page full">
+      {picked.focus && (
+        <div className="row sel-bar">
+          <b className="ellipsis">{picked.focus.label}</b>
+          <span className="xs mute">selected</span>
+          <span className="grow" />
+          <button className="chip" onClick={() => nav(`/p/${project}/tree?node=${encodeURIComponent(picked.focus!.id)}`)} title="Its provenance in the tree"><ListTree size={12} /> Tree</button>
+          <SourceLink refId={picked.focus.id} label="Where it was read" />
+        </div>
+      )}
       {p?.completeness && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, marginBottom: 14 }}>
           {p.completeness.map((c) => (

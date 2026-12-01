@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Box, ChevronRight, CircleAlert, Cpu, ListTree, Search, Thermometer } from "lucide-react";
+import { Box, ChevronRight, CircleAlert, Cpu, FileText, ListTree, Search, Thermometer } from "lucide-react";
 import { get, pp } from "../../api/client";
 import type { EdgeRow, NodeDetail, TreeItem } from "../../api/types";
 import { useApp, useKeys, usePublishScreen } from "../../state";
@@ -12,6 +12,7 @@ import { Confidence, Empty, ErrorNote, Loading, Method, StatusBadge } from "../.
 import { UsedRules } from "../../memory/UsedRules";
 import { ModelCardView } from "../../library/ModelCard";
 import { useProjectId } from "./ProjectLayout";
+import { SourceLink, hasDoc, useSource } from "../../viewers/Source";
 
 type Row = { item: TreeItem; depth: number; parent: string | null; hasKids: boolean };
 
@@ -156,7 +157,8 @@ const REL_WORDS: Record<string, [string, string]> = {
   controls: ["controls", "is controlled by"], isOnNetwork: ["is on network", "has device"],
 };
 
-function EdgeList({ title, edges, dir, onGo }: { title: string; edges: EdgeRow[]; dir: 0 | 1; onGo: (id: string) => void }) {
+function EdgeList({ title, edges, dir, onGo, self }: { title: string; edges: EdgeRow[]; dir: 0 | 1; onGo: (id: string) => void; self: string }) {
+  const src = useSource();
   if (!edges.length) return null;
   const groups = new Map<string, EdgeRow[]>();
   edges.forEach((e) => groups.set(e.rel, [...(groups.get(e.rel) ?? []), e]));
@@ -169,6 +171,10 @@ function EdgeList({ title, edges, dir, onGo }: { title: string; edges: EdgeRow[]
           {es.slice(0, 60).map((e) => (
             <button key={e.other} className={`edge-row${e.prov.status === "rejected" ? " rejected" : ""}`} onClick={() => onGo(e.other)} title={`${e.prov.method} · ${Math.round(e.prov.confidence * 100)}% · ${e.prov.source_file} ${e.prov.source_ref}`}>
               <span className="ellipsis grow">{e.other_label}</span>
+              {hasDoc(e.prov.source_file) && (
+                <span role="button" tabIndex={0} className="btn ghost icon sm" title={`Where this link was read: ${e.prov.source_file} ${e.prov.source_ref ?? ""}`}
+                  onClick={(ev) => { ev.stopPropagation(); src.open(`rel:${dir ? e.other : self}|${e.rel}|${dir ? self : e.other}`); }}><FileText size={13} /></span>
+              )}
               <Method m={e.prov.method} />
               <span className={`dot ${e.prov.status === "confirmed" ? "good" : e.prov.status === "proposed" ? "warn" : "bad"}`} />
             </button>
@@ -206,7 +212,10 @@ function NodePanel({ project, id, onGo }: { project: string; id: string; onGo: (
         </div>
       )}
       <section>
-        <div className="panel-title" style={{ marginBottom: 8 }}>Where it came from</div>
+        <div className="row" style={{ marginBottom: 8 }}>
+          <div className="panel-title grow" style={{ margin: 0 }}>Where it came from</div>
+          {hasDoc(p.source_file) && <SourceLink refId={n.id} label={p.source_ref ? `Open ${p.source_ref}` : "Open the source"} />}
+        </div>
         <dl className="kv">
           <dt>Source</dt><dd>{p.source || "–"}</dd>
           <dt>File</dt><dd className="mono">{p.source_file}{p.source_ref ? ` · ${p.source_ref}` : ""}</dd>
@@ -225,8 +234,8 @@ function NodePanel({ project, id, onGo }: { project: string; id: string; onGo: (
           <dl className="kv">{attrs.slice(0, 16).map(([k, v]) => <><dt key={k + "k"}>{k.replace(/_/g, " ")}</dt><dd key={k + "v"}>{String(v)}</dd></>)}</dl>
         </section>
       )}
-      <EdgeList title="Links from it" edges={data.out} dir={0} onGo={onGo} />
-      <EdgeList title="Links to it" edges={data.in} dir={1} onGo={onGo} />
+      <EdgeList title="Links from it" edges={data.out} dir={0} onGo={onGo} self={n.id} />
+      <EdgeList title="Links to it" edges={data.in} dir={1} onGo={onGo} self={n.id} />
       <div className="row wrap" style={{ gap: 6 }}>
         <button className="btn sm" onClick={() => ask(`What is ${n.label}, and how sure is the graph about it?`)}>Ask the agent about it</button>
         {n.kind === "equipment" && <a className="btn sm" href={`/p/${project}/equipment?equip=${encodeURIComponent(n.id)}`}>Open in 3D</a>}

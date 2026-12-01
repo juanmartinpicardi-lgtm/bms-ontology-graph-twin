@@ -6,6 +6,7 @@ import { pp } from "../../api/client";
 import { useApp, usePublishScreen, type Ref } from "../../state";
 import { ViewerFrame } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { SourceLink } from "../../viewers/Source";
 
 export function Graph3D() {
   const project = useProjectId();
@@ -22,6 +23,7 @@ export function Graph3D() {
             <ListTree size={14} /> {focus.label} in the tree
           </button>
         )}
+        {focus && <SourceLink refId={focus.id} label="Where it was read" />}
       </div>
       <ViewerFrame
         src={`${pp(project)}/views/graph?theme=${theme}`}

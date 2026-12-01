@@ -5,9 +5,15 @@
     GET    /api/projects/{site}/{input}/documents/page.png?id=&page=  one page of a PDF as an image (citations)
     POST   /api/projects/{site}/{input}/documents                     add files (multipart), category optional
     PATCH  /api/projects/{site}/{input}/documents?id=                 {category}
+    PUT    /api/projects/{site}/{input}/documents?id=                 replace with a new version (multipart `file`): a
+                                                                       setup file's step is read again
+    GET    /api/projects/{site}/{input}/documents/digest?id=          what a model said the document is, when asked
+    POST   /api/projects/{site}/{input}/documents/digest?id=          ask it: title, summary, equipment named, what it
+                                                                       can feed, its category (file_ai.digest)
     DELETE /api/projects/{site}/{input}/documents?id=                 remove (a setup file: its step is read again)
 
-Raw sources are read-only (CLAUDE.md §8). Added files go to Cloud Storage when a bucket is set (db/blobs.py).
+Raw sources are read-only (CLAUDE.md §8). A change a person makes (category, replace, delete) goes in their journal
+through the memory hook (memory_hooks.action, D5). Added files go to Cloud Storage when a bucket is set (db/blobs.py).
 """
 from __future__ import annotations
 
@@ -17,7 +23,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Uplo
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
-from .. import library
+from .. import library, memory_hooks
 from ..db.blobs import get_blobs
 from ..db.store import Store
 from .auth import User, current_user
@@ -70,11 +76,14 @@ def document_page(site: str, input: str, id: str, page: int = 1, width: int = 14
     import io
 
     import pypdfium2 as pdfium
-    pdf = pdfium.PdfDocument(str(d.path))
-    if not 1 <= page <= len(pdf):
-        raise HTTPException(404, f"The document has {len(pdf)} pages.")
-    pg = pdf[page - 1]
-    img = pg.render(scale=min(4.0, max(0.3, width / pg.get_width()))).to_pil()
+
+    from ..intake.pdfdoc import PDFIUM
+    with PDFIUM:  # PDFium is not thread-safe
+        pdf = pdfium.PdfDocument(str(d.path))
+        if not 1 <= page <= len(pdf):
+            raise HTTPException(404, f"The document has {len(pdf)} pages.")
+        pg = pdf[page - 1]
+        img = pg.render(scale=min(4.0, max(0.3, width / pg.get_width()))).to_pil()
     buf = io.BytesIO()
     img.save(buf, "PNG", optimize=True)
     return Response(buf.getvalue(), media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
@@ -104,17 +113,75 @@ def set_category(site: str, input: str, id: str, c: Category, s: Store = Depends
         raise HTTPException(422, "Only files added here can change category.")
     library.set_category(p, id, c.category)
     _saved(p)
+    _hook(s, user, p, "recategorize", f"Moved {d.name} to {c.category}", {"document": d.name, "from": d.category,
+                                                                          "to": c.category})
     return _doc_json(_find(p, id))
+
+
+def _hook(s: Store, user: User, project: str, action: str, summary: str, detail: dict) -> None:
+    """The person's change, in their journal (D5); never stops the change itself."""
+    try:
+        memory_hooks.action(s, "edit", user.email, summary, project=project, action=action, detail=detail)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+@router.put("/{site}/{input}/documents")
+def replace(site: str, input: str, id: str, request: Request, file: UploadFile = File(...), s: Store = Depends(store),
+            user: User = Depends(current_user)) -> dict:
+    p = require_project(s, project_id(site, input))
+    d = _find(p, id)
+    name = file.filename or d.name
+    try:
+        new = library.replace(p, d, name, file.file.read(), s)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from e
+    _saved(p)
+    changed(request)
+    _hook(s, user, p, "replace", f"Replaced {d.name} with {name}", {"document": d.name, "with": name,
+                                                                    "step": d.step, "origin": d.origin})
+    return {"replaced": id, "document": _doc_json(new) if new else None, "reread": d.origin == "setup"}
+
+
+@router.get("/{site}/{input}/documents/digest")
+def get_digest(site: str, input: str, id: str, s: Store = Depends(store)) -> dict:
+    p = require_project(s, project_id(site, input))
+    return {"digest": library.get_digest(p, _find(p, id))}
+
+
+@router.post("/{site}/{input}/documents/digest")
+def make_digest(site: str, input: str, id: str, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
+    """What the document is, read by a model from any format; kept with the project so it is asked once per file."""
+    from .. import file_ai, fileread
+    p = require_project(s, project_id(site, input))
+    d = _find(p, id)
+    got = library.get_digest(p, d)
+    if got:
+        return {"digest": got}
+    if not d.path.is_file():
+        raise HTTPException(404, "The file is missing on this server.")
+    content = fileread.read(d.name, d.path.read_bytes())
+    if not content.readable:
+        raise HTTPException(422, content.note or "Nothing readable in this file.")
+    try:
+        got = file_ai.digest(content, d.name, p, list(library.CATEGORIES), store=s)
+    except Exception as e:  # noqa: BLE001 - AI off, or every model failed
+        raise HTTPException(503, f"Could not be read by a model: {e}") from e
+    library.save_digest(p, d, got)
+    _saved(p)
+    return {"digest": got}
 
 
 @router.delete("/{site}/{input}/documents")
 def delete(site: str, input: str, id: str, request: Request, s: Store = Depends(store),
            user: User = Depends(current_user)) -> dict:
     p = require_project(s, project_id(site, input))
+    d = _find(p, id)
     try:
-        library.delete(p, _find(p, id), s)
+        library.delete(p, d, s)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
     _saved(p)
     changed(request)
+    _hook(s, user, p, "delete", f"Removed {d.name}", {"document": d.name, "step": d.step, "origin": d.origin})
     return {"removed": id}

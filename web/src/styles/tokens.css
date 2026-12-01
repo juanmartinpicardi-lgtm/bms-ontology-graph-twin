@@ -32,7 +32,14 @@
   --top-h: 50px;
   --menu-w: 232px;
   --menu-w-min: 56px;
-  --dock-w: 420px;
+  --dock-w: 420px;        /* the agent dock's width; the person can drag it wider (Dock.tsx) */
+
+  /* The assistant's mark only (AiMark.tsx): the ring and sparkle gradient of the Streamlit app's agent avatar
+     (app/dock.py). Nothing else uses these. */
+  --paper: #ffffff;       /* a document page under the viewer (PdfViewer.tsx): white in both themes, as printed */
+  --ai-violet: #C77DFF;
+  --ai-pink: #FF7EB6;
+  --ai-amber: #FFB86B;
 
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --t-fast: 120ms;

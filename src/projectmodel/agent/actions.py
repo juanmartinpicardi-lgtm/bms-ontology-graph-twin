@@ -3,7 +3,7 @@
 One registry, given to both brains: the text agent (Claude Opus 5.5, agent/chat.py) and the voice model (Gemini Live,
 in the browser, `live_setup`). Three groups:
 
-    SCREEN_TOOLS   navigate, show_floor, select, highlight, focus, set_view, open_document, undo
+    SCREEN_TOOLS   navigate, show_floor, select, highlight, focus, set_view, open_document, open_source, undo
                    Run in the browser (web/src/dock/actions.ts): React routing plus the viewers' postMessage command
                    API (docs/viewer-commands.md). Each returns a receipt; undo goes back. They never write anything.
     PROPOSE_TOOLS  propose_add, propose_remove, propose_swap_model, propose_move_point, propose_rename,
@@ -47,6 +47,8 @@ PAGES = {
                 "links",
     "niagara": "Niagara: a new station built from the I/O plan with its wiresheet logic and graphics per unit, and "
                "tags written into a copy of an existing station",
+    "cost": "Cost: what the models cost for this building, per step, job and model, per 1,000 points, every call "
+            "with what it was asked and answered, and against the other buildings",
     "changes": "Changes: a revised document's diff of the graph and what it touches, to accept or reject",
     # the app
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
@@ -57,6 +59,9 @@ PAGES = {
                 "model and its cost",
     "memory": "Memory: what applies here and what this project taught (the app-wide page when no project is open)",
     "all-memory": "Memory for every project: what the app learned from your work",
+    # the menu's three areas (web/src/nav.ts AREAS): each opens its first page, its other pages are tabs
+    "overview": "Overview: the idea, why, how, architecture, ontology, roadmap, complete graph, agent tour",
+    "shared": "Shared knowledge: knowledge model, tribal knowledge, equipment library, memory",
 }  # the menu's pages (web/src/nav.ts); the coverage test keeps the two in step
 PRESETS = ["hero", "front", "top", "side", "back", "iso", "fit", "air", "water", "reset"]
 
@@ -125,6 +130,11 @@ SCREEN_TOOLS = [
      "input_schema": {"type": "object", "properties": {"file": _T, "page": {"type": "integer"},
                                                         "box": {"type": "array", "items": {"type": "number"}}},
                       "required": ["file"]}},
+    {"name": "open_source",
+     "description": "Show where something was read: its document opened beside the page at the exact page, with the "
+                    "place outlined and zoomed to. `ref` is a node id, or a citation you were given (src:file#p3, "
+                    "seq:id or seq:id/B, issue:id, rel:src|rel|dst), or a name the graph can resolve. `close` hides it.",
+     "input_schema": {"type": "object", "properties": {"ref": _T, "close": _B}}},
     {"name": "undo",
      "description": "Undo the last screen action(s) the agent took (go back).",
      "input_schema": {"type": "object", "properties": {"steps": {"type": "integer"}}}},
@@ -198,6 +208,21 @@ COVERAGE = {
     "equipment: scenario select": ("set_view", {"scenario": "hot"}),
     "tree: open a node": ("navigate", {"page": "tree", "node": "CH-1"}),
     "documents: open a document": ("open_document", {"file": "mechanical schedule", "page": 2}),
+    "documents: tiles / list": ("navigate", {"page": "documents", "filter": "tiles"}),
+    "setup: a step of the guided setup (locate, plans … knowledge, review)": ("navigate", {"page": "setup", "filter": "knowledge"}),
+    "setup knowledge: questions to ask / add to the graph / added": ("navigate", {"page": "setup", "filter": "add to the graph"}),
+    "setup knowledge: a note / a tag rule / a point term / from a file": ("navigate", {"page": "setup", "filter": "a tag rule"}),
+    "documents: category chips": ("navigate", {"page": "documents", "filter": "Floor plans"}),
+    "documents: search": ("navigate", {"page": "documents", "search": "schedule"}),
+    "documents: look through one beside the list": ("open_source", {"ref": "src:1_floor_plans.pdf#p1"}),
+    # item 3: where an item was read, at its page and place, in the panel beside any project page (viewers/Source.tsx)
+    "source: open where a unit, point, link or sequence was read": ("open_source", {"ref": "AHU-2"}),
+    "source: open a cited page": ("open_source", {"ref": "src:2_equipment_schedules.pdf#p1"}),
+    "source: also stated in (another document)": ("open_source", {"ref": "src:5_bms_export.csv#r100"}),
+    "source: back to the item (tree, twin, equipment, sequence)": ("navigate", {"page": "tree", "node": "AHU-2"}),
+    "source: close": ("open_source", {"close": True}),
+    "tree: a node's or a link's source": ("open_source", {"ref": "rel:unit:AHU1|feeds|unit:VAV1"}),
+    "chat: a citation (entity, point, page, sequence)": ("select", {"target": "AHU-2"}),
     "shell: theme": ("set_view", {"theme": "dark"}),
     "shell: agent dock": ("set_view", {"dock": "closed"}),
     # viewers (docs/viewer-commands.md; the twin's own commands in app/digital_twin/main.js)
@@ -254,6 +279,9 @@ COVERAGE = {
     "sequences: open the page": ("navigate", {"page": "sequences"}),
     "sequences: read / simulate": ("navigate", {"page": "sequences", "filter": "simulate"}),
     "sequences: pick a sequence": ("navigate", {"page": "sequences", "filter": "air handler"}),
+    "cost: open the page": ("navigate", {"page": "cost"}),
+    "cost: all / failed calls": ("navigate", {"page": "cost", "filter": "failed"}),
+    "cost: search the calls": ("navigate", {"page": "cost", "search": "sequence_read"}),
     "data: open the page": ("navigate", {"page": "data"}),
     "data: points / equipment / links": ("navigate", {"page": "data", "filter": "links"}),
     "data: search": ("navigate", {"page": "data", "search": "AHU-2"}),
@@ -292,7 +320,8 @@ COVERAGE = {
 }
 # The viewers' own commands that a tool above sends (the rest, state/list/stats/camera/undo, are read-only or internal).
 VIEWER_COMMANDS_COVERED = {"set_view", "explode", "xray", "section", "focus", "select", "highlight", "play", "pause",
-                           "undo", "show_floor", "camera", "cutaway", "scenario", "seek"}
+                           "undo", "show_floor", "camera", "cutaway", "scenario", "seek",
+                           "set_sequence", "set_mode"}  # the sequences page's chips and Read/Simulate (navigate filter)
 
 
 def tool_defs(voice: bool = False) -> list[dict]:
@@ -317,6 +346,14 @@ def screen_action(name: str, args: dict, tools=None, km=None) -> dict:
     if name == "show_floor" and not args.get("floor"):
         return {"error": "which floor?"}
     resolved = {}
+    if name == "open_source" and not args.get("ref") and not args.get("close"):
+        return {"error": "what should I show the source of?"}
+    if name == "open_source" and args.get("ref") and tools is not None and km is not None \
+            and not str(args["ref"]).startswith(("src:", "seq:", "issue:", "rel:")) and args["ref"] not in tools.rows:
+        try:
+            args["ref"] = pr.resolve(tools, km, args["ref"], "equipment")[0]["id"]
+        except pr.ProposalError as e:
+            return {"error": str(e), "candidates": e.candidates[:5]}
     for key in ("equipment", "node", "target"):
         if tools is not None and km is not None and isinstance(args.get(key), str):
             try:

@@ -227,11 +227,26 @@
   min-width: 0;
   position: relative;
   background: var(--bg);
+  /* a column: the area's header, then the page; a full-height page takes what is left */
+  display: flex;
+  flex-direction: column;
+}
+.main > * {
+  flex: none;
 }
 .page {
   padding: 18px 24px 40px;
   max-width: 1440px;
+  width: 100%;
   margin: 0 auto;
+}
+.main > .page.full,
+.main > .area-head + * {
+  flex: 1 0 auto;
+}
+.main > .page.full {
+  flex: 1 1 0;
+  min-height: 0;
 }
 .page.full {
   max-width: none;
@@ -318,6 +333,14 @@
 .tab.active:hover {
   color: var(--text);
   background: var(--band);
+}
+/* An area's header (Shell.tsx AreaHeader): the same rows as a project's header, so the title and the tabs sit at the
+   same place on every page. */
+.area-head .phead .meta {
+  min-width: 0;
+}
+.area-head + * {
+  background: linear-gradient(to bottom, var(--band), color-mix(in srgb, var(--band) 0%, transparent) 240px) no-repeat;
 }
 /* The band under the tabs: the first thing in the page area after them */
 .tabs + * {
@@ -1218,4 +1241,570 @@ details[open] > summary::before {
   font-weight: var(--w-strong);
   letter-spacing: 0.3px;
   flex: none;
+}
+
+/* ---------------------------------------------------------------- document viewer (viewers/PdfViewer.tsx) */
+.pdfv {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  outline: none;
+}
+.pdfv.full {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  border-radius: 0;
+}
+.pdfv-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.pdfv-at {
+  white-space: nowrap;
+  flex: none;
+}
+.pdfv-title {
+  max-width: 34%;
+  min-width: 0;
+  margin: 0 8px 0 4px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.pdfv-page {
+  width: 44px;
+  height: 26px;
+  padding: 0 6px;
+  text-align: center;
+}
+.pdfv-zoom {
+  min-width: 52px;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.pdfv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+}
+.pdfv-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pdfv-legend i {
+  width: 12px;
+  height: 9px;
+  border: 2px solid var(--st);
+}
+.pdfv-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--sunken);
+  overscroll-behavior: contain;
+}
+.pdfv-page-box {
+  position: absolute;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.pdfv-page-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.pdfv-wait {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--faint);
+}
+.st-confirmed { --st: var(--good); }
+.st-proposed { --st: var(--accent); }
+.st-ask { --st: var(--warn); }
+.st-rejected { --st: var(--bad); }
+.sel { --st: var(--text); }
+.pdfv-box {
+  position: absolute;
+  padding: 0;
+  border: 2px solid var(--st, var(--accent));
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+.pdfv-box:hover {
+  background: color-mix(in srgb, var(--st, var(--accent)) 18%, transparent);
+}
+.pdfv-box.sel {
+  border: 3px solid var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--bad) 45%, transparent);
+  outline-offset: 3px;
+  z-index: 1;
+}
+.pdfv-legend i.sel {
+  border-color: var(--bad);
+}
+.csvv {
+  overflow: auto;
+  min-height: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+.csvv thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.csvv tr.mark td {
+  background: color-mix(in srgb, var(--bad) 16%, transparent);
+}
+
+/* ---------------------------------------------------------------- a run's stages (pages/setup/Stages.tsx) */
+.stages {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  background: var(--surface);
+}
+.stage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stage {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--fs-sm);
+}
+.stage-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--mute);
+}
+.stage.done .stage-icon {
+  color: var(--good);
+}
+.stage.failed .stage-icon {
+  color: var(--bad);
+}
+.stage.running .stage-icon {
+  color: var(--accent);
+}
+.stage-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.stage-by.ai {
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------------- the guided setup (pages/setup/SetupBuilding.tsx)
+   As the Streamlit page: the steps in one row on top, then the step on the left and what is built so far on the right
+   (2:3), each in a flat outlined box. The right box can go full screen or hide. */
+.setup-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.setup-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.setup-steps {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  padding: 2px;
+}
+.setup-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.setup-step:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.setup-step.done svg {
+  color: var(--good);
+}
+.setup-step.open svg {
+  color: var(--warn);
+}
+.setup-step.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.setup-prog {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--mute);
+  white-space: nowrap;
+}
+.setup-prog .bar {
+  width: 90px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+.setup-prog .bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.setup-split {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(340px, 2fr) minmax(380px, 3fr);
+  gap: 10px;
+}
+.setup-split.full,
+.setup-split.hidden {
+  grid-template-columns: 1fr;
+}
+.setup-split.hidden {
+  grid-template-columns: 1fr auto;
+}
+@media (max-width: 1100px) {
+  .setup-split.side {
+    grid-template-columns: 1fr;
+    grid-auto-rows: minmax(480px, auto);
+    overflow-y: auto;
+  }
+}
+.setup-box {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.setup-box-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.setup-box-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.setup-box-body.built-body {
+  overflow: hidden;
+  padding: 8px;
+}
+.setup-box-body .viewer {
+  min-height: 0;
+  border-radius: var(--r);
+}
+.setup-reopen {
+  writing-mode: vertical-rl;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.setup-reopen:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.setup-sel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--accent-soft);
+}
+.drop.big {
+  flex-direction: column;
+  gap: 6px;
+  min-height: 180px;
+}
+.q-card.on {
+  border-color: var(--accent);
+}
+table.plain tr.click {
+  cursor: pointer;
+}
+table.plain tr.click:hover td {
+  background: var(--surface-2);
+}
+table.plain tr.click.on td {
+  background: var(--accent-soft);
+}
+/* a narrow document box: the file name, the sheet name and the fit buttons go, the page and zoom stay */
+.pdfv {
+  container-type: inline-size;
+}
+@container (max-width: 560px) {
+  .pdfv-title,
+  .pdfv-fit {
+    display: none;
+  }
+}
+@container (max-width: 420px) {
+  .pdfv-label {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- where an item was read (viewers/Source.tsx)
+   A project page and its source side by side: the page shrinks to make room, as the dock does. */
+.proj-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 10px;
+}
+.proj-page {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+.source-panel {
+  flex: 0 0 min(46%, 720px);
+  min-width: 340px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  margin: 8px 0 8px 0;
+  overflow: hidden;
+}
+.source-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.source-text {
+  max-height: 140px;
+  overflow-y: auto;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+  white-space: pre-wrap;
+}
+.source-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+.source-body .pdfv {
+  border: 0;
+}
+.chip.src-link {
+  gap: 4px;
+}
+@media (max-width: 1000px) {
+  .proj-body.with-source {
+    flex-direction: column;
+  }
+  .source-panel {
+    flex-basis: 60vh;
+    min-width: 0;
+  }
+}
+/* what is selected in a viewer, with its links (the tree, where it was read) */
+.sel-bar {
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+/* Cost tab (item 7): the call list, and the call opened beside it */
+table.plain tr.on td {
+  background: var(--accent-soft);
+}
+.cost-calls {
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+}
+.cost-calls-list {
+  flex: 1 1 60%;
+  min-width: 0;
+  max-height: 520px;
+  overflow: auto;
+}
+.cost-call {
+  flex: 1 1 40%;
+  min-width: 0;
+  max-height: 520px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.cost-pre {
+  margin: 0;
+  padding: 8px;
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+/* Graphics drawings (item 10): the SVG fits its box, width and the window's height, at any window size; the side panel
+   goes under it when the page is narrow (a small window, or the agent docked beside it) */
+.drawing-row {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-start;
+}
+.drawing-row > .card.grow {
+  flex: 1 1 520px;
+}
+.drawing-side {
+  flex: 0 0 300px;
+}
+@container (max-width: 860px) {
+  .drawing-side {
+    flex: 1 1 100%;
+  }
+}
+.drawing {
+  cursor: pointer;
+  overflow: hidden;
+}
+.drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100vh - 300px);
+  min-height: 240px;
+}
+.drawing.actual {
+  overflow: auto;
+  max-height: 78vh;
+}
+.drawing.actual svg {
+  width: auto;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+}
+/* Documentation tiles (as in Streamlit): a preview of the first page on top, the name and the actions below */
+.doc-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  padding: 12px;
+}
+.doc-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.doc-thumb {
+  height: 170px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface-2);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.doc-thumb:hover {
+  border-color: var(--accent);
+}
+.doc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
 }

@@ -3,7 +3,7 @@
 // sequence found in the graph: links that resolve (ok), that the graph classes differently (conflict) and that the
 // graph lacks (gap), each resolved node with its provenance. A building added from its documents shows the sequences
 // its setup reader found, each with the file and page it came from.
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, ChevronRight, FileText, Info, Workflow } from "lucide-react";
@@ -12,6 +12,7 @@ import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, ViewerFrame } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { ProvBadges, ProvLine, shortPath, type ProvLike } from "./Prov";
+import { SourceLink, hasDoc } from "../../viewers/Source";
 
 type Linked = { id: string; label: string; class: string | null; kind: string; prov: ProvLike | null };
 type Finding = { ref: string; status: "conflict" | "gap"; label: string | null; expected: string | null; node: Linked | null };
@@ -44,6 +45,8 @@ function DocumentSequences({ project, d }: { project: string; d: Extract<Payload
   const seq = params.get("seq") ?? "";
   const set = (k: string, v: string) => setParams((p) => { p.set(k, v); return p; }, { replace: true });
   const [open, setOpen] = useState<string | null>(null);
+  const first = useRef({ mode, seq }); // the view opens on these; later changes are sent to it
+  const msg = useMemo(() => ({ seq: seq || d.sequences[0]?.id, mode }), [seq, mode, d.sequences]);
   const total = (k: string) => d.sequences.reduce((n, s) => n + (s.counts[k] ?? 0), 0);
   return (
     <div className="page" style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: "none" }}>
@@ -67,7 +70,9 @@ function DocumentSequences({ project, d }: { project: string; d: Extract<Payload
         <span className="small mute">{total("ok")} links resolve · <span style={{ color: "var(--warn)" }}>{total("conflict")} conflicts</span> · <span style={{ color: "var(--bad)" }}>{total("gap")} gaps</span></span>
       </div>
       <div style={{ display: "flex", height: "78vh", minHeight: 620 }}>
-        <ViewerFrame key={`${mode}|${seq}|${theme}`} title="Sequences" src={`${pp(project)}/sequences/page?theme=${theme}&mode=${mode}&seq=${encodeURIComponent(seq)}`} />
+        {/* one set of controls: the chips and Read/Simulate above drive the view (embed=1 hides its own), no reload */}
+        <ViewerFrame key={theme} title="Sequences" msg={msg}
+          src={`${pp(project)}/sequences/page?theme=${theme}&embed=1&mode=${first.current.mode}&seq=${encodeURIComponent(first.current.seq)}`} />
       </div>
       <div className="small mute">Read: click a highlighted word to see that point, equipment or system on the right, in 3D where there is a model. Simulate: watch the sequence run through the graph. Solid links come from the BMS export, dashed ones from the sequence; amber and red mark what the sequence found wrong or missing in the graph.</div>
       <section className="card">
@@ -109,7 +114,7 @@ function SeqRows({ s, open, toggle }: { s: Seq; open: boolean; toggle: () => voi
           <td />
           <td colSpan={6} style={{ padding: 0 }}>
             <table className="plain">
-              <thead><tr><th>Linked node</th><th>Class</th><th>Provenance</th><th>Source</th></tr></thead>
+              <thead><tr><th>Linked node</th><th>Class</th><th>Provenance</th><th>Source</th><th /></tr></thead>
               <tbody>
                 {s.nodes.map((n) => (
                   <tr key={n.id}>
@@ -117,6 +122,7 @@ function SeqRows({ s, open, toggle }: { s: Seq; open: boolean; toggle: () => voi
                     <td className="small">{n.class ?? "–"}</td>
                     <td><ProvBadges prov={n.prov} /></td>
                     <td style={{ maxWidth: 360 }}><ProvLine prov={n.prov} /></td>
+                    <td>{hasDoc(n.prov?.source_file) && <SourceLink refId={n.id} label="Open" />}</td>
                   </tr>
                 ))}
               </tbody>
@@ -144,11 +150,19 @@ function SetupSequences({ read }: { read: Read[] }) {
               <span className="grow" />
               <ProvBadges prov={s.prov} />
             </button>
+            <div className="row" style={{ padding: "0 16px 8px", gap: 6 }}>
+              <SourceLink refId={s.id} label={`Where it was read${s.prov?.source_ref ? `: ${s.prov.source_ref}` : ""}`} />
+            </div>
             {open === s.id && (
               <div style={{ padding: "4px 16px 16px" }}>
                 <ProvLine prov={s.prov} />
                 <div className="small mute" style={{ margin: "6px 0 10px" }}>{s.applies_to.join(", ")}</div>
-                {s.sections.map((x) => <p key={x.letter} className="small" style={{ margin: "0 0 8px" }}><b style={{ fontWeight: 500 }}>{x.letter}. {x.title}</b>: {x.text}</p>)}
+                {s.sections.map((x) => (
+                  <p key={x.letter} className="small" style={{ margin: "0 0 8px" }}>
+                    <b style={{ fontWeight: 500 }}>{x.letter}. {x.title}</b>: {x.text}{" "}
+                    <SourceLink refId={`${s.id}/${x.letter}`} label={`§${x.letter}`} title="Open this section at its place on the page" />
+                  </p>
+                ))}
               </div>
             )}
           </section>

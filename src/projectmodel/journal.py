@@ -30,7 +30,8 @@ Tables (kept apart from the graph tables, so the Postgres layer can move them on
     journal_consent   person -> recording on or off, when asked, when changed, history
     episodes          id, kind, action, project, scopes, person, summary, detail (JSON), signature, created_at,
                       curated
-    episodes_fts      FTS5 over summary and detail, kept in step by triggers
+    episodes_fts      FTS5 over summary and detail, kept in step by triggers (SQLite only; Postgres searches
+                      with ILIKE)
 """
 
 from __future__ import annotations
@@ -85,12 +86,30 @@ CREATE TRIGGER IF NOT EXISTS episodes_au AFTER UPDATE OF summary, detail ON epis
 END;
 """
 
+# On Postgres there is no FTS5: the two tables without the index and its triggers. `search` then matches every word
+# with ILIKE over summary and detail (a journal holds thousands of episodes, not millions).
+PG_SCHEMA = SCHEMA.split("CREATE VIRTUAL TABLE", 1)[0]
+
+
+def _on_postgres(store: Store) -> bool:
+    return type(store.conn).__name__ == "PgConnection"
+
+
 def ensure_schema(store: Store) -> None:
+    """The journal's tables, made on first use. On Postgres a missing table raises psycopg's own error (not
+    sqlite3.OperationalError), and the FTS5 index does not exist there: the guided setup's answers and Finish
+    failed with "relation episodes_fts does not exist" until this checked the backend first."""
+    pg = _on_postgres(store)
     try:
-        store.conn.execute("SELECT 1 FROM episodes_fts LIMIT 0")
+        store.conn.execute("SELECT 1 FROM episodes LIMIT 0" if pg else "SELECT 1 FROM episodes_fts LIMIT 0")
         store.conn.execute("SELECT 1 FROM journal_consent LIMIT 0")
     except sqlite3.OperationalError:
         store.conn.executescript(SCHEMA)
+    except Exception:  # noqa: BLE001 - Postgres: psycopg.errors.UndefinedTable
+        if not pg:
+            raise
+        store.conn.rollback()
+        store.conn.executescript(PG_SCHEMA)
 
 
 def _now() -> str:
@@ -186,7 +205,7 @@ def _where(person: str | None, project: str | None, kind: str | None, action: st
         if val:
             q.append(f"e.{col} = ?")
             args.append(val)
-    return (" AND ".join(q) or "1"), args
+    return (" AND ".join(q) or "1 = 1"), args
 
 
 def episodes(store: Store, person: str | None = None, project: str | None = None, kind: str | None = None, *,
@@ -224,6 +243,13 @@ def search(store: Store, query: str, person: str | None = None, project: str | N
     if not q:
         return episodes(store, person, project, kind, limit=limit)
     where, args = _where(person, project, kind, None, None)
+    if _on_postgres(store):
+        words = [w.replace('"', "") for w in WORD.findall(query or "")]
+        like = " AND ".join("(summary LIKE ? OR detail LIKE ?)" for _ in words)  # LIKE is ILIKE on Postgres
+        pat = [x for w in words for x in (f"%{w}%", f"%{w}%")]
+        rows = store.conn.execute(f"SELECT * FROM episodes e WHERE {like} AND {where} ORDER BY created_at DESC LIMIT ?",
+                                  [*pat, *args, limit])
+        return [_row(r) for r in rows]
     rows = store.conn.execute(
         f"SELECT e.*, bm25(episodes_fts) AS rank FROM episodes_fts f JOIN episodes e ON e.rowid = f.rowid"
         f" WHERE episodes_fts MATCH ? AND {where} ORDER BY rank LIMIT ?", [q, *args, limit])

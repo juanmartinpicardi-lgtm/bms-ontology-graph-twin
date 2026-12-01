@@ -9,11 +9,12 @@
 import { useMemo, useState, type MouseEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, CircleAlert, Gauge, Info } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleAlert, Gauge, Info, Maximize2, Minimize2 } from "lucide-react";
 import { get, pp } from "../../api/client";
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { SourceLink, hasDoc } from "../../viewers/Source";
 import { ProvBadges, ProvLine, type ProvLike } from "./Prov";
 
 type Unit = {
@@ -172,6 +173,9 @@ function DrawingCard({ project, kind, choices, param, params, set }: {
   const { data, error, isLoading } = useQuery({ queryKey: ["graphics-drawing", project, kind, pick, theme], queryFn: () => get<Drawing>(url) });
   const [sel, setSel] = useState<string | null>(null);
   const [showLinks, setShowLinks] = useState(false);
+  // the drawing fits its box (width and the window's height) by default, at any window size and with the agent open;
+  // "Actual size" shows it at its drawn size, scrolling, for the small print
+  const [actual, setActual] = useState(false);
   const byId = useMemo(() => new Map([...(data?.placed ?? []), ...(data?.unplaced ?? [])].map((p) => [p.id, p])), [data]);
   const picked = sel ? byId.get(sel) : null;
   const click = (e: MouseEvent) => {
@@ -186,20 +190,24 @@ function DrawingCard({ project, kind, choices, param, params, set }: {
     <div className="col" style={{ gap: 14 }}>
       <div className="row wrap" style={{ gap: 6 }}>
         {choices.map(([k, t]) => <button key={k} className={`chip${k === pick ? " on" : ""}`} onClick={() => { setSel(null); set(param, k); }}>{t}</button>)}
+        {kind === "floor" && <><span className="grow" /><SourceLink refId={`floor:${pick}`} label="The plan sheet" title="Open the floor plan this level was read from" /></>}
       </div>
       {error && <ErrorNote error={error} />}
       {(isLoading || !data) && !error && <Loading what="Drawing it from the graph" />}
       {data && (
-        <div className="row" style={{ gap: 14, alignItems: "flex-start" }}>
+        <div className="drawing-row">
           <section className="card grow" style={{ minWidth: 0 }}>
             <div className="card-head">
               <h3>{data.title}</h3>
               <span className={`badge ${QA_TONE[data.qa.status] ?? ""}`} title={data.qa.checks.map((c) => `${c.rule}: ${c.detail}`).join("\n")}>QA {data.qa.status}</span>
-              <span className="mute xs ellipsis">{data.qa.checks.map((c) => `${c.rule}: ${c.detail}`).join(" · ")}</span>
+              <span className="mute xs ellipsis grow">{data.qa.checks.map((c) => `${c.rule}: ${c.detail}`).join(" · ")}</span>
+              <button className="btn ghost sm" onClick={() => setActual(!actual)} title={actual ? "Fit the whole drawing in its box" : "Show the drawing at its drawn size, scrolling"}>
+                {actual ? <><Minimize2 size={14} /> Fit</> : <><Maximize2 size={14} /> Actual size</>}
+              </button>
             </div>
-            <div style={{ overflow: "auto", maxHeight: "72vh", cursor: "pointer" }} onClick={click} dangerouslySetInnerHTML={{ __html: data.svg }} />
+            <div className={`drawing${actual ? " actual" : ""}`} onClick={click} dangerouslySetInnerHTML={{ __html: data.svg }} />
           </section>
-          <aside className="card pad" style={{ width: 300, flex: "none" }}>
+          <aside className="card pad drawing-side">
             {picked ? (
               <div className="col" style={{ gap: 8 }}>
                 <div className="panel-title">Selected unit</div>
@@ -208,6 +216,7 @@ function DrawingCard({ project, kind, choices, param, params, set }: {
                 <ProvLine prov={picked.prov} />
                 <div className="row" style={{ gap: 6 }}>
                   <button className="btn sm" onClick={() => nav(`/p/${project}/tree?node=${encodeURIComponent(picked.id)}`)}>Open in the tree</button>
+                  {hasDoc(picked.prov?.source_file) && <SourceLink refId={picked.id} label="Where it was read" />}
                 </div>
               </div>
             ) : (
@@ -229,13 +238,14 @@ function DrawingCard({ project, kind, choices, param, params, set }: {
           </button>
           {showLinks && (
             <table className="plain">
-              <thead><tr><th>From</th><th>To</th><th>Provenance</th><th>Source</th></tr></thead>
+              <thead><tr><th>From</th><th>To</th><th>Provenance</th><th>Source</th><th /></tr></thead>
               <tbody>
                 {data.links.map((l) => (
                   <tr key={`${l.src}|${l.dst}`}>
                     <td>{l.src_label}</td><td>{l.dst_label}</td>
                     <td><ProvBadges prov={l.prov} /></td>
                     <td style={{ maxWidth: 360 }}><ProvLine prov={l.prov} /></td>
+                    <td>{hasDoc(l.prov?.source_file) && <SourceLink refId={`rel:${l.src}|feeds|${l.dst}`} label="Open" />}</td>
                   </tr>
                 ))}
               </tbody>

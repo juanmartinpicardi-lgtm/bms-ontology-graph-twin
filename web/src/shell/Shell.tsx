@@ -1,15 +1,18 @@
-// The frame around every page: top bar, left menu, the page, and the agent dock on the right.
+// The frame around every page, as in the Streamlit app (app/shell.py): the top bar; the menu, which holds only the
+// three areas (an icon rail; the menu button shows their names); the area's title and its pages as tabs (a project's
+// pages are the tabs of its own header, ProjectLayout); the page; and the agent dock in its own column on the right.
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bot, ExternalLink, Menu, Monitor, Moon, Search, Sun } from "lucide-react";
+import { ExternalLink, Menu, Monitor, Moon, Search, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
-import { OVERVIEW, PROJECTS, PROJECT_PAGES, SHARED, STREAMLIT, type Item } from "../nav";
+import { AREAS, STREAMLIT, areaOf, itemPath, type Area, type AreaKey } from "../nav";
 import { prefs, useApp, useKeys, type ThemePref } from "../state";
 import { Popover } from "../ui";
 import { Dock } from "../dock/Dock";
 import { Palette } from "./Palette";
+import { Sparkle } from "./AiMark";
 
 export function useProjects() {
   return useQuery({ queryKey: ["projects"], queryFn: () => get<{ projects: Project[]; all: string[] }>("/api/projects") });
@@ -30,14 +33,58 @@ export function useActiveProject(): string | null {
   return all.includes(last) ? last : data?.projects[0]?.id ?? null;
 }
 
-function MenuLink({ to, item, end }: { to: string; item: Item; end?: boolean }) {
-  const Icon = item.icon;
+// The rail's thin outline icons, the Streamlit app's own (app/shell.py ICONS): a house, a building, a shared graph.
+const AREA_ICON: Record<AreaKey, string> = {
+  overview: "M3.5 10.5 12 3.5l8.5 7 M5.5 9v11.5h13V9 M10 20.5v-6h4v6",
+  projects: "M4.5 20.5V3.5h9.5v17 M14 8.5h5.5v12 M2.5 20.5h19 M7.5 7h1M10.5 7h1M7.5 10h1M10.5 10h1M7.5 13h1M10.5 13h1M7.5 16h1M10.5 16h1M16.5 12h1M16.5 15h1",
+  shared: "M12 6.8v4.5M10.6 14.1l-4.2 3.1M13.4 14.1l4.2 3.1M6.8 18.5h10.4",
+};
+function AreaIcon({ area }: { area: AreaKey }) {
   return (
-    <NavLink to={to} end={end} className={({ isActive }) => `menu-item${isActive ? " active" : ""}`} title={item.title}>
-      <Icon size={20} strokeWidth={1.4} />
-      <span>{item.title}</span>
-      {item.later !== undefined && <ExternalLink size={12} className="later" />}
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={AREA_ICON[area]} />
+      {area === "shared" && (
+        <>
+          <circle cx="12" cy="4.8" r="2" /><circle cx="4.8" cy="18.5" r="2" /><circle cx="19.2" cy="18.5" r="2" /><circle cx="12" cy="13" r="1.7" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+function AreaLink({ area, on, to }: { area: Area; on: boolean; to: string }) {
+  return (
+    <NavLink to={to} className={`menu-item${on ? " active" : ""}`} title={area.title} aria-current={on ? "page" : undefined}>
+      <AreaIcon area={area.key} />
+      <span>{area.title}</span>
     </NavLink>
+  );
+}
+
+/** Above every page outside a project: the area's title and line, then its pages as folder tabs (Streamlit's
+ * area_header). The open project is a tab of Projects too, so it is one click away. */
+function AreaHeader({ area, project, projectName }: { area: Area; project: string | null; projectName?: string }) {
+  return (
+    <div className="area-head">
+      <div className="phead">
+        <h1>{area.title}</h1>
+        <span className="meta ellipsis">{area.sub}</span>
+      </div>
+      <nav className="tabs" style={{ marginTop: 6 }} aria-label={`${area.title} pages`}>
+        {area.items.map((it) => (
+          <NavLink key={it.key} to={itemPath(area.key, it)} end={it.key === "projects"} className={({ isActive }) => `tab${isActive ? " active" : ""}`} title={it.hint}>
+            <it.icon size={15} strokeWidth={1.8} />
+            {it.title}
+            {it.later !== undefined && <ExternalLink size={12} className="mute" />}
+          </NavLink>
+        ))}
+        {area.key === "projects" && project && (
+          <NavLink to={`/p/${project}/twin`} className="tab" title="Open this building: its digital twin, then every project page">
+            {projectName ?? project.split("/")[0]}
+          </NavLink>
+        )}
+      </nav>
+    </div>
   );
 }
 
@@ -64,7 +111,16 @@ function Me() {
   if (!data) return null;
   const initials = data.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return (
-    <div className="me" title={`${data.email}${data.via === "dev" ? " (local run, no login)" : ""}`}>{initials}</div>
+    <Popover align="right" width={250} trigger={(_, toggle) => (
+      <button className="me" onClick={toggle} title={`${data.email}${data.via === "dev" ? " (local run, no login)" : ""}`}>{initials}</button>
+    )}>
+      {() => (
+        <>
+          <div style={{ padding: "8px 10px" }}><b>{data.name}</b><div className="xs mute">{data.email}{data.via === "dev" ? " · local run, no login" : ""}</div></div>
+          <a className="pop-item" href={STREAMLIT} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Open the Streamlit app</a>
+        </>
+      )}
+    </Popover>
   );
 }
 
@@ -79,16 +135,22 @@ function Preparing() {
 
 export function Shell() {
   const { dockOpen, setDockOpen, setPaletteOpen } = useApp();
-  const [menuMin, setMenuMin] = useState(() => prefs.get("pm.menu", "full") === "min");
+  // The rail shows only the areas' icons, as in Streamlit; the menu button shows their names.
+  const [menuMin, setMenuMin] = useState(() => prefs.get("pm.menu", "min") === "min");
   const project = useActiveProject();
   const { data } = useProjects();
   const nav = useNavigate();
+  const loc = useLocation();
   const card = data?.projects.find((p) => p.id === project) ?? data?.projects.find((p) => p.site === project?.split("/")[0]);
+  const areaKey = areaOf(loc.pathname);
+  const area = AREAS.find((a) => a.key === areaKey)!;
+  const inProject = loc.pathname.startsWith("/p/");
+  const toggleMenu = () => setMenuMin((m) => (prefs.set("pm.menu", m ? "full" : "min"), !m));
 
   useKeys({
     "mod+k": () => setPaletteOpen(true),
     "mod+j": () => setDockOpen((o) => !o),
-    "mod+\\": () => setMenuMin((m) => (prefs.set("pm.menu", m ? "full" : "min"), !m)),
+    "mod+\\": toggleMenu,
   }, [], true);
   useKeys({
     "g": () => {
@@ -105,10 +167,20 @@ export function Shell() {
     },
   }, [project]);
 
+  // Each area remembers its last page: the menu opens the area where the person left it.
+  useEffect(() => {
+    if (!inProject) prefs.set(`pm.area.${areaKey}`, loc.pathname);
+  }, [areaKey, inProject, loc.pathname]);
+  const areaTo = (a: Area) => {
+    if (a.key === areaKey) return a.home === "/projects" && project && inProject ? "/projects" : a.home;
+    if (a.key === "projects" && project) return `/p/${project}/twin`;
+    return prefs.get(`pm.area.${a.key}`, a.home);
+  };
+
   return (
     <div className={`shell${menuMin ? " menu-min" : ""}`}>
       <header className="topbar">
-        <button className="btn ghost icon" onClick={() => setMenuMin((m) => (prefs.set("pm.menu", m ? "full" : "min"), !m))} title="Menu (⌘\)" aria-label="Collapse the menu">
+        <button className="btn ghost icon" onClick={toggleMenu} title={menuMin ? "Show the names of the areas (⌘\\)" : "Hide the names (⌘\\)"} aria-label="Menu" aria-expanded={!menuMin}>
           <Menu size={24} strokeWidth={1.4} />
         </button>
         <NavLink to="/projects" className="brand">
@@ -129,39 +201,19 @@ export function Shell() {
           <span className="kbd">⌘K</span>
         </button>
         <ThemeMenu />
-        <button className={`btn ${dockOpen ? "" : "ghost"} sm`} onClick={() => setDockOpen((o) => !o)} title="Agent (⌘J)">
-          <Bot size={15} /> Agent <span className="kbd">⌘J</span>
+        <button className={`btn ${dockOpen ? "" : "ghost"} sm agent-btn`} onClick={() => setDockOpen((o) => !o)} title={dockOpen ? "Hide the agent (⌘J)" : "Show the agent (⌘J)"} aria-pressed={dockOpen}>
+          <Sparkle size={16} gradient /> Agent <span className="kbd">⌘J</span>
         </button>
         <Me />
       </header>
 
-      <nav className="menu" aria-label="Pages">
-        <div className="menu-group">Projects</div>
-        <MenuLink to="/projects" item={PROJECTS[0]} />
-        <MenuLink to="/setup" item={PROJECTS[1]} />
-        {project && (
-          <>
-            <div className="menu-project">
-              <span className="mute xs">This project</span>
-              <b className="ellipsis">{card?.name ?? project}</b>
-              <span className="mute xs">{card?.input_label}</span>
-            </div>
-            {PROJECT_PAGES.map((it) => (
-              <MenuLink key={it.key} item={it} to={`/p/${project}/${it.later !== undefined ? `later/${it.key}` : it.key}`} />
-            ))}
-          </>
-        )}
-        <div className="menu-group">Shared knowledge</div>
-        {SHARED.map((it) => <MenuLink key={it.key} item={it} to={it.later !== undefined ? `/later/${it.key}` : `/${it.key}`} />)}
-        <div className="menu-group">Overview</div>
-        {OVERVIEW.map((it) => <MenuLink key={it.key} item={it} to={it.later !== undefined ? `/later/${it.key}` : `/${it.key}`} />)}
-        <a className="menu-item" href={STREAMLIT} target="_blank" rel="noreferrer" style={{ marginTop: 12 }} title="The Streamlit app">
-          <ExternalLink size={20} strokeWidth={1.4} /> <span>Open the current app</span>
-        </a>
+      <nav className="menu" aria-label="Areas">
+        {AREAS.map((a) => <AreaLink key={a.key} area={a} on={a.key === areaKey} to={areaTo(a)} />)}
       </nav>
 
       <main className="main" id="main">
         <Preparing />
+        {!inProject && <AreaHeader area={area} project={project} projectName={card?.name} />}
         <Outlet />
       </main>
       <Dock project={project} />

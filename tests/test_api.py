@@ -155,6 +155,33 @@ def test_documents_add_open_and_remove(client):
     assert client.delete(f"{API}/documents", params={"id": doc["id"]}).json() == {"removed": doc["id"]}
 
 
+def test_documents_replace_and_what_it_is(client, monkeypatch):
+    """As in Streamlit's Documentation page: replace a file with a new version (source data stays read-only), and
+    "What is this document?" asks a model once and keeps its answer."""
+    from projectmodel import file_ai
+    doc = client.post(f"{API}/documents", files=[("files", ("notes v1.txt", b"AHU-1 starts at 6.", "text/plain"))]).json()["added"][0]
+    r = client.put(f"{API}/documents", params={"id": doc["id"]}, files={"file": ("notes v2.txt", b"AHU-1 starts at 5.", "text/plain")})
+    assert r.status_code == 200, r.text
+    new = r.json()["document"]
+    assert new["name"] == "notes v2.txt" and new["id"] == doc["id"] and r.json()["reread"] is False
+    assert client.get(f"{API}/documents/file", params={"id": doc["id"]}).content == b"AHU-1 starts at 5."
+    src = next(d for d in client.get(f"{API}/documents").json()["documents"] if d["origin"] == "source")
+    assert client.put(f"{API}/documents", params={"id": src["id"]}, files={"file": ("x.csv", b"a", "text/csv")}).status_code == 422
+
+    assert client.get(f"{API}/documents/digest", params={"id": doc["id"]}).json() == {"digest": None}
+    calls = []
+    def fake(content, name, project, cats, store=None):
+        calls.append(name)
+        return {"title": "AHU-1 note", "summary": "When AHU-1 starts.", "equipment": ["AHU-1"], "useful_for": ["sequences"],
+                "category": "Other", "model": "scripted", "cost_usd": 0.0}
+    monkeypatch.setattr(file_ai, "digest", fake)
+    got = client.post(f"{API}/documents/digest", params={"id": doc["id"]}).json()["digest"]
+    assert got["title"] == "AHU-1 note"
+    assert client.post(f"{API}/documents/digest", params={"id": doc["id"]}).json()["digest"] == got
+    assert calls == ["notes v2.txt"]  # asked once, then kept
+    client.delete(f"{API}/documents", params={"id": doc["id"]})
+
+
 # the guided setup --------------------------------------------------------------------------------------------
 
 def test_guided_setup_from_start_to_project(client):

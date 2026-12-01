@@ -73,7 +73,7 @@ def payload(b: dict, plans: dict[str, dict], selected: str | None, needs_you: di
                           "notes": said(f"unit:{e['normal']}")})
         floors.append({"id": f["id"], "name": f["name"], "sheet": f["sheet"], "geo": plans[f["id"]],
                        "aspect": round(h / w, 4), "rooms": rooms, "units": units})
-    legend = sorted({u["fam"] for f in floors for u in f["units"]})
+    legend = sorted({u["fam"] for f in floors for u in f["units"] if u["fam"]})  # a unit of no known family: no key
     return {"floors": floors, "selected": selected, "theme": theme, "unplaced": len(b["equip"]) - len(placed),
             "legend": [{"fam": k, "name": FAMILY_NAME.get(k, k), "color": FAMILY_COLOR.get(k, "#888")} for k in legend],
             "colors": FAMILY_COLOR}

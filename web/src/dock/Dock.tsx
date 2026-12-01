@@ -8,17 +8,18 @@ import { useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { ArrowUp, Bot, Check, ChevronRight, History, Mic, Phone, PhoneOff, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
+import { ArrowUp, Check, ChevronRight, History, Mic, Phone, PhoneOff, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
 import { get, send, stream } from "../api/client";
 import type { ProposalCard, Turn } from "../api/types";
 import { prefs, useApp } from "../state";
 import { Popover, Spinner, fmtWhen } from "../ui";
-import { runAction, undoLast, type ActionReceipt, type Ctx } from "./actions";
+import { openCite, runAction, undoLast, type ActionReceipt, type Ctx } from "./actions";
 import { DocOverlay, ProposalView, ReceiptLine } from "./Cards";
 import { LiveSession, type LiveMode, type LiveState } from "./live";
+import { AiAvatar } from "../shell/AiMark";
 import "./dock.css";
 
-const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_document", "undo"]);
+const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_document", "open_source", "undo"]);
 
 /** A unit the person's words name: a tag (AHU-2, CH 1, VAV 1-2-14) or a kind (the AHU, a chiller), else "". */
 export function unitNamed(heard: string): string {
@@ -46,8 +47,7 @@ function withCites(text: string) {
   return text.replace(CITE, (_, id: string, trust?: string) => `[${citeLabel(id)}](#cite:${encodeURIComponent(id)}${trust ? `:${trust}` : ""})`);
 }
 
-const Answer = memo(function Answer({ text, project, bad }: { text: string; project: string | null; bad?: string[] }) {
-  const nav = useNavigate();
+const Answer = memo(function Answer({ text, bad, onCite }: { text: string; bad?: string[]; onCite: (id: string) => void }) {
   const md = useMemo(() => withCites(text), [text]);
   return (
     <div className="md">
@@ -59,13 +59,12 @@ const Answer = memo(function Answer({ text, project, bad }: { text: string; proj
             if (href?.startsWith("#cite:")) {
               const [, enc, trust] = href.match(/^#cite:([^:]+)(?::(\w+))?$/) ?? [];
               const id = decodeURIComponent(enc ?? "");
-              const isNode = /^(eq|pt|loc|ctl|net):/.test(id);
               const struck = bad?.includes(id);
               return (
                 <button
                   className={`cite ${TRUST[trust ?? ""] ?? ""}${struck ? " struck" : ""}`}
-                  title={`${id}${trust ? ` · ${trust}` : ""}${struck ? " · not in any tool result" : ""}`}
-                  onClick={() => isNode && project && nav(`/p/${project}/tree?node=${encodeURIComponent(id)}`)}
+                  title={`${id}${trust ? ` · ${trust}` : ""}${struck ? " · not in any tool result" : ""} · ${/^(src|seq|issue|rel):/.test(id) ? "open where it was read" : "show it"}`}
+                  onClick={() => onCite(id)}
                 >
                   {children}
                   {trust && <i>{trust}</i>}
@@ -142,6 +141,9 @@ export function Dock({ project }: { project: string | null }) {
   const [log, setLog] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  // the dock's width, dragged on its left edge (kept for the next visit); the page beside it shrinks or grows
+  const [width, setWidthState] = useState<number | null>(() => Number(prefs.get("pm.dock-w", "")) || null);
+  const setWidth = useCallback((w: number) => { setWidthState(w); prefs.set("pm.dock-w", String(w)); }, []);
   const [model, setModel] = useState(() => prefs.get("pm.model", "auto"));
   const [route, setRoute] = useState(() => prefs.get("pm.route", "auto"));
   const abort = useRef<AbortController | null>(null);
@@ -177,6 +179,14 @@ export function Dock({ project }: { project: string | null }) {
     return has ? { ...t, proposals: t.proposals!.map((x) => (x.id === p.id ? p : x)) } : t;
   })), []);
   const addCard = (mark: object, p: ProposalCard) => patchTurn(mark, (t) => ({ ...t, proposals: [...(t.proposals ?? []).filter((x) => x.id !== p.id), p] }));
+  // a citation clicked in an answer: shown on screen through the same actions as the agent's, with a receipt and Undo
+  const cite = useCallback((mark: object, id: string) => {
+    openCite(id, ctx.current()).then((r) => {
+      if (!(mark as any)._m) setLog((l) => l.map((t) => (t === mark ? { ...t, _m: mark } as Turn : t)));
+      patchTurn(mark, (t) => ({ ...t, receipts: [...(t.receipts ?? []), r] }));
+      if (!r.ok) toast(r.error ?? "Could not show it");
+    });
+  }, [patchTurn, toast]);
   const undo = useCallback(async (r: ActionReceipt) => {
     if (await undoLast(ctx.current(), r.id))
       setLog((l) => l.map((t) => ({ ...t, receipts: t.receipts?.map((x) => (x.id === r.id ? { ...x, undone: true } : x)) })));
@@ -358,18 +368,19 @@ export function Dock({ project }: { project: string | null }) {
     return (
       <>
         {doc && <DocOverlay doc={doc} onClose={() => setDoc(null)} />}
-        <button className={`dock-fab${voice ? " live" : ""}`} onClick={() => setDockOpen(true)} title="Agent (⌘J)" aria-label="Open the agent">
-          {voice ? <Phone size={20} /> : <Bot size={20} />}
+        <button className={`dock-fab${voice ? " live" : ""}`} onClick={() => setDockOpen(true)} title="Ask the agent about this building (⌘J)" aria-label="Open the agent">
+          {voice ? <Phone size={20} /> : <AiAvatar size={52} on={status?.ready ?? true} busy={busy} dot={false} />}
         </button>
       </>
     );
   }
   const sugg = suggestions(screen.focus, screen.project ?? project);
   return (
-    <aside className="dock" aria-label="Agent">
+    <aside className="dock" aria-label="Agent" style={width ? { width } : undefined}>
+      <DockResize onWidth={setWidth} />
       {doc && <DocOverlay doc={doc} onClose={() => setDoc(null)} />}
       <div className="dock-head">
-        <div className={`dock-avatar${status?.ready ? " on" : ""}${busy ? " busy" : ""}`}><Bot size={16} /></div>
+        <AiAvatar size={34} on={status?.ready ?? false} busy={busy} />
         <div className="grow">
           <div className="dock-title">Agent</div>
           <div className="dock-sub ellipsis" title={status?.why}>{status ? status.line : "…"}</div>
@@ -408,7 +419,7 @@ export function Dock({ project }: { project: string | null }) {
         ) : (
           <div key={i} className="turn agent">
             <Steps steps={t.steps ?? []} live={!!t.streaming && !t.text} />
-            {t.text ? <Answer text={t.text + (t.streaming ? " ▍" : "")} project={screen.project ?? project} bad={t.bad_cites} /> : t.streaming && !(t.steps ?? []).length ? <div className="thinking"><Spinner size={14} /> Thinking…</div> : null}
+            {t.text ? <Answer text={t.text + (t.streaming ? " ▍" : "")} bad={t.bad_cites} onCite={(id) => cite((t as any)._m ?? t, id)} /> : t.streaming && !(t.steps ?? []).length ? <div className="thinking"><Spinner size={14} /> Thinking…</div> : null}
             {(t.receipts ?? []).map((r) => <ReceiptLine key={r.id} r={r} onUndo={undo} />)}
             {(t.proposals ?? []).map((p) => <ProposalView key={p.id} p={p} onDecided={(x) => { setCard(x); qc.invalidateQueries({ queryKey: ["proposals"] }); }} />)}
             {t.note && <div className="meta">{t.note}</div>}
@@ -484,6 +495,23 @@ export function Dock({ project }: { project: string | null }) {
         </div>
       </div>
     </aside>
+  );
+}
+
+/** The dock's left edge: drag to make it wider or narrower (320 px to 60% of the window). */
+function DockResize({ onWidth }: { onWidth: (w: number) => void }) {
+  const [on, setOn] = useState(false);
+  return (
+    <div className={`dock-resize${on ? " on" : ""}`} role="separator" aria-orientation="vertical" title="Drag to resize the agent panel"
+      onPointerDown={(e) => {
+        e.preventDefault();
+        setOn(true);
+        const move = (m: PointerEvent) => onWidth(Math.round(Math.max(320, Math.min(window.innerWidth * 0.6, window.innerWidth - m.clientX))));
+        const up = () => { setOn(false); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+      }}
+      onDoubleClick={() => onWidth(420)} />
   );
 }
 
