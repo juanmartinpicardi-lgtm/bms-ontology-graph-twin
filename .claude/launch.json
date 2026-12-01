@@ -101,47 +101,6 @@
       ],
       "port": 5181,
       "autoPort": false
-    },
-    {
-      "name": "sp-api",
-      "runtimeExecutable": ".venv/bin/python",
-      "runtimeArgs": [
-        "-m",
-        "uvicorn",
-        "projectmodel.api.main:app",
-        "--port",
-        "8091"
-      ],
-      "port": 8091,
-      "autoPort": false
-    },
-    {
-      "name": "sp-web",
-      "runtimeExecutable": "sh",
-      "runtimeArgs": [
-        "-c",
-        "cd web && PM_API_URL=http://127.0.0.1:8091 npx vite --port 5191 --strictPort"
-      ],
-      "port": 5191,
-      "autoPort": false
-    },
-    {
-      "name": "sp-streamlit",
-      "runtimeExecutable": ".venv/bin/python",
-      "runtimeArgs": [
-        "-m",
-        "streamlit",
-        "run",
-        "src/projectmodel/app/main.py",
-        "--server.headless",
-        "true",
-        "--server.port",
-        "8591",
-        "--browser.gatherUsageStats",
-        "false"
-      ],
-      "port": 8591,
-      "autoPort": false
     }
   ]
 }
