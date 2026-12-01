@@ -12,6 +12,7 @@ import { EQUIPMENT_VIEWS, Viewer3D } from "../../viewer3d/Viewer3D";
 import { setLastUnit, unitViewerSrc } from "../../viewer3d/pool";
 import { useProjectId } from "./ProjectLayout";
 import { ModelCardView } from "../../library/ModelCard"; // D2: the unit's model card, or "representative"
+import { SourceLink } from "../../viewers/Source";
 
 type Eq = { id: string; label: string; type: string; type_label: string; points: number; fed_by: { id: string; label: string }[] };
 const SCENARIOS: Record<string, string> = { normal: "Normal day", hot: "Hot afternoon", stuck: "Stuck reheat valve", chw_warm: "Chilled water running warm" };
@@ -103,6 +104,7 @@ export function Equipment() {
               : <span key={f.id} className="badge" title="Fed by">{f.label}</span>
           ))}
           <span className="grow" />
+          {current && <SourceLink refId={current.id} label="Where it was read" />}
           <select className="input" style={{ width: 210, height: 28 }} value={scenario} title="Simulated values: the scenario keeps running as you move between equipment"
             onChange={(e) => setParams((p) => { e.target.value === "normal" ? p.delete("scenario") : p.set("scenario", e.target.value); return p; }, { replace: true })}>
             {Object.entries(SCENARIOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

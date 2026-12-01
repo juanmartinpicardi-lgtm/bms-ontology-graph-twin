@@ -1686,3 +1686,12 @@ table.plain tr.click.on td {
     min-width: 0;
   }
 }
+/* what is selected in a viewer, with its links (the tree, where it was read) */
+.sel-bar {
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+}

@@ -107,8 +107,10 @@ export function PdfViewer({ pages, pageUrl, boxes, focus, onPick, fileUrl, title
   useEffect(() => {
     if (!focus || handled.current === focusKey || width < 200) return;
     if (focus.bbox) {
-      const bw = (focus.bbox[2] - focus.bbox[0]) || 40;
-      const want = Math.min(3, Math.max(1, (maxW * 0.18) / bw));
+      const bw = (focus.bbox[2] - focus.bbox[0]) || 40, bh = (focus.bbox[3] - focus.bbox[1]) || 12;
+      const fit = Math.max(200, width) / maxW; // CSS px per point at 100%
+      // small boxes are zoomed to: a tag to a fifth of the width, a thin table row to about 22 px tall
+      const want = Math.min(3, Math.max(1, (maxW * 0.18) / bw, 22 / (bh * fit)));
       if (zoom < want - 0.01) { setZoom(want); return; } // runs again with the new scale, then scrolls
     }
     const first = !handled.current; // the first place opens at once; a later one glides there

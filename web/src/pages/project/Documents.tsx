@@ -2,11 +2,12 @@
 // Drop files anywhere on the page to add them. Raw sources are read-only.
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, ExternalLink, FileText, Lock, Search, Trash2, Upload } from "lucide-react";
+import { Download, ExternalLink, Eye, FileText, Lock, Search, Trash2, Upload } from "lucide-react";
 import { enc, get, pp, send, upload } from "../../api/client";
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner, fmtBytes, fmtWhen } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { useSource } from "../../viewers/Source";
 
 type Doc = { id: string; name: string; category: string; size: number; added: number; origin: "setup" | "library" | "source"; step: string | null; note: string; ext: string; kind: string; editable: boolean };
 type Docs = { documents: Doc[]; categories: string[]; summary: { count: number; bytes: number; by_category: Record<string, number> } };
@@ -23,6 +24,7 @@ export function Documents() {
   const { data, error, isLoading } = useQuery({ queryKey: key, queryFn: () => get<Docs>(`${pp(project)}/documents`) });
   usePublishScreen({ page: "documents", title: "Documents", project });
   const base = `${pp(project)}/documents`;
+  const src = useSource(); // a document opens beside the list, as Streamlit's preview did
   const refresh = () => { qc.invalidateQueries({ queryKey: key }); qc.invalidateQueries({ queryKey: ["project", project] }); };
 
   const add = useMutation({
@@ -95,6 +97,10 @@ export function Documents() {
                         <select className="input" style={{ height: 26, width: 150, marginRight: 4 }} value={d.category} onChange={(e) => recat.mutate({ d, category: e.target.value })} title="Category">
                           {data.categories.map((c) => <option key={c}>{c}</option>)}
                         </select>
+                      )}
+                      {(d.ext === "pdf" || d.ext === "csv") && (
+                        <button className="btn icon ghost sm" title="Look through it beside the list: pages, zoom, scroll"
+                          onClick={() => src.open(`src:${d.name}#${d.ext === "pdf" ? "p1" : "r1"}`)}><Eye size={14} /></button>
                       )}
                       <a className="btn icon ghost sm" href={`${base}/file?id=${enc(d.id)}`} target="_blank" rel="noreferrer" title="Open"><ExternalLink size={14} /></a>
                       <a className="btn icon ghost sm" href={`${base}/file?id=${enc(d.id)}&download=true`} title="Download"><Download size={14} /></a>

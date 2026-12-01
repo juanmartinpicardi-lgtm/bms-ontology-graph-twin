@@ -18,6 +18,10 @@ type SourceInfo = {
   also_stated_in?: { source: string; cite: string; sheet?: string | null; says?: unknown }[];
 };
 
+// a fact read from a document (a page or a row) has a source to open; one typed in the setup or by hand does not
+const NO_DOC = new Set(["", "guided setup", "sequences", "manual", "project record"]);
+export const hasDoc = (file?: string | null) => !!file && !NO_DOC.has(file);
+
 /** Open and close the source panel from anywhere in a project page. */
 export function useSource() {
   const [params, setParams] = useSearchParams();

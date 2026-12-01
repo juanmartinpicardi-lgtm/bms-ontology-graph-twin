@@ -14,6 +14,7 @@ import { get, pp } from "../../api/client";
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { SourceLink, hasDoc } from "../../viewers/Source";
 import { ProvBadges, ProvLine, type ProvLike } from "./Prov";
 
 type Unit = {
@@ -186,6 +187,7 @@ function DrawingCard({ project, kind, choices, param, params, set }: {
     <div className="col" style={{ gap: 14 }}>
       <div className="row wrap" style={{ gap: 6 }}>
         {choices.map(([k, t]) => <button key={k} className={`chip${k === pick ? " on" : ""}`} onClick={() => { setSel(null); set(param, k); }}>{t}</button>)}
+        {kind === "floor" && <><span className="grow" /><SourceLink refId={`floor:${pick}`} label="The plan sheet" title="Open the floor plan this level was read from" /></>}
       </div>
       {error && <ErrorNote error={error} />}
       {(isLoading || !data) && !error && <Loading what="Drawing it from the graph" />}
@@ -208,6 +210,7 @@ function DrawingCard({ project, kind, choices, param, params, set }: {
                 <ProvLine prov={picked.prov} />
                 <div className="row" style={{ gap: 6 }}>
                   <button className="btn sm" onClick={() => nav(`/p/${project}/tree?node=${encodeURIComponent(picked.id)}`)}>Open in the tree</button>
+                  {hasDoc(picked.prov?.source_file) && <SourceLink refId={picked.id} label="Where it was read" />}
                 </div>
               </div>
             ) : (
@@ -229,13 +232,14 @@ function DrawingCard({ project, kind, choices, param, params, set }: {
           </button>
           {showLinks && (
             <table className="plain">
-              <thead><tr><th>From</th><th>To</th><th>Provenance</th><th>Source</th></tr></thead>
+              <thead><tr><th>From</th><th>To</th><th>Provenance</th><th>Source</th><th /></tr></thead>
               <tbody>
                 {data.links.map((l) => (
                   <tr key={`${l.src}|${l.dst}`}>
                     <td>{l.src_label}</td><td>{l.dst_label}</td>
                     <td><ProvBadges prov={l.prov} /></td>
                     <td style={{ maxWidth: 360 }}><ProvLine prov={l.prov} /></td>
+                    <td>{hasDoc(l.prov?.source_file) && <SourceLink refId={`rel:${l.src}|feeds|${l.dst}`} label="Open" />}</td>
                   </tr>
                 ))}
               </tbody>

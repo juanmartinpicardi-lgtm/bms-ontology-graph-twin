@@ -11,12 +11,20 @@ import { Check, CheckCheck, CircleAlert, Search, Tag, X } from "lucide-react";
 import { get, pp, send } from "../../api/client";
 import type { QueueItem } from "../../api/types";
 import { useApp, useKeys, usePublishScreen } from "../../state";
+import { hasDoc, useSource } from "../../viewers/Source";
 import { Confidence, Empty, ErrorNote, Loading, Method, Popover } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { ProposalsPanel } from "../../dock/ProposalsPanel";
 import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import "../../memory/memory.css";
+
+/** A document place from a file and a reference ("M-102 page 2", "row 12"), as the agent cites it. */
+const citeOf = (file: string, ref?: string | null) => {
+  const name = file.split("/").pop() ?? file;
+  const page = /page (\d+)/.exec(ref ?? "")?.[1], row = /row (\d+)/.exec(ref ?? "")?.[1];
+  return page ? `src:${name}#p${page}` : row ? `src:${name}#r${row}` : null;
+};
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -63,6 +71,7 @@ export function Review() {
   const fixToggle = useRef<() => void>(undefined);
   useKeys({ a: () => act("accept"), r: () => act("reject"), f: () => picked.some((p) => p.target === "node") && fixToggle.current?.() }, [ids.join()]);
 
+  const src = useSource();
   const cols = useMemo<ColDef<QueueItem>[]>(() => [
     {
       headerName: "Item", field: "label", flex: 2, minWidth: 220,
@@ -81,8 +90,24 @@ export function Review() {
     { headerName: "Sure", field: "confidence", width: 110, sort: undefined, cellRenderer: (p: { value: number }) => <Confidence value={p.value} /> },
     { headerName: "How", field: "method", width: 100, cellRenderer: (p: { value: string }) => <Method m={p.value} /> },
     { headerName: "Agree", width: 80, valueGetter: (p) => p.data?.agree.length ?? 0, cellRenderer: (p: { value: number }) => p.value > 1 ? <span className="badge good">{p.value} docs</span> : <span className="mute">–</span> },
-    { headerName: "Source", flex: 1, minWidth: 160, valueGetter: (p) => `${p.data?.source_file ?? ""}${p.data?.source_ref ? " · " + p.data.source_ref : ""}`, cellClass: "mute" },
-  ], []);
+    {
+      headerName: "Source", flex: 1, minWidth: 180, valueGetter: (p) => `${p.data?.source_file ?? ""}${p.data?.source_ref ? " · " + p.data.source_ref : ""}`, cellClass: "mute",
+      // the proposal's own place, and each disagreeing document's, open beside the queue at their page
+      cellRenderer: (p: { data: QueueItem; value: string }) => {
+        if (!p.data || !hasDoc(p.data.source_file)) return <>{p.value}</>;
+        const own = p.data.target === "node" ? p.data.id : `rel:${p.data.src}|${p.data.rel}|${p.data.dst}`;
+        return (
+          <span className="row" style={{ gap: 6, minWidth: 0 }}>
+            <button className="link ellipsis" title="Open the document at this place" onClick={(e) => { e.stopPropagation(); src.open(own); }}>{p.value}</button>
+            {p.data.conflict.map((c: any, i: number) => {
+              const cite = c.source_file ? citeOf(c.source_file, c.source_ref) : null;
+              return cite ? <button key={i} className="link xs" title={`${c.source} says ${c.class ?? c.dst ?? ""}: open it`} onClick={(e) => { e.stopPropagation(); src.open(cite); }}>vs {c.source_ref}</button> : null;
+            })}
+          </span>
+        );
+      },
+    },
+  ], []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <div className="page"><ErrorNote error={error} /></div>;
   if (isLoading || !data) return <Loading what="Gathering what waits for review" />;

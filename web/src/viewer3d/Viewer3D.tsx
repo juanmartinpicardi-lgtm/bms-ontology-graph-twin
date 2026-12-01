@@ -2,6 +2,7 @@
 // mode, the point drawer with provenance and the scenario player. Controls only send commands (channel.ts), so a
 // voice command or the agent changing the view shows here too.
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { SourceLink, hasDoc } from "../viewers/Source";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -310,6 +311,7 @@ function PointDrawer({ project, point, s, onClose }: { project: string; point: P
       )}
       <div className="row" style={{ marginTop: 14, gap: 6 }}>
         <button className="btn sm" onClick={() => nav(`/p/${project}/tree?node=${encodeURIComponent(point.id)}`)}><ListTree size={14} /> In the tree</button>
+        {pr && hasDoc(pr.source_file) && <SourceLink refId={point.id} label="Where it was read" />}
         <button className="btn sm" onClick={() => ask(`What is the point ${data?.node.label ?? point.label} on ${point.equipment?.label}, and where does it come from?`)}>
           <MessageSquare size={14} /> Ask
         </button>

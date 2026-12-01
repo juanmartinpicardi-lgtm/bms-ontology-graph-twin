@@ -12,11 +12,7 @@ import { Confidence, Empty, ErrorNote, Loading, Method, StatusBadge } from "../.
 import { UsedRules } from "../../memory/UsedRules";
 import { ModelCardView } from "../../library/ModelCard";
 import { useProjectId } from "./ProjectLayout";
-import { SourceLink, useSource } from "../../viewers/Source";
-
-// a fact read from a document (a page or a row) has a source to open; one typed in the setup or by hand does not
-const NO_DOC = new Set(["", "guided setup", "sequences", "manual", "project record"]);
-export const hasDoc = (file?: string | null) => !!file && !NO_DOC.has(file);
+import { SourceLink, hasDoc, useSource } from "../../viewers/Source";
 
 type Row = { item: TreeItem; depth: number; parent: string | null; hasKids: boolean };
 
