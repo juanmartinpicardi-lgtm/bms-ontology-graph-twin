@@ -7,14 +7,32 @@ import { W, DEP } from "./data.js";
 const SIZE = 420, PX = 4096, S = PX / SIZE;           // ground texture covers SIZE metres
 const toPx = v => (v + SIZE / 2) * S;
 
+// A 512 px tile of 3 px light and dark specks of random strength, painted once as pixels and laid as a pattern. The
+// ground used to paint each speck with its own fillRect (260,000 on the lawn alone): a quarter of a second with the
+// page frozen on every visit (ux-review S4).
+let NOISE = null;
+function noiseTile() {
+  if (NOISE) return NOISE;
+  const N = 512, c = document.createElement("canvas"); c.width = c.height = N; const g = c.getContext("2d");
+  const img = g.createImageData(N, N), d = img.data;
+  for (let i = 0, n = N * N / 55; i < n; i++) {
+    const v = Math.random() - .5, x0 = Math.random() * N | 0, y0 = Math.random() * N | 0, col = v > 0 ? 255 : 0, a = Math.abs(v) * 255;
+    for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) {
+      const k = (((y0 + dy) % N) * N + (x0 + dx) % N) * 4; d[k] = d[k + 1] = d[k + 2] = col; d[k + 3] = a; }
+  }
+  g.putImageData(img, 0, 0);
+  return NOISE = c;
+}
+
 function groundTexture() {
   const c = document.createElement("canvas"); c.width = c.height = PX; const g = c.getContext("2d");
-  const fillNoise = (x, y, w, h, base, amp, n) => { g.fillStyle = base; g.fillRect(x, y, w, h);
-    for (let i = 0; i < n; i++) { const v = (Math.random() - .5) * amp; g.fillStyle = v > 0 ? `rgba(255,255,255,${v})` : `rgba(0,0,0,${-v})`;
-      g.fillRect(x + Math.random() * w, y + Math.random() * h, 3, 3); } };
-  fillNoise(0, 0, PX, PX, "#5d7346", .18, 260000);                                  // lawn
+  const specks = g.createPattern(noiseTile(), "repeat");
+  // a base colour, then the specks at up to ±amp/2 (as the per-speck painting did)
+  const fillNoise = (x, y, w, h, base, amp) => { g.fillStyle = base; g.fillRect(x, y, w, h);
+    g.save(); g.globalAlpha = amp; g.fillStyle = specks; g.fillRect(x, y, w, h); g.restore(); };
+  fillNoise(0, 0, PX, PX, "#5d7346", .18);                                           // lawn
   for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(40,60,25,${Math.random() * .12})`; g.beginPath(); g.arc(Math.random() * PX, Math.random() * PX, 20 + Math.random() * 120, 0, 7); g.fill(); }
-  const rect = (x0, z0, x1, z1, col, amp = .08) => fillNoise(toPx(x0), toPx(z0), (x1 - x0) * S, (z1 - z0) * S, col, amp, (x1 - x0) * (z1 - z0) * 2);
+  const rect = (x0, z0, x1, z1, col, amp = .08) => fillNoise(toPx(x0), toPx(z0), (x1 - x0) * S, (z1 - z0) * S, col, amp);
   // roads: a main street to the south and one to the west
   rect(-SIZE / 2, 62, SIZE / 2, 78, "#3a3c3f", .1); rect(-92, -SIZE / 2, -78, SIZE / 2, "#3a3c3f", .1);
   g.strokeStyle = "rgba(240,220,120,.85)"; g.lineWidth = .25 * S; g.setLineDash([3 * S, 3 * S]);
