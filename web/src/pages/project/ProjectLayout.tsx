@@ -1,13 +1,13 @@
 // One project: its name and numbers on top, its pages as tabs, the page below.
-import { NavLink, Outlet, useNavigate, useParams } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Hammer } from "lucide-react";
 import { ApiError, get, pp } from "../../api/client";
 import { NotFound } from "../NotFound";
 import type { Project } from "../../api/types";
-import { AREAS, PROJECT_PAGES } from "../../nav";
+import { AREAS, PROJECT_GROUPS, PROJECT_PAGES, groupOf } from "../../nav";
 import { AreaTabs, useProjects } from "../../shell/Shell";
-import { Page, PageFrame, SubTabs } from "../../shell/PageLayout";
+import { Page, PageFrame } from "../../shell/PageLayout";
 import { ErrorNote, Loading, Popover } from "../../ui";
 import { CostButton, useBuildingCost } from "../../costs/Cost";
 import { SourcePanel, useSource } from "../../viewers/Source";
@@ -34,7 +34,6 @@ export function ProjectLayout() {
   const { data: list } = useProjects();
   const { data: cost } = useBuildingCost(id.split("/")[0]); // D1: what the models cost for this building
   const nav = useNavigate();
-  const moved = PROJECT_PAGES.filter((i) => i.later === undefined);
   const src = useSource();
   useEffect(() => {
     if (!src.ref) return;
@@ -88,14 +87,7 @@ export function ProjectLayout() {
         tabs={<AreaTabs area={projects} project={id} projectTab={projectTab} />} />
       <div className="proj-main">
       <div className="proj-sub">
-        <SubTabs label={`${p?.name ?? "Project"} pages`}>
-          {moved.map((t) => (
-            <NavLink key={t.key} to={t.key} className={({ isActive }) => `setup-step${isActive ? " on" : ""}`} title={t.hint}>
-              {t.title}
-              {t.key === "review" && p && p.numbers.review_queue > 0 && <span className="count">{p.numbers.review_queue.toLocaleString()}</span>}
-            </NavLink>
-          ))}
-        </SubTabs>
+        <ProjectTabs project={id} p={p} />
       </div>
       {error instanceof ApiError && error.status === 404 ? (
         <NotFound what={`There is no building called “${id.split("/")[0]}”`}
@@ -108,6 +100,48 @@ export function ProjectLayout() {
         </div>
       )}
       </div>
+    </div>
+  );
+}
+
+// Where each group was left, so a group opens on the page last used in it (this tab of the browser only).
+const LAST = "pm.group.";
+const lastIn = (group: string, fallback: string) => {
+  try { return sessionStorage.getItem(LAST + group) ?? fallback; } catch { return fallback; }
+};
+
+/** The project's pages on one row: the five groups, then the open group's pages (ux-review K2). A page that can't work
+ * on this building stays, dimmed, with why in its hint; the page itself says what to do instead (F3). */
+function ProjectTabs({ project, p }: { project: string; p?: Project }) {
+  const page = useLocation().pathname.split("/")[4] ?? "twin";
+  const group = groupOf(page);
+  useEffect(() => {
+    try { if (group.pages.includes(page)) sessionStorage.setItem(LAST + group.id, page); } catch { /* private mode */ }
+  }, [group, page]);
+  const limits = p?.limits ?? {};
+  const queue = p?.numbers.review_queue ?? 0;
+  const count = queue > 0 ? <span className="count">{queue.toLocaleString()}</span> : null;
+  const byKey = new Map(PROJECT_PAGES.map((i) => [i.key, i]));
+  return (
+    <div className="pl-subrow proj-tabs">
+      <nav className="setup-steps pl-subtabs" aria-label={`${p?.name ?? "Project"} sections`}>
+        {PROJECT_GROUPS.map((g) => (
+          <Link key={g.id} to={`/p/${project}/${lastIn(g.id, g.pages[0])}`} title={g.hint}
+            className={`setup-step${g.id === group.id ? " on" : ""}`} aria-current={g.id === group.id ? "true" : undefined}>
+            {g.title}
+            {g.id === "review" && g.id !== group.id && count}
+          </Link>
+        ))}
+      </nav>
+      <nav className="seg proj-pages" aria-label={`${group.title} pages`}>
+        {group.pages.map((k) => byKey.get(k)).filter((t) => t && t.later === undefined).map((t) => (
+          <NavLink key={t!.key} to={t!.key} title={limits[t!.key] ? `Not for this building. ${limits[t!.key]}` : t!.hint}
+            className={({ isActive }) => `${isActive ? "on" : ""}${limits[t!.key] ? " off" : ""}`}>
+            {t!.title}
+            {t!.key === "review" && count}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

@@ -1923,6 +1923,68 @@ table.plain tr.on td {
 .proj-sub .pl-subrow {
   margin-bottom: 0;
 }
+/* The twin's numbers: one strip above the 3D view, sideways scroll when narrow (Twin.tsx, ux-review K2) */
+.twin-strip {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+.twin-tile {
+  flex: 1 0 132px;
+  min-width: 0;
+  padding: 7px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.twin-tile .num {
+  font-size: var(--fs-md);
+}
+/* A project's tabs on one row (ProjectLayout ProjectTabs, ux-review K2): the groups in their box, then the open
+   group's pages as sub-tabs. When the row is too narrow the pages go under the groups, never more than two rows. */
+.proj-tabs {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  column-gap: 20px;
+}
+.proj-tabs .setup-steps {
+  flex-wrap: nowrap;
+  flex: none;
+}
+.proj-pages a {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  border-bottom: 3px solid transparent;
+  color: var(--text-2);
+  font-size: var(--fs);
+  letter-spacing: 0.2px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.proj-pages a:hover {
+  color: var(--text);
+}
+.proj-pages a.on {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+  font-weight: var(--w-strong);
+}
+/* a page that can't work on this building: still there, quieter, its hint says why (F3) */
+.proj-pages a.off {
+  color: var(--faint);
+}
+.proj-pages .count {
+  height: 18px;
+  min-width: 18px;
+  padding: 0 6px;
+  font-size: var(--fs-xs);
+}
 
 /* The voice mark (shell/AiMark.tsx VoiceBars): bars that move like a level meter while a call is on. */
 .vbars rect {

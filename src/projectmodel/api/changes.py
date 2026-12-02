@@ -71,10 +71,13 @@ def overview(site: str, input: str, s: Store = Depends(store)) -> dict:
                           "files": [x["name"] for x in files], "tests": tests})
     revs = R.listing(s, p)
     return {"project": p, "available": it is not None,
-            "why": None if it is not None else "Revised documents work on a building set up from its documents "
-                                               "(Projects → Add a building).",
+            "why": None if it is not None else CHANGES_WHY,
             "steps": steps, "revisions": revs,
             "open": next((r["revision"] for r in revs if r["status"] == "proposed"), None)}
+
+
+CHANGES_WHY = ("Changes compares a revised document with the one the building was built from. This building was not "
+               "built from documents.")
 
 
 def _upload(request: Request, s: Store, p: str, step: str, name: str, data: bytes, user: User) -> dict:

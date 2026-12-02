@@ -16,7 +16,8 @@ import { SaveAsRule } from "../../memory/SaveAsRule";
 import { UsedRules } from "../../memory/UsedRules";
 import { useApp, usePublishScreen } from "../../state";
 import { Confidence, Empty, ErrorNote, Loading, Method, Popover, Spinner } from "../../ui";
-import { useProjectId } from "./ProjectLayout";
+import { useProject, useProjectId } from "./ProjectLayout";
+import { NotHere } from "./NotHere";
 import { Page } from "../../shell/PageLayout";
 
 
@@ -28,6 +29,7 @@ const ALL = "__all__";
 
 export function PointSchedule() {
   const project = useProjectId();
+  const { data: proj } = useProject();
   const qc = useQueryClient();
   const { toast } = useApp();
   const base = `${pp(project)}/iolist`;
@@ -112,6 +114,7 @@ export function PointSchedule() {
 
   if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Opening the point schedule" />;
+  if (!doc && proj?.limits?.points) return <Page><NotHere icon={<Sparkles size={28} />} page="points" why={proj.limits.points} /></Page>;
   if (!doc) {
     return (
       <Page>

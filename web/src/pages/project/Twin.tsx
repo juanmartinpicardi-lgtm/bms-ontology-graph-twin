@@ -85,17 +85,19 @@ export function Twin() {
           <SourceLink refId={picked.focus.id} label="Where it was read" />
         </div>
       )}
+      {/* one compact strip, so the 3D view gets the height (ux-review K2); each tile's detail is in its hint */}
       {p?.completeness && (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 10, marginBottom: 14 }}>
+        <div className="twin-strip" role="list" aria-label="How complete the graph is">
           {p.completeness.map((c) => (
-            <div key={c.key} className="card" style={{ padding: "10px 12px" }} title={c.sub}>
-              <div className="small mute ellipsis">{c.title}</div>
-              {/* "—" in grey when there is nothing to count: a red 0% read as a failure on the demo (ux-review C9) */}
-              <div style={{ fontSize: 20, fontWeight: 400, color: c.measured === false ? "var(--faint)" : TONE[c.tone] }} className="num">
-                {c.measured === false ? "—" : `${Math.round(c.share * 100)}%`}
+            <div key={c.key} role="listitem" className="card twin-tile" title={`${c.title}: ${c.sub}`}>
+              <div className="row" style={{ gap: 8, alignItems: "baseline" }}>
+                <span className="xs mute ellipsis grow">{c.title}</span>
+                {/* "—" in grey when there is nothing to count: a red 0% read as a failure on the demo (ux-review C9) */}
+                <span className="num" style={{ color: c.measured === false ? "var(--faint)" : TONE[c.tone] }}>
+                  {c.measured === false ? "—" : `${Math.round(c.share * 100)}%`}
+                </span>
               </div>
-              <div className="xs mute ellipsis">{c.sub}</div>
-              <div className="meter" style={{ marginTop: 7 }}><i style={{ width: c.measured === false ? 0 : `${c.share * 100}%`, background: TONE[c.tone] }} /></div>
+              <div className="meter"><i style={{ width: c.measured === false ? 0 : `${c.share * 100}%`, background: TONE[c.tone] }} /></div>
             </div>
           ))}
         </div>

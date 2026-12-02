@@ -94,7 +94,22 @@ def project(site: str, input: str, s: Store = Depends(store)) -> dict:
                             for c in completeness(s, p, payload)]
     card["inputs"] = [x for x in list_projects(s) if x.split("/")[0] == site]
     card["setup"] = setup_of(p)
+    card["limits"] = page_limits(p)
     return card
+
+
+def page_limits(project: str) -> dict[str, str]:
+    """The project pages that can't work on this building, each with why in plain words (ux-review F3). The tab
+    stays, dimmed, and the page says why and what to do instead of showing an error."""
+    from ..iolist.project import _intake, reads_documents
+    out: dict[str, str] = {}
+    if not reads_documents(project):
+        out["points"] = ("The point schedule is read from the building's documents: plans, equipment schedules and "
+                         "sequences. This building was mapped from a list of point names, with no documents.")
+    if _intake(project) is None:
+        from .changes import CHANGES_WHY
+        out["changes"] = CHANGES_WHY
+    return out
 
 
 def setup_of(project: str) -> dict | None:

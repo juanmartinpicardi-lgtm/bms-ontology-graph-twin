@@ -12,6 +12,7 @@ import type { ChangeItem, ChangeRevision, ChangesPage, ImpactArea, ImpactEntry }
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner, fmtWhen } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
+import { NotHere } from "./NotHere";
 import { Page } from "../../shell/PageLayout";
 import { sourceText } from "./Prov";
 
@@ -99,7 +100,7 @@ export function Changes() {
             before anything changes. Nothing moves until you accept.</>}>
 
       {!d.available ? (
-        <Empty icon={<GitCompare size={28} />} title="Not for this project">{d.why}</Empty>
+        <NotHere icon={<GitCompare size={28} />} page="changes" why={d.why ?? ""} />
       ) : (
         <>
           <UploadCard page={d} busy={reading} disabled={reading || d.open != null}

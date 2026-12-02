@@ -27,7 +27,7 @@ export const PROJECTS: Item[] = [
   { key: "setup", title: "Add a building", icon: Plus },
 ];
 
-// One project's pages, in the Streamlit order; Review is new here (it was inside the setup and the tree).
+// One project's pages, in the order of their groups below. Review is new here (it was inside the setup and the tree).
 export const PROJECT_PAGES: Item[] = [
   { key: "twin", title: "Digital twin", icon: Layers, hint: "The building in 3D" },
   { key: "location", title: "Location", icon: MapPin, hint: "Where the building is, on a map, and who confirmed it" },
@@ -35,21 +35,40 @@ export const PROJECT_PAGES: Item[] = [
   { key: "graph", title: "Graph 3D", icon: Orbit, hint: "The knowledge graph in 3D" },
   { key: "equipment", title: "Equipment", icon: Box, hint: "One unit at a time, its points pinned" },
   { key: "plant", title: "Plant view", icon: Factory, hint: "The water plant and the air side it serves, every point pinned" },
-  { key: "sketches", title: "Sketches", icon: PenTool, hint: "A hand sketch, single line or riser, read as units and links" },
   { key: "review", title: "Review", icon: CheckCheck, hint: "Accept, fix or reject what the machine proposed" },
-  { key: "points", title: "Point schedule", icon: Cpu, hint: "Points, controllers and what to order (I/O plan)" },
-  { key: "graphics", title: "Graphics", icon: Gauge, hint: "Graphics made from the graph: coverage, floors, water and air side" },
-  { key: "sequences", title: "Sequences", icon: Workflow, hint: "Sequences of operation linked to the graph, read or simulated" },
-  { key: "data", title: "Data tables", icon: Table2, hint: "Points, equipment and links, flat, with their provenance" },
-  { key: "documents", title: "Documents", icon: FolderOpen, hint: "Every document of the project" },
-  { key: "cost", title: "Cost", icon: Receipt, hint: "What the models cost: per step, job and model, per 1,000 points, every call, against the other buildings" },
   { key: "changes", title: "Changes", icon: GitCompare, hint: "A revised document: what it changes and what it touches" },
+  { key: "points", title: "Point schedule", icon: Cpu, hint: "Points, controllers and what to order (I/O plan)" },
+  { key: "sequences", title: "Sequences", icon: Workflow, hint: "Sequences of operation linked to the graph, read or simulated" },
+  { key: "graphics", title: "Graphics", icon: Gauge, hint: "Graphics made from the graph: coverage, floors, water and air side" },
+  { key: "data", title: "Data tables", icon: Table2, hint: "Points, equipment and links, flat, with their provenance" },
   { key: "outputs", title: "Deliverables", icon: FileOutput, hint: "Every file to ship, in the contractor's format, with what is still unconfirmed" },
   { key: "niagara", title: "Niagara", icon: Server, hint: "A new station from the I/O plan; tags written into a copy of an existing one, only when you confirm" },
+  { key: "cost", title: "Cost", icon: Receipt, hint: "What the models cost: per step, job and model, per 1,000 points, every call, against the other buildings" },
+  { key: "documents", title: "Documents", icon: FolderOpen, hint: "Every document of the project" },
+  { key: "sketches", title: "Sketches", icon: PenTool, hint: "A hand sketch, single line or riser, read as units and links" },
   { key: "notes", title: "Notes", icon: StickyNote, hint: "Tribal knowledge on the building, its units and points" },
   { key: "project-tribal", title: "Tribal knowledge", icon: Users, hint: "Notes, rules and an interview for this building" },
   { key: "memory", title: "Memory", icon: Brain, hint: "What applies here and what this project taught" },
 ];
+
+// The project's pages in five groups, so the tabs fit on one row: the group, then its pages (ux-review K2). A group
+// opens on the page last used in it.
+export type PageGroup = { id: string; title: string; hint: string; pages: string[] };
+export const PROJECT_GROUPS: PageGroup[] = [
+  { id: "building", title: "Building", hint: "The building and its equipment: in 3D, on a map, as a tree and a graph",
+    pages: ["twin", "location", "tree", "graph", "equipment", "plant"] },
+  { id: "review", title: "Review", hint: "What the machine proposed, and what a revised document changes",
+    pages: ["review", "changes"] },
+  { id: "engineering", title: "Engineering", hint: "Points, sequences, graphics and the flat tables",
+    pages: ["points", "sequences", "graphics", "data"] },
+  { id: "deliver", title: "Deliver", hint: "The files to ship, the Niagara station and what the models cost",
+    pages: ["outputs", "niagara", "cost"] },
+  { id: "knowledge", title: "Knowledge", hint: "The documents, sketches, notes and what this project taught",
+    pages: ["documents", "sketches", "notes", "project-tribal", "memory"] },
+];
+
+/** The group a project page belongs to. */
+export const groupOf = (page: string) => PROJECT_GROUPS.find((g) => g.pages.includes(page)) ?? PROJECT_GROUPS[0];
 
 // In the Streamlit order (knowledge model first); Memory is new here.
 export const SHARED: Item[] = [
