@@ -8,7 +8,7 @@ import { NotFound } from "../NotFound";
 import type { Project } from "../../api/types";
 import { AREAS, PROJECT_GROUPS, PROJECT_PAGES, groupOf } from "../../nav";
 import { AreaTabs, useProjects } from "../../shell/Shell";
-import { Page, PageFrame } from "../../shell/PageLayout";
+import { Page, PageFrame, SubTabs } from "../../shell/PageLayout";
 import { ErrorNote, Loading, Popover } from "../../ui";
 import { CostButton, useBuildingCost } from "../../costs/Cost";
 import { SourcePanel, useSource } from "../../viewers/Source";
@@ -132,16 +132,7 @@ function ProjectTabs({ project, p }: { project: string; p?: Project }) {
     onFocus: () => prefetchPage(qc, project, k),
   });
   return (
-    <div className="pl-subrow proj-tabs">
-      <nav className="setup-steps pl-subtabs" aria-label={`${p?.name ?? "Project"} sections`}>
-        {PROJECT_GROUPS.map((g) => (
-          <Link key={g.id} to={`/p/${project}/${lastIn(g.id, g.pages[0])}`} title={g.hint} {...warm(lastIn(g.id, g.pages[0]))}
-            className={`setup-step${g.id === group.id ? " on" : ""}`} aria-current={g.id === group.id ? "true" : undefined}>
-            {g.title}
-            {g.id === "review" && g.id !== group.id && count}
-          </Link>
-        ))}
-      </nav>
+    <SubTabs className="proj-tabs" label={`${p?.name ?? "Project"} sections`} after={(
       <nav className="seg proj-pages" aria-label={`${group.title} pages`}>
         {group.pages.map((k) => byKey.get(k)).filter((t) => t && t.later === undefined).map((t) => (
           <NavLink key={t!.key} to={t!.key} {...warm(t!.key)} title={limits[t!.key] ? `Not for this building. ${limits[t!.key]}` : t!.hint}
@@ -151,6 +142,14 @@ function ProjectTabs({ project, p }: { project: string; p?: Project }) {
           </NavLink>
         ))}
       </nav>
-    </div>
+    )}>
+      {PROJECT_GROUPS.map((g) => (
+        <Link key={g.id} to={`/p/${project}/${lastIn(g.id, g.pages[0])}`} title={g.hint} {...warm(lastIn(g.id, g.pages[0]))}
+          className={`setup-step${g.id === group.id ? " on" : ""}`} aria-current={g.id === group.id ? "true" : undefined}>
+          {g.title}
+          {g.id === "review" && g.id !== group.id && count}
+        </Link>
+      ))}
+    </SubTabs>
   );
 }
