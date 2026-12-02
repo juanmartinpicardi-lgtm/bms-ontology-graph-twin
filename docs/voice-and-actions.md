@@ -282,7 +282,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-489 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 71, and 212 more only partly (a button only as the last step of typing a form). By voice now: 477; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+499 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 70, and 210 more only partly (a button only as the last step of typing a form). By voice now: 487; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -290,7 +290,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Accuracy | 3 | 0 | 1 | 0 |
 | Add a building | 8 | 2 | 2 | 0 |
 | Add a building: finish | 4 | 0 | 3 | 0 |
-| Add a building: knowledge | 29 | 4 | 13 | 1 |
+| Add a building: knowledge | 29 | 4 | 12 | 1 |
 | Add a building: steps | 63 | 4 | 48 | 1 |
 | Agent dock | 32 | 2 | 0 | 0 |
 | App | 1 | 0 | 1 | 0 |
@@ -306,7 +306,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Knowledge model | 7 | 2 | 0 | 0 |
 | Later | 1 | 0 | 0 | 0 |
 | Location | 5 | 2 | 2 | 0 |
-| Memory and skills | 47 | 4 | 16 | 0 |
+| Memory and skills | 47 | 4 | 15 | 0 |
 | Niagara | 15 | 0 | 6 | 1 |
 | Niagara Steps34 | 7 | 1 | 2 | 0 |
 | Not Found | 1 | 0 | 0 | 0 |
@@ -322,9 +322,10 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Review | 12 | 2 | 8 | 0 |
 | Search palette | 1 | 0 | 0 | 0 |
 | Sequences | 6 | 0 | 5 | 0 |
+| Settings | 6 | 0 | 0 | 0 |
 | Sketches | 34 | 3 | 18 | 3 |
 | Tables (every table page) | 2 | 0 | 1 | 0 |
-| Top bar and rail | 11 | 5 | 3 | 0 |
+| Top bar and rail | 15 | 4 | 3 | 0 |
 | Top bar: cost | 3 | 0 | 1 | 0 |
 | Tree | 9 | 1 | 3 | 0 |
 | Tribal knowledge | 7 | 1 | 4 | 0 |
@@ -332,24 +333,24 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 
 | Page | Action (role “name”) | Click path (source) | Voice before | Voice after |
 |---|---|---|---|---|
-| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:129` | yes: set_view | set_view / simulate; or press “(computed label)” |
-| 3D viewer | choice “Quality” | `viewer3d/Viewer3D.tsx:138` | yes: set_view | set_view / simulate; or fill_form “Quality” (pick) |
-| 3D viewer | toggle “(computed label)” | `viewer3d/Viewer3D.tsx:155` | yes: set_view | set_view / simulate; or press “(computed label)” (toggle) |
-| 3D viewer | field “Explode” | `viewer3d/Viewer3D.tsx:172` | yes: set_view | set_view / simulate; or fill_form “Explode” |
-| 3D viewer | choice “Section axis” | `viewer3d/Viewer3D.tsx:189` | yes: set_view | set_view / simulate; or fill_form “Section axis” (pick) |
-| 3D viewer | field “Section position” | `viewer3d/Viewer3D.tsx:192` | yes: set_view | set_view / simulate; or fill_form “Section position” |
-| 3D viewer | button “Flip” | `viewer3d/Viewer3D.tsx:194` | yes: set_view | set_view / simulate; or press “Flip” |
-| 3D viewer | choice “Playback speed” | `viewer3d/Viewer3D.tsx:201` | yes: set_view | set_view / simulate; or fill_form “Playback speed” (pick) |
-| 3D viewer | button “Undo the last view change” | `viewer3d/Viewer3D.tsx:205` | yes: set_view | set_view / simulate; or press “Undo the last view change” |
-| 3D viewer | button “System test” | `viewer3d/Viewer3D.tsx:243` | yes: set_view | set_view / simulate; or press “System test” |
-| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:251` | yes: set_view | set_view / simulate; or press “(computed label)” |
-| 3D viewer | button “Stop the system test” | `viewer3d/Viewer3D.tsx:269` | yes: set_view | set_view / simulate; or press “Stop the system test” |
-| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:272` | yes: set_view | set_view / simulate; or press “(computed label)” |
-| 3D viewer | field “Scenario time” | `viewer3d/Viewer3D.tsx:274` | yes: set_view | set_view / simulate; or fill_form “Scenario time” |
-| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:280` | yes: set_view | set_view / simulate; or press “(computed label)” |
-| 3D viewer | button “Close” | `viewer3d/Viewer3D.tsx:309` | yes: set_view | set_view / simulate; or press “Close” |
-| 3D viewer | button “In the tree” | `viewer3d/Viewer3D.tsx:343` | yes: set_view | set_view / simulate; or press “In the tree” |
-| 3D viewer | button “Ask” | `viewer3d/Viewer3D.tsx:345` | yes: set_view | set_view / simulate; or press “Ask” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:142` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | choice “Quality” | `viewer3d/Viewer3D.tsx:151` | yes: set_view | set_view / simulate; or fill_form “Quality” (pick) |
+| 3D viewer | toggle “(computed label)” | `viewer3d/Viewer3D.tsx:168` | yes: set_view | set_view / simulate; or press “(computed label)” (toggle) |
+| 3D viewer | field “Explode” | `viewer3d/Viewer3D.tsx:198` | yes: set_view | set_view / simulate; or fill_form “Explode” |
+| 3D viewer | choice “Section axis” | `viewer3d/Viewer3D.tsx:215` | yes: set_view | set_view / simulate; or fill_form “Section axis” (pick) |
+| 3D viewer | field “Section position” | `viewer3d/Viewer3D.tsx:218` | yes: set_view | set_view / simulate; or fill_form “Section position” |
+| 3D viewer | button “Flip” | `viewer3d/Viewer3D.tsx:220` | yes: set_view | set_view / simulate; or press “Flip” |
+| 3D viewer | choice “Playback speed” | `viewer3d/Viewer3D.tsx:227` | yes: set_view | set_view / simulate; or fill_form “Playback speed” (pick) |
+| 3D viewer | button “Undo the last view change” | `viewer3d/Viewer3D.tsx:231` | yes: set_view | set_view / simulate; or press “Undo the last view change” |
+| 3D viewer | button “System test” | `viewer3d/Viewer3D.tsx:269` | yes: set_view | set_view / simulate; or press “System test” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:277` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | button “Stop the system test” | `viewer3d/Viewer3D.tsx:295` | yes: set_view | set_view / simulate; or press “Stop the system test” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:298` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | field “Scenario time” | `viewer3d/Viewer3D.tsx:300` | yes: set_view | set_view / simulate; or fill_form “Scenario time” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:306` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | button “Close” | `viewer3d/Viewer3D.tsx:335` | yes: set_view | set_view / simulate; or press “Close” |
+| 3D viewer | button “In the tree” | `viewer3d/Viewer3D.tsx:369` | yes: set_view | set_view / simulate; or press “In the tree” |
+| 3D viewer | button “Ask” | `viewer3d/Viewer3D.tsx:371` | yes: set_view | set_view / simulate; or press “Ask” |
 | Accuracy | toggle “Every type” | `pages/Accuracy.tsx:166` | no | press “Every type” (toggle) |
 | Accuracy | toggle “(computed label)” | `pages/Accuracy.tsx:170` | no | press “(computed label)” (toggle) |
 | Accuracy | button “show every type” | `pages/Accuracy.tsx:179` | partly: only after fill_form typed a field | press “show every type” |
@@ -367,7 +368,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Add a building: finish | button “Close” | `pages/setup/FinishShow.tsx:153` | partly: only after fill_form typed a field | press “Close” |
 | Add a building: knowledge | button “Questions to ask” | `pages/setup/SetupKnowledge.tsx:50` | partly: only after fill_form typed a field | press “Questions to ask” |
 | Add a building: knowledge | button “Add to the graph” | `pages/setup/SetupKnowledge.tsx:51` | partly: only after fill_form typed a field | press “Add to the graph” |
-| Add a building: knowledge | button “Added ( )” | `pages/setup/SetupKnowledge.tsx:52` | partly: only after fill_form typed a field | press “Added ( )” |
+| Add a building: knowledge | button “Added” | `pages/setup/SetupKnowledge.tsx:52` | new | press “Added” |
 | Add a building: knowledge | button “Open” | `pages/setup/SetupKnowledge.tsx:58` | partly: only after fill_form typed a field | press “Open” |
 | Add a building: knowledge | button “Answer” | `pages/setup/SetupKnowledge.tsx:76` | partly: only after fill_form typed a field | press “Answer” |
 | Add a building: knowledge | button “Write something else” | `pages/setup/SetupKnowledge.tsx:79` | partly: only after fill_form typed a field | press “Write something else” |
@@ -430,33 +431,33 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Add a building: steps | button “Read again” | `pages/setup/SetupBuilding.tsx:521` | partly: only after fill_form typed a field | setup_step / use_document; or press “Read again” |
 | Add a building: steps | button “Read again” | `pages/setup/SetupBuilding.tsx:530` | partly: only after fill_form typed a field | setup_step / use_document; or press “Read again” |
 | Add a building: steps | button “question from this document wait for you in Review” | `pages/setup/SetupBuilding.tsx:532` | partly: only after fill_form typed a field | setup_step / use_document; or press “question from this document wait for you in Review” |
-| Add a building: steps | button “Accept” | `pages/setup/SetupBuilding.tsx:621` | new | setup_step / use_document; or press “Accept” |
-| Add a building: steps | button “Dismiss” | `pages/setup/SetupBuilding.tsx:627` | no | setup_step / use_document; or press “Dismiss” |
-| Add a building: steps | button “Previous” | `pages/setup/SetupBuilding.tsx:632` | partly: only after fill_form typed a field | setup_step / use_document; or press “Previous” |
-| Add a building: steps | button “Next” | `pages/setup/SetupBuilding.tsx:634` | partly: only after fill_form typed a field | setup_step / use_document; or press “Next” |
-| Add a building: steps | other “Your answers” | `pages/setup/SetupBuilding.tsx:639` | no | setup_step / use_document; or press “Your answers” |
-| Add a building: steps | button “Undo” | `pages/setup/SetupBuilding.tsx:645` | partly: only after fill_form typed a field | setup_step / use_document; or press “Undo” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:658` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | field “Name on the plan” | `pages/setup/SetupBuilding.tsx:675` | yes: fill_form | setup_step / use_document; or fill_form “Name on the plan” |
-| Add a building: steps | button “Save” | `pages/setup/SetupBuilding.tsx:676` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save” |
-| Add a building: steps | choice “Answer” | `pages/setup/SetupBuilding.tsx:680` | no | setup_step / use_document; or fill_form “Answer” (pick) |
-| Add a building: steps | button “Save” | `pages/setup/SetupBuilding.tsx:684` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:686` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “Can't tell” | `pages/setup/SetupBuilding.tsx:687` | partly: only after fill_form typed a field | setup_step / use_document; or press “Can't tell” |
-| Add a building: steps | button “Reject” | `pages/setup/SetupBuilding.tsx:688` | partly: only after fill_form typed a field | setup_step / use_document; or press “Reject” |
-| Add a building: steps | field “Name from the plan” | `pages/setup/SetupBuilding.tsx:703` | yes: fill_form | setup_step / use_document; or fill_form “Name from the plan” |
-| Add a building: steps | button “Save name” | `pages/setup/SetupBuilding.tsx:705` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save name” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:709` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “Noted” | `pages/setup/SetupBuilding.tsx:713` | partly: only after fill_form typed a field | setup_step / use_document; or press “Noted” |
-| Add a building: steps | button “Not an issue” | `pages/setup/SetupBuilding.tsx:714` | partly: only after fill_form typed a field | setup_step / use_document; or press “Not an issue” |
-| Add a building: steps | button “Yes, keep it” | `pages/setup/SetupBuilding.tsx:718` | partly: only after fill_form typed a field | setup_step / use_document; or press “Yes, keep it” |
-| Add a building: steps | button “Reject” | `pages/setup/SetupBuilding.tsx:719` | partly: only after fill_form typed a field | setup_step / use_document; or press “Reject” |
-| Add a building: steps | button “All” | `pages/setup/SetupBuilding.tsx:739` | partly: only after fill_form typed a field | setup_step / use_document; or press “All” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:740` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | field “Find a fact” | `pages/setup/SetupBuilding.tsx:742` | yes: fill_form | setup_step / use_document; or fill_form “Find a fact” |
-| Add a building: steps | row “(computed label)” | `pages/setup/SetupBuilding.tsx:750` | no | setup_step / use_document; or grid open / select rows |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:835` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “Open the project” | `pages/setup/SetupBuilding.tsx:838` | partly: only after fill_form typed a field | setup_step / use_document; or press “Open the project” |
+| Add a building: steps | button “Accept” | `pages/setup/SetupBuilding.tsx:630` | new | setup_step / use_document; or press “Accept” |
+| Add a building: steps | button “Dismiss” | `pages/setup/SetupBuilding.tsx:636` | no | setup_step / use_document; or press “Dismiss” |
+| Add a building: steps | button “Previous” | `pages/setup/SetupBuilding.tsx:645` | partly: only after fill_form typed a field | setup_step / use_document; or press “Previous” |
+| Add a building: steps | button “Next” | `pages/setup/SetupBuilding.tsx:647` | partly: only after fill_form typed a field | setup_step / use_document; or press “Next” |
+| Add a building: steps | other “Your answers” | `pages/setup/SetupBuilding.tsx:652` | no | setup_step / use_document; or press “Your answers” |
+| Add a building: steps | button “Undo” | `pages/setup/SetupBuilding.tsx:658` | partly: only after fill_form typed a field | setup_step / use_document; or press “Undo” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:671` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | field “Name on the plan” | `pages/setup/SetupBuilding.tsx:688` | yes: fill_form | setup_step / use_document; or fill_form “Name on the plan” |
+| Add a building: steps | button “Save” | `pages/setup/SetupBuilding.tsx:689` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save” |
+| Add a building: steps | choice “Answer” | `pages/setup/SetupBuilding.tsx:693` | no | setup_step / use_document; or fill_form “Answer” (pick) |
+| Add a building: steps | button “Save” | `pages/setup/SetupBuilding.tsx:697` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:699` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Can't tell” | `pages/setup/SetupBuilding.tsx:700` | partly: only after fill_form typed a field | setup_step / use_document; or press “Can't tell” |
+| Add a building: steps | button “Reject” | `pages/setup/SetupBuilding.tsx:701` | partly: only after fill_form typed a field | setup_step / use_document; or press “Reject” |
+| Add a building: steps | field “Name from the plan” | `pages/setup/SetupBuilding.tsx:716` | yes: fill_form | setup_step / use_document; or fill_form “Name from the plan” |
+| Add a building: steps | button “Save name” | `pages/setup/SetupBuilding.tsx:718` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save name” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:722` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Noted” | `pages/setup/SetupBuilding.tsx:726` | partly: only after fill_form typed a field | setup_step / use_document; or press “Noted” |
+| Add a building: steps | button “Not an issue” | `pages/setup/SetupBuilding.tsx:727` | partly: only after fill_form typed a field | setup_step / use_document; or press “Not an issue” |
+| Add a building: steps | button “Yes, keep it” | `pages/setup/SetupBuilding.tsx:731` | partly: only after fill_form typed a field | setup_step / use_document; or press “Yes, keep it” |
+| Add a building: steps | button “Reject” | `pages/setup/SetupBuilding.tsx:732` | partly: only after fill_form typed a field | setup_step / use_document; or press “Reject” |
+| Add a building: steps | button “All” | `pages/setup/SetupBuilding.tsx:752` | partly: only after fill_form typed a field | setup_step / use_document; or press “All” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:753` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | field “Find a fact” | `pages/setup/SetupBuilding.tsx:755` | yes: fill_form | setup_step / use_document; or fill_form “Find a fact” |
+| Add a building: steps | row “(computed label)” | `pages/setup/SetupBuilding.tsx:763` | no | setup_step / use_document; or grid open / select rows |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:848` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Open the project” | `pages/setup/SetupBuilding.tsx:851` | partly: only after fill_form typed a field | setup_step / use_document; or press “Open the project” |
 | Agent dock | button “(computed label)” | `dock/Answer.tsx:34` | new | press “(computed label)” |
 | Agent dock | link “(computed label)” | `dock/Answer.tsx:45` | new | press “(computed label)” |
 | Agent dock | link “(computed label)” | `dock/Answer.tsx:46` | new | press “(computed label)” |
@@ -468,28 +469,28 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Agent dock | button “Confirm” | `dock/Cards.tsx:131` | no | confirm_action / undo; or press “Confirm” |
 | Agent dock | button “Cancel” | `dock/Cards.tsx:132` | no | confirm_action / undo; or press “Cancel” |
 | Agent dock | button “live ? $ … : Thought in $ step$ steps.length === 1 ? "" : "s” | `dock/Dock.tsx:58` | no | press “live ? $ … : Thought in $ step$ steps.length === 1 ? "" : "s” |
-| Agent dock | button “Confirm” | `dock/Dock.tsx:389` | no | press “Confirm” |
-| Agent dock | button “Cancel” | `dock/Dock.tsx:389` | no | press “Cancel” |
-| Agent dock | button “Open the agent” | `dock/Dock.tsx:393` | no | press “Open the agent” |
-| Agent dock | button “New conversation” | `dock/Dock.tsx:410` | no | press “New conversation” |
-| Agent dock | button “Hide (⌘J)” | `dock/Dock.tsx:417` | no | press “Hide (⌘J)” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:429` | no | press “(computed label)” |
-| Agent dock | field “screen.focus ? Ask about $ , or type / for commands… : scree…” | `dock/Dock.tsx:470` | new | fill_form “screen.focus ? Ask about $ , or type / for commands… : scree…” |
-| Agent dock | button “Push to talk” | `dock/Dock.tsx:484` | no | press “Push to talk” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:496` | no | press “(computed label)” |
-| Agent dock | button “Stop” | `dock/Dock.tsx:503` | no | press “Stop” |
-| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:505` | no | press “Send (Enter)” |
-| Agent dock | button “End” | `dock/Dock.tsx:515` | no | press “End” |
-| Agent dock | choice “How hard the agent thinks” | `dock/Dock.tsx:519` | no | fill_form “How hard the agent thinks” (pick) |
-| Agent dock | choice “Which model answers” | `dock/Dock.tsx:522` | no | fill_form “Which model answers” (pick) |
-| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:537` | no | set_view dock_width: “make the agent panel wider” |
-| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:554` | no | press “Earlier conversations” |
-| Agent dock | button “questio” | `dock/Dock.tsx:573` | no | press “questio” |
-| Agent dock | button “Delete” | `dock/Dock.tsx:577` | no | press “Delete” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:603` | no | press “(computed label)” |
+| Agent dock | button “Confirm” | `dock/Dock.tsx:394` | no | press “Confirm” |
+| Agent dock | button “Cancel” | `dock/Dock.tsx:394` | no | press “Cancel” |
+| Agent dock | button “Open the agent” | `dock/Dock.tsx:398` | no | press “Open the agent” |
+| Agent dock | button “New conversation” | `dock/Dock.tsx:415` | no | press “New conversation” |
+| Agent dock | button “Hide (⌘J)” | `dock/Dock.tsx:422` | no | press “Hide (⌘J)” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:434` | no | press “(computed label)” |
+| Agent dock | field “screen.focus ? Ask about $ , or type / for commands… : scree…” | `dock/Dock.tsx:475` | new | fill_form “screen.focus ? Ask about $ , or type / for commands… : scree…” |
+| Agent dock | button “Push to talk” | `dock/Dock.tsx:489` | no | press “Push to talk” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:501` | no | press “(computed label)” |
+| Agent dock | button “Stop” | `dock/Dock.tsx:508` | no | press “Stop” |
+| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:510` | no | press “Send (Enter)” |
+| Agent dock | button “End” | `dock/Dock.tsx:520` | no | press “End” |
+| Agent dock | choice “How hard the agent thinks” | `dock/Dock.tsx:524` | no | fill_form “How hard the agent thinks” (pick) |
+| Agent dock | choice “Which model answers” | `dock/Dock.tsx:527` | no | fill_form “Which model answers” (pick) |
+| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:542` | no | set_view dock_width: “make the agent panel wider” |
+| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:559` | no | press “Earlier conversations” |
+| Agent dock | button “questio” | `dock/Dock.tsx:578` | no | press “questio” |
+| Agent dock | button “Delete” | `dock/Dock.tsx:582` | no | press “Delete” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:608` | no | press “(computed label)” |
 | Agent dock | link “Decide them beside the sketch” | `dock/ProposalsPanel.tsx:38` | yes | decide_proposal; or press “Decide them beside the sketch” |
 | Agent dock | option “/” | `dock/SlashMenu.tsx:49` | new | fill_form (pick “/”) |
-| App | button “(computed label)” | `main.tsx:72` | partly: only after fill_form typed a field | press “(computed label)” |
+| App | button “(computed label)” | `main.tsx:73` | partly: only after fill_form typed a field | press “(computed label)” |
 | Changes | button “Revision” | `pages/project/Changes.tsx:117` | partly: only after fill_form typed a field | press “Revision” |
 | Changes | choice “Step” | `pages/project/Changes.tsx:158` | no | fill_form “Step” (pick) |
 | Changes | upload “file picker” | `pages/project/Changes.tsx:164` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
@@ -534,8 +535,8 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Documents | choice “Category” | `pages/project/Documents.tsx:73` | no | open_document; or fill_form “Category” (pick) |
 | Documents | button “What is this document? A model reads it once: what it is, th…” | `pages/project/Documents.tsx:77` | no | open_document; or press “What is this document? A model reads it once: what it is, th…” |
 | Documents | button “Look through it beside the list: pages, zoom, scroll” | `pages/project/Documents.tsx:79` | no | open_document; or press “Look through it beside the list: pages, zoom, scroll” |
-| Documents | link “Open” | `pages/project/Documents.tsx:82` | no | open_document; or press “Open” |
-| Documents | link “Download” | `pages/project/Documents.tsx:83` | no | open_document; or press “Download” |
+| Documents | link “(computed label)” | `pages/project/Documents.tsx:82` | no | open_document; or press “(computed label)” |
+| Documents | link “(computed label)” | `pages/project/Documents.tsx:83` | no | open_document; or press “(computed label)” |
 | Documents | button “(computed label)” | `pages/project/Documents.tsx:85` | partly: only after fill_form typed a field | open_document; or press “(computed label)” |
 | Documents | button “(computed label)” | `pages/project/Documents.tsx:91` | partly: only after fill_form typed a field | open_document; or press “(computed label)” |
 | Documents | field “Find a document” | `pages/project/Documents.tsx:110` | yes: fill_form | open_document; or fill_form “Find a document” |
@@ -631,7 +632,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Memory and skills | field “Search your journal” | `memory/MemoryPage.tsx:259` | yes: fill_form | fill_form “Search your journal” |
 | Memory and skills | button “All” | `memory/MemoryPage.tsx:262` | partly: only after fill_form typed a field | press “All” |
 | Memory and skills | button “(computed label)” | `memory/MemoryPage.tsx:263` | partly: only after fill_form typed a field | press “(computed label)” |
-| Memory and skills | button “×” | `memory/MemoryPage.tsx:275` | partly: only after fill_form typed a field | press “×” |
+| Memory and skills | button “Delete this entry” | `memory/MemoryPage.tsx:275` | new | press “Delete this entry” |
 | Memory and skills | button “Read this project's tribal knowledge” | `memory/ProjectMemory.tsx:50` | partly: only after fill_form typed a field | press “Read this project's tribal knowledge” |
 | Memory and skills | link “Every project” | `memory/ProjectMemory.tsx:68` | no | press “Every project” |
 | Memory and skills | button “(computed label)” | `memory/SaveAsRule.tsx:51` | no | press “(computed label)” |
@@ -705,7 +706,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Point Schedule | button “As built” | `pages/project/PointSchedule.tsx:126` | partly: only after fill_form typed a field | grid; or press “As built” |
 | Point Schedule | choice “Unit” | `pages/project/PointSchedule.tsx:153` | no | grid; or fill_form “Unit” (pick) |
 | Point Schedule | field “Filter” | `pages/project/PointSchedule.tsx:159` | yes: fill_form | grid; or fill_form “Filter” |
-| Point Schedule | toggle “Suggestions ( )” | `pages/project/PointSchedule.tsx:161` | no | grid; or press “Suggestions ( )” (toggle) |
+| Point Schedule | toggle “Suggestions” | `pages/project/PointSchedule.tsx:161` | new | grid; or press “Suggestions” (toggle) |
 | Point Schedule | button “Accept” | `pages/project/PointSchedule.tsx:164` | partly: only after fill_form typed a field | grid; or press “Accept” |
 | Point Schedule | button “Delete” | `pages/project/PointSchedule.tsx:165` | partly: only after fill_form typed a field | grid; or press “Delete” |
 | Point Schedule | button “Add” | `pages/project/PointSchedule.tsx:166` | partly: only after fill_form typed a field | grid; or press “Add” |
@@ -726,7 +727,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Project Layout | link “Back to the build” | `pages/project/ProjectLayout.tsx:71` | no | press “Back to the build” |
 | Project Layout | button “(computed label)” | `pages/project/ProjectLayout.tsx:79` | partly: only after fill_form typed a field | press “(computed label)” |
 | Project Layout | link “(computed label)” | `pages/project/ProjectLayout.tsx:138` | no | press “(computed label)” |
-| Project Layout | link “(computed label)” | `pages/project/ProjectLayout.tsx:147` | no | press “(computed label)” |
+| Project Layout | link “(computed label)” | `pages/project/ProjectLayout.tsx:149` | no | press “(computed label)” |
 | Project Tribal | link “Approve or reject them” | `pages/project/ProjectTribal.tsx:67` | no | press “Approve or reject them” |
 | Project Tribal | link “Shared tribal knowledge, above all projects” | `pages/project/ProjectTribal.tsx:84` | no | press “Shared tribal knowledge, above all projects” |
 | Project Tribal | field “Name and role, e.g. Sam, facilities lead” | `pages/project/ProjectTribal.tsx:118` | yes: fill_form | fill_form “Name and role, e.g. Sam, facilities lead” |
@@ -735,18 +736,18 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Projects | link “equipment n.points.toLoc” | `pages/Projects.tsx:19` | no | press “equipment n.points.toLoc” |
 | Projects | button “Add a building” | `pages/Projects.tsx:66` | partly: only after fill_form typed a field | press “Add a building” |
 | Projects | link “fmtW” | `pages/Projects.tsx:81` | new | press “fmtW” |
-| Review | button “(computed label)” | `pages/project/Review.tsx:149` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “(computed label)” |
-| Review | button “vs” | `pages/project/Review.tsx:152` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “vs” |
-| Review | button “Show everything” | `pages/project/Review.tsx:179` | new | review (accept, reject, fix class) / set_class; or press “Show everything” |
-| Review | button “(computed label)” | `pages/project/Review.tsx:198` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “(computed label)” |
-| Review | toggle “Needs a look” | `pages/project/Review.tsx:200` | new | review (accept, reject, fix class) / set_class; or press “Needs a look” (toggle) |
-| Review | field “Filter the list” | `pages/project/Review.tsx:206` | yes: fill_form | review (accept, reject, fix class) / set_class; or fill_form “Filter the list” |
-| Review | button “Accept A” | `pages/project/Review.tsx:210` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Accept A” |
-| Review | button “Fix class F” | `pages/project/Review.tsx:213` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Fix class F” |
-| Review | button “Reject R” | `pages/project/Review.tsx:217` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Reject R” |
-| Review | button “Accept the agreed” | `pages/project/Review.tsx:219` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Accept the agreed” |
-| Review | field “Type a class, e.g. Supply_Air_Temperature_Sensor” | `pages/project/Review.tsx:259` | yes: fill_form | review (accept, reject, fix class) / set_class; or fill_form “Type a class, e.g. Supply_Air_Temperature_Sensor” |
-| Review | button “(computed label)” | `pages/project/Review.tsx:268` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “(computed label)” |
+| Review | button “(computed label)” | `pages/project/Review.tsx:151` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “(computed label)” |
+| Review | button “vs” | `pages/project/Review.tsx:154` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “vs” |
+| Review | button “Show everything” | `pages/project/Review.tsx:181` | new | review (accept, reject, fix class) / set_class; or press “Show everything” |
+| Review | button “(computed label)” | `pages/project/Review.tsx:200` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “(computed label)” |
+| Review | toggle “Needs a look” | `pages/project/Review.tsx:202` | new | review (accept, reject, fix class) / set_class; or press “Needs a look” (toggle) |
+| Review | field “Filter the list” | `pages/project/Review.tsx:208` | yes: fill_form | review (accept, reject, fix class) / set_class; or fill_form “Filter the list” |
+| Review | button “Accept A” | `pages/project/Review.tsx:212` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Accept A” |
+| Review | button “Fix class F” | `pages/project/Review.tsx:215` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Fix class F” |
+| Review | button “Reject R” | `pages/project/Review.tsx:219` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Reject R” |
+| Review | button “Accept the agreed” | `pages/project/Review.tsx:221` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Accept the agreed” |
+| Review | field “Type a class, e.g. Supply_Air_Temperature_Sensor” | `pages/project/Review.tsx:261` | yes: fill_form | review (accept, reject, fix class) / set_class; or fill_form “Type a class, e.g. Supply_Air_Temperature_Sensor” |
+| Review | button “(computed label)” | `pages/project/Review.tsx:270` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “(computed label)” |
 | Search palette | other “press key Escape: closes the search” | `shell/Palette.tsx:28` | no | press key Escape: closes the search |
 | Sequences | button “Read” | `pages/project/Sequences.tsx:66` | partly: simulate | simulate; or press “Read” |
 | Sequences | button “Simulate” | `pages/project/Sequences.tsx:67` | partly: simulate | simulate; or press “Simulate” |
@@ -754,6 +755,12 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Sequences | row “s.counts” | `pages/project/Sequences.tsx:107` | partly: simulate | simulate; or grid open / select rows |
 | Sequences | button “applies to units · setpoints” | `pages/project/Sequences.tsx:180` | partly: simulate | simulate; or press “applies to units · setpoints” |
 | Sequences | button “Simulate on” | `pages/project/Sequences.tsx:190` | new | simulate; or press “Simulate on” |
+| Settings | other “(computed label)” | `pages/Settings.tsx:35` | new | press “(computed label)” |
+| Settings | button “(computed label)” | `pages/Settings.tsx:53` | new | press “(computed label)” |
+| Settings | link “See your journal on the Memory page” | `pages/Settings.tsx:58` | new | press “See your journal on the Memory page” |
+| Settings | link “Open a building” | `pages/Settings.tsx:67` | new | press “Open a building” |
+| Settings | link “How it works” | `pages/Settings.tsx:73` | new | press “How it works” |
+| Settings | link “Agent tour” | `pages/Settings.tsx:74` | new | press “Agent tour” |
 | Sketches | button “(computed label)” | `pages/project/Sketches.tsx:135` | no | press “(computed label)” |
 | Sketches | button “Upload or photo” | `pages/project/Sketches.tsx:171` | partly: only after fill_form typed a field | press “Upload or photo” |
 | Sketches | button “Draw” | `pages/project/Sketches.tsx:172` | partly: only after fill_form typed a field | press “Draw” |
@@ -793,14 +800,18 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Top bar and rail | link “(computed label)” | `shell/Shell.tsx:60` | yes: navigate | navigate; or press “(computed label)” |
 | Top bar and rail | link “(computed label)” | `shell/Shell.tsx:75` | yes: navigate | navigate; or press “(computed label)” |
 | Top bar and rail | link “(computed label)” | `shell/Shell.tsx:82` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | button “Theme” | `shell/Shell.tsx:101` | no | navigate; or press “Theme” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:106` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:120` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | link “Open the Streamlit app” | `shell/Shell.tsx:125` | yes: navigate | navigate; or press “Open the Streamlit app” |
-| Top bar and rail | button “Menu” | `shell/Shell.tsx:189` | no | navigate; or press “Menu” |
-| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:192` | yes: navigate | navigate; or press “Graph Builder” |
-| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:204` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
-| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:210` | no | navigate; or press “Agent ⌘J” (toggle) |
+| Top bar and rail | button “Theme” | `shell/Shell.tsx:103` | no | navigate; or press “Theme” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:108` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:124` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | link “Settings” | `shell/Shell.tsx:129` | new | navigate; or press “Settings” |
+| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:133` | new | navigate; or press “(computed label)” (toggle) |
+| Top bar and rail | link “How it works” | `shell/Shell.tsx:138` | new | navigate; or press “How it works” |
+| Top bar and rail | link “Agent tour” | `shell/Shell.tsx:139` | new | navigate; or press “Agent tour” |
+| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:202` | new | navigate; or press “Skip to the page” |
+| Top bar and rail | button “Menu” | `shell/Shell.tsx:204` | no | navigate; or press “Menu” |
+| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:207` | yes: navigate | navigate; or press “Graph Builder” |
+| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:219` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
+| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:225` | no | navigate; or press “Agent ⌘J” (toggle) |
 | Top bar: cost | button “(computed label)” | `costs/Cost.tsx:65` | partly: only after fill_form typed a field | press “(computed label)” |
 | Top bar: cost | other “not a control: keeps a click inside the cost popover” | `costs/Cost.tsx:72` | no | not a control (keeps a click inside the cost popover) |
 | Top bar: cost | link “Open the Cost tab: every call, against the other buildings” | `costs/Cost.tsx:73` | no | press “Open the Cost tab: every call, against the other buildings” |
@@ -810,7 +821,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Tree | other “(computed label)” | `pages/project/Tree.tsx:128` | no | not a control (a leaf has nothing to open) |
 | Tree | button “(computed label)” | `pages/project/Tree.tsx:148` | no | press “(computed label)” |
 | Tree | button “hasDoc(e.prov.source_file) && ( ev.stopPropagation(); src.op…” | `pages/project/Tree.tsx:174` | partly: only after fill_form typed a field | press “hasDoc(e.prov.source_file) && ( ev.stopPropagation(); src.op…” |
-| Tree | button “(computed label)” | `pages/project/Tree.tsx:177` | no | press “(computed label)” |
+| Tree | button “Where this link was read” | `pages/project/Tree.tsx:177` | new | press “Where this link was read” |
 | Tree | button “Ask the agent about it” | `pages/project/Tree.tsx:242` | partly: only after fill_form typed a field | press “Ask the agent about it” |
 | Tree | link “Open in 3D” | `pages/project/Tree.tsx:243` | no | press “Open in 3D” |
 | Tribal knowledge | link “This project's notes and rules” | `pages/shared/Tribal.tsx:51` | no | press “This project's notes and rules” |

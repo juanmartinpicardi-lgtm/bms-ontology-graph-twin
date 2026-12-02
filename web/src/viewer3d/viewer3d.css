@@ -53,12 +53,12 @@
 .v3d-sep { width: 1px; align-self: stretch; margin: 3px 3px; background: var(--line); }
 .v3d-clock { font-size: var(--fs-xs); color: var(--mute); padding: 0 6px; }
 .v3d-scen {
-  position: absolute; left: 10px; bottom: 64px; padding: 6px 8px; display: flex; gap: 8px; align-items: center;
+  position: absolute; left: 10px; bottom: calc(var(--modes-top, 52px) + 8px); padding: 6px 8px; display: flex; gap: 8px; align-items: center;
   max-width: min(460px, calc(100% - 20px)); flex-wrap: wrap;
 }
 .v3d-scen-list {
   position: absolute; left: 0; bottom: calc(100% + 6px); width: 340px; max-height: 340px; overflow: auto; padding: 4px;
-  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r); box-shadow: var(--shadow-lg);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r); box-shadow: none;
 }
 .v3d-steps { margin: 0; padding: 0; list-style: none; max-height: 150px; overflow: auto; display: grid; gap: 2px; }
 .v3d-steps li {
@@ -69,18 +69,15 @@
 .v3d-steps li:hover { background: var(--surface-3); }
 .v3d-steps li.on { background: var(--accent-soft); color: var(--text); }
 .v3d-drawer {
-  position: absolute; top: 52px; right: 10px; bottom: 64px; width: 320px; padding: 12px 14px; overflow: auto;
+  position: absolute; top: 52px; right: 10px; bottom: calc(var(--modes-top, 52px) + 8px); width: 320px; padding: 12px 14px; overflow: auto;
   animation: fade 160ms;
 }
 .v3d-kv { display: grid; grid-template-columns: 96px 1fr; gap: 5px 10px; margin-top: 10px; font-size: var(--fs-sm); }
 .v3d-kv > span { color: var(--mute); }
 .v3d-kv > b { font-weight: 500; min-width: 0; }
-/* the plant keeps its unit strip along the bottom (plant3d.html, 64px at 10px): the mode bar goes above it, whatever
-   its height when it wraps, and never covers it */
-.v3d-plant .v3d-modes { bottom: 84px; }
-.v3d-plant .v3d-scen { bottom: 160px; }
-.v3d-plant .v3d-drawer { bottom: 160px; }
+/* the plant keeps its unit strip along the bottom (plant3d.html: 92px with its plant figures, at 10px): the mode bar
+   goes above it, whatever its height when it wraps, and never covers it (ux-review K4) */
+.v3d-plant .v3d-modes { bottom: 112px; }
 @media (max-width: 760px) {
   .v3d-drawer { left: 10px; width: auto; top: auto; height: 55%; }
-  .v3d-scen { bottom: 110px; }
 }

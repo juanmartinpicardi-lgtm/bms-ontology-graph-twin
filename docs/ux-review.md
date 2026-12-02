@@ -78,14 +78,14 @@ Details, evidence and files for each finding are in section 3.
 | 12 | S6 | Review decisions wait on the server, then refetch 4 lists | Speed | major | M | fixed, batch 3 (#100) |
 | 13 | F8 | Bulk accept has no confirm; nothing offers Undo | Flow | major | M | fixed, batch 3 (#100) |
 | 14 | C1 | Local file paths shown in Tree and Review | Clarity | major | S | fixed, batch 1 (#97) |
-| 15 | C2 | Raw IDs instead of names (Review, agent citations) | Clarity | major | M | |
+| 15 | C2 | Raw IDs instead of names (Review, agent citations) | Clarity | major | M | Review part fixed, batch 4 (#PRNUM); citations in batch 5 |
 | 16 | K3 | Floating agent button covers zoom controls and Continue links | Consistency | major | S | fixed, batch 2 (#99) |
 | 17 | K8 | Embedded views flash white before they draw | Consistency | major | S | fixed, batch 1 (#97) |
 | 18 | F4 | Starting an example twice makes silent duplicates | Flow | major | M | fixed, batch 3 (#100) |
 | 19 | S10 | Plan reading goes page by page (2.5 min for Troop D) | Speed | major | M | fixed, batch 3 (#100) |
 | 20 | F7 | No Simulate for projects made by guided setup | Flow | major | M | fixed, batch 3 (#100) |
 | 21 | S5 | First visit to some tabs waits 0.7–2.2 s on the server | Speed | major | M | fixed, batch 2 (#99) |
-| 22 | K4 | 3D viewers drift from the design language | Consistency | major | M | |
+| 22 | K4 | 3D viewers drift from the design language | Consistency | major | M | fixed, batch 4 (#PRNUM) |
 | 23 | S2 | No long-term caching; font not preloaded | Speed | minor | S | fixed, batch 1 (#97) |
 | 24 | S8 | Agent answers go quiet for about 12 s mid-answer | Speed | minor | M | |
 | 25 | C7 | Typos and grammar slips | Clarity | minor | S | fixed, batch 1 (#97) |
@@ -94,28 +94,28 @@ Details, evidence and files for each finding are in section 3.
 | 28 | F12 | Unknown project shows raw JSON; unknown URL silently redirects | Flow | minor | S | fixed, batch 1 (#97) |
 | 29 | F9 | MSU example's own address finds "No place" | Flow | minor | S | fixed, batch 3 (#100) |
 | 30 | S12 | Equipment page jumps as the 3D view loads (CLS 0.11–0.21) | Speed | minor | S | fixed, batch 2 (#99) |
-| 31 | S7 | Heavy 3D frames (Alpha twin and Graph 3D at about 30 fps) | Speed | minor | M | |
+| 31 | S7 | Heavy 3D frames (Alpha twin and Graph 3D at about 30 fps) | Speed | minor | M | fixed, batch 4 (#PRNUM) |
 | 32 | S11 | "Build all" is one 18.5 s wait with no per-file progress | Speed | minor | M | fixed, batch 3 (#100) |
-| 33 | C3 | Brick class names shown raw (`Chilled_Water_Meter`) | Clarity | minor | S | |
-| 34 | C4 | Ten identical "Volume" rows with no equipment column | Clarity | minor | S | |
-| 35 | C5 | "99% sure" in the text next to a 70% bar | Clarity | minor | S | |
+| 33 | C3 | Brick class names shown raw (`Chilled_Water_Meter`) | Clarity | minor | S | fixed, batch 4 (#PRNUM) |
+| 34 | C4 | Ten identical "Volume" rows with no equipment column | Clarity | minor | S | fixed, batch 4 (#PRNUM) |
+| 35 | C5 | "99% sure" in the text next to a 70% bar | Clarity | minor | S | fixed, batch 4 (#PRNUM) |
 | 36 | C9 | Alpha's twin shows alarming red 0% tiles | Clarity | minor | S | fixed, batch 1 (#97) |
-| 37 | F15 | Search finds nothing for "export", "simulate", "new building" | Flow | minor | S | |
+| 37 | F15 | Search finds nothing for "export", "simulate", "new building" | Flow | minor | S | fixed, batch 4 (#PRNUM) |
 | 38 | F16 | The twin's 3D view swallows the mouse wheel | Flow | minor | S | fixed, batch 2 (#99) |
 | 39 | F10 | Locating a building takes two clicks with the address filled in | Flow | minor | S | fixed, batch 3 (#100) |
-| 40 | F13 | No settings page; settings are scattered | Flow | minor | M | |
+| 40 | F13 | No settings page; settings are scattered | Flow | minor | M | fixed, batch 4 (#PRNUM) |
 | 41 | S9 | Typing in the agent box re-renders every answer | Speed | minor | S | |
 | 42 | F17 | Agent: two model pickers, slug as context, chat not tied to project | Flow | minor | S | |
 | 43 | K5 | Street map stays light in dark mode | Consistency | minor | S | fixed, batch 1 (#97) |
-| 44 | K7 | Accessibility gaps: tab names, icon links, no skip link | Consistency | minor | S | |
-| 45 | D1 | No route transitions; spinners instead of skeletons | Delight | minor | M | |
+| 44 | K7 | Accessibility gaps: tab names, icon links, no skip link | Consistency | minor | S | fixed, batch 4 (#PRNUM) |
+| 45 | D1 | No route transitions; spinners instead of skeletons | Delight | minor | M | fixed, batch 4 (#PRNUM) |
 | 46 | D4 | Long jobs have no time estimate and don't land you on the result | Delight | minor | M | fixed, batch 3 (#100) |
 | 47 | F11 | "Built so far" doesn't follow the step you're on | Flow | polish | S | fixed, batch 3 (#100) |
-| 48 | F18 | Undoing a theme change reloads the 3D view | Flow | polish | S | |
-| 49 | C10 | Account menu only offers "Open the Streamlit app" | Clarity | polish | S | |
-| 50 | K6 | Step counts mix "(16)" and "⑨" | Consistency | polish | S | |
+| 48 | F18 | Undoing a theme change reloads the 3D view | Flow | polish | S | fixed, batch 4 (#PRNUM) |
+| 49 | C10 | Account menu only offers "Open the Streamlit app" | Clarity | polish | S | fixed, batch 4 (#PRNUM) |
+| 50 | K6 | Step counts mix "(16)" and "⑨" | Consistency | polish | S | fixed, batch 4 (#PRNUM) |
 | 51 | D2 | Agent panel closes with no motion | Delight | polish | S | |
-| 52 | D3 | Answered setup cards vanish without a transition | Delight | polish | S | |
+| 52 | D3 | Answered setup cards vanish without a transition | Delight | polish | S | fixed, batch 4 (#PRNUM) |
 
 **Dock and voice findings (S8, S9, F17, D2 and the citation half of C2) are being addressed by voice-parity / slash-commands.** They are listed so nothing is lost, and they should be checked against those sessions' work rather than fixed twice.
 
@@ -399,6 +399,7 @@ The fixes follow §5, one pull request per batch. The Status column in §2 says 
 | 1. Quick wins | S1, S2, F1, F2, F14, K1, K5, K8, C1, C6, C7, C8, C9, F12 | #97 |
 | 2. Project frame and loading speed | K2, F3, K3, S3, S4, S5, S12, F16 | #99 |
 | 3. One continuous flow from setup to project | F4, F5, F6, F7, F8, S6, S10, S11, F9, F10, F11, D4 | #100 |
+| 4. Polish and delight | K4, S7, C2 (Review part), C3, C4, C5, D1, D3, F13, F15, K6, K7, C10, F18 | #PRNUM |
 
 **Batch 1, what changed**
 - **Speed (S1, S2).** Answers over 1 KB are gzipped. Hashed scripts and styles are kept by the browser for a year; the font for a month, and it is preloaded. Main script on the wire: 1,035 KB → 305 KB. `/review`: 572 KB → 17 KB. `/tree`: 339 KB → 15 KB.
@@ -428,6 +429,18 @@ The fixes follow §5, one pull request per batch. The Status column in §2 says 
 - **The place is found (F9, F10).** When the address finds nothing, the search widens: the building's name with its town, then the address without its first part, down to the town. MSU's own address now finds the campus. The search runs as soon as the step opens with an address, so the one click left is "This is the place".
 - **The side follows the step (F11).** The map while locating, the stacked floors while plans are read, the sequences beside the sequences, the graph for the rest; a tab picked by hand stays until the next step.
 - **Estimates and landing (D4).** A reading stage that takes a while shows a bar and "Page 2 of 4 read · about 40 s left", from the model's usual time per page in the call log. When the reading ends, the step shows the document with what was read, the side shows what it built, and the message offers "See the questions" when there are some.
+
+**Batch 4, what changed**
+- **The 3D views look like the app (K4).** Every viewer page uses 4 px corners, weights 400 and 500, no shadows or green glow, and the design's good and warning colours in dark and light. The "WebGPU · fps · quality" line shows only with `?debug`. Labels that would land on a unit's tag fade out, and unit tags that would land on each other stack: overlapping labels on Alpha's plant and equipment views 2 → 0. The plant's mode bar sits above its unit strip, and the System test card and the point drawer sit above the mode bar however tall it gets when it wraps.
+- **Lighter frames (S7).** The views draw at most 1.5 pixels per screen pixel (it was 2 on a Retina screen): 44% fewer pixels per frame, for example the Graph 3D canvas 2668×1268 → 2001×951. The twin draws every third frame when nothing moves and nobody has touched it for 2 s: 60 → 20 frames a second when idle.
+- **Names, not IDs (C2, C3, C4).** Review's links read "Waterside Chilled Water Plant feeds Airside AHU-2" instead of `unit:… hasPoint pt:…`, and their kind says "link". Classes read "Chilled water meter", not `Chilled_Water_Meter`, in Review, the point schedule, the tree, sketches, the agent's cards and the setup. Review has an Equipment column, so the ten "Volume" rows say which meter each belongs to. The agent's citations follow in batch 5.
+- **One number (C5).** A setup question says the same confidence as its bar (it said the model's raw "99% sure" next to a 70% bar).
+- **Settings (F13, C10).** A Settings page has the theme, whether your work is recorded, where each building's contractor format lives, and help. The account menu has Settings, the theme and help instead of "Open the Streamlit app".
+- **Search with verbs (F15).** ⌘K finds pages by other words ("export" → point schedule, data tables, deliverables, Niagara) and has actions: Export the deliverables, Simulate a sequence, Troubleshoot a problem (fills in `/troubleshoot` for the agent), Add a new building, Settings.
+- **Screen readers and keyboards (K7).** Tabs announce their name, with their hint as a description. Icon buttons and links say what they do and on which file. "Skip to the page" is the first thing the Tab key reaches.
+- **Calm loading (D1, D3).** Tables, the tree and the 3D views show their shape in grey while they load, and a page fades in over 140 ms when it opens. An answered setup question folds away in 150 ms instead of vanishing.
+- **Counts (K6).** Counts are the round blue pills everywhere, the setup steps included ("1 Floor plans 34"), not "(16)".
+- **Theme without a reload (F18).** Changing the theme with a 3D view open (from the menu, the agent or its Undo) repaints the same view: no reload, the camera stays where it was.
 
 ## 9. Screenshots
 

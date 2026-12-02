@@ -104,7 +104,7 @@ export function Outputs() {
           </button>
         )}
         <button className={`btn sm${c.stale ? " primary" : ""}`} disabled={busy || !c.stale} onClick={() => rebuild.mutate(true)}>
-          {rebuild.isPending ? <Spinner size={14} /> : <RefreshCw size={14} />} Rebuild stale{c.stale ? ` (${c.stale})` : ""}
+          {rebuild.isPending ? <Spinner size={14} /> : <RefreshCw size={14} />} Rebuild stale{c.stale ? <span className="count">{c.stale}</span> : null}
         </button></>}>
 
       {prog && (
@@ -201,7 +201,7 @@ function Card({ o, base, project, busy, disabled, onBuild, fresh }: {
                       <td><div className="ellipsis" title={f.download}>{f.label}</div><div className="xs mute ellipsis">{f.download}</div></td>
                       <td className="xs mute num" style={{ whiteSpace: "nowrap" }}>{fmtBytes(f.size)}</td>
                       <td style={{ textAlign: "right" }}>
-                        <a className="btn icon ghost sm" href={`${base}/${enc(o.id)}/download?file=${enc(f.name)}`} title={`Download ${f.download}`}><Download size={14} /></a>
+                        <a className="btn icon ghost sm" href={`${base}/${enc(o.id)}/download?file=${enc(f.name)}`} title={`Download ${f.download}`} aria-label={`Download ${f.download}`}><Download size={14} /></a>
                       </td>
                     </tr>
                   ))}

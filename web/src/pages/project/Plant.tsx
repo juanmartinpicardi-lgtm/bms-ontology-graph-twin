@@ -27,7 +27,7 @@ export function Plant() {
   usePublishScreen({ page: "Plant_view", title: "Plant view", project, focus: picked ?? (current ? { kind: "equipment", id: current.id, label: current.label } : null) });
 
   if (error) return <Page><ErrorNote error={error} /></Page>;
-  if (isLoading) return <Loading what="Finding the plants in the graph" />;
+  if (isLoading) return <Loading what="Finding the plants in the graph" shape="viewer" />;
   if (!current) return (
     <Empty icon={<Factory size={28} />} title="No plant in this project yet">
       A plant view needs a system node (a chilled or hot water plant) with chillers, boilers or pumps under it.

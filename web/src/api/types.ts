@@ -99,6 +99,9 @@ export interface QueueItem {
   rel?: string;
   src?: string;
   dst?: string;
+  src_label?: string; // the ends of a link by name (ux-review C2)
+  dst_label?: string;
+  equipment?: string | null; // the unit a point belongs to (ux-review C4)
   confidence: number;
   method: string;
   source: string;

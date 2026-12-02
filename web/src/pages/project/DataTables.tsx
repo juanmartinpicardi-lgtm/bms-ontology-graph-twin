@@ -72,7 +72,7 @@ export function DataTables() {
         <a className="btn ghost sm" href={`${pp(project)}/tables/${name}/csv${q ? `?q=${enc(q)}` : ""}`} download><Download size={14} /> Download CSV</a>
       </div>
       {error && <ErrorNote error={error} />}
-      {(isLoading || !data) && !error ? <Loading what={`Reading the ${name}`} /> : data && (
+      {(isLoading || !data) && !error ? <Loading what={`Reading the ${name}`} shape="table" /> : data && (
         <div style={{ flex: 1, minHeight: 420 }}>
           <AgGridReact<Row>
             theme={gridTheme}

@@ -66,7 +66,7 @@ export function Documents() {
   }, [data, q, cats]);
 
   if (error) return <Page><ErrorNote error={error} /></Page>;
-  if (isLoading || !data) return <Loading what="Listing the documents" />;
+  if (isLoading || !data) return <Loading what="Listing the documents" shape="table" />;
   const Actions = ({ d }: { d: Doc }) => (
     <>
                       {d.origin === "library" && (
@@ -74,21 +74,21 @@ export function Documents() {
                           {data.categories.map((c) => <option key={c}>{c}</option>)}
                         </select>
                       )}
-                      <button className="btn icon ghost sm" title="What is this document? A model reads it once: what it is, the equipment it names, what it can feed" onClick={() => setInfo(d)}><Sparkles size={14} /></button>
+                      <button className="btn icon ghost sm" title="What is this document? A model reads it once: what it is, the equipment it names, what it can feed" aria-label="What is this document? A model reads it once: what it is, the equipment it names, what it can feed" onClick={() => setInfo(d)}><Sparkles size={14} /></button>
                       {(d.ext === "pdf" || d.ext === "csv") && (
-                        <button className="btn icon ghost sm" title="Look through it beside the list: pages, zoom, scroll"
+                        <button className="btn icon ghost sm" title="Look through it beside the list: pages, zoom, scroll" aria-label="Look through it beside the list: pages, zoom, scroll"
                           onClick={() => src.open(`src:${d.name}#${d.ext === "pdf" ? "p1" : "r1"}`)}><Eye size={14} /></button>
                       )}
-                      <a className="btn icon ghost sm" href={`${base}/file?id=${enc(d.id)}`} target="_blank" rel="noreferrer" title="Open"><ExternalLink size={14} /></a>
-                      <a className="btn icon ghost sm" href={`${base}/file?id=${enc(d.id)}&download=true`} title="Download"><Download size={14} /></a>
+                      <a className="btn icon ghost sm" href={`${base}/file?id=${enc(d.id)}`} target="_blank" rel="noreferrer" title="Open" aria-label={`Open ${d.name}`}><ExternalLink size={14} /></a>
+                      <a className="btn icon ghost sm" href={`${base}/file?id=${enc(d.id)}&download=true`} title="Download" aria-label={`Download ${d.name}`}><Download size={14} /></a>
                       {d.origin !== "source" && (
-                        <button className="btn icon ghost sm" title={d.origin === "setup" ? "Replace with a new version: its setup step is read again" : "Replace with a new version"} disabled={replace.isPending}
+                        <button className="btn icon ghost sm" aria-label={`Replace ${d.name} with a new version`} title={d.origin === "setup" ? "Replace with a new version: its setup step is read again" : "Replace with a new version"} disabled={replace.isPending}
                           onClick={() => { swapFor.current = d; swapInput.current?.click(); }}><RefreshCw size={14} /></button>
                       )}
                       {d.origin === "source" ? (
-                        <span className="btn icon ghost sm" title="A raw source: read-only"><Lock size={14} className="faint" /></span>
+                        <span className="btn icon ghost sm" title="A raw source: read-only" aria-label="A raw source: read-only"><Lock size={14} className="faint" /></span>
                       ) : (
-                        <button className="btn icon ghost sm" title={d.origin === "setup" ? "Remove: its setup step is read again without it" : "Remove"} disabled={remove.isPending}
+                        <button className="btn icon ghost sm" aria-label={`Remove ${d.name}`} title={d.origin === "setup" ? "Remove: its setup step is read again without it" : "Remove"} disabled={remove.isPending}
                           onClick={() => confirm(`Remove ${d.name}?${d.origin === "setup" ? " The setup step that read it is read again without it." : ""}`) && remove.mutate(d)}>
                           <Trash2 size={14} />
                         </button>

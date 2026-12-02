@@ -611,7 +611,8 @@ def merge(facts: list[dict], results: list[dict], file_name: str, log) -> dict:
                 f["data"]["rule_name"], f["data"]["name"] = rule_name, proper(x["name"])
                 f["label"] = f"{x['number']} {proper(x['name'])}"
                 f["method"], f["conf"] = "llm", min(conf, 0.7)
-                f["ask"] = {"q": f"Room {x['number']}: is it {proper(x['name'])} (AI plan reader, {round(cal * 100)}% "
+                # the number said is the fact's own, the one its bar shows (ux-review C5: the text said 99%, the bar 70%)
+                f["ask"] = {"q": f"Room {x['number']}: is it {proper(x['name'])} (AI plan reader, {round(f['conf'] * 100)}% "
                                  f"sure) or {proper(rule_name)} (the rules)?", "field": "name",
                             "options": [{"value": proper(x["name"]), "label": proper(x["name"])},
                                         {"value": proper(rule_name), "label": proper(rule_name)}]}

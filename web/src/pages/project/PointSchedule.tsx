@@ -15,7 +15,7 @@ import { useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import { UsedRules } from "../../memory/UsedRules";
 import { useApp, usePublishScreen } from "../../state";
-import { Confidence, Empty, ErrorNote, Loading, Method, Popover, Spinner } from "../../ui";
+import { Confidence, Empty, ErrorNote, Loading, Method, Popover, Spinner, humanClass } from "../../ui";
 import { useProject, useProjectId } from "./ProjectLayout";
 import { NotHere } from "./NotHere";
 import { Page } from "../../shell/PageLayout";
@@ -83,7 +83,7 @@ export function PointSchedule() {
     { headerName: "Terminal", field: "terminal", width: 92, editable: true, cellClass: "mono" },
     { headerName: "Point", field: "name", width: 120, editable: true, cellClass: "mono" },
     { headerName: "Description", field: "label", flex: 2, minWidth: 200, editable: true },
-    { headerName: "Class", field: "brick_class", flex: 1, minWidth: 180, editable: true, cellRenderer: (p: { value: string }) => <span className="ellipsis">{p.value.replace(/_/g, " ")}</span> },
+    { headerName: "Class", field: "brick_class", flex: 1, minWidth: 180, editable: true, cellRenderer: (p: { value: string }) => <span className="ellipsis">{humanClass(p.value)}</span> },
     { headerName: "I/O", field: "io", width: 76, editable: true, cellEditor: "agSelectCellEditor", cellEditorParams: { values: data?.io_types ?? [] } },
     { headerName: "Units", field: "units", width: 80, editable: true },
     { headerName: "Sure", field: "confidence", width: 110, cellRenderer: (p: { value: number }) => <Confidence value={p.value} /> },
@@ -113,7 +113,7 @@ export function PointSchedule() {
   };
 
   if (error) return <Page><ErrorNote error={error} /></Page>;
-  if (isLoading || !data) return <Loading what="Opening the point schedule" />;
+  if (isLoading || !data) return <Loading what="Opening the point schedule" shape="table" />;
   if (!doc && proj?.limits?.points) return <Page><NotHere icon={<Sparkles size={28} />} page="points" why={proj.limits.points} /></Page>;
   if (!doc) {
     return (
@@ -158,7 +158,7 @@ export function PointSchedule() {
             <Search size={14} />
             <input className="input" placeholder="Filter" value={q} onChange={(e) => { setQ(e.target.value); grid.current?.setGridOption("quickFilterText", e.target.value); }} />
           </div>
-          <label className="row small" style={{ gap: 4 }}><input type="checkbox" checked={showSugg} onChange={(e) => setShowSugg(e.target.checked)} /> Suggestions ({a.suggested})</label>
+          <label className="row small" style={{ gap: 4 }}><input type="checkbox" checked={showSugg} onChange={(e) => setShowSugg(e.target.checked)} /> Suggestions <span className="count">{a.suggested}</span></label>
           <span className="grow" />
           {picked.length > 0 && <span className="small mute">{picked.length} selected</span>}
           <button className="btn good sm" disabled={!ids.length || call.isPending} onClick={() => call.mutate({ path: "accept", body: { ids }, said: (r) => `Accepted ${r.changed ?? ids.length}${suggPicked ? ` (${suggPicked} suggestions added to the schedule)` : ""}.` })}><Check size={14} /> Accept</button>

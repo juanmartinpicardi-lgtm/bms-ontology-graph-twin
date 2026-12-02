@@ -97,7 +97,7 @@ function Calls({ building }: { building: string }) {
       && (!s || [c.job, c.model, c.step_label, c.prompt ?? "", c.error ?? ""].some((v) => v.toLowerCase().includes(s))));
   }, [data, q, only]);
   if (error) return <ErrorNote error={error} />;
-  if (isLoading || !data) return <Loading what="Reading the call log" />;
+  if (isLoading || !data) return <Loading what="Reading the call log" shape="table" />;
   const failed = data.calls.filter((c) => !c.ok).length;
   const pick = rows.find((c) => c.id === open);
   return (
@@ -107,7 +107,7 @@ function Calls({ building }: { building: string }) {
         <span className="mute small grow">{rows.length.toLocaleString()} of {data.shown.toLocaleString()}</span>
         <span className="row" style={{ gap: 6 }}>
           <button className={`chip${only === "all" ? " on" : ""}`} onClick={() => setOnly("all")}>All</button>
-          <button className={`chip${only === "failed" ? " on" : ""}`} onClick={() => setOnly("failed")} disabled={!failed}>Failed {failed ? `(${failed})` : ""}</button>
+          <button className={`chip${only === "failed" ? " on" : ""}`} onClick={() => setOnly("failed")} disabled={!failed}>Failed{failed ? <span className="count">{failed}</span> : null}</button>
           <div className="input-icon" style={{ width: 220 }}>
             <Search size={14} />
             <input className="input" placeholder="Job, model, step, error" value={q} onChange={(e) => setQ(e.target.value)} />

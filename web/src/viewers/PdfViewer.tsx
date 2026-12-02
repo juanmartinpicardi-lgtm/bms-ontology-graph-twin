@@ -154,7 +154,7 @@ export function PdfViewer({ pages, pageUrl, boxes, focus, onPick, fileUrl, title
     <div ref={shell} className={`pdfv${full ? " full" : ""}`} style={{ height: full ? undefined : height }} onKeyDown={keys} tabIndex={-1}>
       <div className="pdfv-bar">
         {title && <span className="ellipsis pdfv-title" title={title}>{title}</span>}
-        <button className="btn ghost icon sm" onClick={() => goTo(Math.max(0, cur - 1))} disabled={cur === 0} title="Previous page (←)"><ChevronLeft size={15} /></button>
+        <button className="btn ghost icon sm" onClick={() => goTo(Math.max(0, cur - 1))} disabled={cur === 0} title="Previous page (←)" aria-label="Previous page (←)"><ChevronLeft size={15} /></button>
         <span className="small row pdfv-at" style={{ gap: 4 }}>
           <input className="input pdfv-page" value={typed ?? String(cur + 1)} aria-label="Page"
             onChange={(e) => setTyped(e.target.value)} onFocus={(e) => e.target.select()}
@@ -163,16 +163,16 @@ export function PdfViewer({ pages, pageUrl, boxes, focus, onPick, fileUrl, title
           <span className="mute">/ {pages.length}</span>
           {label && <span className="mute pdfv-label">· {label}</span>}
         </span>
-        <button className="btn ghost icon sm" onClick={() => goTo(Math.min(pages.length - 1, cur + 1))} disabled={cur >= pages.length - 1} title="Next page (→)"><ChevronRight size={15} /></button>
+        <button className="btn ghost icon sm" onClick={() => goTo(Math.min(pages.length - 1, cur + 1))} disabled={cur >= pages.length - 1} title="Next page (→)" aria-label="Next page (→)"><ChevronRight size={15} /></button>
         <span className="grow" />
-        <button className="btn ghost icon sm" onClick={() => step(-1)} title="Zoom out (−)"><Minus size={15} /></button>
+        <button className="btn ghost icon sm" onClick={() => step(-1)} title="Zoom out (−)" aria-label="Zoom out (−)"><Minus size={15} /></button>
         <button className="btn ghost sm pdfv-zoom" onClick={() => setZoom(1)} title="Fit the width (0)">{Math.round(zoom * 100)}%</button>
-        <button className="btn ghost icon sm" onClick={() => step(1)} title="Zoom in (+). ⌘ or Ctrl + wheel, or a pinch, zooms at the pointer"><Plus size={15} /></button>
-        <button className="btn ghost icon sm pdfv-fit" onClick={() => setZoom(1)} title="Fit the width"><StretchHorizontal size={15} /></button>
-        <button className="btn ghost icon sm pdfv-fit" onClick={fitPage} title="Fit the page"><ScanLine size={15} /></button>
+        <button className="btn ghost icon sm" onClick={() => step(1)} title="Zoom in (+). ⌘ or Ctrl + wheel, or a pinch, zooms at the pointer" aria-label="Zoom in (+). ⌘ or Ctrl + wheel, or a pinch, zooms at the pointer"><Plus size={15} /></button>
+        <button className="btn ghost icon sm pdfv-fit" onClick={() => setZoom(1)} title="Fit the width" aria-label="Fit the width"><StretchHorizontal size={15} /></button>
+        <button className="btn ghost icon sm pdfv-fit" onClick={fitPage} title="Fit the page" aria-label="Fit the page"><ScanLine size={15} /></button>
         {toolbarExtra}
-        {fileUrl && <a className="btn ghost icon sm" href={fileUrl} target="_blank" rel="noreferrer" title="Open the original file in a new tab"><ExternalLink size={15} /></a>}
-        <button className="btn ghost icon sm" onClick={() => setFull((f) => !f)} title={full ? "Exit full screen (Esc)" : "Full screen"}>{full ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
+        {fileUrl && <a className="btn ghost icon sm" href={fileUrl} target="_blank" rel="noreferrer" title="Open the original file in a new tab" aria-label="Open the original file in a new tab"><ExternalLink size={15} /></a>}
+        <button className="btn ghost icon sm" onClick={() => setFull((f) => !f)} title={full ? "Exit full screen (Esc)" : "Full screen"} aria-label={full ? "Exit full screen" : "Full screen"}>{full ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
       </div>
       {legend && (
         <div className="pdfv-legend xs">

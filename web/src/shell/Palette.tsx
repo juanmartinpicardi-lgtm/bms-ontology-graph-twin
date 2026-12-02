@@ -2,9 +2,9 @@
 import { Command } from "cmdk";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bot, Box, Building2, Moon, Plus, Sun } from "lucide-react";
+import { Bot, Box, Building2, FileOutput, Moon, Play, Plus, Settings, Stethoscope, Sun } from "lucide-react";
 import { get, pp } from "../api/client";
-import { OVERVIEW, PROJECT_PAGES, SHARED } from "../nav";
+import { OVERVIEW, PROJECT_PAGES, SHARED, WORDS } from "../nav";
 import { useApp, useKeys } from "../state";
 import { useProjects } from "./Shell";
 
@@ -33,7 +33,7 @@ export function Palette({ project }: { project: string | null }) {
           {project && (
             <Command.Group heading="This project">
               {PROJECT_PAGES.map((p) => (
-                <Command.Item key={p.key} value={`project ${p.title}`} onSelect={() => go(`/p/${project}/${p.later !== undefined ? `later/${p.key}` : p.key}`)}>
+                <Command.Item key={p.key} value={`project ${p.title}`} keywords={WORDS[p.key]?.split(" ")} onSelect={() => go(`/p/${project}/${p.later !== undefined ? `later/${p.key}` : p.key}`)}>
                   <p.icon size={16} /> {p.title}
                   {p.later !== undefined && <span className="hint">current app</span>}
                 </Command.Item>
@@ -41,8 +41,8 @@ export function Palette({ project }: { project: string | null }) {
             </Command.Group>
           )}
           <Command.Group heading="Projects">
-            <Command.Item value="all projects" onSelect={() => go("/projects")}><Building2 size={16} /> All projects</Command.Item>
-            <Command.Item value="add a building setup" onSelect={() => go("/setup")}><Plus size={16} /> Add a building</Command.Item>
+            <Command.Item value="all projects" keywords={WORDS.projects.split(" ")} onSelect={() => go("/projects")}><Building2 size={16} /> All projects</Command.Item>
+            <Command.Item value="add a building setup" keywords={WORDS.setup.split(" ")} onSelect={() => go("/setup")}><Plus size={16} /> Add a building</Command.Item>
             {projects?.projects.map((p) => (
               <Command.Item key={p.id} value={`open ${p.name} ${p.id}`} onSelect={() => go(`/p/${p.id}/twin`)}>
                 <Building2 size={16} /> {p.name} <span className="hint">{p.input_label}</span>
@@ -60,12 +60,32 @@ export function Palette({ project }: { project: string | null }) {
           )}
           <Command.Group heading="Shared knowledge and overview">
             {[...SHARED, ...OVERVIEW].map((p) => (
-              <Command.Item key={p.key} value={`page ${p.title}`} onSelect={() => go(p.later !== undefined ? `/later/${p.key}` : `/${p.key}`)}>
+              <Command.Item key={p.key} value={`page ${p.title}`} keywords={WORDS[p.key]?.split(" ")} onSelect={() => go(p.later !== undefined ? `/later/${p.key}` : `/${p.key}`)}>
                 <p.icon size={16} /> {p.title} {p.later !== undefined && <span className="hint">current app</span>}
               </Command.Item>
             ))}
           </Command.Group>
           <Command.Group heading="Actions">
+            {project && (
+              <>
+                <Command.Item value="export deliverables build files" keywords={["download", "ship", "contractor"]} onSelect={() => go(`/p/${project}/outputs`)}>
+                  <FileOutput size={16} /> Export the deliverables <span className="hint">Deliverables, Build all</span>
+                </Command.Item>
+                <Command.Item value="simulate a sequence" keywords={["simulation", "test", "scenario", "run"]} onSelect={() => go(`/p/${project}/sequences?mode=sim`)}>
+                  <Play size={16} /> Simulate a sequence <span className="hint">Sequences</span>
+                </Command.Item>
+                <Command.Item value="troubleshoot a problem" keywords={["fix", "diagnose", "complaint", "hot", "cold", "fault"]}
+                  onSelect={() => { setOpen(false); setDockOpen(true); ask("/troubleshoot "); }}>
+                  <Stethoscope size={16} /> Troubleshoot a problem <span className="hint">asks the agent</span>
+                </Command.Item>
+              </>
+            )}
+            <Command.Item value="new building add" keywords={["create", "import", "upload", "start", "setup"]} onSelect={() => go("/setup")}>
+              <Plus size={16} /> Add a new building <span className="hint">guided setup</span>
+            </Command.Item>
+            <Command.Item value="settings preferences" keywords={["theme", "recording", "journal", "account", "contractor format"]} onSelect={() => go("/settings")}>
+              <Settings size={16} /> Settings
+            </Command.Item>
             <Command.Item value="toggle theme dark light" onSelect={() => { setThemePref(theme === "dark" ? "light" : "dark"); setOpen(false); }}>
               {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />} Switch to {theme === "dark" ? "light" : "dark"} theme
             </Command.Item>

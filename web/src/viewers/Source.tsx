@@ -74,7 +74,7 @@ export function SourcePanel({ project }: { project: string }) {
           <b className="ellipsis" style={{ display: "block" }}>{s?.label ?? ref}</b>
           <div className="xs mute ellipsis">{s ? [s.file, sheetOf(s)].filter(Boolean).join(" · ") || "no document behind it" : "Finding where it was read…"}</div>
         </div>
-        <button className="btn ghost icon sm" onClick={close} title="Close the source (Esc)"><X size={15} /></button>
+        <button className="btn ghost icon sm" onClick={close} title="Close the source (Esc)" aria-label="Close the source (Esc)"><X size={15} /></button>
       </div>
       {s && (
         <div className="source-links">

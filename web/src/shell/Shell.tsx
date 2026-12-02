@@ -7,10 +7,10 @@ import { Suspense, lazy } from "react";
 // ⌘K search loads on first use (ux-review S3)
 const Palette = lazy(() => import("./Palette").then((m) => ({ default: m.Palette })));
 import { useQuery } from "@tanstack/react-query";
-import { ExternalLink, Menu, Monitor, Moon, Search, Sun } from "lucide-react";
+import { BookOpen, Bot, ExternalLink, Menu, Monitor, Moon, Search, Settings as SettingsIcon, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
-import { AREAS, STREAMLIT, areaOf, areaOwns, itemPath, type Area, type AreaKey } from "../nav";
+import { AREAS, areaOf, areaOwns, itemPath, type Area, type AreaKey } from "../nav";
 import { prefs, useApp, useKeys, type ThemePref } from "../state";
 import { Loading, Popover } from "../ui";
 import { Dock } from "../dock/Dock";
@@ -72,7 +72,7 @@ export function AreaTabs({ area, project, projectName, projectTab }: {
   return (
     <>
       {area.items.map((it) => (
-        <NavLink key={it.key} to={itemPath(area.key, it)} end={it.key === "projects"} className={({ isActive }) => `tab${isActive && !projectTab ? " active" : ""}`} title={it.hint}>
+        <NavLink key={it.key} to={itemPath(area.key, it)} end={it.key === "projects"} className={({ isActive }) => `tab${isActive && !projectTab ? " active" : ""}`} title={it.hint} aria-label={it.title}>
           <it.icon size={15} strokeWidth={1.8} />
           {it.title}
           {it.later !== undefined && <ExternalLink size={12} className="mute" />}
@@ -93,9 +93,11 @@ function AreaHeader({ area, project, projectName }: { area: Area; project: strin
     tabs={<AreaTabs area={area} project={project} projectName={projectName} />} />;
 }
 
+const THEMES: [ThemePref, string, typeof Sun][] = [["system", "System", Monitor], ["light", "Light", Sun], ["dark", "Dark", Moon]];
+
 function ThemeMenu() {
   const { themePref, setThemePref, theme } = useApp();
-  const opts: [ThemePref, string, typeof Sun][] = [["system", "System", Monitor], ["light", "Light", Sun], ["dark", "Dark", Moon]];
+  const opts = THEMES;
   return (
     <Popover align="right" width={170} trigger={(_, toggle) => (
       <button className="btn ghost icon" onClick={toggle} title="Theme" aria-label="Theme">
@@ -111,18 +113,30 @@ function ThemeMenu() {
   );
 }
 
+// The account menu (ux-review C10): settings, the theme and help. It used to offer only the old Streamlit app.
 function Me() {
+  const { themePref, setThemePref } = useApp();
   const { data } = useQuery({ queryKey: ["me"], queryFn: () => get<{ email: string; name: string; via: string }>("/api/me"), staleTime: Infinity });
   if (!data) return null;
   const initials = data.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   return (
     <Popover align="right" width={250} trigger={(_, toggle) => (
-      <button className="me" onClick={toggle} title={`${data.email}${data.via === "dev" ? " (local run, no login)" : ""}`}>{initials}</button>
+      <button className="me" onClick={toggle} aria-label={`Account: ${data.name}`} title={`${data.email}${data.via === "dev" ? " (local run, no login)" : ""}`}>{initials}</button>
     )}>
-      {() => (
+      {(close) => (
         <>
           <div style={{ padding: "8px 10px" }}><b>{data.name}</b><div className="xs mute">{data.email}{data.via === "dev" ? " · local run, no login" : ""}</div></div>
-          <a className="pop-item" href={STREAMLIT} target="_blank" rel="noreferrer"><ExternalLink size={15} /> Open the Streamlit app</a>
+          <NavLink className="pop-item" to="/settings" onClick={close}><SettingsIcon size={15} /> Settings</NavLink>
+          <div className="pop-sep" />
+          <div className="xs mute" style={{ padding: "4px 10px" }}>Theme</div>
+          {THEMES.map(([k, label, Icon]) => (
+            <button key={k} className={`pop-item${themePref === k ? " on" : ""}`} aria-pressed={themePref === k} onClick={() => setThemePref(k)}>
+              <Icon size={15} /> {label}
+            </button>
+          ))}
+          <div className="pop-sep" />
+          <NavLink className="pop-item" to="/how" onClick={close}><BookOpen size={15} /> How it works</NavLink>
+          <NavLink className="pop-item" to="/tour" onClick={close}><Bot size={15} /> Agent tour</NavLink>
         </>
       )}
     </Popover>
@@ -185,6 +199,7 @@ export function Shell() {
 
   return (
     <div className={`shell${menuMin ? " menu-min" : ""}`}>
+      <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to the page</a>
       <header className="topbar">
         <button className="btn ghost icon" onClick={toggleMenu} title={menuMin ? "Show the names of the areas (⌘\\)" : "Hide the names (⌘\\)"} aria-label="Menu" aria-expanded={!menuMin}>
           <Menu size={24} strokeWidth={1.4} />
@@ -214,12 +229,14 @@ export function Shell() {
       </header>
 
       <nav className="menu" aria-label="Areas">
-        {AREAS.map((a) => <AreaLink key={a.key} area={a} on={a.key === areaKey} to={areaTo(a)} />)}
+        {AREAS.map((a) => <AreaLink key={a.key} area={a} on={a.key === areaKey && loc.pathname !== "/settings"} to={areaTo(a)} />)}
       </nav>
 
-      <main className="main" id="main">
+      <main className="main" id="main" tabIndex={-1}>
         <Preparing />
-        {!inProject && <AreaHeader area={area} project={project} projectName={card?.name} />}
+        {loc.pathname === "/settings"
+          ? <PageFrame title="Settings" sub="Your theme, your journal, and where the rest lives" label="Settings" tabs={null} />
+          : !inProject && <AreaHeader area={area} project={project} projectName={card?.name} />}
         {/* a page's code loads when it is opened (main.tsx): the frame stays while it comes */}
         <Suspense fallback={<Loading what="Opening the page" />}><Outlet /></Suspense>
       </main>

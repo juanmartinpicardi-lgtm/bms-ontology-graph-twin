@@ -96,7 +96,7 @@ export function SetupHome() {
                     <td className="small mute">{progress(b)}</td>
                     <td className="small mute">changed {fmtWhen(b.updated)}</td>
                     <td style={{ textAlign: "right" }}>
-                      <button className="btn icon ghost sm" title="Remove this building (a published project stays)"
+                      <button className="btn icon ghost sm" title="Remove this building (a published project stays)" aria-label="Remove this building (a published project stays)"
                         onClick={(e) => { e.stopPropagation(); confirm(`Remove ${b.name} from the setup? Its uploads and answers go; a published project stays.`) && remove.mutate(b.slug); }}>
                         <Trash2 size={14} />
                       </button>

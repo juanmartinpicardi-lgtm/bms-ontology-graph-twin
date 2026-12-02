@@ -58,7 +58,7 @@ export function Equipment() {
   // opening this page was the list first, then the viewer).
   const viewId = current?.id ?? (isLoading ? asked : null);
   if (error) return <Page><ErrorNote error={error} /></Page>;
-  if (isLoading && !asked) return <Loading what="Finding the equipment with a 3D model" />;
+  if (isLoading && !asked) return <Loading what="Finding the equipment with a 3D model" shape="viewer" />;
   if (!isLoading && !data?.equipment.length) return <Empty icon={<Box size={28} />} title="No equipment with a 3D model yet" />;
   const idx = current ? list.findIndex((e) => e.id === current.id) : -1;
   const total = data?.equipment.length ?? 0;
@@ -95,8 +95,8 @@ export function Equipment() {
 
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="row wrap" style={{ minHeight: 32, rowGap: 6 }}>
-          <button className="btn icon sm" onClick={() => step(-1)} title="Previous (↑ or K)"><ChevronLeft size={15} /></button>
-          <button className="btn icon sm" onClick={() => step(1)} title="Next (↓ or J)"><ChevronRight size={15} /></button>
+          <button className="btn icon sm" onClick={() => step(-1)} title="Previous (↑ or K)" aria-label="Previous (↑ or K)"><ChevronLeft size={15} /></button>
+          <button className="btn icon sm" onClick={() => step(1)} title="Next (↓ or J)" aria-label="Next (↓ or J)"><ChevronRight size={15} /></button>
           <b>{current?.label ?? ""}</b>
           <span className="mute small nowrap">{isLoading ? "" : idx >= 0 ? `${idx + 1} of ${list.length}` : "not in the filtered list"}</span>
           {current?.fed_by.slice(0, 2).map((f) => (

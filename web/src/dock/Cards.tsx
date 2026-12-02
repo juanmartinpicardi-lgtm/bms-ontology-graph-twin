@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, CircleAlert, CircleHelp, ExternalLink, Hourglass, Mic, Undo2, X } from "lucide-react";
 import { pp, send } from "../api/client";
 import type { ProposalCard } from "../api/types";
-import { Spinner } from "../ui";
+import { Spinner, humanClass } from "../ui";
 import { useSaveAsRule } from "../memory/api";
 import { SaveAsRule } from "../memory/SaveAsRule";
 import "../memory/memory.css";
@@ -90,7 +90,7 @@ export function ProposalView({ p, onDecided }: { p: ProposalCard; onDecided: (p:
 function opText(o: { op: string; [k: string]: any }): string {
   const short = (id: string) => String(id ?? "").replace(/^(eq|pt):/, "").split("/").pop();
   switch (o.op) {
-    case "add_node": return `New ${o.kind} ${o.label} (${String(o.class).replace(/_/g, " ")})`;
+    case "add_node": return `New ${o.kind} ${o.label} (${humanClass(String(o.class)).toLowerCase()})`;
     case "add_edge": return `${short(o.src)} ${o.rel} ${short(o.dst)}`;
     case "reject_node": return `Remove ${short(o.id)}`;
     case "set_label": return `${o.before} → ${o.label}`;
@@ -105,8 +105,8 @@ export function DocOverlay({ doc, onClose }: { doc: { url: string; name: string;
     <div className="doc-overlay" role="dialog" aria-label={doc.name}>
       <div className="row" style={{ gap: 8, padding: "8px 12px", borderBottom: "1px solid var(--line)" }}>
         <b className="grow ellipsis">{doc.name}{doc.page ? ` · page ${doc.page}` : ""}</b>
-        <a className="btn ghost icon sm" href={doc.url} target="_blank" rel="noreferrer" title="Open in a new tab"><ExternalLink size={14} /></a>
-        <button className="btn ghost icon sm" onClick={onClose} title="Close"><X size={15} /></button>
+        <a className="btn ghost icon sm" href={doc.url} target="_blank" rel="noreferrer" title="Open in a new tab" aria-label="Open in a new tab"><ExternalLink size={14} /></a>
+        <button className="btn ghost icon sm" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button>
       </div>
       <iframe src={doc.url} title={doc.name} />
     </div>

@@ -13,7 +13,7 @@ import type { Region, Sketch, SketchExample, SketchProposalRow } from "../../api
 import type { Ask } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import { useApp, usePublishScreen } from "../../state";
-import { Confidence, Empty, ErrorNote, Loading, Spinner, fmtWhen } from "../../ui";
+import { Confidence, Empty, ErrorNote, Loading, Spinner, fmtWhen, humanClass } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { Page } from "../../shell/PageLayout";
 
@@ -55,7 +55,7 @@ function items(s: Sketch): Item[] {
   const fixes = interpret ? (t.problems ?? []).map((p) => p.fix) : [];
   [...(t.units ?? []).map((u) => ({ ...u, assumed: false })), ...fixes.flatMap((f) => f.units)].forEach((u) => {
     const r = rows.get(unitKey(u.tag));
-    push({ key: unitKey(u.tag), kind: "unit", label: u.tag, sub: (u.class ?? "?").replace(/_/g, " "),
+    push({ key: unitKey(u.tag), kind: "unit", label: u.tag, sub: u.class ? humanClass(u.class) : "?",
       region: u.region ?? null, confidence: r?.confidence ?? u.confidence ?? 0.5, method: r?.method ?? u.method ?? "llm",
       why: u.why ?? "", assumed: !!u.assumed, status: r?.status ?? (matched.has(u.tag) ? "matched" : "read"), id: r?.id, tag: u.tag });
   });
@@ -424,8 +424,8 @@ function SketchView({ s, base, project, onChange, onGone }: {
                 <td onClick={(e) => e.stopPropagation()} data-voice-via="not a control: keeps a click on the buttons inside from opening the row">
                   {i.status === "proposed" && i.id && (
                     <div className="row" style={{ gap: 4 }}>
-                      <button className="btn sm icon ghost" title="Confirm" disabled={busy} onClick={() => decide.mutate({ decision: "confirm", ids: [i.id!] })}><Check size={14} /></button>
-                      <button className="btn sm icon ghost" title="Reject" disabled={busy} onClick={() => decide.mutate({ decision: "reject", ids: [i.id!] })}><X size={14} /></button>
+                      <button className="btn sm icon ghost" title="Confirm" aria-label="Confirm" disabled={busy} onClick={() => decide.mutate({ decision: "confirm", ids: [i.id!] })}><Check size={14} /></button>
+                      <button className="btn sm icon ghost" title="Reject" aria-label="Reject" disabled={busy} onClick={() => decide.mutate({ decision: "reject", ids: [i.id!] })}><X size={14} /></button>
                     </div>
                   )}
                 </td>
