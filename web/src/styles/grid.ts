@@ -1,7 +1,10 @@
 // The data grid's look (AG Grid), in the app's design language (docs/design-language.md): the page's tokens, so it
 // follows light and dark; headers in the rows' colour, uppercase and letter-spaced (components.css); thin row lines;
 // near-square corners; regular weights. Every grid in the app uses this one theme.
-import { themeQuartz } from "ag-grid-community";
+import {
+  CellApiModule, CellStyleModule, ClientSideRowModelModule, ColumnApiModule, EventApiModule, ModuleRegistry, QuickFilterModule,
+  RenderApiModule, RowApiModule, RowSelectionModule, RowStyleModule, ScrollApiModule, SelectEditorModule, TextEditorModule,
+  TooltipModule, ValidationModule, themeQuartz } from "ag-grid-community";
 
 export const gridTheme = themeQuartz.withParams({
   backgroundColor: "var(--surface)",
@@ -37,3 +40,12 @@ export const gridTheme = themeQuartz.withParams({
   headerHeight: 36,
   spacing: 6,
 });
+
+// Only the grid features the three tables use (Review, Data tables, Point schedule), not AllCommunityModule: the grid's
+// script shrinks by more than half (ux-review S3). The voice and screen actions use the column, row, cell and scroll
+// APIs (dock/screen.ts). In development the validation module names any feature a table uses but misses here.
+ModuleRegistry.registerModules([
+  ClientSideRowModelModule, RowSelectionModule, QuickFilterModule, TextEditorModule, SelectEditorModule, TooltipModule,
+  CellStyleModule, RowStyleModule, ColumnApiModule, RowApiModule, ScrollApiModule, CellApiModule, RenderApiModule,
+  EventApiModule, ...(import.meta.env.DEV ? [ValidationModule] : []),
+]);

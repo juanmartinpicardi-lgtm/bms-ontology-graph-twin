@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AgGridReact } from "ag-grid-react";
-import { AllCommunityModule, ModuleRegistry, type ColDef, type GridApi } from "ag-grid-community";
+import { type ColDef, type GridApi } from "ag-grid-community";
 import { gridTheme } from "../../styles/grid";
 import { registerGrid } from "../../dock/screen";
 import { Check, CheckCheck, CircleAlert, Search, Tag, X } from "lucide-react";
@@ -29,7 +29,6 @@ const citeOf = (file: string, ref?: string | null) => {
   return page ? `src:${name}#p${page}` : row ? `src:${name}#r${row}` : null;
 };
 
-ModuleRegistry.registerModules([AllCommunityModule]);
 
 type Queue = { items: QueueItem[]; total: number; agreed: number; conflicts: number; nodes: Record<string, number>; decided: number; for?: { id: string; label: string }[] | null };
 const KINDS = [["all", "Everything"], ["point", "Points"], ["equipment", "Equipment"], ["edge", "Links"]] as const;

@@ -9,7 +9,11 @@ import { FileText, GitBranch, Box, Workflow, X } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router";
 import { enc, get, pp } from "../api/client";
 import { ErrorNote, Loading } from "../ui";
-import { CsvView, PdfViewer, type DocPage } from "./PdfViewer";
+import { Suspense, lazy } from "react";
+import type { DocPage } from "./PdfViewer";
+// The page viewer loads when a source is first opened, not with the app (ux-review S3)
+const PdfViewer = lazy(() => import("./PdfViewer").then((m) => ({ default: m.PdfViewer })));
+const CsvView = lazy(() => import("./PdfViewer").then((m) => ({ default: m.CsvView })));
 import { hidePaths } from "../pages/project/Prov";
 
 type SourceInfo = {
@@ -87,6 +91,7 @@ export function SourcePanel({ project }: { project: string }) {
       )}
       {s?.text && <div className="source-text small">{s.text}</div>}
       <div className="source-body">
+        <Suspense fallback={<Loading what="Opening the page" />}>
         {error ? <ErrorNote error={error} /> : isLoading || !s ? <Loading what="Opening the page" /> :
           !s.found ? <div className="note">{s.note ?? (s.file ? `${s.file} is not on this server.` : "No document behind it: it was entered by hand or comes from an export without pages.")}</div> :
           csv ? (rows ? <CsvView rows={rows.rows} total={rows.total_rows} mark={s.row ?? null} height="100%" /> : <Loading what="Reading the rows" />) :
@@ -96,6 +101,7 @@ export function SourcePanel({ project }: { project: string }) {
               pageUrl={(p, w) => `${base}/page.jpg?file=${enc(s.file!)}&page=${p}&width=${w}`}
               fileUrl={`${base}/file?file=${enc(s.file!)}${s.page ? `#page=${s.page}` : ""}`} height="100%" />
           ) : <a className="btn sm" href={`${base}/file?file=${enc(s.file!)}`} target="_blank" rel="noreferrer">Open {s.file}</a>}
+        </Suspense>
       </div>
     </aside>
   );

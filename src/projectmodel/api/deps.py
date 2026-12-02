@@ -9,13 +9,12 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Iterator
-from functools import lru_cache
 from pathlib import Path
 
 from fastapi import HTTPException, Request
 
 from ..db.store import Store
-from ..knowledge_model import KnowledgeModel, load_knowledge_model
+from ..knowledge_model import KnowledgeModel, shared_knowledge_model
 from ..projects import list_projects
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -23,9 +22,8 @@ DB = ROOT / "data/kg.sqlite"
 TOOLS_TTL_S = 120  # a change made outside the API (a script) shows within this time
 
 
-@lru_cache(maxsize=1)
 def knowledge_model() -> KnowledgeModel:
-    return load_knowledge_model()
+    return shared_knowledge_model()
 
 
 def store(request: Request) -> Iterator[Store]:

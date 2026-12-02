@@ -5,7 +5,7 @@
 import { Fragment, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AgGridReact } from "ag-grid-react";
-import { AllCommunityModule, ModuleRegistry, type CellValueChangedEvent, type ColDef, type GridApi } from "ag-grid-community";
+import { type CellValueChangedEvent, type ColDef, type GridApi } from "ag-grid-community";
 import { gridTheme } from "../../styles/grid";
 import { registerGrid } from "../../dock/screen";
 import { Check, CheckCheck, Download, Plus, RefreshCw, Search, Sparkles, Trash2 } from "lucide-react";
@@ -19,7 +19,6 @@ import { Confidence, Empty, ErrorNote, Loading, Method, Popover, Spinner } from 
 import { useProjectId } from "./ProjectLayout";
 import { Page } from "../../shell/PageLayout";
 
-ModuleRegistry.registerModules([AllCommunityModule]);
 
 const SOURCE_WORDS: Record<string, string> = {
   template: "Template", sequence: "Sequence", diagram: "Controls diagram", library: "Equipment library", model: "Model",

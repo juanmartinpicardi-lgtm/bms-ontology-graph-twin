@@ -3,15 +3,17 @@
 // pages are the tabs of its own header, ProjectLayout); the page; and the agent dock in its own column on the right.
 import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { Suspense, lazy } from "react";
+// ⌘K search loads on first use (ux-review S3)
+const Palette = lazy(() => import("./Palette").then((m) => ({ default: m.Palette })));
 import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Menu, Monitor, Moon, Search, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
 import { AREAS, STREAMLIT, areaOf, areaOwns, itemPath, type Area, type AreaKey } from "../nav";
 import { prefs, useApp, useKeys, type ThemePref } from "../state";
-import { Popover } from "../ui";
+import { Loading, Popover } from "../ui";
 import { Dock } from "../dock/Dock";
-import { Palette } from "./Palette";
 import { Sparkle } from "./AiMark";
 import { PageFrame } from "./PageLayout";
 
@@ -137,7 +139,7 @@ function Preparing() {
 }
 
 export function Shell() {
-  const { dockOpen, setDockOpen, setPaletteOpen } = useApp();
+  const { dockOpen, setDockOpen, paletteOpen, setPaletteOpen } = useApp();
   // The rail shows only the areas' icons, as in Streamlit; the menu button shows their names.
   const [menuMin, setMenuMin] = useState(() => prefs.get("pm.menu", "min") === "min");
   const project = useActiveProject();
@@ -218,10 +220,11 @@ export function Shell() {
       <main className="main" id="main">
         <Preparing />
         {!inProject && <AreaHeader area={area} project={project} projectName={card?.name} />}
-        <Outlet />
+        {/* a page's code loads when it is opened (main.tsx): the frame stays while it comes */}
+        <Suspense fallback={<Loading what="Opening the page" />}><Outlet /></Suspense>
       </main>
       <Dock project={project} />
-      <Palette project={project} />
+      {paletteOpen && <Suspense fallback={null}><Palette project={project} /></Suspense>}
     </div>
   );
 }

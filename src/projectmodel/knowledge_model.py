@@ -11,6 +11,8 @@ Brick is pinned to 1.4.4, the version the ground truth was built with.
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -240,8 +242,18 @@ def _is_subclass(graph: rdflib.Graph, sub: rdflib.URIRef, sup: rdflib.URIRef) ->
     return sup in _ANCESTORS[key]
 
 
+@lru_cache(maxsize=1)
 def _load_brick() -> rdflib.Graph:
+    """Brick, parsed once per process (about 3 s): every model built from it copies it (`g + ext`) and only reads it,
+    so loads after the first skip the parse (ux-review S5: the first visit to a tab waited on it)."""
     return brickschema.Graph(load_brick=True, brick_version=BRICK_VERSION)
+
+
+@lru_cache(maxsize=1)
+def shared_knowledge_model() -> "KnowledgeModel":
+    """The knowledge model as it is on disk, loaded once per process and shared (read-only) by the API and the I/O
+    plan. Build your own with load_knowledge_model() to change it."""
+    return load_knowledge_model()
 
 
 def load_knowledge_model(km_dir: Path = KM_DIR, brick: rdflib.Graph | None = None,

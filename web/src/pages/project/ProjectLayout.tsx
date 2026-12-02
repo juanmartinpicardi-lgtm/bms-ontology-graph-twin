@@ -8,10 +8,10 @@ import type { Project } from "../../api/types";
 import { AREAS, PROJECT_PAGES } from "../../nav";
 import { AreaTabs, useProjects } from "../../shell/Shell";
 import { Page, PageFrame, SubTabs } from "../../shell/PageLayout";
-import { ErrorNote, Popover } from "../../ui";
+import { ErrorNote, Loading, Popover } from "../../ui";
 import { CostButton, useBuildingCost } from "../../costs/Cost";
 import { SourcePanel, useSource } from "../../viewers/Source";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 // What each input of a building is called on screen (projects.py INPUTS), never its folder name (ux-review C6).
 const INPUT_NAME: Record<string, string> = { names_paths: "Names + folders", names_only: "Names only", documents: "From documents" };
@@ -103,7 +103,7 @@ export function ProjectLayout() {
       ) : error ? <Page><ErrorNote error={error} /></Page> : (
         // the page on the left, where an item was read on the right (?src=): the page shrinks, never covered
         <div className={`proj-body${src.ref ? " with-source" : ""}`}>
-          <div className="proj-page"><Outlet /></div>
+          <div className="proj-page"><Suspense fallback={<Loading what="Opening the page" />}><Outlet /></Suspense></div>
           {src.ref && <SourcePanel project={id} />}
         </div>
       )}
