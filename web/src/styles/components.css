@@ -1856,6 +1856,13 @@ table.plain tr.on td {
 .pl-title > :not(.pl-sub):not(.grow):not(.pl-meta) {
   flex: none;
 }
+/* The controls that arrive with the project (the input switch, the buttons) sit centred, not on the title's baseline:
+   on the baseline they made the row 4 px taller when they came, and the whole page jumped (ux-review S12). */
+.pl-title > .seg,
+.pl-title > .btn,
+.pl-title > .pop-wrap {
+  align-self: center;
+}
 .pl-title .pl-meta {
   flex: 0 1 auto;
   min-width: 0;
@@ -1933,7 +1940,7 @@ table.plain tr.on td {
   flex: none;
 }
 .twin-tile {
-  flex: 1 0 132px;
+  flex: 1 0 150px;
   min-width: 0;
   padding: 7px 10px 8px;
   display: flex;

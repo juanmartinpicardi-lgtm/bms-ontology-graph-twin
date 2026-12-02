@@ -391,7 +391,7 @@ export function Dock({ project }: { project: string | null }) {
           </div>
         )}
         <button className={`dock-fab${voice ? " live" : ""}`} onClick={() => setDockOpen(true)} title="Ask the agent about this building (⌘J)" aria-label="Open the agent">
-          {voice ? <VoiceBars size={22} live /> : <AiAvatar size={52} on={status?.ready ?? true} busy={busy} dot={false} />}
+          {voice ? <VoiceBars size={22} live /> : <AiAvatar size={44} on={status?.ready ?? true} busy={busy} dot={false} />}
         </button>
       </>
     );

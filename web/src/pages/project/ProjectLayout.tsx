@@ -1,6 +1,7 @@
 // One project: its name and numbers on top, its pages as tabs, the page below.
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { prefetchPage } from "./prefetch";
 import { ChevronDown, Hammer } from "lucide-react";
 import { ApiError, get, pp } from "../../api/client";
 import { NotFound } from "../NotFound";
@@ -11,7 +12,7 @@ import { Page, PageFrame } from "../../shell/PageLayout";
 import { ErrorNote, Loading, Popover } from "../../ui";
 import { CostButton, useBuildingCost } from "../../costs/Cost";
 import { SourcePanel, useSource } from "../../viewers/Source";
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef } from "react";
 
 // What each input of a building is called on screen (projects.py INPUTS), never its folder name (ux-review C6).
 const INPUT_NAME: Record<string, string> = { names_paths: "Names + folders", names_only: "Names only", documents: "From documents" };
@@ -122,11 +123,19 @@ function ProjectTabs({ project, p }: { project: string; p?: Project }) {
   const queue = p?.numbers.review_queue ?? 0;
   const count = queue > 0 ? <span className="count">{queue.toLocaleString()}</span> : null;
   const byKey = new Map(PROJECT_PAGES.map((i) => [i.key, i]));
+  // a tab the pointer rests on (not one it sweeps across) gets its code and first list fetched (ux-review S5)
+  const qc = useQueryClient();
+  const timer = useRef(0);
+  const warm = (k: string) => ({
+    onMouseEnter: () => { clearTimeout(timer.current); timer.current = window.setTimeout(() => prefetchPage(qc, project, k), 90); },
+    onMouseLeave: () => clearTimeout(timer.current),
+    onFocus: () => prefetchPage(qc, project, k),
+  });
   return (
     <div className="pl-subrow proj-tabs">
       <nav className="setup-steps pl-subtabs" aria-label={`${p?.name ?? "Project"} sections`}>
         {PROJECT_GROUPS.map((g) => (
-          <Link key={g.id} to={`/p/${project}/${lastIn(g.id, g.pages[0])}`} title={g.hint}
+          <Link key={g.id} to={`/p/${project}/${lastIn(g.id, g.pages[0])}`} title={g.hint} {...warm(lastIn(g.id, g.pages[0]))}
             className={`setup-step${g.id === group.id ? " on" : ""}`} aria-current={g.id === group.id ? "true" : undefined}>
             {g.title}
             {g.id === "review" && g.id !== group.id && count}
@@ -135,7 +144,7 @@ function ProjectTabs({ project, p }: { project: string; p?: Project }) {
       </nav>
       <nav className="seg proj-pages" aria-label={`${group.title} pages`}>
         {group.pages.map((k) => byKey.get(k)).filter((t) => t && t.later === undefined).map((t) => (
-          <NavLink key={t!.key} to={t!.key} title={limits[t!.key] ? `Not for this building. ${limits[t!.key]}` : t!.hint}
+          <NavLink key={t!.key} to={t!.key} {...warm(t!.key)} title={limits[t!.key] ? `Not for this building. ${limits[t!.key]}` : t!.hint}
             className={({ isActive }) => `${isActive ? "on" : ""}${limits[t!.key] ? " off" : ""}`}>
             {t!.title}
             {t!.key === "review" && count}

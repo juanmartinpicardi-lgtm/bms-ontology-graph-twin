@@ -344,12 +344,14 @@
 }
 /* Closed: a round button at the bottom right with the assistant's mark (the Streamlit app's dock_fab): the sparkle
    on a disc inside the turning gradient ring. */
+/* The agent's button sits at the foot of the rail, in the chrome, so it never covers a page's controls: the 3D views'
+   zoom buttons and the setup's Continue links sat under it in the page's corner (ux-review K3). */
 .dock-fab {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
-  width: 52px;
-  height: 52px;
+  left: calc((var(--menu-w-min) - 44px) / 2);
+  bottom: 14px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -508,8 +510,8 @@
 .voice-progress {
   position: fixed;
   z-index: 55;
-  right: 84px;
-  bottom: 28px;
+  left: calc(var(--menu-w-min) + 12px);
+  bottom: 18px;
   max-width: 420px;
   display: flex;
   align-items: center;
