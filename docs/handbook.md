@@ -180,6 +180,9 @@ These are mistakes we made once and shouldn't repeat.
 - **Vite from the preview tool** can fail with `EPERM getcwd`. Build `web/dist` and serve it from the API instead.
 - **Counts in reports.** Recount before writing a number into an assessment. Once we wrote "8 drop, 6 silent", and the real count was 9 and 7.
 - **Synthetic keys flatter.** Alpha repeats one VAV typical 138 times, and W7's scenarios are renamings of Troop D. Treat numbers from these as optimistic. Real answer keys from past projects are the fix (§4.6).
+- **Trimming bundles can break voice silently.** UX batch 2 dropped AG Grid's `ClientSideRowModelApiModule` to save bytes; clicks still worked, but voice could no longer select rows. `tests/test_voice_controls.py` now selects rows in the built app, so it fails if the module goes again.
+- **Deploys can be late or flaky.** A merge's push trigger once fired minutes late, and two builds failed fetching `ghcr.io/astral-sh/uv` (a network error, not code). After a merge, check that a build exists for the merge commit; if not, run `gcloud builds triggers run projectmodel-main --branch=main`, and re-run a build that failed on a download.
+- **Worktrees need their own setup.** A new worktree has no `data/kg.sqlite`, no untracked `data/raw/` sets and no `web/node_modules`. Copy the database, link only the dev sets (never `liberty_boe`), and run `npm ci` before building.
 
 ## 7. Where things live
 
