@@ -94,7 +94,7 @@ def test_one_unit_added_lists_exactly_the_rows_tests_and_outputs_it_touches(env)
     rev = _upload(s, project, "unit_added")
     assert rev["status"] == "proposed" and rev["step"] == "schedules"
     assert _items(rev) == {("added", "node", "equipment", "VAVE20"), ("added", "edge", "feeds", "AHU01 feeds VAVE20"),
-                           ("changed", "sequence", "sequence", "Vav Terminal Units")}
+                           ("changed", "sequence", "sequence", "VAV Terminal Units")}
     added = next(i for i in rev["items"] if i["kind"] == "equipment")
     assert added["source_file"] == F.FIXTURES["unit_added"].file and added["source_ref"]  # sheet and page
     assert _graph(s, project) == graph_before  # nothing changes until a person accepts

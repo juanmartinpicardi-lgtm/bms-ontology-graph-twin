@@ -43,6 +43,11 @@ export function shortPath(p?: string | null): string {
   return p.split(/[\\/]/).filter(Boolean).pop() ?? p;
 }
 
+/** Any machine path inside a sentence ("…/data/blind/alpha/names_paths.csv · section AHU-2") down to the file's name. */
+export function hidePaths(text?: string | null): string {
+  return (text ?? "").replace(/(?:[A-Za-z]:)?(?:[\\/][^\\/·\n]+)+[\\/]([^\\/·\n]+?\.[A-Za-z0-9]{1,5})\b/g, "$1");
+}
+
 /** Where a fact was read, in words: "names_paths.csv · row 412", or "plans.pdf · page 3" as the reference says it. */
 export function sourceText(file?: string | null, ref?: string | null): string {
   const name = shortPath(file);

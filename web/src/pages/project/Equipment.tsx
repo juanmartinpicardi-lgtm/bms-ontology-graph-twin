@@ -45,7 +45,7 @@ export function Equipment() {
     go(list[(i + d + list.length) % list.length].id);
   };
   useKeys({ arrowdown: () => step(1), arrowup: () => step(-1), j: () => step(1), k: () => step(-1) }, [list, current?.id]);
-  usePublishScreen({ page: "Equipment_3D", title: "Equipments", project, focus: current ? { kind: "equipment", id: current.id, label: current.label } : null,
+  usePublishScreen({ page: "Equipment_3D", title: "Equipment", project, focus: current ? { kind: "equipment", id: current.id, label: current.label } : null,
     ...(scenario !== "normal" ? { view: { scenario: SCENARIOS[scenario] + " (simulated)" } } : {}) });
 
   useEffect(() => { if (current) setLastUnit(project, current.id); }, [project, current?.id]); // the twin warms it next time

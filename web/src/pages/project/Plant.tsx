@@ -47,7 +47,7 @@ export function Plant() {
         <span className="badge">{MEDIUM[current.medium] ?? current.medium}</span>
         <span className="mute small grow">Units placed from the graph's feeds edges, pipes routed between their ports, the air side to every terminal. Values are simulated.</span>
         {picked && picked.kind === "equipment" && (
-          <button className="btn sm" onClick={() => openEquipment(picked.id)}>{picked.label} in Equipments <ArrowRight size={14} /></button>
+          <button className="btn sm" onClick={() => openEquipment(picked.id)}>{picked.label} in Equipment <ArrowRight size={14} /></button>
         )}
       </div>
       <Viewer3D

@@ -10,6 +10,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { enc, get, pp } from "../api/client";
 import { ErrorNote, Loading } from "../ui";
 import { CsvView, PdfViewer, type DocPage } from "./PdfViewer";
+import { hidePaths } from "../pages/project/Prov";
 
 type SourceInfo = {
   of?: string; cite: string | null; label: string; kind: string; file?: string; page?: number | null; row?: number | null;
@@ -79,7 +80,7 @@ export function SourcePanel({ project }: { project: string }) {
           {(s.section_cite || ref.startsWith("seq:")) && <button className="chip" onClick={() => nav(`/p/${project}/sequences?seq=${enc((s.section_cite ?? ref).slice(4).split("/")[0])}`)} title="Open the sequence"><Workflow size={12} /> Sequence</button>}
           {(s.also_stated_in ?? []).map((a) => (
             <button key={a.cite} className="chip" onClick={() => open(a.cite)} title={`Also stated by ${a.source}${a.says != null ? `: ${String(a.says)}` : ""}`}>
-              <FileText size={12} /> also: {a.cite.replace(/^src:/, "").replace(/#p(\d+)$/, " p$1").replace(/#r(\d+)$/, " row $1")}
+              <FileText size={12} /> also: {hidePaths(a.cite.replace(/^src:/, "").replace(/#p(\d+)$/, " · page $1").replace(/#r(\d+)$/, " · row $1"))}
             </button>
           ))}
         </div>

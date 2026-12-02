@@ -62,60 +62,60 @@ Screenshots are in [`docs/ux-review/`](ux-review/). Section 7 has the measured n
 
 Details, evidence and files for each finding are in section 3.
 
-| Rank | Id | Finding | Area | Severity | Effort |
-|---|---|---|---|---|---|
-| 1 | S1 | No compression on scripts or data | Speed | major | S |
-| 2 | F1 | Overview rail link goes to Projects | Flow | major | S |
-| 3 | F2 | Review shortcuts die after ticking a row | Flow | major | S |
-| 4 | K1 | Project header text collides with its buttons | Consistency | major | S |
-| 5 | F14 | Consent prompt returns every load and covers the agent box | Flow | major | S |
-| 6 | F3 | Alpha (the demo) shows dead-end tabs and raw errors | Flow | major | M |
-| 7 | K2 | 20 tabs wrap to 2–3 rows; the twin sits below the fold | Consistency | major | M |
-| 8 | S3 | Every page's code loads up front | Speed | major | M |
-| 9 | S4 | Twin page freezes for about 1.1 s on every visit | Speed | major | M |
-| 10 | F5 | Two review queues: 27 in setup, 787 in Review | Flow | major | L |
-| 11 | F6 | After Finish, schedule and deliverables are still unbuilt | Flow | major | M |
-| 12 | S6 | Review decisions wait on the server, then refetch 4 lists | Speed | major | M |
-| 13 | F8 | Bulk accept has no confirm; nothing offers Undo | Flow | major | M |
-| 14 | C1 | Local file paths shown in Tree and Review | Clarity | major | S |
-| 15 | C2 | Raw IDs instead of names (Review, agent citations) | Clarity | major | M |
-| 16 | K3 | Floating agent button covers zoom controls and Continue links | Consistency | major | S |
-| 17 | K8 | Embedded views flash white before they draw | Consistency | major | S |
-| 18 | F4 | Starting an example twice makes silent duplicates | Flow | major | M |
-| 19 | S10 | Plan reading goes page by page (2.5 min for Troop D) | Speed | major | M |
-| 20 | F7 | No Simulate for projects made by guided setup | Flow | major | M |
-| 21 | S5 | First visit to some tabs waits 0.7–2.2 s on the server | Speed | major | M |
-| 22 | K4 | 3D viewers drift from the design language | Consistency | major | M |
-| 23 | S2 | No long-term caching; font not preloaded | Speed | minor | S |
-| 24 | S8 | Agent answers go quiet for about 12 s mid-answer | Speed | minor | M |
-| 25 | C7 | Typos and grammar slips | Clarity | minor | S |
-| 26 | C6 | Internal words and codes on screen | Clarity | minor | S |
-| 27 | C8 | Same thing, two names | Clarity | minor | S |
-| 28 | F12 | Unknown project shows raw JSON; unknown URL silently redirects | Flow | minor | S |
-| 29 | F9 | MSU example's own address finds "No place" | Flow | minor | S |
-| 30 | S12 | Equipment page jumps as the 3D view loads (CLS 0.11–0.21) | Speed | minor | S |
-| 31 | S7 | Heavy 3D frames (Alpha twin and Graph 3D at about 30 fps) | Speed | minor | M |
-| 32 | S11 | "Build all" is one 18.5 s wait with no per-file progress | Speed | minor | M |
-| 33 | C3 | Brick class names shown raw (`Chilled_Water_Meter`) | Clarity | minor | S |
-| 34 | C4 | Ten identical "Volume" rows with no equipment column | Clarity | minor | S |
-| 35 | C5 | "99% sure" in the text next to a 70% bar | Clarity | minor | S |
-| 36 | C9 | Alpha's twin shows alarming red 0% tiles | Clarity | minor | S |
-| 37 | F15 | Search finds nothing for "export", "simulate", "new building" | Flow | minor | S |
-| 38 | F16 | The twin's 3D view swallows the mouse wheel | Flow | minor | S |
-| 39 | F10 | Locating a building takes two clicks with the address filled in | Flow | minor | S |
-| 40 | F13 | No settings page; settings are scattered | Flow | minor | M |
-| 41 | S9 | Typing in the agent box re-renders every answer | Speed | minor | S |
-| 42 | F17 | Agent: two model pickers, slug as context, chat not tied to project | Flow | minor | S |
-| 43 | K5 | Street map stays light in dark mode | Consistency | minor | S |
-| 44 | K7 | Accessibility gaps: tab names, icon links, no skip link | Consistency | minor | S |
-| 45 | D1 | No route transitions; spinners instead of skeletons | Delight | minor | M |
-| 46 | D4 | Long jobs have no time estimate and don't land you on the result | Delight | minor | M |
-| 47 | F11 | "Built so far" doesn't follow the step you're on | Flow | polish | S |
-| 48 | F18 | Undoing a theme change reloads the 3D view | Flow | polish | S |
-| 49 | C10 | Account menu only offers "Open the Streamlit app" | Clarity | polish | S |
-| 50 | K6 | Step counts mix "(16)" and "⑨" | Consistency | polish | S |
-| 51 | D2 | Agent panel closes with no motion | Delight | polish | S |
-| 52 | D3 | Answered setup cards vanish without a transition | Delight | polish | S |
+| Rank | Id | Finding | Area | Severity | Effort | Status |
+|---|---|---|---|---|---|---|
+| 1 | S1 | No compression on scripts or data | Speed | major | S | fixed, batch 1 |
+| 2 | F1 | Overview rail link goes to Projects | Flow | major | S | fixed, batch 1 |
+| 3 | F2 | Review shortcuts die after ticking a row | Flow | major | S | fixed, batch 1 |
+| 4 | K1 | Project header text collides with its buttons | Consistency | major | S | fixed, batch 1 |
+| 5 | F14 | Consent prompt returns every load and covers the agent box | Flow | major | S | fixed, batch 1 |
+| 6 | F3 | Alpha (the demo) shows dead-end tabs and raw errors | Flow | major | M | |
+| 7 | K2 | 20 tabs wrap to 2–3 rows; the twin sits below the fold | Consistency | major | M | |
+| 8 | S3 | Every page's code loads up front | Speed | major | M | |
+| 9 | S4 | Twin page freezes for about 1.1 s on every visit | Speed | major | M | |
+| 10 | F5 | Two review queues: 27 in setup, 787 in Review | Flow | major | L | |
+| 11 | F6 | After Finish, schedule and deliverables are still unbuilt | Flow | major | M | |
+| 12 | S6 | Review decisions wait on the server, then refetch 4 lists | Speed | major | M | |
+| 13 | F8 | Bulk accept has no confirm; nothing offers Undo | Flow | major | M | |
+| 14 | C1 | Local file paths shown in Tree and Review | Clarity | major | S | fixed, batch 1 |
+| 15 | C2 | Raw IDs instead of names (Review, agent citations) | Clarity | major | M | |
+| 16 | K3 | Floating agent button covers zoom controls and Continue links | Consistency | major | S | |
+| 17 | K8 | Embedded views flash white before they draw | Consistency | major | S | fixed, batch 1 |
+| 18 | F4 | Starting an example twice makes silent duplicates | Flow | major | M | |
+| 19 | S10 | Plan reading goes page by page (2.5 min for Troop D) | Speed | major | M | |
+| 20 | F7 | No Simulate for projects made by guided setup | Flow | major | M | |
+| 21 | S5 | First visit to some tabs waits 0.7–2.2 s on the server | Speed | major | M | |
+| 22 | K4 | 3D viewers drift from the design language | Consistency | major | M | |
+| 23 | S2 | No long-term caching; font not preloaded | Speed | minor | S | fixed, batch 1 |
+| 24 | S8 | Agent answers go quiet for about 12 s mid-answer | Speed | minor | M | |
+| 25 | C7 | Typos and grammar slips | Clarity | minor | S | fixed, batch 1 |
+| 26 | C6 | Internal words and codes on screen | Clarity | minor | S | fixed, batch 1 |
+| 27 | C8 | Same thing, two names | Clarity | minor | S | fixed, batch 1 |
+| 28 | F12 | Unknown project shows raw JSON; unknown URL silently redirects | Flow | minor | S | fixed, batch 1 |
+| 29 | F9 | MSU example's own address finds "No place" | Flow | minor | S | |
+| 30 | S12 | Equipment page jumps as the 3D view loads (CLS 0.11–0.21) | Speed | minor | S | |
+| 31 | S7 | Heavy 3D frames (Alpha twin and Graph 3D at about 30 fps) | Speed | minor | M | |
+| 32 | S11 | "Build all" is one 18.5 s wait with no per-file progress | Speed | minor | M | |
+| 33 | C3 | Brick class names shown raw (`Chilled_Water_Meter`) | Clarity | minor | S | |
+| 34 | C4 | Ten identical "Volume" rows with no equipment column | Clarity | minor | S | |
+| 35 | C5 | "99% sure" in the text next to a 70% bar | Clarity | minor | S | |
+| 36 | C9 | Alpha's twin shows alarming red 0% tiles | Clarity | minor | S | fixed, batch 1 |
+| 37 | F15 | Search finds nothing for "export", "simulate", "new building" | Flow | minor | S | |
+| 38 | F16 | The twin's 3D view swallows the mouse wheel | Flow | minor | S | |
+| 39 | F10 | Locating a building takes two clicks with the address filled in | Flow | minor | S | |
+| 40 | F13 | No settings page; settings are scattered | Flow | minor | M | |
+| 41 | S9 | Typing in the agent box re-renders every answer | Speed | minor | S | |
+| 42 | F17 | Agent: two model pickers, slug as context, chat not tied to project | Flow | minor | S | |
+| 43 | K5 | Street map stays light in dark mode | Consistency | minor | S | fixed, batch 1 |
+| 44 | K7 | Accessibility gaps: tab names, icon links, no skip link | Consistency | minor | S | |
+| 45 | D1 | No route transitions; spinners instead of skeletons | Delight | minor | M | |
+| 46 | D4 | Long jobs have no time estimate and don't land you on the result | Delight | minor | M | |
+| 47 | F11 | "Built so far" doesn't follow the step you're on | Flow | polish | S | |
+| 48 | F18 | Undoing a theme change reloads the 3D view | Flow | polish | S | |
+| 49 | C10 | Account menu only offers "Open the Streamlit app" | Clarity | polish | S | |
+| 50 | K6 | Step counts mix "(16)" and "⑨" | Consistency | polish | S | |
+| 51 | D2 | Agent panel closes with no motion | Delight | polish | S | |
+| 52 | D3 | Answered setup cards vanish without a transition | Delight | polish | S | |
 
 **Dock and voice findings (S8, S9, F17, D2 and the citation half of C2) are being addressed by voice-parity / slash-commands.** They are listed so nothing is lost, and they should be checked against those sessions' work rather than fixed twice.
 
@@ -290,7 +290,7 @@ Dock items (S8, S9, F17, D2, C2 citations) stay with **voice-parity / slash-comm
 ## 6. Real-task friction counts
 
 | Task | Clicks | Waiting | Dead ends | Unclear words | Moments of doubt |
-|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | **Create a building from the Troop D example**, all steps through Finish | about 17 | about 5 min:<ul><li>Plans 2 min 29 s</li><li>Submittal 39 s</li><li>Finish 58 s</li><li>Schedules under 27 s</li><li>Sequences about 20 s</li></ul>AI cost $1.37 | 0 | "answer key", "names paths", "(16)" vs "⑨" | <ul><li>Did starting create a copy? (F4)</li><li>Why are there still 787 items to review? (F5)</li></ul> |
 | **Create a building from the MSU example** (up to Plans) | about 8 | about 1.5 min of plan reading ($0.11) | 1: "No place found" (F9) | "It looks for One sheet…" | Is the location wrong? |
 | **Get through review** (Troop D) | 1 bulk action + per item | 60–160 ms per decision, plus refetches | Shortcuts stop after ticking a row (F2) | Raw IDs, paths, `Chilled_Water_Meter` | No Undo after "Accept every suggestion" (F8) |
@@ -374,7 +374,7 @@ Dock items (S8, S9, F17, D2, C2 citations) stay with **voice-parity / slash-comm
 **Guided setup, Troop D**
 
 | Step | Time | Calls | Cost | Facts | Questions |
-|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | Plans | 2 min 29 s | sequential, about 48 s per page | $0.21 | 164 | 16 |
 | Schedules | under 27 s | rules only | | 143 | 9 |
 | Sequences | about 20 s | | | | 5 |
@@ -390,7 +390,21 @@ Total cost for Troop D: $1.37. After Finish:
 
 ---
 
-## 8. Screenshots
+## 8. Fix status
+
+The fixes follow §5, one pull request per batch. The Status column in §2 says which batch fixed each finding.
+
+| Batch | Findings | Pull request |
+|---|---|---|
+| 1. Quick wins | S1, S2, F1, F2, F14, K1, K5, K8, C1, C6, C7, C8, C9, F12 | batch 1 PR |
+
+**Batch 1, what changed**
+- **Speed (S1, S2).** Answers over 1 KB are gzipped. Hashed scripts and styles are kept by the browser for a year; the font for a month, and it is preloaded. Main script on the wire: 1,035 KB → 305 KB. `/review`: 572 KB → 17 KB. `/tree`: 339 KB → 15 KB.
+- **Broken things (F1, F2, F14, F12).** The Overview link remembers only Overview pages. A ticked row no longer stops A, R and F. "Ask me in a week" lasts a week, and the card sits inside the page area, clear of the agent. A bad link shows a "not found" page with a way back, and an unknown project says so in words.
+- **Frame and look (K1, K5, K8).** The project's meta line shortens with "…" before it reaches the buttons. The street map is dimmed in dark mode. Every embedded view reads its theme from its address before it paints, and fades in on the panel colour.
+- **Words (C1, C6, C7, C8, C9).** File names instead of machine paths. No plan codes ("D3, D8", "W2"), no "answer key", no raw kinds or skill slugs. Plurals, names in capitals put in normal case with their acronyms kept, no "the the". "Equipment" and "Documents" as tab names. Grey "—" instead of a red 0% when there is nothing to measure.
+
+## 9. Screenshots
 
 All in [`docs/ux-review/`](ux-review/):
 

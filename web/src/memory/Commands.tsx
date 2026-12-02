@@ -26,7 +26,7 @@ type Detail = Cmd & { body: string; text: string; history: CommandEdit[]; runs: 
 
 const commandKeys = ["commands", "command", "commands-pending", "slash-commands"];
 const ON: Record<string, string> = { equipment: "equipment", point: "points", room: "rooms", building: "the whole building" };
-const PAGE: Record<string, string> = { Equipment_3D: "Equipments", tree: "Tree", Plant_view: "Plant view", "digital-twin": "Digital twin", Graph_3D: "Graph 3D", review: "Review", points: "Point schedule", sequences: "Sequences", "*": "Other pages" };
+const PAGE: Record<string, string> = { Equipment_3D: "Equipment", tree: "Tree", Plant_view: "Plant view", "digital-twin": "Digital twin", Graph_3D: "Graph 3D", review: "Review", points: "Point schedule", sequences: "Sequences", "*": "Other pages" };
 
 export function useCommandInvalidate() {
   const qc = useQueryClient();
