@@ -7,10 +7,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle, CheckCircle2, Clock, Download, FileOutput, Hammer, PackageOpen, RefreshCw, Ruler, Sparkles,
 } from "lucide-react";
-import { enc, get, pp, send } from "../../api/client";
+import { enc, get, pp, send, stream } from "../../api/client";
 import type { OutputCard, OutputProfile, OutputsPage, ProfilePreview } from "../../api/types";
 import { useApp, usePublishScreen } from "../../state";
-import { Empty, ErrorNote, Loading, Spinner, fmtBytes, fmtWhen } from "../../ui";
+import { Empty, ErrorNote, Loading, Spinner, about, fmtBytes, fmtWhen } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { Page } from "../../shell/PageLayout";
 
@@ -46,10 +46,18 @@ export function Outputs() {
     onError: (e) => { toast(`Could not build: ${(e as Error).message}`); qc.invalidateQueries({ queryKey: key }); },
     onSettled: () => setBuilding(null),
   });
+  // Build all says how far it is, output by output (ux-review S11): it was one silent wait of about 20 seconds.
+  const [prog, setProg] = useState<{ n: number; of: number; title: string; t0: number } | null>(null);
+  const [fresh, setFresh] = useState<string[]>([]); // built by the last Build all: outlined, the first scrolled to (D4)
   const rebuild = useMutation({
-    mutationFn: (stale_only: boolean) => send<OutputsPage & { built: string[]; failed: Record<string, string> }>("POST", `${base}/rebuild`, { stale_only }),
+    mutationFn: (stale_only: boolean) => stream<OutputsPage & { built: string[]; failed: Record<string, string> }>(`${base}/rebuild/stream`, { stale_only },
+      (ev, d) => { if (ev === "file" && d.state === "building") setProg((p) => ({ n: d.n, of: d.of, title: d.title, t0: p?.t0 ?? Date.now() })); }),
+    onSettled: () => setProg(null),
     onSuccess: (r) => {
       set(r);
+      setFresh(r.built);
+      // land on the result: the first output just built, once the page has drawn it
+      if (r.built[0]) requestAnimationFrame(() => document.getElementById(`out-${r.built[0]}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
       const failed = Object.keys(r.failed);
       toast(r.built.length ? `Rebuilt ${r.built.length} ${r.built.length === 1 ? "output" : "outputs"}.${failed.length ? ` ${failed.length} failed.` : ""}` : failed.length ? `${failed.length} failed.` : "Nothing to rebuild.");
     },
@@ -99,6 +107,12 @@ export function Outputs() {
           {rebuild.isPending ? <Spinner size={14} /> : <RefreshCw size={14} />} Rebuild stale{c.stale ? ` (${c.stale})` : ""}
         </button></>}>
 
+      {prog && (
+        <div className="card pad col" style={{ gap: 8, marginBottom: 14 }} role="status">
+          <div className="row small"><Spinner size={14} /> <span>Building {prog.n} of {prog.of}: <b>{prog.title}</b></span><span className="grow" />{prog.n > 1 && <span className="xs mute">{about((Date.now() - prog.t0) / 1000 / (prog.n - 1) * (prog.of - prog.n + 1))} left</span>}</div>
+          <div className="meter"><i style={{ width: `${((prog.n - 1) / prog.of) * 100}%`, background: "var(--accent)" }} /></div>
+        </div>
+      )}
       <div className="kpis card pad" style={{ marginBottom: 14 }}>
         <div className="kpi"><b>{c.fresh}</b><span>up to date</span></div>
         <div className="kpi"><b style={{ color: c.stale ? "var(--warn)" : undefined }}>{c.stale}</b><span>stale after a change</span></div>
@@ -115,7 +129,7 @@ export function Outputs() {
             <div className="panel-title" style={{ marginBottom: 8 }}>{g}</div>
             <div className="grid-cards" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))" }}>
               {items.map((o) => (
-                <Card key={o.id} o={o} base={base} project={project} busy={building === o.id || (rebuild.isPending && o.status === "stale")}
+                <Card key={o.id} o={o} fresh={fresh.includes(o.id)} base={base} project={project} busy={building === o.id || (rebuild.isPending && o.status === "stale")}
                   disabled={busy} onBuild={() => build.mutate(o.id)} />
               ))}
             </div>
@@ -145,14 +159,14 @@ function Readiness({ o, project }: { o: OutputCard; project: string }) {
   );
 }
 
-function Card({ o, base, project, busy, disabled, onBuild }: {
-  o: OutputCard; base: string; project: string; busy: boolean; disabled: boolean; onBuild: () => void;
+function Card({ o, base, project, busy, disabled, onBuild, fresh }: {
+  o: OutputCard; base: string; project: string; busy: boolean; disabled: boolean; onBuild: () => void; fresh?: boolean;
 }) {
   const [tone, label] = STATUS[o.status] ?? ["", o.status];
   const b = o.built;
   const off = o.status === "unavailable" || o.status === "planned";
   return (
-    <div className="card pad col" style={{ gap: 10, opacity: off ? 0.72 : 1, borderStyle: o.status === "planned" ? "dashed" : undefined }}>
+    <div id={`out-${o.id}`} className="card pad col" style={{ gap: 10, opacity: off ? 0.72 : 1, borderStyle: o.status === "planned" ? "dashed" : undefined, borderColor: fresh ? "var(--accent)" : undefined }}>
       <div className="row" style={{ gap: 8, alignItems: "flex-start" }}>
         {o.status === "planned" ? <PackageOpen size={18} className="mute" /> : <FileOutput size={18} className="mute" />}
         <div className="grow">

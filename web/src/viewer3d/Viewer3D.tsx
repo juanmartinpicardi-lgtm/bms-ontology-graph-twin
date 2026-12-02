@@ -215,7 +215,8 @@ type Playback = { id: string; title: string; unit: string; duration: number; sta
 function ScenarioPlayer({ project, query, s, run }: { project: string; query: string | null; s: ViewState; run: (c: string, a?: Record<string, unknown>) => Promise<any> }) {
   const { data } = useQuery({ queryKey: ["scenarios", project, query], enabled: query !== null,
     queryFn: () => get<ScenarioList>(`${pp(project)}/systest/scenarios?${query}`) });
-  const [open, setOpen] = useState(false);
+  // ?systest=1 (Simulate on the Sequences page): the list of tests opens with the view (ux-review F7)
+  const [open, setOpen] = useState(() => new URLSearchParams(window.location.search).get("systest") === "1");
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [pb, setPb] = useState<Playback | null>(null);

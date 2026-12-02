@@ -71,6 +71,9 @@ export function ErrorNote({ error }: { error: unknown }) {
  * describes: the page says {pm: "ready"}, we post {pm: "data", data: msg}; it sends {pm: "event", value} back.
  * The 3D equipment page also posts {type: "open-equipment", id} when a related unit is clicked.
  */
+/** A time still to go, rounded the way people say it: "about 40 s", "about 2 min" (ux-review D4). */
+export const about = (s: number) => (s < 60 ? `about ${Math.max(5, Math.round(s / 5) * 5)} s` : `about ${Math.round(s / 60)} min`);
+
 export function ViewerFrame({ src, title, msg, onEvent, onOpenEquipment }: {
   src: string;
   title: string;

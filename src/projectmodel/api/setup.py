@@ -17,6 +17,7 @@
                                                           check's {given, status}; {status: "undo"} takes it back.
                                                           Returns `asks`: "Save this as a rule?" lines due (D5)
     POST   /api/setup/{slug}/questions/accept-all         confirm what the readers proposed (spot checks stay)
+    POST   /api/setup/{slug}/questions/undo               {ids}: take those answers back (the toast's Undo)
     GET    /api/setup/{slug}/score                        the readers against the answer key, when there is one
     POST   /api/setup/{slug}/finish                       publish: the building becomes a project
     POST   /api/setup/{slug}/finish/stream                the same, its stages and model calls as server-sent events
@@ -27,6 +28,7 @@ loses nothing.
 from __future__ import annotations
 
 import os
+import time
 import threading
 from collections import Counter
 
@@ -118,7 +120,14 @@ def _answer_key(it: Intake) -> str | None:
 
 @router.get("")
 def index() -> dict:
-    return {"buildings": list_intakes(), "examples": [_example_json(e) for e in examples.EXAMPLES.values()],
+    """The buildings in progress, each with how far it got (so look-alike copies of an example can be told apart and
+    the example's card can offer to continue instead of starting another copy: ux-review F4)."""
+    doc_ids = [s.id for s in DOC_STEPS]
+    buildings = []
+    for b in list_intakes():
+        read = set(b.pop("read"))
+        buildings.append({**b, "steps_read": sum(1 for s in doc_ids if s in read), "steps_total": len(doc_ids)})
+    return {"buildings": buildings, "examples": [_example_json(e) for e in examples.EXAMPLES.values()],
             "steps": [_step_json(s) for s in steps.STEPS]}
 
 
@@ -166,11 +175,13 @@ def reset(slug: str, user: User = Depends(current_user)) -> dict:
 
 @router.get("/{slug}/locate")
 def locate(slug: str, q: str) -> dict:
-    from ..locate import LocateError, get_geocoder, location_dict
-    _open(slug)
+    from ..locate import LocateError, get_geocoder, location_dict, search_broadening
+    it = _open(slug)
     g = get_geocoder(os.environ.get("GOOGLE_MAPS_API_KEY") or None)
     try:
-        return {"provider": g.name, "places": [location_dict(x) for x in g.search(q)]}
+        places, used = search_broadening(g, q, it.name)
+        return {"provider": g.name, "places": [location_dict(x) for x in places], "query": used,
+                "broader": used != q}
     except LocateError as e:
         raise HTTPException(502, str(e)) from e
 
@@ -351,7 +362,25 @@ def accept_all(slug: str, step: str | None = None, s: Store = Depends(store),
                        + (f" ({step})" if step else ""), {"facts": [f["id"] for f in qs][:500], "step": step},
                        project=it.project, action="confirmed_all")
     _saved(it)
-    return {"confirmed": len(qs)}
+    return {"confirmed": len(qs), "ids": [f["id"] for f in qs]}  # ids: what the toast's Undo takes back (F8)
+
+
+class Ids(BaseModel):
+    ids: list[str]
+
+
+@router.post("/{slug}/questions/undo")
+def undo_answers(slug: str, b: Ids, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
+    """Take back answers given together (Accept every suggestion's Undo, ux-review F8): each question is open again."""
+    with _lock(slug):
+        it = Intake(slug).attach(s, user.email)
+        if not it.s:
+            raise HTTPException(404, f"No building {slug} in the setup")
+        done = [i for i in b.ids if it.fact(i) is not None]
+        for i in done:
+            it.undo(i)
+    _saved(it)
+    return {"undone": len(done)}
 
 
 @router.get("/{slug}/score")
@@ -368,7 +397,10 @@ def score(slug: str) -> dict:
 AFTER = (("Binding points to the graphics", "each unit's points on its template's anchors"),
          ("Building the graphics", "the water side, the air side and each floor, drawn from the graph"),
          ("Setting up the 3D render", "the digital twin's levels, rooms and units, and each unit's 3D model"),
-         ("Preparing the agent", "its view of the new graph, so it answers about this building at once"))
+         ("Preparing the agent", "its view of the new graph, so it answers about this building at once"),
+         # Finish ends with what the project ships, not a to-do list (ux-review F6)
+         ("Building the point schedule", "every point each unit needs, from the documents read"),
+         ("Building the deliverables", "every file to ship, in the contractor's format"))
 FINISH_STAGES = (*STAGES, *(t for t, _ in AFTER))
 
 
@@ -382,7 +414,7 @@ def _after_publish(request: Request, s: Store, project: str, stage=None) -> None
     from .graph import equipment_models
     from .graphics import _coverage
     stages = Stages(stage, prefix="after")  # publish's own stages are s1, s2, s3
-    (bind, bind_d), (draw, draw_d), (three, three_d), (agent, agent_d) = AFTER
+    (bind, bind_d), (draw, draw_d), (three, three_d), (agent, agent_d), (sched, sched_d), (deliver, deliver_d) = AFTER
     with stages(bind, detail=bind_d) as said:
         rows = _coverage(request, s, project)[1]
         said["detail"] = (f"{sum(r.bound for r in rows):,} of {sum(r.points for r in rows):,} points on "
@@ -399,6 +431,46 @@ def _after_publish(request: Request, s: Store, project: str, stage=None) -> None
                           f"{len(models['equipment']):,} with a 3D model")
     with stages(agent, detail=agent_d):
         graph_tools(request, s, project)
+    # an estimate asks the models what the rules leave: the stage says so, with the model it tries first
+    with stages(sched, job="point_schedule" if _schedule_mode(project) == "estimate" else None, detail=sched_d) as said:
+        said["detail"] = _schedule(s, project)
+    with stages(deliver, detail=deliver_d) as said:
+        from ..outputs import state as ost
+        from .deps import knowledge_model
+
+        t0 = time.perf_counter()
+
+        def say(n, of, o, state, error):
+            if state == "building":  # n is the one starting now: n - 1 are built
+                spent = time.perf_counter() - t0
+                said["progress"](f"{n} of {of}: {o.title}", done=n - 1, of=of,
+                                 left=round(spent / (n - 1) * (of - n + 1)) if n > 1 else None)
+        with request.app.state.lock:
+            done = ost.rebuild_stale(s, project, knowledge_model(), by="guided setup", include_unbuilt=True,
+                                     progress=say)
+        said["detail"] = (f"{len(done['built'])} built" + (f", {len(done['failed'])} could not be built"
+                                                            if done["failed"] else ""))
+
+
+def _schedule_mode(project: str) -> str:
+    """As built when the submittal or the BMS export was read, else an estimate (which asks the point_schedule job)."""
+    from ..intake.state import Intake
+    it = Intake(project.split("/")[0])
+    return "as_built" if it.s and (it.done("submittal") or it.done("bms")) else "estimate"
+
+
+def _schedule(s: Store, project: str) -> str:
+    """The project's point schedule, as the Point schedule page would build it: as built when the submittal or the
+    BMS export was read (rules only, a couple of seconds), else an estimate from the plans, schedules and sequences
+    (the models vote on what the rules leave). A schedule that can't be built leaves Finish done, and says why."""
+    from ..iolist import project as io
+    mode = _schedule_mode(project)
+    try:
+        doc = io.build(project, mode=mode, use_ai=mode == "estimate", store=s)
+    except io.IOListError as e:
+        return f"not built: {e}"
+    rows = len(doc.get("rows", []))
+    return f"{rows:,} points, {'as built' if mode == 'as_built' else 'an estimate'}"
 
 
 def _publish(slug: str, s: Store, user: User, stage=None, request: Request | None = None) -> dict:

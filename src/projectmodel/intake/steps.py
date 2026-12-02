@@ -80,6 +80,10 @@ class Stages:
         by = job_model(job) if job else "rules"
         self.emit(id=sid, title=title, by=by, job=job, detail=detail, state="running")
         said = {"detail": detail}  # a stage may say what it found when it ends: said["detail"] = "12 drawings"
+        # ...and how far it is while it runs: said["progress"]("3 of 12: Point schedule", done=2, of=12, left=40), where
+        # `left` is the seconds still to go when the stage can tell (the browser draws a bar and "about 40 s left")
+        said["progress"] = lambda d, **far: self.emit(id=sid, title=title, by=by, job=job, detail=d, state="running",
+                                                       **{k: v for k, v in far.items() if v is not None})
         try:
             yield said
         except Exception as e:
@@ -88,6 +92,22 @@ class Stages:
             raise
         self.emit(id=sid, title=title, by=by, job=job, detail=said["detail"], state="done",
                   seconds=round(time.perf_counter() - t0, 2))
+
+
+def page_progress(said: dict, batch: int | None = None, typical: float | None = None):
+    """How far the plan reader is, for the stage (ux-review D4): "Page 3 of 6 read" and the seconds left. The pages are
+    asked `batch` at a time and one usually takes `typical` seconds (the call log's median), so the whole reading takes
+    about that per round; past it, the pages still out are said to be nearly back."""
+    batch = batch or plan_ai.BATCH
+    typical = typical if typical is not None else plan_ai.typical_seconds()
+    t0 = time.perf_counter()
+
+    def on(done: int, of: int) -> None:
+        spent = time.perf_counter() - t0
+        left = max(5, round(typical * -(-of // batch) - spent)) if done < of else None
+        text = f"Page {done} of {of} read" if done else f"Reading {of} page{'s' if of != 1 else ''} at once"
+        said["progress"](text, done=done, of=of, left=left)
+    return on
 
 
 def run(it: Intake, step_id: str, log, stage=None) -> int:
@@ -115,9 +135,9 @@ def run(it: Intake, step_id: str, log, stage=None) -> int:
                 read = floorplans.read(path, name, say)
             # the AI plan reader (plan_meaning) checks and adds to the rules' reading; nothing when PM_AI=off
             with stages(f"Floor plans, what each page means: {name}", job="plan_meaning",
-                        detail="the page image read with the rules' candidates"):
+                        detail="the page image read with the rules' candidates") as said:
                 plan_ai.refine(path, name, read, say, project=f"intake:{it.slug}",
-                               cache=it.s.setdefault("ai_plan_meaning", {}))
+                               cache=it.s.setdefault("ai_plan_meaning", {}), progress=page_progress(said))
             facts += read
     elif step_id == "schedules":
         plan = {p["data"]["normal"]: p for p in live("placement")}

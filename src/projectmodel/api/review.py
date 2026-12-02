@@ -3,7 +3,8 @@
     GET  /api/projects/{site}/{input}/review?kind=&for=   the queue: conflicts first, then the least confident;
                                                           `for`: only what waits on those items
     GET  /api/projects/{site}/{input}/review/classes?kind=point|equipment   classes a fix may pick
-    POST /api/projects/{site}/{input}/review/decide       {action: accept|reject|fix|move|accept_agreed, ...}
+    POST /api/projects/{site}/{input}/review/decide       {action: accept|reject|fix|move|accept_agreed|undo, ...}
+                                                          answers `ids`: what changed, for the toast's Undo
 
 Every decision is stored method=human, source=review, with who decided (the signed-in person) and what the machine
 had proposed, so it survives every re-read of the sources and the scoring sees it. Once the person agreed to be
@@ -25,7 +26,7 @@ router = APIRouter(prefix="/api/projects", tags=["review"])
 
 
 class Decision(BaseModel):
-    action: Literal["accept", "reject", "fix", "move", "accept_agreed"]
+    action: Literal["accept", "reject", "fix", "move", "accept_agreed", "undo"]
     ids: list[str] = Field(default_factory=list, description="node ids, or edge ids src|rel|dst")
     cls: str | None = Field(None, alias="class", description="the new class (fix)")
     equipment: str | None = Field(None, description="where the points go (move)")
@@ -86,10 +87,15 @@ def decide(site: str, input: str, d: Decision, request: Request, s: Store = Depe
             if not d.equipment:
                 raise HTTPException(422, "A move needs the equipment the points go to.")
             n = rv.move_points(s, p, nodes, d.equipment, who)
+        elif d.action == "undo":
+            n = rv.undo(s, p, d.ids, who)
         else:
+            done = [i["id"] for i in rv.agreed(s, p, d.min_confidence)]  # what the toast's Undo takes back
             n = rv.accept_agreed(s, p, who, d.min_confidence)
     except ValueError as e:
         raise HTTPException(422, str(e)) from e
     changed(request)
     from ..memory_hooks import asks_for  # the journal took the decision (review.py); "save as a rule?" when due
-    return {"changed": n, "by": who, "asks": asks_for(s, p, who)}
+    # the ids that changed, so the screen can offer Undo (a move is not undone: ux-review F8)
+    undoable = [] if d.action in ("move", "undo") else done if d.action == "accept_agreed" else d.ids
+    return {"changed": n, "by": who, "asks": asks_for(s, p, who), "ids": undoable}

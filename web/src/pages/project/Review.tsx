@@ -14,7 +14,7 @@ import type { QueueItem } from "../../api/types";
 import { useApp, useKeys, usePublishScreen } from "../../state";
 import { hasDoc, useSource } from "../../viewers/Source";
 import { Confidence, Empty, ErrorNote, Loading, Method, Popover } from "../../ui";
-import { useProjectId } from "./ProjectLayout";
+import { useProject, useProjectId } from "./ProjectLayout";
 import { ProposalsPanel } from "../../dock/ProposalsPanel";
 import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
@@ -32,6 +32,10 @@ const citeOf = (file: string, ref?: string | null) => {
 
 type Queue = { items: QueueItem[]; total: number; agreed: number; conflicts: number; nodes: Record<string, number>; decided: number; for?: { id: string; label: string }[] | null };
 const KINDS = [["all", "Everything"], ["point", "Points"], ["equipment", "Equipment"], ["edge", "Links"]] as const;
+// What needs a person's eye: documents disagree, or the machine is unsure and no second document backs it up. The rest
+// is likely right, and two documents agreeing can be accepted together (ux-review F5).
+const UNSURE = 0.75;
+const needsLook = (i: QueueItem) => i.conflict.length > 0 || ((i.confidence ?? 0) < UNSURE && i.agree.length < 2);
 
 export function Review() {
   const project = useProjectId();
@@ -39,6 +43,10 @@ export function Review() {
   const nav = useNavigate();
   const { toast } = useApp();
   const [kind, setKind] = useState<(typeof KINDS)[number][0]>("all");
+  const { data: proj } = useProject();
+  // a building from the guided setup opens on what needs a look: its questions were settled there (F5)
+  const [onlyLook, setOnlyLook] = useState<boolean | null>(null);
+  const looking = onlyLook ?? !!proj?.setup;
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<QueueItem[]>([]);
   const grid = useRef<GridApi<QueueItem> | null>(null);
@@ -57,21 +65,53 @@ export function Review() {
     enabled: picked.length > 0,
   });
 
-  const rows = useMemo(() => (data?.items ?? []).filter((i) => kind === "all" || (kind === "edge" ? i.target === "edge" : i.target === "node" && i.kind === kind)), [data, kind]);
+  const rows = useMemo(() => (data?.items ?? []).filter((i) => (kind === "all" || (kind === "edge" ? i.target === "edge" : i.target === "node" && i.kind === kind))
+    && (!looking || needsLook(i))), [data, kind, looking]);
+  const lookCount = useMemo(() => (data?.items ?? []).filter(needsLook).length, [data]);
   usePublishScreen({ page: "review", title: "Review", project, selection: picked.slice(0, 20).map((p) => ({ kind: p.kind, id: p.id, label: p.label })) });
 
+  // A decision shows at once: the rows leave the list before the server answers, and come back if it refuses. Only
+  // the header's count is fetched again; other pages' lists are marked stale and refresh when next opened (S6).
+  // Every toast offers Undo, which puts the rows back as the machine proposed them (F8).
+  const key = ["review", project, scope.join("|")];
   const decide = useMutation({
-    mutationFn: (body: { action: string; ids?: string[]; class?: string }) => send<{ changed: number; asks?: Ask[] }>("POST", `${pp(project)}/review/decide`, body),
-    onSuccess: (r, body) => {
-      const words: Record<string, string> = { accept: "Accepted", reject: "Rejected", fix: "Fixed", accept_agreed: "Accepted" };
-      toast(`${words[body.action] ?? "Changed"} ${r.changed.toLocaleString()} ${r.changed === 1 ? "item" : "items"}${body.class ? ` as ${body.class}` : ""}.`);
-      rule.take(r.asks);
+    mutationFn: (body: { action: string; ids?: string[]; class?: string }) =>
+      send<{ changed: number; asks?: Ask[]; ids?: string[] }>("POST", `${pp(project)}/review/decide`, body),
+    onMutate: async (body) => {
       grid.current?.deselectAll();
       setPicked([]);
-      ["review", "project", "projects", "tree", "node"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
-      qc.invalidateQueries({ queryKey: ["project", project] });
+      if (body.action === "undo") return {};
+      await qc.cancelQueries({ queryKey: ["review", project] });
+      const before = qc.getQueryData<Queue>(key);
+      if (before) {
+        const agreedRow = (i: QueueItem) => i.agree.length > 1 && !i.conflict.length;
+        const gone = new Set(body.action === "accept_agreed" ? before.items.filter(agreedRow).map((i) => i.id) : body.ids ?? []);
+        const items = before.items.filter((i) => !gone.has(i.id));
+        qc.setQueryData<Queue>(key, { ...before, items, total: items.length, agreed: items.filter(agreedRow).length,
+          conflicts: items.filter((i) => i.conflict.length > 0).length, decided: before.decided + before.items.length - items.length });
+      }
+      return { before };
     },
-    onError: (e) => toast(`Could not save: ${(e as Error).message}`),
+    onError: (e, _body, ctx) => {
+      if (ctx?.before) qc.setQueryData(key, ctx.before);
+      toast(`Could not save, so nothing changed: ${(e as Error).message}`);
+    },
+    onSuccess: (r, body) => {
+      const n = `${r.changed.toLocaleString()} ${r.changed === 1 ? "item" : "items"}`;
+      if (body.action === "undo") {
+        toast(`Took back ${n}: ${r.changed === 1 ? "it waits" : "they wait"} for review again.`);
+        qc.invalidateQueries({ queryKey: ["review", project] });
+      } else {
+        const words: Record<string, string> = { accept: "Accepted", reject: "Rejected", fix: "Fixed", accept_agreed: "Accepted" };
+        const back = r.ids ?? [];
+        toast(`${words[body.action] ?? "Changed"} ${n}${body.class ? ` as ${body.class.replace(/_/g, " ")}` : ""}.`,
+          back.length ? { label: "Undo", run: () => decide.mutate({ action: "undo", ids: back }) } : undefined);
+        qc.invalidateQueries({ queryKey: ["review", project], refetchType: "none" });
+      }
+      rule.take(r.asks);
+      qc.invalidateQueries({ queryKey: ["project", project], exact: true });
+      ["projects", "tree", "node"].forEach((k) => qc.invalidateQueries({ queryKey: [k], refetchType: "none" }));
+    },
   });
   const ids = picked.map((p) => p.id);
   const act = (action: "accept" | "reject") => ids.length && !decide.isPending && decide.mutate({ action, ids });
@@ -139,6 +179,16 @@ export function Review() {
           <button className="btn sm" onClick={() => setSp({})}>Show everything</button>
         </div>
       )}
+      {proj?.setup && data.total > 0 && (
+        <div className="note small" style={{ marginBottom: 10 }}>
+          <span>
+            Your answers in the guided setup are already in. What is listed here was never asked there:{" "}
+            <b>{lookCount.toLocaleString()}</b> {lookCount === 1 ? "needs" : "need"} a look (documents disagree, or the machine is unsure),
+            and <b>{(data.total - lookCount).toLocaleString()}</b> {data.total - lookCount === 1 ? "is" : "are"} likely right
+            {data.agreed > 0 ? <>, {data.agreed.toLocaleString()} of them backed by two or more documents</> : null}.
+          </span>
+        </div>
+      )}
       {data.total === 0 ? (
         <Empty icon={<CheckCheck size={28} />} title="Nothing waits for review">Every item is confirmed or rejected. New sources bring new proposals here.</Empty>
       ) : (
@@ -147,6 +197,10 @@ export function Review() {
             <div className="seg">
               {KINDS.map(([k, label]) => <button key={k} className={kind === k ? "on" : ""} onClick={() => setKind(k)}>{label}</button>)}
             </div>
+            <button className={`chip${looking ? " on" : ""}`} onClick={() => setOnlyLook(!looking)} aria-pressed={looking}
+              title="Only what documents disagree on, or the machine is unsure of">
+              Needs a look <span className="n">{lookCount.toLocaleString()}</span>
+            </button>
             <div className="input-icon" style={{ width: 240 }}>
               <Search size={14} />
               <input className="input" placeholder="Filter the list" value={q} onChange={(e) => { setQ(e.target.value); grid.current?.setGridOption("quickFilterText", e.target.value); }} />
@@ -162,7 +216,8 @@ export function Review() {
             </Popover>
             <button className="btn danger sm" disabled={!picked.length || decide.isPending} onClick={() => act("reject")} title="Reject (R)"><X size={14} /> Reject <span className="kbd">R</span></button>
             {data.agreed > 0 && (
-              <button className="btn primary sm" disabled={decide.isPending} onClick={() => decide.mutate({ action: "accept_agreed" })} title="Accept every item that two or more documents agree on, with no conflict">
+              <button className="btn primary sm" disabled={decide.isPending} title="Accept every item that two or more documents agree on, with no conflict"
+                onClick={() => confirm(`Accept the ${data.agreed.toLocaleString()} items two or more documents agree on? You can undo it right after.`) && decide.mutate({ action: "accept_agreed" })}>
                 <CheckCheck size={14} /> Accept the {data.agreed.toLocaleString()} agreed
               </button>
             )}
@@ -180,6 +235,7 @@ export function Review() {
               onSelectionChanged={(e) => setPicked(e.api.getSelectedRows())}
               onRowDoubleClicked={(e) => e.data && e.data.target === "node" && nav(`/p/${project}/tree?node=${encodeURIComponent(e.data.id)}`)}
               defaultColDef={{ sortable: true, resizable: true }}
+              overlayNoRowsTemplate={looking ? "Nothing here needs a look. Turn off “Needs a look” to see the rest." : "Nothing matches."}
               animateRows={false}
               suppressCellFocus={false}
             />

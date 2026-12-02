@@ -4,11 +4,12 @@
 // the ones logged in llm_calls.
 import { useCallback, useEffect, useState } from "react";
 import { Check, CircleAlert, Cpu, Sparkles } from "lucide-react";
-import { Spinner } from "../../ui";
+import { Spinner, about } from "../../ui";
 
-export type StageEv = { id: string; title: string; by: string; job?: string | null; detail?: string; state: "running" | "done" | "failed"; seconds?: number };
+// done / of / left: how far a long stage is and the seconds it thinks are left, while it runs (ux-review D4)
+export type StageEv = { id: string; title: string; by: string; job?: string | null; detail?: string; state: "running" | "done" | "failed"; seconds?: number; done?: number; of?: number; left?: number };
 export type CallEv = { job: string; model: string; cost_usd: number; latency_s: number; ok: boolean; error?: string | null };
-export type Stage = StageEv & { calls: CallEv[]; started: number };
+export type Stage = StageEv & { calls: CallEv[]; started: number; leftAt?: number };
 
 /** Collects the events of one run; `on` is given to stream(). */
 export function useStages() {
@@ -23,7 +24,8 @@ export function useStages() {
         const i = all.findIndex((s) => s.id === d.id);
         if (i < 0) return [...all, { ...d, calls: [], started: Date.now() }];
         const next = all.slice();
-        next[i] = { ...next[i], ...d };
+        // a stage's end carries no done / of / left: the bar goes with it
+        next[i] = d.state === "running" ? { ...next[i], ...d, leftAt: d.left != null ? Date.now() : next[i].leftAt } : { ...next[i], ...d, done: undefined, of: undefined, left: undefined };
         return next;
       });
     } else if (ev === "call") {
@@ -78,7 +80,8 @@ export function StageList({ stages, live, title = "Reading" }: { stages: Stage[]
                     {ai ? <Sparkles size={11} /> : <Cpu size={11} />} {used.length ? used.join(", ") : s.by}
                   </span>
                 </div>
-                {s.detail && <div className="xs mute">{s.detail}</div>}
+                {s.detail && <div className="xs mute">{s.detail}{s.state === "running" && s.left != null && s.left > 0 ? <> · <Left left={s.left} at={s.leftAt ?? s.started} /></> : null}</div>}
+                {s.state === "running" && s.of ? <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={s.of} aria-valuenow={s.done ?? 0} style={{ marginTop: 4 }}><i style={{ width: `${Math.round(100 * (s.done ?? 0) / s.of)}%` }} /></div> : null}
                 {s.calls.length > 0 && (
                   <div className="xs mute">
                     {s.calls.length} call{s.calls.length !== 1 ? "s" : ""} · {money(c)} · {secs(t)} of model time{failed ? ` · ${failed} failed (logged and counted)` : ""}
@@ -94,6 +97,18 @@ export function StageList({ stages, live, title = "Reading" }: { stages: Stage[]
       </ol>
     </div>
   );
+}
+
+/** The time left as the stage said it, counted down between its updates. */
+function Left({ left, at }: { left: number; at: number }) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const s = left - (Date.now() - at) / 1000;
+  // a page the model is slow on outlives the estimate: say so rather than "nearly done" for a minute
+  return <>{s > 5 ? `${about(s)} left` : s > -10 ? "nearly done" : "taking longer than usual"}</>;
 }
 
 function Elapsed({ since }: { since: number }) {

@@ -20,6 +20,7 @@ new hasPoint edge, with the equipment it left.
   move_points   - put points on another equipment                 -> human hasPoint edge, old edge rejected
   accept_edges / reject_edges - a link (feeds, hasPoint, serves...) is right / wrong
   accept_agreed - every proposed row two or more documents agree on (no conflict), at or above a combined confidence
+  undo          - take back an accept, reject or fix: the row is what the machine proposed again (the toast's Undo)
 
 Every action is also an episode in the reviewer's journal (journal.py, kind review), only once the reviewer agreed to
 be recorded. A class fix then triggers the curator (curator.after_episode): the same fix made twice becomes a pending
@@ -74,7 +75,7 @@ def features(store: Store, project: str, row, km: KnowledgeModel | None = None) 
 
 
 VERBS = {"accept": "Accepted", "fix": "Fixed", "reject": "Rejected", "move": "Moved", "accept_edges": "Accepted",
-         "reject_edges": "Rejected"}
+         "reject_edges": "Rejected", "undo": "Took back"}
 
 
 def _record(store: Store, project: str, reviewer: str, action: str, items: list[dict], km=None, **extra) -> None:
@@ -107,7 +108,8 @@ def _update_nodes(store: Store, project: str, ids: list[str], reviewer: str, act
             before = attrs.get("review", {})
             previous = before.get("previous") or {
                 "class": r["class"], "method": r["method"], "confidence": r["confidence"], "status": r["status"],
-                "source": r["source"]}
+                "source": r["source"], "source_file": r["source_file"], "source_ref": r["source_ref"],
+                "confirmed_by": r["confirmed_by"]}
             feats = before.get("features") or features(store, project, r, km)
             attrs["review"] = {"action": action, "by": reviewer, "at": _now(), "previous": previous,
                                "features": feats}
@@ -196,7 +198,8 @@ def _update_edges(store: Store, project: str, keys: list[tuple[str, str, str]], 
                 continue
             attrs = json.loads(r["attrs"])
             previous = attrs.get("review", {}).get("previous") or {
-                "method": r["method"], "confidence": r["confidence"], "status": r["status"], "source": r["source"]}
+                "method": r["method"], "confidence": r["confidence"], "status": r["status"], "source": r["source"],
+                "source_file": r["source_file"], "source_ref": r["source_ref"], "confirmed_by": r["confirmed_by"]}
             attrs["review"] = {"action": action, "by": reviewer, "at": _now(), "previous": previous}
             status = "rejected" if action == "reject" else "confirmed"
             store.conn.execute(
@@ -260,3 +263,44 @@ def accept_agreed(store: Store, project: str, reviewer: str, min_confidence: flo
     n = _update_nodes(store, project, [i["id"] for i in items if i["target"] == "node"], reviewer, "accept")
     return n + _update_edges(store, project, [(i["src"], i["rel"], i["dst"]) for i in items if i["target"] == "edge"],
                              reviewer, "accept")
+
+
+def undo(store: Store, project: str, ids: list[str], reviewer: str) -> int:
+    """Take back accept, reject and fix decisions (ux-review F8): each node or edge (src|rel|dst) gets back what the
+    machine proposed, from attrs.review.previous, and waits in the queue again. A move is not taken back here (its
+    old links are rejected rows of their own). Rows decided before the source place was kept get source_file
+    `guided setup`. Returns how many rows went back."""
+    done = []
+    with store.conn:
+        for i in ids:
+            if "|" in i:
+                src, rel, dst = i.split("|", 2)
+                r = store.conn.execute("SELECT * FROM edges WHERE project = ? AND src = ? AND rel = ? AND dst = ?",
+                                       (project, src, rel, dst)).fetchone()
+            else:
+                r = store.conn.execute("SELECT * FROM nodes WHERE project = ? AND id = ?", (project, i)).fetchone()
+            if r is None:
+                continue
+            attrs = json.loads(r["attrs"] or "{}")
+            rv = attrs.get("review") or {}
+            prev = rv.get("previous")
+            if not prev or rv.get("action") not in ("accept", "reject", "fix"):
+                continue
+            attrs.pop("review")
+            vals = (prev.get("method") or "rule", prev.get("confidence"), prev.get("status") or "proposed",
+                    prev.get("source"), prev.get("source_file") or "guided setup", prev.get("source_ref") or "",
+                    prev.get("confirmed_by"), json.dumps(attrs))
+            if "|" in i:
+                store.conn.execute(
+                    "UPDATE edges SET method = ?, confidence = ?, status = ?, source = ?, source_file = ?,"
+                    " source_ref = ?, confirmed_by = ?, attrs = ? WHERE project = ? AND src = ? AND rel = ? AND dst = ?",
+                    (*vals, project, src, rel, dst))
+                done.append({"id": i, "kind": "edge", "label": f"{src} {rel} {dst}"})
+            else:
+                store.conn.execute(
+                    "UPDATE nodes SET method = ?, confidence = ?, status = ?, source = ?, source_file = ?,"
+                    " source_ref = ?, confirmed_by = ?, attrs = ?, class = ? WHERE project = ? AND id = ?",
+                    (*vals, prev.get("class", r["class"]), project, i))
+                done.append({"id": i, "kind": r["kind"], "label": r["label"]})
+    _record(store, project, reviewer, "undo", done)
+    return len(done)

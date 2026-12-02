@@ -8,8 +8,9 @@ import type { Building, Example, SetupStep } from "../../api/types";
 import { useApp, usePublishScreen } from "../../state";
 import { ErrorNote, Loading, Spinner, fmtWhen } from "../../ui";
 import { Page } from "../../shell/PageLayout";
+import { progress, type InProgress } from "./progress";
 
-type Index = { buildings: { slug: string; name: string; updated: number; created: number }[]; examples: Example[]; steps: SetupStep[] };
+type Index = { buildings: InProgress[]; examples: Example[]; steps: SetupStep[] };
 
 export function SetupHome() {
   const nav = useNavigate();
@@ -48,10 +49,28 @@ export function SetupHome() {
             <div className="small">{ex.blurb}</div>
             <div className="xs mute">{Object.keys(ex.docs).length} documents ready · {ex.owner}</div>
             <span className="grow" />
-            <button className="btn primary sm" style={{ alignSelf: "flex-start" }} disabled={create.isPending}
-              onClick={() => create.mutate({ name: ex.name, address: ex.address, example: ex.slug })}>
-              {create.isPending && create.variables?.example === ex.slug ? <Spinner size={14} /> : <ArrowRight size={14} />} Start with this one
-            </button>
+            {(() => {
+              // started before: continue it (the list is newest first); a new copy only when asked (ux-review F4)
+              const last = data.buildings.find((b) => b.example === ex.slug);
+              const start = (
+                <button className={`btn ${last ? "ghost" : "primary"} sm`} disabled={create.isPending}
+                  onClick={() => (!last || confirm(`Start another copy of ${ex.name}? The one you started ${fmtWhen(last.created)} stays as it is.`))
+                    && create.mutate({ name: ex.name, address: ex.address, example: ex.slug })}>
+                  {create.isPending && create.variables?.example === ex.slug ? <Spinner size={14} /> : last ? <Plus size={14} /> : <ArrowRight size={14} />}
+                  {last ? " Start a new copy" : " Start with this one"}
+                </button>
+              );
+              if (!last) return <div className="row">{start}</div>;
+              return (
+                <div className="col" style={{ gap: 6, alignItems: "flex-start" }}>
+                  <span className="xs mute">You started it {fmtWhen(last.created)}: {progress(last)}</span>
+                  <div className="row wrap" style={{ gap: 6 }}>
+                    <button className="btn primary sm" onClick={() => nav(`/setup/${last.slug}`)}><ArrowRight size={14} /> Continue where you left off</button>
+                    {start}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         ))}
       </div>
@@ -71,7 +90,10 @@ export function SetupHome() {
               <tbody>
                 {data.buildings.map((b) => (
                   <tr key={b.slug} data-voice-row style={{ cursor: "pointer" }} onClick={() => nav(`/setup/${b.slug}`)}>
-                    <td><div className="row"><FileStack size={15} className="mute" /><b>{b.name}</b></div></td>
+                    <td><div className="row"><FileStack size={15} className="mute" /><b>{b.name}</b>
+                      {data.buildings.filter((x) => x.name === b.name).length > 1 && <span className="xs mute">started {fmtWhen(b.created)}</span>}
+                    </div></td>
+                    <td className="small mute">{progress(b)}</td>
                     <td className="small mute">changed {fmtWhen(b.updated)}</td>
                     <td style={{ textAlign: "right" }}>
                       <button className="btn icon ghost sm" title="Remove this building (a published project stays)"

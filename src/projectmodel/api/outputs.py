@@ -3,6 +3,7 @@
     GET   /api/projects/{site}/{input}/outputs                      every output's card, the profile, the settings
     POST  /api/projects/{site}/{input}/outputs/{output}/build        build one now
     POST  /api/projects/{site}/{input}/outputs/rebuild              {stale_only: true}: what a graph change made stale
+    POST  /api/projects/{site}/{input}/outputs/rebuild/stream       the same, each output as an event as it is built
     GET   /api/projects/{site}/{input}/outputs/{output}/download?file=   one file, or every file of it in a zip
     PATCH /api/projects/{site}/{input}/outputs/settings             {profile?, auto_rebuild?}
     GET   /api/projects/{site}/{input}/outputs/profile/preview?profile=  a few points as that profile writes them
@@ -26,6 +27,7 @@ from ..outputs.profile import ProfileError, list_profiles, profile_for
 from ..outputs.writers import cell
 from .auth import User, current_user
 from .deps import knowledge_model, project_id, require_project, store
+from .stream import sse
 
 router = APIRouter(prefix="/api/projects", tags=["outputs"])
 shared = APIRouter(prefix="/api/outputs", tags=["outputs"])
@@ -53,6 +55,24 @@ def rebuild(site: str, input: str, body: Rebuild, request: Request, s: Store = D
     with request.app.state.lock:
         done = ost.rebuild_stale(s, p, knowledge_model(), by=user.name, include_unbuilt=not body.stale_only)
     return done | ost.cards(s, p, knowledge_model())
+
+
+@router.post("/{site}/{input}/outputs/rebuild/stream")
+def rebuild_stream(site: str, input: str, body: Rebuild, request: Request, s: Store = Depends(store),
+                   user: User = Depends(current_user)):
+    """Build all, one `file` event per output as it starts and ends ({n, of, id, title, state, error}), then `done`
+    with {built, failed} and the cards (ux-review S11: it was one silent request of about 20 s)."""
+    p = require_project(s, project_id(site, input))
+
+    def work(emit):
+        def say(n, of, o, state, error):
+            emit("file", {"n": n, "of": of, "id": o.id, "title": o.title, "state": state, "error": error})
+        with request.app.state.lock:
+            done = ost.rebuild_stale(s, p, knowledge_model(), by=user.name, include_unbuilt=not body.stale_only,
+                                     progress=say)
+        return done | ost.cards(s, p, knowledge_model())
+
+    return sse(work)
 
 
 @router.post("/{site}/{input}/outputs/{output}/build")

@@ -162,6 +162,33 @@ def get_geocoder(google_key: str | None) -> Geocoder:
     return GoogleGeocoder(google_key) if google_key else NominatimGeocoder()
 
 
+def broader_queries(query: str, name: str = "") -> list[str]:
+    """What to try when the typed text finds nothing (ux-review F9): the address with its first part dropped, one part
+    at a time, while a town is left ("Molecular Bioscience Building, Montana State University, Bozeman, MT" →
+    "Montana State University, Bozeman, MT" → "Bozeman, MT"), and the building's name with the town before that."""
+    parts = [p.strip() for p in query.split(",") if p.strip()]
+    out: list[str] = []
+    town = ", ".join(parts[-3:]) if len(parts) >= 3 else ""
+    if name and town and name.strip().lower() not in query.lower():
+        out.append(f"{name.strip()}, {town}")
+    out += [", ".join(parts[i:]) for i in range(1, len(parts) - 2)]
+    seen = {query.strip().lower()}
+    return [q for q in out if not (q.lower() in seen or seen.add(q.lower()))]
+
+
+def search_broadening(g: Geocoder, query: str, name: str = "") -> tuple[list[Location], str]:
+    """The places for the typed text or, when it finds none, for the first broader search that finds some; and the text
+    that found them (the typed text when nothing did)."""
+    places = g.search(query)
+    if places:
+        return places, query
+    for q in broader_queries(query, name):
+        places = g.search(q)
+        if places:
+            return places, q
+    return [], query
+
+
 # storage -------------------------------------------------------------------------------------
 
 # Created here on first use, not with the store's schema: a running app that picks up this module without
