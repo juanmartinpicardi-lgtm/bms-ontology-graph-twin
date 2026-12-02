@@ -73,6 +73,7 @@ Ask the agent to show you something and it drives the app:
 | Press a button | "open the notes page and add a note", "next step" |
 | Work a table | "filter the table on VAV", "sort it by confidence", "select the first three rows" |
 | Review items | "accept them", "reject the selected rows" |
+| Get a deliverable | "download the point list" |
 
 Each action leaves a **receipt** line in the dock with an **Undo** button where a click has one: the page, floor, selection and view go back to how they were.
 
@@ -84,13 +85,22 @@ The agent fills fields but presses a button only when you ask it to. Several ste
 
 ### Changes wait for your yes
 
-Anything the agent does that would save something (accept review items, add a note, start an example building) is held first:
+Anything the agent does that would save something (accept review items, add a note, build a deliverable, start an example building) is held first, whether you typed the request or said it:
 
 1. A **Waits for your yes** card shows in the dock, saying what will change. Nothing has changed yet.
 2. Press **Confirm**, or say or type a clear "yes". "No", **Cancel**, anything else, or two minutes without an answer drops it.
 3. With the dock closed, the same question shows as a strip beside the agent button, with **Confirm** and **Cancel**.
 
 Your own clicks are never held: only what the agent presses waits.
+
+Typing into a field saves nothing. When the agent fills a form, it says nothing is saved yet. If you asked to add or save it, the agent then presses the form's save button ("Add the note"), and that press waits for your yes. A press that only opens a form ("Add a note") says nothing was sent and which fields opened. Typing in a search box is not a save.
+
+### Deliverables by name
+
+Ask for a file the way you would say it. "Point list", "points list", "I/O list" and "point schedule" all find the point schedule when it is built, or else the PDF point list in **Data tables**. The I/O plan, the controllers to order, the Brick model, the equipment list, the graphics, the model cost, the Niagara files, the test report and the change list are found the same way.
+
+- A file that isn't built yet is built first, and that build waits for your yes. The download follows.
+- A file this building can't make: the agent says so, and why, in one sentence, and offers what exists.
 
 ## Edit proposals
 
@@ -117,7 +127,9 @@ What you can say:
 - **Commands.** "Check AHU-2", "troubleshoot this", "explain this" or "what waits for review here" run the same [command](/docs/commands) as typing it, with the same answer in the chat.
 - **Questions.** Anything that needs reasoning is handed to Claude Opus 5.5; its answer shows in the dock and is read out.
 
-Voice follows the same rules as the rest of the agent: it asks which one when a name fits several, and every change waits for a spoken or clicked yes (see [Changes wait for your yes](#changes-wait-for-your-yes)). A spoken yes confirms the card on screen, and the card says "Confirmed by voice" with the words heard.
+Voice follows the same rules as the rest of the agent: it asks which one when a name fits several, and every change waits for a spoken, typed or clicked yes (see [Changes wait for your yes](#changes-wait-for-your-yes)). A spoken yes confirms the card on screen, and the card says "Confirmed by voice" with the words heard.
+
+If you ask for something else instead of answering, the change that was waiting is cancelled, as if you had closed a confirm dialog. Nothing was saved.
 
 Three things still need your hands: choosing a file from your computer (say "use the example's floor plans" for an example building instead), drawing freehand on a sketch (say the units and links instead), and dragging the dock's edge (say "make the agent panel wider").
 
