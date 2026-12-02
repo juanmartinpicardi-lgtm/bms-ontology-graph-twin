@@ -160,6 +160,7 @@ The items are in rough order of value. None is started.
 | 30 Nov | The app is called **Graph Builder** everywhere the user sees a name. "Project Model" is only the codebase name. |
 | 1 Dec | Willow: don't migrate. Stay on Brick + REC. Add a DTDL export when a buyer asks. |
 | 1 Dec | Voice: one male voice, "Charon", in `en-US`, set on the server and in the browser. |
+| 2 Dec | Login: Firebase email + password replaces IAP, built and switched off (`PM_AUTH=firebase`, `docs/deploy_gcp.md` "Firebase login"). Only exact `@honeywell.com` / `@buildings.honeywell.com`; invites only, no sign-up, no Google sign-in. One admin (claim + address, decided on the server), no promote-to-admin. Own tenant `projectmodel` and own Firestore database `projectmodel`, so the project's other Firebase apps are untouched. Our own signed cookie, because the Python Admin SDK can't make session cookies for tenant users. |
 | 1 Dec | Slash commands: with nothing selected a command asks (buttons, no model call) rather than run on the whole building. `/help` and `/review` answer by rules; the others gather by rules and the model explains. Any signed-in person may propose and approve an edit; approved edits live in the database. |
 
 ## 6. Lessons learned
@@ -185,7 +186,7 @@ These are mistakes we made once and shouldn't repeat.
 | What | Where |
 |---|---|
 | Code | GitHub `juanmartinpicardi-lgtm/bms-ontology-graph-twin`, branch `main` |
-| Live app | Cloud Run `graph-builder`, `us-central1`, project `juan-martin-468414`, behind IAP |
+| Live app | Cloud Run `graph-builder`, `us-central1`, project `juan-martin-468414`, behind IAP (Firebase login built, switched off: `docs/deploy_gcp.md`) |
 | Database and files | Cloud SQL `projectmodel-db`; bucket `juan-martin-468414-projectmodel-files` (`intake/`, `outputs/`) |
 | Raw document sets not in git | `data/raw/{msu_mbb,itd_d1_lab,troop_d,liberty_boe}` on the laptop, backed up to `gs://juan-martin-468414-projectmodel-files/backups/data-raw/` (checksums verified 1 Dec 2026). Restore with `gcloud storage rsync --recursive gs://…/backups/data-raw/<set> data/raw/<set>` |
 | Build and deploy | `infra/cloudbuild.yaml`; trigger `projectmodel-main`; GitHub connection `graph-builder-github` |

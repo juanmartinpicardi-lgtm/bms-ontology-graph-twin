@@ -5,6 +5,7 @@
 
 Routes, by area (each module's docstring lists its own):
     /api/health, /api/me                         is it up, where the data lives, who is signed in
+    /api/auth/..., /api/admin/...                Firebase login, the admin page, the access log (auth_firebase.py, admin.py)
     /api/projects/...                            projects, the graph, the 3D viewers (graph.py), review (review.py),
                                                  documents (documents.py)
     /api/setup/...                               the guided setup (setup.py), its viewers and documents (setup_views.py), knowledge (setup_knowledge.py)
@@ -47,7 +48,8 @@ from . import costs, setup_knowledge, setup_views, sketches, sources
 from . import graphics, location, notes, sequences, tables  # F1: pages moved from Streamlit
 from . import accuracy, km, library, overview, tribal  # F1 part 2: Overview, shared knowledge, accuracy (Q1)
 from . import commands  # slash commands' Commands tab (backlog item 17)
-from .auth import User, current_user, mode
+from .auth import User, current_user, mode, page_user
+from .auth_firebase import install as install_login  # PM_AUTH=firebase: sign-in, admin, access log
 from .deps import DB
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -154,6 +156,7 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
               graphics.router, sequences.router, sources.router, tables.router, location.router, notes.router,
               accuracy.router, km.router, library.router, overview.router, tribal.router, commands.router):
         app.include_router(r, dependencies=[Depends(current_user)])
+    install_login(app)
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
@@ -165,7 +168,7 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
         app.mount("/assets", CachedFiles(directory=WEB / "assets", cache=IMMUTABLE), name="assets")
 
         @app.get("/{path:path}", include_in_schema=False)
-        def spa(path: str, user: User = Depends(current_user)):
+        def spa(path: str, user: User | None = Depends(page_user)):  # Firebase login: the app shows its login page
             if path.startswith("api/"):
                 raise HTTPException(404, "No such API route")
             f = WEB / path

@@ -13,6 +13,7 @@ import { ProjectLayout } from "./pages/project/ProjectLayout";
 import { ConsentAsk } from "./memory/Consent";
 import { Page } from "./shell/PageLayout";
 import { NotFound } from "./pages/NotFound";
+import { AuthGate } from "./auth/AuthGate";
 
 // Every page's code loads when the page is first opened, not with the app (ux-review S3): the first screen waits only
 // for the frame, Projects and the agent's button. Each page is its own file in dist/assets.
@@ -52,6 +53,7 @@ const Tribal = page(() => import("./pages/shared/Tribal"), "Tribal");
 const EquipmentLibrary = page(() => import("./pages/shared/EquipmentLibrary"), "EquipmentLibrary");
 const ProjectTribal = page(() => import("./pages/project/ProjectTribal"), "ProjectTribal");
 const Docs = page(() => import("./docs/DocsPage"), "DocsPage");
+const Admin = page(() => import("./pages/admin/Admin"), "Admin");
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1, refetchOnWindowFocus: false } } });
 
@@ -104,6 +106,7 @@ const router = createBrowserRouter([
       { path: "tribal", element: <Tribal /> },
       { path: "equipment-library", element: <EquipmentLibrary /> },
       { path: "docs/:section?", element: <Suspense fallback={<Loading what="Opening the documentation" />}><Docs /></Suspense> },
+      { path: "admin", element: <Admin /> },
       {
         path: "p/:site/:input",
         element: <ProjectLayout />,
@@ -142,9 +145,11 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={qc}>
       <AppState>
-        <RouterProvider router={router} />
-        <Toasts />
-        <ConsentAsk />
+        <AuthGate router={router}>
+          <RouterProvider router={router} />
+          <Toasts />
+          <ConsentAsk />
+        </AuthGate>
       </AppState>
     </QueryClientProvider>
   </StrictMode>,

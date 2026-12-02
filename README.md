@@ -5,16 +5,20 @@ using a reusable knowledge model, and measures how good it is against ground tru
 
 ## Open the app
 
-**https://bms-ontology-graph-twin.streamlit.app/**
+**https://graph-builder-683110702152.us-central1.run.app** (Cloud Run `graph-builder`, project `juan-martin-468414`)
 
-The repository is private, so the app is too: ask the owner to invite you by email (the app's **Share** settings).
-It redeploys on every push to `main`. The first start after a redeploy takes about a minute.
+Sign in with a Google account the owner has allowed (Identity-Aware Proxy). An email + password login for invited
+Honeywell colleagues is built and waits for the switch-over (`docs/deploy_gcp.md`, "Firebase login"). Every push to
+`main` deploys; the first visit after a quiet spell takes a few seconds.
 
-To try the guided setup end to end: **Projects → Add a building** (locate, five documents, review, then tribal knowledge)
-(https://bms-ontology-graph-twin.streamlit.app/add-building). Each step has a **Use the test file** button that loads
-the matching file from [`test_packages/troop_d/`](test_packages/troop_d/README.md).
+To try the guided setup end to end: **Projects → Add a building** (locate, five documents, review, then tribal
+knowledge). Each step has a **Use the test file** button that loads the matching file from
+[`test_packages/troop_d/`](test_packages/troop_d/README.md).
 
-On the hosted app, buildings, answers and notes added during a session are lost when the server restarts.
+Buildings, documents and reviews are kept in Cloud SQL and Cloud Storage, so a restart loses nothing.
+
+The older Streamlit version of the app is still in the code (`src/projectmodel/app/`) and runs locally (below); the
+app above is the one to use.
 
 ## Run it locally
 

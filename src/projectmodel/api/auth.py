@@ -8,6 +8,8 @@ On Cloud Run behind IAP, Google signs the person in before a request reaches us 
     PM_AUTH=iap           (the deployed app) a request without the headers is refused. With PM_IAP_AUDIENCE set
                           (/projects/<number>/locations/us-central1/services/<service>), the token is checked against
                           Google's keys too, so a request that skipped the proxy cannot pretend to be someone.
+    PM_AUTH=firebase      email + password in our own Identity Platform tenant (auth_firebase.py): every request
+                          needs the signed session cookie set at sign-in; the React app shows the login page.
     PM_AUTH=dev (default) no proxy: everyone is PM_DEV_USER (dev@localhost), so a local run needs no login.
 
 The person's email is what review decisions and conversations record as who did them.
@@ -29,10 +31,13 @@ IAP_CERTS = "https://www.gstatic.com/iap/verify/public_key"
 class User:
     email: str
     name: str
-    via: str  # iap | dev
+    via: str  # iap | firebase | dev
+    uid: str = ""
+    admin: bool = False  # firebase mode only: decided on the server (auth_firebase.is_admin)
 
     def to_dict(self) -> dict:
-        return {"email": self.email, "name": self.name, "via": self.via}
+        d = {"email": self.email, "name": self.name, "via": self.via}
+        return {**d, "admin": self.admin} if self.via == "firebase" else d
 
 
 def mode() -> str:
@@ -81,4 +86,15 @@ def user_from_headers(headers) -> User:
 
 
 def current_user(request: Request) -> User:
+    if mode() == "firebase":
+        from .auth_firebase import user_from_request
+        return user_from_request(request)
     return user_from_headers(request.headers)
+
+
+def page_user(request: Request) -> User | None:
+    """For the React app's own files: with Firebase login the page must load so it can show the login screen (the
+    API behind it stays locked); with IAP or a local run it is the same check as the API's."""
+    if mode() == "firebase":
+        return None
+    return current_user(request)

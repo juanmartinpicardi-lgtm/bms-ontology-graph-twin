@@ -16,6 +16,7 @@ import { Loading, Popover } from "../ui";
 import { Dock } from "../dock/Dock";
 import { Sparkle } from "./AiMark";
 import { PageFrame } from "./PageLayout";
+import { AdminLink, SignOutItem } from "../auth/ShellParts";
 
 export function useProjects() {
   return useQuery({ queryKey: ["projects"], queryFn: () => get<{ projects: Project[]; all: string[] }>("/api/projects") });
@@ -139,6 +140,7 @@ function Me() {
           <NavLink className="pop-item" to="/docs" onClick={close}><LifeBuoy size={15} /> User guide</NavLink>
           <NavLink className="pop-item" to="/how" onClick={close}><BookOpen size={15} /> How it works</NavLink>
           <NavLink className="pop-item" to="/tour" onClick={close}><Bot size={15} /> Agent tour</NavLink>
+          <SignOutItem close={close} />
         </>
       )}
     </Popover>
@@ -231,13 +233,15 @@ export function Shell() {
       </header>
 
       <nav className="menu" aria-label="Areas">
-        {AREAS.map((a) => <AreaLink key={a.key} area={a} on={a.key === areaKey && loc.pathname !== "/settings"} to={areaTo(a)} />)}
+        {AREAS.map((a) => <AreaLink key={a.key} area={a} on={a.key === areaKey && loc.pathname !== "/settings" && loc.pathname !== "/admin"} to={areaTo(a)} />)}
+        <AdminLink />
       </nav>
 
       <main className="main" id="main" tabIndex={-1}>
         <Preparing />
         {loc.pathname === "/settings"
           ? <PageFrame title="Settings" sub="Your theme, your journal, and where the rest lives" label="Settings" tabs={null} />
+          : loc.pathname === "/admin" ? <PageFrame title="Admin" sub="People who can sign in, and the access log" label="Admin" tabs={null} />
           : !inProject && <AreaHeader area={area} project={project} projectName={card?.name} />}
         {/* a page's code loads when it is opened (main.tsx): the frame stays while it comes */}
         <Suspense fallback={<Loading what="Opening the page" />}><Outlet /></Suspense>
