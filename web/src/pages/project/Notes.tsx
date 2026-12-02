@@ -109,7 +109,7 @@ export function Notes() {
                   <td style={{ minWidth: 260 }}>
                     {editing?.id === n.id ? (
                       <div className="col" style={{ gap: 6 }}>
-                        <textarea className="input" rows={3} value={editing.body} onChange={(e) => setEditing({ id: n.id, body: e.target.value })} style={{ height: "auto", padding: 8 }} />
+                        <textarea className="input" aria-label="Note" rows={3} value={editing.body} onChange={(e) => setEditing({ id: n.id, body: e.target.value })} style={{ height: "auto", padding: 8 }} />
                         <div className="row" style={{ gap: 6 }}>
                           <button className="btn primary sm" disabled={!editing.body.trim() || change.isPending} onClick={() => change.mutate({ id: n.id, body: { body: editing.body } })}>Save</button>
                           <button className="btn ghost sm" onClick={() => setEditing(null)}>Cancel</button>

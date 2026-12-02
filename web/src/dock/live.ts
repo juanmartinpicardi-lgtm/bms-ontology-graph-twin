@@ -8,6 +8,14 @@
 // Fast UI commands are the voice model's function calls, run here (actions.ts); proposals and lookups go to the API
 // (/api/agent/tool); anything that needs reasoning is ask_expert -> Claude Opus 5.5 through /api/agent/ask.
 // `latency_ms` on each turn: from the end of speech to the first screen change (A5 asks for under 2 s).
+//
+// What the person sees reaches the model before each turn as a `[screen]` note: a realtimeInput text sent when they
+// start to speak (call mode: the first loud frame after a pause; push mode: the press; typed: before the words). The
+// model is told never to answer a note. A mid-call clientContent would close the session, so notes are realtime text.
+//
+// Long calls: Live ends a connection after some minutes (goAway) and its context grows with the audio. The session
+// asks for context compression and for resumption handles; on goAway it reconnects with a fresh token and the
+// latest handle, so the call goes on with the microphone open and the conversation kept.
 import { get, send } from "../api/client";
 
 export type LiveMode = "call" | "push";
@@ -17,7 +25,7 @@ type Config = { model: string; label: string; endpoints: Endpoint[]; token: stri
 /** What was said, without anything from a code fence on (the model sometimes reads tool JSON out). */
 const spoken = (t: string) => t.split("```")[0].trim();
 
-export type LiveTurn = { heard: string; said: string; tools: { name: string; args: any; ok: boolean; ms: number }[]; latency_ms?: number; ended_at?: number };
+export type LiveTurn = { heard: string; said: string; tools: { name: string; args: any; ok: boolean; ms: number; ask?: boolean; waits?: boolean; error?: string }[]; latency_ms?: number; ended_at?: number };
 
 export type LiveHandlers = {
   state: (s: LiveState, why?: string) => void;
@@ -27,7 +35,9 @@ export type LiveHandlers = {
   tool: (name: string, args: any, turn: LiveTurn) => Promise<{ result: any; screenAt?: number }>;
 };
 
-const SCREEN = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "simulate", "fill_form", "open_document", "open_source"]);
+const SCREEN = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "simulate", "fill_form", "open_document", "open_source",
+  "press", "grid", "scroll", "review", "set_class", "export_output", "example_project", "setup_step", "use_document"]);
+const ONSET_GAP_MS = 700; // a loud frame after this much quiet starts a new turn (call mode): the [screen] note goes then
 const IN_RATE = 16000;
 const OUT_RATE = 24000;
 const CHUNK_MS = 40;
@@ -78,6 +88,11 @@ export class LiveSession {
   private h: LiveHandlers;
   private project: string | null;
   private context: () => unknown;
+  private screenNote: (() => unknown) | null = null;
+  private lastNote = "";
+  private resumeHandle = "";
+  private ep: Endpoint | null = null;
+  reconnects = 0;
   private mic: { ctx: AudioContext; stream: MediaStream; node: AudioWorkletNode } | null = null;
   private out: AudioContext | null = null;
   private playAt = 0;
@@ -94,12 +109,29 @@ export class LiveSession {
   private closed = false;
   testMode = false;        // the harness feeds audio or text instead of the microphone
 
-  constructor(mode: LiveMode, project: string | null, context: () => unknown, h: LiveHandlers) {
+  constructor(mode: LiveMode, project: string | null, context: () => unknown, h: LiveHandlers, screenNote?: () => unknown) {
     this.mode = mode;
     this.project = project;
     this.context = context;
     this.h = h;
+    this.screenNote = screenNote ?? null;
   }
+
+  /** Send what is on screen as a [screen] note, when it changed since the last one. Never answered by the model. */
+  noteScreen(force = false) {
+    if (!this.screenNote || this.closed || !this.ws) return;
+    let snap: string;
+    try {
+      snap = JSON.stringify(this.screenNote());
+    } catch {
+      return;
+    }
+    if (!force && snap === this.lastNote) return;
+    this.lastNote = snap;
+    this.notes++;
+    this.sendJson({ realtimeInput: { text: `[screen] ${snap}` } });
+  }
+  notes = 0;
 
   async start(opts: { mic?: boolean } = {}) {
     this.h.state("connecting");
@@ -110,6 +142,7 @@ export class LiveSession {
       try {
         await this.connect(ep);
         this.region = ep.region;
+        this.ep = ep;
         break;
       } catch (e) {
         lastErr = `${ep.region}: ${(e as Error).message}`;
@@ -139,6 +172,10 @@ export class LiveSession {
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           realtimeInputConfig: vad,
+          // a long hands-free call: older turns are compressed instead of the session filling up, and the server sends
+          // handles to resume the same conversation on a new connection
+          contextWindowCompression: { slidingWindow: {} },
+          sessionResumption: this.resumeHandle ? { handle: this.resumeHandle } : {},
         } }));
       };
       ws.onmessage = async (e) => {
@@ -160,6 +197,8 @@ export class LiveSession {
   private async onMessage(ev: MessageEvent) {
     const text = typeof ev.data === "string" ? ev.data : await (ev.data as Blob).text();
     const m = JSON.parse(text);
+    if (m.sessionResumptionUpdate?.newHandle && m.sessionResumptionUpdate.resumable !== false) this.resumeHandle = m.sessionResumptionUpdate.newHandle;
+    if (m.goAway) { this.resume(); return; }
     if (m.usageMetadata) {
       this.usage.input = Math.max(this.usage.input, m.usageMetadata.promptTokenCount ?? 0);
       this.usage.output = Math.max(this.usage.output, m.usageMetadata.responseTokenCount ?? 0);
@@ -188,7 +227,9 @@ export class LiveSession {
           result = { error: (e as Error).message };
         }
         const ok = !(result && typeof result === "object" && "error" in result);
-        turn.tools.push({ name: fc.name, args: fc.args ?? {}, ok, ms: Math.round(performance.now() - t0) });
+        turn.tools.push({ name: fc.name, args: fc.args ?? {}, ok, ms: Math.round(performance.now() - t0),
+          ...(result?.ask ? { ask: true } : {}), ...(result?.needs_confirm ? { waits: true } : {}),
+          ...(result?.error ? { error: String(result.error).slice(0, 200) } : {}) });
         if (screenAt && turn.latency_ms === undefined && end) turn.latency_ms = Math.round(screenAt - end);
         replies.push({ id: fc.id, name: fc.name, response: { output: result } });
       }
@@ -274,8 +315,30 @@ export class LiveSession {
     return this.mode === "push" && this.speechEnd ? this.speechEnd : this.lastVoice || performance.now();
   }
 
+  /** Live is about to end this connection (goAway) or dropped it: the same call on a new one, with a fresh token. */
+  private async resume() {
+    if (this.closed || this.resuming || !this.resumeHandle) return;
+    this.resuming = true;
+    const old = this.ws;
+    try {
+      this.cfg = { ...this.cfg!, ...(await get<Config>(`/api/agent/live${this.project ? `?project=${encodeURIComponent(this.project)}` : ""}`)) };
+      this.ws = null;
+      await this.connect(this.ep ?? this.cfg.endpoints[0]);
+      this.reconnects++;
+      if (old) { old.onclose = null; old.close(1000, "resumed"); }
+      this.lastNote = "";
+    } catch (e) {
+      this.ws = old;
+      this.h.state("error", `the call could not continue: ${(e as Error).message}`);
+    } finally {
+      this.resuming = false;
+    }
+  }
+  private resuming = false;
+
   private onClose(ev: CloseEvent) {
-    if (this.closed) return;
+    if (this.closed || this.resuming) return;
+    if (ev.code !== 1000 && this.resumeHandle && this.mode === "call") { this.resume(); return; }
     this.closed = true;
     this.stopMic();
     this.h.state(ev.code === 1000 ? "closed" : "error", ev.reason || (ev.code !== 1000 ? `closed (${ev.code})` : undefined));
@@ -305,10 +368,17 @@ export class LiveSession {
   private onFrame(f: Float32Array, rate: number) {
     if (this.mode === "push" && !this.talking) return;
     const pcm = toPcm16(f, rate);
-    if (rms(pcm) > VOICE_RMS) this.lastVoice = performance.now();
+    if (rms(pcm) > VOICE_RMS) this.voiced();
     this.buf.push(pcm);
     this.bufLen += pcm.length;
     if (this.bufLen >= (IN_RATE * CHUNK_MS) / 1000) this.flush();
+  }
+
+  /** A loud frame: the start of a turn after a pause sends the screen as it is now, then the speech follows. */
+  private voiced() {
+    const now = performance.now();
+    if (this.mode === "call" && now - this.lastVoice > ONSET_GAP_MS) this.noteScreen();
+    this.lastVoice = now;
   }
 
   private flush() {
@@ -334,6 +404,7 @@ export class LiveSession {
     this.talking = true;
     this.speechEnd = 0;
     this.sendJson({ realtimeInput: { activityStart: {} } });
+    this.noteScreen();
     this.h.state("listening");
   }
 
@@ -385,8 +456,8 @@ export class LiveSession {
     if (this.mode === "push") this.pushStart();
     for (let i = 0; i < pcm.length; i += step) {
       const c = pcm.subarray(i, i + step);
+      if (rms(c) > VOICE_RMS) this.voiced();
       this.sendPcm(c);
-      if (rms(c) > VOICE_RMS) this.lastVoice = performance.now();
       await new Promise((r) => setTimeout(r, CHUNK_MS));
     }
     if (this.mode === "push") { this.pushEnd(); return; }
@@ -401,6 +472,7 @@ export class LiveSession {
   sendText(text: string) {
     if (this.closed || !this.ws) throw new Error("the voice session has ended");
     if (this.finishTimer && this.answered()) this.finish();
+    this.noteScreen();
     this.lastVoice = performance.now();
     this.speechEnd = this.lastVoice;
     this.turnNow.heard = text;
@@ -431,7 +503,7 @@ export class LiveSession {
       await send("POST", "/api/agent/live/log", {
         project: this.project ?? "", region: this.region, mode: this.mode,
         seconds: (performance.now() - this.started) / 1000, input_tokens: this.usage.input, output_tokens: this.usage.output,
-        turns: this.turns, error, prompt: this.cfg?.prompt ?? "",
+        turns: this.turns, error, prompt: this.cfg?.prompt ?? "", screen_notes: this.notes, reconnects: this.reconnects,
       });
     } catch {
       /* the log is best effort; the session already ended */

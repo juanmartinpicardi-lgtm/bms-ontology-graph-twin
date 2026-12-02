@@ -1,24 +1,35 @@
 // What the agent's actions look like in the dock (D4): a receipt per screen action with Undo, a Confirm card per
 // edit proposal, and a document opened over the page.
 import { useEffect, useState } from "react";
-import { Check, CircleAlert, ExternalLink, Mic, Undo2, X } from "lucide-react";
+import { Check, CircleAlert, CircleHelp, ExternalLink, Hourglass, Mic, Undo2, X } from "lucide-react";
 import { pp, send } from "../api/client";
 import type { ProposalCard } from "../api/types";
 import { Spinner } from "../ui";
 import { useSaveAsRule } from "../memory/api";
 import { SaveAsRule } from "../memory/SaveAsRule";
 import "../memory/memory.css";
-import type { ActionReceipt } from "./actions";
+import { canUndo, type ActionReceipt } from "./actions";
+import { describeWrite, type Pending } from "./screen";
 
 export function ReceiptLine({ r, onUndo }: { r: ActionReceipt; onUndo: (r: ActionReceipt) => void }) {
+  // a chain's step still running; a question back to the person (which one?); done up to a write that waits for a yes
+  if (r.pending)
+    return <div className="receipt pending" data-tool={r.tool}><Spinner size={12} /><span className="grow">{r.text}</span><em>working</em></div>;
+  if (r.ask)
+    return (
+      <div className="receipt ask" data-tool={r.tool}>
+        <CircleHelp size={12} />
+        <span className="grow">{r.ask}</span>
+      </div>
+    );
   return (
-    <div className={`receipt${r.ok ? "" : " bad"}${r.undone ? " undone" : ""}`} data-tool={r.tool}>
-      {r.ok ? <Check size={12} /> : <CircleAlert size={12} />}
+    <div className={`receipt${r.ok ? "" : " bad"}${r.undone ? " undone" : ""}${r.needs_confirm ? " waits" : ""}`} data-tool={r.tool}>
+      {r.needs_confirm ? <Hourglass size={12} /> : r.ok ? <Check size={12} /> : <CircleAlert size={12} />}
       <span className="grow">{r.ok ? r.text : `Could not ${r.tool.replace("_", " ")}: ${r.error}`}</span>
       <em title={r.latency_ms !== undefined ? "From the end of speech to the screen change" : "Time to change the screen"}>
         {r.latency_ms !== undefined ? `${(r.latency_ms / 1000).toFixed(1)} s after you spoke` : `${r.ms} ms`}
       </em>
-      {r.ok && !r.undone && r.tool !== "undo" && (
+      {r.ok && !r.undone && r.tool !== "undo" && !r.needs_confirm && canUndo(r.id) && (
         <button className="btn ghost sm" onClick={() => onUndo(r)} title="Go back to before this"><Undo2 size={12} /> Undo</button>
       )}
       {r.undone && <em>undone</em>}
@@ -98,6 +109,28 @@ export function DocOverlay({ doc, onClose }: { doc: { url: string; name: string;
         <button className="btn ghost icon sm" onClick={onClose} title="Close"><X size={15} /></button>
       </div>
       <iframe src={doc.url} title={doc.name} />
+    </div>
+  );
+}
+
+/** What a voice (or typed) action started and holds until a yes: the same question a click path's confirm asks. */
+export function HeldCard({ p, onDecide }: { p: Pending; onDecide: (yes: boolean) => void }) {
+  return (
+    <div className="proposal held" data-held={p.id} role="group" aria-label="Waiting for your yes">
+      <div className="row" style={{ gap: 6 }}>
+        <span className="badge warn">Waits for your yes</span>
+        <b className="grow">{p.asked[0] || p.label}</b>
+      </div>
+      {p.held.length > 0 && (
+        <ul>
+          {p.held.slice(0, 4).map((h, i) => { const d = describeWrite(h); return <li key={i}>{d[0].toUpperCase() + d.slice(1)}</li>; })}
+        </ul>
+      )}
+      <div className="xs mute">Nothing has changed yet. Say “yes” or “no”, or click.</div>
+      <div className="row" style={{ gap: 6, marginTop: 8 }}>
+        <button className="btn primary sm" onClick={() => onDecide(true)}><Check size={14} /> Confirm</button>
+        <button className="btn ghost sm" onClick={() => onDecide(false)}><X size={14} /> Cancel</button>
+      </div>
     </div>
   );
 }

@@ -220,7 +220,7 @@ class Agent:
             return {"error": f"{name} is not available in a slash command: commands read and explain. Make the "
                              "change a proposal (propose_*) for a person to confirm in Review."}
         if name in actions.SCREEN_NAMES:
-            out = actions.screen_action(name, args, self.tools, getattr(self.tools, "km", None))
+            out = actions.screen_action(name, args, self.tools, getattr(self.tools, "km", None), heard=self._question)
             if "action" in out:
                 self._emit(Event("ui", out["action"]))
             return out

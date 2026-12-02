@@ -18,11 +18,24 @@ async function parse(res: Response) {
   throw new ApiError(res.status, msg);
 }
 
+/**
+ * The voice layer's gate on writes (dock/screen.ts): while a control pressed by voice (or typed into by voice) has not
+ * been confirmed, a write it starts waits here until the person says or clicks yes, or is cancelled. Reads never wait.
+ * `null` when no voice action is running: every request goes straight out, as before.
+ */
+export type WriteGate = (method: string, path: string, body: unknown) => Promise<void>;
+let gate: WriteGate | null = null;
+export const setWriteGate = (g: WriteGate | null) => { gate = g; };
+// the dock's own calls, and the journal entry a confirmed action writes after it, never wait
+const UNGATED = /^\/api\/(agent\/|memory\/episodes)/;
+const gated = (method: string, path: string, body: unknown) => (gate && !UNGATED.test(path) ? gate(method, path, body) : Promise.resolve());
+
 export async function get<T = any>(path: string): Promise<T> {
   return parse(await fetch(path, { headers: { Accept: "application/json" } }));
 }
 
 export async function send<T = any>(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<T> {
+  await gated(method, path, body);
   return parse(
     await fetch(path, {
       method,
@@ -34,6 +47,7 @@ export async function send<T = any>(method: "POST" | "PATCH" | "DELETE", path: s
 
 export async function upload<T = any>(path: string, files: File[], extra: Record<string, string> = {},
                                       { method = "POST", field = "files" }: { method?: string; field?: string } = {}): Promise<T> {
+  await gated(method, path, { files: files.map((f) => f.name), ...extra });
   const fd = new FormData();
   files.forEach((f) => fd.append(field, f, f.name));
   Object.entries(extra).forEach(([k, v]) => fd.append(k, v));
@@ -47,6 +61,7 @@ export async function stream<T = any>(
   on: (event: string, data: any) => void,
   signal?: AbortSignal,
 ): Promise<T> {
+  await gated("POST", path, body);
   const res = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "text/event-stream" },

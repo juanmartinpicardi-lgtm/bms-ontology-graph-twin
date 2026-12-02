@@ -124,7 +124,7 @@ function TypeRows({ ty, open, toggle }: { ty: TypeRow; open: boolean; toggle: ()
   const project = useProjectId();
   return (
     <>
-      <tr onClick={toggle} style={{ cursor: "pointer" }}>
+      <tr data-voice-row onClick={toggle} style={{ cursor: "pointer" }}>
         <td>{open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</td>
         <td><b style={{ fontWeight: 500 }}>{ty.class}</b></td>
         <td className="num">{ty.count}</td>
@@ -206,7 +206,7 @@ function DrawingCard({ project, kind, choices, param, params, set }: {
                 {actual ? <><Minimize2 size={14} /> Fit</> : <><Maximize2 size={14} /> Actual size</>}
               </button>
             </div>
-            <div className={`drawing${actual ? " actual" : ""}`} onClick={click} dangerouslySetInnerHTML={{ __html: data.svg }} />
+            <div className={`drawing${actual ? " actual" : ""}`} data-voice-via="press: each unit in the drawing by its tag (the scan lists them)" onClick={click} dangerouslySetInnerHTML={{ __html: data.svg }} />
           </section>
           <aside className="card pad drawing-side">
             {picked ? (

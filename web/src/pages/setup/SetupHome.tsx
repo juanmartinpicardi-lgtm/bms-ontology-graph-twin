@@ -70,7 +70,7 @@ export function SetupHome() {
             <table className="plain">
               <tbody>
                 {data.buildings.map((b) => (
-                  <tr key={b.slug} style={{ cursor: "pointer" }} onClick={() => nav(`/setup/${b.slug}`)}>
+                  <tr key={b.slug} data-voice-row style={{ cursor: "pointer" }} onClick={() => nav(`/setup/${b.slug}`)}>
                     <td><div className="row"><FileStack size={15} className="mute" /><b>{b.name}</b></div></td>
                     <td className="small mute">changed {fmtWhen(b.updated)}</td>
                     <td style={{ textAlign: "right" }}>

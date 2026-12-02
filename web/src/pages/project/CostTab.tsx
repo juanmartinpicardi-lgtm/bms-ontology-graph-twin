@@ -120,7 +120,7 @@ function Calls({ building }: { building: string }) {
             <thead><tr><th>When</th><th>Step</th><th>Job</th><th>Model</th><th className="num">Tokens in / out</th><th className="num">Time</th><th className="num">Cost</th></tr></thead>
             <tbody>
               {rows.slice(0, 500).map((c) => (
-                <tr key={c.id} className={`click${open === c.id ? " on" : ""}`} onClick={() => setOpen(open === c.id ? null : c.id)} title={c.ok ? `Call ${c.id}: open what it was asked and answered` : `Failed: ${c.error ?? "invalid output"}`}>
+                <tr key={c.id} data-voice-row className={`click${open === c.id ? " on" : ""}`} onClick={() => setOpen(open === c.id ? null : c.id)} title={c.ok ? `Call ${c.id}: open what it was asked and answered` : `Failed: ${c.error ?? "invalid output"}`}>
                   <td className="small mute">{c.at.slice(5, 16).replace("T", " ")}</td>
                   <td className="small">{c.step_label}</td>
                   <td className="small">{!c.ok && <CircleAlert size={12} className="bad" style={{ marginRight: 4, verticalAlign: -2 }} />}{c.job}</td>

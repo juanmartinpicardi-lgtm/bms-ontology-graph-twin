@@ -85,6 +85,14 @@ which keeps its document alive, so it shows as it was left, with no reload. Brow
 frame each time, as before. Waiting frames carry `data-parked` and never count as the view on screen for the agent.
 `window.pmViewerPool.parked()` lists them.
 
+**Voice parity** (Dec 2026, `voice-and-actions.md`). Every control a viewer shows is also reachable by name: the
+dock's generic layer (`web/src/dock/screen.ts`) scans the shell's viewer toolbar and the same-origin viewer frames
+(the twin's toolbar, its type filter, the drawing's units) for buttons, fields and choices, and `press` / `fill_form`
+click or set them as a person would. The commands above stay the fast path the agent prefers (`set_view`, `focus`,
+`select`, `highlight`); the generic layer covers what has no command. The view state the agent sees each turn
+(`[screen]` note, `view`) is this channel's `state`. "Explode the AHU" when there are several now asks which one
+before opening a viewer (the resolver's `ambiguous` flag); a named unit ("AHU 2") opens as before, warm when parked.
+
 ## Digital twin (D4)
 
 The twin uses the same channel, receipts and `undo` (50 steps), with its own commands:

@@ -275,7 +275,7 @@ function ScenarioPlayer({ project, query, s, run }: { project: string; query: st
           </div>
           <ol className="v3d-steps">
             {pb.steps.map((st, i) => (
-              <li key={st.id} className={i === live.step ? "on" : ""} onClick={() => run("seek", { step: i })} title={st.cites.map((c) => c.text).join("\n")}>
+              <li key={st.id} role="button" aria-pressed={i === live.step} className={i === live.step ? "on" : ""} onClick={() => run("seek", { step: i })} title={st.cites.map((c) => c.text).join("\n")}>
                 <span className={`dot ${st.status === "pass" ? "good" : "bad"}`} />
                 <span>{st.text}</span>
                 {i === live.step && st.observed && <small className="mute">{st.observed}</small>}

@@ -25,7 +25,7 @@ export function Palette({ project }: { project: string | null }) {
     nav(to);
   };
   return (
-    <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
+    <div className="scrim" data-voice-via="press key Escape: closes the search" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
       <Command className="palette" label="Go to" loop>
         <Command.Input autoFocus placeholder="Where to? Or ask the agent…" />
         <Command.List>

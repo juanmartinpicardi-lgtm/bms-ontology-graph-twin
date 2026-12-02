@@ -124,7 +124,7 @@ export function Tree() {
               onClick={() => select(r.item.id)}
               onDoubleClick={() => r.hasKids && toggle(r.item.id)}
             >
-              <span className="twisty" onClick={(e) => { e.stopPropagation(); r.hasKids && toggle(r.item.id); }}>
+              <span className="twisty" role={r.hasKids ? "button" : undefined} aria-label={r.hasKids ? `${open.has(r.item.id) ? "Collapse" : "Expand"} ${r.item.label}` : undefined} data-voice-via={r.hasKids ? undefined : "not a control: a leaf has nothing to open"} onClick={(e) => { e.stopPropagation(); r.hasKids && toggle(r.item.id); }}>
                 {r.hasKids && <ChevronRight size={13} style={{ transform: open.has(r.item.id) || q ? "rotate(90deg)" : "none" }} />}
               </span>
               {r.item.kind === "point" ? <Thermometer size={13} className="mute" /> : <Box size={13} className="mute" />}

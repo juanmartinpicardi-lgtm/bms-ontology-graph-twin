@@ -572,7 +572,7 @@ function Questions({ slug, step, base, refresh, onPick, first }: { slug: string;
       </div>
       <SaveAsRule asks={rule.asks} onDone={rule.done} />
       {spots > 0 && <div className="xs mute"><Target size={12} /> {spots} are spot checks: facts the reader was sure of, asked blind to measure it. Its answer shows after yours.</div>}
-      {said && <div className="note accent"><Target size={15} /><span className="grow">{said}</span><button className="btn icon ghost sm" onClick={() => setSaid(null)}><X size={14} /></button></div>}
+      {said && <div className="note accent"><Target size={15} /><span className="grow">{said}</span><button className="btn icon ghost sm" onClick={() => setSaid(null)} title="Dismiss"><X size={14} /></button></div>}
       {!qs.length && <div className="note good"><Check size={15} /> {data.answered.length} answered.</div>}
       {qs.slice(pg * PER, (pg + 1) * PER).map((f) => <QuestionCard key={f.id} f={f} go={go} busy={answer.isPending} onPick={onPick} on={f.id === first} />)}
       {qs.length > PER && (
@@ -625,7 +625,7 @@ function QuestionCard({ f, go, busy, onPick, on }: { f: Fact; go: (f: Fact, body
             </>
           ) : ask.options.length > 5 ? (
             <>
-              <select className="input" style={{ width: 300 }} value={choice} onChange={(e) => setChoice(e.target.value === "" ? "" : Number(e.target.value))}>
+              <select className="input" aria-label="Answer" style={{ width: 300 }} value={choice} onChange={(e) => setChoice(e.target.value === "" ? "" : Number(e.target.value))}>
                 <option value="">Pick from the list</option>
                 {ask.options.map((o, i) => <option key={i} value={i}>{o.label}</option>)}
               </select>
@@ -695,7 +695,7 @@ function Facts({ slug, step, base, onPick, sel }: { slug: string; step: string; 
           <thead><tr><th>Fact</th><th>Kind</th><th>Where</th><th>How</th><th>Sure</th><th>Status</th></tr></thead>
           <tbody>
             {rows.slice(0, 600).map((f) => (
-              <tr key={f.id} className={`click${f.id === sel ? " on" : ""}`} onClick={() => onPick(f.id)}>
+              <tr key={f.id} data-voice-row className={`click${f.id === sel ? " on" : ""}`} onClick={() => onPick(f.id)}>
                 <td style={{ maxWidth: 320 }}><div className="ellipsis">{f.label}</div>{f.rules && <UsedRules refs={f.rules} compact />}</td>
                 <td className="small mute">{KIND_NAME[f.kind] ?? f.kind}</td>
                 <td className="small mute">{where(f)}</td>

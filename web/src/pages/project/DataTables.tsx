@@ -9,6 +9,7 @@ import { AllCommunityModule, ModuleRegistry, type ColDef } from "ag-grid-communi
 import { Download, Search } from "lucide-react";
 import { enc, get, pp } from "../../api/client";
 import { gridTheme } from "../../styles/grid";
+import { registerGrid } from "../../dock/screen";
 import { usePublishScreen } from "../../state";
 import { Confidence, ErrorNote, Loading, Method, StatusBadge } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
@@ -81,6 +82,8 @@ export function DataTables() {
             quickFilterText={q}
             animateRows={false}
             enableCellTextSelection
+            onGridReady={(e) => registerGrid(name, e.api)}
+            onGridPreDestroyed={() => registerGrid(name, null)}
             onModelUpdated={(e) => setShown(e.api.getDisplayedRowCount())}
             onRowDoubleClicked={(e) => {
               const id = (e.data?.id ?? e.data?.src) as string | undefined;

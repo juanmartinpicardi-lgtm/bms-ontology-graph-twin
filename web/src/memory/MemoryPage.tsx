@@ -113,10 +113,10 @@ function Teach({ project, scopes }: { project?: string; scopes?: string[] }) {
     <form className="row wrap card pad" style={{ gap: 8, marginBottom: 16 }} onSubmit={(e) => { e.preventDefault(); text.trim() && teach.mutate(); }}>
       <b className="small">Teach</b>
       <input className="input grow" style={{ minWidth: 260 }} placeholder="Remember that…" value={text} onChange={(e) => setText(e.target.value)} />
-      <select className="input" style={{ width: "auto" }} value={kind} onChange={(e) => setKind(e.target.value)}>
+      <select className="input" aria-label="Kind" style={{ width: "auto" }} value={kind} onChange={(e) => setKind(e.target.value)}>
         {["fact", "preference", "principle", "warning"].map((k) => <option key={k}>{k}</option>)}
       </select>
-      <select className="input" style={{ width: "auto" }} value={scope} onChange={(e) => setScope(e.target.value)}>
+      <select className="input" aria-label="Where it applies" style={{ width: "auto" }} value={scope} onChange={(e) => setScope(e.target.value)}>
         {options.map((s) => <option key={s} value={s}>{scopeLabel(s)}</option>)}
       </select>
       <button className="btn primary sm" disabled={!text.trim() || teach.isPending}>Remember</button>

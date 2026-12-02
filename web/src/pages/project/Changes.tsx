@@ -153,7 +153,7 @@ function UploadCard({ page, busy, disabled, onFile, onTest }: {
       </div>
       <div className="col" style={{ gap: 10, padding: "12px 16px" }}>
         <div className="row wrap" style={{ gap: 8 }}>
-          <select className="input" style={{ height: 30, width: 220 }} value={step} onChange={(e) => setStep(e.target.value)} disabled={disabled}>
+          <select className="input" aria-label="Step" style={{ height: 30, width: 220 }} value={step} onChange={(e) => setStep(e.target.value)} disabled={disabled}>
             {page.steps.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
           </select>
           <span className="small mute grow">
