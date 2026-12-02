@@ -28,6 +28,7 @@ loses nothing.
 from __future__ import annotations
 
 import os
+import time
 import threading
 from collections import Counter
 
@@ -174,11 +175,13 @@ def reset(slug: str, user: User = Depends(current_user)) -> dict:
 
 @router.get("/{slug}/locate")
 def locate(slug: str, q: str) -> dict:
-    from ..locate import LocateError, get_geocoder, location_dict
-    _open(slug)
+    from ..locate import LocateError, get_geocoder, location_dict, search_broadening
+    it = _open(slug)
     g = get_geocoder(os.environ.get("GOOGLE_MAPS_API_KEY") or None)
     try:
-        return {"provider": g.name, "places": [location_dict(x) for x in g.search(q)]}
+        places, used = search_broadening(g, q, it.name)
+        return {"provider": g.name, "places": [location_dict(x) for x in places], "query": used,
+                "broader": used != q}
     except LocateError as e:
         raise HTTPException(502, str(e)) from e
 
@@ -434,9 +437,13 @@ def _after_publish(request: Request, s: Store, project: str, stage=None) -> None
         from ..outputs import state as ost
         from .deps import knowledge_model
 
+        t0 = time.perf_counter()
+
         def say(n, of, o, state, error):
-            if state == "building":
-                said["progress"](f"{n} of {of}: {o.title}")
+            if state == "building":  # n is the one starting now: n - 1 are built
+                spent = time.perf_counter() - t0
+                said["progress"](f"{n} of {of}: {o.title}", done=n - 1, of=of,
+                                 left=round(spent / (n - 1) * (of - n + 1)) if n > 1 else None)
         with request.app.state.lock:
             done = ost.rebuild_stale(s, project, knowledge_model(), by="guided setup", include_unbuilt=True,
                                      progress=say)

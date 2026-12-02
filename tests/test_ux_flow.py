@@ -69,3 +69,77 @@ def test_the_setup_list_says_how_far_each_building_got(tmp_path, monkeypatch):
     got = {b["slug"]: b for b in api.index()["buildings"]}
     assert got[a.slug]["steps_read"] == 1 and got[a.slug]["steps_total"] == 5 and got[a.slug]["example"] == "msu_mbb"
     assert len(got) == 2 and not any(b["published"] for b in got.values())
+
+
+class _Geocoder:
+    """Knows only the town: the exact address finds nothing, as MSU's did (F9)."""
+    name = "openstreetmap"
+
+    def __init__(self):
+        self.asked = []
+
+    def search(self, q):
+        from projectmodel.locate import Location
+        self.asked.append(q)
+        return [Location(q, 45.7, -111.0, "openstreetmap", "x", {}, "university", q)] if q.startswith("Montana") else []
+
+
+def test_an_address_that_finds_nothing_falls_back_to_a_broader_search():
+    from projectmodel.locate import search_broadening
+    g = _Geocoder()
+    q = "Molecular Bioscience Building, Montana State University, Bozeman, MT 59717, USA"
+    places, used = search_broadening(g, q, "MSU Molecular Bioscience Building")
+    assert used == "Montana State University, Bozeman, MT 59717, USA" and len(places) == 1
+    assert g.asked == [q, "MSU Molecular Bioscience Building, Bozeman, MT 59717, USA", used]
+    # a town is always left: never just a state or a country
+    places, used = search_broadening(_Geocoder(), "Main St 1, Nowhere, ZZ 00000, USA")
+    assert places == [] and used == "Main St 1, Nowhere, ZZ 00000, USA"
+
+
+def test_plan_pages_are_asked_together_after_the_first_and_say_how_far_they_are(tmp_path, monkeypatch):
+    """S10: the plan reader asked one page after another (2.5 min for Troop D). Now the first page alone, then the
+    rest at once; and D4: each page answered is reported, so the step can show a bar and the time left."""
+    import threading
+    import time
+    from pathlib import Path
+
+    from projectmodel.db.store import Store
+    from projectmodel.intake import pdfdoc, plan_ai
+    from projectmodel.intake.steps import page_progress
+
+    plans = Path(__file__).resolve().parents[1] / "test_packages/troop_d/1_floor_plans.pdf"
+    pages = [p for p in range(pdfdoc.page_count(plans))][:4]
+    spans = []
+
+    def ask_page(values, img, router, store, project, model=None):
+        t = time.perf_counter()
+        time.sleep(0.4)
+        spans.append((t, time.perf_counter(), threading.get_ident()))
+        return {"output": {"kind": "floor_plan", "views": [], "rooms": [], "placements": []}, "model": "m",
+                "cost_usd": 0.0, "calls": [{}]}
+
+    monkeypatch.setattr(plan_ai, "ask_page", ask_page)
+    monkeypatch.setattr(plan_ai, "checked", lambda a, pc: {"kind": "floor_plan", "floors": [], "rooms": [],
+                                                           "placements": []})
+    seen = []
+    out = plan_ai.read_pages(plans, "1_floor_plans.pdf", pages, router=None, store=Store(tmp_path / "kg.sqlite"),
+                             project="t", cache={}, log=lambda m: None, progress=lambda d, of: seen.append((d, of)))
+    asked = [r for r in out if r["answer"]]
+    assert [r["page"] for r in out] == pages  # in page order, whatever order they were answered in
+    spans.sort()
+    first, rest = spans[0], spans[1:]
+    assert len(rest) >= 2 and all(s >= first[1] for s, _, _ in rest)  # the first page asked on its own
+    assert max(e for _, e, _ in rest) - min(s for s, _, _ in rest) < 0.4 * len(rest)  # the rest together
+    assert len({t for _, _, t in rest}) > 1
+    assert seen[0] == (0, len(asked)) and seen[-1] == (len(asked), len(asked))
+    assert [d for d, _ in seen] == sorted(d for d, _ in seen)
+    assert not any(k.startswith("_") for r in out for k in r)
+
+    said = {}
+    said["progress"] = lambda text, **far: said.update(text=text, **{k: v for k, v in far.items() if v is not None})
+    on = page_progress(said, batch=6)
+    on(0, 6)
+    assert said["text"] == "Reading page 1 of 6 first, then the other 5 together" and "left" not in said
+    time.sleep(0.05)
+    on(1, 6)
+    assert said["text"] == "Page 1 of 6 read" and said["done"] == 1 and said["of"] == 6 and said["left"] >= 0

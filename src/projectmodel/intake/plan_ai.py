@@ -29,6 +29,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
 import time
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -45,6 +46,7 @@ ROOT = Path(__file__).resolve().parents[3]
 DB = ROOT / "data/kg.sqlite"
 JOB = "plan_meaning"
 AI_CAP = 0.85  # below AUTO_ACCEPT: a model's reading of a plan is a proposal
+BATCH = 6  # pages asked at once (the submittal step asks 8 at a time)
 MAX_PAGES = 12  # model calls per file; the rest of a whole drawing set keeps the rules' reading and says so
 MAX_ROOM_CANDS = 220
 MAX_TAG_CANDS = 160
@@ -403,11 +405,19 @@ def pick_pages(path: Path, rule_pages: set[int], log) -> list[int]:
 
 
 def read_pages(path: Path, file_name: str, page_list: list[int], *, router, store, project: str, cache: dict,
-               model: str | None = None, log=print, overlay: bool = True) -> list[dict]:
-    """Ask the job about each page. Returns [{page, cands, answer, checked}] (answer has `error` when it failed)."""
-    out = []
+               model: str | None = None, log=print, overlay: bool = True, batch: int = BATCH,
+               progress=None) -> list[dict]:
+    """Ask the job about each page. Returns [{page, cands, answer, checked}] (answer has `error` when it failed).
+
+    The pages are prepared one after another (the PDF is read on this thread), then asked `batch` at a time, the first
+    alone so the router learns which models answer (ux-review S10: one page after another took 2.5 min for Troop D).
+    `progress(done, total)` is called as each page is answered."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
     from ..ai.prompts import load_prompt
     ref = load_prompt(JOB).ref
+    out: list[dict] = []
+    todo: list[dict] = []
     for page in page_list:
         ws = pdfdoc.words(path, page)
         pc = candidates(ws, page, pdfdoc.page_size(path, page))
@@ -417,19 +427,62 @@ def read_pages(path: Path, file_name: str, page_list: list[int], *, router, stor
         values = prompt_values(pc, file_name)
         img = page_image(path, pc, overlay)
         key = request_key(values, img, ref) + (f":{model}" if model else "")
-        a = cache.get(key)
-        cached = a is not None
-        if a is None:
-            a = ask_page(values, img, router, store, project, model)
-            if not a.get("error"):
-                cache[key] = a
-        a = dict(a, cached=cached)
-        ch = checked(a, pc) if not a.get("error") else None
-        out.append({"page": page, "cands": pc, "answer": a, "checked": ch})
+        r = {"page": page, "cands": pc, "answer": cache.get(key), "checked": None, "_key": key, "_values": values,
+             "_img": img}
+        out.append(r)
+        todo.append(r)
+    asking = [r for r in todo if r["answer"] is None]
+    total, done = len(todo), len(todo) - len(asking)
+    if progress and total:
+        progress(done, total)
+    local = threading.local()
+
+    def ask(r: dict) -> dict:
+        st = store
+        if store is not None and getattr(store, "path", ":memory:") != ":memory:":  # one SQLite connection per thread
+            if not hasattr(local, "store"):
+                from projectmodel.db.store import Store
+                local.store = Store(store.path)
+            st = local.store
+        return ask_page(r["_values"], r["_img"], router, st, project, model)
+
+    def answered(r: dict, a: dict) -> None:
+        nonlocal done
+        r["answer"] = a
+        if not a.get("error"):
+            cache[r["_key"]] = a
+        done += 1
+        if progress:
+            progress(done, total)
+
+    first, rest = asking[:1], asking[1:]
+    for r in first:
+        answered(r, ask(r))
+    if store is None or getattr(store, "path", ":memory:") == ":memory:" or batch <= 1:
+        for r in rest:
+            answered(r, ask(r))
+    elif rest:
+        from ..ai.providers import ModelUnavailable
+        with ThreadPoolExecutor(max_workers=batch) as pool:
+            futures = {pool.submit(ask, r): r for r in rest}
+            try:
+                for fut in as_completed(futures):
+                    answered(futures[fut], fut.result())
+            except ModelUnavailable:
+                for fut in futures:
+                    fut.cancel()
+                raise
+    asked = {id(r) for r in asking}
+    for r in todo:
+        pc, cached = r["cands"], id(r) not in asked
+        a = r["answer"] = dict(r["answer"], cached=cached)
+        r["checked"] = ch = checked(a, pc) if not a.get("error") else None
+        for k in ("_key", "_values", "_img"):
+            r.pop(k)
         if a.get("error"):
-            log(f"AI plan reader, page {page + 1}: {a['error'][:200]}")
+            log(f"AI plan reader, page {r['page'] + 1}: {a['error'][:200]}")
         else:
-            log(f"AI plan reader, page {page + 1} ({pc.sheet or 'no sheet number'}): {ch['kind']}, "
+            log(f"AI plan reader, page {r['page'] + 1} ({pc.sheet or 'no sheet number'}): {ch['kind']}, "
                 f"floors {', '.join(ch['floors']) or '-'}, {plural(len(ch['rooms']), 'room')}, "
                 f"{plural(len(ch['placements']), 'placement')} ({a.get('model')}, ${a.get('cost_usd', 0):.4f}{', saved answer' if cached else ''})")
     return out
@@ -623,8 +676,9 @@ def _ask(d: dict, p: dict, cal: float) -> dict:
 
 
 def refine(path: Path, file_name: str, facts: list[dict], log, *, project: str, cache: dict | None = None,
-           router=None, store=None, model: str | None = None, max_pages: int | None = None) -> dict:
-    """The plans step's AI pass over one file: pick pages, ask, check, merge into `facts` (in place)."""
+           router=None, store=None, model: str | None = None, max_pages: int | None = None, progress=None) -> dict:
+    """The plans step's AI pass over one file: pick pages, ask, check, merge into `facts` (in place). `progress(done,
+    of)` hears each page answered."""
     from ..ai.calls import default_router
     from ..ai.providers import ModelUnavailable
 
@@ -650,7 +704,7 @@ def refine(path: Path, file_name: str, facts: list[dict], log, *, project: str, 
     t0 = time.perf_counter()
     try:
         results = read_pages(path, file_name, page_list, router=router, store=store, project=project, cache=cache,
-                             model=model, log=log)
+                             model=model, log=log, progress=progress)
     except ModelUnavailable as e:
         summary["off"] = str(e)
         log(f"AI plan reader stopped ({e}); the plans keep the rules' reading.")

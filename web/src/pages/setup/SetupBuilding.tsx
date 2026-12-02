@@ -58,6 +58,7 @@ export function SetupBuilding() {
   const [preview, setPreview] = useState<Place | null>(null); // a place picked in step 0, before it is saved
 
   const current = step ?? (b ? (!b.location ? "locate" : b.steps.find((s) => !s.done)?.id ?? "review") : "locate");
+  useEffect(() => setView(null), [current]); // a new step: the side shows what that step builds (F11)
   const stepTitle = current === "locate" ? "Where it is" : current === "knowledge" ? "What people know" : current === "review" ? "Review and finish" : b?.steps.find((s) => s.id === current)?.title ?? current;
   usePublishScreen({ page: "Add_building", title: b ? `Add a building · ${b.name}` : "Add a building", setup_step: { kind: "setup_step", id: current, label: stepTitle } });
   const { data: all } = useQuery({ queryKey: ["facts", slug, "all", b?.updated], enabled: !!b, queryFn: () => get<{ facts: Fact[] }>(`${base}/facts`) });
@@ -129,7 +130,8 @@ export function SetupBuilding() {
         {current === "locate" && <Locate b={b} base={base} onPreview={(p) => { setPreview(p); setView("site"); }} onDone={(x) => { set(x); setPreview(null); nav(`/setup/${slug}/${x.steps[0].id}`); }} />}
         {doc && <DocStep key={doc.id} b={b} s={doc} base={base} slug={slug} set={set} refresh={refresh} sel={selFact}
           work={work} setWork={setWork} onPick={(id) => setSel(id, { work: "doc" })}
-          toReview={() => { setView("review"); if (mode === "hidden") putMode("side"); }} />}
+          toReview={() => { setView("review"); if (mode === "hidden") putMode("side"); }}
+          showBuilt={() => { setView(null); if (mode === "hidden") putMode("side"); }} />}
         {current === "knowledge" && <KnowledgeStep slug={slug} goStep={go} />}
         {current === "review" && <Finish b={b} base={base} slug={slug} set={set} onPick={(id) => setSel(id, { work: "doc" })} sel={selFact} />}
       </div>
@@ -198,7 +200,10 @@ function Built({ b, slug, base, step, view, setView, sel, selFact, facts, setSel
     ...(seqs ? [["seq", "Sequences", seqs] as [View, string, number]] : []),
     ["review", "Review", b.review.open_questions],
   ];
-  const v: View = view && tabs.some((t) => t[0] === view) ? view : loc && step === "locate" ? "site" : "graph";
+  // the side follows the step (F11): the map while locating, the floors while plans are read, the sequences beside
+  // the sequences, and the graph for the rest, until a tab is picked by hand
+  const follow: View = step === "locate" && loc ? "site" : step === "plans" ? "twin" : step === "sequences" && seqs ? "seq" : "graph";
+  const v: View = view && tabs.some((t) => t[0] === view) ? view : follow;
   const stamp = b.updated;
   const { data: twinData } = useQuery({ queryKey: ["setup-view", slug, "twin", stamp, theme], enabled: v === "twin", queryFn: () => get(`${base}/views/twin/data?theme=${theme}`) });
   const twinMsg = useMemo(() => (twinData ? { ...(twinData as object), selected: sel } : undefined), [twinData, sel]);
@@ -329,8 +334,19 @@ function Locate({ b, base, onDone, onPreview }: { b: Building; base: string; onD
   const [places, setPlaces] = useState<Place[] | null>(null);
   const [pick, setPickRaw] = useState<Place | null>(b.location ?? null);
   const setPick = (p: Place | null) => { setPickRaw(p); onPreview(p && p.address !== b.location?.address ? p : null); };
-  const find = useMutation({ mutationFn: () => get<{ provider: string; places: Place[] }>(`${base}/locate?q=${enc(q)}`), onSuccess: (r) => { setPlaces(r.places); r.places[0] && setPick(r.places[0]); } });
+  const [broader, setBroader] = useState("");
+  const find = useMutation({
+    mutationFn: () => get<{ provider: string; places: Place[]; query: string; broader: boolean }>(`${base}/locate?q=${enc(q)}`),
+    onSuccess: (r) => { setPlaces(r.places); setBroader(r.broader ? r.query : ""); r.places[0] && setPick(r.places[0]); },
+  });
   const save = useMutation({ mutationFn: (p: Place) => send<Building>("POST", `${base}/location`, { location: p }), onSuccess: onDone });
+  // the address is filled in: look it up straight away, so the one click left is the confirm (F10)
+  const searched = useRef(false);
+  useEffect(() => {
+    if (searched.current || b.location || !q.trim()) return;
+    searched.current = true;
+    find.mutate();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="col" style={{ gap: 14 }}>
       <div><h3 style={{ margin: 0 }}>Where is the building?</h3><p className="mute small" style={{ margin: "4px 0 0" }}>The address places it on the map (beside, under Site), and names the project. Search by address or by the building's name.</p></div>
@@ -339,7 +355,8 @@ function Locate({ b, base, onDone, onPreview }: { b: Building; base: string; onD
         <button className="btn" disabled={find.isPending}>{find.isPending ? <Spinner size={14} /> : "Find"}</button>
       </form>
       {find.error && <ErrorNote error={find.error} />}
-      {places && !places.length && <div className="note">No place found. Try the street address.</div>}
+      {places && !places.length && <div className="note">No place found, even for the town. Try the street address.</div>}
+      {broader && places && places.length > 0 && <div className="small mute">Nothing at that exact address, so these are places for <b>{broader}</b>. Pick the closest one.</div>}
       {places && places.length > 0 && (
         <div className="card">
           {places.slice(0, 6).map((p, i) => (
@@ -363,9 +380,10 @@ function Locate({ b, base, onDone, onPreview }: { b: Building; base: string; onD
 
 type Work = "doc" | "built" | "log";
 
-function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, toReview }: {
+function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, toReview, showBuilt }: {
   b: Building; s: SetupStep; base: string; slug: string; set: (b: Building) => void; refresh: () => void;
   sel: Fact | null; work: Work | null; setWork: (w: Work) => void; onPick: (id: string) => void; toReview: () => void;
+  showBuilt: () => void;
 }) {
   const { toast } = useApp();
   const qc = useQueryClient();
@@ -391,8 +409,12 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
       const r = await stream<{ facts: number; building: Building }>(`${sb}/read`, {}, (ev, d) => { if (ev === "log") setLog((l) => [...(l ?? []), d.line]); else run.on(ev, d); });
       set(r.building);
       refresh();
-      toast(`${s.title}: ${r.facts.toLocaleString()} facts read.`);
+      // land on the result (D4): the document with what was read marked on it, and beside it what the step built
+      const asks = r.building.steps.find((x) => x.id === s.id)?.questions ?? 0;
+      toast(`${s.title}: ${r.facts.toLocaleString()} facts read.${asks ? ` ${asks} question${asks > 1 ? "s" : ""} for you.` : ""}`,
+        asks ? { label: "See the questions", run: toReview } : undefined);
       setWork("doc");
+      showBuilt();
     } catch (e) {
       toast(`Reading failed: ${(e as Error).message}`);
     } finally {
