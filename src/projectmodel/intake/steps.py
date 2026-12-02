@@ -80,6 +80,8 @@ class Stages:
         by = job_model(job) if job else "rules"
         self.emit(id=sid, title=title, by=by, job=job, detail=detail, state="running")
         said = {"detail": detail}  # a stage may say what it found when it ends: said["detail"] = "12 drawings"
+        # ...and how far it is while it runs: said["progress"]("3 of 12: Point schedule")
+        said["progress"] = lambda d: self.emit(id=sid, title=title, by=by, job=job, detail=d, state="running")
         try:
             yield said
         except Exception as e:

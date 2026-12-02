@@ -3,6 +3,7 @@
 // below it with their live status. The animation is driven by those stages, never by a timer: the server first
 // sends the whole plan (`plan`, api/setup.py FINISH_STAGES), then each stage as it starts and ends, with its time,
 // what it found, and the model calls it made (Stages.tsx).
+import { Link } from "react-router";
 import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Check, Circle, CircleAlert, Cpu, Sparkles, X } from "lucide-react";
@@ -147,6 +148,7 @@ export function FinishShow({ name, plan, stages, live, failed, project, onOpen, 
         </ol>
         <div className="fin-foot">
           {ok && <button className="btn primary" onClick={onOpen}>Open the project <ArrowRight size={14} /></button>}
+          {ok && project && <Link className="btn" to={`/p/${project}/outputs`}>See the deliverables</Link>}
           {failed && <span className="small">Nothing was half written: the graph is written in one transaction.</span>}
           {!live && !ok && <button className="btn" onClick={onClose}>Close</button>}
           {live && <span className="xs mute">Each step is the real work, as it runs.</span>}

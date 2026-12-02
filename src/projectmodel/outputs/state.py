@@ -386,19 +386,26 @@ def cards(store: Store, project: str, km: KnowledgeModel) -> dict:
 
 
 def rebuild_stale(store: Store, project: str, km: KnowledgeModel, by: str = "", include_unbuilt: bool = False,
-                  blobs=None) -> dict:
-    """Rebuild every stale output (and the never-built ones with include_unbuilt). Returns {built, failed}."""
+                  blobs=None, progress=None) -> dict:
+    """Rebuild every stale output (and the never-built ones with include_unbuilt). Returns {built, failed}.
+    `progress(n, of, output, state, error)` hears each one start (state "building") and end ("built" or "failed"),
+    so a long rebuild says how far it is (ux-review S11)."""
     built, failed = [], {}
     cache: dict = {}
     ctx = context(store, project, km)
-    for o in outputs():
-        c = card(store, project, o, km, cache, ctx)
-        if c["status"] == "stale" or (include_unbuilt and c["status"] in ("not_built", "failed")):
-            try:
-                build(store, project, o.id, km, by=by, blobs=blobs)
-                built.append(o.id)
-            except Exception as e:  # noqa: BLE001 - one output failing does not stop the others
-                failed[o.id] = f"{type(e).__name__}: {e}"
+    say = progress or (lambda *a: None)
+    todo = [o for o in outputs()
+            if (c := card(store, project, o, km, cache, ctx))["status"] == "stale"
+            or (include_unbuilt and c["status"] in ("not_built", "failed"))]
+    for n, o in enumerate(todo, 1):
+        say(n, len(todo), o, "building", None)
+        try:
+            build(store, project, o.id, km, by=by, blobs=blobs)
+            built.append(o.id)
+            say(n, len(todo), o, "built", None)
+        except Exception as e:  # noqa: BLE001 - one output failing does not stop the others
+            failed[o.id] = f"{type(e).__name__}: {e}"
+            say(n, len(todo), o, "failed", failed[o.id])
     return {"built": built, "failed": failed}
 
 

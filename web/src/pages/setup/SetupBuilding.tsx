@@ -738,7 +738,7 @@ function Finish({ b, base, slug, set, onPick, sel }: { b: Building; base: string
     try {
       const r = await stream<{ project: string; building: Building }>(`${base}/finish/stream`, {}, run.on);
       set(r.building);
-      ["projects", "project", "tree", "review", "documents", "cost"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+      ["projects", "project", "tree", "review", "documents", "cost", "outputs", "iolist"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
       toast(b.published ? `${b.name}: published again as revision ${r.building.published?.revision ?? ""}.` : `${b.name} is a project now.`);
       setMade(r.project);
     } catch (e) {
@@ -753,7 +753,7 @@ function Finish({ b, base, slug, set, onPick, sel }: { b: Building; base: string
   const { data: cost } = useBuildingCost(slug); // D1: the setup's model cost so far
   return (
     <div className="col" style={{ gap: 16 }}>
-      <div><h3 style={{ margin: 0 }}>Review and finish</h3><p className="mute small" style={{ margin: "4px 0 0" }}>Finishing turns what was read into the building's knowledge graph. Open questions stay in Review, and you can read more documents later.</p></div>
+      <div><h3 style={{ margin: 0 }}>Review and finish</h3><p className="mute small" style={{ margin: "4px 0 0" }}>Finishing turns what was read into the building's knowledge graph, then builds its point schedule and every deliverable. Open questions stay in Review, and you can read more documents later.</p></div>
       <div className="kpis">
         <div className="kpi"><small>Steps read</small><b className="num">{read} of {b.steps.length}</b></div>
         <div className="kpi"><small>Facts</small><b className="num">{r.facts.toLocaleString()}</b></div>

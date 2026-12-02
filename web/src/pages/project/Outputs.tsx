@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle, CheckCircle2, Clock, Download, FileOutput, Hammer, PackageOpen, RefreshCw, Ruler, Sparkles,
 } from "lucide-react";
-import { enc, get, pp, send } from "../../api/client";
+import { enc, get, pp, send, stream } from "../../api/client";
 import type { OutputCard, OutputProfile, OutputsPage, ProfilePreview } from "../../api/types";
 import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner, fmtBytes, fmtWhen } from "../../ui";
@@ -46,8 +46,12 @@ export function Outputs() {
     onError: (e) => { toast(`Could not build: ${(e as Error).message}`); qc.invalidateQueries({ queryKey: key }); },
     onSettled: () => setBuilding(null),
   });
+  // Build all says how far it is, output by output (ux-review S11): it was one silent wait of about 20 seconds.
+  const [prog, setProg] = useState<{ n: number; of: number; title: string } | null>(null);
   const rebuild = useMutation({
-    mutationFn: (stale_only: boolean) => send<OutputsPage & { built: string[]; failed: Record<string, string> }>("POST", `${base}/rebuild`, { stale_only }),
+    mutationFn: (stale_only: boolean) => stream<OutputsPage & { built: string[]; failed: Record<string, string> }>(`${base}/rebuild/stream`, { stale_only },
+      (ev, d) => { if (ev === "file" && d.state === "building") setProg({ n: d.n, of: d.of, title: d.title }); }),
+    onSettled: () => setProg(null),
     onSuccess: (r) => {
       set(r);
       const failed = Object.keys(r.failed);
@@ -99,6 +103,12 @@ export function Outputs() {
           {rebuild.isPending ? <Spinner size={14} /> : <RefreshCw size={14} />} Rebuild stale{c.stale ? ` (${c.stale})` : ""}
         </button></>}>
 
+      {prog && (
+        <div className="card pad col" style={{ gap: 8, marginBottom: 14 }} role="status">
+          <div className="row small"><Spinner size={14} /> <span>Building {prog.n} of {prog.of}: <b>{prog.title}</b></span></div>
+          <div className="meter"><i style={{ width: `${((prog.n - 1) / prog.of) * 100}%`, background: "var(--accent)" }} /></div>
+        </div>
+      )}
       <div className="kpis card pad" style={{ marginBottom: 14 }}>
         <div className="kpi"><b>{c.fresh}</b><span>up to date</span></div>
         <div className="kpi"><b style={{ color: c.stale ? "var(--warn)" : undefined }}>{c.stale}</b><span>stale after a change</span></div>

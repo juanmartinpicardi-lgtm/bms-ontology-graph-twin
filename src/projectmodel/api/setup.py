@@ -375,7 +375,10 @@ def score(slug: str) -> dict:
 AFTER = (("Binding points to the graphics", "each unit's points on its template's anchors"),
          ("Building the graphics", "the water side, the air side and each floor, drawn from the graph"),
          ("Setting up the 3D render", "the digital twin's levels, rooms and units, and each unit's 3D model"),
-         ("Preparing the agent", "its view of the new graph, so it answers about this building at once"))
+         ("Preparing the agent", "its view of the new graph, so it answers about this building at once"),
+         # Finish ends with what the project ships, not a to-do list (ux-review F6)
+         ("Building the point schedule", "every point each unit needs, from the documents read"),
+         ("Building the deliverables", "every file to ship, in the contractor's format"))
 FINISH_STAGES = (*STAGES, *(t for t, _ in AFTER))
 
 
@@ -389,7 +392,7 @@ def _after_publish(request: Request, s: Store, project: str, stage=None) -> None
     from .graph import equipment_models
     from .graphics import _coverage
     stages = Stages(stage, prefix="after")  # publish's own stages are s1, s2, s3
-    (bind, bind_d), (draw, draw_d), (three, three_d), (agent, agent_d) = AFTER
+    (bind, bind_d), (draw, draw_d), (three, three_d), (agent, agent_d), (sched, sched_d), (deliver, deliver_d) = AFTER
     with stages(bind, detail=bind_d) as said:
         rows = _coverage(request, s, project)[1]
         said["detail"] = (f"{sum(r.bound for r in rows):,} of {sum(r.points for r in rows):,} points on "
@@ -406,6 +409,36 @@ def _after_publish(request: Request, s: Store, project: str, stage=None) -> None
                           f"{len(models['equipment']):,} with a 3D model")
     with stages(agent, detail=agent_d):
         graph_tools(request, s, project)
+    with stages(sched, detail=sched_d) as said:
+        said["detail"] = _schedule(s, project)
+    with stages(deliver, detail=deliver_d) as said:
+        from ..outputs import state as ost
+        from .deps import knowledge_model
+
+        def say(n, of, o, state, error):
+            if state == "building":
+                said["progress"](f"{n} of {of}: {o.title}")
+        with request.app.state.lock:
+            done = ost.rebuild_stale(s, project, knowledge_model(), by="guided setup", include_unbuilt=True,
+                                     progress=say)
+        said["detail"] = (f"{len(done['built'])} built" + (f", {len(done['failed'])} could not be built"
+                                                            if done["failed"] else ""))
+
+
+def _schedule(s: Store, project: str) -> str:
+    """The project's point schedule, as the Point schedule page would build it: as built when the submittal or the
+    BMS export was read (rules only, a couple of seconds), else an estimate from the plans, schedules and sequences
+    (the models vote on what the rules leave). A schedule that can't be built leaves Finish done, and says why."""
+    from ..intake.state import Intake
+    from ..iolist import project as io
+    it = Intake(project.split("/")[0])
+    mode = "as_built" if it.s and (it.done("submittal") or it.done("bms")) else "estimate"
+    try:
+        doc = io.build(project, mode=mode, use_ai=mode == "estimate", store=s)
+    except io.IOListError as e:
+        return f"not built: {e}"
+    rows = len(doc.get("rows", []))
+    return f"{rows:,} points, {'as built' if mode == 'as_built' else 'an estimate'}"
 
 
 def _publish(slug: str, s: Store, user: User, stage=None, request: Request | None = None) -> dict:
