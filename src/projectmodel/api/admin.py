@@ -3,9 +3,13 @@
 Only the admin gets here (admin_user: the custom claim AND the admin address, auth_firebase.is_admin). Every change
 is one line in the access log, and the admin can't disable or remove their own account.
 
+No email is ever sent, by the app or by Firebase. An invite and "New password link" return a set-password link that
+the admin copies and sends by hand. A link works once and expires after Firebase's default of about an hour; the
+admin can make a new one at any time.
+
     GET    /api/admin/users                    the tenant's accounts with their profiles
     POST   /api/admin/users                    {email, name}: invite (@honeywell.com or @buildings.honeywell.com)
-    POST   /api/admin/users/{uid}/resend       a new set-password link (the old one lasts about an hour)
+    POST   /api/admin/users/{uid}/link         a new set-password link (also for a forgotten password)
     POST   /api/admin/users/{uid}/disable      signed out at once, can't sign in
     POST   /api/admin/users/{uid}/enable
     DELETE /api/admin/users/{uid}?confirm=<their email>   remove; the profile stays, marked removed, for the log
@@ -59,17 +63,6 @@ class Invite(BaseModel):
     name: str = ""
 
 
-def _send(email: str) -> tuple[str, bool, str | None]:
-    """The set-password link, and whether Firebase's email went out (Honeywell's filter may still hold it)."""
-    svc = fb.services()
-    link = svc.directory.reset_link(email)
-    try:
-        svc.directory.send_reset_email(email)
-        return link, True, None
-    except Exception as e:  # noqa: BLE001 - the admin still has the link to send by hand
-        return link, False, str(e)[:300]
-
-
 @router.post("/users")
 def invite(b: Invite, request: Request, admin: User = Depends(admin_user)) -> dict:
     email = b.email.strip().lower()
@@ -77,14 +70,14 @@ def invite(b: Invite, request: Request, admin: User = Depends(admin_user)) -> di
         raise HTTPException(400, "Only @honeywell.com and @buildings.honeywell.com addresses can be invited.")
     svc = fb.services()
     if svc.directory.by_email(email):
-        raise HTTPException(409, f"{email} already has an account. Use Resend link if they need a new one.")
+        raise HTTPException(409, f"{email} already has an account. Use New password link if they need a link.")
     name = b.name.strip()[:120] or fb.name_of(email)
     acc = svc.directory.invite(email, name)
     svc.audit.set_profile(acc.uid, {"email": email, "username": name, "role": "user", "status": "invited",
                                     "invitedBy": admin.email, "createdAt": fb.now_utc()})
-    link, emailed, error = _send(email)
+    link = svc.directory.reset_link(email)  # a link only: nothing is emailed
     fb.record("user_invited", admin, request, target=email)
-    return {"user": _row(acc, svc.audit.profile(acc.uid)), "link": link, "emailed": emailed, "emailError": error}
+    return {"user": _row(acc, svc.audit.profile(acc.uid)), "link": link}
 
 
 def _target(uid: str, admin: User, what: str) -> fb.Account:
@@ -96,13 +89,17 @@ def _target(uid: str, admin: User, what: str) -> fb.Account:
     return acc
 
 
-@router.post("/users/{uid}/resend")
-def resend(uid: str, admin: User = Depends(admin_user)) -> dict:
-    acc = fb.services().directory.get(uid)
+@router.post("/users/{uid}/link")
+def password_link(uid: str, request: Request, admin: User = Depends(admin_user)) -> dict:
+    """A fresh set-password link for the admin to copy and send by hand (an invite that expired, a forgotten
+    password). Nothing is emailed."""
+    svc = fb.services()
+    acc = svc.directory.get(uid)
     if acc is None:
         raise HTTPException(404, "No such account.")
-    link, emailed, error = _send(acc.email)
-    return {"link": link, "emailed": emailed, "emailError": error}
+    link = svc.directory.reset_link(acc.email)
+    fb.record("password_link_created", admin, request, target=acc.email)
+    return {"link": link}
 
 
 @router.post("/users/{uid}/disable")

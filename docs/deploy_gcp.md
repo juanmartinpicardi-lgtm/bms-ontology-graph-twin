@@ -106,18 +106,19 @@ It is in the code and switched off: `infra/cloudbuild.yaml` still deploys with `
 - People are invited by the admin (`juan_martin@buildings.honeywell.com`, shown as "Picardi, Juan-Martin"), on the
   **Admin** page. Only `@honeywell.com` and `@buildings.honeywell.com` addresses, matched exactly. No sign-up, no
   Google sign-in, no second step.
-- An invitee gets Firebase's "reset your password" email and chooses a password on Firebase's own page. The admin
-  also sees the link, to send by hand if a mail filter holds the email. The link works once, for about an hour;
-  **Resend link** makes a new one. The email uses the project's default Firebase template; we don't change it, as
-  it is shared with the project's other apps.
-- The login screen has a "Forgot password?" link that sends the same email.
+- **No email is ever sent**, by the app or by Firebase. An invite creates the account and shows the admin a
+  set-password link with a Copy button; the admin sends it by hand. With it the invitee chooses a password on
+  Firebase's own page. A link works once and expires after Firebase's default of about an hour. **New password link**
+  on any row makes a fresh one at any time (an expired invite, a forgotten password) and is logged as
+  `password_link_created`.
+- The login screen has no reset email: it says "Forgot your password? Ask the admin for a new link."
 - The server is the lock. Every `/api` route refuses a request without a valid sign-in, and so do the API docs.
   At sign-in the browser trades Firebase's token for our own cookie: `pm_session`, httpOnly, Secure, SameSite=Lax,
   signed with `PM_SESSION_KEY`, two hours, renewed while the page is open. Each request also checks the account,
   at most a minute old. Disabled, removed or signed-out accounts are refused, and **Disable** takes effect on the
   next request.
 - The admin is decided on the server: the custom claim `admin: true` **and** the admin's address.
-- Each sign-in, page opened, invite, disable, enable and removal is written by the server to the Firestore collection
+- Each sign-in, page opened, invite, new password link, disable, enable and removal is written by the server to the Firestore collection
   `accessLogs`. Profiles live in `users/{uid}`. The Admin page reads both, with filters by person, action and date,
   and a search.
 
@@ -141,8 +142,8 @@ It turns on multi-tenancy, comparing the project-level settings, providers and u
 if they changed). It then makes the tenant, the `projectmodel` database with its rules, and the secret. It grants
 `projectmodel-run` Firebase Authentication Admin, Cloud Datastore User on the `projectmodel` database only, and Secret
 Accessor on the key. Last, it makes the admin account with no password, the admin claim and a profile. At the end it
-prints the admin's set-password link and the values for step 2. Open the link and choose the password; no one else
-ever sees it.
+prints the admin's set-password link (asked for with `returnOobLink`, so no email is sent) and the values for step 2.
+Open the link and choose the password; no one else ever sees it.
 
 **2. The switch-over** (production: run it only with the owner's OK)
 

@@ -40,14 +40,8 @@
   width: 100%;
 }
 .auth-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+  display: grid;
+  gap: 4px;
   border-top: 1px solid var(--line);
   padding-top: 12px;
-}
-.auth-foot .btn.ghost {
-  padding-left: 0;
 }

@@ -21,7 +21,8 @@
 #        Cloud Datastore User, only on database DB  to write the access log and profiles
 #        Secret Accessor, only on pm-session-key
 #   8. makes the admin ADMIN_EMAIL in the tenant, with no password, the display name ADMIN_NAME, the claim admin=true
-#      and a profile in users/{uid}; then prints a set-password link (it works once, for about an hour)
+#      and a profile in users/{uid}; then prints a set-password link (it works once, for about an hour). The link is
+#      asked for with returnOobLink, so no email is sent, now or ever: the app and Firebase never send email
 #
 # It never changes project-level users, providers or settings other than "allow tenants", and never touches the
 # Firestore databases (default), triathlon or the AI Studio one. No password is ever in this script or its output:
@@ -180,7 +181,7 @@ fi
 say "8. The admin ${ADMIN_EMAIL}"
 if [[ $APPLY != 1 ]]; then
   plan "create ${ADMIN_EMAIL} in the tenant (no password), name \"${ADMIN_NAME}\", claim admin=true, profile users/{uid}"
-  plan "print a set-password link"
+  plan "print a set-password link (no email is sent)"
   say "Nothing was changed. Run again with --apply to do the above."
   exit 0
 fi
@@ -197,13 +198,15 @@ api PATCH "https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/
     "role": {"stringValue": "admin"}, "invitedBy": {"stringValue": "infra/setup_firebase.sh"},
     "createdAt": {"timestampValue": "'"${NOW}"'"}, "status": {"stringValue": "invited"}}}' >/dev/null
 echo "  claim admin=true and profile set"
+# returnOobLink: Firebase hands the link back and sends no email
 LINK="$(api POST "${IDT}/v1/projects/${PROJECT_ID}/accounts:sendOobCode" \
   '{"requestType": "PASSWORD_RESET", "email": "'"${ADMIN_EMAIL}"'", "tenantId": "'"${TENANT}"'", "returnOobLink": true}' | j 'd["oobLink"]')"
 API_KEY="$(api GET "${IDT}/admin/v2/projects/${PROJECT_ID}/config" | j 'd.get("client", {}).get("apiKey", "")')"
 
 say "Done"
 cat <<EOF
-  Open this link to choose the admin's password (once, within about an hour; run the script again for a new one):
+  Open this link to choose the admin's password (no email was sent). It works once, within about an hour; run the
+  script again for a new one, or, once signed in, use New password link on the Admin page:
 
     ${LINK}
 

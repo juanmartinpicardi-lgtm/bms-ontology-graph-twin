@@ -17,11 +17,11 @@ type LogRow = {
   id: string; uid: string; email: string; username: string; action: string; pagePath: string | null;
   targetEmail: string | null; userAgent: string; timestamp: string;
 };
-type Sent = { link: string; emailed: boolean; emailError: string | null };
+type Sent = { link: string };
 
 const ACTION_WORDS: Record<string, string> = {
   login: "Signed in", page_view: "Opened a page", user_invited: "Invited", user_disabled: "Disabled",
-  user_enabled: "Enabled", user_removed: "Removed",
+  user_enabled: "Enabled", user_removed: "Removed", password_link_created: "Made a password link",
 };
 const STATUS_BADGE: Record<Person["status"], string> = { active: "good", invited: "warn", disabled: "bad" };
 
@@ -38,16 +38,14 @@ function when(iso: string | null) {
   return `${d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} ${d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`;
 }
 
-/** The set-password link, for the admin to send by hand when Firebase's email is held by a mail filter. */
+/** The set-password link. Nothing is emailed, by the app or by Firebase: the admin copies it and sends it by hand. */
 function LinkNote({ email, sent }: { email: string; sent: Sent }) {
   const { toast } = useApp();
   return (
-    <div className={`note ${sent.emailed ? "good" : "warn"}`} role="status" style={{ display: "grid", gap: 8 }}>
+    <div className="note accent" role="status" style={{ display: "grid", gap: 8 }}>
       <span>
-        {sent.emailed
-          ? <>Firebase emailed {email} a link to set their password. If it doesn't arrive (mail filters), send them this link yourself.</>
-          : <>Firebase's email to {email} didn't go out{sent.emailError ? ` (${sent.emailError})` : ""}. Send them this link yourself.</>}
-        {" "}It works once and for about an hour; Resend link makes a new one.
+        Send this link to {email} yourself (no email goes out). With it they choose their password, then sign in here.
+        It works once and expires in about an hour; New password link makes a fresh one at any time.
       </span>
       <div className="row" style={{ gap: 8 }}>
         <input className="input grow" readOnly value={sent.link} aria-label="Set-password link" onFocus={(e) => e.currentTarget.select()} />
@@ -89,7 +87,7 @@ function Invite({ onSent }: { onSent: (email: string, s: Sent) => void }) {
           {go.isPending ? <Spinner size={14} /> : <UserPlus size={15} />} Invite
         </button>
       </div>
-      <div className="xs mute">Only @honeywell.com and @buildings.honeywell.com addresses. They get an email to set their own password, then sign in here.</div>
+      <div className="xs mute">Only @honeywell.com and @buildings.honeywell.com addresses. You get a link to send them; with it they set their own password.</div>
       {go.error && <ErrorNote error={go.error} />}
     </form>
   );
@@ -102,12 +100,12 @@ function PersonRow({ p, me, onSent }: { p: Person; me: string; onSent: (email: s
   const [typed, setTyped] = useState("");
   const done = (msg: string) => { toast(msg); qc.invalidateQueries({ queryKey: ["admin"] }); };
   const act = useMutation({
-    mutationFn: (what: "disable" | "enable" | "resend" | "remove") => what === "remove"
+    mutationFn: (what: "disable" | "enable" | "link" | "remove") => what === "remove"
       ? send("DELETE", `/api/admin/users/${encodeURIComponent(p.uid)}?confirm=${encodeURIComponent(typed)}`)
       : send<Sent>("POST", `/api/admin/users/${encodeURIComponent(p.uid)}/${what}`),
     onSuccess: (r, what) => {
-      if (what === "resend") onSent(p.email, r as Sent);
-      done({ disable: `${p.email} is disabled and signed out`, enable: `${p.email} can sign in again`, resend: `A new link for ${p.email}`, remove: `${p.email} is removed` }[what]);
+      if (what === "link") onSent(p.email, r as Sent);
+      done({ disable: `${p.email} is disabled and signed out`, enable: `${p.email} can sign in again`, link: `A new password link for ${p.email}, above the table`, remove: `${p.email} is removed` }[what]);
       if (what === "remove") setRemoving(false);
     },
   });
@@ -122,15 +120,17 @@ function PersonRow({ p, me, onSent }: { p: Person; me: string; onSent: (email: s
         <td className="small mute">{p.invitedBy ?? ""}</td>
         <td className="small mute" title={when(p.lastSignIn)}>{p.lastSignIn ? fmtWhen(p.lastSignIn) : "never"}</td>
         <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
-          {self ? <span className="xs mute">your account</span> : (
-            <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
-              {p.status === "invited" && <button className="btn ghost sm" disabled={act.isPending} onClick={() => act.mutate("resend")}>Resend link</button>}
-              {p.status === "disabled"
-                ? <button className="btn good sm" disabled={act.isPending} onClick={() => act.mutate("enable")}>Enable</button>
-                : <button className="btn sm" disabled={act.isPending} onClick={() => act.mutate("disable")}>Disable</button>}
-              <button className="btn danger sm" disabled={act.isPending} onClick={() => { setRemoving((r) => !r); setTyped(""); }}>Remove</button>
-            </div>
-          )}
+          <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
+            <button className="btn ghost sm" disabled={act.isPending} onClick={() => act.mutate("link")}>New password link</button>
+            {self ? <span className="xs mute">your account</span> : (
+              <>
+                {p.status === "disabled"
+                  ? <button className="btn good sm" disabled={act.isPending} onClick={() => act.mutate("enable")}>Enable</button>
+                  : <button className="btn sm" disabled={act.isPending} onClick={() => act.mutate("disable")}>Disable</button>}
+                <button className="btn danger sm" disabled={act.isPending} onClick={() => { setRemoving((r) => !r); setTyped(""); }}>Remove</button>
+              </>
+            )}
+          </div>
         </td>
       </tr>
       {removing && (

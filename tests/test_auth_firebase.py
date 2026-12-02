@@ -1,6 +1,7 @@
 """Firebase email + password login (PM_AUTH=firebase): the domain and admin checks, the cookie, refusal on every
 router without it, disabled and revoked accounts, the admin API and the access log. Firebase and Firestore are fakes
-(FakeDirectory, MemoryAudit): no network."""
+(FakeDirectory, MemoryAudit): no network. No email is ever sent: the fake has no way to send one, and neither has
+the real directory (test_no_code_sends_email)."""
 from __future__ import annotations
 
 import time
@@ -20,8 +21,7 @@ class FakeDirectory:
 
     def __init__(self):
         self.users: dict[str, fb.Account] = {}
-        self.sent: list[str] = []
-        self.mail_fails = False
+        self.links: list[str] = []
         self.n = 0
 
     def add(self, email, *, admin=False, verified=True, password=True, disabled=False, name="") -> fb.Account:
@@ -63,12 +63,8 @@ class FakeDirectory:
         del self.users[uid]
 
     def reset_link(self, email):
-        return f"https://example.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=x&email={email}"
-
-    def send_reset_email(self, email):
-        if self.mail_fails:
-            raise RuntimeError("blocked")
-        self.sent.append(email)
+        self.links.append(email)
+        return f"https://example.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode={len(self.links)}"
 
 
 @pytest.fixture
@@ -274,15 +270,16 @@ def test_admin_invite_disable_enable_remove_and_log(env):
     r = c.post("/api/admin/users", json={"email": USER, "name": "Picardi, Juan-Martin (test)"})
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["emailed"] is True and "resetPassword" in body["link"] and d.sent == [USER]
+    assert set(body) == {"user", "link"} and "resetPassword" in body["link"] and d.links == [USER]
     uid = body["user"]["uid"]
     assert body["user"]["status"] == "invited" and body["user"]["role"] == "user"
     assert audit.users[uid]["invitedBy"] == ADMIN and audit.users[uid]["createdAt"]
     assert c.post("/api/admin/users", json={"email": USER}).status_code == 409
 
-    d.mail_fails = True  # Honeywell's filter: the admin still gets the link
-    r = c.post(f"/api/admin/users/{uid}/resend").json()
-    assert r["emailed"] is False and r["link"] and r["emailError"]
+    r = c.post(f"/api/admin/users/{uid}/link").json()  # a fresh link, e.g. the first one expired
+    assert r["link"].endswith("oobCode=2") and d.links == [USER, USER]
+    assert c.post(f"/api/admin/users/{me.uid}/link").status_code == 200  # the admin's own, for a forgotten password
+    assert c.post("/api/admin/users/nobody/link").status_code == 404
 
     users = c.get("/api/admin/users").json()["users"]
     assert [u["email"] for u in users] == [ADMIN, USER] and users[0]["role"] == "admin"
@@ -309,14 +306,16 @@ def test_admin_invite_disable_enable_remove_and_log(env):
     assert other.get("/api/projects").status_code == 401
 
     acts = [(e["action"], e["targetEmail"]) for e in audit.entries if e["action"] != "login"]
-    assert acts == [("user_invited", USER), ("user_disabled", USER), ("user_enabled", USER), ("user_removed", USER)]
-    assert all(e["email"] == ADMIN and e["uid"] == me.uid for e in audit.entries if e["action"].startswith("user_"))
+    assert acts == [("user_invited", USER), ("password_link_created", USER), ("password_link_created", ADMIN),
+                    ("user_disabled", USER), ("user_enabled", USER), ("user_removed", USER)]
+    assert all(e["email"] == ADMIN and e["uid"] == me.uid for e in audit.entries if e["action"] != "login")
 
     logs = c.get("/api/admin/logs").json()
     assert logs["total"] == len(audit.entries) and logs["logs"][0]["action"] == "user_removed"  # newest first
     assert {r["action"] for r in c.get("/api/admin/logs", params={"action": "user_disabled"}).json()["logs"]} == {"user_disabled"}
     assert c.get("/api/admin/logs", params={"email": USER}).json()["total"] == 1  # the invitee's one login
     assert c.get("/api/admin/logs", params={"q": "removed"}).json()["total"] == 1
+    assert c.get("/api/admin/logs", params={"action": "password_link_created"}).json()["total"] == 2
     assert c.get("/api/admin/logs", params={"since": "2999-01-01"}).json()["total"] == 0
     assert c.get("/api/admin/logs", params={"action": "nope"}).status_code == 400
 
@@ -331,3 +330,19 @@ def test_dev_mode_unchanged(monkeypatch, tmp_path):
         assert c.get("/api/admin/users").status_code == 404
         assert c.post("/api/auth/page-view", json={"path": "/x"}).json()["logged"] is False
         assert c.get(app.openapi_url).status_code == 200
+
+
+def test_no_code_sends_email():
+    """The user's rule: neither the app nor Firebase sends an email. Links are made with returnOobLink only."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    srcs = [root / "src/projectmodel/api/auth_firebase.py", root / "src/projectmodel/api/admin.py",
+            *(root / "web/src/auth").glob("*.ts*"), *(root / "web/src/pages/admin").glob("*.tsx")]
+    for f in srcs:
+        t = f.read_text()
+        for bad in ("sendPasswordResetEmail", "sendEmailVerification", "sendSignInLinkToEmail", "send_reset_email",
+                    "accounts:sendOobCode"):
+            assert bad not in t, f"{f.name} uses {bad}"
+    script = (root / "infra/setup_firebase.sh").read_text()
+    assert script.count("accounts:sendOobCode") == 1 and '"returnOobLink": true' in script
+    assert not hasattr(fb.FirebaseDirectory, "send_reset_email")

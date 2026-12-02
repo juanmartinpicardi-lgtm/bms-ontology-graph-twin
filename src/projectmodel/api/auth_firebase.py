@@ -1,8 +1,10 @@
 """Firebase email + password login (PM_AUTH=firebase): who may use the app, the session cookie, and the access log.
 
 How a person gets in:
-    1. An admin invites them (admin.py). Firebase sends a "set your password" email; the admin also gets the link.
-    2. They choose a password on Firebase's own page. That proves they own the address (the email becomes verified).
+    1. An admin invites them (admin.py) and gets a set-password link to send them by hand. Neither the app nor
+       Firebase ever sends an email: the link is made with returnOobLink, which sends nothing.
+    2. They choose a password on Firebase's own page from that link. That proves they own the address (the email
+       becomes verified). A forgotten password: the admin makes a new link (New password link).
     3. On the login screen (web/src/auth) the browser signs in with Firebase and posts the ID token here
        (POST /api/auth/session). We check it and set our own cookie: `pm_session`, httpOnly, Secure, SameSite=Lax,
        signed with PM_SESSION_KEY, good for SESSION_S. The Python Admin SDK can't make Firebase session cookies for
@@ -62,7 +64,7 @@ COOKIE = "pm_session"
 ALLOWED_DOMAINS = ("honeywell.com", "buildings.honeywell.com")
 ADMIN_EMAIL = "juan_martin@buildings.honeywell.com"
 CHECK_S = 60.0  # how old a looked-up account may be before we ask Firebase again
-ACTIONS = ("login", "page_view", "user_invited", "user_disabled", "user_enabled", "user_removed")
+ACTIONS = ("login", "page_view", "user_invited", "user_disabled", "user_enabled", "user_removed", "password_link_created")
 
 
 def session_s() -> int:
@@ -122,8 +124,7 @@ class Directory(Protocol):
     def set_disabled(self, uid: str, disabled: bool) -> None: ...
     def revoke(self, uid: str) -> None: ...
     def delete(self, uid: str) -> None: ...
-    def reset_link(self, email: str) -> str: ...
-    def send_reset_email(self, email: str) -> None: ...
+    def reset_link(self, email: str) -> str: ...  # makes a link only; never sends an email
 
 
 class FirebaseDirectory:
@@ -186,32 +187,9 @@ class FirebaseDirectory:
         self.client.delete_user(uid)
 
     def reset_link(self, email: str) -> str:
+        # The Admin SDK asks for the link back (returnOobLink): Firebase sends no email. The link works once and
+        # expires after Firebase's default of about an hour.
         return self.client.generate_password_reset_link(email)
-
-    def send_reset_email(self, email: str) -> None:
-        """Firebase's own "reset your password" email (the template is the project's; we don't change it)."""
-        import httpx
-        body = {"requestType": "PASSWORD_RESET", "email": email, "tenantId": self.tenant}
-        emulator = os.environ.get("FIREBASE_AUTH_EMULATOR_HOST")
-        if emulator:  # a local run: the emulator keeps the email for its own UI, nothing goes out
-            r = httpx.post(f"http://{emulator}/identitytoolkit.googleapis.com/v1/accounts:sendOobCode",
-                           params={"key": self.api_key or "emulator"}, json=body, timeout=20)
-            r.raise_for_status()
-            return
-        errors = []
-        if self.api_key:  # the way the browser does it
-            r = httpx.post("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode",
-                           params={"key": self.api_key}, json=body, timeout=20)
-            if r.status_code == 200:
-                return
-            errors.append(f"with the web key: {r.status_code} {r.text[:200]}")
-        token = self.app.credential.get_access_token().access_token  # as the app's service account
-        r = httpx.post(f"https://identitytoolkit.googleapis.com/v1/projects/{self.project}/accounts:sendOobCode",
-                       headers={"Authorization": f"Bearer {token}"}, json=body, timeout=20)
-        if r.status_code == 200:
-            return
-        errors.append(f"as the service account: {r.status_code} {r.text[:200]}")
-        raise RuntimeError("; ".join(errors))
 
 
 # --- the access log and profiles (Firestore database `projectmodel`) ---------------------------------------------------
@@ -424,7 +402,7 @@ def check_account(acc: Account | None, issued: float = 0.0) -> None:
     if not allowed_email(acc.email):
         raise refuse(403, "Only @honeywell.com and @buildings.honeywell.com addresses can use this app.")
     if not acc.email_verified:
-        raise refuse(403, "Set your password from the invitation email first.")
+        raise refuse(403, "Set your password from the link the admin sent you first.")
 
 
 def user_from_request(request: Request) -> User:

@@ -282,7 +282,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-541 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 70, and 210 more only partly (a button only as the last step of typing a form). By voice now: 529; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+539 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 70, and 210 more only partly (a button only as the last step of typing a form). By voice now: 527; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -308,7 +308,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Knowledge model | 7 | 2 | 0 | 0 |
 | Later | 1 | 0 | 0 | 0 |
 | Location | 5 | 2 | 2 | 0 |
-| Login | 5 | 0 | 0 | 0 |
+| Login | 3 | 0 | 0 | 0 |
 | Memory and skills | 47 | 4 | 15 | 0 |
 | Niagara | 15 | 0 | 6 | 1 |
 | Niagara Steps34 | 7 | 1 | 2 | 0 |
@@ -462,15 +462,15 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Add a building: steps | row “(computed label)” | `pages/setup/SetupBuilding.tsx:763` | no | setup_step / use_document; or grid open / select rows |
 | Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:848` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
 | Add a building: steps | button “Open the project” | `pages/setup/SetupBuilding.tsx:851` | partly: only after fill_form typed a field | setup_step / use_document; or press “Open the project” |
-| Admin | field “Set-password link” | `pages/admin/Admin.tsx:53` | new | fill_form “Set-password link” |
-| Admin | button “Copy link” | `pages/admin/Admin.tsx:54` | new | press “Copy link” |
-| Admin | field “name@honeywell.com” | `pages/admin/Admin.tsx:82` | new | fill_form “name@honeywell.com” |
-| Admin | field “Last, First (optional)” | `pages/admin/Admin.tsx:86` | new | fill_form “Last, First (optional)” |
-| Admin | button “Invite” | `pages/admin/Admin.tsx:88` | new | press “Invite” |
-| Admin | button “Resend link” | `pages/admin/Admin.tsx:127` | new | press “Resend link” |
-| Admin | button “Enable” | `pages/admin/Admin.tsx:129` | new | press “Enable” |
-| Admin | button “Disable” | `pages/admin/Admin.tsx:130` | new | press “Disable” |
-| Admin | button “Remove” | `pages/admin/Admin.tsx:131` | new | press “Remove” |
+| Admin | field “Set-password link” | `pages/admin/Admin.tsx:51` | new | fill_form “Set-password link” |
+| Admin | button “Copy link” | `pages/admin/Admin.tsx:52` | new | press “Copy link” |
+| Admin | field “name@honeywell.com” | `pages/admin/Admin.tsx:80` | new | fill_form “name@honeywell.com” |
+| Admin | field “Last, First (optional)” | `pages/admin/Admin.tsx:84` | new | fill_form “Last, First (optional)” |
+| Admin | button “Invite” | `pages/admin/Admin.tsx:86` | new | press “Invite” |
+| Admin | button “New password link” | `pages/admin/Admin.tsx:124` | new | press “New password link” |
+| Admin | button “Enable” | `pages/admin/Admin.tsx:128` | new | press “Enable” |
+| Admin | button “Disable” | `pages/admin/Admin.tsx:129` | new | press “Disable” |
+| Admin | button “Remove” | `pages/admin/Admin.tsx:130` | new | press “Remove” |
 | Admin | field “(computed label)” | `pages/admin/Admin.tsx:141` | new | fill_form “(computed label)” |
 | Admin | button “Remove for good” | `pages/admin/Admin.tsx:142` | new | press “Remove for good” |
 | Admin | button “Keep” | `pages/admin/Admin.tsx:143` | new | press “Keep” |
@@ -627,11 +627,9 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Location | field “Your name (recorded with the location; your sign-in name if …” | `pages/project/Location.tsx:93` | yes: fill_form | fill_form “Your name (recorded with the location; your sign-in name if …” |
 | Location | toggle “place” | `pages/project/Location.tsx:102` | no | press “place” (toggle) |
 | Location | button “Use this location” | `pages/project/Location.tsx:107` | partly: only after fill_form typed a field | press “Use this location” |
-| Login | field “name@honeywell.com” | `auth/Login.tsx:74` | new | fill_form “name@honeywell.com” |
-| Login | field “Password” | `auth/Login.tsx:80` | new | fill_form “Password” |
-| Login | button “(computed label)” | `auth/Login.tsx:85` | new | press “(computed label)” |
-| Login | button “Forgot password” | `auth/Login.tsx:93` | new | press “Forgot password” |
-| Login | button “Back to sign in” | `auth/Login.tsx:94` | new | press “Back to sign in” |
+| Login | field “name@honeywell.com” | `auth/Login.tsx:50` | new | fill_form “name@honeywell.com” |
+| Login | field “Password” | `auth/Login.tsx:55` | new | fill_form “Password” |
+| Login | button “Sign in” | `auth/Login.tsx:59` | new | press “Sign in” |
 | Memory and skills | other “What “the selection” is on each page” | `memory/Commands.tsx:48` | new | press “What “the selection” is on each page” |
 | Memory and skills | button “/ — c.builtin ? Built in · not editable : <> Runs on c.con” | `memory/Commands.tsx:62` | new | press “/ — c.builtin ? Built in · not editable : <> Runs on c.con” |
 | Memory and skills | button “Edit” | `memory/Commands.tsx:107` | new | press “Edit” |

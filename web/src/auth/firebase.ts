@@ -1,11 +1,12 @@
 // The Firebase side of the login (PM_AUTH=firebase), loaded only in that mode (AuthGate imports it on demand), so the
-// IAP and local builds never download it. Email + password in our own tenant; no sign-up, no Google sign-in.
+// IAP and local builds never download it. Email + password in our own tenant; no sign-up, no Google sign-in, and no
+// email of any kind: a new password link comes from the admin (admin.py).
 // The browser keeps Firebase's own sign-in; the API trusts only its cookie, which POST /api/auth/session sets from a
 // fresh ID token (src/projectmodel/api/auth_firebase.py).
 import { initializeApp, type FirebaseApp } from "firebase/app";
 import {
-  browserLocalPersistence, connectAuthEmulator, getAuth, onIdTokenChanged, sendPasswordResetEmail,
-  setPersistence, signInWithEmailAndPassword, signOut, type Auth, type User,
+  browserLocalPersistence, connectAuthEmulator, getAuth, onIdTokenChanged, setPersistence,
+  signInWithEmailAndPassword, signOut, type Auth, type User,
 } from "firebase/auth";
 
 export type AuthConfig = {
@@ -39,9 +40,6 @@ export async function session(u: User, force = false): Promise<Response> {
 
 export const signIn = (a: Auth, email: string, password: string) => signInWithEmailAndPassword(a, email.trim(), password);
 
-/** The "forgot password" email: Firebase's own page sets the new password. */
-export const sendReset = (a: Auth, email: string) => sendPasswordResetEmail(a, email.trim());
-
 export async function leave(a: Auth) {
   await fetch("/api/auth/logout", { method: "POST" });
   await signOut(a);
@@ -52,7 +50,7 @@ export function plainError(e: unknown): string {
   const code = (e as { code?: string })?.code ?? "";
   if (/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(code)) return "That email and password don't match.";
   if (code.includes("user-disabled")) return "This account is disabled. Ask the admin.";
-  if (code.includes("too-many-requests")) return "Too many tries. Wait a few minutes, or reset your password.";
+  if (code.includes("too-many-requests")) return "Too many tries. Wait a few minutes, or ask the admin for a new password link.";
   if (code.includes("network")) return "No connection to the sign-in service. Check your network.";
   return "The sign-in didn't work. Try again.";
 }
