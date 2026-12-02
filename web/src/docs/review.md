@@ -5,9 +5,9 @@ Review is where a person decides what the machine proposed. Every decision is st
 There are two places to review:
 
 - **In the guided setup**, each step's questions under **Needs you**, while you read the documents. See [Guided setup](/docs/guided-setup).
-- **In a project**, the [Review](/p/@project/review) tab: everything still proposed in the project's graph.
+- **In a project**, the [Review](/p/@project/review) page: everything still proposed in the project's graph.
 
-This page is about the project's Review tab.
+This page is about the project's Review page.
 
 ## What you see
 

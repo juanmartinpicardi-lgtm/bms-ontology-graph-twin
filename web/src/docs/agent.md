@@ -2,7 +2,7 @@
 
 The agent is the panel on the right of every page. It reads the knowledge graph and the project's documents, cites every fact with how far to trust it, drives the screen when you ask, and never changes anything on its own.
 
-Press `kbd:⌘J` (or the **Agent** button in the top bar) to show or hide it. Drag its left edge to make it wider.
+Press `kbd:⌘J`, or the **Agent** button in the top bar, to show or hide it. While it is hidden, the round agent button at the foot of the left rail opens it. Drag its left edge to make it wider.
 
 ## Ask a question
 

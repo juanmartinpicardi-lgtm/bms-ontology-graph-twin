@@ -1,6 +1,6 @@
 # Outputs and deliverables
 
-Every file a controls contractor ships, or a tool imports, is rebuilt from the knowledge graph on the project's [Deliverables](/p/@project/outputs) tab. Anything not yet confirmed is marked inside each file.
+Every file a controls contractor ships, or a tool imports, is rebuilt from the knowledge graph on the project's [Deliverables](/p/@project/outputs) page. Anything not yet confirmed is marked inside each file.
 
 ## The deliverables
 
@@ -28,7 +28,7 @@ A card says **Not for this project** when the project lacks what it needs (for e
 
 ## Build and download
 
-1. Open the project's **Deliverables** tab.
+1. Open the project's **Deliverables** page.
 2. Press **Build all** to build everything not built yet and rebuild what is stale, or **Build** on one card.
 3. Each built card lists its files with their size. Press the download button on a file.
 
@@ -58,4 +58,4 @@ Profiles are kept with the contractor's conventions, in the repository's `conven
 
 Files the app generates for a tool to import (CSV, `.bog`, graphics) are outputs, not write-back.
 
-Writing tags into an existing Niagara station happens only on the project's **Niagara** tab, only into a **copy** of the station, and only when you ask: the app shows the change first, you confirm, and every write is logged with what was sent, where, when and by whom.
+Writing tags into an existing Niagara station happens only on the project's **Niagara** page, only into a **copy** of the station, and only when you ask: the app shows the change first, you confirm, and every write is logged with what was sent, where, when and by whom.

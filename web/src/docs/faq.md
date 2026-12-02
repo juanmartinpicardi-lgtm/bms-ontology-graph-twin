@@ -36,7 +36,7 @@ No. It can propose a change, which waits as a card in the dock and at the top of
 
 ### Does the app write to our BMS or Niagara station?
 
-Only when you ask. On the Niagara tab, tags go into a copy of the station, after you see the change and confirm it, and every write is logged. Files the app generates for import are outputs, not write-back.
+Only when you ask. On the Niagara page, tags go into a copy of the station, after you see the change and confirm it, and every write is logged. Files the app generates for import are outputs, not write-back.
 
 ## Working in the app
 
@@ -50,11 +50,11 @@ Something it used changed since it was built; the card says what. Press **Rebuil
 
 ### A document was revised. Do I start over?
 
-No. Upload the new revision on the project's **Changes** tab: the app lists what it changes in the graph and everything that touches, and nothing moves until you accept. In the setup, replacing a file reads its step again and keeps your answers.
+No. Upload the new revision on the project's **Changes** page: the app lists what it changes in the graph and everything that touches, and nothing moves until you accept. In the setup, replacing a file reads its step again and keeps your answers.
 
-### What is the difference between the two "Documentation" entries?
+### Where are a building's own documents?
 
-The **Documentation** tab inside a project lists that building's own documents. The **Documentation** area in the left rail is this user guide.
+On the project's **Documents** page, in the **Knowledge** group. The **Documentation** area in the left rail is this user guide.
 
 ### How do I share a link to part of these docs?
 
@@ -86,7 +86,7 @@ Audio goes straight from your browser to Gemini Live and never through our serve
 
 ### What does a building cost in model calls?
 
-The project's **Cost** tab shows it, per step, job and model, and per 1,000 points. Every call is logged; nothing is estimated. Model use isn't capped while calls are billed to our Google Cloud project.
+The project's **Cost** page shows it, per step, job and model, and per 1,000 points. Every call is logged; nothing is estimated. Model use isn't capped while calls are billed to our Google Cloud project.
 
 ### How accurate is it?
 

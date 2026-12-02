@@ -10,7 +10,7 @@ The words Graph Builder uses, A to Z. The first five are the app's core vocabula
 | **Knowledge model** | The definitions every project shares: what kinds of things exist, how they may relate, and the rules for recognising them. Classes, relations, equipment templates, name rules and validation rules. |
 | **Ontology** | The class and relationship part of the knowledge model: a subset of Brick plus our own extension. |
 | **Knowledge graph** | The graph of one project, built with the knowledge model: typed things, their links and the provenance of each. |
-| **Digital twin** | The knowledge graph with state and views. Today, the 3D building on a project's Digital twin tab; live state (checkout status, sync) comes later. |
+| **Digital twin** | The knowledge graph with state and views. Today, the 3D building on a project's Digital twin page; live state (checkout status, sync) comes later. |
 | **Command** | What a person types in the agent after `/` (`/check AHU-2`). The trigger; a skill is the procedure behind it. Commands read and explain; a change they would make waits in Review. |
 
 ## A to Z

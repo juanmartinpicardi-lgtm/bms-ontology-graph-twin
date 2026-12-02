@@ -57,7 +57,7 @@ With no item typed, a command runs on what the page has selected. It takes the i
 
 | Page | The selection |
 |---|---|
-| Equipments (3D) | the unit on screen |
+| Equipment (3D) | the unit on screen |
 | Tree | the selected equipment or point |
 | Plant view | the machine you clicked, else the plant on screen |
 | Digital twin | the unit or room you clicked (a floor alone is not a target) |

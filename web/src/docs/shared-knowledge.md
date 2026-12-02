@@ -21,7 +21,7 @@ The knowledge model itself lives in the repository (`knowledge_model/`) and is c
 
 Tribal knowledge is what engineers, operators and contractors know that no document says.
 
-- **Per building**: the project's **Notes** and **Tribal knowledge** tabs. Notes travel with the graph as context; conventions and rules change how names are read. The project tab also has an interview form.
+- **Per building**: the project's **Notes** and **Tribal knowledge** pages. Notes travel with the graph as context; conventions and rules change how names are read. The Tribal knowledge page also has an interview form.
 - **Shared**: **Shared knowledge › Tribal knowledge** holds conventions proposed from review fixes. When the same fix is made on many points, it becomes a proposal with its evidence and a dry run. Press **Approve** or **Reject**; a rejection is remembered, so it isn't proposed again. **Look for patterns** scans every project's review fixes now.
 
 ## Equipment library
@@ -44,7 +44,7 @@ When a person confirms a model swap the library doesn't know, a **proposed** ent
 | Activity | Rules saved or refused, entries remembered, edited, paused and forgotten. |
 | Your journal | Your own review decisions, setup answers, questions to the agent and saved rules. |
 
-A project's **Memory** tab shows the same from the project's side: what applies here (from everywhere down to this site) and what this project taught.
+A project's **Memory** page shows the same from the project's side: what applies here (from everywhere down to this site) and what this project taught.
 
 ## How the app learns
 
@@ -57,7 +57,7 @@ Scopes run from the widest to the narrowest: **Everywhere**, then a **Designer**
 
 ## Recording your work
 
-The journal records your work only if you agree. The first time, the app asks **May we record your work?** You can answer **Yes, record my work** or **Ask me later**, and change it on the Memory page at any time.
+The journal records your work only if you agree. The first time, the app asks **May we record your work?** You can answer **Yes, record my work**, **No** or **Ask me in a week**, and change it on the Memory page at any time.
 
 Only you see your journal in full. A rule's evidence shows what was done, not your whole journal. You can delete an entry.
 

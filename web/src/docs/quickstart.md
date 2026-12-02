@@ -16,8 +16,8 @@ Open the Alpha demo to see a finished graph, then set up a building from an exam
 Alpha is a public example site (an office with a central plant and VAV boxes, about 1,800 points). It is the demo building and needs no setup.
 
 1. Open **Projects › All projects**.
-2. Open the **Alpha** card. The project opens on its **Digital twin** tab.
-3. Look along the tabs of the project: **Tree** lists the equipment with their points, **Equipments** shows one unit at a time in 3D, **Review** holds what still needs a person.
+2. Open the **Alpha** card. The project opens on its **Digital twin** page, in the **Building** group.
+3. Look through the groups along the top of the project: under **Building**, **Tree** lists the equipment with their points and **Equipment** shows one unit at a time in 3D; the **Review** group holds what still needs a person.
 4. Ask the agent something, for example:
 
 ```text
@@ -47,7 +47,7 @@ The panel on the right, **Built so far**, grows with every step: the site, the b
 
 ## 3. Review what is left
 
-1. In the new project, open the **Review** tab.
+1. In the new project, open the **Review** page.
 2. Read the top line: how many items wait, how many have sources that disagree, how many two documents agree on.
 3. Select rows, then press **Accept** (`kbd:A`), **Fix class** (`kbd:F`) or **Reject** (`kbd:R`). Or press **Accept the … agreed** to accept every item two documents agree on.
 
@@ -55,7 +55,7 @@ More in [Reviewing facts](/docs/review).
 
 ## 4. Build the deliverables
 
-1. Open the **Deliverables** tab.
+1. Open the **Deliverables** page.
 2. Press **Build all**. Each card shows when it was built, from which graph revision, and how many of its facts are still proposed.
 3. Download any file from its card.
 

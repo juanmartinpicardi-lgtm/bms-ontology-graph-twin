@@ -35,7 +35,7 @@ On a real building there is no answer key. So the setup asks a few facts the rea
 Every model call is logged with its model, tokens, cost and time. Cost is shown everywhere it matters, and never capped:
 
 - **While reading**: each setup step's log shows each model call with its model, cost and time, and the step's total.
-- **Per building**: the project's **Cost** tab shows the total, the split per step, per job and per model, the cost per 1,000 points, every call with what it was asked and what it answered, and this building against the others.
+- **Per building**: the project's **Cost** page shows the total, the split per step, per job and per model, the cost per 1,000 points, every call with what it was asked and what it answered, and this building against the others.
 - **Per project card**: All projects shows the model cost per 1,000 points.
 - **As a deliverable**: **Model cost for this building**, in CSV and Excel.
 

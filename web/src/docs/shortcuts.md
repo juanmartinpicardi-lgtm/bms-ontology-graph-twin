@@ -23,9 +23,9 @@ Press `kbd:G`, then a letter, to open a page of the open project.
 | `kbd:G` then `kbd:T` | Digital twin |
 | `kbd:G` then `kbd:H` | Tree |
 | `kbd:G` then `kbd:G` | Graph 3D |
-| `kbd:G` then `kbd:E` | Equipments |
+| `kbd:G` then `kbd:E` | Equipment |
 | `kbd:G` then `kbd:R` | Review |
-| `kbd:G` then `kbd:D` | Documentation (the project's documents) |
+| `kbd:G` then `kbd:D` | Documents (the project's own documents) |
 
 Outside a project, they open that page of the last project you opened, or All projects when there is none.
 
@@ -57,7 +57,7 @@ Outside a project, they open that page of the last project you opened, or All pr
 | `kbd:/` | Search the tree. |
 | `kbd:Esc` | In the search: clear it. |
 
-## Equipments
+## Equipment
 
 | Keys | Does |
 |---|---|
