@@ -1,7 +1,9 @@
 # Agent actions and voice commands (D4)
 
 What `docs/plan-delivery.md` §6.3 asked for, as built. The agent (typed or spoken) drives the screen with receipts
-and Undo, proposes edits that wait for a person, and takes voice in two ways: push-to-talk and a hands-free call.
+and Undo, proposes edits that wait for a person, and takes voice in two ways: push-to-talk and a hands-free call. Since Dec 2026 voice reaches every control a click
+reaches (**Voice parity**, below): the coverage table at the end lists each control, how voice drove it before and
+how it drives it now.
 
 ## Screen actions (D4a)
 
@@ -18,9 +20,10 @@ once in `src/projectmodel/agent/actions.py`; both the text agent (Claude Opus 5.
   presets, play/pause, speed, scenario, time of day and system tests (play one by name, move to a step, stop) on the
   3D unit view and the plant view, and floors, styles, overlays and layers on
   the digital twin. With a `target` ("explode the AHU") it opens that unit first.
-- **Every control has a voice command.** `COVERAGE` in `agent/actions.py` maps each control the React pages and the
-  viewers show to the tool call that drives it; `tests/test_agent_actions.py` checks it against the viewers' command
-  lists and the twin's buttons, so a new control without a voice command fails the tests.
+- **Every control has a voice command.** `COVERAGE` in `agent/actions.py` maps the viewers' commands and the pages'
+  main controls to the domain tool that drives them (`tests/test_agent_actions.py` checks it against the viewers'
+  command lists and the twin's buttons). Every other control is reached by the generic layer (Voice parity, below),
+  and `tests/test_voice_controls.py` fails when a control has no name a person could say.
 - **The digital twin** now takes viewer commands too (`show_floor`, `select`, `focus`, `highlight`, `set_view`): a
   separate small commit, documented in `docs/viewer-commands.md`.
 
@@ -31,8 +34,9 @@ once in `src/projectmodel/agent/actions.py`; both the text agent (Claude Opus 5.
   are watching. On a unit's 3D view, `set_view play` still runs that view's simulated values.
 - **`fill_form`** types dictated values into the fields of the page on screen ("let's add a new building, the name
   is Lakeside Clinic, the address is 12 Main Street": navigate to Add a building, then both fields in one call). A
-  field is found by its label or hint; a choice list takes one of its options. It only types; it presses a button
-  (`press`) only when the person asks. When a field is not found, the result lists the page's fields.
+  field is found by its label or hint; a choice list takes one of its options, a check box `on`/`off`. It only types;
+  it presses a button (`press`) only when the person asks, and that press waits for a yes like any other write. When
+  a field is not found, the result lists the page's fields.
 
 ## Project facts, not textbook answers
 
@@ -131,6 +135,127 @@ Last run (30 Nov 2026, D4 speed: warm 3D unit viewers, after merging D7 realism 
 - `window.pmVoice.act(tool, args)` runs one screen action as the voice model would, without a call, to time the
   screen part alone (`tests/test_viewer_pool.py`, PM_HEADLESS=1, checks a warm "explode" under 1 s).
 
+## Voice parity (Dec 2026)
+
+The goal: anything a person does with clicks and typing, they can do by speaking. Built in
+`web/src/dock/screen.ts` (the generic layer), `web/src/dock/actions.ts` (the tools), `web/src/dock/live.ts` (the
+call) and `web/src/api/client.ts` (the write gate).
+
+### What the voice model sees
+
+Before each turn the call sends a short note, `[screen] {…}`, as text input (`realtimeInput.text`): the route and
+page, the project, the guided-setup step, the open tab or dialog, the selection and focus, the floor, the document
+open beside the page, the fields with their values, up to 45 controls by name (`[on]` switched on, `[greyed]` cannot
+be pressed now with the reason, `{dialog}` in an open dialog, `@near` the row or card it sits in), the tables with
+their row count, filter, sort and first rows, the 3D view's state, and the write waiting for a yes. It goes when the
+person starts speaking (the first loud audio, or push-to-talk's start) and only when it changed since the last one,
+so a quiet page costs nothing. It is not `clientContent`, which closes a Live session mid-call; Live reads text input
+as context for the next turn. `read_screen` returns the same picture with every control, when the note is not enough.
+
+### Acting on anything
+
+- **Domain tools** where a page has a clear verb: `review` (select items on Review by kind, words, "first five" or
+  "all shown", then Accept, Reject, Fix class, or accept everything the readers agree on), `set_class` (one point's
+  class), `export_output` (download, zip or open a deliverable), `example_project` (Add a building from an example),
+  `setup_step` (next, back, a step by name), `use_document` (the example's document for a setup step, instead of a
+  file from the computer), `simulate`, `set_view` and the others above.
+- **The generic layer** for every other control: `press` finds a control by the words on it, its aria-label, title,
+  `data-voice` hook or the row or card it sits in (`near`, `nth` for the second of several), and clicks it;
+  `fill_form` types into fields, picks options and ticks boxes; `grid` filters, sorts, selects and opens rows in the
+  data grids (Review, Point schedule, Data tables), through AG Grid's own API; `scroll` moves the page or a panel;
+  `press` with `key` sends a key ("Escape", "ctrl+k"). Each answers with a receipt, and with Undo where the click path
+  has one (the view, the page, the selection; a data edit through the page's own Undo button).
+- **Hooks.** A control is found by what a person would call it. Where the visible words are not enough the source
+  says it: `data-voice="…"` names a control, `data-voice-via="…"` says how voice reaches an element that is not a
+  control or is driven another way (the agent panel's resize edge: `set_view dock_width`; the sketch canvas: say the
+  units instead), `data-voice-row` lists a clickable table row by its first cell.
+
+### Asking when unclear
+
+"Open the chiller" when there are three: the resolver answers `ambiguous` (the name fits several and the person
+said one), the tool returns `ask` with the choices, nothing changes on screen, and the agent asks "Which one: CH-1,
+CH-2 or CH-3?". The answer ("the second one", "CH-2", "any") goes back to the same tool. The same for two controls
+with the same words on a page. The agent never picks one silently. "The chillers" (plural) means all of them.
+
+### Confirmations: the same as a click
+
+A voice press runs the click path, and the click path decides what needs a yes. Every write the press would send to
+the server (any request that is not a read, outside the agent's own and the journal's) is held by the write gate in
+`api/client.ts`, and a `window.confirm` the page would show is answered "wait". The receipt says "waits for your
+yes", the dock shows a **Waits for your yes** card with Confirm and Cancel (and a chip beside the agent button when
+the dock is closed), and the voice model is told to say what it will do and ask. Only a clear spoken yes (the same
+`is_yes` as proposals, checked in the browser against the words heard) or a click on Confirm sends the held writes;
+"no", anything else, or two minutes without an answer drops them. A real click or key by the person closes the
+gate's window at once, so a person's own clicks are never held. Data edits through the agent keep propose → confirm
+(D4b), and write-back to a source tool still happens only when the person asks for it (CLAUDE.md §8).
+
+### Chains and progress
+
+"Open review, filter on VAV and accept the first five" is three or four tool calls in one turn. Each shows a running
+receipt ("Selecting the items…") that turns into its result, and a "Step 2 · …" chip shows beside the agent button
+when the dock is closed. The prompt keeps replies short: one sentence after an action, two to four for an answer.
+
+### Calls that last
+
+A call keeps going past Live's session limits: the setup asks for context-window compression and session resumption,
+and on `goAway` or a dropped socket in call mode the dock fetches a fresh token and resumes the same conversation
+with the last handle. `screen_notes` and `reconnects` are logged with the session.
+
+### The browser token (handbook §4 item 4)
+
+Settled as an engineering fix, not a product question: the voice token reaching the browser must not be the app's
+own credentials, which can read the database secret and the bucket. `infra/setup_gcp.sh` makes a third service
+account, `projectmodel-live`, with only `roles/aiplatform.user`, lets the app's account mint tokens for it
+(`roles/iam.serviceAccountTokenCreator` on that one account) and passes it to the deploy as `_LIVE_SA`;
+`infra/cloudbuild.yaml` sets `PM_LIVE_TOKEN_SA` from it. With `_LIVE_SA` empty nothing changes (the app's own token,
+cut to the session, as before). The token lives 15 minutes (`PM_LIVE_TOKEN_TTL_S`), and a long call resumes on a new
+one. Creating the account is a change to the project's IAM, so it runs once by hand, with approval.
+
+### Commands by voice
+
+"Troubleshoot this", "check this", "explain this" go to `ask_expert` with the person's words, and the expert (Claude
+Opus 5.5, the text agent) answers with what is on screen as its context. When the slash-command layer lands
+(`knowledge/commands/`, a sibling change), the spoken form runs the same command a typed `/troubleshoot` runs.
+
+### Tests
+
+- `tests/test_voice_controls.py`: from the source, every clickable element has a name a person could say
+  (`projectmodel.agent.controls`), the coverage table lists every control, and the browser runs every screen tool the
+  model is given; on the live pages (PM_HEADLESS=1), each of 37 routes (every page and every guided-setup step) is
+  opened in headless Chrome and every element React gave a click handler must be a control the voice layer finds by
+  name, or say why not. A new control without a name fails it.
+- `scripts/voice_harness.py --suite parity`: 38 spoken utterances across the pages against the real Live API,
+  including questions back ("explode the AHU", "show me the exhaust fan") and writes held for a yes (accept items,
+  add a note and cancel it, start an example building, use the example's plans), with pass rate and latency
+  (`reports/voice/voice_parity.md`).
+
+### First run (1 Dec 2026)
+
+Spoken (macOS `say`, fed in real time) to `gemini-3.8-live` in `us`, Alpha names + folders, one call of 38
+utterances, $0.11 (`reports/voice/voice_parity.md`):
+
+- **33 of 38 did what they should (87%).** The call got 31 `[screen]` notes and never dropped.
+- **Latency, end of speech to screen change** (26 screen commands): p50 1.23 s, p95 2.73 s, 23 within 2 s. The
+  model's part alone: p50 1.15 s, p95 2.13 s. Slower than the D4 screen commands (p50 0.98 s), because these turns
+  carry the screen note and many more tools. The slowest, 8.2 s, was "filter on discharge air temperature" on a Point
+  schedule that has no table yet in this copy: the agent tried 15 calls before it went to Data tables.
+- **Held for a yes**: "accept them" (3 review items), "add a note" (cancelled with "no, cancel that": nothing saved)
+  and "start the Troop D example" each waited and went through only on the spoken yes.
+- **Asked when unclear**: "explode the AHU" asked "which AHU?" and "AHU 2" then exploded it.
+- **The 5 misses, and what changed after the run:**
+  - "show me the exhaust fan": the model looked the fans up itself and showed EF-4 instead of asking. The voice
+    prompt now says to pass the person's words to screen tools (the app asks when several fit) and never pick.
+  - "download the point list": this copy has no point schedule deliverable and nothing built; `export_output` now
+    lists the deliverables and which are built, and says a build waits for a yes.
+  - "go to the floor plans step", "use the example's floor plans" and the "yes please" after them: the steps of a
+    building just started were still loading. `setup_step` and `use_document` now wait for them (up to 6 s); the same
+    chain run through `window.pmVoice.act` holds and confirms as it should.
+- **Found in the live check after the run**: in a one-turn chain ("select the first three and accept them") the
+  Accept press came before the page took the selection and did nothing, while the receipt said done. `review` now
+  waits for the page's own "3 selected" and fails out loud when no write was sent.
+
+The rerun with these fixes is pending: the machine's Google sign-in expired before it could start.
+
 ## Known limits
 
 - A unit the twin did not warm (not picked there, not opened last, not one of the first two air handlers) still loads
@@ -145,5 +270,524 @@ Last run (30 Nov 2026, D4 speed: warm 3D unit viewers, after merging D7 realism 
   (`activeViewer().run`), so the shell's own buttons show what a voice command changed. The twin and the graph view
   still answer the postMessage bus directly.
 - System tests play only on projects published from a guided setup; elsewhere the receipt says why.
-- Gemini Live closes a session that receives `clientContent` mid-call, so the screen state reaches the voice model in
-  each screen tool's result (`screen_now`) instead of as context updates.
+- Gemini Live closes a session that receives `clientContent` mid-call, so the screen picture goes as `[screen]` text
+  notes at the start of each turn, and each screen tool's result carries `screen_now` as well.
+- Exceptions to voice parity (each in the coverage table): choosing a file from the computer (a browser opens its file
+  picker only from a real click; `use_document` covers the example documents), freehand drawing on the sketch canvas
+  (say the units and links instead), and the agent panel's resize edge (`set_view dock_width`).
+
+## Coverage: every control and its voice command
+
+<!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
+
+461 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 71, and 215 more only partly (a button only as the last step of typing a form). By voice now: 449; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+
+| Page | Controls | By voice before | Partly before | Exceptions |
+|---|---:|---:|---:|---:|
+| 3D viewer | 18 | 18 | 0 | 0 |
+| Accuracy | 3 | 0 | 1 | 0 |
+| Add a building | 7 | 2 | 3 | 0 |
+| Add a building: finish | 3 | 0 | 2 | 0 |
+| Add a building: knowledge | 29 | 4 | 14 | 1 |
+| Add a building: steps | 63 | 4 | 46 | 1 |
+| Agent dock | 29 | 2 | 0 | 0 |
+| App | 1 | 0 | 1 | 0 |
+| Changes | 13 | 0 | 6 | 1 |
+| Cost Tab | 4 | 1 | 2 | 0 |
+| Data Tables | 4 | 1 | 2 | 0 |
+| Document and source viewers | 20 | 1 | 8 | 0 |
+| Documents | 20 | 1 | 9 | 2 |
+| Equipment | 8 | 1 | 3 | 0 |
+| Equipment library | 7 | 2 | 2 | 0 |
+| Graph3D | 1 | 1 | 0 | 0 |
+| Graphics | 9 | 0 | 7 | 0 |
+| Knowledge model | 7 | 2 | 0 | 0 |
+| Later | 1 | 0 | 0 | 0 |
+| Location | 5 | 2 | 2 | 0 |
+| Memory and skills | 31 | 4 | 18 | 0 |
+| Niagara | 15 | 0 | 6 | 1 |
+| Niagara Steps34 | 7 | 1 | 2 | 0 |
+| Notes | 19 | 4 | 12 | 0 |
+| Outputs | 9 | 0 | 4 | 0 |
+| Overview tour | 10 | 0 | 4 | 0 |
+| Plant | 2 | 0 | 2 | 0 |
+| Point Schedule | 20 | 5 | 9 | 0 |
+| Project Layout | 5 | 0 | 3 | 0 |
+| Project Tribal | 5 | 2 | 1 | 0 |
+| Projects | 3 | 0 | 1 | 0 |
+| Review | 10 | 2 | 8 | 0 |
+| Search palette | 1 | 0 | 0 | 0 |
+| Sequences | 5 | 0 | 5 | 0 |
+| Sketches | 34 | 3 | 19 | 3 |
+| Tables (every table page) | 2 | 0 | 1 | 0 |
+| Top bar and rail | 11 | 5 | 3 | 0 |
+| Top bar: cost | 3 | 0 | 1 | 0 |
+| Tree | 9 | 1 | 4 | 0 |
+| Tribal knowledge | 7 | 1 | 4 | 0 |
+| Twin | 1 | 1 | 0 | 0 |
+
+| Page | Action (role “name”) | Click path (source) | Voice before | Voice after |
+|---|---|---|---|---|
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:128` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | choice “Quality” | `viewer3d/Viewer3D.tsx:137` | yes: set_view | set_view / simulate; or fill_form “Quality” (pick) |
+| 3D viewer | toggle “(computed label)” | `viewer3d/Viewer3D.tsx:154` | yes: set_view | set_view / simulate; or press “(computed label)” (toggle) |
+| 3D viewer | field “Explode” | `viewer3d/Viewer3D.tsx:171` | yes: set_view | set_view / simulate; or fill_form “Explode” |
+| 3D viewer | choice “Section axis” | `viewer3d/Viewer3D.tsx:188` | yes: set_view | set_view / simulate; or fill_form “Section axis” (pick) |
+| 3D viewer | field “Section position” | `viewer3d/Viewer3D.tsx:191` | yes: set_view | set_view / simulate; or fill_form “Section position” |
+| 3D viewer | button “Flip” | `viewer3d/Viewer3D.tsx:193` | yes: set_view | set_view / simulate; or press “Flip” |
+| 3D viewer | choice “Playback speed” | `viewer3d/Viewer3D.tsx:200` | yes: set_view | set_view / simulate; or fill_form “Playback speed” (pick) |
+| 3D viewer | button “Undo the last view change” | `viewer3d/Viewer3D.tsx:204` | yes: set_view | set_view / simulate; or press “Undo the last view change” |
+| 3D viewer | button “System test” | `viewer3d/Viewer3D.tsx:241` | yes: set_view | set_view / simulate; or press “System test” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:249` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | button “Stop the system test” | `viewer3d/Viewer3D.tsx:267` | yes: set_view | set_view / simulate; or press “Stop the system test” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:270` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | field “Scenario time” | `viewer3d/Viewer3D.tsx:272` | yes: set_view | set_view / simulate; or fill_form “Scenario time” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:278` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | button “Close” | `viewer3d/Viewer3D.tsx:307` | yes: set_view | set_view / simulate; or press “Close” |
+| 3D viewer | button “In the tree” | `viewer3d/Viewer3D.tsx:341` | yes: set_view | set_view / simulate; or press “In the tree” |
+| 3D viewer | button “Ask” | `viewer3d/Viewer3D.tsx:343` | yes: set_view | set_view / simulate; or press “Ask” |
+| Accuracy | toggle “Every type” | `pages/Accuracy.tsx:166` | no | press “Every type” (toggle) |
+| Accuracy | toggle “(computed label)” | `pages/Accuracy.tsx:170` | no | press “(computed label)” (toggle) |
+| Accuracy | button “show every type” | `pages/Accuracy.tsx:179` | partly: only after fill_form typed a field | press “show every type” |
+| Add a building | button “Start with this one” | `pages/setup/SetupHome.tsx:51` | partly: only after fill_form typed a field | example_project; or press “Start with this one” |
+| Add a building | field “Building name” | `pages/setup/SetupHome.tsx:61` | yes: fill_form | example_project; or fill_form “Building name” |
+| Add a building | field “Address (you can find it on a map next)” | `pages/setup/SetupHome.tsx:62` | yes: fill_form | example_project; or fill_form “Address (you can find it on a map next)” |
+| Add a building | button “Start” | `pages/setup/SetupHome.tsx:63` | partly: only after fill_form typed a field | example_project; or press “Start” |
+| Add a building | row “changed e.stopPropagation(); confirm( Remove $ from the setu…” | `pages/setup/SetupHome.tsx:73` | no | example_project; or grid open / select rows |
+| Add a building | button “Remove this building (a published project stays)” | `pages/setup/SetupHome.tsx:77` | no | example_project; or press “Remove this building (a published project stays)” |
+| Add a building | button “Continue” | `pages/setup/SetupHome.tsx:81` | partly: only after fill_form typed a field | example_project; or press “Continue” |
+| Add a building: finish | button “Close” | `pages/setup/FinishShow.tsx:113` | no | press “Close” |
+| Add a building: finish | button “Open the project” | `pages/setup/FinishShow.tsx:149` | partly: only after fill_form typed a field | press “Open the project” |
+| Add a building: finish | button “Close” | `pages/setup/FinishShow.tsx:151` | partly: only after fill_form typed a field | press “Close” |
+| Add a building: knowledge | button “Questions to ask” | `pages/setup/SetupKnowledge.tsx:49` | partly: only after fill_form typed a field | press “Questions to ask” |
+| Add a building: knowledge | button “Add to the graph” | `pages/setup/SetupKnowledge.tsx:50` | partly: only after fill_form typed a field | press “Add to the graph” |
+| Add a building: knowledge | button “Added ( )” | `pages/setup/SetupKnowledge.tsx:51` | partly: only after fill_form typed a field | press “Added ( )” |
+| Add a building: knowledge | button “Open” | `pages/setup/SetupKnowledge.tsx:57` | partly: only after fill_form typed a field | press “Open” |
+| Add a building: knowledge | button “Answer” | `pages/setup/SetupKnowledge.tsx:75` | partly: only after fill_form typed a field | press “Answer” |
+| Add a building: knowledge | button “Write something else” | `pages/setup/SetupKnowledge.tsx:78` | partly: only after fill_form typed a field | press “Write something else” |
+| Add a building: knowledge | button “(computed label)” | `pages/setup/SetupKnowledge.tsx:95` | partly: only after fill_form typed a field | press “(computed label)” |
+| Add a building: knowledge | choice “About” | `pages/setup/SetupKnowledge.tsx:115` | no | fill_form “About” (pick) |
+| Add a building: knowledge | choice “Topic” | `pages/setup/SetupKnowledge.tsx:118` | no | fill_form “Topic” (pick) |
+| Add a building: knowledge | field “Facility manager, J. Smith” | `pages/setup/SetupKnowledge.tsx:121` | yes: fill_form | fill_form “Facility manager, J. Smith” |
+| Add a building: knowledge | field “Night setback is turned off in July and August.” | `pages/setup/SetupKnowledge.tsx:123` | yes: fill_form | fill_form “Night setback is turned off in July and August.” |
+| Add a building: knowledge | button “Add the note” | `pages/setup/SetupKnowledge.tsx:124` | partly: only after fill_form typed a field | press “Add the note” |
+| Add a building: knowledge | field “CRU” | `pages/setup/SetupKnowledge.tsx:138` | yes: fill_form | fill_form “CRU” |
+| Add a building: knowledge | choice “Equipment class” | `pages/setup/SetupKnowledge.tsx:139` | no | fill_form “Equipment class” (pick) |
+| Add a building: knowledge | choice “Family” | `pages/setup/SetupKnowledge.tsx:142` | no | fill_form “Family” (pick) |
+| Add a building: knowledge | toggle “Serves a room (its room comes from its thermostat on the pla…” | `pages/setup/SetupKnowledge.tsx:146` | no | press “Serves a room (its room comes from its thermostat on the pla…” (toggle) |
+| Add a building: knowledge | button “Add the rule” | `pages/setup/SetupKnowledge.tsx:147` | partly: only after fill_form typed a field | press “Add the rule” |
+| Add a building: knowledge | field “Disch Air Temp” | `pages/setup/SetupKnowledge.tsx:159` | yes: fill_form | fill_form “Disch Air Temp” |
+| Add a building: knowledge | choice “Point class” | `pages/setup/SetupKnowledge.tsx:160` | no | fill_form “Point class” (pick) |
+| Add a building: knowledge | button “Add the rule” | `pages/setup/SetupKnowledge.tsx:164` | partly: only after fill_form typed a field | press “Add the rule” |
+| Add a building: knowledge | upload “file picker” | `pages/setup/SetupKnowledge.tsx:203` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
+| Add a building: knowledge | button “(computed label)” | `pages/setup/SetupKnowledge.tsx:204` | partly: only after fill_form typed a field | press “(computed label)” |
+| Add a building: knowledge | toggle “(computed label)” | `pages/setup/SetupKnowledge.tsx:212` | no | press “(computed label)” (toggle) |
+| Add a building: knowledge | button “Add ticked” | `pages/setup/SetupKnowledge.tsx:216` | partly: only after fill_form typed a field | press “Add ticked” |
+| Add a building: knowledge | button “Remove” | `pages/setup/SetupKnowledge.tsx:234` | no | press “Remove” |
+| Add a building: knowledge | link “Download as YAML” | `pages/setup/SetupKnowledge.tsx:244` | no | press “Download as YAML” |
+| Add a building: knowledge | button “Accept all” | `pages/setup/SetupKnowledge.tsx:270` | partly: only after fill_form typed a field | press “Accept all” |
+| Add a building: knowledge | button “%” | `pages/setup/SetupKnowledge.tsx:274` | partly: only after fill_form typed a field | press “%” |
+| Add a building: knowledge | link “Download the knowledge graph (JSON, with provenance)” | `pages/setup/SetupKnowledge.tsx:311` | no | press “Download the knowledge graph (JSON, with provenance)” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:124` | no | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Next” | `pages/setup/SetupBuilding.tsx:125` | partly: only after fill_form typed a field | setup_step / use_document; or press “Next” |
+| Add a building: steps | button “Missing” | `pages/setup/SetupBuilding.tsx:140` | partly: only after fill_form typed a field | setup_step / use_document; or press “Missing” |
+| Add a building: steps | button “Go to step” | `pages/setup/SetupBuilding.tsx:145` | partly: only after fill_form typed a field | setup_step / use_document; or press “Go to step” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:153` | no | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Other buildings” | `pages/setup/SetupBuilding.tsx:158` | partly: only after fill_form typed a field | setup_step / use_document; or press “Other buildings” |
+| Add a building: steps | button “Start over” | `pages/setup/SetupBuilding.tsx:160` | partly: only after fill_form typed a field | setup_step / use_document; or press “Start over” |
+| Add a building: steps | button “Remove this building” | `pages/setup/SetupBuilding.tsx:161` | partly: only after fill_form typed a field | setup_step / use_document; or press “Remove this building” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:166` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Built so far” | `pages/setup/SetupBuilding.tsx:175` | partly: only after fill_form typed a field | setup_step / use_document; or press “Built so far” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:211` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Exit full screen” | `pages/setup/SetupBuilding.tsx:215` | partly: only after fill_form typed a field | setup_step / use_document; or press “Exit full screen” |
+| Add a building: steps | button “Open full screen” | `pages/setup/SetupBuilding.tsx:217` | no | setup_step / use_document; or press “Open full screen” |
+| Add a building: steps | button “Hide what is built” | `pages/setup/SetupBuilding.tsx:218` | no | setup_step / use_document; or press “Hide what is built” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:269` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Answer” | `pages/setup/SetupBuilding.tsx:273` | partly: only after fill_form typed a field | setup_step / use_document; or press “Answer” |
+| Add a building: steps | button “Clear the selection” | `pages/setup/SetupBuilding.tsx:275` | no | setup_step / use_document; or press “Clear the selection” |
+| Add a building: steps | field “Address or building name” | `pages/setup/SetupBuilding.tsx:338` | yes: fill_form | setup_step / use_document; or fill_form “Address or building name” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:339` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:346` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:353` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | upload “file picker” | `pages/setup/SetupBuilding.tsx:424` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
+| Add a building: steps | button “choose the files” | `pages/setup/SetupBuilding.tsx:446` | partly: only after fill_form typed a field | setup_step / use_document; or press “choose the files” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:457` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Use this document” | `pages/setup/SetupBuilding.tsx:460` | partly: only after fill_form typed a field | setup_step / use_document; or press “Use this document” |
+| Add a building: steps | button “Document” | `pages/setup/SetupBuilding.tsx:476` | partly: only after fill_form typed a field | setup_step / use_document; or press “Document” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:477` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:478` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | choice “File” | `pages/setup/SetupBuilding.tsx:482` | no | setup_step / use_document; or fill_form “File” (pick) |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:487` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | link “Open the file” | `pages/setup/SetupBuilding.tsx:493` | no | setup_step / use_document; or press “Open the file” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:494` | no | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Add a file” | `pages/setup/SetupBuilding.tsx:498` | partly: only after fill_form typed a field | setup_step / use_document; or press “Add a file” |
+| Add a building: steps | button “Read again” | `pages/setup/SetupBuilding.tsx:499` | partly: only after fill_form typed a field | setup_step / use_document; or press “Read again” |
+| Add a building: steps | button “Read again” | `pages/setup/SetupBuilding.tsx:508` | partly: only after fill_form typed a field | setup_step / use_document; or press “Read again” |
+| Add a building: steps | button “question from this document wait for you in Review” | `pages/setup/SetupBuilding.tsx:510` | partly: only after fill_form typed a field | setup_step / use_document; or press “question from this document wait for you in Review” |
+| Add a building: steps | button “Accept every suggestion” | `pages/setup/SetupBuilding.tsx:571` | partly: only after fill_form typed a field | setup_step / use_document; or press “Accept every suggestion” |
+| Add a building: steps | button “Dismiss” | `pages/setup/SetupBuilding.tsx:575` | no | setup_step / use_document; or press “Dismiss” |
+| Add a building: steps | button “Previous” | `pages/setup/SetupBuilding.tsx:580` | partly: only after fill_form typed a field | setup_step / use_document; or press “Previous” |
+| Add a building: steps | button “Next” | `pages/setup/SetupBuilding.tsx:582` | partly: only after fill_form typed a field | setup_step / use_document; or press “Next” |
+| Add a building: steps | other “Your answers” | `pages/setup/SetupBuilding.tsx:587` | no | setup_step / use_document; or press “Your answers” |
+| Add a building: steps | button “Undo” | `pages/setup/SetupBuilding.tsx:593` | partly: only after fill_form typed a field | setup_step / use_document; or press “Undo” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:606` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | field “Name on the plan” | `pages/setup/SetupBuilding.tsx:623` | yes: fill_form | setup_step / use_document; or fill_form “Name on the plan” |
+| Add a building: steps | button “Save” | `pages/setup/SetupBuilding.tsx:624` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save” |
+| Add a building: steps | choice “Answer” | `pages/setup/SetupBuilding.tsx:628` | no | setup_step / use_document; or fill_form “Answer” (pick) |
+| Add a building: steps | button “Save” | `pages/setup/SetupBuilding.tsx:632` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:634` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Can't tell” | `pages/setup/SetupBuilding.tsx:635` | partly: only after fill_form typed a field | setup_step / use_document; or press “Can't tell” |
+| Add a building: steps | button “Reject” | `pages/setup/SetupBuilding.tsx:636` | partly: only after fill_form typed a field | setup_step / use_document; or press “Reject” |
+| Add a building: steps | field “Name from the plan” | `pages/setup/SetupBuilding.tsx:651` | yes: fill_form | setup_step / use_document; or fill_form “Name from the plan” |
+| Add a building: steps | button “Save name” | `pages/setup/SetupBuilding.tsx:653` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save name” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:657` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Noted” | `pages/setup/SetupBuilding.tsx:661` | partly: only after fill_form typed a field | setup_step / use_document; or press “Noted” |
+| Add a building: steps | button “Not an issue” | `pages/setup/SetupBuilding.tsx:662` | partly: only after fill_form typed a field | setup_step / use_document; or press “Not an issue” |
+| Add a building: steps | button “Yes, keep it” | `pages/setup/SetupBuilding.tsx:666` | partly: only after fill_form typed a field | setup_step / use_document; or press “Yes, keep it” |
+| Add a building: steps | button “Reject” | `pages/setup/SetupBuilding.tsx:667` | partly: only after fill_form typed a field | setup_step / use_document; or press “Reject” |
+| Add a building: steps | button “All” | `pages/setup/SetupBuilding.tsx:687` | partly: only after fill_form typed a field | setup_step / use_document; or press “All” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:688` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | field “Find a fact” | `pages/setup/SetupBuilding.tsx:690` | yes: fill_form | setup_step / use_document; or fill_form “Find a fact” |
+| Add a building: steps | row “(computed label)” | `pages/setup/SetupBuilding.tsx:698` | no | setup_step / use_document; or grid open / select rows |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:783` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Open the project” | `pages/setup/SetupBuilding.tsx:786` | partly: only after fill_form typed a field | setup_step / use_document; or press “Open the project” |
+| Agent dock | button “Undo” | `dock/Cards.tsx:33` | yes | confirm_action / undo; or press “Undo” |
+| Agent dock | button “Confirm” | `dock/Cards.tsx:73` | no | confirm_action / undo; or press “Confirm” |
+| Agent dock | button “Reject” | `dock/Cards.tsx:74` | no | confirm_action / undo; or press “Reject” |
+| Agent dock | link “Open in a new tab” | `dock/Cards.tsx:108` | no | confirm_action / undo; or press “Open in a new tab” |
+| Agent dock | button “Close” | `dock/Cards.tsx:109` | no | confirm_action / undo; or press “Close” |
+| Agent dock | button “Confirm” | `dock/Cards.tsx:131` | no | confirm_action / undo; or press “Confirm” |
+| Agent dock | button “Cancel” | `dock/Cards.tsx:132` | no | confirm_action / undo; or press “Cancel” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:73` | no | press “(computed label)” |
+| Agent dock | link “(computed label)” | `dock/Dock.tsx:83` | no | press “(computed label)” |
+| Agent dock | button “live ? $ … : Thought in $ step$ steps.length === 1 ? "" : "s” | `dock/Dock.tsx:99` | no | press “live ? $ … : Thought in $ step$ steps.length === 1 ? "" : "s” |
+| Agent dock | button “Confirm” | `dock/Dock.tsx:412` | no | press “Confirm” |
+| Agent dock | button “Cancel” | `dock/Dock.tsx:412` | no | press “Cancel” |
+| Agent dock | button “Open the agent” | `dock/Dock.tsx:416` | no | press “Open the agent” |
+| Agent dock | button “New conversation” | `dock/Dock.tsx:433` | no | press “New conversation” |
+| Agent dock | button “Hide (⌘J)” | `dock/Dock.tsx:440` | no | press “Hide (⌘J)” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:452` | no | press “(computed label)” |
+| Agent dock | field “screen.focus ? Ask about $ … : screen.project project ? "Ask…” | `dock/Dock.tsx:488` | no | fill_form “screen.focus ? Ask about $ … : screen.project project ? "Ask…” |
+| Agent dock | button “Push to talk” | `dock/Dock.tsx:499` | no | press “Push to talk” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:511` | no | press “(computed label)” |
+| Agent dock | button “Stop” | `dock/Dock.tsx:518` | no | press “Stop” |
+| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:520` | no | press “Send (Enter)” |
+| Agent dock | button “End” | `dock/Dock.tsx:529` | no | press “End” |
+| Agent dock | choice “How hard the agent thinks” | `dock/Dock.tsx:533` | no | fill_form “How hard the agent thinks” (pick) |
+| Agent dock | choice “Which model answers” | `dock/Dock.tsx:536` | no | fill_form “Which model answers” (pick) |
+| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:551` | no | set_view dock_width: “make the agent panel wider” |
+| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:568` | no | press “Earlier conversations” |
+| Agent dock | button “questio” | `dock/Dock.tsx:587` | no | press “questio” |
+| Agent dock | button “Delete” | `dock/Dock.tsx:591` | no | press “Delete” |
+| Agent dock | link “Decide them beside the sketch” | `dock/ProposalsPanel.tsx:38` | yes | decide_proposal; or press “Decide them beside the sketch” |
+| App | button “(computed label)” | `main.tsx:66` | partly: only after fill_form typed a field | press “(computed label)” |
+| Changes | button “Revision” | `pages/project/Changes.tsx:115` | partly: only after fill_form typed a field | press “Revision” |
+| Changes | choice “Step” | `pages/project/Changes.tsx:156` | no | fill_form “Step” (pick) |
+| Changes | upload “file picker” | `pages/project/Changes.tsx:162` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
+| Changes | button “Choose the revised file” | `pages/project/Changes.tsx:164` | partly: only after fill_form typed a field | press “Choose the revised file” |
+| Changes | button “(computed label)” | `pages/project/Changes.tsx:173` | partly: only after fill_form typed a field | press “(computed label)” |
+| Changes | button “Accept all ( )” | `pages/project/Changes.tsx:206` | partly: only after fill_form typed a field | press “Accept all ( )” |
+| Changes | button “Reject all” | `pages/project/Changes.tsx:209` | partly: only after fill_form typed a field | press “Reject all” |
+| Changes | link “Export change list” | `pages/project/Changes.tsx:214` | no | press “Export change list” |
+| Changes | link “(computed label)” | `pages/project/Changes.tsx:218` | no | press “(computed label)” |
+| Changes | button “Accept this change” | `pages/project/Changes.tsx:281` | no | press “Accept this change” |
+| Changes | button “Reject this change” | `pages/project/Changes.tsx:282` | no | press “Reject this change” |
+| Changes | link “Open →” | `pages/project/Changes.tsx:319` | no | press “Open →” |
+| Changes | button “Show all” | `pages/project/Changes.tsx:342` | partly: only after fill_form typed a field | press “Show all” |
+| Cost Tab | button “All” | `pages/project/CostTab.tsx:109` | partly: only after fill_form typed a field | press “All” |
+| Cost Tab | button “Failed” | `pages/project/CostTab.tsx:110` | partly: only after fill_form typed a field | press “Failed” |
+| Cost Tab | field “Job, model, step, error” | `pages/project/CostTab.tsx:113` | yes: fill_form | fill_form “Job, model, step, error” |
+| Cost Tab | row “/ tok(c.output_” | `pages/project/CostTab.tsx:123` | no | grid open / select rows |
+| Data Tables | button “(computed label)” | `pages/project/DataTables.tsx:51` | partly: only after fill_form typed a field | grid; or press “(computed label)” |
+| Data Tables | button “(computed label)” | `pages/project/DataTables.tsx:63` | partly: only after fill_form typed a field | grid; or press “(computed label)” |
+| Data Tables | field “(computed label)” | `pages/project/DataTables.tsx:70` | yes: fill_form | grid; or fill_form “(computed label)” |
+| Data Tables | link “Download CSV” | `pages/project/DataTables.tsx:73` | no | grid; or press “Download CSV” |
+| Document and source viewers | button “Previous page (←)” | `viewers/PdfViewer.tsx:157` | no | open_document; or press “Previous page (←)” |
+| Document and source viewers | field “Page” | `viewers/PdfViewer.tsx:159` | yes: fill_form | open_document; or fill_form “Page” |
+| Document and source viewers | button “Next page (→)” | `viewers/PdfViewer.tsx:166` | no | open_document; or press “Next page (→)” |
+| Document and source viewers | button “Zoom out (−)” | `viewers/PdfViewer.tsx:168` | no | open_document; or press “Zoom out (−)” |
+| Document and source viewers | button “%” | `viewers/PdfViewer.tsx:169` | partly: only after fill_form typed a field | open_document; or press “%” |
+| Document and source viewers | button “Zoom in (+). ⌘ or Ctrl + wheel, or a pinch, zooms at the poi…” | `viewers/PdfViewer.tsx:170` | no | open_document; or press “Zoom in (+). ⌘ or Ctrl + wheel, or a pinch, zooms at the poi…” |
+| Document and source viewers | button “Fit the width” | `viewers/PdfViewer.tsx:171` | no | open_document; or press “Fit the width” |
+| Document and source viewers | button “Fit the page” | `viewers/PdfViewer.tsx:172` | no | open_document; or press “Fit the page” |
+| Document and source viewers | link “Open the original file in a new tab” | `viewers/PdfViewer.tsx:174` | no | open_document; or press “Open the original file in a new tab” |
+| Document and source viewers | button “(computed label)” | `viewers/PdfViewer.tsx:175` | partly: only after fill_form typed a field | open_document; or press “(computed label)” |
+| Document and source viewers | button “(computed label)” | `viewers/PdfViewer.tsx:195` | no | open_document; or press “(computed label)” |
+| Document and source viewers | row “(computed label)” | `viewers/PdfViewer.tsx:230` | no | open_document; or grid open / select rows |
+| Document and source viewers | button “(computed label)” | `viewers/Source.tsx:38` | partly: only after fill_form typed a field | open_source; or press “(computed label)” |
+| Document and source viewers | button “Close the source (Esc)” | `viewers/Source.tsx:72` | no | open_source; or press “Close the source (Esc)” |
+| Document and source viewers | button “Tree” | `viewers/Source.tsx:76` | partly: only after fill_form typed a field | open_source; or press “Tree” |
+| Document and source viewers | button “Equipment” | `viewers/Source.tsx:77` | partly: only after fill_form typed a field | open_source; or press “Equipment” |
+| Document and source viewers | button “Twin” | `viewers/Source.tsx:78` | partly: only after fill_form typed a field | open_source; or press “Twin” |
+| Document and source viewers | button “Sequence” | `viewers/Source.tsx:79` | partly: only after fill_form typed a field | open_source; or press “Sequence” |
+| Document and source viewers | button “also” | `viewers/Source.tsx:81` | partly: only after fill_form typed a field | open_source; or press “also” |
+| Document and source viewers | link “Open” | `viewers/Source.tsx:97` | no | open_source; or press “Open” |
+| Documents | choice “Category” | `pages/project/Documents.tsx:73` | no | open_document; or fill_form “Category” (pick) |
+| Documents | button “What is this document? A model reads it once: what it is, th…” | `pages/project/Documents.tsx:77` | no | open_document; or press “What is this document? A model reads it once: what it is, th…” |
+| Documents | button “Look through it beside the list: pages, zoom, scroll” | `pages/project/Documents.tsx:79` | no | open_document; or press “Look through it beside the list: pages, zoom, scroll” |
+| Documents | link “Open” | `pages/project/Documents.tsx:82` | no | open_document; or press “Open” |
+| Documents | link “Download” | `pages/project/Documents.tsx:83` | no | open_document; or press “Download” |
+| Documents | button “(computed label)” | `pages/project/Documents.tsx:85` | no | open_document; or press “(computed label)” |
+| Documents | button “(computed label)” | `pages/project/Documents.tsx:91` | no | open_document; or press “(computed label)” |
+| Documents | field “Find a document” | `pages/project/Documents.tsx:110` | yes: fill_form | open_document; or fill_form “Find a document” |
+| Documents | upload “file picker” | `pages/project/Documents.tsx:113` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
+| Documents | button “Tiles” | `pages/project/Documents.tsx:115` | partly: only after fill_form typed a field | open_document; or press “Tiles” |
+| Documents | button “List” | `pages/project/Documents.tsx:116` | partly: only after fill_form typed a field | open_document; or press “List” |
+| Documents | button “Add files” | `pages/project/Documents.tsx:118` | partly: only after fill_form typed a field | open_document; or press “Add files” |
+| Documents | upload “file picker” | `pages/project/Documents.tsx:121` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
+| Documents | button “(computed label)” | `pages/project/Documents.tsx:125` | partly: only after fill_form typed a field | open_document; or press “(computed label)” |
+| Documents | button “All” | `pages/project/Documents.tsx:127` | partly: only after fill_form typed a field | open_document; or press “All” |
+| Documents | button “(computed label)” | `pages/project/Documents.tsx:140` | partly: only after fill_form typed a field | open_document; or press “(computed label)” |
+| Documents | link “(computed label)” | `pages/project/Documents.tsx:157` | no | open_document; or press “(computed label)” |
+| Documents | button “Close” | `pages/project/Documents.tsx:193` | partly: only after fill_form typed a field | open_document; or press “Close” |
+| Documents | button “What is this document” | `pages/project/Documents.tsx:198` | partly: only after fill_form typed a field | open_document; or press “What is this document” |
+| Documents | button “Move to” | `pages/project/Documents.tsx:207` | partly: only after fill_form typed a field | open_document; or press “Move to” |
+| Equipment | field “Find by name, or what feeds it…” | `pages/project/Equipment.tsx:72` | yes: fill_form | fill_form “Find by name, or what feeds it…” |
+| Equipment | button “All” | `pages/project/Equipment.tsx:75` | partly: only after fill_form typed a field | press “All” |
+| Equipment | button “(computed label)” | `pages/project/Equipment.tsx:77` | partly: only after fill_form typed a field | press “(computed label)” |
+| Equipment | option “point” | `pages/project/Equipment.tsx:83` | no | fill_form (pick “point”) |
+| Equipment | button “Previous (↑ or K)” | `pages/project/Equipment.tsx:98` | no | press “Previous (↑ or K)” |
+| Equipment | button “Next (↓ or J)” | `pages/project/Equipment.tsx:99` | no | press “Next (↓ or J)” |
+| Equipment | button “(computed label)” | `pages/project/Equipment.tsx:104` | partly: only after fill_form typed a field | press “(computed label)” |
+| Equipment | choice “Simulated values: the scenario keeps running as you move bet…” | `pages/project/Equipment.tsx:109` | no | fill_form “Simulated values: the scenario keeps running as you move bet…” (pick) |
+| Equipment library | link “(computed label)” | `library/ModelCard.tsx:45` | no | press “(computed label)” |
+| Equipment library | other “(computed label)” | `library/ModelCard.tsx:90` | no | press “(computed label)” |
+| Equipment library | field “Find a make, model or family” | `pages/shared/EquipmentLibrary.tsx:62` | yes: fill_form | fill_form “Find a make, model or family” |
+| Equipment library | link “(computed label)” | `pages/shared/EquipmentLibrary.tsx:141` | no | press “(computed label)” |
+| Equipment library | field “Why (optional, kept with the decision)” | `pages/shared/EquipmentLibrary.tsx:149` | yes: fill_form | fill_form “Why (optional, kept with the decision)” |
+| Equipment library | button “Approve” | `pages/shared/EquipmentLibrary.tsx:151` | partly: only after fill_form typed a field | press “Approve” |
+| Equipment library | button “Reject” | `pages/shared/EquipmentLibrary.tsx:152` | partly: only after fill_form typed a field | press “Reject” |
+| Graph3D | button “in the tree” | `pages/project/Graph3D.tsx:23` | yes: set_view | set_view / focus; or press “in the tree” |
+| Graphics | button “(computed label)” | `pages/project/Graphics.tsx:61` | partly: only after fill_form typed a field | press “(computed label)” |
+| Graphics | row “ty.has_graphic ? yes : ty.needs_graphic ? no : not n” | `pages/project/Graphics.tsx:127` | no | grid open / select rows |
+| Graphics | button “3D” | `pages/project/Graphics.tsx:152` | partly: only after fill_form typed a field | press “3D” |
+| Graphics | button “Tree” | `pages/project/Graphics.tsx:153` | partly: only after fill_form typed a field | press “Tree” |
+| Graphics | button “(computed label)” | `pages/project/Graphics.tsx:193` | partly: only after fill_form typed a field | press “(computed label)” |
+| Graphics | button “(computed label)” | `pages/project/Graphics.tsx:205` | partly: only after fill_form typed a field | press “(computed label)” |
+| Graphics | other “press: each unit in the drawing by its tag (the scan lists t…” | `pages/project/Graphics.tsx:209` | no | press: each unit in the drawing by its tag (the scan lists them) |
+| Graphics | button “Open in the tree” | `pages/project/Graphics.tsx:219` | partly: only after fill_form typed a field | press “Open in the tree” |
+| Graphics | button “Feeds links on this drawing , each with its provenance” | `pages/project/Graphics.tsx:237` | partly: only after fill_form typed a field | press “Feeds links on this drawing , each with its provenance” |
+| Knowledge model | choice “The project the model is measured against” | `pages/shared/KnowledgeModel.tsx:47` | no | fill_form “The project the model is measured against” (pick) |
+| Knowledge model | field “Low confidence &lt;” | `pages/shared/KnowledgeModel.tsx:53` | yes: fill_form | fill_form “Low confidence &lt;” |
+| Knowledge model | field “Find a class” | `pages/shared/KnowledgeModel.tsx:140` | yes: fill_form | fill_form “Find a class” |
+| Knowledge model | choice “Kind” | `pages/shared/KnowledgeModel.tsx:141` | no | fill_form “Kind” (pick) |
+| Knowledge model | toggle “Only classes used here” | `pages/shared/KnowledgeModel.tsx:144` | no | press “Only classes used here” (toggle) |
+| Knowledge model | toggle “Only weak classes (under 80%)” | `pages/shared/KnowledgeModel.tsx:146` | no | press “Only weak classes (under 80%)” (toggle) |
+| Knowledge model | toggle “(computed label)” | `pages/shared/KnowledgeModel.tsx:252` | no | press “(computed label)” (toggle) |
+| Later | link “Open in the current app” | `pages/Later.tsx:27` | no | press “Open in the current app” |
+| Location | field “Building name or address” | `pages/project/Location.tsx:89` | yes: fill_form | fill_form “Building name or address” |
+| Location | button “Search” | `pages/project/Location.tsx:91` | partly: only after fill_form typed a field | press “Search” |
+| Location | field “Your name (recorded with the location; your sign-in name if …” | `pages/project/Location.tsx:93` | yes: fill_form | fill_form “Your name (recorded with the location; your sign-in name if …” |
+| Location | toggle “place” | `pages/project/Location.tsx:102` | no | press “place” (toggle) |
+| Location | button “Use this location” | `pages/project/Location.tsx:107` | partly: only after fill_form typed a field | press “Use this location” |
+| Memory and skills | link “Memory page” | `memory/Consent.tsx:38` | no | press “Memory page” |
+| Memory and skills | button “Yes, record my work” | `memory/Consent.tsx:41` | partly: only after fill_form typed a field | press “Yes, record my work” |
+| Memory and skills | button “No” | `memory/Consent.tsx:42` | partly: only after fill_form typed a field | press “No” |
+| Memory and skills | button “Ask me later” | `memory/Consent.tsx:43` | partly: only after fill_form typed a field | press “Ask me later” |
+| Memory and skills | button “Taught by” | `memory/Entry.tsx:57` | partly: only after fill_form typed a field | press “Taught by” |
+| Memory and skills | link “(computed label)” | `memory/Entry.tsx:158` | no | press “(computed label)” |
+| Memory and skills | field “What to remember” | `memory/Entry.tsx:177` | yes: fill_form | fill_form “What to remember” |
+| Memory and skills | field “(computed label)” | `memory/Entry.tsx:182` | yes: fill_form | fill_form “(computed label)” |
+| Memory and skills | button “Save” | `memory/Entry.tsx:193` | partly: only after fill_form typed a field | press “Save” |
+| Memory and skills | button “Cancel” | `memory/Entry.tsx:194` | partly: only after fill_form typed a field | press “Cancel” |
+| Memory and skills | button “Edit” | `memory/Entry.tsx:197` | partly: only after fill_form typed a field | press “Edit” |
+| Memory and skills | button “Resume” | `memory/Entry.tsx:200` | partly: only after fill_form typed a field | press “Resume” |
+| Memory and skills | button “Pause” | `memory/Entry.tsx:202` | partly: only after fill_form typed a field | press “Pause” |
+| Memory and skills | button “Forget” | `memory/Entry.tsx:204` | partly: only after fill_form typed a field | press “Forget” |
+| Memory and skills | button “(computed label)” | `memory/MemoryPage.tsx:63` | partly: only after fill_form typed a field | press “(computed label)” |
+| Memory and skills | field “Remember that…” | `memory/MemoryPage.tsx:111` | yes: fill_form | fill_form “Remember that…” |
+| Memory and skills | choice “Kind” | `memory/MemoryPage.tsx:112` | no | fill_form “Kind” (pick) |
+| Memory and skills | choice “Where it applies” | `memory/MemoryPage.tsx:115` | no | fill_form “Where it applies” (pick) |
+| Memory and skills | button “Remember” | `memory/MemoryPage.tsx:118` | partly: only after fill_form typed a field | press “Remember” |
+| Memory and skills | button “v s.approved_by ? · approved by $” | `memory/MemoryPage.tsx:137` | partly: only after fill_form typed a field | press “v s.approved_by ? · approved by $” |
+| Memory and skills | link “(computed label)” | `memory/MemoryPage.tsx:197` | no | press “(computed label)” |
+| Memory and skills | toggle “Record my work” | `memory/MemoryPage.tsx:235` | no | press “Record my work” (toggle) |
+| Memory and skills | button “Delete all ( )” | `memory/MemoryPage.tsx:238` | partly: only after fill_form typed a field | press “Delete all ( )” |
+| Memory and skills | field “Search your journal” | `memory/MemoryPage.tsx:254` | yes: fill_form | fill_form “Search your journal” |
+| Memory and skills | button “All” | `memory/MemoryPage.tsx:257` | partly: only after fill_form typed a field | press “All” |
+| Memory and skills | button “(computed label)” | `memory/MemoryPage.tsx:258` | partly: only after fill_form typed a field | press “(computed label)” |
+| Memory and skills | button “×” | `memory/MemoryPage.tsx:270` | partly: only after fill_form typed a field | press “×” |
+| Memory and skills | button “Read this project's tribal knowledge” | `memory/ProjectMemory.tsx:50` | partly: only after fill_form typed a field | press “Read this project's tribal knowledge” |
+| Memory and skills | link “Every project” | `memory/ProjectMemory.tsx:68` | no | press “Every project” |
+| Memory and skills | button “(computed label)” | `memory/SaveAsRule.tsx:51` | no | press “(computed label)” |
+| Memory and skills | link “(computed label)” | `memory/UsedRules.tsx:26` | no | press “(computed label)” |
+| Niagara | choice “Add a station to try the write-back without your own file” | `pages/project/Niagara.tsx:65` | no | fill_form “Add a station to try the write-back without your own file” (pick) |
+| Niagara | upload “file picker” | `pages/project/Niagara.tsx:70` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
+| Niagara | button “Upload a station (.bog)” | `pages/project/Niagara.tsx:71` | partly: only after fill_form typed a field | press “Upload a station (.bog)” |
+| Niagara | button “(computed label)” | `pages/project/Niagara.tsx:84` | partly: only after fill_form typed a field | press “(computed label)” |
+| Niagara | link “Point schedule” | `pages/project/Niagara.tsx:105` | no | press “Point schedule” |
+| Niagara | link “Download in Deliverables” | `pages/project/Niagara.tsx:117` | no | press “Download in Deliverables” |
+| Niagara | link “Review its points” | `pages/project/Niagara.tsx:187` | no | press “Review its points” |
+| Niagara | link “Original” | `pages/project/Niagara.tsx:190` | no | press “Original” |
+| Niagara | link “Tagged copy” | `pages/project/Niagara.tsx:191` | no | press “Tagged copy” |
+| Niagara | button “Preview the write-back” | `pages/project/Niagara.tsx:192` | partly: only after fill_form typed a field | press “Preview the write-back” |
+| Niagara | link “Review them” | `pages/project/Niagara.tsx:214` | no | press “Review them” |
+| Niagara | button “Show more ( slots left)” | `pages/project/Niagara.tsx:251` | partly: only after fill_form typed a field | press “Show more ( slots left)” |
+| Niagara | toggle “I have looked at this change. Write it into the copy (the or…” | `pages/project/Niagara.tsx:255` | no | press “I have looked at this change. Write it into the copy (the or…” (toggle) |
+| Niagara | button “Confirm and write tags” | `pages/project/Niagara.tsx:260` | partly: only after fill_form typed a field | press “Confirm and write tags” |
+| Niagara | button “Undo” | `pages/project/Niagara.tsx:310` | partly: only after fill_form typed a field | press “Undo” |
+| Niagara Steps34 | link “Download in Deliverables” | `pages/project/NiagaraSteps34.tsx:49` | no | press “Download in Deliverables” |
+| Niagara Steps34 | field “Find a unit” | `pages/project/NiagaraSteps34.tsx:78` | yes: fill_form | fill_form “Find a unit” |
+| Niagara Steps34 | button “(computed label)” | `pages/project/NiagaraSteps34.tsx:83` | partly: only after fill_form typed a field | press “(computed label)” |
+| Niagara Steps34 | other “Left out: open inputs, outputs not linked, lg.not_generated” | `pages/project/NiagaraSteps34.tsx:180` | no | press “Left out: open inputs, outputs not linked, lg.not_generated” |
+| Niagara Steps34 | button “(computed label)” | `pages/project/NiagaraSteps34.tsx:202` | partly: only after fill_form typed a field | press “(computed label)” |
+| Niagara Steps34 | link “HTML5 page” | `pages/project/NiagaraSteps34.tsx:205` | no | press “HTML5 page” |
+| Niagara Steps34 | link “Px” | `pages/project/NiagaraSteps34.tsx:206` | no | press “Px” |
+| Notes | field “Find a note” | `pages/project/Notes.tsx:72` | yes: fill_form | fill_form “Find a note” |
+| Notes | button “(computed label)” | `pages/project/Notes.tsx:74` | partly: only after fill_form typed a field | press “(computed label)” |
+| Notes | button “(computed label)” | `pages/project/Notes.tsx:76` | partly: only after fill_form typed a field | press “(computed label)” |
+| Notes | choice “Author” | `pages/project/Notes.tsx:78` | no | fill_form “Author” (pick) |
+| Notes | button “(computed label)” | `pages/project/Notes.tsx:84` | partly: only after fill_form typed a field | press “(computed label)” |
+| Notes | button “(computed label)” | `pages/project/Notes.tsx:103` | partly: only after fill_form typed a field | press “(computed label)” |
+| Notes | field “Note” | `pages/project/Notes.tsx:112` | yes: fill_form | fill_form “Note” |
+| Notes | button “Save” | `pages/project/Notes.tsx:114` | partly: only after fill_form typed a field | press “Save” |
+| Notes | button “Cancel” | `pages/project/Notes.tsx:115` | partly: only after fill_form typed a field | press “Cancel” |
+| Notes | button “Edit” | `pages/project/Notes.tsx:126` | partly: only after fill_form typed a field | press “Edit” |
+| Notes | button “Resolve” | `pages/project/Notes.tsx:129` | partly: only after fill_form typed a field | press “Resolve” |
+| Notes | button “Superseded” | `pages/project/Notes.tsx:130` | partly: only after fill_form typed a field | press “Superseded” |
+| Notes | button “Reopen” | `pages/project/Notes.tsx:132` | partly: only after fill_form typed a field | press “Reopen” |
+| Notes | button “About the whole project instead” | `pages/project/Notes.tsx:168` | no | press “About the whole project instead” |
+| Notes | field “About: the whole project, or find a unit or point” | `pages/project/Notes.tsx:172` | yes: fill_form | fill_form “About: the whole project, or find a unit or point” |
+| Notes | button “(computed label)” | `pages/project/Notes.tsx:176` | partly: only after fill_form typed a field | press “(computed label)” |
+| Notes | choice “Topic” | `pages/project/Notes.tsx:185` | no | fill_form “Topic” (pick) |
+| Notes | field “What you know: its history, how it is run, what a name means” | `pages/project/Notes.tsx:189` | yes: fill_form | fill_form “What you know: its history, how it is run, what a name means” |
+| Notes | button “Add the note” | `pages/project/Notes.tsx:191` | partly: only after fill_form typed a field | press “Add the note” |
+| Outputs | toggle “Rebuild automatically” | `pages/project/Outputs.tsx:89` | no | export_output; or press “Rebuild automatically” (toggle) |
+| Outputs | button “Build all ( )” | `pages/project/Outputs.tsx:94` | partly: only after fill_form typed a field | export_output; or press “Build all ( )” |
+| Outputs | button “Rebuild stale” | `pages/project/Outputs.tsx:98` | partly: only after fill_form typed a field | export_output; or press “Rebuild stale” |
+| Outputs | link “Review them →” | `pages/project/Outputs.tsx:141` | no | export_output; or press “Review them →” |
+| Outputs | link “(computed label)” | `pages/project/Outputs.tsx:190` | no | export_output; or press “(computed label)” |
+| Outputs | button “(computed label)” | `pages/project/Outputs.tsx:201` | partly: only after fill_form typed a field | export_output; or press “(computed label)” |
+| Outputs | link “All as zip” | `pages/project/Outputs.tsx:205` | no | export_output; or press “All as zip” |
+| Outputs | choice “The output profile this project's files use” | `pages/project/Outputs.tsx:228` | no | export_output; or fill_form “The output profile this project's files use” (pick) |
+| Outputs | button “Reset” | `pages/project/Outputs.tsx:232` | partly: only after fill_form typed a field | export_output; or press “Reset” |
+| Overview tour | button “k === 0 STEPS[k - 1].scene !== s.scene ? s.scene ==” | `pages/overview/VoiceTour.tsx:232` | partly: only after fill_form typed a field | press “k === 0 STEPS[k - 1].scene !== s.scene ? s.scene ==” |
+| Overview tour | button “Confirm” | `pages/overview/VoiceTour.tsx:249` | partly: only after fill_form typed a field | press “Confirm” |
+| Overview tour | button “Dismiss” | `pages/overview/VoiceTour.tsx:250` | partly: only after fill_form typed a field | press “Dismiss” |
+| Overview tour | link “Open it” | `pages/overview/VoiceTour.tsx:251` | no | press “Open it” |
+| Overview tour | button “Restart” | `pages/overview/VoiceTour.tsx:276` | no | press “Restart” |
+| Overview tour | button “Previous” | `pages/overview/VoiceTour.tsx:277` | no | press “Previous” |
+| Overview tour | button “(computed label)” | `pages/overview/VoiceTour.tsx:278` | no | press “(computed label)” |
+| Overview tour | button “Next” | `pages/overview/VoiceTour.tsx:281` | no | press “Next” |
+| Overview tour | button “×” | `pages/overview/VoiceTour.tsx:285` | partly: only after fill_form typed a field | press “×” |
+| Overview tour | toggle “(computed label)” | `pages/overview/VoiceTour.tsx:287` | no | press “(computed label)” (toggle) |
+| Plant | button “(computed label)” | `pages/project/Plant.tsx:43` | partly: only after fill_form typed a field | press “(computed label)” |
+| Plant | button “in Equipments” | `pages/project/Plant.tsx:50` | partly: only after fill_form typed a field | press “in Equipments” |
+| Point Schedule | button “Estimate” | `pages/project/PointSchedule.tsx:123` | partly: only after fill_form typed a field | grid; or press “Estimate” |
+| Point Schedule | button “As built” | `pages/project/PointSchedule.tsx:124` | partly: only after fill_form typed a field | grid; or press “As built” |
+| Point Schedule | choice “Unit” | `pages/project/PointSchedule.tsx:151` | no | grid; or fill_form “Unit” (pick) |
+| Point Schedule | field “Filter” | `pages/project/PointSchedule.tsx:157` | yes: fill_form | grid; or fill_form “Filter” |
+| Point Schedule | toggle “Suggestions ( )” | `pages/project/PointSchedule.tsx:159` | no | grid; or press “Suggestions ( )” (toggle) |
+| Point Schedule | button “Accept” | `pages/project/PointSchedule.tsx:162` | partly: only after fill_form typed a field | grid; or press “Accept” |
+| Point Schedule | button “Delete” | `pages/project/PointSchedule.tsx:163` | partly: only after fill_form typed a field | grid; or press “Delete” |
+| Point Schedule | button “Add” | `pages/project/PointSchedule.tsx:164` | partly: only after fill_form typed a field | grid; or press “Add” |
+| Point Schedule | field “Class, e.g. Mixed_Air_Temperature_Sensor” | `pages/project/PointSchedule.tsx:215` | yes: fill_form | grid; or fill_form “Class, e.g. Mixed_Air_Temperature_Sensor” |
+| Point Schedule | choice “Point type” | `pages/project/PointSchedule.tsx:217` | no | grid; or fill_form “Point type” (pick) |
+| Point Schedule | field “Description” | `pages/project/PointSchedule.tsx:218` | yes: fill_form | grid; or fill_form “Description” |
+| Point Schedule | field “Why (the document, a note)” | `pages/project/PointSchedule.tsx:220` | yes: fill_form | grid; or fill_form “Why (the document, a note)” |
+| Point Schedule | button “Add the point” | `pages/project/PointSchedule.tsx:221` | partly: only after fill_form typed a field | grid; or press “Add the point” |
+| Point Schedule | choice “Controller profile” | `pages/project/PointSchedule.tsx:239` | no | grid; or fill_form “Controller profile” (pick) |
+| Point Schedule | other “Order list ( items)” | `pages/project/PointSchedule.tsx:252` | no | grid; or press “Order list ( items)” |
+| Point Schedule | field “Controls contractor” | `pages/project/PointSchedule.tsx:256` | yes: fill_form | grid; or fill_form “Controls contractor” |
+| Point Schedule | button “Set” | `pages/project/PointSchedule.tsx:257` | partly: only after fill_form typed a field | grid; or press “Set” |
+| Point Schedule | button “(computed label)” | `pages/project/PointSchedule.tsx:272` | partly: only after fill_form typed a field | grid; or press “(computed label)” |
+| Point Schedule | link “(computed label)” | `pages/project/PointSchedule.tsx:296` | no | grid; or press “(computed label)” |
+| Point Schedule | button “Rebuild ( )” | `pages/project/PointSchedule.tsx:300` | partly: only after fill_form typed a field | grid; or press “Rebuild ( )” |
+| Project Layout | button “(computed label)” | `pages/project/ProjectLayout.tsx:43` | partly: only after fill_form typed a field | press “(computed label)” |
+| Project Layout | button “(computed label)” | `pages/project/ProjectLayout.tsx:49` | partly: only after fill_form typed a field | press “(computed label)” |
+| Project Layout | link “Back to the build” | `pages/project/ProjectLayout.tsx:69` | no | press “Back to the build” |
+| Project Layout | button “(computed label)” | `pages/project/ProjectLayout.tsx:77` | partly: only after fill_form typed a field | press “(computed label)” |
+| Project Layout | link “(computed label)” | `pages/project/ProjectLayout.tsx:91` | no | press “(computed label)” |
+| Project Tribal | link “Approve or reject them” | `pages/project/ProjectTribal.tsx:67` | no | press “Approve or reject them” |
+| Project Tribal | link “Shared tribal knowledge, above all projects” | `pages/project/ProjectTribal.tsx:84` | no | press “Shared tribal knowledge, above all projects” |
+| Project Tribal | field “Name and role, e.g. Sam, facilities lead” | `pages/project/ProjectTribal.tsx:118` | yes: fill_form | fill_form “Name and role, e.g. Sam, facilities lead” |
+| Project Tribal | field “(computed label)” | `pages/project/ProjectTribal.tsx:122` | yes: fill_form | fill_form “(computed label)” |
+| Project Tribal | button “File the answers” | `pages/project/ProjectTribal.tsx:126` | partly: only after fill_form typed a field | press “File the answers” |
+| Projects | link “equipment n.points.toLoc” | `pages/Projects.tsx:18` | no | press “equipment n.points.toLoc” |
+| Projects | button “Add a building” | `pages/Projects.tsx:65` | partly: only after fill_form typed a field | press “Add a building” |
+| Projects | link “Continue” | `pages/Projects.tsx:80` | no | press “Continue” |
+| Review | button “(computed label)” | `pages/project/Review.tsx:103` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “(computed label)” |
+| Review | button “vs” | `pages/project/Review.tsx:106` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “vs” |
+| Review | button “(computed label)” | `pages/project/Review.tsx:136` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “(computed label)” |
+| Review | field “Filter the list” | `pages/project/Review.tsx:140` | yes: fill_form | review (accept, reject, fix class) / set_class; or fill_form “Filter the list” |
+| Review | button “Accept A” | `pages/project/Review.tsx:144` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Accept A” |
+| Review | button “Fix class F” | `pages/project/Review.tsx:147` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Fix class F” |
+| Review | button “Reject R” | `pages/project/Review.tsx:151` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Reject R” |
+| Review | button “Accept the agreed” | `pages/project/Review.tsx:153` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “Accept the agreed” |
+| Review | field “Type a class, e.g. Supply_Air_Temperature_Sensor” | `pages/project/Review.tsx:191` | yes: fill_form | review (accept, reject, fix class) / set_class; or fill_form “Type a class, e.g. Supply_Air_Temperature_Sensor” |
+| Review | button “(computed label)” | `pages/project/Review.tsx:200` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “(computed label)” |
+| Search palette | other “press key Escape: closes the search” | `shell/Palette.tsx:28` | no | press key Escape: closes the search |
+| Sequences | button “Read” | `pages/project/Sequences.tsx:56` | partly: simulate | simulate; or press “Read” |
+| Sequences | button “Simulate” | `pages/project/Sequences.tsx:57` | partly: simulate | simulate; or press “Simulate” |
+| Sequences | button “(computed label)” | `pages/project/Sequences.tsx:65` | partly: simulate | simulate; or press “(computed label)” |
+| Sequences | row “s.counts” | `pages/project/Sequences.tsx:97` | partly: simulate | simulate; or grid open / select rows |
+| Sequences | button “applies to units · setpoints” | `pages/project/Sequences.tsx:147` | partly: simulate | simulate; or press “applies to units · setpoints” |
+| Sketches | button “(computed label)” | `pages/project/Sketches.tsx:135` | partly: only after fill_form typed a field | press “(computed label)” |
+| Sketches | button “Upload or photo” | `pages/project/Sketches.tsx:171` | partly: only after fill_form typed a field | press “Upload or photo” |
+| Sketches | button “Draw” | `pages/project/Sketches.tsx:172` | partly: only after fill_form typed a field | press “Draw” |
+| Sketches | button “Test set” | `pages/project/Sketches.tsx:173` | partly: only after fill_form typed a field | press “Test set” |
+| Sketches | button “Choose a file” | `pages/project/Sketches.tsx:185` | partly: only after fill_form typed a field | press “Choose a file” |
+| Sketches | button “Take a photo” | `pages/project/Sketches.tsx:186` | partly: only after fill_form typed a field | press “Take a photo” |
+| Sketches | upload “file picker” | `pages/project/Sketches.tsx:189` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
+| Sketches | upload “file picker” | `pages/project/Sketches.tsx:190` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
+| Sketches | button “Add” | `pages/project/Sketches.tsx:206` | partly: only after fill_form typed a field | press “Add” |
+| Sketches | button “Pen” | `pages/project/Sketches.tsx:264` | partly: only after fill_form typed a field | press “Pen” |
+| Sketches | button “Eraser” | `pages/project/Sketches.tsx:265` | partly: only after fill_form typed a field | press “Eraser” |
+| Sketches | button “Text” | `pages/project/Sketches.tsx:266` | partly: only after fill_form typed a field | press “Text” |
+| Sketches | field “Tag to place” | `pages/project/Sketches.tsx:268` | yes: fill_form | fill_form “Tag to place” |
+| Sketches | button “Undo” | `pages/project/Sketches.tsx:269` | partly: only after fill_form typed a field | press “Undo” |
+| Sketches | button “Clear” | `pages/project/Sketches.tsx:270` | partly: only after fill_form typed a field | press “Clear” |
+| Sketches | field “Sketch name” | `pages/project/Sketches.tsx:272` | yes: fill_form | fill_form “Sketch name” |
+| Sketches | button “Read this sketch” | `pages/project/Sketches.tsx:273` | partly: only after fill_form typed a field | press “Read this sketch” |
+| Sketches | other “none: freehand drawing needs a pointer; say the units and li…” | `pages/project/Sketches.tsx:279` | no | exception: freehand drawing needs a pointer; say the units and links instead (propose_add), or upload a photo |
+| Sketches | button “Read again” | `pages/project/Sketches.tsx:340` | partly: only after fill_form typed a field | press “Read again” |
+| Sketches | button “Delete this sketch” | `pages/project/Sketches.tsx:341` | no | press “Delete this sketch” |
+| Sketches | button “Interpret it” | `pages/project/Sketches.tsx:363` | partly: only after fill_form typed a field | press “Interpret it” |
+| Sketches | button “Keep as drawn” | `pages/project/Sketches.tsx:364` | partly: only after fill_form typed a field | press “Keep as drawn” |
+| Sketches | field “Add as a system” | `pages/project/Sketches.tsx:388` | yes: fill_form | fill_form “Add as a system” |
+| Sketches | button “Add to Review” | `pages/project/Sketches.tsx:390` | partly: only after fill_form typed a field | press “Add to Review” |
+| Sketches | link “Open Review” | `pages/project/Sketches.tsx:400` | no | press “Open Review” |
+| Sketches | button “Reject all waiting” | `pages/project/Sketches.tsx:402` | partly: only after fill_form typed a field | press “Reject all waiting” |
+| Sketches | button “Confirm all waiting ( )” | `pages/project/Sketches.tsx:403` | partly: only after fill_form typed a field | press “Confirm all waiting ( )” |
+| Sketches | row “e.stopPropagation() data-voice-via="not a cont” | `pages/project/Sketches.tsx:414` | no | grid open / select rows |
+| Sketches | other “not a control: keeps a click on the buttons inside from open…” | `pages/project/Sketches.tsx:424` | no | not a control (keeps a click on the buttons inside from opening the row) |
+| Sketches | button “Confirm” | `pages/project/Sketches.tsx:427` | no | press “Confirm” |
+| Sketches | button “Reject” | `pages/project/Sketches.tsx:428` | no | press “Reject” |
+| Sketches | button “(computed label)” | `pages/project/Sketches.tsx:474` | no | press “(computed label)” |
+| Sketches | button “(computed label)” | `pages/project/Sketches.tsx:547` | no | press “(computed label)” |
+| Sketches | button “(computed label)” | `pages/project/Sketches.tsx:563` | no | press “(computed label)” |
+| Tables (every table page) | row “(computed label)” | `pages/shared/Table.tsx:38` | no | grid; or grid open / select rows |
+| Tables (every table page) | button “(computed label)” | `pages/shared/Table.tsx:64` | partly: only after fill_form typed a field | grid; or press “(computed label)” |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:58` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:73` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:80` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | button “Theme” | `shell/Shell.tsx:99` | no | navigate; or press “Theme” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:104` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:118` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | link “Open the Streamlit app” | `shell/Shell.tsx:123` | yes: navigate | navigate; or press “Open the Streamlit app” |
+| Top bar and rail | button “Menu” | `shell/Shell.tsx:186` | no | navigate; or press “Menu” |
+| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:189` | yes: navigate | navigate; or press “Graph Builder” |
+| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:201` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
+| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:207` | no | navigate; or press “Agent ⌘J” (toggle) |
+| Top bar: cost | button “(computed label)” | `costs/Cost.tsx:65` | partly: only after fill_form typed a field | press “(computed label)” |
+| Top bar: cost | other “not a control: keeps a click inside the cost popover” | `costs/Cost.tsx:72` | no | not a control (keeps a click inside the cost popover) |
+| Top bar: cost | link “Open the Cost tab: every call, against the other buildings” | `costs/Cost.tsx:73` | no | press “Open the Cost tab: every call, against the other buildings” |
+| Tree | field “Find equipment, points or classes ( / )” | `pages/project/Tree.tsx:107` | yes: fill_form | fill_form “Find equipment, points or classes ( / )” |
+| Tree | button “Collapse” | `pages/project/Tree.tsx:110` | partly: only after fill_form typed a field | press “Collapse” |
+| Tree | option “>” | `pages/project/Tree.tsx:117` | no | fill_form (pick “>”) |
+| Tree | other “(computed label)” | `pages/project/Tree.tsx:127` | no | not a control (a leaf has nothing to open) |
+| Tree | button “(computed label)” | `pages/project/Tree.tsx:147` | partly: only after fill_form typed a field | press “(computed label)” |
+| Tree | button “hasDoc(e.prov.source_file) && ( ev.stopPropagation(); src.op…” | `pages/project/Tree.tsx:173` | partly: only after fill_form typed a field | press “hasDoc(e.prov.source_file) && ( ev.stopPropagation(); src.op…” |
+| Tree | button “(computed label)” | `pages/project/Tree.tsx:176` | no | press “(computed label)” |
+| Tree | button “Ask the agent about it” | `pages/project/Tree.tsx:241` | partly: only after fill_form typed a field | press “Ask the agent about it” |
+| Tree | link “Open in 3D” | `pages/project/Tree.tsx:242` | no | press “Open in 3D” |
+| Tribal knowledge | link “This project's notes and rules” | `pages/shared/Tribal.tsx:51` | no | press “This project's notes and rules” |
+| Tribal knowledge | button “Look for patterns” | `pages/shared/Tribal.tsx:65` | partly: only after fill_form typed a field | press “Look for patterns” |
+| Tribal knowledge | button “Re-run the mapper now” | `pages/shared/Tribal.tsx:71` | partly: only after fill_form typed a field | press “Re-run the mapper now” |
+| Tribal knowledge | link “(computed label)” | `pages/shared/Tribal.tsx:102` | no | press “(computed label)” |
+| Tribal knowledge | button “Approve” | `pages/shared/Tribal.tsx:163` | partly: only after fill_form typed a field | press “Approve” |
+| Tribal knowledge | button “Reject” | `pages/shared/Tribal.tsx:164` | partly: only after fill_form typed a field | press “Reject” |
+| Tribal knowledge | field “Why not? (kept with the rejection)” | `pages/shared/Tribal.tsx:165` | yes: fill_form | fill_form “Why not? (kept with the rejection)” |
+| Twin | button “Tree” | `pages/project/Twin.tsx:84` | yes: set_view | set_view / show_floor; or press “Tree” |
+
+<!-- voice-coverage:end -->

@@ -276,7 +276,7 @@ function DrawPad({ busy, onDone }: { busy: boolean; onDone: (b: Blob, name: stri
         </button>
       </div>
       <div className="xs mute">Draw boxes or circles for units, write their tags (CH-1, CHWP-1, AHU-1, VAV-1), and lines between them. Arrows give the direction of flow.</div>
-      <canvas ref={ref} width={W} height={H} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up}
+      <canvas data-voice-via="none: freehand drawing needs a pointer; say the units and links instead (propose_add), or upload a photo" ref={ref} width={W} height={H} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up}
         style={{ width: "100%", aspectRatio: `${W} / ${H}`, border: "1px solid var(--line-strong)", borderRadius: "var(--r)", touchAction: "none",
           cursor: tool === "text" ? "text" : "crosshair" }} />
     </div>
@@ -411,7 +411,7 @@ function SketchView({ s, base, project, onChange, onGone }: {
           <thead><tr><th>Item</th><th>Type or medium</th><th>Confidence</th><th>How</th><th>Status</th><th /></tr></thead>
           <tbody>
             {all.map((i) => (
-              <tr key={i.key} onClick={() => setSel(i.key === sel ? null : i.key)} style={{ cursor: "pointer", background: i.key === sel ? "var(--accent-soft)" : undefined }}>
+              <tr key={i.key} data-voice-row onClick={() => setSel(i.key === sel ? null : i.key)} style={{ cursor: "pointer", background: i.key === sel ? "var(--accent-soft)" : undefined }}>
                 <td>
                   <span className="mono small">{i.label}</span>
                   {i.assumed && <span className="badge warn" style={{ marginLeft: 6 }}>assumed</span>}
@@ -421,7 +421,7 @@ function SketchView({ s, base, project, onChange, onGone }: {
                 <td><Confidence value={i.confidence} /></td>
                 <td className="xs mute">{i.method}</td>
                 <td><ItemStatus st={i.status} /></td>
-                <td onClick={(e) => e.stopPropagation()}>
+                <td onClick={(e) => e.stopPropagation()} data-voice-via="not a control: keeps a click on the buttons inside from opening the row">
                   {i.status === "proposed" && i.id && (
                     <div className="row" style={{ gap: 4 }}>
                       <button className="btn sm icon ghost" title="Confirm" disabled={busy} onClick={() => decide.mutate({ decision: "confirm", ids: [i.id!] })}><Check size={14} /></button>
@@ -474,7 +474,7 @@ function SketchImage({ src, w, h, items, sel, onSel }: { src: string; w: number;
             <rect key={i.key} x={x0 * W} y={y0 * H} width={(x1 - x0) * W} height={(y1 - y0) * H} rx={4}
               fill={on ? "var(--accent-soft)" : "transparent"} stroke={on ? "var(--accent)" : "var(--violet)"}
               strokeOpacity={on ? 1 : 0.35} strokeWidth={on ? 3 : 1.5} vectorEffect="non-scaling-stroke"
-              style={{ cursor: "pointer" }} onClick={() => onSel(on ? null : i.key)}>
+              style={{ cursor: "pointer" }} onClick={() => onSel(on ? null : i.key)} role="button" data-voice={i.label} aria-pressed={on}>
               <title>{i.label} · {i.sub}</title>
             </rect>
           );
@@ -544,7 +544,7 @@ function ProposedGraph({ items, w, h, sel, onSel }: { items: Item[]; w: number; 
         const path = `M${x1},${y1} Q${mx},${my} ${end[0]},${end[1]}`;
         const net = l.rel === "isOnNetwork" || l.rel === "controls";
         return (
-          <g key={l.key} style={{ cursor: "pointer" }} onClick={() => onSel(on ? null : l.key)}>
+          <g key={l.key} style={{ cursor: "pointer" }} onClick={() => onSel(on ? null : l.key)} role="button" data-voice={l.label} aria-pressed={on}>
             <path d={path} fill="none" stroke="transparent" strokeWidth={14 * k} />
             <path d={path} fill="none" stroke={`var(--${c})`} strokeWidth={(on ? 3 : 1.6) * k}
               strokeDasharray={l.assumed ? `${6 * k} ${5 * k}` : net ? `${2 * k} ${4 * k}` : l.rel === "hasPart" ? `${1 * k} ${3 * k}` : undefined}
@@ -560,7 +560,7 @@ function ProposedGraph({ items, w, h, sel, onSel }: { items: Item[]; w: number; 
         const c = `var(--${on ? "accent" : u.assumed ? "warn" : tone(u)})`;
         const tw = Math.max(64, u.label.length * 9 + 18);
         return (
-          <g key={u.key} transform={`translate(${x},${y}) scale(${k})`} style={{ cursor: "pointer" }} onClick={() => onSel(on ? null : u.key)} opacity={u.status === "rejected" ? 0.5 : 1}>
+          <g key={u.key} transform={`translate(${x},${y}) scale(${k})`} style={{ cursor: "pointer" }} onClick={() => onSel(on ? null : u.key)} role="button" data-voice={u.label} aria-pressed={on} opacity={u.status === "rejected" ? 0.5 : 1}>
             <rect x={-tw / 2} y={-17} width={tw} height={34} rx={4} fill="var(--surface)" stroke={c} strokeWidth={on ? 3 : 1.5}
               strokeDasharray={u.assumed ? "5 4" : undefined} />
             <text y={-1} textAnchor="middle" fontSize={14} fill="var(--text)" style={{ fontFamily: "var(--mono)" }}>{u.label}</text>

@@ -94,7 +94,7 @@ function DocumentSequences({ project, d }: { project: string; d: Extract<Payload
 function SeqRows({ s, open, toggle }: { s: Seq; open: boolean; toggle: () => void }) {
   return (
     <>
-      <tr onClick={toggle} style={{ cursor: "pointer" }}>
+      <tr data-voice-row onClick={toggle} style={{ cursor: "pointer" }}>
         <td>{open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}</td>
         <td><b style={{ fontWeight: 500 }}>{s.title}</b>{s.scope && <div className="xs mute">{s.scope}</div>}</td>
         <td className="num">{s.counts.ok ?? 0}</td>

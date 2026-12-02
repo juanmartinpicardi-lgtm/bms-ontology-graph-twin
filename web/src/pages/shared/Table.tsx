@@ -35,7 +35,7 @@ export function Table<T extends Record<string, any>>({ rows, cols, onPick, picke
           {shown.map((r, i) => {
             const k = rowKey ? rowKey(r, i) : String(i);
             return (
-              <tr key={k} onClick={onPick ? () => onPick(r) : undefined}
+              <tr key={k} data-voice-row={onPick ? true : undefined} onClick={onPick ? () => onPick(r) : undefined}
                 style={{ cursor: onPick ? "pointer" : undefined, background: picked && picked === k ? "var(--accent-soft)" : undefined }}>
                 {columns.map((c) => (
                   <td key={c.key} className={c.num ? "num" : undefined} style={{ textAlign: c.num ? "right" : undefined }}>

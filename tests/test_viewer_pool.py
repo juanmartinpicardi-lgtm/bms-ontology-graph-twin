@@ -60,7 +60,12 @@ def test_twin_warms_the_ahu_and_explode_is_fast(tmp_path):
             assert page.eval(clocks) == before
             # no parked viewer counts as "on screen" for the agent's view commands
             assert page.eval("window.pmViewer.active()") is None
+            # "explode the AHU" with several: the dock asks which (voice-and-actions.md); a parked one by its name
             r = page.eval("window.pmVoice.act('set_view', {explode: true, target: 'AHU'})", timeout=40)
+            assert r.get("ask") and len(r["choices"]) > 1, r
+            first = parked[0]["url"].split("equip=")[1].split("&")[0]
+            r = page.eval(f"window.pmVoice.act('set_view', {{explode: true, target: decodeURIComponent({json.dumps(first)})}})",
+                          timeout=40)
             assert r["ok"], r
             assert r["ms"] < 1000, r  # a warm viewer: no page, three.js or model to load
             assert "/equipment" in page.eval("location.pathname")

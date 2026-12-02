@@ -111,7 +111,10 @@ The items are in rough order of value. None is started.
    - `substance` on feeds;
    - function × kind on the Ontology page;
    - scenario samples.
-4. **Hands-free voice call mode.** Push-to-talk works. Hands-free needs a browser token decision.
+4. **Hands-free voice call mode.** Built with voice parity (1 Dec): call mode beside push-to-talk, fresh screen notes
+   each turn, every control reachable by voice (`voice-and-actions.md`, coverage table). The browser token is settled
+   as an engineering fix: a Vertex-only `projectmodel-live` account mints it (`infra/setup_gcp.sh`, `_LIVE_SA`).
+   Left: run that IAM step once in the project, with approval; until then the app's own token, cut to the session.
 5. **Known gaps** (`testing-guide.md` §4):
    - W6 plans: room outlines, scanned sheets, zones, and schedules with an unknown layout.
    - W8: the rules find no sequence headings on the real dev sets.
@@ -132,6 +135,7 @@ The items are in rough order of value. None is started.
 
 | Date | Decision |
 |---|---|
+| 1 Dec | Voice reaches what a click reaches through one generic layer (press, fill, grid, scroll by the control's own words) plus domain tools, not one tool per button. A voice press runs the click path; every write it sends waits for a spoken or clicked yes (the write gate), so confirmations match clicks without marking each button. |
 | 8 Nov | Containment is `hasPart` only, never `feeds`. This caps Alpha feeds recall at 91.5% (23 of 270 ground-truth links are containment). |
 | 25 Nov | Two documents agreeing don't confirm a fact on their own. The expert accepts the group in one click. Only a calibrated confidence of 0.9 or more confirms without a person. |
 | 25 Nov | No AI cost limit while calls are billed to GCP. Cost is reported per job, per building and per question. |

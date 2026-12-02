@@ -138,7 +138,7 @@ function Classes({ d, project }: { d: Explore; project: string }) {
         <div className="row wrap" style={{ gap: 10, padding: "10px 12px", borderBottom: "1px solid var(--line)" }}>
           <div className="input-icon" style={{ width: 200 }}><Search size={14} />
             <input className="input" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Find a class" /></div>
-          <select className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
+          <select className="input" aria-label="Kind" value={kind} onChange={(e) => setKind(e.target.value)}>
             {["all", "point", "equipment", "other"].map((k) => <option key={k} value={k}>{k === "all" ? "Every kind" : k}</option>)}
           </select>
           <label className="small row" style={{ gap: 6 }}><input type="checkbox" checked={used} onChange={(e) => setUsed(e.target.checked)} /> Only classes used here</label>

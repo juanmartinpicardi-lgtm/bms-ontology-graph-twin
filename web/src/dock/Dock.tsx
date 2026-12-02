@@ -13,13 +13,22 @@ import { get, send, stream } from "../api/client";
 import type { ProposalCard, Turn } from "../api/types";
 import { prefs, useApp } from "../state";
 import { Popover, Spinner, fmtWhen } from "../ui";
-import { openCite, runAction, undoLast, type ActionReceipt, type Ctx } from "./actions";
-import { DocOverlay, ProposalView, ReceiptLine } from "./Cards";
+import { isNo, isYes, openCite, runAction, undoLast, type ActionReceipt, type Ctx } from "./actions";
+import { DocOverlay, HeldCard, ProposalView, ReceiptLine } from "./Cards";
+import { decidePending, onPending, pendingNow, scan as scanControls, snapshot, type Pending } from "./screen";
 import { LiveSession, type LiveMode, type LiveState } from "./live";
 import { AiAvatar, VoiceBars } from "../shell/AiMark";
 import "./dock.css";
 
-const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "simulate", "fill_form", "open_document", "open_source", "undo"]);
+// the tools that run here in the browser (actions.ts): the screen, the generic controls layer and the domain actions
+const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "simulate", "fill_form", "open_document", "open_source", "undo",
+  "press", "grid", "scroll", "read_screen", "confirm_action", "review", "set_class", "export_output", "example_project", "setup_step", "use_document"]);
+/** What a tool step says while it runs, for a chain's visible progress ("Selecting rows…"). */
+const RUNNING: Record<string, string> = { navigate: "Opening", show_floor: "Showing the floor", select: "Selecting", highlight: "Highlighting", focus: "Flying to it",
+  set_view: "Changing the view", simulate: "Starting the simulation", fill_form: "Typing", press: "Pressing", grid: "Working the table", scroll: "Scrolling",
+  review: "Selecting the items", set_class: "Finding the item", export_output: "Opening the deliverable", example_project: "Opening the example", setup_step: "Going to the step",
+  use_document: "Using the document", open_document: "Opening the document", open_source: "Opening the source", undo: "Undoing", read_screen: "Reading the screen", confirm_action: "Confirming" };
+const argWords = (a: Record<string, any>) => String(a.control ?? a.target ?? a.page ?? a.floor ?? a.of ?? a.output ?? a.name ?? a.step ?? a.select ?? a.filter ?? a.items ?? "").slice(0, 40);
 
 /** A unit the person's words name: a tag (AHU-2, CH 1, VAV 1-2-14) or a kind (the AHU, a chiller), else "". */
 export function unitNamed(heard: string): string {
@@ -135,7 +144,13 @@ export function Dock({ project }: { project: string | null }) {
     navigate: (to) => nav(to), path: () => location.pathname + location.search,
     project: screenRef.current.project ?? project, screen: () => screenRef.current,
     theme: themePref, setTheme: setThemePref, dockOpen, setDock: setDockOpen, showDocument: setDoc,
+    setDockWidth: (w) => setWidth(w),
   });
+  // a write a voice or typed action started, held until a yes (screen.ts): its card, and its answer by click
+  const [held, setHeld] = useState<Pending | null>(() => pendingNow());
+  useEffect(() => onPending(setHeld), []);
+  // a chain's progress, shown beside the agent button while the dock is hidden
+  const [progress, setProgress] = useState<{ n: number; text: string } | null>(null);
   const { data: status } = useQuery({ queryKey: ["agent-status"], queryFn: () => get<Status>("/api/agent/status"), staleTime: 5 * 60_000, enabled: dockOpen });
   const [chatId, setChatId] = useState<string | null>(() => prefs.get("pm.chat", "") || null);
   const [log, setLog] = useState<Turn[]>([]);
@@ -209,7 +224,7 @@ export function Dock({ project }: { project: string | null }) {
         screen: { ...screenRef.current, project: screenRef.current.project ?? project },
       }, (ev, d) => {
         if (ev === "ui") {
-          runAction(d.tool, d.args ?? {}, ctx.current(), d.resolved).then((r) => addReceipt(mark, r));
+          runAction(d.tool, d.args ?? {}, { ...ctx.current(), heard: d.heard ?? q }, d.resolved).then((r) => addReceipt(mark, r));
           return;
         }
         if (ev === "proposal") {
@@ -268,11 +283,12 @@ export function Dock({ project }: { project: string | null }) {
     if (liveRef.current && liveRef.current.mode === mode) return liveRef.current;
     await liveRef.current?.stop();
     const proj = screenRef.current.project ?? project;
-    const s = new LiveSession(mode, proj, () => ({ ...screenRef.current, project: proj }), {
+    const s = new LiveSession(mode, proj, () => ({ ...screenRef.current, project: proj, now: snapshot(screenRef.current, 30) }), {
       state: (st, why) => setVoice((v) => (liveRef.current === s ? { mode, state: st, why } : v)),
       heard: (t) => { const m = voiceTurn(); patchTurn(m.user, (x) => ({ ...x, text: t })); },
       said: (t) => { const m = voiceTurn(); patchTurn(m.agent, (x) => ({ ...x, text: t })); },
       turn: (t) => {
+        setProgress(null);
         const m = voiceTurn();
         patchTurn(m.user, (x) => ({ ...x, text: t.heard || x.text || "(no words)", streaming: false }));
         patchTurn(m.agent, (x) => ({ ...x, text: t.said, streaming: false, latency_ms: t.latency_ms, model_label: "Gemini 3.8 Live" }));
@@ -282,6 +298,13 @@ export function Dock({ project }: { project: string | null }) {
         const m = voiceTurn();
         if (SCREEN_TOOLS.has(name)) {
           const end = s.speechEndedAt();
+          // a spoken yes or no to what waits, when the model calls the press again or answers with words alone
+          if (name === "confirm_action" && args.decision === "yes" && !isYes(turn.heard) && isNo(turn.heard)) args.decision = "no";
+          const step = { id: `run-${Date.now()}-${Math.random()}`, tool: name, args, ok: true, text: `${RUNNING[name] ?? "Working"} ${argWords(args)}…`, ms: 0, at: Date.now(), pending: true } as ActionReceipt;
+          if (name !== "read_screen") {
+            addReceipt(m.agent, step);
+            setProgress((p) => ({ n: (p?.n ?? 0) + 1, text: step.text }));
+          }
           // "explode the AHU": when the person named a unit and the voice model left the target out, the change is
           // meant for that unit, not the whole view (the model does this with spoken words more than typed ones)
           if (name === "set_view" && !args.target) {
@@ -291,9 +314,10 @@ export function Dock({ project }: { project: string | null }) {
               args.target_from = "words";
             }
           }
-          const run = runAction(name, args, ctx.current()).then((r) => {
+          const run = runAction(name, args, { ...ctx.current(), heard: turn.heard }).then((r) => {
             const at = performance.now();
-            addReceipt(m.agent, { ...r, latency_ms: end ? Math.round(at - end) : undefined });
+            const done = { ...r, latency_ms: end && name !== "read_screen" ? Math.round(at - end) : undefined };
+            patchTurn(m.agent, (t) => ({ ...t, receipts: (t.receipts ?? []).filter((x) => x.id !== step.id).concat(name === "read_screen" ? [] : [done]) }));
             return { r, at };
           });
           // a 3D view loading from cold can take a while: the conversation does not wait for it (the receipt shows
@@ -303,8 +327,15 @@ export function Dock({ project }: { project: string | null }) {
           const { r, at } = done;
           await new Promise((res) => setTimeout(res, 50)); // the page publishes what it shows
           const sc = screenRef.current;
-          const now = { page: sc.title, focus: sc.focus?.label, floor: sc.floor?.label, selection: sc.selection?.slice(0, 3).map((x) => x.label) };
-          return { result: r.ok ? { ok: true, on_screen: r.text, ...(r.detail !== undefined ? { detail: r.detail } : {}), screen_now: now } : { error: r.error, screen_now: now }, screenAt: r.ok ? at : undefined };
+          const now = { page: sc.title, focus: sc.focus?.label, floor: sc.floor?.label, selection: sc.selection?.slice(0, 3).map((x) => x.label), step: sc.setup_step?.label };
+          if (name === "read_screen") return { result: { ok: true, screen: r.detail } };
+          if (r.ask) return { result: { ask: r.ask, choices: r.choices, note: "Nothing was done. Ask the person this, with the choices, and act on their answer.", screen_now: now } };
+          const result = r.ok
+            ? { ok: true, on_screen: r.text, ...(r.detail !== undefined ? { detail: r.detail } : {}),
+                ...(r.needs_confirm ? { needs_confirm: r.needs_confirm, note: "Nothing changed yet. Say in one sentence what it would do and ask “Shall I?”; after a clear yes call confirm_action." } : {}),
+                screen_now: now }
+            : { error: r.error, screen_now: now };
+          return { result, screenAt: r.ok && !r.needs_confirm && name !== "confirm_action" ? at : undefined };
         }
         if (name === "ask_expert") {
           const answer = await askRef.current(String(args.question ?? turn.heard), { model: "opus", via: "voice" });
@@ -318,7 +349,7 @@ export function Dock({ project }: { project: string | null }) {
         if (out.decided) { setCard(out.decided); qc.invalidateQueries({ queryKey: ["proposals"] }); }
         return { result: out };
       },
-    });
+    }, () => snapshot(screenRef.current));
     liveRef.current = s;
     setVoice({ mode, state: "connecting" });
     try {
@@ -344,7 +375,13 @@ export function Dock({ project }: { project: string | null }) {
       },
       text: (t: string) => liveRef.current?.sendText(t),
       // one screen action as the voice model would call it, without a call: for timing the screen part alone
-      act: (name: string, args: Record<string, unknown> = {}) => runAction(name, args, ctx.current()),
+      act: (name: string, args: Record<string, unknown> = {}, heard = "") => runAction(name, args, { ...ctx.current(), heard }),
+      // the generic layer, for tests: every control on screen, and the picture the voice model gets
+      controls: () => scanControls({ hidden: true }).map(({ el: _el, ...c }) => c),
+      snapshot: () => snapshot(screenRef.current),
+      pending: () => { const p = pendingNow(); return p && { label: p.label, held: p.held.length, asked: p.asked }; },
+      decide: (yes: boolean) => decidePending(yes),
+      notes: () => liveRef.current?.notes ?? 0,
       stop: () => stopVoice(),
       turns: () => liveRef.current?.turns ?? [],
       state: () => voice?.state ?? "closed",
@@ -364,10 +401,18 @@ export function Dock({ project }: { project: string | null }) {
     input.current?.focus();
   };
 
+  const decideHeld = (yes: boolean) => decidePending(yes).then((d) => { if (!d.ok) toast(d.error ?? ""); else if (!yes) qc.invalidateQueries(); });
   if (!dockOpen) {
     return (
       <>
         {doc && <DocOverlay doc={doc} onClose={() => setDoc(null)} />}
+        {(held || progress) && (
+          <div className="voice-progress" role="status">
+            {held ? <><b>Waits for your yes:</b> <span className="ellipsis">{held.asked[0] || held.label}</span>
+              <button className="btn primary sm" onClick={() => decideHeld(true)}>Confirm</button><button className="btn ghost sm" onClick={() => decideHeld(false)}>Cancel</button></>
+              : progress && <><Spinner size={12} /> <b>Step {progress.n}</b> <span className="ellipsis">{progress.text}</span></>}
+          </div>
+        )}
         <button className={`dock-fab${voice ? " live" : ""}`} onClick={() => setDockOpen(true)} title="Ask the agent about this building (⌘J)" aria-label="Open the agent">
           {voice ? <VoiceBars size={22} live /> : <AiAvatar size={52} on={status?.ready ?? true} busy={busy} dot={false} />}
         </button>
@@ -411,6 +456,7 @@ export function Dock({ project }: { project: string | null }) {
             </div>
           </div>
         )}
+        {held && <HeldCard p={held} onDecide={decideHeld} />}
         {log.map((t, i) => t.role === "user" ? (
           <div key={i} className="turn user">
             <div className="bubble">{t.via === "voice" && <Mic size={12} style={{ marginRight: 5, verticalAlign: -1 }} />}{t.text || (t.streaming ? "…" : "")}</div>
@@ -502,7 +548,7 @@ export function Dock({ project }: { project: string | null }) {
 function DockResize({ onWidth }: { onWidth: (w: number) => void }) {
   const [on, setOn] = useState(false);
   return (
-    <div className={`dock-resize${on ? " on" : ""}`} role="separator" aria-orientation="vertical" title="Drag to resize the agent panel"
+    <div className={`dock-resize${on ? " on" : ""}`} data-voice-via="set_view dock_width: “make the agent panel wider”" role="separator" aria-orientation="vertical" title="Drag to resize the agent panel"
       onPointerDown={(e) => {
         e.preventDefault();
         setOn(true);

@@ -4,9 +4,13 @@ One registry, given to both brains: the text agent (Claude Opus 5.5, agent/chat.
 in the browser, `live_setup`). Three groups:
 
     SCREEN_TOOLS   navigate, show_floor, select, highlight, focus, set_view, simulate, open_document, open_source,
-                   fill_form, undo
-                   Run in the browser (web/src/dock/actions.ts): React routing plus the viewers' postMessage command
-                   API (docs/viewer-commands.md). Each returns a receipt; undo goes back. They never write anything.
+                   undo; the generic layer that reaches every other control: press, fill_form, grid, scroll,
+                   read_screen, confirm_action; and domain actions built on it: review, set_class, export_output,
+                   example_project, setup_step, use_document
+                   Run in the browser (web/src/dock/actions.ts and screen.ts): React routing, the viewers'
+                   postMessage command API (docs/viewer-commands.md) and the page's own controls. Each returns a
+                   receipt; undo goes back. A control that writes waits for a spoken or clicked yes (the write gate),
+                   so nothing changes without one.
     PROPOSE_TOOLS  propose_add, propose_remove, propose_swap_model, propose_move_point, propose_rename,
                    propose_add_point, and decide_proposal
                    Run on the server (proposals.py). A proposal waits in Review and as a Confirm card in the dock;
@@ -110,7 +114,7 @@ SCREEN_TOOLS = [
                     "ultra|high|medium|low|auto; play: true to run the simulation, false to pause; speed 0.1-64; "
                     "scenario: normal|hot|stuck|chw_warm; hour 0-24 (twin: the building's local time); date "
                     "YYYY-MM-DD, a month or a season, now: true to follow the building's clock, season and weather: "
-                    "on/off (twin's realistic view: the season's trees and snow, the weather now); theme: light|dark|system; dock: open|closed; cutaway: "
+                    "on/off (twin's realistic view: the season's trees and snow, the weather now); theme: light|dark|system; dock: open|closed; dock_width: the agent panel's width in px (or 0-1 of the window); cutaway: "
                     "covers off to see inside; test: play a system test on the unit or plant on screen, by its name "
                     "(\"stop\" to end one); seek_step / seek_t: move a playing test to a step or a time in seconds.",
      "input_schema": {"type": "object", "properties": {
@@ -128,7 +132,7 @@ SCREEN_TOOLS = [
          "play": _B, "speed": {"type": "number"}, "scenario": {"type": "string", "enum": ["normal", "hot", "stuck", "chw_warm"]},
          "hour": {"type": "number"}, "date": {"type": "string", "description": "YYYY-MM-DD, a month or a season"},
          "now": _B, "season": _B, "weather": _B, "theme": {"type": "string", "enum": ["light", "dark", "system"]},
-         "dock": {"type": "string", "enum": ["open", "closed"]}}}},
+         "dock": {"type": "string", "enum": ["open", "closed"]}, "dock_width": {"type": "number"}}}},
     {"name": "simulate",
      "description": "Run a sequence of operation as a simulation on the graph, step by step (the Sequences page in "
                     "Simulate). Use it for \"run a simulation\", \"simulate the sequence\", \"show me how it works\", "
@@ -145,15 +149,99 @@ SCREEN_TOOLS = [
                     "a new building, the name is Lakeside Clinic, the address is 12 Main Street\" -> navigate "
                     "page=setup, then fill_form with both fields. Each field is named by its label or the grey hint in "
                     "it (Building name, Address, Who said it, Phrase...); a choice list takes one of its options. "
-                    "Several fields in one call. It only types: the person checks and presses the button. `press`: a "
-                    "button's words (Start, Save, Add), ONLY when the person asks for it to be pressed. When a field "
-                    "is not found, the result lists the fields the page has.",
+                    "Several fields in one call; a checkbox takes yes/no. It only types: the person checks and presses "
+                    "the button. `press`: a button's words (Start, Save, Add), ONLY when the person asks for it to be "
+                    "pressed; a press that writes waits for their yes (needs_confirm). When a field is not found, the "
+                    "result lists the fields the page has.",
      "input_schema": {"type": "object", "properties": {
          "fields": {"type": "array", "items": {"type": "object", "properties": {
              "field": {"type": "string", "description": "The field's label or hint, in the person's words"},
              "value": {"type": "string"}}, "required": ["field", "value"]}},
          "press": {"type": "string", "description": "A button to press after, only when the person asked"}},
          "required": ["fields"]}},
+    {"name": "press",
+     "description": "Press any control on screen by the words on it, as a person would click it: a button, link, tab, "
+                    "chip, toggle, menu item, a row, a step, a choice in an open popover (Accept, Fix class, Tiles, "
+                    "Points, Start with this one, Rebuild, Next, Preview, Close). The [screen] notes and read_screen "
+                    "list what is on screen. `near`: words of the card or row it is in, when the same words appear "
+                    "several times (Download near Point schedule; Start with this one near Troop D). `on`: for a "
+                    "toggle, the state wanted. `nth`: the 1st, 2nd… of equal ones. `key`: a keyboard key instead "
+                    "(Escape, Enter, a shortcut like A or j). When the result has `ask`, read the question and the "
+                    "choices to the person and press again with their answer; never pick for them. When it has "
+                    "`needs_confirm`, nothing was changed yet: say in one sentence what it would do and ask \"Shall "
+                    "I?\"; after a clear yes call confirm_action.",
+     "input_schema": {"type": "object", "properties": {
+         "control": {"type": "string", "description": "The words on the control, in the person's words"},
+         "near": {"type": "string", "description": "Words of the card, row or section it sits in"},
+         "role": {"type": "string", "enum": ["button", "link", "tab", "toggle", "option", "row", "step", "field",
+                                             "choice"]},
+         "where": {"type": "string", "enum": ["page", "dialog", "steps", "tabs", "menu", "top", "dock", "source",
+                                              "viewer"]},
+         "nth": {"type": "integer"}, "on": _B, "key": _T, "ref": _T}}},
+    {"name": "grid",
+     "description": "Work a data grid (Review, Point schedule, Data tables): `filter` the rows by words, `sort` by a "
+                    "column (`order` asc|desc|none), `select` rows (words of their names, all, none, first 10) and/or "
+                    "`where` conditions on columns (confidence below 0.6, kind is point), `open` a row (its tree "
+                    "page), or just read it. `page` opens the page first (review, points, data). The result lists the "
+                    "rows shown or selected; say the count and a few names.",
+     "input_schema": {"type": "object", "properties": {
+         "page": {"type": "string", "enum": ["review", "points", "data"]}, "grid": _T, "filter": _T, "sort": _T,
+         "order": {"type": "string", "enum": ["asc", "desc", "none"]}, "select": _T,
+         "where": {"type": "array", "items": {"type": "object", "properties": {
+             "column": _T, "op": {"type": "string", "enum": ["=", "!=", "contains", ">", "<", ">=", "<="]},
+             "value": _T}, "required": ["column", "value"]}},
+         "open": _T, "limit": {"type": "integer"}}}},
+    {"name": "scroll",
+     "description": "Scroll the page: `to` a heading, section or control by its words, or up, down, top, bottom.",
+     "input_schema": {"type": "object", "properties": {"to": _T}}},
+    {"name": "read_screen",
+     "description": "Read what is on screen now in full: page, step, dialog, every control with its state, fields "
+                    "with their values, grids, the 3D view. Use it when a control you need is not in the last "
+                    "[screen] note. `find`: words of one control, to check it is there.",
+     "input_schema": {"type": "object", "properties": {"find": _T, "max": {"type": "integer"}}}},
+    {"name": "confirm_action",
+     "description": "The person answered the question about what waits for a yes (a press, a form, a domain action "
+                    "that would change data, delete, publish or write back): decision yes, ONLY right after they "
+                    "clearly said yes; no after no. Edit proposals (propose_*) use decide_proposal instead.",
+     "input_schema": {"type": "object", "properties": {"decision": {"type": "string", "enum": ["yes", "no"]}},
+                      "required": ["decision"]}},
+    {"name": "review",
+     "description": "Decide items waiting in Review, as the Review page does: select them, then Accept, Reject or Fix "
+                    "class. `items`: words of their names (\"the VAV 1-2-14 points\"), or empty / \"selected\" for "
+                    "the rows already selected; `where`: conditions (Sure below 0.6, Kind is point); `kind`: points, "
+                    "equipment, links or all; `class` for fix. `accept_agreed`: accept every item two documents "
+                    "agree on. It selects the rows on screen and stops before the change: ask the person (the result "
+                    "says how many and which), then confirm_action.",
+     "input_schema": {"type": "object", "properties": {
+         "action": {"type": "string", "enum": ["accept", "reject", "fix", "accept_agreed"]}, "items": _T,
+         "kind": {"type": "string", "enum": ["all", "points", "equipment", "links"]}, "class": _T,
+         "where": {"type": "array", "items": {"type": "object", "properties": {
+             "column": _T, "op": _T, "value": _T}, "required": ["column", "value"]}}}, "required": ["action"]}},
+    {"name": "set_class",
+     "description": "Set the class of a point or unit waiting in Review (\"make this point a zone air temperature "
+                    "sensor\"): finds its row, Fix class, picks the class, then waits for the person's yes.",
+     "input_schema": {"type": "object", "properties": {"target": _T, "class": _T, "all": _B},
+                      "required": ["target", "class"]}},
+    {"name": "export_output",
+     "description": "A deliverable on the Deliverables page: `action` download (a file, by words of its name), zip "
+                    "(all its files) or build (build or rebuild it; waits for a yes). `output`: words of the "
+                    "deliverable or file (point schedule, I/O plan, Brick, Niagara, system test report).",
+     "input_schema": {"type": "object", "properties": {
+         "output": _T, "action": {"type": "string", "enum": ["download", "zip", "build"]}}, "required": ["output"]}},
+    {"name": "example_project",
+     "description": "Add a building from one of the example projects (Add a building): opens it when it is in "
+                    "progress already, else starts it (waits for a yes). `name`: words of the example's name or place.",
+     "input_schema": {"type": "object", "properties": {"name": _T}, "required": ["name"]}},
+    {"name": "setup_step",
+     "description": "In a building's guided setup: go to a step (`step`: next, back, a number or its name: locate, "
+                    "floor plans, schedules, sequences, submittal, BMS export, knowledge, review), then optionally "
+                    "press one of its controls (`do`: Preview, Use this document, Accept all, Read again…).",
+     "input_schema": {"type": "object", "properties": {"step": _T, "do": _T}}},
+    {"name": "use_document",
+     "description": "Use a document the app already has instead of choosing a file: in a setup step, the example's "
+                    "document for that step (it is read after the person's yes); in a project, opens one of its "
+                    "documents. Choosing a file from the computer needs the person's hands (the file picker).",
+     "input_schema": {"type": "object", "properties": {"document": _T}}},
     {"name": "open_document",
      "description": "Open a project document (by file name or words of its title), at a page when given.",
      "input_schema": {"type": "object", "properties": {"file": _T, "page": {"type": "integer"},
@@ -165,7 +253,8 @@ SCREEN_TOOLS = [
                     "seq:id or seq:id/B, issue:id, rel:src|rel|dst), or a name the graph can resolve. `close` hides it.",
      "input_schema": {"type": "object", "properties": {"ref": _T, "close": _B}}},
     {"name": "undo",
-     "description": "Undo the last screen action(s) the agent took (go back).",
+     "description": "Undo the last screen action(s) the agent took (go back). After a change the person confirmed, "
+                    "it presses the page's own Undo when it has one (that waits for a yes too).",
      "input_schema": {"type": "object", "properties": {"steps": {"type": "integer"}}}},
 ]
 
@@ -225,6 +314,9 @@ VOICE_TOOLS = [
 ]
 
 SCREEN_NAMES = {t["name"] for t in SCREEN_TOOLS}
+# screen tools that may reach a write: the browser holds it until a spoken or clicked yes (web/src/dock/screen.ts)
+WRITES_AFTER_YES = {"press", "fill_form", "review", "set_class", "export_output", "example_project", "setup_step",
+                    "use_document", "undo"}
 PROPOSE_NAMES = {t["name"] for t in PROPOSE_TOOLS}
 
 # Every control on the React pages and in the viewers -> the tool call that drives it. Keys are "where: control".
@@ -357,6 +449,33 @@ COVERAGE = {
     "tribal: tabs (proposed, learned, captured, conventions)": ("navigate", {"page": "tribal", "filter": "Learned"}),
     "accuracy: below the floor only": ("navigate", {"page": "accuracy", "filter": "Below the floor"}),
     "accuracy: job type buttons (filter the jobs below)": ("navigate", {"page": "accuracy", "filter": "Point classes"}),
+    # every other control, on every page, by its words (web/src/dock/screen.ts; the full list per page is the
+    # coverage table in docs/voice-and-actions.md, made from the source by agent/controls.py and checked by
+    # tests/test_voice_controls.py)
+    "any page: a button, link, tab, chip, toggle, menu item or step by its words": ("press", {"control": "Tiles"}),
+    "any page: the same words twice (pick by the card or row)": ("press", {"control": "Start with this one",
+                                                                           "near": "Troop D"}),
+    "any page: a toggle to a state": ("press", {"control": "Rebuild automatically", "on": False}),
+    "any page: a keyboard shortcut or Escape": ("press", {"key": "Escape"}),
+    "any page: a choice list, checkbox or text field": ("fill_form", {"fields": [{"field": "Category",
+                                                                                 "value": "Floor plans"}]}),
+    "any page: scroll to a section": ("scroll", {"to": "In progress"}),
+    "any page: what is on screen, in full": ("read_screen", {}),
+    "any page: yes / no to what waits (a write, a delete, a page's confirm)": ("confirm_action", {"decision": "yes"}),
+    "grids: filter": ("grid", {"filter": "VAV"}),
+    "grids: sort by a column": ("grid", {"sort": "Sure", "order": "asc"}),
+    "grids: select rows (by words, all, none, by a condition)": ("grid", {"where": [{"column": "Sure", "op": "<",
+                                                                                     "value": "0.6"}]}),
+    "grids: open a row (double-click)": ("grid", {"open": "AHU-2"}),
+    "review: accept / reject the selected or named items": ("review", {"action": "accept", "items": "VAV-1-2-14"}),
+    "review: fix the class": ("review", {"action": "fix", "class": "Zone_Air_Temperature_Sensor"}),
+    "review: accept every agreed item": ("review", {"action": "accept_agreed"}),
+    "review: a point's class": ("set_class", {"target": "VAV-1-2-14 ZN-T", "class": "Zone_Air_Temperature_Sensor"}),
+    "outputs: download a file / all as zip / build": ("export_output", {"output": "point schedule"}),
+    "setup: start with an example project": ("example_project", {"name": "Troop D"}),
+    "setup: a step, next, back": ("setup_step", {"step": "next"}),
+    "setup: use the example's document for this step": ("use_document", {}),
+    "shell: agent panel width (drag its edge)": ("set_view", {"dock_width": 560}),
 }
 # The viewers' own commands that a tool above sends (the rest, state/list/stats/camera/undo, are read-only or internal).
 VIEWER_COMMANDS_COVERED = {"set_view", "explode", "xray", "section", "focus", "select", "highlight", "play", "pause",
@@ -377,10 +496,22 @@ def live_declarations(tools: list[dict]) -> list[dict]:
 
 # the text agent's side ------------------------------------------------------------------------------------------
 
-def screen_action(name: str, args: dict, tools=None, km=None) -> dict:
+RESOLVED_BY_GRAPH = {"navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_source"}
+
+
+def screen_action(name: str, args: dict, tools=None, km=None, heard: str = "") -> dict:
     """A screen tool call from the text agent: the action for the dock to run, with names resolved to ids where the
-    graph can (`resolved`). The dock runs it and shows the receipt with Undo."""
+    graph can (`resolved`). The dock runs it and shows the receipt with Undo. `heard`: the person's words, which a
+    confirmation must be a clear yes in (the dock checks it, as for voice)."""
     args = {k: v for k, v in (args or {}).items() if v not in (None, "")}
+    if name == "press" and not (args.get("control") or args.get("ref") or args.get("key")):
+        return {"error": "which control? say the words on it"}
+    if name == "confirm_action" and args.get("decision") == "yes" and not pr.is_yes(heard):
+        return {"error": f"not confirmed: the person must say yes clearly (heard “{heard}”). Ask them."}
+    if name == "review" and args.get("action") not in ("accept", "reject", "fix", "accept_agreed"):
+        return {"error": "accept, reject, fix or accept_agreed?"}
+    if name == "set_class" and not args.get("class"):
+        return {"error": "which class?"}
     if name == "navigate" and args.get("page") not in PAGES:
         return {"error": f"no page {args.get('page')}; pages: {', '.join(PAGES)}"}
     if name == "show_floor" and not args.get("floor"):
@@ -397,7 +528,7 @@ def screen_action(name: str, args: dict, tools=None, km=None) -> dict:
         except pr.ProposalError as e:
             return {"error": str(e), "candidates": e.candidates[:5]}
     for key in ("equipment", "node", "target"):
-        if tools is not None and km is not None and isinstance(args.get(key), str):
+        if name in RESOLVED_BY_GRAPH and tools is not None and km is not None and isinstance(args.get(key), str):
             try:
                 hits = pr.resolve(tools, km, args[key], "point" if key == "target" and args[key].startswith("pt:")
                                   else "equipment")
@@ -405,9 +536,12 @@ def screen_action(name: str, args: dict, tools=None, km=None) -> dict:
             except pr.ProposalError as e:
                 if e.candidates:
                     resolved[key + "_candidates"] = e.candidates[:5]
-    action = {"tool": name, "args": args, **({"resolved": resolved} if resolved else {})}
-    return {"sent_to_screen": True, "action": action,
-            "note": "The dock runs it now and shows a receipt with Undo; say what you opened in a few words."}
+    action = {"tool": name, "args": args, **({"resolved": resolved} if resolved else {}), **({"heard": heard} if heard and name in WRITES_AFTER_YES | {"confirm_action"} else {})}
+    note = "The dock runs it now and shows a receipt with Undo; say what you opened in a few words."
+    if name in WRITES_AFTER_YES:
+        note = ("The dock runs it up to the change and shows a Confirm card: nothing changes until the person says or "
+                "clicks yes. Say what it would do and ask them; after a clear yes call confirm_action.")
+    return {"sent_to_screen": True, "action": action, "note": note}
 
 
 def propose(store, km, tools, project: str, name: str, args: dict, person: str = "", source: str = "agent",

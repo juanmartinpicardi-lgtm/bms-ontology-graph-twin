@@ -227,7 +227,7 @@ export function CsvView({ rows, total, mark, onRow, height = "100%" }: { rows: s
           {body.map((r, i) => {
             const n = i + 2; // the row as a spreadsheet numbers it: 1 is the header
             return (
-              <tr key={i} data-row={n} className={mark === n ? "mark" : undefined} onClick={() => onRow?.(n)} style={onRow ? { cursor: "pointer" } : undefined}>
+              <tr key={i} data-row={n} data-voice-row={onRow ? true : undefined} className={mark === n ? "mark" : undefined} onClick={onRow ? () => onRow(n) : undefined} style={onRow ? { cursor: "pointer" } : undefined}>
                 <td className="num mute">{n}</td>{r.map((c, j) => <td key={j} className="ellipsis" style={{ maxWidth: 260 }}>{c}</td>)}
               </tr>
             );

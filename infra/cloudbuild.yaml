@@ -7,6 +7,7 @@ substitutions:
   _BUCKET: ""          # <project>-projectmodel-files
   _SQL: ""             # <project>:us-central1:projectmodel-db
   _RUN_SA: ""          # projectmodel-run@<project>.iam.gserviceaccount.com
+  _LIVE_SA: ""         # projectmodel-live@<project>.iam.gserviceaccount.com: voice tokens; empty = the app's own token
   _IAP_AUDIENCE: ""    # /projects/<number>/locations/us-central1/services/graph-builder
   _RUN_TESTS: "1"
   _TAG: ${SHORT_SHA}   # the image tag: the commit on a push, "first" for the first deploy
@@ -47,7 +48,7 @@ steps:
       - --service-account=${_RUN_SA}
       - --add-cloudsql-instances=${_SQL}
       - --set-secrets=PM_DATABASE_URL=pm-database-url:latest
-      - --set-env-vars=PM_AUTH=iap,PM_BUCKET=${_BUCKET},PM_IAP_AUDIENCE=${_IAP_AUDIENCE},PM_GCP_PROJECT=${PROJECT_ID}
+      - --set-env-vars=PM_AUTH=iap,PM_BUCKET=${_BUCKET},PM_IAP_AUDIENCE=${_IAP_AUDIENCE},PM_GCP_PROJECT=${PROJECT_ID},PM_LIVE_TOKEN_SA=${_LIVE_SA}
       - --no-allow-unauthenticated
       - --iap
       - --cpu=2

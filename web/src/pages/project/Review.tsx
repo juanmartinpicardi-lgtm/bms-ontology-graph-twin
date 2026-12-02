@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AgGridReact } from "ag-grid-react";
 import { AllCommunityModule, ModuleRegistry, type ColDef, type GridApi } from "ag-grid-community";
 import { gridTheme } from "../../styles/grid";
+import { registerGrid } from "../../dock/screen";
 import { Check, CheckCheck, CircleAlert, Search, Tag, X } from "lucide-react";
 import { get, pp, send } from "../../api/client";
 import type { QueueItem } from "../../api/types";
@@ -162,7 +163,8 @@ export function Review() {
               columnDefs={cols}
               getRowId={(p) => p.data.id}
               rowSelection={{ mode: "multiRow", headerCheckbox: true, enableClickSelection: true }}
-              onGridReady={(e) => { grid.current = e.api; if (q) e.api.setGridOption("quickFilterText", q); }}
+              onGridReady={(e) => { grid.current = e.api; registerGrid("review", e.api); if (q) e.api.setGridOption("quickFilterText", q); }}
+              onGridPreDestroyed={() => registerGrid("review", null)}
               onSelectionChanged={(e) => setPicked(e.api.getSelectedRows())}
               onRowDoubleClicked={(e) => e.data && e.data.target === "node" && nav(`/p/${project}/tree?node=${encodeURIComponent(e.data.id)}`)}
               defaultColDef={{ sortable: true, resizable: true }}

@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AgGridReact } from "ag-grid-react";
 import { AllCommunityModule, ModuleRegistry, type CellValueChangedEvent, type ColDef, type GridApi } from "ag-grid-community";
 import { gridTheme } from "../../styles/grid";
+import { registerGrid } from "../../dock/screen";
 import { Check, CheckCheck, Download, Plus, RefreshCw, Search, Sparkles, Trash2 } from "lucide-react";
 import { get, pp, send } from "../../api/client";
 import type { IOListView, PointRow } from "../../api/types";
@@ -179,7 +180,8 @@ export function PointSchedule() {
             columnDefs={cols}
             getRowId={(p) => p.data.id}
             rowSelection={{ mode: "multiRow", headerCheckbox: true, enableClickSelection: false }}
-            onGridReady={(e) => { grid.current = e.api; if (q) e.api.setGridOption("quickFilterText", q); }}
+            onGridReady={(e) => { grid.current = e.api; registerGrid("points", e.api); if (q) e.api.setGridOption("quickFilterText", q); }}
+            onGridPreDestroyed={() => registerGrid("points", null)}
             onSelectionChanged={(e) => setPicked(e.api.getSelectedRows())}
             onCellValueChanged={onEdit}
             getRowStyle={(p) => (p.data?.status === "suggested" ? { opacity: 0.65, fontStyle: "italic" } : undefined)}
@@ -212,7 +214,7 @@ function AddRow({ types, onAdd }: { types: string[]; onAdd: (b: { brick_class: s
     <form className="col" style={{ gap: 6 }} onSubmit={(e) => { e.preventDefault(); if (cls.trim()) onAdd({ brick_class: cls.trim().replace(/\s+/g, "_"), io, label: label.trim(), why: why.trim() }); }}>
       <input autoFocus className="input" placeholder="Class, e.g. Mixed_Air_Temperature_Sensor" value={cls} onChange={(e) => setCls(e.target.value)} />
       <div className="row" style={{ gap: 6 }}>
-        <select className="input" style={{ width: 90 }} value={io} onChange={(e) => setIo(e.target.value)}>{types.map((t) => <option key={t}>{t}</option>)}</select>
+        <select className="input" aria-label="Point type" style={{ width: 90 }} value={io} onChange={(e) => setIo(e.target.value)}>{types.map((t) => <option key={t}>{t}</option>)}</select>
         <input className="input grow" placeholder="Description" value={label} onChange={(e) => setLabel(e.target.value)} />
       </div>
       <input className="input" placeholder="Why (the document, a note)" value={why} onChange={(e) => setWhy(e.target.value)} />

@@ -1,11 +1,15 @@
 // The agent's screen actions (D4a, spec-agent §6 "Drive the screen"): navigate, show_floor, select, highlight,
-// focus, set_view, open_document, open_source, undo. Both brains call them: the text agent's tool calls arrive as `ui` events,
-// the voice model's as Live function calls. Each runs here, in the browser, with React routing (no reload) and the
-// viewers' command API (viewerBus.ts), and returns a receipt the dock shows with Undo. Nothing here writes data.
+// focus, set_view, open_document, open_source, undo; the generic layer that reaches every other control (press,
+// fill_form, grid, scroll, read_screen, confirm_action: screen.ts); and the domain actions built on it (review,
+// set_class, export_output, example_project, setup_step, use_document). Both brains call them: the text agent's tool
+// calls arrive as `ui` events, the voice model's as Live function calls. Each runs here, in the browser, with React
+// routing (no reload), the viewers' command API (viewerBus.ts) and the page's own controls, and returns a receipt the
+// dock shows with Undo. A control that would write waits for a spoken or clicked yes (screen.ts, the write gate).
 import { get, pp } from "../api/client";
 import { AREAS, OVERVIEW, PROJECTS, PROJECT_PAGES, SHARED, projectPath, type Item } from "../nav";
 import type { Screen, ThemePref } from "../state";
 import * as bus from "./viewerBus";
+import * as ui from "./screen";
 
 export type ActionReceipt = {
   id: string;
@@ -19,9 +23,18 @@ export type ActionReceipt = {
   undone?: boolean;
   latency_ms?: number;   // voice: from the end of speech to the screen changed
   detail?: unknown;      // what the agent is told besides the receipt (a simulation's steps, a form's fields)
+  ask?: string;          // not done: a question for the person (which one?), with the choices
+  choices?: string[];
+  needs_confirm?: { what: string; writes: string[]; asked: string[] };  // done up to the write: waits for a yes
+  pending?: boolean;     // still running (a chain's step on screen)
 };
 
-type Undo = { path?: string; viewer?: { win: Window; viewer: string; n: number }; theme?: ThemePref; dock?: boolean };
+/** Not an error: the words fit several things, so the person is asked. */
+export class Ask extends Error {
+  constructor(message: string, public choices: string[]) { super(message); }
+}
+
+type Undo = { path?: string; viewer?: { win: Window; viewer: string; n: number }; theme?: ThemePref; dock?: boolean; data?: string };
 
 export type Ctx = {
   navigate: (to: string) => void;
@@ -33,7 +46,15 @@ export type Ctx = {
   dockOpen: boolean;
   setDock: (o: boolean) => void;
   showDocument: (d: { url: string; name: string; page?: number } | null) => void;
+  heard?: string;                   // the person's words this turn (a confirmation must be a clear yes)
+  setDockWidth?: (w: number) => void;
 };
+
+// a clear yes, and no "no" in the same words (proposals.is_yes, the same words)
+const YES = /\b(yes|yeah|yep|yup|sure|confirm(ed)?|go ahead|do it|ok(ay)?|please do|correct|approve[d]?|that'?s right|affirmative|sounds good)\b/i;
+const NO = /\b(no|nope|not|don'?t|do not|cancel|stop|wait|hold on|reject|but|maybe|change|instead)\b/i;
+export const isYes = (w?: string) => !!w && YES.test(w) && !NO.test(w);
+export const isNo = (w?: string) => !!w && /\b(no|nope|cancel|don'?t|do not|stop|never mind|leave it)\b/i.test(w) && !YES.test(w);
 
 const undos: { id: string; undo: Undo }[] = [];
 let n = 0;
@@ -98,18 +119,40 @@ export async function openCite(id: string, ctx: Ctx): Promise<ActionReceipt> {
 
 type Node = { id: string; name: string; class?: string; kind?: string };
 
+let lastNode: Node | null = null; // the unit the last action was about ("explode it", "the AHU" right after)
+const ORDINAL: Record<string, number> = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, last: -1, "1st": 1, "2nd": 2, "3rd": 3 };
+
 async function resolve(ctx: Ctx, q: string, kind = "equipment"): Promise<{ node: Node; of: number }> {
   if (!ctx.project) throw new Error("open a project first");
-  const focus = ctx.screen().focus;
-  const r = await get<{ nodes: Node[]; exact: boolean; why?: string }>(`${pp(ctx.project)}/resolve?q=${encodeURIComponent(q)}&kind=${kind}`);
+  const sc = ctx.screen();
+  // "the first one", "any of them", "the second AHU": the person chose, or said any is fine
+  const ord = q.toLowerCase().match(/\b(first|second|third|fourth|fifth|sixth|last|1st|2nd|3rd)\b/)?.[1];
+  const any = /\b(any|whichever|one of them)\b/i.test(q);
+  const words = q.replace(/\b(the|first|second|third|fourth|fifth|sixth|last|1st|2nd|3rd|any|whichever|one|of|them)\b/gi, " ").trim() || q;
+  const r = await get<{ nodes: Node[]; exact: boolean; ambiguous?: boolean; why?: string }>(`${pp(ctx.project)}/resolve?q=${encodeURIComponent(words)}&kind=${kind}`);
   if (!r.nodes.length) throw new Error(r.why ?? `nothing called “${q}”`);
-  // "the AHU" while one AHU is on screen: that one
-  const onScreen = focus && r.nodes.find((x) => x.id === focus.id);
-  return { node: onScreen ?? r.nodes[0], of: r.nodes.length };
+  // "the AHU" while one AHU is on screen, selected, or the one just acted on: that one
+  const near = [sc.focus, ...(sc.selection ?? []), lastNode].filter(Boolean) as { id: string }[];
+  const onScreen = near.map((x) => r.nodes.find((n) => n.id === x.id)).find(Boolean);
+  if (onScreen) return { node: onScreen, of: r.nodes.length };
+  if (ord) {
+    const k = ORDINAL[ord];
+    const pick = k < 0 ? r.nodes[r.nodes.length - 1] : r.nodes[k - 1];
+    if (pick) return { node: pick, of: r.nodes.length };
+  }
+  if (r.nodes.length > 1 && r.ambiguous && !any) {
+    const names = r.nodes.map((x) => x.name);
+    throw new Ask(`Which ${words}? There are ${r.nodes.length}: ${names.slice(0, 6).join(", ")}${names.length > 6 ? "…" : ""}.`, names.slice(0, 8));
+  }
+  return { node: r.nodes[0], of: r.nodes.length };
 }
+
+/** A unit, else a point. A question (which one?) is passed on, not taken as "not a unit". */
+const resolveAny = (ctx: Ctx, q: string) => resolve(ctx, q, "equipment").catch((e) => { if (e instanceof Ask) throw e; return resolve(ctx, q, "point"); });
 
 async function equipPage(ctx: Ctx, target: string, resolved?: Node): Promise<{ node: Node; note: string; nav: boolean }> {
   const { node, of } = resolved ? { node: resolved, of: 1 } : await resolve(ctx, target);
+  lastNode = node;
   const focus = ctx.screen().focus;
   const note = of > 1 ? ` (one of ${of} matches)` : "";
   if (focus?.id === node.id && /\/equipment/.test(ctx.path())) return { node, note, nav: false };
@@ -143,65 +186,42 @@ function pageChip(label: string): string | null {
   return hit ? ((hit.firstChild?.textContent ?? "").trim() || (hit.textContent ?? "").trim()) : null;
 }
 
-// forms: a dictated value typed into the field a person would (fill_form) ----------------------------------------------
+// the generic layer (screen.ts): any control by its words -----------------------------------------------------------
 
-type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length > 1);
-
-/** The fields of the page on screen with the words a person would call them by: label, hint, aria-label, name. */
-function formFields(): { el: Field; name: string }[] {
-  const root = document.querySelector(".page") ?? document.querySelector("main") ?? document.body;
-  const out: { el: Field; name: string }[] = [];
-  for (const el of root.querySelectorAll<Field>("input, textarea, select")) {
-    if (el instanceof HTMLInputElement && ["hidden", "file", "checkbox", "radio", "button", "submit"].includes(el.type)) continue;
-    if (el.disabled || el.closest(".dock")) continue;
-    const label = el.closest("label")?.childNodes[0]?.textContent ?? (el.id ? document.querySelector(`label[for="${el.id}"]`)?.textContent : "") ?? "";
-    const name = [label, el.getAttribute("aria-label"), "placeholder" in el ? el.placeholder : "", el.name].filter(Boolean).join(" · ").trim();
-    if (name) out.push({ el, name });
+/** Find a control and press it; a question when several fit, a "waits for your yes" when it writes. */
+async function pressBy(want: ui.Want, opts: { on?: boolean; confirmed?: boolean } = {}): Promise<ui.Done> {
+  let f = ui.find(want);
+  for (let k = 0; k < 15 && "error" in f && !("have" in f && f.have?.length); k++) { // a page still loading
+    await sleep(100);
+    f = ui.find(want);
   }
-  return out;
+  if ("ask" in f) throw new Ask(f.ask, f.choices);
+  if ("error" in f) throw new Error(f.error + (f.have?.length ? `. On screen: ${f.have.join("; ")}` : ""));
+  return ui.press(f.hit, opts);
 }
 
-/** A field's name as a person says it: its label or hint, without the hint's aside ("Address (you can find…)"). */
-const fieldName = (name: string) => name.split(" · ")[0].replace(/\s*\(.*\)\s*$/, "").trim();
-
-function bestField(fields: { el: Field; name: string }[], want: string) {
-  const w = words(want);
-  const score = (n: string) => {
-    const have = words(n);
-    return w.filter((x) => have.some((h) => h.startsWith(x) || x.startsWith(h))).length / Math.max(1, w.length);
-  };
-  const ranked = fields.map((f) => ({ f, s: score(f.name) })).sort((a, b) => b.s - a.s);
-  return ranked[0] && ranked[0].s >= 0.5 ? ranked[0].f : null;
-}
-
-function typeInto(el: Field, value: string): string {
-  if (el instanceof HTMLSelectElement) {
-    const v = value.toLowerCase();
-    const opt = [...el.options].find((o) => o.text.toLowerCase() === v || o.value.toLowerCase() === v)
-      ?? [...el.options].find((o) => o.text.toLowerCase().includes(v) || v.includes(o.text.toLowerCase()) && o.text.trim());
-    if (!opt) throw new Error(`“${value}” is not one of the choices: ${[...el.options].map((o) => o.text).filter(Boolean).slice(0, 12).join(", ")}`);
-    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(el, opt.value);
-    el.dispatchEvent(new Event("change", { bubbles: true }));
-    return opt.text;
+/** Wait until a control is on screen (a page just opened, a popover opening). */
+async function waitControl(want: ui.Want, ms = 4000): Promise<boolean> {
+  for (let t = 0; t < ms; t += 100) {
+    if ("hit" in ui.find(want)) return true;
+    await sleep(100);
   }
-  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-  Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(el, value);
-  el.dispatchEvent(new Event("input", { bubbles: true }));
-  el.dispatchEvent(new Event("change", { bubbles: true }));
-  return value;
+  return false;
 }
 
-function pressButton(label: string): string {
-  const root = document.querySelector(".page") ?? document.querySelector("main") ?? document.body;
-  const w = words(label).join(" ");
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>("button")].filter((b) => !b.closest(".dock"));
-  const text = (b: HTMLButtonElement) => words(b.textContent ?? b.title ?? "").join(" ");
-  const hit = buttons.find((b) => text(b) === w) ?? buttons.find((b) => text(b).startsWith(w)) ?? buttons.find((b) => w && text(b).includes(w));
-  if (!hit) throw new Error(`no button “${label}” on this page`);
-  if (hit.disabled) throw new Error(`“${(hit.textContent ?? label).trim()}” cannot be pressed yet: a field it needs is empty`);
-  hit.click();
-  return (hit.textContent ?? label).trim();
+async function waitGrid(name: string, ms = 8000) {
+  for (let t = 0; t < ms; t += 100) {
+    const r = ui.gridDo({ grid: name, read: true, limit: 1 });
+    if (r.ok && (r.count ?? 0) >= 0 && !/no table/.test(r.error ?? "")) return true;
+    await sleep(100);
+  }
+  return false;
+}
+
+/** The receipt's words and the agent's result for a press that wrote, waits for a yes, or asked. */
+function doneText(r: ui.Done, what: string): string {
+  if (r.needs_confirm) return `Waiting for your yes: ${what}`;
+  return r.text;
 }
 
 // sequences: the simulation (simulate) ----------------------------------------------------------------------------------
@@ -338,6 +358,7 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
   };
   let text = "";
   let detail: unknown;
+  let needs: ActionReceipt["needs_confirm"];
   try {
     switch (tool) {
       case "navigate": {
@@ -359,7 +380,7 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
           break;
         }
         if (args.node) {
-          const { node } = resolved?.node ? { node: resolved.node as Node } : await resolve(ctx, args.node, "equipment").catch(() => resolve(ctx, args.node, "point"));
+          const { node } = resolved?.node ? { node: resolved.node as Node } : await resolveAny(ctx, args.node);
           go(`${projectPath(ctx.project!, "tree")}?node=${encodeURIComponent(node.id)}`);
           text = `Opened ${node.name} in the tree`;
           break;
@@ -411,13 +432,13 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         }
         if (!target) throw new Error("say what to " + tool);
         if (/\/tree(\?|$)/.test(path)) {
-          const { node } = await resolve(ctx, target, "equipment").catch(() => resolve(ctx, target, "point"));
+          const { node } = await resolveAny(ctx, target);
           go(`${projectPath(ctx.project!, "tree")}?node=${encodeURIComponent(node.id)}`);
           text = `Selected ${node.name} in the tree`;
           break;
         }
         if (/\/graph(\?|$)/.test(path)) {
-          const { node } = await resolve(ctx, target, "equipment").catch(() => resolve(ctx, target, "point"));
+          const { node } = await resolveAny(ctx, target);
           bus.postData({ select: node.id });
           text = `Selected ${node.name} in the graph`;
           break;
@@ -458,8 +479,13 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
           ctx.setDock(args.dock === "open");
           text = [text, `Agent ${args.dock === "open" ? "opened" : "hidden"}`].filter(Boolean).join(" · ");
         }
+        if (args.dock_width && ctx.setDockWidth) {
+          const w = Math.round(Math.max(320, Math.min(window.innerWidth * 0.6, Number(args.dock_width) <= 1 ? window.innerWidth * Number(args.dock_width) : Number(args.dock_width))));
+          ctx.setDockWidth(w);
+          text = [text, `Agent panel ${w} px wide`].filter(Boolean).join(" · ");
+        }
         const rest = { ...args };
-        delete rest.theme; delete rest.dock; delete rest.target_from;
+        delete rest.theme; delete rest.dock; delete rest.target_from; delete rest.dock_width;
         if (!Object.keys(rest).length) break;
         // X-ray, flow and playback live on a unit's view: on the twin, the unit picked there is the one meant
         if (!rest.target && /\/twin(\?|$)/.test(ctx.path()) &&
@@ -531,30 +557,232 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         break;
       }
       case "fill_form": {
-        const want = (args.fields ?? []) as { field: string; value: string }[];
+        const want = ((args.fields ?? []) as { field: string; value: string }[]).filter((f) => f && f.field);
         if (!want.length) throw new Error("which field, and what goes in it?");
-        // a page just opened by navigate may still be loading its form: wait for it (up to 4 s)
-        let fields = formFields();
-        for (let k = 0; k < 40 && !fields.some((f) => bestField([f], String(want[0].field))); k++) {
-          await sleep(100);
-          fields = formFields();
-        }
-        if (!fields.length) throw new Error("this page has no field to type into");
-        const filled: string[] = [], missed: string[] = [];
-        for (const { field, value } of want) {
-          const f = bestField(fields, String(field));
-          if (!f) { missed.push(String(field)); continue; }
-          const put = typeInto(f.el, String(value ?? ""));
-          filled.push(`${fieldName(f.name)}: ${put}`);
-        }
-        if (!filled.length) throw new Error(`no field like ${missed.map((m) => `“${m}”`).join(", ")}; the page has: ${fields.map((f) => fieldName(f.name)).join("; ")}`);
-        text = `Typed ${filled.join(" · ")}`;
-        if (args.press) {
+        const r = await ui.fill(want, !!args.confirm && isYes(ctx.heard));
+        if (!r.ok) throw new Error(r.error);
+        text = r.text;
+        if (r.needs_confirm) needs = r.needs_confirm;
+        else if (args.press) {
           await sleep(60); // React enables the button once the fields are in
-          text += ` · pressed ${pressButton(String(args.press))}`;
+          const p = await pressBy({ control: String(args.press), role: "button" }, { confirmed: !!args.confirm && isYes(ctx.heard) });
+          text += ` · ${p.needs_confirm ? `waiting for your yes to press ${args.press}` : `pressed ${args.press}`}`;
+          if (p.needs_confirm) needs = p.needs_confirm;
         }
-        detail = { filled, ...(missed.length ? { not_found: missed, fields_here: fields.map((f) => fieldName(f.name)) } : {}) };
+        detail = { filled: r.filled, ...(r.missed.length ? { not_found: r.missed, fields_here: r.fields_here } : {}) };
         break;
+      }
+      case "press": {
+        if (args.confirm && ui.pendingNow() && isYes(ctx.heard)) { // "yes, press it": the press that waits
+          const d = await ui.decidePending(true);
+          text = d.text;
+          detail = { sent: d.sent };
+          break;
+        }
+        if (args.key && !args.control && !args.ref) { // a keyboard key or shortcut: Escape, Enter, A (accept), j / k (next / previous)
+          const key = String(args.key);
+          const mod = /^(cmd|ctrl|mod)\+/i.test(key);
+          const k = key.replace(/^(cmd|ctrl|mod)\+/i, "");
+          const name = { esc: "Escape", escape: "Escape", enter: "Enter", return: "Enter", tab: "Tab", up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", space: " " }[k.toLowerCase()] ?? (k.length === 1 ? k.toLowerCase() : k);
+          const target = (document.activeElement && document.activeElement !== document.body ? document.activeElement : document) as EventTarget;
+          const g = await ui.gated(() => {
+            const ev = { key: name, bubbles: true, cancelable: true, metaKey: mod, ctrlKey: mod };
+            target.dispatchEvent(new KeyboardEvent("keydown", ev));
+            target.dispatchEvent(new KeyboardEvent("keyup", ev));
+          }, !!args.confirm && isYes(ctx.heard));
+          text = `Pressed the ${key} key`;
+          if (g.held.length || g.asked.length) {
+            const d = await ui.holdFor(`the ${key} key`, g);
+            needs = d;
+          }
+          break;
+        }
+        const r = await pressBy({ control: args.control, ref: args.ref, role: args.role, near: args.near, nth: args.nth, where: args.where },
+          { on: typeof args.on === "boolean" ? args.on : undefined, confirmed: !!args.confirm && isYes(ctx.heard) });
+        if (!r.ok) throw new Error(r.error);
+        text = doneText(r, args.control ?? "");
+        if (r.needs_confirm) needs = r.needs_confirm;
+        else if (r.sent?.length) { undo.data = r.sent.join("; "); detail = { sent: r.sent }; }
+        break;
+      }
+      case "confirm_action": {
+        const yes = args.decision !== "no" && args.decision !== "cancel";
+        if (yes && !isYes(ctx.heard)) throw new Error(`not confirmed: the person must say yes clearly (heard “${ctx.heard ?? ""}”). Ask them.`);
+        const d = await ui.decidePending(yes);
+        if (!d.ok) throw new Error(d.error);
+        text = d.text;
+        if (d.sent?.length) { undo.data = d.sent.join("; "); detail = { sent: d.sent }; }
+        break;
+      }
+      case "read_screen": {
+        detail = ui.snapshot(ctx.screen(), Number(args.max ?? 80));
+        if (args.find) {
+          const f = ui.find({ control: String(args.find) });
+          detail = { ...(detail as object), found: "hit" in f ? `${f.hit.name} (${f.hit.role}${f.hit.near ? `, ${f.hit.near}` : ""}${f.hit.disabled ? ", greyed" : ""})` : "ask" in f ? f.choices : f.error };
+        }
+        text = "Read the screen";
+        break;
+      }
+      case "scroll": {
+        const to = String(args.to ?? "");
+        if (to && !/^(up|down|top|bottom)$/i.test(to)) {
+          const f = ui.find({ control: to });
+          let el: HTMLElement | null = "hit" in f ? f.hit.el : null;
+          if (!el) { // a heading or text on the page
+            const want = ui.norm(to);
+            el = [...document.querySelectorAll<HTMLElement>(".page h1, .page h2, .page h3, .page h4, .page b, .page .card-head, .page th")].find((h) => ui.norm(h.textContent ?? "").includes(want)) ?? null;
+          }
+          if (!el) throw new Error(`nothing like “${to}” on this page`);
+          el.scrollIntoView({ block: "center", behavior: "smooth" });
+          text = `Scrolled to ${to}`;
+          break;
+        }
+        const box = [...document.querySelectorAll<HTMLElement>(".page, main, .main")].find((e) => e.scrollHeight > e.clientHeight + 4) ?? document.scrollingElement as HTMLElement;
+        const dir = to.toLowerCase() || String(args.direction ?? "down");
+        const h = box.clientHeight * 0.8;
+        box.scrollTo({ top: dir === "top" ? 0 : dir === "bottom" ? box.scrollHeight : box.scrollTop + (dir === "up" ? -h : h), behavior: "smooth" });
+        text = `Scrolled ${dir}`;
+        break;
+      }
+      case "grid": {
+        if (args.page && !ctx.path().includes(`/${args.page}`)) { go(pagePath(String(args.page), ctx.project)); await waitGrid(String(args.page)); }
+        const r = ui.gridDo({ grid: args.grid, filter: args.filter, sort: args.sort, order: args.order, select: args.select, where: args.where, open: args.open, limit: args.limit });
+        if (!r.ok) throw new Error(r.error);
+        text = r.text;
+        detail = { rows: r.rows, count: r.count, selected: r.selected, columns: r.columns };
+        break;
+      }
+      // domain actions, built on the same controls a person uses ---------------------------------------------------
+      case "review": {
+        if (!ctx.project) throw new Error("open a project first");
+        const action = String(args.action ?? "accept");
+        if (!/\/review(\?|$)/.test(ctx.path())) go(pagePath("review", ctx.project));
+        if (!(await waitGrid("review")) && action !== "accept_agreed") {
+          if (await waitControl({ control: "Nothing waits for review" }, 300)) throw new Error("nothing waits for review in this project");
+          throw new Error("the review list did not open");
+        }
+        if (args.kind) await pressBy({ control: { points: "Points", point: "Points", equipment: "Equipment", links: "Links", link: "Links", all: "Everything", everything: "Everything" }[String(args.kind).toLowerCase()] ?? String(args.kind), role: "tab" });
+        if (action === "accept_agreed") {
+          const r = await pressBy({ control: "Accept the agreed" });
+          text = doneText(r, "accept every item two or more documents agree on");
+          if (r.needs_confirm) needs = r.needs_confirm;
+          break;
+        }
+        const items = String(args.items ?? "").trim();
+        if (items && !/^(selected|these|them|the selected( ones| rows)?|those)$/i.test(items) || args.where) {
+          const g = ui.gridDo({ grid: "review", select: items || "all", where: args.where });
+          if (!g.ok) throw new Error(g.error);
+          detail = { selected: g.selected, sample: g.rows?.slice(0, 5) };
+        }
+        const sel = ui.gridDo({ grid: "review", read: true, limit: 5, selected: true });
+        if (!sel.selected) throw new Error("no rows are selected: say which items (words of their names, or a condition such as confidence below 60%)");
+        const n = sel.selected;
+        // the page takes the grid's selection on its next render: wait until its own count says so
+        const btn = action === "fix" ? "Fix class" : action === "reject" ? "Reject" : "Accept";
+        const shown = (x: string) => document.querySelector(".page, main")?.textContent?.includes(x);
+        for (let t = 0; t < 2000 && !shown(`${n.toLocaleString()} selected`); t += 50) await sleep(50);
+        if (action === "fix") {
+          if (!args.class) throw new Error("fix to which class?");
+          await pressBy({ control: "Fix class" });
+          await waitControl({ control: "Type a class", role: "field" });
+          await ui.fill([{ field: "Type a class", value: String(args.class).replace(/\s+/g, "_") }], false);
+          await sleep(80);
+          const opt = ui.find({ control: String(args.class).replace(/_/g, " "), role: "option", where: "dialog" });
+          if ("ask" in opt) throw new Ask(`Which class? ${opt.choices.join(", ")}`, opt.choices);
+          if ("error" in opt) throw new Error(`no class like “${args.class}”`);
+          const r = await ui.press(opt.hit);
+          text = `Fix ${n} item${n === 1 ? "" : "s"} to ${opt.hit.name}`;
+          if (r.needs_confirm) needs = { ...r.needs_confirm, what: `${text}: ${(detail as any)?.sample?.join("; ") ?? ""}` };
+          break;
+        }
+        const r = await pressBy({ control: btn, role: "button", where: "page" });
+        text = `${btn} ${n} item${n === 1 ? "" : "s"}`;
+        if (!r.ok) throw new Error(r.error);
+        if (!r.needs_confirm && !r.sent?.length) throw new Error(`the page did not take the ${btn.toLowerCase()}: nothing was sent. Say it again.`);
+        if (r.needs_confirm) {
+          needs = { ...r.needs_confirm, what: `${text}: ${sel.rows?.slice(0, 3).map((x) => x.split(" · ")[0]).join("; ")}${n > 3 ? "…" : ""}` };
+          ui.relabelPending(needs.what);
+        }
+        break;
+      }
+      case "set_class": {
+        if (!ctx.project) throw new Error("open a project first");
+        if (!/\/review(\?|$)/.test(ctx.path())) go(pagePath("review", ctx.project));
+        if (!(await waitGrid("review"))) throw new Error("nothing waits for review in this project, so no class can be changed here");
+        const g = ui.gridDo({ grid: "review", select: String(args.target ?? "") });
+        if (!g.ok) throw new Error(`${args.target} is not waiting in Review (it was decided already, or the name is different): ${g.error}`);
+        if ((g.selected ?? 0) > 1 && !args.all) throw new Ask(`“${args.target}” matches ${g.selected} items. Which one, or all of them?`, (g.rows ?? []).slice(0, 6));
+        return runAction("review", { action: "fix", class: args.class }, ctx);
+      }
+      case "export_output": {
+        if (!ctx.project) throw new Error("open a project first");
+        if (!/\/outputs(\?|$)/.test(ctx.path())) { go(pagePath("outputs", ctx.project)); await waitControl({ control: "Build all" }, 6000); }
+        const what = String(args.output ?? "");
+        const act = String(args.action ?? "download");
+        // the deliverables on the page, built or not, by the card each Build / Rebuild button sits in
+        const cards = new Map<string, boolean>();
+        for (const c of ui.scan()) if (c.near && /^(re)?build$/i.test(c.name)) cards.set(c.near, /^rebuild$/i.test(c.name));
+        const want = ui.toks(what).filter((w) => !["the", "a", "list", "file", "files"].includes(w));
+        const card = [...cards.keys()].find((n) => want.length && want.every((w) => ui.toks(n).some((t) => t.startsWith(w) || w.startsWith(t))))
+          ?? [...cards.keys()].find((n) => want.some((w) => w.length > 3 && ui.toks(n).some((t) => t.startsWith(w))));
+        const listing = [...cards].map(([n, built]) => `${n} (${built ? "built" : "not built"})`).join("; ");
+        if (cards.size && !card) throw new Error(`no deliverable like “${what}” here. The deliverables: ${listing}`);
+        if (card && act !== "build" && !cards.get(card))
+          throw new Error(`${card} is not built yet. Building it (export_output with action build) changes the project, so it waits for a yes`);
+        const near = card ?? what;
+        const r = act === "build"
+          ? await pressBy({ control: cards.get(near) ? "Rebuild" : "Build", near })
+          : act === "zip" ? await pressBy({ control: "All as zip", near })
+            : await pressBy({ control: "Download", near, role: "link" });
+        if (!r.ok) throw new Error(r.error);
+        text = r.needs_confirm ? `Waiting for your yes: ${act} ${what}` : `${act === "build" ? "Building" : "Downloading"} ${what}`;
+        if (r.needs_confirm) needs = r.needs_confirm;
+        break;
+      }
+      case "example_project": {
+        const name = String(args.name ?? "");
+        if (!/^\/setup(\?|$)/.test(ctx.path())) { go("/setup"); await waitControl({ control: "Start with this one" }, 6000); }
+        const cont = ui.find({ control: "Continue", near: name });
+        const r = "hit" in cont ? await ui.press(cont.hit) : await pressBy({ control: "Start with this one", near: name });
+        if (!r.ok) throw new Error(r.error);
+        text = r.needs_confirm ? `Waiting for your yes: start a building from the example ${name}` : `Opened ${name}`;
+        if (r.needs_confirm) needs = r.needs_confirm;
+        break;
+      }
+      case "setup_step": {
+        if (!/^\/setup\/[^/]+/.test(ctx.path())) throw new Error("open a building in Add a building first (say which, or start one)");
+        const step = String(args.step ?? "").toLowerCase();
+        // a building just started is still loading its steps: wait for them (up to 6 s)
+        for (let t = 0; t < 6000 && !ui.scan().some((c) => c.where === "steps" && c.role === "tab"); t += 100) await sleep(100);
+        if (step === "next" || step === "back" || step === "previous") {
+          await pressBy(step === "next" ? { control: "Next", role: "button" } : { control: "Back", role: "button" });
+        } else if (step) {
+          const n = Number(step.replace(/^step\s*/, ""));
+          const f = ui.scan().filter((c) => c.where === "steps" && c.role === "tab");
+          const hit = Number.isFinite(n) ? f.find((c) => new RegExp(`^${n}\\b`).test(c.name)) : null;
+          if (hit) await ui.press(hit);
+          else await pressBy({ control: step, where: "steps" });
+        }
+        text = `Step: ${ctx.screen().setup_step?.label ?? step}`;
+        if (args.do) {
+          await sleep(150);
+          const r = await pressBy({ control: String(args.do) });
+          text += ` · ${doneText(r, String(args.do))}`;
+          if (r.needs_confirm) needs = r.needs_confirm;
+        }
+        break;
+      }
+      case "use_document": {
+        const which = String(args.document ?? "");
+        if (/^\/setup\/[^/]+/.test(ctx.path())) {
+          await waitControl({ control: "Use this document" }, 6000);
+          const r = await pressBy({ control: "Use this document", near: which || undefined });
+          text = doneText(r, `use the example's ${which || "document"} for this step`);
+          if (r.needs_confirm) needs = r.needs_confirm;
+          break;
+        }
+        // in a project: the documents already uploaded, opened beside the page
+        return runAction("open_document", { file: which || "schedule" }, ctx);
       }
       case "open_document": {
         if (!ctx.project) throw new Error("open a project first");
@@ -592,6 +820,17 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         break;
       }
       case "undo": {
+        const last = undos[undos.length - 1];
+        if (last?.undo.data && !last.undo.path && !last.undo.viewer) {
+          // a change the person confirmed: undone the way the page undoes it, with its own Undo, after a yes
+          const f = ui.find({ control: "Undo" });
+          if (!("hit" in f)) throw new Error(`that change (${last.undo.data}) has no Undo on this page: reverse it where it was made (Review keeps every decision)`);
+          const r = await ui.press(f.hit, { confirmed: !!args.confirm && isYes(ctx.heard) });
+          undos.pop();
+          text = doneText(r, "undo the last change");
+          if (r.needs_confirm) needs = r.needs_confirm;
+          break;
+        }
         const k = Math.max(1, Number(args.steps ?? 1));
         let done = 0;
         for (let i = 0; i < k; i++) if (await undoLast(ctx)) done++;
@@ -602,9 +841,11 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
       default:
         throw new Error(`unknown screen action ${tool}`);
     }
-    if (tool !== "undo") undos.push({ id, undo });
-    return { id, tool, args, ok: true, text, ms: Math.round(performance.now() - t0), at: Date.now(), ...(detail !== undefined ? { detail } : {}) };
+    if (tool !== "undo" && tool !== "read_screen" && tool !== "confirm_action") undos.push({ id, undo });
+    return { id, tool, args, ok: true, text, ms: Math.round(performance.now() - t0), at: Date.now(), ...(detail !== undefined ? { detail } : {}), ...(needs ? { needs_confirm: needs } : {}) };
   } catch (e) {
+    if (e instanceof Ask) // not a failure: the person is asked, and the screen stays where it got to
+      return { id, tool, args, ok: false, text: "", ask: e.message, choices: e.choices, error: e.message, ms: Math.round(performance.now() - t0), at: Date.now() };
     if (undo.path) ctx.navigate(undo.path); // a half-done action goes back to where it started
     return { id, tool, args, ok: false, text: "", error: (e as Error).message, ms: Math.round(performance.now() - t0), at: Date.now() };
   }
@@ -635,7 +876,7 @@ function describeView(a: Record<string, any>): string {
 /** Undo the last action still standing; false when there is none. */
 export async function undoLast(ctx: Ctx, id?: string): Promise<boolean> {
   const i = id ? undos.findIndex((u) => u.id === id) : undos.length - 1;
-  if (i < 0) return false;
+  if (i < 0 || dataOnly(undos[i].undo)) return false; // a confirmed write: undone with the page's own Undo (the undo tool)
   const [{ undo }] = undos.splice(i, 1);
   if (undo.theme) ctx.setTheme(undo.theme);
   if (undo.dock !== undefined) ctx.setDock(undo.dock);
@@ -647,4 +888,5 @@ export async function undoLast(ctx: Ctx, id?: string): Promise<boolean> {
   return true;
 }
 
-export const canUndo = (id: string) => undos.some((u) => u.id === id);
+const dataOnly = (u: Undo) => !!u.data && !u.path && !u.viewer && u.theme === undefined && u.dock === undefined;
+export const canUndo = (id: string) => undos.some((u) => u.id === id && !dataOnly(u.undo));

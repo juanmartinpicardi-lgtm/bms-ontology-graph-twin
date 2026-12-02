@@ -196,7 +196,7 @@ class Agent:
 
     def _run_tool(self, name: str, args: dict) -> dict:
         if name in actions.SCREEN_NAMES:
-            out = actions.screen_action(name, args, self.tools, getattr(self.tools, "km", None))
+            out = actions.screen_action(name, args, self.tools, getattr(self.tools, "km", None), heard=self._question)
             if "action" in out:
                 self._emit(Event("ui", out["action"]))
             return out

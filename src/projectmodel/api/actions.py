@@ -5,7 +5,8 @@
     POST /api/agent/live/log                       a voice session's usage, cost and latencies -> llm_calls (agent_voice_live)
     POST /api/agent/tool                           {name, args, project, heard, via} the voice model's server tools:
                                                    read the graph (find_nodes, describe...), propose_*, decide_proposal
-    GET  /api/projects/{site}/{input}/resolve?q=&kind=     a spoken name -> nodes (the screen actions' fallback)
+    GET  /api/projects/{site}/{input}/resolve?q=&kind=     a spoken name -> nodes (the screen actions' fallback);
+                                                           `ambiguous` when one was meant and several fit
     GET  /api/projects/{site}/{input}/proposals?status=    edit proposals (proposals.py); waiting ones by default
     POST /api/projects/{site}/{input}/proposals/{id}/decide  {decision: confirm|reject, via: click|voice|text, heard}
 
@@ -130,6 +131,8 @@ class LiveLog(BaseModel):
     turns: list[dict] = Field(default_factory=list)   # {heard, said, tools: [{name, args, ok, ms}], latency_ms}
     error: str | None = None
     prompt: str = ""
+    screen_notes: int = 0                    # how many fresh pictures of the screen the call got (voice-and-actions.md §10)
+    reconnects: int = 0                      # long calls resume on a fresh token without losing the conversation
 
 
 @router.post("/api/agent/live/log")
@@ -143,7 +146,8 @@ def live_log(log: LiveLog, request: Request, user: User = Depends(current_user))
         call_id = s.log_llm_call(
             log.project, 0, "vertex-live", LIVE.id,
             json.dumps({"mode": log.mode, "region": log.region, "heard": [t.get("heard", "") for t in log.turns],
-                        "audio": "not stored", "by": user.email}),
+                        "audio": "not stored", "by": user.email, "screen_notes": log.screen_notes,
+                        "reconnects": log.reconnects}),
             json.dumps({"said": [t.get("said", "") for t in log.turns],
                         "tools": [x for t in log.turns for x in t.get("tools", [])], "latency_ms": lat}, default=str),
             cost, round(log.seconds, 2), job="agent_voice_live", prompt=log.prompt or None,
@@ -207,9 +211,17 @@ def resolve(site: str, input: str, q: str, request: Request, kind: str = "equipm
             s: Store = Depends(store)) -> dict:
     p = require_project(s, project_id(site, input))
     tools = graph_tools(request, s, p)
+    km = knowledge_model()
     try:
-        nodes = pr.resolve(tools, knowledge_model(), q, kind, many=True)
-        return {"nodes": nodes, "exact": len(nodes) == 1}
+        nodes = pr.resolve(tools, km, q, kind, many=True)
+        # "the chiller" when there are three: the dock asks which (never a silent guess); "the chillers": all three
+        ambiguous = False
+        if len(nodes) > 1:
+            try:
+                pr.resolve(tools, km, q, kind, many=False)
+            except pr.ProposalError:
+                ambiguous = True
+        return {"nodes": nodes, "exact": len(nodes) == 1, "ambiguous": ambiguous}
     except pr.ProposalError as e:
         return {"nodes": e.candidates, "exact": False, "why": str(e)}
 

@@ -500,6 +500,28 @@
 .receipt.undone { opacity: 0.55; text-decoration: line-through; }
 .receipt em { font-style: normal; color: var(--mute); white-space: nowrap; }
 .receipt .btn { height: 22px; padding: 0 6px; }
+.receipt.pending > svg, .receipt.waits > svg { color: var(--warn); }
+.receipt.ask { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text); }
+.receipt.ask > svg { color: var(--accent); }
+.proposal.held { border-color: var(--warn); background: var(--surface-2); }
+/* a voice chain's progress beside the agent button while the dock is hidden */
+.voice-progress {
+  position: fixed;
+  z-index: 55;
+  right: 84px;
+  bottom: 28px;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.voice-progress b { color: var(--text); font-weight: 500; white-space: nowrap; }
 .proposal {
   margin-top: 8px;
   padding: 10px 12px;

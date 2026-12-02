@@ -174,7 +174,7 @@ function EntryBody({ item, project }: { item: MemItem; project?: string }) {
       {editing && (
         <div className="col" style={{ gap: 6 }}>
           {item.lane === "remembered" ? (
-            <textarea className="input" rows={3} value={text} onChange={(e) => setText(e.target.value)} style={{ height: "auto", padding: 8 }} />
+            <textarea className="input" aria-label="What to remember" rows={3} value={text} onChange={(e) => setText(e.target.value)} style={{ height: "auto", padding: 8 }} />
           ) : (
             item.editable.map((k) => (
               <label key={k} className="col small" style={{ gap: 2 }}>

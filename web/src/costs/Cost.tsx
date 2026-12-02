@@ -69,7 +69,7 @@ export function CostButton({ c, label = "model cost", tab }: { c: BuildingCost |
     )}>
       {(close) => (
         <div>
-          <div onClick={stop}><CostBreakdown c={c} /></div>
+          <div onClick={stop} data-voice-via="not a control: keeps a click inside the cost popover"><CostBreakdown c={c} /></div>
           {tab && <div style={{ padding: "0 10px 10px" }}><Link className="btn sm" to={tab} onClick={() => close()}>Open the Cost tab: every call, against the other buildings</Link></div>}
         </div>
       )}

@@ -115,7 +115,7 @@ function renderFilters() {
     <label class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" placeholder="Search assets, zones, points…" value="${esc(S.q)}"><kbd>/</kbd></label>
     ${chips("sys", ALL.sys, true)}<span class="vsep"></span>${chips("status", ["alarm", "warning", "offline"], true)}<span class="vsep"></span>
-    <select id="typeSel" class="chip" style="padding:4px 8px;background:var(--bg)"><option value="">All types</option>${ALL.type.map(t => `<option ${S.f.type.has(t) ? "selected" : ""}>${t}</option>`).join("")}</select>
+    <select id="typeSel" aria-label="Type" class="chip" style="padding:4px 8px;background:var(--bg)"><option value="">All types</option>${ALL.type.map(t => `<option ${S.f.type.has(t) ? "selected" : ""}>${t}</option>`).join("")}</select>
     ${filtersOn() ? `<button class="link" id="clearF">Clear filters</button>` : ""}
     <span class="spacer"></span><span class="lbl">Colour by</span>
     <div class="seg" id="colorSeg">${[["status", "Status"], ["temp", "Zone temp"], ["system", "System"], ["mapping", "Review"]]

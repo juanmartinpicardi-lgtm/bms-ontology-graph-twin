@@ -28,6 +28,7 @@ DB_NAME="${DB_NAME:-pm}"
 DB_USER="${DB_USER:-pm}"
 RUN_SA_NAME="${RUN_SA_NAME:-projectmodel-run}"
 BUILD_SA_NAME="${BUILD_SA_NAME:-projectmodel-build}"
+LIVE_SA_NAME="${LIVE_SA_NAME:-projectmodel-live}"  # the browser's voice token: Vertex AI only (voice-and-actions.md §11)
 ACCESS="${ACCESS:-}"              # who may open the app: user:ana@example.com, group:team@example.com, domain:example.com
 GITHUB_OWNER="${GITHUB_OWNER:-}"  # for the deploy trigger; connect the repository to Cloud Build first (see the doc)
 GITHUB_REPO="${GITHUB_REPO:-}"
@@ -36,6 +37,7 @@ DRY_RUN="${DRY_RUN:-0}"
 
 RUN_SA="${RUN_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 BUILD_SA="${BUILD_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
+LIVE_SA="${LIVE_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 CONNECTION="${PROJECT_ID}:${REGION}:${SQL_INSTANCE}"
 IMAGE_REPO="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPO}"
 
@@ -57,10 +59,11 @@ IAP_AUDIENCE="/projects/${PROJECT_NUMBER}/locations/${REGION}/services/${SERVICE
 say "1. Turn on the APIs"
 run gcloud services enable run.googleapis.com sqladmin.googleapis.com storage.googleapis.com \
   artifactregistry.googleapis.com cloudbuild.googleapis.com secretmanager.googleapis.com iap.googleapis.com \
-  aiplatform.googleapis.com iam.googleapis.com cloudresourcemanager.googleapis.com
+  aiplatform.googleapis.com iam.googleapis.com iamcredentials.googleapis.com cloudresourcemanager.googleapis.com
 
 say "2. Service accounts"
-for sa in "$RUN_SA_NAME:The app on Cloud Run" "$BUILD_SA_NAME:Cloud Build deploys the app"; do
+for sa in "$RUN_SA_NAME:The app on Cloud Run" "$BUILD_SA_NAME:Cloud Build deploys the app" \
+  "$LIVE_SA_NAME:Voice tokens for the browser (Vertex AI only)"; do
   name="${sa%%:*}"
   exists gcloud iam service-accounts describe "${name}@${PROJECT_ID}.iam.gserviceaccount.com" ||
     run gcloud iam service-accounts create "$name" --display-name="${sa#*:}"
@@ -73,6 +76,12 @@ for role in roles/run.admin roles/artifactregistry.writer roles/logging.logWrite
   run gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:${BUILD_SA}" --role="$role" \
     --condition=None --quiet >/dev/null
 done
+# The voice call's token goes to the browser, so it is minted for an account that can only call Vertex AI, never for
+# the app's own account (which reads the database secret and the bucket). The app may mint tokens for it, nothing else.
+run gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:${LIVE_SA}" --role=roles/aiplatform.user \
+  --condition=None --quiet >/dev/null
+run gcloud iam service-accounts add-iam-policy-binding "$LIVE_SA" --member="serviceAccount:${RUN_SA}" \
+  --role=roles/iam.serviceAccountTokenCreator --quiet >/dev/null
 # Cloud Build deploys the service as the app's account
 run gcloud iam service-accounts add-iam-policy-binding "$RUN_SA" --member="serviceAccount:${BUILD_SA}" \
   --role=roles/iam.serviceAccountUser --quiet >/dev/null
@@ -122,7 +131,7 @@ else
 fi
 
 say "7. First deploy from this checkout"
-SUBS="_REGION=${REGION},_SERVICE=${SERVICE},_IMAGE_REPO=${IMAGE_REPO},_BUCKET=${BUCKET},_SQL=${CONNECTION},_RUN_SA=${RUN_SA},_IAP_AUDIENCE=${IAP_AUDIENCE}"
+SUBS="_REGION=${REGION},_SERVICE=${SERVICE},_IMAGE_REPO=${IMAGE_REPO},_BUCKET=${BUCKET},_SQL=${CONNECTION},_RUN_SA=${RUN_SA},_LIVE_SA=${LIVE_SA},_IAP_AUDIENCE=${IAP_AUDIENCE}"
 if [[ "$FIRST_DEPLOY" == 1 ]]; then
   run gcloud builds submit --region="$REGION" --config=infra/cloudbuild.yaml --service-account="projects/${PROJECT_ID}/serviceAccounts/${BUILD_SA}" \
     --substitutions="${SUBS},_TAG=first,_RUN_TESTS=0" .

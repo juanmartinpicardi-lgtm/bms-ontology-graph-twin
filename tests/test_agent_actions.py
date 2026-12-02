@@ -2,6 +2,7 @@
 
 No network: the text agent runs on a scripted model, the voice token is stubbed. The real Gemini Live runs are in
 scripts/voice_harness.py (reports/voice/)."""
+import json
 import re
 import shutil
 from pathlib import Path
@@ -326,18 +327,26 @@ def test_voice_tool_route_and_proposals(client):
     assert r.json()["result"]["total"] >= 1
     r = client.get(f"/api/projects/{P}/resolve", params={"q": "AHU-2"})
     assert r.json()["nodes"][0]["id"] == "eq:Airside AHU-2"
+    assert r.json()["ambiguous"] is False
+    # "the AHU" when there are several: the dock asks which (voice-and-actions.md: ask when unclear)
+    r = client.get(f"/api/projects/{P}/resolve", params={"q": "the AHU"}).json()
+    assert r["ambiguous"] is True and len(r["nodes"]) > 1
+    # "the AHUs": all of them, no question
+    r = client.get(f"/api/projects/{P}/resolve", params={"q": "the AHUs"}).json()
+    assert r["ambiguous"] is False and len(r["nodes"]) > 1
 
 
 def test_live_session_is_logged_with_cost(client, db):
     r = client.post("/api/agent/live/log", json={
         "project": P, "region": "us", "seconds": 12.5, "input_tokens": 3000, "output_tokens": 800,
         "turns": [{"heard": "go to floor 2", "said": "Floor two.", "latency_ms": 900,
-                   "tools": [{"name": "show_floor", "ok": True, "ms": 40}]}]})
+                   "tools": [{"name": "show_floor", "ok": True, "ms": 40}]}], "screen_notes": 3, "reconnects": 1})
     assert r.status_code == 200 and r.json()["cost_usd"] > 0
     st = Store(db)
     row = st.conn.execute("SELECT * FROM llm_calls WHERE id = ?", (r.json()["call_id"],)).fetchone()
     st.conn.close()
     assert row["job"] == "agent_voice_live" and row["model"] == "gemini-3.8-live" and "not stored" in row["input"]
+    assert json.loads(row["input"])["screen_notes"] == 3
     assert "900" in row["output"]
     st = Store(db)
     eps = journal.episodes(st, person=ME, kind="agent")

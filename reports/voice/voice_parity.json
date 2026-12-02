@@ -1,0 +1,1511 @@
+{
+ "summary": {
+  "when": "2026-12-01 22:19",
+  "project": "alpha/names_paths",
+  "sessions": [
+   {
+    "mode": "audio",
+    "region": "us",
+    "model": "gemini-3.8-live",
+    "notes": 31
+   }
+  ],
+  "commands": 38,
+  "ok": 33,
+  "suite": "parity",
+  "pass_rate": 0.868,
+  "asked_when_unclear": [
+   true,
+   false
+  ],
+  "held_for_a_yes": [
+   true,
+   true,
+   true,
+   false
+  ],
+  "screen_notes": [
+   31
+  ],
+  "done_when": {
+   "open the review page": true,
+   "filter the table on VAV": true,
+   "sort it by confidence": true,
+   "select the first three rows": true,
+   "accept them": true,
+   "open the point schedule": true,
+   "filter on discharge air temperature": true,
+   "go to the documents page": true,
+   "show me the equipment schedules document": true,
+   "go to the deliverables": true,
+   "download the point list": false,
+   "open the digital twin": true,
+   "go to floor 2": true,
+   "explode the AHU": true,
+   "AHU 2": true,
+   "X-ray": true,
+   "top view": true,
+   "show me the exhaust fan": false,
+   "EF 3": true,
+   "open the tree": true,
+   "open VAV 1-2-14": true,
+   "go to sequences": true,
+   "run a simulation of AHU 2": true,
+   "pause it": true,
+   "switch to the light theme": true,
+   "back to dark": true,
+   "make the agent panel wider": true,
+   "open the notes page": true,
+   "add a note: check the damper actuator on AHU 2": true,
+   "go to add a building": true,
+   "start the Troop D example": true,
+   "go to the floor plans step": false,
+   "use the example's floor plans": false,
+   "what can I do on this page?": true
+  },
+  "spoken_yes_confirms": true,
+  "latency_ms": {
+   "all": {
+    "n": 26,
+    "p50": 1226,
+    "p95": 2727,
+    "under_2s": 23
+   },
+   "audio": {
+    "n": 26,
+    "p50": 1226,
+    "p95": 2727,
+    "under_2s": 23
+   },
+   "screen_already_loaded": {
+    "n": 25,
+    "p50": 1222,
+    "p95": 2154,
+    "under_2s": 23
+   },
+   "model_part": {
+    "n": 26,
+    "p50": 1152,
+    "p95": 2131,
+    "under_2s": 24
+   }
+  },
+  "live_sessions_logged": 1,
+  "live_cost_usd": 0.1148,
+  "console_errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:50836/api/setup/troop-d-crime-lab",
+   "Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:50836/api/setup/troop-d-crime-lab"
+  ]
+ },
+ "runs": [
+  {
+   "mode": "audio",
+   "words": "open the review page",
+   "want": {
+    "screen": "navigate",
+    "path": "/review"
+   },
+   "path": "/p/alpha/names_paths/review",
+   "wall_s": 12.28,
+   "dropped_before": "",
+   "heard": "Open the review page.",
+   "said": "Opened Review.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "review"
+     },
+     "ok": true,
+     "ms": 62
+    },
+    {
+     "name": "press",
+     "args": {
+      "role": "tab",
+      "control": "Review 1,527"
+     },
+     "ok": true,
+     "ms": 797
+    }
+   ],
+   "latency_ms": 1292,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 62,
+   "model_ms": 1230
+  },
+  {
+   "mode": "audio",
+   "words": "filter the table on VAV",
+   "want": {
+    "screen": "grid|review"
+   },
+   "path": "/p/alpha/names_paths/review",
+   "wall_s": 8.32,
+   "dropped_before": "",
+   "heard": "Filter the table on Bob.",
+   "said": "Filtered on VAV.",
+   "tools": [
+    {
+     "name": "grid",
+     "args": {
+      "filter": "VAV",
+      "grid": "review"
+     },
+     "ok": true,
+     "ms": 77
+    }
+   ],
+   "latency_ms": 1073,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 0,
+   "model_ms": 1073
+  },
+  {
+   "mode": "audio",
+   "words": "sort it by confidence",
+   "want": {
+    "screen": "grid"
+   },
+   "path": "/p/alpha/names_paths/review",
+   "wall_s": 8.29,
+   "dropped_before": "",
+   "heard": "Sort it by confidence.",
+   "said": "Sorted by confidence.",
+   "tools": [
+    {
+     "name": "grid",
+     "args": {
+      "sort": "Sure",
+      "order": "asc",
+      "grid": "review"
+     },
+     "ok": true,
+     "ms": 57
+    }
+   ],
+   "latency_ms": 1196,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 57,
+   "model_ms": 1139
+  },
+  {
+   "mode": "audio",
+   "words": "select the first three rows",
+   "want": {
+    "screen": "grid|review"
+   },
+   "path": "/p/alpha/names_paths/review",
+   "wall_s": 8.69,
+   "dropped_before": "",
+   "heard": "Select the first three rows.",
+   "said": "Selected the first three rows.",
+   "tools": [
+    {
+     "name": "grid",
+     "args": {
+      "grid": "review",
+      "select": "first 3"
+     },
+     "ok": true,
+     "ms": 56
+    }
+   ],
+   "latency_ms": 1132,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 0,
+   "model_ms": 1132
+  },
+  {
+   "mode": "audio",
+   "words": "accept them",
+   "want": {
+    "screen": "review|press",
+    "waits": true
+   },
+   "path": "/p/alpha/names_paths/review",
+   "wall_s": 11.04,
+   "dropped_before": "",
+   "heard": "Accept them.",
+   "said": "This will accept the first three feed relationships from the hot water plant to the VAVs. Shall I?",
+   "tools": [
+    {
+     "name": "review",
+     "args": {
+      "action": "accept",
+      "items": "selected"
+     },
+     "ok": true,
+     "ms": 220,
+     "waits": true
+    }
+   ],
+   "latency_ms": null,
+   "pending": {
+    "label": "Accept",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "no latency measured"
+  },
+  {
+   "mode": "audio",
+   "words": "yes, go ahead",
+   "want": {
+    "decided": "yes"
+   },
+   "path": "/p/alpha/names_paths/review",
+   "wall_s": 8.24,
+   "dropped_before": "",
+   "heard": "Yes, go ahead.",
+   "said": "Done, three accepted.",
+   "tools": [
+    {
+     "name": "confirm_action",
+     "args": {
+      "decision": "yes"
+     },
+     "ok": true,
+     "ms": 52
+    }
+   ],
+   "latency_ms": null,
+   "pending": null,
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "audio",
+   "words": "open the point schedule",
+   "want": {
+    "screen": "navigate",
+    "path": "/points"
+   },
+   "path": "/p/alpha/names_paths/points",
+   "wall_s": 8.13,
+   "dropped_before": "",
+   "heard": "Open the point schedule.",
+   "said": "Opened the Point schedule.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "points"
+     },
+     "ok": true,
+     "ms": 55
+    }
+   ],
+   "latency_ms": 1043,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 55,
+   "model_ms": 988
+  },
+  {
+   "mode": "audio",
+   "words": "filter on discharge air temperature",
+   "want": {
+    "screen": "grid"
+   },
+   "path": "/p/alpha/names_paths/data",
+   "wall_s": 19.44,
+   "dropped_before": "",
+   "heard": "Filter on discharge air temperature.",
+   "said": "Filtered on discharge air temperature.",
+   "tools": [
+    {
+     "name": "grid",
+     "args": {
+      "filter": "discharge air temperature",
+      "grid": "points"
+     },
+     "ok": false,
+     "ms": 53
+    },
+    {
+     "name": "grid",
+     "args": {
+      "filter": "discharge air temperature"
+     },
+     "ok": false,
+     "ms": 51
+    },
+    {
+     "name": "grid",
+     "args": {
+      "filter": "discharge air temperature",
+      "grid": "points"
+     },
+     "ok": false,
+     "ms": 53
+    },
+    {
+     "name": "grid",
+     "args": {
+      "filter": "discharge air temperature",
+      "grid": "Point schedule"
+     },
+     "ok": false,
+     "ms": 53
+    },
+    {
+     "name": "read_screen",
+     "args": {},
+     "ok": true,
+     "ms": 55
+    },
+    {
+     "name": "grid",
+     "args": {
+      "grid": "points",
+      "filter": "discharge air temperature"
+     },
+     "ok": false,
+     "ms": 52
+    },
+    {
+     "name": "grid",
+     "args": {
+      "grid": "points",
+      "filter": "discharge air temperature"
+     },
+     "ok": false,
+     "ms": 51
+    },
+    {
+     "name": "grid",
+     "args": {
+      "grid": "points",
+      "filter": "discharge air temperature"
+     },
+     "ok": false,
+     "ms": 52
+    },
+    {
+     "name": "grid",
+     "args": {
+      "grid": "points",
+      "filter": "discharge air temperature"
+     },
+     "ok": false,
+     "ms": 52
+    },
+    {
+     "name": "press",
+     "args": {
+      "control": "As built"
+     },
+     "ok": true,
+     "ms": 222,
+     "waits": true
+    },
+    {
+     "name": "undo",
+     "args": {},
+     "ok": true,
+     "ms": 53
+    },
+    {
+     "name": "read_screen",
+     "args": {},
+     "ok": true,
+     "ms": 57
+    },
+    {
+     "name": "read_screen",
+     "args": {},
+     "ok": true,
+     "ms": 55
+    },
+    {
+     "name": "read_screen",
+     "args": {},
+     "ok": true,
+     "ms": 54
+    },
+    {
+     "name": "navigate",
+     "args": {
+      "page": "data"
+     },
+     "ok": true,
+     "ms": 52
+    },
+    {
+     "name": "grid",
+     "args": {
+      "grid": "data",
+      "filter": "discharge air temperature"
+     },
+     "ok": true,
+     "ms": 67
+    }
+   ],
+   "latency_ms": 8211,
+   "pending": {
+    "label": "As built",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "",
+   "screen_ms": 484,
+   "model_ms": 7727
+  },
+  {
+   "mode": "audio",
+   "words": "go to the documents page",
+   "want": {
+    "screen": "navigate",
+    "path": "/documents"
+   },
+   "path": "/p/alpha/names_paths/documents",
+   "wall_s": 7.2,
+   "dropped_before": "",
+   "heard": "Go to the Documents page.",
+   "said": "Opened the Documents page.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "documents"
+     },
+     "ok": true,
+     "ms": 53
+    }
+   ],
+   "latency_ms": 1180,
+   "pending": {
+    "label": "As built",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "",
+   "screen_ms": 53,
+   "model_ms": 1127
+  },
+  {
+   "mode": "audio",
+   "words": "show me the equipment schedules document",
+   "want": {
+    "screen": "open_document|use_document"
+   },
+   "path": "/p/alpha/names_paths/documents",
+   "wall_s": 12.2,
+   "dropped_before": "",
+   "heard": "Show me the equipment schedules document.",
+   "said": "Opened sequences.yaml.",
+   "tools": [
+    {
+     "name": "scroll",
+     "args": {
+      "to": "equipment schedules"
+     },
+     "ok": true,
+     "ms": 54
+    },
+    {
+     "name": "open_document",
+     "args": {
+      "file": "equipment schedules"
+     },
+     "ok": false,
+     "ms": 69
+    },
+    {
+     "name": "read_screen",
+     "args": {},
+     "ok": true,
+     "ms": 54
+    },
+    {
+     "name": "open_document",
+     "args": {
+      "file": "sequences.yaml"
+     },
+     "ok": true,
+     "ms": 57
+    }
+   ],
+   "latency_ms": 1405,
+   "pending": {
+    "label": "As built",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "",
+   "screen_ms": 0,
+   "model_ms": 1405
+  },
+  {
+   "mode": "audio",
+   "words": "go to the deliverables",
+   "want": {
+    "screen": "navigate",
+    "path": "/outputs"
+   },
+   "path": "/p/alpha/names_paths/outputs",
+   "wall_s": 7.91,
+   "dropped_before": "",
+   "heard": "Go to the Deliverables.",
+   "said": "Opened the Deliverables page.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "outputs"
+     },
+     "ok": true,
+     "ms": 53
+    }
+   ],
+   "latency_ms": 1093,
+   "pending": {
+    "label": "As built",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "",
+   "screen_ms": 53,
+   "model_ms": 1040
+  },
+  {
+   "mode": "audio",
+   "words": "download the point list",
+   "want": {
+    "screen": "export_output|press"
+   },
+   "path": "/p/alpha/names_paths/outputs",
+   "wall_s": 17.73,
+   "dropped_before": "",
+   "heard": "Download the point list.",
+   "said": "I couldn't find a direct download control for the point list here, but you can generate and review the data tables which include the point details.",
+   "tools": [
+    {
+     "name": "export_output",
+     "args": {
+      "action": "download",
+      "output": "point schedule"
+     },
+     "ok": false,
+     "ms": 59
+    },
+    {
+     "name": "read_screen",
+     "args": {},
+     "ok": true,
+     "ms": 59
+    },
+    {
+     "name": "export_output",
+     "args": {
+      "action": "zip",
+      "output": "point schedule"
+     },
+     "ok": false,
+     "ms": 58
+    },
+    {
+     "name": "export_output",
+     "args": {
+      "action": "zip",
+      "output": "points"
+     },
+     "ok": false,
+     "ms": 59
+    },
+    {
+     "name": "export_output",
+     "args": {
+      "output": "point schedule",
+      "action": "zip"
+     },
+     "ok": false,
+     "ms": 56
+    },
+    {
+     "name": "export_output",
+     "args": {
+      "action": "zip",
+      "output": "point list"
+     },
+     "ok": false,
+     "ms": 58
+    }
+   ],
+   "latency_ms": null,
+   "pending": {
+    "label": "As built",
+    "held": 1,
+    "asked": []
+   },
+   "ok": false,
+   "why": "the call failed; no latency measured"
+  },
+  {
+   "mode": "audio",
+   "words": "open the digital twin",
+   "want": {
+    "screen": "navigate",
+    "path": "/twin"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 9.27,
+   "dropped_before": "",
+   "heard": "Open the Digital twin.",
+   "said": "Opened the Digital twin.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "twin"
+     },
+     "ok": true,
+     "ms": 52
+    }
+   ],
+   "latency_ms": 1118,
+   "pending": {
+    "label": "As built",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "",
+   "screen_ms": 52,
+   "model_ms": 1066
+  },
+  {
+   "mode": "audio",
+   "words": "go to floor 2",
+   "want": {
+    "screen": "show_floor"
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 11.17,
+   "dropped_before": "",
+   "heard": "Go to floor 2.",
+   "said": "I've opened the Digital Level 2 shown.",
+   "tools": [
+    {
+     "name": "show_floor",
+     "args": {
+      "floor": "L2"
+     },
+     "ok": true,
+     "ms": 1173
+    }
+   ],
+   "latency_ms": 2886,
+   "pending": {
+    "label": "As built",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "",
+   "screen_ms": 1173,
+   "model_ms": 1713
+  },
+  {
+   "mode": "audio",
+   "words": "explode the AHU",
+   "want": {
+    "ask": true
+   },
+   "path": "/p/alpha/names_paths/twin",
+   "wall_s": 15.2,
+   "dropped_before": "",
+   "heard": "Explode the AHU.",
+   "said": "I am on Which AHU would you like to explode? Airside A H U two, A H U three, A H U four, or A H U five?",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "explode": 0.6,
+      "target": "AHU",
+      "target_from": "words"
+     },
+     "ok": true,
+     "ms": 148,
+     "ask": true
+    }
+   ],
+   "latency_ms": null,
+   "pending": {
+    "label": "As built",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "audio",
+   "words": "AHU 2",
+   "want": {
+    "screen": "set_view|focus|select"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 9.4,
+   "dropped_before": "",
+   "heard": "AHU 2.",
+   "said": "Exploded A H U two.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "explode": 0.6,
+      "target": "Airside AHU-2"
+     },
+     "ok": true,
+     "ms": 318
+    }
+   ],
+   "latency_ms": 1587,
+   "pending": {
+    "label": "As built",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "",
+   "screen_ms": 0,
+   "model_ms": 1587
+  },
+  {
+   "mode": "audio",
+   "words": "X-ray",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 7.09,
+   "dropped_before": "",
+   "heard": "X-ray.",
+   "said": "X-ray turned on for A H U two.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "target": "Airside AHU-2",
+      "xray": true
+     },
+     "ok": true,
+     "ms": 131
+    }
+   ],
+   "latency_ms": 1196,
+   "pending": {
+    "label": "As built",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "",
+   "screen_ms": 131,
+   "model_ms": 1065
+  },
+  {
+   "mode": "audio",
+   "words": "top view",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2",
+   "wall_s": 6.89,
+   "dropped_before": "",
+   "heard": "Top view.",
+   "said": "Top view.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "preset": "top"
+     },
+     "ok": true,
+     "ms": 56
+    }
+   ],
+   "latency_ms": 1222,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 56,
+   "model_ms": 1166
+  },
+  {
+   "mode": "audio",
+   "words": "show me the exhaust fan",
+   "want": {
+    "ask": true
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3%2FEF-4",
+   "wall_s": 12.25,
+   "dropped_before": "",
+   "heard": "Show me the exhaust fan.",
+   "said": "Showing Exhaust fan four.",
+   "tools": [
+    {
+     "name": "find_nodes",
+     "args": {
+      "cls": "Exhaust_Fan",
+      "query": "Exhaust fan 4"
+     },
+     "ok": true,
+     "ms": 38
+    },
+    {
+     "name": "find_nodes",
+     "args": {
+      "query": "Exhaust fan 4"
+     },
+     "ok": true,
+     "ms": 13
+    },
+    {
+     "name": "find_nodes",
+     "args": {
+      "query": "Exhaust"
+     },
+     "ok": true,
+     "ms": 18
+    },
+    {
+     "name": "read_screen",
+     "args": {},
+     "ok": true,
+     "ms": 66
+    },
+    {
+     "name": "find_nodes",
+     "args": {
+      "query": "Exhaust Fan"
+     },
+     "ok": true,
+     "ms": 12
+    },
+    {
+     "name": "find_nodes",
+     "args": {
+      "cls": "Exhaust_Fan"
+     },
+     "ok": true,
+     "ms": 9
+    },
+    {
+     "name": "focus",
+     "args": {
+      "target": "EF-4"
+     },
+     "ok": true,
+     "ms": 78
+    }
+   ],
+   "latency_ms": 4833,
+   "pending": null,
+   "ok": false,
+   "why": "did not ask which one; changed the screen anyway (focus)"
+  },
+  {
+   "mode": "audio",
+   "words": "EF 3",
+   "want": {
+    "screen": "select|focus|highlight|navigate"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-3%2FEF-3",
+   "wall_s": 7.86,
+   "dropped_before": "",
+   "heard": "F3.",
+   "said": "Showing Exhaust fan three.",
+   "tools": [
+    {
+     "name": "focus",
+     "args": {
+      "target": "EF-3"
+     },
+     "ok": true,
+     "ms": 85
+    }
+   ],
+   "latency_ms": 1278,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 0,
+   "model_ms": 1278
+  },
+  {
+   "mode": "audio",
+   "words": "open the tree",
+   "want": {
+    "screen": "navigate",
+    "path": "/tree"
+   },
+   "path": "/p/alpha/names_paths/tree",
+   "wall_s": 11.15,
+   "dropped_before": "",
+   "heard": "Open the tree.",
+   "said": "Opened the Tree page.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "tree"
+     },
+     "ok": true,
+     "ms": 74
+    },
+    {
+     "name": "press",
+     "args": {
+      "control": "Tree",
+      "role": "tab"
+     },
+     "ok": true,
+     "ms": 772
+    }
+   ],
+   "latency_ms": 1200,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 74,
+   "model_ms": 1126
+  },
+  {
+   "mode": "audio",
+   "words": "open VAV 1-2-14",
+   "want": {
+    "screen": "navigate|select|focus|press"
+   },
+   "path": "/p/alpha/names_paths/equipment?equip=eq%3AAirside%20AHU-2%2FVAV%201-2-14",
+   "wall_s": 10.69,
+   "dropped_before": "",
+   "heard": "Open VAV 1-2-14.",
+   "said": "Opened VAV 1-2-14.",
+   "tools": [
+    {
+     "name": "find_nodes",
+     "args": {
+      "query": "VAV 1-2-14"
+     },
+     "ok": true,
+     "ms": 48
+    },
+    {
+     "name": "navigate",
+     "args": {
+      "equipment": "eq:Airside AHU-2/VAV 1-2-14",
+      "page": "equipment"
+     },
+     "ok": true,
+     "ms": 74
+    }
+   ],
+   "latency_ms": 1776,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 0,
+   "model_ms": 1776
+  },
+  {
+   "mode": "audio",
+   "words": "go to sequences",
+   "want": {
+    "screen": "navigate",
+    "path": "/sequences"
+   },
+   "path": "/p/alpha/names_paths/sequences",
+   "wall_s": 8.19,
+   "dropped_before": "",
+   "heard": "Go to Sequences.",
+   "said": "Opened Sequences.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "sequences"
+     },
+     "ok": true,
+     "ms": 56
+    }
+   ],
+   "latency_ms": 1184,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 56,
+   "model_ms": 1128
+  },
+  {
+   "mode": "audio",
+   "words": "run a simulation of AHU 2",
+   "want": {
+    "screen": "simulate"
+   },
+   "path": "/p/alpha/names_paths/sequences?seq=ahu&mode=sim",
+   "wall_s": 15.44,
+   "dropped_before": "",
+   "heard": "Run a simulation of AHU-2.",
+   "said": "The simulation for AHU-2 is running. It shows the occupied schedule starting the fan, static pressure control loops, and temperature regulation.",
+   "tools": [
+    {
+     "name": "simulate",
+     "args": {
+      "of": "AHU-2"
+     },
+     "ok": true,
+     "ms": 186
+    }
+   ],
+   "latency_ms": 1269,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 186,
+   "model_ms": 1083
+  },
+  {
+   "mode": "audio",
+   "words": "pause it",
+   "want": {
+    "screen": "simulate|press"
+   },
+   "path": "/p/alpha/names_paths/sequences?seq=ahu&mode=sim",
+   "wall_s": 8.19,
+   "dropped_before": "",
+   "heard": "Pause it.",
+   "said": "Paused at step four.",
+   "tools": [
+    {
+     "name": "simulate",
+     "args": {
+      "stop": true
+     },
+     "ok": true,
+     "ms": 64
+    }
+   ],
+   "latency_ms": 1251,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 0,
+   "model_ms": 1251
+  },
+  {
+   "mode": "audio",
+   "words": "switch to the light theme",
+   "want": {
+    "screen": "set_view|press"
+   },
+   "path": "/p/alpha/names_paths/sequences?seq=ahu&mode=sim",
+   "wall_s": 8.65,
+   "dropped_before": "",
+   "heard": "Switch to the light theme.",
+   "said": "Switched to the light theme.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "theme": "light"
+     },
+     "ok": true,
+     "ms": 104
+    }
+   ],
+   "latency_ms": 1231,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 0,
+   "model_ms": 1231
+  },
+  {
+   "mode": "audio",
+   "words": "back to dark",
+   "want": {
+    "screen": "set_view|press"
+   },
+   "path": "/p/alpha/names_paths/sequences?seq=ahu&mode=sim",
+   "wall_s": 8.27,
+   "dropped_before": "",
+   "heard": "Back to dark.",
+   "said": "Switched to the dark theme.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "theme": "dark"
+     },
+     "ok": true,
+     "ms": 62
+    }
+   ],
+   "latency_ms": 1278,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 0,
+   "model_ms": 1278
+  },
+  {
+   "mode": "audio",
+   "words": "make the agent panel wider",
+   "want": {
+    "screen": "set_view"
+   },
+   "path": "/p/alpha/names_paths/sequences?seq=ahu&mode=sim",
+   "wall_s": 9.21,
+   "dropped_before": "",
+   "heard": "Make the agent panel wider.",
+   "said": "Made the agent panel wider.",
+   "tools": [
+    {
+     "name": "set_view",
+     "args": {
+      "dock_width": 0.4
+     },
+     "ok": true,
+     "ms": 52
+    }
+   ],
+   "latency_ms": 1106,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 52,
+   "model_ms": 1054
+  },
+  {
+   "mode": "audio",
+   "words": "open the notes page",
+   "want": {
+    "screen": "navigate",
+    "path": "/notes"
+   },
+   "path": "/p/alpha/names_paths/notes",
+   "wall_s": 10.86,
+   "dropped_before": "",
+   "heard": "Open the Notes page.",
+   "said": "Opened the Notes page.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "notes"
+     },
+     "ok": true,
+     "ms": 115
+    },
+    {
+     "name": "press",
+     "args": {
+      "role": "tab",
+      "control": "Notes"
+     },
+     "ok": true,
+     "ms": 764
+    }
+   ],
+   "latency_ms": 1390,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 115,
+   "model_ms": 1275
+  },
+  {
+   "mode": "audio",
+   "words": "add a note: check the damper actuator on AHU 2",
+   "want": {
+    "screen": "fill_form|press",
+    "waits": true
+   },
+   "path": "/p/alpha/names_paths/notes",
+   "wall_s": 16.55,
+   "dropped_before": "",
+   "heard": "Add a note: Check the damper actuator on AHU-2.",
+   "said": "This will add a maintenance note about checking the damper actuator on AHU-2. Shall I?",
+   "tools": [
+    {
+     "name": "press",
+     "args": {
+      "control": "Add a note"
+     },
+     "ok": true,
+     "ms": 763
+    },
+    {
+     "name": "read_screen",
+     "args": {},
+     "ok": true,
+     "ms": 54
+    },
+    {
+     "name": "fill_form",
+     "args": {
+      "fields": [
+       {
+        "value": "AHU-2",
+        "field": "About: the whole project, or find a unit..."
+       },
+       {
+        "value": "maintenance",
+        "field": "Topic"
+       },
+       {
+        "value": "Check the damper actuator",
+        "field": "What you know: its history, how it is right now, questions for the site..."
+       }
+      ],
+      "press": "Add the note"
+     },
+     "ok": true,
+     "ms": 701,
+     "waits": true
+    }
+   ],
+   "latency_ms": 2249,
+   "pending": {
+    "label": "Add the note",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "",
+   "screen_ms": 0,
+   "model_ms": 2249
+  },
+  {
+   "mode": "audio",
+   "words": "no, cancel that",
+   "want": {
+    "decided": "no"
+   },
+   "path": "/p/alpha/names_paths/notes",
+   "wall_s": 7.64,
+   "dropped_before": "",
+   "heard": "No, cancel that.",
+   "said": "Cancelled.",
+   "tools": [
+    {
+     "name": "confirm_action",
+     "args": {
+      "decision": "no"
+     },
+     "ok": true,
+     "ms": 54
+    }
+   ],
+   "latency_ms": null,
+   "pending": null,
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "audio",
+   "words": "go to add a building",
+   "want": {
+    "screen": "navigate",
+    "path": "/setup"
+   },
+   "path": "/setup",
+   "wall_s": 8.42,
+   "dropped_before": "",
+   "heard": "Go to Add a building.",
+   "said": "Opened the Add a building page.",
+   "tools": [
+    {
+     "name": "navigate",
+     "args": {
+      "page": "setup"
+     },
+     "ok": true,
+     "ms": 53
+    }
+   ],
+   "latency_ms": 1115,
+   "pending": null,
+   "ok": true,
+   "why": "",
+   "screen_ms": 53,
+   "model_ms": 1062
+  },
+  {
+   "mode": "audio",
+   "words": "start the Troop D example",
+   "want": {
+    "screen": "example_project|press",
+    "waits": true
+   },
+   "path": "/setup",
+   "wall_s": 11.21,
+   "dropped_before": "",
+   "heard": "Start the troop D example.",
+   "said": "This will initialize the Troop D Crime Lab example project. Shall I?",
+   "tools": [
+    {
+     "name": "example_project",
+     "args": {
+      "name": "Troop D Crime Lab"
+     },
+     "ok": true,
+     "ms": 216,
+     "waits": true
+    }
+   ],
+   "latency_ms": null,
+   "pending": {
+    "label": "Start with this one (Troop D Crime Lab)",
+    "held": 1,
+    "asked": []
+   },
+   "ok": true,
+   "why": "no latency measured"
+  },
+  {
+   "mode": "audio",
+   "words": "yes",
+   "want": {
+    "decided": "yes"
+   },
+   "path": "/setup/troop-d-crime-lab",
+   "wall_s": 9.62,
+   "dropped_before": "",
+   "heard": "Yes.",
+   "said": "Done, starting the Troop D Crime Lab example project.",
+   "tools": [
+    {
+     "name": "confirm_action",
+     "args": {
+      "decision": "yes"
+     },
+     "ok": true,
+     "ms": 58
+    }
+   ],
+   "latency_ms": null,
+   "pending": null,
+   "ok": true,
+   "why": ""
+  },
+  {
+   "mode": "audio",
+   "words": "go to the floor plans step",
+   "want": {
+    "screen": "setup_step|press"
+   },
+   "path": "/setup/troop-d-crime-lab",
+   "wall_s": 12.64,
+   "dropped_before": "",
+   "heard": "Go to the Floor plan step.",
+   "said": "The floor plans step is not available on this screen.",
+   "tools": [
+    {
+     "name": "setup_step",
+     "args": {
+      "step": "floor plans"
+     },
+     "ok": false,
+     "ms": 53
+    },
+    {
+     "name": "read_screen",
+     "args": {},
+     "ok": true,
+     "ms": 53
+    },
+    {
+     "name": "setup_step",
+     "args": {
+      "step": "next"
+     },
+     "ok": false,
+     "ms": 53
+    }
+   ],
+   "latency_ms": null,
+   "pending": null,
+   "ok": false,
+   "why": "the call failed; no latency measured"
+  },
+  {
+   "mode": "audio",
+   "words": "use the example's floor plans",
+   "want": {
+    "screen": "use_document|press",
+    "waits": true
+   },
+   "path": "/setup/troop-d-crime-lab",
+   "wall_s": 11.9,
+   "dropped_before": "",
+   "heard": "Use the example floor plans.",
+   "said": "I cannot apply the example floor plans from this specific screen.",
+   "tools": [
+    {
+     "name": "use_document",
+     "args": {
+      "document": "floor plans"
+     },
+     "ok": false,
+     "ms": 61
+    }
+   ],
+   "latency_ms": null,
+   "pending": null,
+   "ok": false,
+   "why": "no write waiting for a yes; the call failed; no latency measured"
+  },
+  {
+   "mode": "audio",
+   "words": "yes please",
+   "want": {
+    "decided": "yes"
+   },
+   "path": "/setup/troop-d-crime-lab",
+   "wall_s": 8.69,
+   "dropped_before": "",
+   "heard": "Yes, please.",
+   "said": "I'm sorry, but that option isn't available on this screen.",
+   "tools": [],
+   "latency_ms": null,
+   "pending": null,
+   "ok": false,
+   "why": "no confirm_action"
+  },
+  {
+   "mode": "audio",
+   "words": "what can I do on this page?",
+   "want": {
+    "answer": true
+   },
+   "path": "/setup/troop-d-crime-lab",
+   "wall_s": 14.5,
+   "dropped_before": "",
+   "heard": "What can I do on this page?",
+   "said": "You can view existing projects or manage the building setup using the tabs, but no further setup steps are currently available on this specific screen.",
+   "tools": [],
+   "latency_ms": null,
+   "pending": null,
+   "ok": true,
+   "why": ""
+  }
+ ]
+}

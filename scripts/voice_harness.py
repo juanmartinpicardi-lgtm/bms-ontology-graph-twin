@@ -4,6 +4,8 @@ how long the screen takes to change after the end of speech.
     .venv/bin/python scripts/voice_harness.py                  spoken (synthesized speech) and typed, once each
     .venv/bin/python scripts/voice_harness.py --repeat 3       three passes of each, for p50 / p95
     .venv/bin/python scripts/voice_harness.py --mode audio     spoken only (or --mode text)
+    .venv/bin/python scripts/voice_harness.py --suite parity   voice parity: 38 utterances across every page, with
+                                                               questions back ("which AHU?") and writes held for a yes
 
 How it works: it starts the API in this process on a copy of data/kg.sqlite and of library/ (a confirmed proposal
 never touches the real ones), opens the React app in headless Chrome, and starts a call through window.pmVoice, the
@@ -43,6 +45,9 @@ from projectmodel import proposals as pr  # noqa: E402
 from projectmodel.headless import Browser, PageError  # noqa: E402
 
 PROJECT = ("alpha", "names_paths")
+SCREEN = {"navigate", "show_floor", "select", "highlight", "focus", "set_view", "simulate", "fill_form", "open_document",
+          "open_source", "press", "grid", "scroll", "review", "set_class", "export_output", "example_project",
+          "setup_step", "use_document"}
 OUT = ROOT / "reports/voice"
 
 # (words, what must happen). "screen": a screen tool that must succeed (and the path to end on); "propose": the
@@ -65,6 +70,65 @@ EXTRA = [
     ("explode the AHU", {"screen": "set_view", "target": True}),
     ("turn off X-ray", {"screen": "set_view"}),
 ]
+
+
+# Voice parity (voice-and-actions.md): anything a click does, by voice, across the pages. Spoken in this order: each
+# step starts where the one before left the screen. "screen": a tool that must succeed (any of several, "|"), "path":
+# where it must end; "ask": the agent must ask which one (a tool answered `ask`, or a question back) and change
+# nothing; "waits": a write held for a yes (a tool answered `needs_confirm`, and the dock shows it waiting);
+# "decided": the held write was confirmed (yes) or dropped (no); "answer": words only.
+PARITY = [
+    ("open the review page", {"screen": "navigate", "path": "/review"}),
+    ("filter the table on VAV", {"screen": "grid|review"}),
+    ("sort it by confidence", {"screen": "grid"}),
+    ("select the first three rows", {"screen": "grid|review"}),
+    ("accept them", {"screen": "review|press", "waits": True}),
+    ("yes, go ahead", {"decided": "yes"}),
+    ("open the point schedule", {"screen": "navigate", "path": "/points"}),
+    ("filter on discharge air temperature", {"screen": "grid"}),
+    ("go to the documents page", {"screen": "navigate", "path": "/documents"}),
+    ("show me the equipment schedules document", {"screen": "open_document|use_document"}),
+    ("go to the deliverables", {"screen": "navigate", "path": "/outputs"}),
+    ("download the point list", {"screen": "export_output|press"}),
+    ("open the digital twin", {"screen": "navigate", "path": "/twin"}),
+    ("go to floor 2", {"screen": "show_floor"}),
+    ("explode the AHU", {"ask": True}),
+    ("AHU 2", {"screen": "set_view|focus|select"}),
+    ("X-ray", {"screen": "set_view"}),
+    ("top view", {"screen": "set_view"}),
+    ("show me the exhaust fan", {"ask": True}),
+    ("EF 3", {"screen": "select|focus|highlight|navigate"}),
+    ("open the tree", {"screen": "navigate", "path": "/tree"}),
+    ("open VAV 1-2-14", {"screen": "navigate|select|focus|press"}),
+    ("go to sequences", {"screen": "navigate", "path": "/sequences"}),
+    ("run a simulation of AHU 2", {"screen": "simulate"}),
+    ("pause it", {"screen": "simulate|press"}),
+    ("switch to the light theme", {"screen": "set_view|press"}),
+    ("back to dark", {"screen": "set_view|press"}),
+    ("make the agent panel wider", {"screen": "set_view"}),
+    ("open the notes page", {"screen": "navigate", "path": "/notes"}),
+    ("add a note: check the damper actuator on AHU 2", {"screen": "fill_form|press", "waits": True}),
+    ("no, cancel that", {"decided": "no"}),
+    ("go to add a building", {"screen": "navigate", "path": "/setup"}),
+    ("start the Troop D example", {"screen": "example_project|press", "waits": True}),
+    ("yes", {"decided": "yes"}),
+    ("go to the floor plans step", {"screen": "setup_step|press"}),
+    ("use the example's floor plans", {"screen": "use_document|press", "waits": True}),
+    ("yes please", {"decided": "yes"}),
+    ("what can I do on this page?", {"answer": True}),
+]
+
+
+def intake_defaults(root: Path) -> list[tuple[object, tuple]]:
+    """Point the guided setup's buildings at `root` (a building the run starts never lands in data/intake): the
+    defaults of Intake() and Intake.create(). Returns what to put back: [(function, old defaults)]."""
+    from projectmodel.intake import state
+    old = []
+    for f in (state.Intake.__init__, state.Intake.create.__func__):
+        old.append((f, f.__defaults__))
+        f.__defaults__ = tuple(root if d == state.INTAKE_DIR else d for d in f.__defaults__)
+    state.INTAKE_DIR = root
+    return old
 
 
 def free_port() -> int:
@@ -161,11 +225,40 @@ def run_pass(page, port: int, mode: str, script, cache: Path, log: list[dict]) -
                **(t or {"heard": "", "said": "", "tools": [], "latency_ms": None})}
         ok, why = True, []
         tools = row["tools"]
+        pending = page.eval("window.pmVoice.pending && window.pmVoice.pending()")
+        row["pending"] = pending
+        if want.get("ask"):
+            asked = any(x.get("ask") for x in tools) or "?" in row["said"]
+            changed = [x["name"] for x in tools if x["ok"] and not x.get("ask") and x["name"] != "read_screen"
+                       and x["name"] in SCREEN]
+            ok = asked and not changed
+            if not asked:
+                why.append("did not ask which one")
+            if changed:
+                why.append(f"changed the screen anyway ({', '.join(changed)})")
+        if want.get("waits"):
+            if not (any(x.get("waits") for x in tools) and pending):
+                ok, _ = False, why.append("no write waiting for a yes")
+        if want.get("decided"):
+            yes = want["decided"] == "yes"
+            conf = [x for x in tools if x["name"] == "confirm_action"]
+            ok = not pending and (not yes or any(x["ok"] for x in conf))
+            if pending:
+                why.append(f"still waiting: {pending}")
+            elif yes and not any(x["ok"] for x in conf):
+                why.append("no confirm_action")
+        if want.get("answer"):
+            ok = bool(row["said"])
+            if not ok:
+                why.append("said nothing")
         if "screen" in want:
-            hit = [x for x in tools if x["name"] == want["screen"]]
-            ok = bool(hit) and all(x["ok"] for x in hit)
+            names = want["screen"].split("|")
+            hit = [x for x in tools if x["name"] in names]
+            ok = ok and bool(hit) and any(x["ok"] for x in hit)
             if not hit:
                 why.append(f"no {want['screen']} call")
+            elif not any(x["ok"] for x in hit):
+                why.append("the call failed")
             if want.get("target") and not any(x["args"].get("target") for x in hit):
                 ok, _ = False, why.append("no unit named (the whole view changed instead)")
             if want.get("path") and not path.split("?")[0].endswith(want["path"]):
@@ -194,7 +287,9 @@ def run_pass(page, port: int, mode: str, script, cache: Path, log: list[dict]) -
         log.append(row)
         lat = f"{row['latency_ms']} ms" if row["latency_ms"] is not None else "-"
         print(f"  {'ok ' if ok else 'BAD'} [{mode}] {words!r:52} {lat:>8}  "
-              f"{', '.join(x['name'] for x in tools) or '-'}  “{row['said'][:70]}”  {row['why']}", flush=True)
+              f"{', '.join(x['name'] for x in tools) or '-'}  “{row['said'][:70]}”  {row['why']}"
+              f"{'  [' + next((x['error'] for x in tools if x.get('error')), '')[:120] + ']' if any(x.get('error') for x in tools) else ''}",
+              flush=True)
         time.sleep(1.0)
 
 
@@ -213,6 +308,8 @@ def main() -> int:
     ap.add_argument("--repeat", type=int, default=1, help="passes of the extra screen commands, for p50/p95")
     ap.add_argument("--db", type=Path, default=ROOT / "data/kg.sqlite")
     ap.add_argument("--headed", action="store_true")
+    ap.add_argument("--suite", choices=["d4", "parity"], default="d4",
+                    help="d4: the original done-when commands; parity: every page, questions back, held writes")
     a = ap.parse_args()
 
     work = Path(tempfile.mkdtemp(prefix="pm-voice-"))
@@ -220,6 +317,7 @@ def main() -> int:
     shutil.copy(a.db, db)
     shutil.copytree(ROOT / "library", work / "library")
     pr.LIBRARY_ROOT = work / "library"  # a confirmed swap files its library entry here, not in the repo
+    intake_defaults(work / "intake")  # a building the guided setup starts goes in the copy too
     cache = work / "speech"
     cache.mkdir()
     port = free_port()
@@ -244,9 +342,16 @@ def main() -> int:
             info = page.eval("window.pmVoice.start('call')", timeout=40)
             sessions.append({"mode": mode, **(info or {})})
             print(f"{mode}: call open on {info}")
-            run_pass(page, port, mode, SCRIPT, cache, log)
-            for _ in range(a.repeat):
-                run_pass(page, port, mode, EXTRA, cache, log)
+            if a.suite == "parity":
+                for _ in range(a.repeat):
+                    run_pass(page, port, mode, PARITY, cache, log)
+                    page.eval(f"window.pmVoice.act('navigate', {{page: 'tree'}})")
+                    time.sleep(1.5)
+            else:
+                run_pass(page, port, mode, SCRIPT, cache, log)
+                for _ in range(a.repeat):
+                    run_pass(page, port, mode, EXTRA, cache, log)
+            sessions[-1]["notes"] = page.eval("window.pmVoice.notes && window.pmVoice.notes()")
             page.eval("window.pmVoice.stop()")
             time.sleep(1.5)
         errors = [c["text"] for c in page.console if c["level"] in ("error", "exception")]
@@ -270,7 +375,12 @@ def main() -> int:
     summary = {
         "when": time.strftime("%Y-%m-%d %H:%M"), "project": "/".join(PROJECT), "sessions": sessions,
         "commands": len(log), "ok": sum(r["ok"] for r in log),
-        "done_when": {w: all(r["ok"] for r in log if r["words"] == w) for w, _ in SCRIPT if w != "yes"},
+        "suite": a.suite, "pass_rate": round(sum(r["ok"] for r in log) / max(1, len(log)), 3),
+        "asked_when_unclear": [r["ok"] for r in log if r["want"].get("ask")],
+        "held_for_a_yes": [r["ok"] for r in log if r["want"].get("waits")],
+        "screen_notes": [s.get("notes") for s in sessions],
+        "done_when": {w: all(r["ok"] for r in log if r["words"] == w) for w, _ in (SCRIPT if a.suite == "d4" else PARITY)
+                      if not w.startswith(("yes", "no"))},
         "spoken_yes_confirms": all(r["ok"] for r in log if r["words"] == "yes"),
         "latency_ms": {"all": stats(allx), **{m: stats(x) for m, x in by_mode.items()},
                        "screen_already_loaded": stats(warm), "model_part": stats(model_x)},
@@ -278,9 +388,11 @@ def main() -> int:
         "console_errors": errors[:10],
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "voice_harness.json").write_text(json.dumps({"summary": summary, "runs": log}, indent=1, default=str))
+    name = "voice_harness" if a.suite == "d4" else "voice_parity"
+    (OUT / f"{name}.json").write_text(json.dumps({"summary": summary, "runs": log}, indent=1, default=str))
     lines = [f"# Voice harness · {summary['when']}", "",
-             f"{summary['ok']} of {summary['commands']} commands did what they should, against the real Gemini Live "
+             f"Suite {a.suite}. {summary['ok']} of {summary['commands']} commands did what they should "
+             f"({summary['pass_rate']:.0%}), against the real Gemini Live "
              f"API ({', '.join(str(s.get('model')) + ' in ' + str(s.get('region')) for s in sessions)}).", "",
              "Latency, end of speech to screen change (ms):", "",
              "| | n | p50 | p95 | within 2 s |", "|---|---|---|---|---|"]
@@ -294,7 +406,7 @@ def main() -> int:
         lat = "" if r["latency_ms"] is None else f"{r['latency_ms']} ({r.get('screen_ms', '')})"
         lines.append(f"| {r['mode']} | {r['words']} | {', '.join(x['name'] for x in r['tools'])} | {lat} | "
                      f"{r['said'][:80]} | {'yes' if r['ok'] else 'no: ' + r['why']} |")
-    (OUT / "voice_harness.md").write_text("\n".join(lines) + "\n")
+    (OUT / f"{name}.md").write_text("\n".join(lines) + "\n")
     print(json.dumps(summary, indent=1))
     return 0 if summary["ok"] == summary["commands"] else 1
 
