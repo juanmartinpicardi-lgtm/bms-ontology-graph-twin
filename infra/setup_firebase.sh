@@ -18,6 +18,8 @@
 #   6. makes the secret pm-session-key (a random cookie-signing key, never printed)
 #   7. grants the app's service account projectmodel-run:
 #        Firebase Authentication Admin (project)    to invite, list, disable and remove people in the tenant
+#        Identity Toolkit Viewer (project)          to see the tenant at all: without it every tenant call is refused
+#                                                   (InsufficientPermissionError at sign-in; found 2 Dec 2026)
 #        Cloud Datastore User, only on database DB  to write the access log and profiles
 #        Secret Accessor, only on pm-session-key
 #   8. makes the admin ADMIN_EMAIL in the tenant, with no password, the display name ADMIN_NAME, the claim admin=true
@@ -168,12 +170,15 @@ if [[ $APPLY == 1 ]]; then
   gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:${RUN_SA}" \
     --role=roles/firebaseauth.admin --condition=None --quiet >/dev/null
   gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:${RUN_SA}" \
+    --role=roles/identitytoolkit.viewer --condition=None --quiet >/dev/null
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" --member="serviceAccount:${RUN_SA}" \
     --role=roles/datastore.user --condition="$DB_CONDITION" --quiet >/dev/null
   gcloud secrets add-iam-policy-binding "$SECRET" --project="$PROJECT_ID" --member="serviceAccount:${RUN_SA}" \
     --role=roles/secretmanager.secretAccessor --quiet >/dev/null
-  echo "  Firebase Authentication Admin; Cloud Datastore User on ${DB} only; Secret Accessor on ${SECRET}"
+  echo "  Firebase Authentication Admin; Identity Toolkit Viewer; Cloud Datastore User on ${DB} only; Secret Accessor on ${SECRET}"
 else
   plan "roles/firebaseauth.admin on the project"
+  plan "roles/identitytoolkit.viewer on the project (read-only: lets it see the tenant)"
   plan "roles/datastore.user with the condition resource.name == projects/${PROJECT_ID}/databases/${DB}"
   plan "roles/secretmanager.secretAccessor on the secret ${SECRET}"
 fi
