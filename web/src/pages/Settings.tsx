@@ -1,9 +1,13 @@
 // Settings (ux-review F13): the few things a person sets for themselves, in one place, reached from the account menu
 // and the search. The theme and the recording consent are set here; the contractor format belongs to each building,
-// so this page says where it lives. The agent's model choice stays in the dock (F17 brings it here with the dock work).
+// so this page says where it lives. The agent's one picker (F17) is here too, the same as under the dock's message box.
+import { useState } from "react";
 import { Link } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { get } from "../api/client";
+import { AgentPick, type Status } from "../dock/Dock";
 import { Brain, FileOutput, Monitor, Moon, Sun } from "lucide-react";
-import { useApp, usePublishScreen, type ThemePref } from "../state";
+import { prefs, useApp, usePublishScreen, type ThemePref } from "../state";
 import { useConsent } from "../memory/api";
 import { useSetRecording } from "../memory/Consent";
 import { ErrorNote } from "../ui";
@@ -38,6 +42,10 @@ export function Settings() {
           ))}
         </div>
         <div className="xs mute">Showing {theme === "dark" ? "dark" : "light"} now. The theme button in the top bar does the same.</div>
+      </Section>
+
+      <Section title="The agent">
+        <AgentSetting />
       </Section>
 
       <Section title="Your journal">
@@ -76,5 +84,21 @@ export function Settings() {
         </div>
       </Section>
     </Page>
+  );
+}
+
+function AgentSetting() {
+  const { data: status } = useQuery({ queryKey: ["agent-status"], queryFn: () => get<Status>("/api/agent/status"), staleTime: 5 * 60_000 });
+  const [pick, setPick] = useState(() => ({ model: prefs.get("pm.model", "auto"), route: prefs.get("pm.route", "auto") }));
+  return (
+    <>
+      <div className="row small" style={{ gap: 10, alignItems: "center" }}>
+        <span className="grow">Who answers, and how long it thinks. Auto picks the model each job does best with.</span>
+        <AgentPick className="input" style={{ width: 280, flex: "none" }} status={status} model={pick.model} route={pick.route} onPick={(model, route) => {
+          prefs.set("pm.model", model); prefs.set("pm.route", route); setPick({ model, route });
+        }} />
+      </div>
+      {status && <div className="xs mute">{status.ready ? `Now answering: ${status.line}.` : status.why}</div>}
+    </>
   );
 }

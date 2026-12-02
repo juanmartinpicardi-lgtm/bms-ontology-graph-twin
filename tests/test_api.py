@@ -251,6 +251,7 @@ def test_agent_answer_streams_and_is_kept(client):
         assert names[0] == "chat" and "text" in names and names[-1] == "done"
         done = ev[-1][1]
         assert done["turn"]["cited"] == [vav["id"]] and not done["turn"]["error"]
+        assert done["turn"]["cite_labels"] == {vav["id"]: vav["label"]}  # the chip shows the name (ux-review C2)
         assert done["packet"]["looking_at"][0]["id"] == vav["id"]  # the agent knew what was on screen
         chat = client.get(f"/api/agent/chats/{done['chat_id']}").json()
         assert [t["role"] for t in chat["log"]] == ["user", "assistant"]

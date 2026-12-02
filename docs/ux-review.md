@@ -78,7 +78,7 @@ Details, evidence and files for each finding are in section 3.
 | 12 | S6 | Review decisions wait on the server, then refetch 4 lists | Speed | major | M | fixed, batch 3 (#100) |
 | 13 | F8 | Bulk accept has no confirm; nothing offers Undo | Flow | major | M | fixed, batch 3 (#100) |
 | 14 | C1 | Local file paths shown in Tree and Review | Clarity | major | S | fixed, batch 1 (#97) |
-| 15 | C2 | Raw IDs instead of names (Review, agent citations) | Clarity | major | M | Review part fixed, batch 4 (#101); citations in batch 5 |
+| 15 | C2 | Raw IDs instead of names (Review, agent citations) | Clarity | major | M | fixed, batches 4 (#101) and 5 (#PRNUM) |
 | 16 | K3 | Floating agent button covers zoom controls and Continue links | Consistency | major | S | fixed, batch 2 (#99) |
 | 17 | K8 | Embedded views flash white before they draw | Consistency | major | S | fixed, batch 1 (#97) |
 | 18 | F4 | Starting an example twice makes silent duplicates | Flow | major | M | fixed, batch 3 (#100) |
@@ -87,7 +87,7 @@ Details, evidence and files for each finding are in section 3.
 | 21 | S5 | First visit to some tabs waits 0.7–2.2 s on the server | Speed | major | M | fixed, batch 2 (#99) |
 | 22 | K4 | 3D viewers drift from the design language | Consistency | major | M | fixed, batch 4 (#101) |
 | 23 | S2 | No long-term caching; font not preloaded | Speed | minor | S | fixed, batch 1 (#97) |
-| 24 | S8 | Agent answers go quiet for about 12 s mid-answer | Speed | minor | M | |
+| 24 | S8 | Agent answers go quiet for about 12 s mid-answer | Speed | minor | M | fixed, batch 5 (#PRNUM) |
 | 25 | C7 | Typos and grammar slips | Clarity | minor | S | fixed, batch 1 (#97) |
 | 26 | C6 | Internal words and codes on screen | Clarity | minor | S | fixed, batch 1 (#97) |
 | 27 | C8 | Same thing, two names | Clarity | minor | S | fixed, batch 1 (#97) |
@@ -104,8 +104,8 @@ Details, evidence and files for each finding are in section 3.
 | 38 | F16 | The twin's 3D view swallows the mouse wheel | Flow | minor | S | fixed, batch 2 (#99) |
 | 39 | F10 | Locating a building takes two clicks with the address filled in | Flow | minor | S | fixed, batch 3 (#100) |
 | 40 | F13 | No settings page; settings are scattered | Flow | minor | M | fixed, batch 4 (#101) |
-| 41 | S9 | Typing in the agent box re-renders every answer | Speed | minor | S | |
-| 42 | F17 | Agent: two model pickers, slug as context, chat not tied to project | Flow | minor | S | |
+| 41 | S9 | Typing in the agent box re-renders every answer | Speed | minor | S | fixed, batch 5 (#PRNUM) |
+| 42 | F17 | Agent: two model pickers, slug as context, chat not tied to project | Flow | minor | S | fixed, batch 5 (#PRNUM) |
 | 43 | K5 | Street map stays light in dark mode | Consistency | minor | S | fixed, batch 1 (#97) |
 | 44 | K7 | Accessibility gaps: tab names, icon links, no skip link | Consistency | minor | S | fixed, batch 4 (#101) |
 | 45 | D1 | No route transitions; spinners instead of skeletons | Delight | minor | M | fixed, batch 4 (#101) |
@@ -114,10 +114,10 @@ Details, evidence and files for each finding are in section 3.
 | 48 | F18 | Undoing a theme change reloads the 3D view | Flow | polish | S | fixed, batch 4 (#101) |
 | 49 | C10 | Account menu only offers "Open the Streamlit app" | Clarity | polish | S | fixed, batch 4 (#101) |
 | 50 | K6 | Step counts mix "(16)" and "⑨" | Consistency | polish | S | fixed, batch 4 (#101) |
-| 51 | D2 | Agent panel closes with no motion | Delight | polish | S | |
+| 51 | D2 | Agent panel closes with no motion | Delight | polish | S | fixed, batch 5 (#PRNUM) |
 | 52 | D3 | Answered setup cards vanish without a transition | Delight | polish | S | fixed, batch 4 (#101) |
 
-**Dock and voice findings (S8, S9, F17, D2 and the citation half of C2) are being addressed by voice-parity / slash-commands.** They are listed so nothing is lost, and they should be checked against those sessions' work rather than fixed twice.
+**Dock and voice findings (S8, S9, F17, D2 and the citation half of C2)** were left to voice-parity / slash-commands at first, then fixed in batch 5. They are listed so nothing is lost, and they should be checked against those sessions' work rather than fixed twice.
 
 ---
 
@@ -400,6 +400,7 @@ The fixes follow §5, one pull request per batch. The Status column in §2 says 
 | 2. Project frame and loading speed | K2, F3, K3, S3, S4, S5, S12, F16 | #99 |
 | 3. One continuous flow from setup to project | F4, F5, F6, F7, F8, S6, S10, S11, F9, F10, F11, D4 | #100 |
 | 4. Polish and delight | K4, S7, C2 (Review part), C3, C4, C5, D1, D3, F13, F15, K6, K7, C10, F18 | #101 |
+| 5. The agent dock | S8, S9, F17, D2, C2 (citations) | #PRNUM |
 
 **Batch 1, what changed**
 - **Speed (S1, S2).** Answers over 1 KB are gzipped. Hashed scripts and styles are kept by the browser for a year; the font for a month, and it is preloaded. Main script on the wire: 1,035 KB → 305 KB. `/review`: 572 KB → 17 KB. `/tree`: 339 KB → 15 KB.
@@ -441,6 +442,13 @@ The fixes follow §5, one pull request per batch. The Status column in §2 says 
 - **Calm loading (D1, D3).** Tables, the tree and the 3D views show their shape in grey while they load, and a page fades in over 140 ms when it opens. An answered setup question folds away in 150 ms instead of vanishing.
 - **Counts (K6).** Counts are the round blue pills everywhere, the setup steps included ("1 Floor plans 34"), not "(16)".
 - **Theme without a reload (F18).** Changing the theme with a 3D view open (from the menu, the agent or its Undo) repaints the same view: no reload, the camera stays where it was.
+
+**Batch 5, what changed**
+- **Citations with names (C2).** The agent's chips read "Waterside Chilled Water Plant feeds Airside AHU-2", not `rel:unit:…|feeds|unit:…`. Points and units show their names and document pages their file and page, from the graph, with the finished answer, and kept with the conversation. While an answer streams, a chip shows its id made readable.
+- **The agent never goes quiet (S8).** After 2.5 s with nothing new, a line under the answer says what it is doing and counts the seconds ("Thinking about what it found · 6 s", "Asking Claude Opus 5.5", "Checking the citations and rewriting"). In a real answer on Alpha the longest stretch with nothing changing was 2.6 s (it was about 12 s in the review).
+- **Fast typing (S9).** Typing no longer redraws the answers above: 51 → 0 changes to them per key.
+- **One picker, plain context (F17).** One picker for who answers and how long it thinks (it was two), also on Settings. The context chip shows the building's name, not its id. The dock says "Ask about Alpha" only on a building's pages. A conversation belongs to its building: opening another starts a new one, and the earlier one is in History.
+- **The panel slides shut (D2)** in 160 ms, as it slides in.
 
 ## 9. Screenshots
 

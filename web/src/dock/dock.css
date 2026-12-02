@@ -17,6 +17,16 @@
     transform: translateX(12px);
   }
 }
+.dock.closing {
+  animation: slide-out 160ms var(--ease) forwards;
+  pointer-events: none;
+}
+@keyframes slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
 .dock-head {
   display: flex;
   align-items: center;
@@ -702,4 +712,14 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
+}
+
+/* What the agent is doing when nothing has come in for a moment (ux-review S8) */
+.dock-quiet {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 2px;
+  color: var(--mute);
+  font-size: var(--fs-sm);
 }

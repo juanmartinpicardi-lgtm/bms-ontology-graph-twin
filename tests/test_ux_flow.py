@@ -155,3 +155,24 @@ def test_plan_pages_are_asked_together_after_the_first_and_say_how_far_they_are(
     on(8, 8)
     assert "left" not in said  # done: nothing left to say
     assert plan_ai.typical_seconds(Store(tmp_path / "kg.sqlite")) == plan_ai.TYPICAL_S  # no calls logged yet
+
+
+def test_a_citation_reads_as_names_in_the_dock():
+    """ux-review C2: `rel:unit:AHU1|feeds|unit:VAV12` reads "AHU-1 feeds VAV-12"; a page reads as its file and page."""
+    from projectmodel.api.agent import cite_labels
+
+    class Tools:
+        names = {"unit:AHU1": "AHU-1", "unit:VAV12": "VAV-12"}
+
+        def resolve(self, c):
+            if c in self.names:
+                return {"id": c, "kind": "equipment", "label": self.names[c]}
+            if c.startswith("rel:"):
+                return {"id": c, "kind": "relation", "label": "AHU-1 feeds VAV-12"}
+            if c.startswith("src:"):
+                return {"id": c, "kind": "page", "file": "M-401.pdf", "page": 2, "row": None}
+            return None
+
+    got = cite_labels(Tools(), ["unit:AHU1", "rel:unit:AHU1|hasPart|unit:VAV12", "src:M-401.pdf#p2", "pt:gone"])
+    assert got == {"unit:AHU1": "AHU-1", "rel:unit:AHU1|hasPart|unit:VAV12": "AHU-1 has part VAV-12",
+                   "src:M-401.pdf#p2": "M-401.pdf, page 2"}
