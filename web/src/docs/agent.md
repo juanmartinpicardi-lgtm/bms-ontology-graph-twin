@@ -7,8 +7,8 @@ Press `kbd:⌘J`, or the **Agent** button in the top bar, to show or hide it. Wh
 ## Ask a question
 
 1. Type in the box at the bottom and press `kbd:Enter`. `kbd:Shift` + `kbd:Enter` starts a new line.
-2. The answer streams in. Each step the agent takes (a graph lookup, a document read) shows as a line in plain words.
-3. Every fact carries a **citation**: click it to open the document at that place, or to show the item in the app.
+2. The answer streams in. Each step the agent takes (a graph lookup, a document read) shows as a line in plain words. When nothing new comes for a few seconds, a line under the answer says what it is doing and counts the seconds ("Asking Claude Opus 5.5 · 6 s").
+3. Every fact carries a **citation**, named in plain words: a unit or point by its name, a link as "Waterside Chilled Water Plant feeds Airside AHU-2", a document by its file and page. Click it to open the document at that place, or to show the item in the app.
 
 With an empty conversation, the dock suggests questions that fit what you are looking at. For example, with a unit selected:
 
@@ -47,12 +47,14 @@ The agent answers from the project's own documents. Asked how a unit is controll
 
 ## Models
 
-The agent's answers come from **Claude Opus 5.5** on Vertex AI in our Google Cloud project. Under the box:
+The agent's answers come from **Claude Opus 5.5** on Vertex AI in our Google Cloud project. One picker under the box sets who answers and how long it thinks:
 
-- the first picker sets how hard it thinks: **Auto-route**, **Quick** or **Thorough**;
-- the second picks the model: **Auto**, or a Gemini model (**Argon**, **Hydrogen**) or **Opus** by name.
+- **Auto** lets the app choose; **Auto, quick answers** and **Auto, thinks longer** lean one way;
+- a model by name (Opus, or a Gemini model such as Argon or Hydrogen) answers the whole turn.
 
-Every model call is logged with its cost. Past conversations are under the clock button at the top of the dock; the pencil starts a new one.
+The same picker is on the **Settings** page. Every model call is logged with its cost.
+
+A conversation belongs to its building: opening another building starts a new one, and the earlier one waits under **Earlier conversations** (the clock button at the top of the dock). The pencil starts a new conversation.
 
 ## Screen actions
 
