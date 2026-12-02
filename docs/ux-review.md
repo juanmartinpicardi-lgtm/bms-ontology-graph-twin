@@ -64,11 +64,11 @@ Details, evidence and files for each finding are in section 3.
 
 | Rank | Id | Finding | Area | Severity | Effort | Status |
 |---|---|---|---|---|---|---|
-| 1 | S1 | No compression on scripts or data | Speed | major | S | fixed, batch 1 |
-| 2 | F1 | Overview rail link goes to Projects | Flow | major | S | fixed, batch 1 |
-| 3 | F2 | Review shortcuts die after ticking a row | Flow | major | S | fixed, batch 1 |
-| 4 | K1 | Project header text collides with its buttons | Consistency | major | S | fixed, batch 1 |
-| 5 | F14 | Consent prompt returns every load and covers the agent box | Flow | major | S | fixed, batch 1 |
+| 1 | S1 | No compression on scripts or data | Speed | major | S | fixed, batch 1 (#97) |
+| 2 | F1 | Overview rail link goes to Projects | Flow | major | S | fixed, batch 1 (#97) |
+| 3 | F2 | Review shortcuts die after ticking a row | Flow | major | S | fixed, batch 1 (#97) |
+| 4 | K1 | Project header text collides with its buttons | Consistency | major | S | fixed, batch 1 (#97) |
+| 5 | F14 | Consent prompt returns every load and covers the agent box | Flow | major | S | fixed, batch 1 (#97) |
 | 6 | F3 | Alpha (the demo) shows dead-end tabs and raw errors | Flow | major | M | |
 | 7 | K2 | 20 tabs wrap to 2–3 rows; the twin sits below the fold | Consistency | major | M | |
 | 8 | S3 | Every page's code loads up front | Speed | major | M | |
@@ -77,21 +77,21 @@ Details, evidence and files for each finding are in section 3.
 | 11 | F6 | After Finish, schedule and deliverables are still unbuilt | Flow | major | M | |
 | 12 | S6 | Review decisions wait on the server, then refetch 4 lists | Speed | major | M | |
 | 13 | F8 | Bulk accept has no confirm; nothing offers Undo | Flow | major | M | |
-| 14 | C1 | Local file paths shown in Tree and Review | Clarity | major | S | fixed, batch 1 |
+| 14 | C1 | Local file paths shown in Tree and Review | Clarity | major | S | fixed, batch 1 (#97) |
 | 15 | C2 | Raw IDs instead of names (Review, agent citations) | Clarity | major | M | |
 | 16 | K3 | Floating agent button covers zoom controls and Continue links | Consistency | major | S | |
-| 17 | K8 | Embedded views flash white before they draw | Consistency | major | S | fixed, batch 1 |
+| 17 | K8 | Embedded views flash white before they draw | Consistency | major | S | fixed, batch 1 (#97) |
 | 18 | F4 | Starting an example twice makes silent duplicates | Flow | major | M | |
 | 19 | S10 | Plan reading goes page by page (2.5 min for Troop D) | Speed | major | M | |
 | 20 | F7 | No Simulate for projects made by guided setup | Flow | major | M | |
 | 21 | S5 | First visit to some tabs waits 0.7–2.2 s on the server | Speed | major | M | |
 | 22 | K4 | 3D viewers drift from the design language | Consistency | major | M | |
-| 23 | S2 | No long-term caching; font not preloaded | Speed | minor | S | fixed, batch 1 |
+| 23 | S2 | No long-term caching; font not preloaded | Speed | minor | S | fixed, batch 1 (#97) |
 | 24 | S8 | Agent answers go quiet for about 12 s mid-answer | Speed | minor | M | |
-| 25 | C7 | Typos and grammar slips | Clarity | minor | S | fixed, batch 1 |
-| 26 | C6 | Internal words and codes on screen | Clarity | minor | S | fixed, batch 1 |
-| 27 | C8 | Same thing, two names | Clarity | minor | S | fixed, batch 1 |
-| 28 | F12 | Unknown project shows raw JSON; unknown URL silently redirects | Flow | minor | S | fixed, batch 1 |
+| 25 | C7 | Typos and grammar slips | Clarity | minor | S | fixed, batch 1 (#97) |
+| 26 | C6 | Internal words and codes on screen | Clarity | minor | S | fixed, batch 1 (#97) |
+| 27 | C8 | Same thing, two names | Clarity | minor | S | fixed, batch 1 (#97) |
+| 28 | F12 | Unknown project shows raw JSON; unknown URL silently redirects | Flow | minor | S | fixed, batch 1 (#97) |
 | 29 | F9 | MSU example's own address finds "No place" | Flow | minor | S | |
 | 30 | S12 | Equipment page jumps as the 3D view loads (CLS 0.11–0.21) | Speed | minor | S | |
 | 31 | S7 | Heavy 3D frames (Alpha twin and Graph 3D at about 30 fps) | Speed | minor | M | |
@@ -99,14 +99,14 @@ Details, evidence and files for each finding are in section 3.
 | 33 | C3 | Brick class names shown raw (`Chilled_Water_Meter`) | Clarity | minor | S | |
 | 34 | C4 | Ten identical "Volume" rows with no equipment column | Clarity | minor | S | |
 | 35 | C5 | "99% sure" in the text next to a 70% bar | Clarity | minor | S | |
-| 36 | C9 | Alpha's twin shows alarming red 0% tiles | Clarity | minor | S | fixed, batch 1 |
+| 36 | C9 | Alpha's twin shows alarming red 0% tiles | Clarity | minor | S | fixed, batch 1 (#97) |
 | 37 | F15 | Search finds nothing for "export", "simulate", "new building" | Flow | minor | S | |
 | 38 | F16 | The twin's 3D view swallows the mouse wheel | Flow | minor | S | |
 | 39 | F10 | Locating a building takes two clicks with the address filled in | Flow | minor | S | |
 | 40 | F13 | No settings page; settings are scattered | Flow | minor | M | |
 | 41 | S9 | Typing in the agent box re-renders every answer | Speed | minor | S | |
 | 42 | F17 | Agent: two model pickers, slug as context, chat not tied to project | Flow | minor | S | |
-| 43 | K5 | Street map stays light in dark mode | Consistency | minor | S | fixed, batch 1 |
+| 43 | K5 | Street map stays light in dark mode | Consistency | minor | S | fixed, batch 1 (#97) |
 | 44 | K7 | Accessibility gaps: tab names, icon links, no skip link | Consistency | minor | S | |
 | 45 | D1 | No route transitions; spinners instead of skeletons | Delight | minor | M | |
 | 46 | D4 | Long jobs have no time estimate and don't land you on the result | Delight | minor | M | |
@@ -396,7 +396,7 @@ The fixes follow §5, one pull request per batch. The Status column in §2 says 
 
 | Batch | Findings | Pull request |
 |---|---|---|
-| 1. Quick wins | S1, S2, F1, F2, F14, K1, K5, K8, C1, C6, C7, C8, C9, F12 | batch 1 PR |
+| 1. Quick wins | S1, S2, F1, F2, F14, K1, K5, K8, C1, C6, C7, C8, C9, F12 | #97 |
 
 **Batch 1, what changed**
 - **Speed (S1, S2).** Answers over 1 KB are gzipped. Hashed scripts and styles are kept by the browser for a year; the font for a month, and it is preloaded. Main script on the wire: 1,035 KB → 305 KB. `/review`: 572 KB → 17 KB. `/tree`: 339 KB → 15 KB.
