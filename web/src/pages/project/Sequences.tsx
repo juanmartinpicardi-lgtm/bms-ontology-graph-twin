@@ -4,12 +4,12 @@
 // graph lacks (gap), each resolved node with its provenance. A building added from its documents shows the sequences
 // its setup reader found, each with the file and page it came from.
 import { useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, FileText, Info, Workflow } from "lucide-react";
+import { ChevronDown, ChevronRight, FileText, Info, Play, Workflow } from "lucide-react";
 import { get, pp } from "../../api/client";
 import { useApp, usePublishScreen } from "../../state";
-import { Empty, ErrorNote, Loading, ViewerFrame } from "../../ui";
+import { Empty, ErrorNote, Loading, Spinner, ViewerFrame } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { ProvBadges, ProvLine, shortPath, type ProvLike } from "./Prov";
 import { SourceLink, hasDoc } from "../../viewers/Source";
@@ -45,7 +45,7 @@ export function Sequences() {
   if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Linking the sequences to the graph" />;
   if (data.kind === "none" || data.kind === "unbound") return <Page><div className="note"><Info size={15} /><div>{data.why}</div></div></Page>;
-  if (data.kind === "setup") return <SetupSequences read={data.read} />;
+  if (data.kind === "setup") return <SetupSequences project={project} read={data.read} />;
   return <DocumentSequences project={project} d={data} />;
 }
 
@@ -145,7 +145,27 @@ function SeqRows({ s, open, toggle }: { s: Seq; open: boolean; toggle: () => voi
   );
 }
 
-function SetupSequences({ read }: { read: Read[] }) {
+function SetupSequences({ project, read }: { project: string; read: Read[] }) {
+  const nav = useNavigate();
+  const { toast } = useApp();
+  const [finding, setFinding] = useState<string | null>(null);
+  // Simulate: the system test on the first unit the sequence names, under Equipment, where it plays step by step with
+  // pass or fail (ux-review F7). The sequence names units by tag; the server finds the node.
+  const simulate = async (s: Read) => {
+    const tag = s.applies_to[0];
+    if (!tag) return;
+    setFinding(s.id);
+    try {
+      const r = await get<{ nodes: { id: string }[] }>(`${pp(project)}/resolve?q=${encodeURIComponent(tag)}&kind=equipment`);
+      const id = r.nodes[0]?.id;
+      if (id) nav(`/p/${project}/equipment?equip=${encodeURIComponent(id)}&systest=1`);
+      else toast(`${tag} is not in the graph yet, so there is nothing to simulate it on.`);
+    } catch (e) {
+      toast(`Could not find ${tag}: ${(e as Error).message}`);
+    } finally {
+      setFinding(null);
+    }
+  };
   // the open sequence is in the address (?seq=), so the page's selection (its units) follows it
   const [params, setParams] = useSearchParams();
   const open = params.get("seq") ?? read[0]?.id ?? null;
@@ -166,6 +186,12 @@ function SetupSequences({ read }: { read: Read[] }) {
             </button>
             <div className="row" style={{ padding: "0 16px 8px", gap: 6 }}>
               <SourceLink refId={s.id} label={`Where it was read${s.prov?.source_ref ? `: ${s.prov.source_ref}` : ""}`} />
+              {s.applies_to.length > 0 && (
+                <button className="btn sm" disabled={finding === s.id} onClick={() => simulate(s)}
+                  title={`Play this sequence's system test on ${s.applies_to[0]}, step by step, with pass or fail`}>
+                  {finding === s.id ? <Spinner size={13} /> : <Play size={13} />} Simulate on {s.applies_to[0]}
+                </button>
+              )}
             </div>
             {open === s.id && (
               <div style={{ padding: "4px 16px 16px" }}>
