@@ -4,6 +4,7 @@ router without it, disabled and revoked accounts, the admin API and the access l
 the real directory (test_no_code_sends_email)."""
 from __future__ import annotations
 
+import re
 import time
 
 import pytest
@@ -75,6 +76,7 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setenv("PM_GCP_PROJECT", "demo-project")
     d, audit = FakeDirectory(), fb.MemoryAudit()
     fb.use(d, audit)
+    fb._lookups.clear()  # the short-link throttle counts per address across tests
     app = create_app(tmp_path / "pm.db", seed=False, serve_web=False)
     with TestClient(app, base_url="https://testserver") as c:  # https: the cookie is Secure
         yield c, d, audit
@@ -123,7 +125,8 @@ def test_cookie_is_signed_and_expires(monkeypatch):
 
 # --- the lock on every router -------------------------------------------------------------------------------------------
 
-PUBLIC = {"/api/health", "/api/auth/config", "/api/auth/session", "/api/auth/logout"}
+PUBLIC = {"/api/health", "/api/auth/config", "/api/auth/session", "/api/auth/logout",
+          "/api/auth/link/{code}", "/api/auth/link/{code}/done"}  # the short set-password links: 404 without a real code
 
 
 def _filled(path: str) -> str:
@@ -270,14 +273,15 @@ def test_admin_invite_disable_enable_remove_and_log(env):
     r = c.post("/api/admin/users", json={"email": USER, "name": "Picardi, Juan-Martin (test)"})
     assert r.status_code == 200, r.text
     body = r.json()
-    assert set(body) == {"user", "link"} and "resetPassword" in body["link"] and d.links == [USER]
+    assert set(body) == {"user", "link", "code", "expiresAt"} and d.links == [USER]
+    assert re.fullmatch(r"https://testserver/i/[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}", body["link"]), body["link"]
     uid = body["user"]["uid"]
     assert body["user"]["status"] == "invited" and body["user"]["role"] == "user"
     assert audit.users[uid]["invitedBy"] == ADMIN and audit.users[uid]["createdAt"]
     assert c.post("/api/admin/users", json={"email": USER}).status_code == 409
 
     r = c.post(f"/api/admin/users/{uid}/link").json()  # a fresh link, e.g. the first one expired
-    assert r["link"].endswith("oobCode=2") and d.links == [USER, USER]
+    assert "/i/" in r["link"] and r["code"] != body["code"] and d.links == [USER, USER]
     assert c.post(f"/api/admin/users/{me.uid}/link").status_code == 200  # the admin's own, for a forgotten password
     assert c.post("/api/admin/users/nobody/link").status_code == 404
 
@@ -346,3 +350,76 @@ def test_no_code_sends_email():
     script = (root / "infra/setup_firebase.sh").read_text()
     assert script.count("accounts:sendOobCode") == 1 and '"returnOobLink": true' in script
     assert not hasattr(fb.FirebaseDirectory, "send_reset_email")
+
+
+# --- short set-password links ----------------------------------------------------------------------------------------
+
+def _invite(c, d, email=USER):
+    me = d.add(ADMIN, admin=True, name="Picardi, Juan-Martin")
+    login(c, me)
+    r = c.post("/api/admin/users", json={"email": email, "name": "Sawyer, Jason"})
+    assert r.status_code == 200, r.text
+    c.cookies.clear()  # the invitee's browser has no session
+    return r.json()
+
+
+def test_short_link_opens_once_and_logs(env):
+    c, d, audit = env
+    body = _invite(c, d)
+    code = body["code"]
+    info = c.get(f"/api/auth/link/{code}")
+    assert info.status_code == 200, info.text
+    j = info.json()
+    assert j["email"] == USER and j["name"] == "Sawyer, Jason" and j["oobCode"] == "1"
+    # typed by hand: lower case, no dash, spaces
+    assert c.get(f"/api/auth/link/{code.lower().replace('-', ' ')}").status_code == 200
+    # the code itself is never stored, only its hash
+    assert all(code.replace("-", "") not in k for k in audit.links) and len(audit.links) == 1
+    assert c.post(f"/api/auth/link/{code}/done").status_code == 200
+    assert [e["action"] for e in audit.entries][-1] == "password_set" and audit.entries[-1]["email"] == USER
+    r = c.get(f"/api/auth/link/{code}")
+    assert r.status_code == 410 and "already used" in r.json()["detail"]
+
+
+def test_short_link_unknown_expired_and_replaced(env, monkeypatch):
+    c, d, audit = env
+    first = _invite(c, d)["code"]
+    assert c.get("/api/auth/link/ZZZZ-ZZZZ").status_code == 404
+    assert c.get("/api/auth/link/short").status_code == 404
+    # a newer link replaces the older one
+    me = next(a for a in d.users.values() if a.email == ADMIN)
+    login(c, me)
+    uid = next(a.uid for a in d.users.values() if a.email == USER)
+    second = c.post(f"/api/admin/users/{uid}/link").json()["code"]
+    c.cookies.clear()
+    r = c.get(f"/api/auth/link/{first}")
+    assert r.status_code == 410 and "newer link" in r.json()["detail"]
+    assert c.get(f"/api/auth/link/{second}").status_code == 200
+    # and every link expires
+    monkeypatch.setattr(fb.time, "time", lambda: time.monotonic() + 10**10)
+    r = c.get(f"/api/auth/link/{second}")
+    assert r.status_code == 410 and "expired" in r.json()["detail"]
+
+
+def test_short_link_lookups_are_throttled(env, monkeypatch):
+    c, d, _ = env
+    fb._lookups.clear()
+    monkeypatch.setattr(fb, "LOOKUPS_PER_IP", 5)
+    codes = [c.get(f"/api/auth/link/ABCD-EFG{n}").status_code for n in range(2, 9)]
+    assert codes[:5] == [404] * 5 and codes[5:] == [429, 429]
+    fb._lookups.clear()
+
+
+def test_firebase_refusal_is_a_sentence_not_a_500(env):
+    c, d, _ = env
+    me = d.add(ADMIN, admin=True)
+    login(c, me)
+
+    class InsufficientPermissionError(Exception):
+        pass
+
+    def boom(*a, **k):
+        raise InsufficientPermissionError("INSUFFICIENT_PERMISSION")
+    d.invite = boom
+    r = c.post("/api/admin/users", json={"email": USER})
+    assert r.status_code == 502 and "create the account" in r.json()["detail"] and "permission" in r.json()["detail"]

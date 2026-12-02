@@ -19,6 +19,7 @@
 #   7. grants the app's service account projectmodel-run:
 #        Firebase Authentication Admin (project)    to invite, list, disable and remove people in the tenant
 #        Identity Toolkit Viewer (project)          to see the tenant at all: without it every tenant call is refused
+#        Identity Toolkit Admin (this tenant only)  to create people in the tenant (invites)
 #                                                   (InsufficientPermissionError at sign-in; found 2 Dec 2026)
 #        Cloud Datastore User, only on database DB  to write the access log and profiles
 #        Secret Accessor, only on pm-session-key
@@ -175,10 +176,25 @@ if [[ $APPLY == 1 ]]; then
     --role=roles/datastore.user --condition="$DB_CONDITION" --quiet >/dev/null
   gcloud secrets add-iam-policy-binding "$SECRET" --project="$PROJECT_ID" --member="serviceAccount:${RUN_SA}" \
     --role=roles/secretmanager.secretAccessor --quiet >/dev/null
-  echo "  Firebase Authentication Admin; Identity Toolkit Viewer; Cloud Datastore User on ${DB} only; Secret Accessor on ${SECRET}"
+  # Identity Toolkit Admin on this tenant only: creating people in a tenant needs it (Firebase Authentication Admin
+  # at project level is not enough; found 2 Dec 2026). It gives nothing outside the tenant.
+  if [[ -n "$TENANT" ]]; then
+    POLICY="$(api POST "${IDT}/v2/projects/${PROJECT_ID}/tenants/${TENANT}:getIamPolicy" '{}')"
+    NEWPOLICY="$(python3 -c '
+import json, sys
+p, m = json.loads(sys.argv[1] or "{}"), "serviceAccount:" + sys.argv[2]
+b = p.setdefault("bindings", [])
+r = [x for x in b if x["role"] == "roles/identitytoolkit.admin"]
+if not r: b.append({"role": "roles/identitytoolkit.admin", "members": [m]})
+elif m not in r[0]["members"]: r[0]["members"].append(m)
+print(json.dumps({"policy": p}))' "$POLICY" "$RUN_SA")"
+    api POST "${IDT}/v2/projects/${PROJECT_ID}/tenants/${TENANT}:setIamPolicy" "$NEWPOLICY" >/dev/null
+  fi
+  echo "  Firebase Authentication Admin; Identity Toolkit Viewer; Identity Toolkit Admin on the tenant only; Cloud Datastore User on ${DB} only; Secret Accessor on ${SECRET}"
 else
   plan "roles/firebaseauth.admin on the project"
   plan "roles/identitytoolkit.viewer on the project (read-only: lets it see the tenant)"
+  plan "roles/identitytoolkit.admin on the tenant only (to create people in it)"
   plan "roles/datastore.user with the condition resource.name == projects/${PROJECT_ID}/databases/${DB}"
   plan "roles/secretmanager.secretAccessor on the secret ${SECRET}"
 fi

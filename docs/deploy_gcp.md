@@ -108,11 +108,13 @@ Decided and switched on 2 Dec 2026: `infra/cloudbuild.yaml` deploys with `PM_AUT
 - People are invited by the admin (`juan_martin@buildings.honeywell.com`, shown as "Picardi, Juan-Martin"), on the
   **Admin** page. Only `@honeywell.com` and `@buildings.honeywell.com` addresses, matched exactly. No sign-up, no
   Google sign-in, no second step.
-- **No email is ever sent**, by the app or by Firebase. An invite creates the account and shows the admin a
-  set-password link with a Copy button; the admin sends it by hand. With it the invitee chooses a password on
-  Firebase's own page. A link works once and expires after Firebase's default of about an hour. **New password link**
-  on any row makes a fresh one at any time (an expired invite, a forgotten password) and is logged as
-  `password_link_created`.
+- **No email is ever sent**, by the app or by Firebase. An invite creates the account and shows the admin a short
+  set-password link, `<app>/i/XXXX-XXXX`, with a Copy button; the admin sends it by hand. On that page the invitee
+  chooses a password (it goes from the browser straight to Firebase, never to our server) and lands in the app. A
+  link works once and expires after 55 minutes; the server keeps only a hash of the code, in the Firestore collection
+  `inviteLinks`, and lookups are limited per address. **New password link** on any row makes a fresh one at any time
+  (an expired invite, a forgotten password; the older link stops working) and is logged as `password_link_created`;
+  setting the password is logged as `password_set`.
 - The login screen has no reset email: it says "Forgot your password? Ask the admin for a new link."
 - The server is the lock. Every `/api` route refuses a request without a valid sign-in, and so do the API docs.
   At sign-in the browser trades Firebase's token for our own cookie: `pm_session`, httpOnly, Secure, SameSite=Lax,
@@ -142,7 +144,7 @@ Decided and switched on 2 Dec 2026: `infra/cloudbuild.yaml` deploys with `PM_AUT
 
 It turns on multi-tenancy, comparing the project-level settings, providers and user count before and after (it stops
 if they changed). It then makes the tenant, the `projectmodel` database with its rules, and the secret. It grants
-`projectmodel-run` Firebase Authentication Admin, Identity Toolkit Viewer (without it every tenant call is refused), Cloud Datastore User on the `projectmodel` database only, and Secret
+`projectmodel-run` Firebase Authentication Admin, Identity Toolkit Viewer (without it every tenant call is refused), Identity Toolkit Admin on the tenant only (to create people in it), Cloud Datastore User on the `projectmodel` database only, and Secret
 Accessor on the key. Last, it makes the admin account with no password, the admin claim and a profile. At the end it
 prints the admin's set-password link (asked for with `returnOobLink`, so no email is sent) and the values for step 2.
 Open the link and choose the password; no one else ever sees it.

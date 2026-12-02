@@ -17,11 +17,12 @@ type LogRow = {
   id: string; uid: string; email: string; username: string; action: string; pagePath: string | null;
   targetEmail: string | null; userAgent: string; timestamp: string;
 };
-type Sent = { link: string };
+type Sent = { link: string; code: string; expiresAt: string };
 
 const ACTION_WORDS: Record<string, string> = {
   login: "Signed in", page_view: "Opened a page", user_invited: "Invited", user_disabled: "Disabled",
   user_enabled: "Enabled", user_removed: "Removed", password_link_created: "Made a password link",
+  password_set: "Set their password",
 };
 const STATUS_BADGE: Record<Person["status"], string> = { active: "good", invited: "warn", disabled: "bad" };
 
@@ -44,8 +45,9 @@ function LinkNote({ email, sent }: { email: string; sent: Sent }) {
   return (
     <div className="note accent" role="status" style={{ display: "grid", gap: 8 }}>
       <span>
-        Send this link to {email} yourself (no email goes out). With it they choose their password, then sign in here.
-        It works once and expires in about an hour; New password link makes a fresh one at any time.
+        Send this link to {email} yourself (no email goes out). On it they choose their password and land in the app.
+        It works once, until {new Date(sent.expiresAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })};
+        New password link makes a fresh one at any time (and the older one stops working).
       </span>
       <div className="row" style={{ gap: 8 }}>
         <input className="input grow" readOnly value={sent.link} aria-label="Set-password link" onFocus={(e) => e.currentTarget.select()} />
