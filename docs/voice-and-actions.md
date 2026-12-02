@@ -226,10 +226,13 @@ answers with its question, and the voice model asks the person.
   model is given; on the live pages (PM_HEADLESS=1), each of 37 routes (every page and every guided-setup step) is
   opened in headless Chrome and every element React gave a click handler must be a control the voice layer finds by
   name, or say why not. A new control without a name fails it.
-- `scripts/voice_harness.py --suite parity`: 38 spoken utterances across the pages against the real Live API,
-  including questions back ("explode the AHU", "show me the exhaust fan") and writes held for a yes (accept items,
-  add a note and cancel it, start an example building, use the example's plans), with pass rate and latency
-  (`reports/voice/voice_parity.md`).
+- `scripts/voice_harness.py --suite parity --mode both`: 44 utterances across the pages against the real Live API,
+  spoken (`--mode audio`) and typed (`--mode text`), each pass on a fresh copy of the database and the guided-setup
+  folder. They include questions back ("explode the AHU", "show me the exhaust fan"), writes held for a yes (accept
+  items, add a note and cancel it, build and download the point list, start an example building, use the example's
+  plans), and things the project does not have, where the agent must say so in one sentence and offer what exists.
+  A download counts only when the file lands in the pass's download folder. Pass rate and latency go to
+  `reports/voice/voice_parity.md`.
 
 ### First run (1 Dec 2026)
 
@@ -256,7 +259,39 @@ utterances, $0.11 (`reports/voice/voice_parity.md`):
   Accept press came before the page took the selection and did nothing, while the receipt said done. `review` now
   waits for the page's own "3 selected" and fails out loud when no write was sent.
 
-The rerun with these fixes is pending: the machine's Google sign-in expired before it could start.
+### Rerun and fixes (2 Dec 2026)
+
+The rerun on main after PR 96 (`reports/voice/rerun-2026-12-02/`): spoken 35 of 38, typed 29 of 38. What it found,
+and what changed:
+
+- **Typed writes went through without a yes, or never happened.** "Add a note: …" typed the note and said it was
+  added, but nothing pressed the save button, so nothing waited for a yes and nothing was saved. Now `fill_form` says
+  `saved: false` and names the button that saves (`save_with`, e.g. "Add the note"), and the dock tells the model to
+  press it in the same turn; that press is held for the yes like a click. A press that only opens a form ("Add a
+  note") says it sent nothing and lists the fields that just opened. A search box ("Find a note") is not a save.
+  The note field got a name a person says ("The note").
+- **"Accept them" found the Accept button greyed.** An earlier turn ("filter the table on VAV") had run ahead and
+  held an Accept, which greys the page's buttons while it waits. Now a held write is cancelled when the next turn
+  asks for something else, a press on a button greyed by the held write returns that write instead of failing, and
+  the prompt says to do only what was asked (filtering is not accepting).
+- **The typed pass reused the spoken pass's state** (the example building already started, its plans already used).
+  Each pass now has its own database copy, guided-setup folder and server.
+- **"Download the point list"**: the deliverable is "Data tables" (its PDF point list). `export_output` maps the
+  names people use to the outputs: point list, points list, I/O list, point schedule, point sheet → the point
+  schedule when it is built, else the point list PDF in Data tables; also I/O plan, controllers / bill of materials,
+  Brick / TTL, equipment list, tables / CSV / Excel, graphics / 3D, model cost, Niagara logic / wiresheet, Px
+  graphics, Niagara station / tags, test report, change list. An output this project cannot make says so and why;
+  one not built yet is built first, and that build waits for a yes.
+- **Two cases failed on the data, not the voice.** Alpha has no point schedule and no equipment schedules document.
+  They now test the honest answer: "there isn't one" in one sentence plus an offer, nothing written, then the same
+  request where the thing exists ("open the data tables", filter there; "open the sequences document").
+- **"Explode the AHU" on floor 2** exploded AHU-3 without asking. Level 2 is served by AHU-3 alone (the twin says
+  "Level 2 · AHU-3 zones"), so that is right; the question is now tested from the whole building (four AHUs), and
+  "explode the AHU on this floor" must pick AHU-3.
+- **The harness itself**: the browser now saves downloads to a folder (headless Chrome had closed the page on one),
+  and a confirmed write that takes long (starting the Troop D example, about 35 s) is waited for up to 90 s.
+
+RESULTS_PLACEHOLDER
 
 ## Known limits
 

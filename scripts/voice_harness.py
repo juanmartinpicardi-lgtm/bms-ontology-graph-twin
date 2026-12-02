@@ -176,8 +176,16 @@ def api(port: int, path: str) -> dict:
 def speech(words: str, cache: Path, voice: str = "Samantha") -> str:
     """Base64 PCM16 at 16 kHz of `words` spoken by macOS `say`."""
     f = cache / (words.replace(" ", "_") + ".wav")
-    if not f.exists():
-        subprocess.run(["say", "-v", voice, "-o", str(f), "--data-format=LEI16@16000", words], check=True)
+    for attempt in range(3):  # macOS speech synthesis sometimes hangs (after sleep): time out, restart it, try again
+        if f.exists():
+            break
+        try:
+            subprocess.run(["say", "-v", voice, "-o", str(f), "--data-format=LEI16@16000", words], check=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            f.unlink(missing_ok=True)
+            subprocess.run(["killall", "speechsynthesisd"], capture_output=True)
+            if attempt == 2:
+                raise
     with wave.open(str(f)) as w:
         assert w.getframerate() == 16000 and w.getsampwidth() == 2 and w.getnchannels() == 1, f
         return base64.b64encode(w.readframes(w.getnframes())).decode()
