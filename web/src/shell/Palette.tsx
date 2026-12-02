@@ -2,11 +2,12 @@
 import { Command } from "cmdk";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Bot, Box, Building2, FileOutput, Moon, Play, Plus, Settings, Stethoscope, Sun } from "lucide-react";
+import { BookOpen, Bot, Box, Building2, FileOutput, FileText, Moon, Play, Plus, Settings, Stethoscope, Sun } from "lucide-react";
 import { get, pp } from "../api/client";
 import { OVERVIEW, PROJECT_PAGES, SHARED, WORDS } from "../nav";
 import { useApp, useKeys } from "../state";
 import { useProjects } from "./Shell";
+import { DOC_SECTIONS } from "../docs/sections";
 
 export function Palette({ project }: { project: string | null }) {
   const { paletteOpen: open, setPaletteOpen: setOpen, setThemePref, theme, setDockOpen, ask } = useApp();
@@ -62,6 +63,16 @@ export function Palette({ project }: { project: string | null }) {
             {[...SHARED, ...OVERVIEW].map((p) => (
               <Command.Item key={p.key} value={`page ${p.title}`} keywords={WORDS[p.key]?.split(" ")} onSelect={() => go(p.later !== undefined ? `/later/${p.key}` : `/${p.key}`)}>
                 <p.icon size={16} /> {p.title} {p.later !== undefined && <span className="hint">current app</span>}
+              </Command.Item>
+            ))}
+          </Command.Group>
+          <Command.Group heading="Documentation">
+            <Command.Item value="documentation docs help user guide how to" onSelect={() => go("/docs")}>
+              <BookOpen size={16} /> Documentation <span className="hint">how to use Graph Builder</span>
+            </Command.Item>
+            {DOC_SECTIONS.map((s) => (
+              <Command.Item key={s.slug} value={`docs ${s.title} ${s.keywords ?? ""}`} onSelect={() => go(`/docs/${s.slug}`)}>
+                <FileText size={16} /> {s.title} <span className="hint">Documentation</span>
               </Command.Item>
             ))}
           </Command.Group>

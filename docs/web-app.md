@@ -40,7 +40,7 @@ cd web && npm install && npm run dev
 Open **http://localhost:5173**. Vite forwards `/api` and `/fonts` to the API. Without `PM_DATABASE_URL` the API uses
 the SQLite file `data/kg.sqlite`, the same one the Streamlit app uses.
 
-The API's routes, with their shapes, are listed at **http://localhost:8000/docs**.
+The API's routes, with their shapes, are listed at **http://localhost:8000/api/docs**. (`/docs` is the app's user guide.)
 
 ## What is where
 

@@ -51,6 +51,7 @@ const KnowledgeModel = page(() => import("./pages/shared/KnowledgeModel"), "Know
 const Tribal = page(() => import("./pages/shared/Tribal"), "Tribal");
 const EquipmentLibrary = page(() => import("./pages/shared/EquipmentLibrary"), "EquipmentLibrary");
 const ProjectTribal = page(() => import("./pages/project/ProjectTribal"), "ProjectTribal");
+const Docs = page(() => import("./docs/DocsPage"), "DocsPage");
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1, refetchOnWindowFocus: false } } });
 
@@ -102,6 +103,7 @@ const router = createBrowserRouter([
       { path: "km", element: <KnowledgeModel /> },
       { path: "tribal", element: <Tribal /> },
       { path: "equipment-library", element: <EquipmentLibrary /> },
+      { path: "docs/:section?", element: <Suspense fallback={<Loading what="Opening the documentation" />}><Docs /></Suspense> },
       {
         path: "p/:site/:input",
         element: <ProjectLayout />,

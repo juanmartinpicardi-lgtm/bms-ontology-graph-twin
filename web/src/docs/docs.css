@@ -1,0 +1,373 @@
+/* The Documentation area (DocsPage.tsx). The design language as everywhere else (docs/design-language.md): tokens
+   only, 4px corners, no shadows, one accent, regular weights. The reading column is capped for calm reading; the
+   page itself still fills the main column and is aligned left, never centred (shell/PageLayout.tsx).
+
+   Three columns while there is room (measured on the page, so it also holds with the agent dock open):
+   sections | text | on this page. The last one goes first when space runs short, then the sections turn into a
+   list box above the text. */
+
+.docs-wrap {
+  container-type: inline-size;
+}
+.docs {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 700px) 200px;
+  gap: 48px;
+  align-items: start;
+}
+
+/* ------------------------------------------------------------------ the sections (left) */
+.docs-nav,
+.docs-toc {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - var(--top-h) - 32px);
+  overflow-y: auto;
+  padding-bottom: 8px;
+}
+.docs-search {
+  margin-bottom: 14px;
+}
+.docs-search .input {
+  width: 100%;
+  padding-right: 34px;
+}
+.docs-search .input::-webkit-search-cancel-button {
+  display: none;
+}
+.docs-search-key,
+.docs-search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.docs-search-clear svg {
+  position: static;
+  transform: none;
+}
+.docs-group {
+  margin-bottom: 14px;
+}
+.docs-group-title {
+  margin: 0 0 6px 10px;
+  font-size: var(--fs-xs);
+  font-weight: var(--w-strong);
+  text-transform: uppercase;
+  letter-spacing: var(--track-caps);
+  color: var(--faint);
+}
+.docs-link {
+  position: relative;
+  display: block;
+  padding: 6px 10px;
+  border-radius: var(--r);
+  color: var(--text-2);
+  font-size: var(--fs);
+  transition: background var(--t-fast);
+}
+.docs-link:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+/* the open section: a grey tile with the accent bar on its left, as a selected row */
+.docs-link.on,
+.docs-link.on:hover {
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: var(--w-strong);
+}
+.docs-link.on::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  border-radius: var(--r) 0 0 var(--r);
+}
+.docs-select {
+  display: none;
+}
+.docs-select .input {
+  width: 100%;
+}
+.docs-hits {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.docs-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 10px;
+  border-radius: var(--r);
+  color: var(--text);
+}
+.docs-hit:hover,
+.docs-hit:focus-visible {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.docs-hit-title {
+  color: var(--link);
+}
+.docs-hit-snip {
+  line-height: 16px;
+}
+.docs-none {
+  padding: 6px 10px;
+}
+
+/* ------------------------------------------------------------------ on this page (right) */
+.docs-toc-link {
+  display: block;
+  padding: 4px 0 4px 12px;
+  border-left: 1px solid var(--line);
+  color: var(--mute);
+  font-size: var(--fs-sm);
+  line-height: 18px;
+}
+.docs-toc-link.l3 {
+  padding-left: 24px;
+}
+.docs-toc-link:hover {
+  color: var(--text);
+}
+.docs-toc-link.on {
+  color: var(--text);
+  border-left: 2px solid var(--accent);
+  padding-left: 11px;
+}
+.docs-toc-link.l3.on {
+  padding-left: 23px;
+}
+
+/* ------------------------------------------------------------------ the text (middle) */
+.docs-body {
+  min-width: 0;
+  padding-top: 4px;
+}
+.doc-crumb {
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: var(--track-caps);
+  font-weight: var(--w-strong);
+  margin-bottom: 6px;
+}
+.doc {
+  color: var(--text-2);
+}
+.doc-title {
+  font-size: var(--fs-xl);
+  line-height: 32px;
+  font-weight: var(--w);
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.doc p {
+  margin: 0 0 12px;
+}
+.doc-title + p {
+  color: var(--text);
+  font-size: var(--fs-md);
+  line-height: 24px;
+  margin-bottom: 20px;
+}
+.doc strong {
+  color: var(--text);
+}
+.doc-h {
+  position: relative;
+  color: var(--text);
+  scroll-margin-top: 16px;
+}
+.doc-h2 {
+  font-size: var(--fs-lg);
+  line-height: 28px;
+  margin: 36px 0 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.doc-h3 {
+  font-size: var(--fs-md);
+  line-height: 24px;
+  margin: 24px 0 8px;
+}
+.doc-anchor {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 8px;
+  color: var(--faint);
+  opacity: 0;
+  transition: opacity var(--t-fast);
+}
+.doc-h:hover .doc-anchor,
+.doc-anchor:focus-visible {
+  opacity: 1;
+}
+.doc-anchor:hover {
+  color: var(--accent);
+}
+.doc ul,
+.doc ol {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+.doc li {
+  margin: 4px 0;
+}
+.doc li > p {
+  margin: 0 0 6px;
+}
+.doc li::marker {
+  color: var(--faint);
+}
+.doc hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 28px 0;
+}
+.doc-code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  background: var(--surface-3);
+  color: var(--text);
+  border-radius: var(--r);
+  padding: 1px 5px;
+}
+.doc-kbd {
+  vertical-align: 1px;
+  color: var(--text-2);
+}
+.doc-note {
+  margin: 0 0 14px;
+}
+.doc-note p {
+  margin: 0;
+}
+.doc-note p + p {
+  margin-top: 6px;
+}
+.doc-note svg {
+  margin-top: 2px;
+}
+
+/* a code block: a flat outlined panel with its kind and a Copy button */
+.doc-pre {
+  margin: 0 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  overflow: hidden;
+}
+.doc-pre-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 2px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.doc-pre-lang {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--track-caps);
+  color: var(--faint);
+}
+.doc-pre pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font: var(--w) var(--fs-sm) / 20px var(--mono);
+  color: var(--text);
+}
+.doc-pre code {
+  font-size: inherit;
+}
+
+/* a table: the app's plain table on a flat panel, scrolling on its own when narrow */
+.doc-table {
+  margin: 0 0 16px;
+  overflow-x: auto;
+}
+.doc-table table.plain td {
+  color: var(--text-2);
+}
+.doc-table table.plain td:first-child {
+  color: var(--text);
+}
+.doc-live {
+  margin: 0 0 16px;
+}
+.doc-live .doc-table {
+  margin-bottom: 6px;
+}
+.doc-badge {
+  margin-left: 6px;
+}
+.doc-caption {
+  margin: 0;
+}
+
+.doc-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 36px;
+}
+.doc-pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  color: var(--text);
+  transition: border-color var(--t-fast);
+}
+.doc-pager-link:hover {
+  color: var(--text);
+  border-color: var(--input-hover);
+}
+.doc-pager-link.next {
+  align-items: flex-end;
+  text-align: right;
+}
+.doc-source {
+  margin-top: 18px;
+}
+
+/* ------------------------------------------------------------------ less room */
+@container (max-width: 1080px) {
+  .docs {
+    grid-template-columns: 200px minmax(0, 700px);
+    gap: 36px;
+  }
+  .docs-toc {
+    display: none;
+  }
+}
+@container (max-width: 720px) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .docs-nav {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  .docs-search {
+    margin-bottom: 8px;
+  }
+  .docs-list {
+    display: none;
+  }
+  .docs-select {
+    display: block;
+  }
+  .doc-pager {
+    grid-template-columns: 1fr;
+  }
+}
