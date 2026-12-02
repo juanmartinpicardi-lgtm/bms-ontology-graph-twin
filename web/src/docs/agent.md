@@ -26,7 +26,7 @@ Which projects do I have, and how far along is each one?
 
 ## What it knows you are looking at
 
-The chips above the box show what the agent is told about your screen: the project, the page, and what you selected (a unit in the twin, a node in the graph, rows in Review). You don't need to name it: "is this complete?" means the thing in the chips.
+The chips above the box show what the agent is told about your screen: the building (by its name), the page, and what you selected (a unit in the twin, a node in the graph, rows in Review). On a building's pages the box says **Ask about** and the building's name. You don't need to name it: "is this complete?" means the thing in the chips.
 
 ## Trust words
 
