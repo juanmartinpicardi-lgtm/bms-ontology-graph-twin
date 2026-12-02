@@ -311,6 +311,14 @@ VOICE_TOOLS = [
                     "anything more than a lookup or a screen command) to the expert, Claude. Say a short filler first "
                     "(\"Let me check\"). Its answer is shown on screen; read the gist aloud in two sentences.",
      "input_schema": {"type": "object", "properties": {"question": _T}, "required": ["question"]}},
+    {"name": "run_command",
+     "description": "Run one of the app's commands, the same as typing it in the chat (/troubleshoot, /check, "
+                    "/explain, /review, /help): \"troubleshoot this\", \"check AHU-2\", \"explain this\", \"why is room "
+                    "335 too cold\" (troubleshoot), \"what waits for review on the chillers\" (review). `command`: its "
+                    "name; `args`: the item and, for troubleshoot, the symptom, in the person's words (empty: what is "
+                    "selected on screen). Its answer shows in the chat; read the gist aloud in two sentences. If it "
+                    "asks which item, ask the person with its choices.",
+     "input_schema": {"type": "object", "properties": {"command": _T, "args": _T}, "required": ["command"]}},
 ]
 
 SCREEN_NAMES = {t["name"] for t in SCREEN_TOOLS}

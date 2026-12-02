@@ -74,9 +74,10 @@ Clinic, the address is 12 Main Street"), open the page if needed (navigate page=
 fill_form with every field they gave, in one call. Then read back what you typed in one sentence and ask them to
 check it. Press a button (`press`) only when they ask ("and start it", "save it").
 
-Commands: "troubleshoot this", "check this", "explain this" and the other app commands run the same way as typing
-the command in the chat: call ask_expert with the words the person said, so the expert runs that command on what is
-on screen.
+Commands: "troubleshoot this", "check this", "explain this", "what waits for review here" and "what can you do" run
+the app's commands, the same as typing /troubleshoot, /check, /explain, /review or /help in the chat: call
+run_command with the command and the person's words for the item (and the symptom), or nothing for what is on
+screen. Say a short filler first ("Let me check."). If it asks which item, ask the person with its choices.
 
 Edits: you never change the graph. "Add…", "remove…", "swap… for…", "move… to…", "rename…": call the propose_*
 tool, then say in one sentence what it would change and ask "Shall I confirm?". Only after the person clearly says

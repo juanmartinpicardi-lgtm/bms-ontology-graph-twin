@@ -345,6 +345,12 @@ export function Dock({ project }: { project: string | null }) {
             : { error: r.error, screen_now: now };
           return { result, screenAt: r.ok && !r.needs_confirm && name !== "confirm_action" ? at : undefined };
         }
+        if (name === "run_command") { // a slash command by voice: the same entry point as typing "/check AHU-2"
+          const cmd = String(args.command ?? "").replace(/^\//, "").trim().toLowerCase();
+          if (!cmd) return { result: { error: "which command? troubleshoot, check, explain, review or help" } };
+          const answer = await askRef.current(`/${cmd}${args.args ? ` ${String(args.args)}` : ""}`, { model: "opus", via: "voice" });
+          return { result: { answer: answer.slice(0, 2000), shown_on_screen: true } };
+        }
         if (name === "ask_expert") {
           const answer = await askRef.current(String(args.question ?? turn.heard), { model: "opus", via: "voice" });
           return { result: { answer: answer.slice(0, 2000), shown_on_screen: true } };

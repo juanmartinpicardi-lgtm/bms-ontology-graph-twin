@@ -52,6 +52,8 @@ def test_the_browser_runs_every_screen_tool():
 
 def test_the_generic_layer_and_domain_tools_are_declared_for_voice():
     names = {t["name"] for t in actions.tool_defs(voice=True)}
+    assert {"ask_expert", "run_command"} <= names  # the slash commands by voice, as typed
+    assert "run_command" not in {t["name"] for t in actions.tool_defs()}  # typed text has the / itself
     assert {"press", "grid", "scroll", "read_screen", "confirm_action", "review", "set_class", "export_output",
             "example_project", "setup_step", "use_document"} <= names
     # every one is a valid Live declaration (no empty enums, only JSON schema types Live takes)
