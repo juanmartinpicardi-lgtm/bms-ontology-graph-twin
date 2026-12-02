@@ -231,7 +231,8 @@ answers with its question, and the voice model asks the person.
   folder. They include questions back ("explode the AHU", "show me the exhaust fan"), writes held for a yes (accept
   items, add a note and cancel it, build and download the point list, start an example building, use the example's
   plans), and things the project does not have, where the agent must say so in one sentence and offer what exists.
-  A download counts only when the file lands in the pass's download folder. Pass rate and latency go to
+  A download counts only when the file lands in the pass's download folder. Going to a page counts by the page it
+  ends on, whether the model called `navigate` or pressed the page's tab. Pass rate and latency go to
   `reports/voice/voice_parity.md`.
 
 ### First run (1 Dec 2026)
@@ -291,7 +292,31 @@ and what changed:
 - **The harness itself**: the browser now saves downloads to a folder (headless Chrome had closed the page on one),
   and a confirmed write that takes long (starting the Troop D example, about 35 s) is waited for up to 90 s.
 
-RESULTS_PLACEHOLDER
+### Results after the fixes (2 Dec 2026, rebased on main at 8735035)
+
+`reports/voice/voice_parity.md` (both passes, one run, $0.22) and `reports/voice/voice_parity_text.md` (the typed
+pass again, $0.11):
+
+| | Did what it should | p50 | p95 | Within 2 s |
+|---|---|---|---|---|
+| Spoken | **42 of 44** (35 of 38 before) | 1.26 s | 1.84 s | 26 of 28 |
+| Typed | **44 of 44** (29 of 38 before) | 0.78 s | 1.87 s | 28 of 29 |
+
+- **Every write waited for its yes**, spoken and typed: accept three review items, build the point list, add a note
+  (then "no": nothing saved), start the Troop D example, use its floor plans. Each went through only on the spoken
+  or typed yes, and the point list PDF landed in the download folder.
+- **The two data cases** answered "there's no point schedule yet…" and "there is no equipment schedules document in
+  this project", wrote nothing, and the same requests then worked on Data tables and the sequences document.
+- **The 2 spoken misses**: "show me the exhaust fan" pressed the four-fan group instead of asking which one (the
+  typed pass asked); and speech recognition heard "VAV 1-2-14" as "VAV 1-4-14", where the agent said there is no
+  such unit, which is the honest answer to what it heard.
+- **The typed pass in the run of both** got 35 of 44: the Live call went silent for 8 turns (from "run a simulation
+  of AHU 2"), then answered them late; the simulation itself took 0.7 s once called. The typed pass alone, right
+  after, got 44 of 44. A stall like this is Live's, not the app's, and a person would see the dock still listening.
+- **Found by the rerun on main**: UX batch 2 trimmed the grid's modules and left out the client-side row model's API,
+  so in a built app voice found no rows to select or accept on Review, Data tables or Point schedule (AG Grid error
+  #200). It is back in `web/src/styles/grid.ts`, and the live test in `tests/test_voice_controls.py` now selects rows
+  on Review and Data tables.
 
 ## Known limits
 

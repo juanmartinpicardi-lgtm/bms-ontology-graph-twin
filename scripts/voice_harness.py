@@ -56,7 +56,7 @@ DOWNLOADS = Path()  # where the browser saves downloads in this pass (set per pa
 # (words, what must happen). "screen": a screen tool that must succeed (and the path to end on); "propose": the
 # proposal kind that must be waiting; "confirm": the last proposal must be confirmed by voice.
 SCRIPT = [
-    ("show me the 3D digital twin", {"screen": "navigate", "path": "/twin"}),
+    ("show me the 3D digital twin", {"screen": "navigate|press", "path": "/twin"}),
     ("go to floor 2", {"screen": "show_floor"}),
     ("explode the AHU", {"screen": "set_view", "target": True}),
     ("X-ray", {"screen": "set_view"}),
@@ -67,8 +67,8 @@ SCRIPT = [
 ]
 # more screen commands, for the latency spread (no edits: they would pile up proposals)
 EXTRA = [
-    ("open the tree", {"screen": "navigate", "path": "/tree"}),
-    ("show me the 3D digital twin", {"screen": "navigate", "path": "/twin"}),
+    ("open the tree", {"screen": "navigate|press", "path": "/tree"}),
+    ("show me the 3D digital twin", {"screen": "navigate|press", "path": "/twin"}),
     ("top view", {"screen": "set_view"}),
     ("explode the AHU", {"screen": "set_view", "target": True}),
     ("turn off X-ray", {"screen": "set_view"}),
@@ -82,28 +82,28 @@ EXTRA = [
 # "decided": the held write was confirmed (yes) or dropped (no); "answer": words only; "none": the thing asked for
 # does not exist in this project: a clear spoken "there isn't one" (with an offer), and nothing written.
 PARITY = [
-    ("open the review page", {"screen": "navigate", "path": "/review"}),
+    ("open the review page", {"screen": "navigate|press", "path": "/review"}),
     ("filter the table on VAV", {"screen": "grid|review"}),
     ("sort it by confidence", {"screen": "grid"}),
     ("select the first three rows", {"screen": "grid|review"}),
     ("accept them", {"screen": "review|press", "waits": True}),
     ("yes, go ahead", {"decided": "yes"}),
-    ("open the point schedule", {"screen": "navigate", "path": "/points"}),
+    ("open the point schedule", {"screen": "navigate|press", "path": "/points"}),
     # Alpha has no point schedule: a clear "there isn't one" with an offer, and nothing written
     ("filter on discharge air temperature", {"none": True}),
-    ("open the data tables", {"screen": "navigate", "path": "/data"}),
+    ("open the data tables", {"screen": "navigate|press", "path": "/data"}),
     ("filter on discharge air temperature", {"screen": "grid"}),
-    ("go to the documents page", {"screen": "navigate", "path": "/documents"}),
+    ("go to the documents page", {"screen": "navigate|press", "path": "/documents"}),
     # Alpha's documents are its sequences and its source data: no equipment schedules
     ("show me the equipment schedules document", {"none": True}),
     ("open the sequences document", {"screen": "open_document|use_document"}),
-    ("go to the deliverables", {"screen": "navigate", "path": "/outputs"}),
+    ("go to the deliverables", {"screen": "navigate|press", "path": "/outputs"}),
     # the point list is Data tables' PDF point list here; nothing is built yet, so the build waits for a yes
     ("download the point list", {"screen": "export_output|press", "waits": True}),
     ("yes, build it", {"decided": "yes"}),
     # the file itself must land: the agent may download it right after the build, in the same turn as the yes
     ("now download the point list", {"downloaded": "point_list"}),
-    ("open the digital twin", {"screen": "navigate", "path": "/twin"}),
+    ("open the digital twin", {"screen": "navigate|press", "path": "/twin"}),
     # the whole building has four AHUs: the agent asks which
     ("explode the AHU", {"ask": True}),
     ("AHU 2", {"screen": "set_view|focus|select"}),
@@ -115,18 +115,18 @@ PARITY = [
     ("show me the exhaust fan", {"ask": True}),
     # opening it by its card (press) is the click path too; what counts is that EF-3 is the one shown
     ("EF 3", {"screen": "select|focus|highlight|navigate|press", "path_has": "EF-3"}),
-    ("open the tree", {"screen": "navigate", "path": "/tree"}),
+    ("open the tree", {"screen": "navigate|press", "path": "/tree"}),
     ("open VAV 1-2-14", {"screen": "navigate|select|focus|press"}),
-    ("go to sequences", {"screen": "navigate", "path": "/sequences"}),
+    ("go to sequences", {"screen": "navigate|press", "path": "/sequences"}),
     ("run a simulation of AHU 2", {"screen": "simulate"}),
     ("pause it", {"screen": "simulate|press"}),
     ("switch to the light theme", {"screen": "set_view|press"}),
     ("back to dark", {"screen": "set_view|press"}),
     ("make the agent panel wider", {"screen": "set_view"}),
-    ("open the notes page", {"screen": "navigate", "path": "/notes"}),
+    ("open the notes page", {"screen": "navigate|press", "path": "/notes"}),
     ("add a note: check the damper actuator on AHU 2", {"screen": "fill_form|press", "waits": True}),
     ("no, cancel that", {"decided": "no"}),
-    ("go to add a building", {"screen": "navigate", "path": "/setup"}),
+    ("go to add a building", {"screen": "navigate|press", "path": "/setup"}),
     ("start the Troop D example", {"screen": "example_project|press", "waits": True}),
     ("yes", {"decided": "yes"}),
     ("go to the floor plans step", {"screen": "setup_step|press"}),
@@ -433,7 +433,7 @@ def main() -> int:
     by_mode = {m: [r["latency_ms"] for r in screen if r["mode"] == m] for m in modes}
     allx = [r["latency_ms"] for r in screen]
     for r in screen:  # the screen part: running the action (a page or a cold 3D viewer loading); the rest is the model
-        r["screen_ms"] = sum(x["ms"] for x in r["tools"] if x["name"] == r["want"]["screen"])
+        r["screen_ms"] = sum(x["ms"] for x in r["tools"] if x["name"] in r["want"]["screen"].split("|"))
         r["model_ms"] = max(r["latency_ms"] - r["screen_ms"], 0)
     model_x = [r["model_ms"] for r in screen]
     warm = [r["latency_ms"] for r in screen if r["screen_ms"] < 1000]
