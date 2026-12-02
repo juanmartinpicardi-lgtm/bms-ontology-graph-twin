@@ -8,7 +8,9 @@ substitutions:
   _SQL: ""             # <project>:us-central1:projectmodel-db
   _RUN_SA: ""          # projectmodel-run@<project>.iam.gserviceaccount.com
   _LIVE_SA: ""         # projectmodel-live@<project>.iam.gserviceaccount.com: voice tokens; empty = the app's own token
-  _IAP_AUDIENCE: ""    # /projects/<number>/locations/us-central1/services/graph-builder
+  _IAP_AUDIENCE: ""    # /projects/<number>/locations/us-central1/services/graph-builder (only with PM_AUTH=iap)
+  _FIREBASE_TENANT: "" # the Identity Platform tenant id infra/setup_firebase.sh prints (projectmodel-…)
+  _FIREBASE_API_KEY: "" # the project's public web API key, which setup_firebase.sh prints
   _RUN_TESTS: "1"
   _TAG: ${SHORT_SHA}   # the image tag: the commit on a push, "first" for the first deploy
 
@@ -24,7 +26,7 @@ steps:
         [ "$_RUN_TESTS" = 1 ] || { echo "tests skipped"; exit 0; }
         pip install -q uv==0.11.8
         uv sync --frozen -q
-        uv run python -m pytest -q tests/test_api.py tests/test_sqlmap.py tests/test_review.py tests/test_projects.py
+        uv run python -m pytest -q tests/test_api.py tests/test_sqlmap.py tests/test_review.py tests/test_projects.py tests/test_auth_firebase.py
 
   # 2. the image (the React app built inside it, see Dockerfile)
   - id: build
@@ -35,7 +37,7 @@ steps:
     name: gcr.io/cloud-builders/docker
     args: ["push", "--all-tags", "${_IMAGE_REPO}/app"]
 
-  # 3. Cloud Run, behind IAP. One instance: guided-setup files live on its disk between saves to the bucket.
+  # 3. Cloud Run, with our own Firebase email + password login (docs/deploy_gcp.md, "Firebase login"); IAP off. One instance: guided-setup files live on its disk between saves to the bucket.
   - id: deploy
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
     entrypoint: gcloud
@@ -47,10 +49,10 @@ steps:
       - --region=${_REGION}
       - --service-account=${_RUN_SA}
       - --add-cloudsql-instances=${_SQL}
-      - --set-secrets=PM_DATABASE_URL=pm-database-url:latest
-      - --set-env-vars=PM_AUTH=iap,PM_BUCKET=${_BUCKET},PM_IAP_AUDIENCE=${_IAP_AUDIENCE},PM_GCP_PROJECT=${PROJECT_ID},PM_LIVE_TOKEN_SA=${_LIVE_SA}
-      - --no-allow-unauthenticated
-      - --iap
+      - --set-secrets=PM_DATABASE_URL=pm-database-url:latest,PM_SESSION_KEY=pm-session-key:latest
+      - --set-env-vars=PM_AUTH=firebase,PM_FIREBASE_TENANT=${_FIREBASE_TENANT},PM_FIREBASE_API_KEY=${_FIREBASE_API_KEY},PM_BUCKET=${_BUCKET},PM_GCP_PROJECT=${PROJECT_ID},PM_LIVE_TOKEN_SA=${_LIVE_SA}
+      - --allow-unauthenticated
+      - --no-iap
       - --cpu=2
       - --memory=4Gi
       - --no-cpu-throttling
