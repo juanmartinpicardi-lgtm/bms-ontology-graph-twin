@@ -96,6 +96,86 @@ gcloud iap web add-iam-policy-binding --resource-type=cloud-run --service=graph-
   --member=user:new.person@yourcompany.com --role=roles/iap.httpsResourceAccessor
 ```
 
+## Firebase login (built, switched off)
+
+The app can use its own email + password login instead of IAP, so colleagues at Honeywell can be invited by email.
+It is in the code and switched off: `infra/cloudbuild.yaml` still deploys with `PM_AUTH=iap`. Decided 2 Dec 2026.
+
+**How it works**
+
+- People are invited by the admin (`juan_martin@buildings.honeywell.com`, shown as "Picardi, Juan-Martin"), on the
+  **Admin** page. Only `@honeywell.com` and `@buildings.honeywell.com` addresses, matched exactly. No sign-up, no
+  Google sign-in, no second step.
+- **No email is ever sent**, by the app or by Firebase. An invite creates the account and shows the admin a
+  set-password link with a Copy button; the admin sends it by hand. With it the invitee chooses a password on
+  Firebase's own page. A link works once and expires after Firebase's default of about an hour. **New password link**
+  on any row makes a fresh one at any time (an expired invite, a forgotten password) and is logged as
+  `password_link_created`.
+- The login screen has no reset email: it says "Forgot your password? Ask the admin for a new link."
+- The server is the lock. Every `/api` route refuses a request without a valid sign-in, and so do the API docs.
+  At sign-in the browser trades Firebase's token for our own cookie: `pm_session`, httpOnly, Secure, SameSite=Lax,
+  signed with `PM_SESSION_KEY`, two hours, renewed while the page is open. Each request also checks the account,
+  at most a minute old. Disabled, removed or signed-out accounts are refused, and **Disable** takes effect on the
+  next request.
+- The admin is decided on the server: the custom claim `admin: true` **and** the admin's address.
+- Each sign-in, page opened, invite, new password link, disable, enable and removal is written by the server to the Firestore collection
+  `accessLogs`. Profiles live in `users/{uid}`. The Admin page reads both, with filters by person, action and date,
+  and a search.
+
+**Where it lives, kept apart from the project's other apps**
+
+| Piece | Where |
+|---|---|
+| Accounts | Identity Platform tenant `projectmodel` (its own users; the project-level users and Google sign-in are untouched) |
+| Access log, profiles | Firestore database `projectmodel` in `us-central1`, rules in `infra/firestore.rules` (deny all; only the admin reads; nobody writes from a browser) |
+| Cookie key | Secret Manager `pm-session-key` |
+| Code | `src/projectmodel/api/auth_firebase.py`, `admin.py`; `web/src/auth/`, `web/src/pages/admin/` |
+
+**1. The one-time setup** (changes the GCP project: run it only with the owner's OK)
+
+```bash
+./infra/setup_firebase.sh            # shows what it would do; changes nothing
+./infra/setup_firebase.sh --apply    # does it; safe to run again
+```
+
+It turns on multi-tenancy, comparing the project-level settings, providers and user count before and after (it stops
+if they changed). It then makes the tenant, the `projectmodel` database with its rules, and the secret. It grants
+`projectmodel-run` Firebase Authentication Admin, Cloud Datastore User on the `projectmodel` database only, and Secret
+Accessor on the key. Last, it makes the admin account with no password, the admin claim and a profile. At the end it
+prints the admin's set-password link (asked for with `returnOobLink`, so no email is sent) and the values for step 2.
+Open the link and choose the password; no one else ever sees it.
+
+**2. The switch-over** (production: run it only with the owner's OK)
+
+In `infra/cloudbuild.yaml`, add `_FIREBASE_TENANT` and `_FIREBASE_API_KEY` to the substitutions (and to the trigger
+`projectmodel-main`), then change the deploy step:
+
+```diff
+-      - --set-secrets=PM_DATABASE_URL=pm-database-url:latest
+-      - --set-env-vars=PM_AUTH=iap,PM_BUCKET=${_BUCKET},...
+-      - --no-allow-unauthenticated
+-      - --iap
++      - --set-secrets=PM_DATABASE_URL=pm-database-url:latest,PM_SESSION_KEY=pm-session-key:latest
++      - --set-env-vars=PM_AUTH=firebase,PM_FIREBASE_TENANT=${_FIREBASE_TENANT},PM_FIREBASE_API_KEY=${_FIREBASE_API_KEY},PM_BUCKET=${_BUCKET},...
++      - --allow-unauthenticated
++      - --no-iap
+```
+
+Push to `main` and watch the build. Then open the app: it shows the login screen. Sign in as the admin, open
+**Admin**, and invite `juan-martin.picardi@honeywell.com` as the first test.
+
+**Going back**: undo that change and push. IAP comes back on the next deploy; the Firebase accounts and the log stay.
+
+**Good to know**
+
+- With IAP off, `/api/health` and the app's page and scripts are public; every `/api` answer and the API docs need a
+  sign-in. The page and scripts hold no data.
+- If sign-in ever fails with `auth/unauthorized-domain`, the app's `run.app` address must be added to the project's
+  authorized domains. That is a project-level setting, so ask first. Email + password doesn't normally need it.
+- Local runs stay on `PM_AUTH=dev`. To try the login locally, run the Firebase Auth emulator
+  (`firebase emulators:start --only auth`), make a tenant in it, and start the API with `PM_AUTH=firebase`,
+  `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`, `PM_AUDIT=memory` and `PM_FIREBASE_TENANT=<tenant id>`.
+
 ## If something goes wrong
 
 - **The app says "Sign in through the company login"**: the request did not come through IAP. Open the app by its Cloud Run address,

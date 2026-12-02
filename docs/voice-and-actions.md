@@ -282,7 +282,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-514 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 70, and 210 more only partly (a button only as the last step of typing a form). By voice now: 502; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+539 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 70, and 210 more only partly (a button only as the last step of typing a form). By voice now: 527; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -292,6 +292,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Add a building: finish | 4 | 0 | 3 | 0 |
 | Add a building: knowledge | 29 | 4 | 12 | 1 |
 | Add a building: steps | 63 | 4 | 48 | 1 |
+| Admin | 20 | 0 | 0 | 0 |
 | Agent dock | 31 | 2 | 0 | 0 |
 | App | 1 | 0 | 1 | 0 |
 | Changes | 13 | 0 | 6 | 1 |
@@ -307,6 +308,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Knowledge model | 7 | 2 | 0 | 0 |
 | Later | 1 | 0 | 0 | 0 |
 | Location | 5 | 2 | 2 | 0 |
+| Login | 3 | 0 | 0 | 0 |
 | Memory and skills | 47 | 4 | 15 | 0 |
 | Niagara | 15 | 0 | 6 | 1 |
 | Niagara Steps34 | 7 | 1 | 2 | 0 |
@@ -324,6 +326,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Search palette | 1 | 0 | 0 | 0 |
 | Sequences | 6 | 0 | 5 | 0 |
 | Settings | 7 | 0 | 0 | 0 |
+| Shell Parts | 2 | 0 | 0 | 0 |
 | Sketches | 34 | 3 | 18 | 3 |
 | Tables (every table page) | 2 | 0 | 1 | 0 |
 | Top bar and rail | 16 | 4 | 3 | 0 |
@@ -459,6 +462,26 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Add a building: steps | row “(computed label)” | `pages/setup/SetupBuilding.tsx:763` | no | setup_step / use_document; or grid open / select rows |
 | Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:848` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
 | Add a building: steps | button “Open the project” | `pages/setup/SetupBuilding.tsx:851` | partly: only after fill_form typed a field | setup_step / use_document; or press “Open the project” |
+| Admin | field “Set-password link” | `pages/admin/Admin.tsx:51` | new | fill_form “Set-password link” |
+| Admin | button “Copy link” | `pages/admin/Admin.tsx:52` | new | press “Copy link” |
+| Admin | field “name@honeywell.com” | `pages/admin/Admin.tsx:80` | new | fill_form “name@honeywell.com” |
+| Admin | field “Last, First (optional)” | `pages/admin/Admin.tsx:84` | new | fill_form “Last, First (optional)” |
+| Admin | button “Invite” | `pages/admin/Admin.tsx:86` | new | press “Invite” |
+| Admin | button “New password link” | `pages/admin/Admin.tsx:124` | new | press “New password link” |
+| Admin | button “Enable” | `pages/admin/Admin.tsx:128` | new | press “Enable” |
+| Admin | button “Disable” | `pages/admin/Admin.tsx:129` | new | press “Disable” |
+| Admin | button “Remove” | `pages/admin/Admin.tsx:130` | new | press “Remove” |
+| Admin | field “(computed label)” | `pages/admin/Admin.tsx:141` | new | fill_form “(computed label)” |
+| Admin | button “Remove for good” | `pages/admin/Admin.tsx:142` | new | press “Remove for good” |
+| Admin | button “Keep” | `pages/admin/Admin.tsx:143` | new | press “Keep” |
+| Admin | choice “Person Everyone” | `pages/admin/Admin.tsx:200` | new | fill_form “Person Everyone” (pick) |
+| Admin | choice “Action Every action” | `pages/admin/Admin.tsx:207` | new | fill_form “Action Every action” (pick) |
+| Admin | field “From” | `pages/admin/Admin.tsx:212` | new | fill_form “From” |
+| Admin | field “To” | `pages/admin/Admin.tsx:213` | new | fill_form “To” |
+| Admin | field “A page, a person, a browser…” | `pages/admin/Admin.tsx:218` | new | fill_form “A page, a person, a browser…” |
+| Admin | button “Clear filters” | `pages/admin/Admin.tsx:221` | new | press “Clear filters” |
+| Admin | tab “People” | `pages/admin/Admin.tsx:265` | new | press “People” |
+| Admin | tab “Access log” | `pages/admin/Admin.tsx:268` | new | press “Access log” |
 | Agent dock | button “(computed label)” | `dock/Answer.tsx:49` | new | press “(computed label)” |
 | Agent dock | link “(computed label)” | `dock/Answer.tsx:60` | new | press “(computed label)” |
 | Agent dock | link “(computed label)” | `dock/Answer.tsx:61` | new | press “(computed label)” |
@@ -490,7 +513,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Agent dock | button “(computed label)” | `dock/Dock.tsx:683` | no | press “(computed label)” |
 | Agent dock | link “Decide them beside the sketch” | `dock/ProposalsPanel.tsx:38` | yes | decide_proposal; or press “Decide them beside the sketch” |
 | Agent dock | option “/” | `dock/SlashMenu.tsx:49` | new | fill_form (pick “/”) |
-| App | button “(computed label)” | `main.tsx:74` | partly: only after fill_form typed a field | press “(computed label)” |
+| App | button “(computed label)” | `main.tsx:76` | partly: only after fill_form typed a field | press “(computed label)” |
 | Changes | button “Revision” | `pages/project/Changes.tsx:117` | partly: only after fill_form typed a field | press “Revision” |
 | Changes | choice “Step” | `pages/project/Changes.tsx:158` | no | fill_form “Step” (pick) |
 | Changes | upload “file picker” | `pages/project/Changes.tsx:164` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
@@ -604,6 +627,9 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Location | field “Your name (recorded with the location; your sign-in name if …” | `pages/project/Location.tsx:93` | yes: fill_form | fill_form “Your name (recorded with the location; your sign-in name if …” |
 | Location | toggle “place” | `pages/project/Location.tsx:102` | no | press “place” (toggle) |
 | Location | button “Use this location” | `pages/project/Location.tsx:107` | partly: only after fill_form typed a field | press “Use this location” |
+| Login | field “name@honeywell.com” | `auth/Login.tsx:50` | new | fill_form “name@honeywell.com” |
+| Login | field “Password” | `auth/Login.tsx:55` | new | fill_form “Password” |
+| Login | button “Sign in” | `auth/Login.tsx:59` | new | press “Sign in” |
 | Memory and skills | other “What “the selection” is on each page” | `memory/Commands.tsx:48` | new | press “What “the selection” is on each page” |
 | Memory and skills | button “/ — c.builtin ? Built in · not editable : <> Runs on c.con” | `memory/Commands.tsx:62` | new | press “/ — c.builtin ? Built in · not editable : <> Runs on c.con” |
 | Memory and skills | button “Edit” | `memory/Commands.tsx:107` | new | press “Edit” |
@@ -776,6 +802,8 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Settings | link “User guide” | `pages/Settings.tsx:81` | new | press “User guide” |
 | Settings | link “How it works” | `pages/Settings.tsx:82` | new | press “How it works” |
 | Settings | link “Agent tour” | `pages/Settings.tsx:83` | new | press “Agent tour” |
+| Shell Parts | link “Admin” | `auth/ShellParts.tsx:18` | new | press “Admin” |
+| Shell Parts | button “Sign out” | `auth/ShellParts.tsx:31` | new | press “Sign out” |
 | Sketches | button “(computed label)” | `pages/project/Sketches.tsx:135` | no | press “(computed label)” |
 | Sketches | button “Upload or photo” | `pages/project/Sketches.tsx:171` | partly: only after fill_form typed a field | press “Upload or photo” |
 | Sketches | button “Draw” | `pages/project/Sketches.tsx:172` | partly: only after fill_form typed a field | press “Draw” |
@@ -812,22 +840,22 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Sketches | button “(computed label)” | `pages/project/Sketches.tsx:563` | no | press “(computed label)” |
 | Tables (every table page) | row “(computed label)” | `pages/shared/Table.tsx:38` | no | grid; or grid open / select rows |
 | Tables (every table page) | button “(computed label)” | `pages/shared/Table.tsx:64` | partly: only after fill_form typed a field | grid; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:61` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:76` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:83` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | button “Theme” | `shell/Shell.tsx:104` | no | navigate; or press “Theme” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:109` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:125` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | link “Settings” | `shell/Shell.tsx:130` | new | navigate; or press “Settings” |
-| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:134` | new | navigate; or press “(computed label)” (toggle) |
-| Top bar and rail | link “User guide” | `shell/Shell.tsx:139` | new | navigate; or press “User guide” |
-| Top bar and rail | link “How it works” | `shell/Shell.tsx:140` | new | navigate; or press “How it works” |
-| Top bar and rail | link “Agent tour” | `shell/Shell.tsx:141` | new | navigate; or press “Agent tour” |
-| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:204` | new | navigate; or press “Skip to the page” |
-| Top bar and rail | button “Menu” | `shell/Shell.tsx:206` | no | navigate; or press “Menu” |
-| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:209` | yes: navigate | navigate; or press “Graph Builder” |
-| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:221` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
-| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:227` | no | navigate; or press “Agent ⌘J” (toggle) |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:62` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:77` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:84` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | button “Theme” | `shell/Shell.tsx:105` | no | navigate; or press “Theme” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:110` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:126` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | link “Settings” | `shell/Shell.tsx:131` | new | navigate; or press “Settings” |
+| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:135` | new | navigate; or press “(computed label)” (toggle) |
+| Top bar and rail | link “User guide” | `shell/Shell.tsx:140` | new | navigate; or press “User guide” |
+| Top bar and rail | link “How it works” | `shell/Shell.tsx:141` | new | navigate; or press “How it works” |
+| Top bar and rail | link “Agent tour” | `shell/Shell.tsx:142` | new | navigate; or press “Agent tour” |
+| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:206` | new | navigate; or press “Skip to the page” |
+| Top bar and rail | button “Menu” | `shell/Shell.tsx:208` | no | navigate; or press “Menu” |
+| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:211` | yes: navigate | navigate; or press “Graph Builder” |
+| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:223` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
+| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:229` | no | navigate; or press “Agent ⌘J” (toggle) |
 | Top bar: cost | button “(computed label)” | `costs/Cost.tsx:65` | partly: only after fill_form typed a field | press “(computed label)” |
 | Top bar: cost | other “not a control: keeps a click inside the cost popover” | `costs/Cost.tsx:72` | no | not a control (keeps a click inside the cost popover) |
 | Top bar: cost | link “Open the Cost tab: every call, against the other buildings” | `costs/Cost.tsx:73` | no | press “Open the Cost tab: every call, against the other buildings” |

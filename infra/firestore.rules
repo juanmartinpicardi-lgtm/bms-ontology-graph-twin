@@ -1,0 +1,35 @@
+rules_version = '2';
+
+// Rules for the Firestore database `projectmodel` only (Graph Builder's access log and profiles). infra/setup_firebase.sh
+// deploys them to that database alone, with __TENANT__ replaced by the Identity Platform tenant's id. The other
+// databases in the project, (default) among them, keep their own rules.
+//
+// The app's server writes with its service account, which these rules don't govern. From a browser: nobody writes,
+// and only the admin reads: the admin claim AND the admin address (on @buildings.honeywell.com), verified, signed in
+// through our tenant. Everything else is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.tenant == '__TENANT__'
+        && request.auth.token.admin == true
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'juan_martin@buildings.honeywell.com'
+        && request.auth.token.email.matches('^[^@]+@buildings[.]honeywell[.]com$');
+    }
+
+    match /accessLogs/{entry} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
