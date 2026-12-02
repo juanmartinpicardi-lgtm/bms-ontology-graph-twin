@@ -27,10 +27,15 @@ export function PageFrame({ title, sub, aside, tabs, label }: {
 }
 
 /** A row of sub-tabs (the setup's steps, a project's pages): the segmented look of the layout reference. */
-export function SubTabs({ children, label, aside }: { children: ReactNode; label: string; aside?: ReactNode }) {
+export function SubTabs({ children, label, aside, after, className }: {
+  children: ReactNode; label: string; aside?: ReactNode; className?: string;
+  /** right after the tabs, on the same row (a project's group pages, ProjectLayout) */
+  after?: ReactNode;
+}) {
   return (
-    <div className="pl-subrow">
+    <div className={`pl-subrow${className ? ` ${className}` : ""}`}>
       <nav className="setup-steps pl-subtabs" aria-label={label}>{children}</nav>
+      {after}
       {aside && <><span className="grow" /><div className="pl-subaside">{aside}</div></>}
     </div>
   );

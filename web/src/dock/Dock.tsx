@@ -3,11 +3,9 @@
 // D4: the agent drives the screen (a receipt with Undo per action, actions.ts), proposes edits (a Confirm card each,
 // waiting in Review), and talks: push-to-talk or a hands-free call with Gemini Live (live.ts), reasoning handed to
 // Claude Opus 5.5 (ask_expert). A spoken "yes" confirms a proposal and shows in the transcript.
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { ArrowUp, Check, ChevronRight, History, Mic, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
 import { get, send, stream } from "../api/client";
 import type { CommandChoice, CommandRun, ProposalCard, Turn } from "../api/types";
@@ -44,55 +42,12 @@ export function unitNamed(heard: string): string {
 
 type Status = { ready: boolean; line: string; why: string; models: { key: string; label: string; note: string }[]; routes?: { key: string; label: string }[] };
 
-const CITE = /\[\[([^\]]+)\]\](?:\s*\*(verified|agreed|stated|accepted|likely|unsure)\*)?/g;
-const TRUST: Record<string, string> = { verified: "good", agreed: "good", stated: "violet", accepted: "accent", likely: "accent", unsure: "warn" };
-
-function citeLabel(id: string) {
-  const bare = id.replace(/^(eq|pt|loc|ctl|net|src|seq|issue|check|rel|m|skill):/, "");
-  const last = bare.split("/").pop() ?? bare;
-  return last.length > 42 ? last.slice(0, 40) + "…" : last;
+// The answer's Markdown (react-markdown and remark, about 350 KB) loads with the first answer, not with the app
+// (ux-review S3). Until it is in, the text shows as it is.
+const Answer = lazy(() => import("./Answer"));
+function AnswerOrText(props: ComponentProps<typeof Answer>) {
+  return <Suspense fallback={<div className="md" style={{ whiteSpace: "pre-wrap" }}>{props.text}</div>}><Answer {...props} /></Suspense>;
 }
-
-/** [[id]] *trust* → a link the Markdown renderer turns into a citation chip. */
-function withCites(text: string) {
-  return text.replace(CITE, (_, id: string, trust?: string) => `[${citeLabel(id)}](#cite:${encodeURIComponent(id)}${trust ? `:${trust}` : ""})`);
-}
-
-const Answer = memo(function Answer({ text, bad, onCite, onLink }: { text: string; bad?: string[]; onCite: (id: string) => void; onLink?: (to: string) => void }) {
-  const md = useMemo(() => withCites(text), [text]);
-  return (
-    <div className="md">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        urlTransform={(u) => u}
-        components={{
-          a: ({ href, children }) => {
-            if (href?.startsWith("#cite:")) {
-              const [, enc, trust] = href.match(/^#cite:([^:]+)(?::(\w+))?$/) ?? [];
-              const id = decodeURIComponent(enc ?? "");
-              const struck = bad?.includes(id);
-              return (
-                <button
-                  className={`cite ${TRUST[trust ?? ""] ?? ""}${struck ? " struck" : ""}`}
-                  title={`${id}${trust ? ` · ${trust}` : ""}${struck ? " · not in any tool result" : ""} · ${/^(src|seq|issue|rel):/.test(id) ? "open where it was read" : "show it"}`}
-                  onClick={() => onCite(id)}
-                >
-                  {children}
-                  {trust && <i>{trust}</i>}
-                </button>
-              );
-            }
-            // a link inside the app (a slash command's "Open the review for AHU-2"): open it here, no new tab
-            if (href?.startsWith("/") && onLink) return <a href={href} onClick={(e) => { e.preventDefault(); onLink(href); }}>{children}</a>;
-            return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
-          },
-        }}
-      >
-        {md}
-      </ReactMarkdown>
-    </div>
-  );
-});
 
 function Steps({ steps, live }: { steps: NonNullable<Turn["steps"]>; live: boolean }) {
   const [open, setOpen] = useState(live);
@@ -436,7 +391,7 @@ export function Dock({ project }: { project: string | null }) {
           </div>
         )}
         <button className={`dock-fab${voice ? " live" : ""}`} onClick={() => setDockOpen(true)} title="Ask the agent about this building (⌘J)" aria-label="Open the agent">
-          {voice ? <VoiceBars size={22} live /> : <AiAvatar size={52} on={status?.ready ?? true} busy={busy} dot={false} />}
+          {voice ? <VoiceBars size={22} live /> : <AiAvatar size={44} on={status?.ready ?? true} busy={busy} dot={false} />}
         </button>
       </>
     );
@@ -488,7 +443,7 @@ export function Dock({ project }: { project: string | null }) {
           <div key={i} className="turn agent">
             {t.command && typeof t.command === "object" && <CommandHead c={t.command} />}
             <Steps steps={t.steps ?? []} live={!!t.streaming && !t.text} />
-            {t.text ? <Answer text={t.text + (t.streaming ? " ▍" : "")} bad={t.bad_cites} onCite={(id) => cite((t as any)._m ?? t, id)} onLink={(to) => nav(to)} /> : t.streaming && !(t.steps ?? []).length ? <div className="thinking"><Spinner size={14} /> Thinking…</div> : null}
+            {t.text ? <AnswerOrText text={t.text + (t.streaming ? " ▍" : "")} bad={t.bad_cites} onCite={(id) => cite((t as any)._m ?? t, id)} onLink={(to) => nav(to)} /> : t.streaming && !(t.steps ?? []).length ? <div className="thinking"><Spinner size={14} /> Thinking…</div> : null}
             {!t.streaming && (t.choices ?? []).length > 0 && typeof t.command === "object" && (
               <Choices cmd={t.command} choices={t.choices!} disabled={busy} onRun={(q) => ask(q)} />
             )}

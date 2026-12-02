@@ -10,7 +10,7 @@ export default defineConfig({
   server: { port: 5173, proxy: { "/api": { target: api, changeOrigin: true }, "/fonts": { target: api } } },
   build: {
     outDir: "dist",
-    sourcemap: true,
+    sourcemap: "hidden", // maps for debugging, not linked from the scripts the browser loads (ux-review S3)
     chunkSizeWarningLimit: 1500,
     // No manual chunks: the data grid comes in with the review page (a lazy import in main.tsx), not before.
   },

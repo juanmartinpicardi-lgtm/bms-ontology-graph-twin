@@ -33,6 +33,8 @@ export interface Project {
   inputs?: string[];
   /** The guided setup it was published from, while that setup is kept: open it to read more and publish again. */
   setup?: { slug: string; name: string; revision: number | null; published_at: number | null } | null;
+  /** The pages that can't work on this building, each with why in plain words (ux-review F3). */
+  limits?: Record<string, string>;
 }
 
 export interface TreeItem {

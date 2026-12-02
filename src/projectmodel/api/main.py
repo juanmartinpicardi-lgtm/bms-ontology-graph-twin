@@ -94,6 +94,18 @@ def _seed(app: FastAPI) -> None:
         app.state.version += 1
 
 
+def _warm() -> None:
+    """Load what the first visit to a tab used to wait for (ux-review S5): the knowledge model (Brick parsed once,
+    about 3 s) and the I/O plan's rules. In the background, so the server answers at once."""
+    try:
+        from ..iolist.kb import default_kb
+        from ..knowledge_model import shared_knowledge_model
+        shared_knowledge_model()
+        default_kb()
+    except Exception:  # noqa: BLE001 - only a warm-up: the request that needs it loads it and reports the error
+        log.exception("warming the knowledge model failed")
+
+
 def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -> FastAPI:
     backend.SQLITE_ANY_THREAD = True  # see backend.py: a request's store may move between worker threads
     @asynccontextmanager
@@ -105,6 +117,7 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
             app.state.seed_error = f"Cloud Storage: {e}"
         if seed:
             threading.Thread(target=_seed, args=(app,), daemon=True).start()
+            threading.Thread(target=_warm, daemon=True).start()
         yield
 
     app = FastAPI(title="Graph Builder API", version="0.1", lifespan=lifespan,

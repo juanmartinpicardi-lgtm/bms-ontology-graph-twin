@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { AgGridReact } from "ag-grid-react";
-import { AllCommunityModule, ModuleRegistry, type ColDef } from "ag-grid-community";
+import { type ColDef } from "ag-grid-community";
 import { Download, Search } from "lucide-react";
 import { enc, get, pp } from "../../api/client";
 import { gridTheme } from "../../styles/grid";
@@ -17,7 +17,6 @@ import { hasDoc, useSource } from "../../viewers/Source";
 import { shortPath } from "./Prov";
 import { Page } from "../../shell/PageLayout";
 
-ModuleRegistry.registerModules([AllCommunityModule]);
 
 type Row = Record<string, string | number | null>;
 type Table = { name: string; columns: string[]; rows: Row[] };

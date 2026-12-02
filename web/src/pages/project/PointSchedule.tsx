@@ -5,7 +5,7 @@
 import { Fragment, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AgGridReact } from "ag-grid-react";
-import { AllCommunityModule, ModuleRegistry, type CellValueChangedEvent, type ColDef, type GridApi } from "ag-grid-community";
+import { type CellValueChangedEvent, type ColDef, type GridApi } from "ag-grid-community";
 import { gridTheme } from "../../styles/grid";
 import { registerGrid } from "../../dock/screen";
 import { Check, CheckCheck, Download, Plus, RefreshCw, Search, Sparkles, Trash2 } from "lucide-react";
@@ -16,10 +16,10 @@ import { SaveAsRule } from "../../memory/SaveAsRule";
 import { UsedRules } from "../../memory/UsedRules";
 import { useApp, usePublishScreen } from "../../state";
 import { Confidence, Empty, ErrorNote, Loading, Method, Popover, Spinner } from "../../ui";
-import { useProjectId } from "./ProjectLayout";
+import { useProject, useProjectId } from "./ProjectLayout";
+import { NotHere } from "./NotHere";
 import { Page } from "../../shell/PageLayout";
 
-ModuleRegistry.registerModules([AllCommunityModule]);
 
 const SOURCE_WORDS: Record<string, string> = {
   template: "Template", sequence: "Sequence", diagram: "Controls diagram", library: "Equipment library", model: "Model",
@@ -29,6 +29,7 @@ const ALL = "__all__";
 
 export function PointSchedule() {
   const project = useProjectId();
+  const { data: proj } = useProject();
   const qc = useQueryClient();
   const { toast } = useApp();
   const base = `${pp(project)}/iolist`;
@@ -113,6 +114,7 @@ export function PointSchedule() {
 
   if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data) return <Loading what="Opening the point schedule" />;
+  if (!doc && proj?.limits?.points) return <Page><NotHere icon={<Sparkles size={28} />} page="points" why={proj.limits.points} /></Page>;
   if (!doc) {
     return (
       <Page>

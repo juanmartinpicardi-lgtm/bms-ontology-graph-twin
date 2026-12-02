@@ -99,8 +99,8 @@ def _cond_problems(c, where: str, km) -> list[str]:
 def load(km=None, controllers: dict | None = None) -> KB:
     """Read and check both files. `km`: the knowledge model to check classes against (loaded when None)."""
     if km is None:
-        from ..knowledge_model import load_knowledge_model
-        km = load_knowledge_model()
+        from ..knowledge_model import shared_knowledge_model
+        km = shared_knowledge_model()
     if controllers is None:
         from ..equipment_library.controllers import load_controllers
         controllers = load_controllers(km=km)

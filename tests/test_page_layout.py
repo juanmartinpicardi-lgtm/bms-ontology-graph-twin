@@ -18,7 +18,7 @@ def _route_modules() -> list[Path]:
     for names, path in re.findall(r'import \{([^}]+)\} from "\./([^"]+)"', main):
         if any(n.strip() in used for n in names.split(",")) and path.startswith(("pages/", "memory/")):
             files.add(WEB / f"{path}.tsx")
-    for name, path in re.findall(r'const (\w+) = lazy\(\(\) => import\("\./([^"]+)"\)', main):
+    for name, path in re.findall(r'const (\w+) = (?:lazy|page)\(\(\) => import\("\./([^"]+)"\)', main):
         if name in used:
             files.add(WEB / f"{path}.tsx")
     return sorted(files)

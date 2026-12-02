@@ -60,6 +60,11 @@ def key_site(project: str) -> str | None:
     return ex if ex in TEST_PACKAGES else None
 
 
+def reads_documents(project: str) -> bool:
+    """Has this project documents to read a point schedule from: a guided setup, or a test package."""
+    return _intake(project) is not None or site_of(project) in TEST_PACKAGES
+
+
 def inputs_for(project: str, mode: str = "estimate"):
     from .inputs import from_intake, from_package
     it = _intake(project)

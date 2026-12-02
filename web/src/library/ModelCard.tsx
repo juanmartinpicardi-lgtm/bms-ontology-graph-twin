@@ -53,7 +53,8 @@ function EntryDetails({ e }: { e: LibraryEntryCard }) {
 /** The card. `compact`: one line with the details folded away (the Equipments page). */
 export function ModelCardView({ project, node, compact }: { project: string; node: string; compact?: boolean }) {
   const { data } = useModelCard(project, node);
-  if (!data) return null;
+  // compact (above a 3D view): hold the line's place while the card comes, so the view doesn't jump down (ux-review S12)
+  if (!data) return compact ? <div style={{ height: 34 }} aria-hidden /> : null;
   const c = data.card;
   if (!c) return compact ? null : <div className="xs mute">{data.why}</div>;
   const head = (

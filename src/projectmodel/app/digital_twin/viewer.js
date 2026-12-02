@@ -171,6 +171,25 @@ export function createViewer(host, cb) {
     cb.onHover?.(h?.id || (h?.room ? "room:" + h.floor + ":" + h.room : h?.floor ? "floor:" + h.floor : null), { left: ev.clientX, top: ev.clientY });
   }); });
   el.addEventListener("pointerleave", () => { V.hover = null; hoverPass.selectedObjects = []; cb.onHover?.(null); });
+  // The wheel scrolls the page until the view is clicked, or zooms while ⌘ or Ctrl is held (a trackpad pinch sends
+  // Ctrl). It zoomed at once before, and the page could not scroll past the view (ux-review F16). Leaving the view
+  // gives the wheel back to the page.
+  let engaged = false;
+  controls.enableZoom = false;
+  el.addEventListener("pointerdown", () => { engaged = true; controls.enableZoom = true; });
+  host.addEventListener("pointerleave", () => { engaged = false; controls.enableZoom = false; });
+  const hint = document.createElement("div");
+  hint.textContent = "Click the view to zoom with the wheel, or hold ⌘ or Ctrl";
+  Object.assign(hint.style, { position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", padding: "6px 10px",
+    borderRadius: "4px", background: "var(--glass)", border: "1px solid var(--glass-line)", color: "var(--text)", font: "inherit",
+    fontSize: "12px", pointerEvents: "none", opacity: 0, transition: "opacity .2s", zIndex: 5 });
+  host.appendChild(hint);
+  let hintOff = 0;
+  host.addEventListener("wheel", ev => {  // capture: runs before the controls' own listener
+    controls.enableZoom = engaged || ev.ctrlKey || ev.metaKey;
+    if (controls.enableZoom) return;
+    hint.style.opacity = 1; clearTimeout(hintOff); hintOff = setTimeout(() => { hint.style.opacity = 0; }, 1400);
+  }, { capture: true, passive: true });
   function hoverObjects(h) {
     if (h.id) { const z = B.zones.get(h.id); return z ? [z.floorMesh, z.vav] : [B.equip.get(h.id).group]; }
     const fl = B.floors.get(h.floor); const objs = []; fl.group.traverse(o => { if (o.userData.facade || o.userData.layer === "slab") objs.push(o); });
@@ -390,7 +409,9 @@ export function createViewer(host, cb) {
   applyEnvironment(); applySeason(); layout(); paint();
   for (const fl of B.floors.values()) fl.group.position.y = fl.ty;
   V.camGoal = null; flyTo(null); camera.position.copy(V.camGoal.p); controls.target.copy(V.camGoal.t); V.camGoal = null;
-  frame();
+  // Compile the scene's shaders off the main thread before the first frame: compiling them inside it froze the page
+  // for about a third of a second on every visit (ux-review S4). Where the browser can't, the first frame compiles.
+  renderer.compileAsync(scene, camera).catch(() => {}).finally(() => frame());
 
   return {
     set(opts) {
