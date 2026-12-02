@@ -118,7 +118,14 @@ def _answer_key(it: Intake) -> str | None:
 
 @router.get("")
 def index() -> dict:
-    return {"buildings": list_intakes(), "examples": [_example_json(e) for e in examples.EXAMPLES.values()],
+    """The buildings in progress, each with how far it got (so look-alike copies of an example can be told apart and
+    the example's card can offer to continue instead of starting another copy: ux-review F4)."""
+    doc_ids = [s.id for s in DOC_STEPS]
+    buildings = []
+    for b in list_intakes():
+        read = set(b.pop("read"))
+        buildings.append({**b, "steps_read": sum(1 for s in doc_ids if s in read), "steps_total": len(doc_ids)})
+    return {"buildings": buildings, "examples": [_example_json(e) for e in examples.EXAMPLES.values()],
             "steps": [_step_json(s) for s in steps.STEPS]}
 
 

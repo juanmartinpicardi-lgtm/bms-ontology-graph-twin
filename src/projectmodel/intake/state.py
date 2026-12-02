@@ -47,7 +47,9 @@ def list_intakes() -> list[dict]:
     for f in sorted(INTAKE_DIR.glob("*/state.json")):
         s = json.loads(f.read_text())
         out.append({"slug": f.parent.name, "name": s["name"], "updated": s.get("updated", 0),
-                    "created": s.get("created", 0)})
+                    "created": s.get("created", 0), "example": s.get("example"),
+                    "read": sorted(s.get("facts", {})), "located": bool(s.get("location")),
+                    "published": (s.get("published") or {}).get("project")})
     return sorted(out, key=lambda s: -s["updated"])
 
 

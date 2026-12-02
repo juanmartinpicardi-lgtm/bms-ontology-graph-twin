@@ -9,6 +9,7 @@ import { useProjects } from "../shell/Shell";
 import { usePublishScreen } from "../state";
 import { Empty, ErrorNote, fmtWhen } from "../ui";
 import { Page } from "../shell/PageLayout";
+import { progress, type InProgress } from "./setup/progress";
 
 function ProjectCard({ p, cost }: { p: Project; cost?: BuildingCost }) {
   const n = p.numbers;
@@ -56,7 +57,7 @@ const ZERO = (b: string): BuildingCost => ({ building: b, calls: 0, failed: 0, c
 export function Projects() {
   usePublishScreen({ page: "projects", title: "All projects" });
   const { data, error, isLoading } = useProjects();
-  const { data: setup } = useQuery({ queryKey: ["setup"], queryFn: () => get<{ buildings: { slug: string; name: string; updated: number }[] }>("/api/setup") });
+  const { data: setup } = useQuery({ queryKey: ["setup"], queryFn: () => get<{ buildings: InProgress[] }>("/api/setup") });
   const { data: costs } = useAllCosts(); // D1: model cost per building, from the call log
   const nav = useNavigate();
   const projectSites = new Set((data?.all ?? []).map((p) => p.split("/")[0]));
@@ -79,7 +80,10 @@ export function Projects() {
             {inProgress.map((b, i) => (
               <Link key={b.slug} to={`/setup/${b.slug}`} className="row" style={{ padding: "12px 16px", color: "inherit", borderTop: i ? "1px solid var(--line)" : 0 }}>
                 <Building2 size={16} className="mute" />
-                <span className="grow">{b.name}</span>
+                <span className="grow">{b.name}
+                  {inProgress.filter((x) => x.name === b.name).length > 1 && <span className="xs mute"> · started {fmtWhen(b.created)}</span>}
+                </span>
+                <span className="mute small">{progress(b)}</span>
                 <CostButton c={costs?.buildings[b.slug] ?? ZERO(b.slug)} />
                 <span className="mute small">{fmtWhen(b.updated)}</span>
                 <span className="small" style={{ color: "var(--accent)" }}>Continue <ArrowRight size={13} /></span>
