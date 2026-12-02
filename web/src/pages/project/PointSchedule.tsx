@@ -268,7 +268,7 @@ function Side({ data, busy, onBand, onProfile, onContractor, onRebuild, base }: 
                 <td>{b.band.replace(" (auto-accepted)", "")}</td>
                 <td align="right" className="num">{b.rows}</td>
                 <td align="right" className="num">{b.confirmed_by_person}</td>
-                <td align="right" className="num" title={b.here_pct != null ? `This project, against its answer key: ${b.here_pct}%` : "measured on the dev set"}>{(b.measured_pct ?? b.here_pct) != null ? `${b.measured_pct ?? b.here_pct}%` : "–"}</td>
+                <td align="right" className="num" title={b.here_pct != null ? `This project, against its checked answers: ${b.here_pct}%` : "measured on the dev set"}>{(b.measured_pct ?? b.here_pct) != null ? `${b.measured_pct ?? b.here_pct}%` : "–"}</td>
                 <td align="right">{b.proposed > 0 && <button className="btn sm ghost" disabled={busy} title={`Accept the ${b.proposed} proposed rows of this band`} onClick={() => onBand(b.band)}><CheckCheck size={13} /> {b.proposed}</button>}</td>
               </tr>
             ))}

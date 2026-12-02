@@ -11,7 +11,7 @@ An agent should not read SQLite or guess node ids. It calls:
   read_sequence  the sequence sections that apply to a unit, and the control relations published from them
   run_check      SHACL rules (W2), missing template points, unbound or loose points, a class that does not fit the
                  point's input or output, and sources that disagree (W3)
-  show_graphic   the unit's graphic: its 3D model with the binding QA (graphics.graphic_ref), else Equipments
+  show_graphic   the unit's graphic: its 3D model with the binding QA (graphics.graphic_ref), else Equipment
   diagnose       "does it run as designed?": the rules gather the evidence step by step (sequence, loops, interlocks,
                  setpoints against the BMS and the schedule, checks, gaps) and say "unknown" where the graph has no data
 

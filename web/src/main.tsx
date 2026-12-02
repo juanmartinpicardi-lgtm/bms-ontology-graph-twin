@@ -38,6 +38,7 @@ import { Tribal } from "./pages/shared/Tribal";
 import { EquipmentLibrary } from "./pages/shared/EquipmentLibrary";
 import { ProjectTribal } from "./pages/project/ProjectTribal";
 import { Page } from "./shell/PageLayout";
+import { NotFound } from "./pages/NotFound";
 
 // The data grid is large: it loads with the review page, not before.
 const Review = lazy(() => import("./pages/project/Review").then((m) => ({ default: m.Review })));
@@ -120,9 +121,10 @@ const router = createBrowserRouter([
           { path: "memory", element: <ProjectMemory /> },
           { path: "project-tribal", element: <ProjectTribal /> },
           { path: "later/:page", element: <Later /> },
+          { path: "*", element: <NotFound /> },
         ],
       },
-      { path: "*", element: <Navigate to="/projects" replace /> },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);

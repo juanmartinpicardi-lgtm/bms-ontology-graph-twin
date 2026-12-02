@@ -29,7 +29,7 @@ export interface Project {
   mapped_at: string | null;
   human: number;
   numbers: Numbers;
-  completeness?: { key: string; title: string; icon: string; share: number; sub: string; tone: string }[];
+  completeness?: { key: string; title: string; icon: string; share: number; sub: string; tone: string; measured?: boolean }[];
   inputs?: string[];
   /** The guided setup it was published from, while that setup is kept: open it to read more and publish again. */
   setup?: { slug: string; name: string; revision: number | null; published_at: number | null } | null;

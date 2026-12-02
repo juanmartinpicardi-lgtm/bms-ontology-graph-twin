@@ -90,9 +90,12 @@ export function Twin() {
           {p.completeness.map((c) => (
             <div key={c.key} className="card" style={{ padding: "10px 12px" }} title={c.sub}>
               <div className="small mute ellipsis">{c.title}</div>
-              <div style={{ fontSize: 20, fontWeight: 400, color: TONE[c.tone] }} className="num">{Math.round(c.share * 100)}%</div>
+              {/* "—" in grey when there is nothing to count: a red 0% read as a failure on the demo (ux-review C9) */}
+              <div style={{ fontSize: 20, fontWeight: 400, color: c.measured === false ? "var(--faint)" : TONE[c.tone] }} className="num">
+                {c.measured === false ? "—" : `${Math.round(c.share * 100)}%`}
+              </div>
               <div className="xs mute ellipsis">{c.sub}</div>
-              <div className="meter" style={{ marginTop: 7 }}><i style={{ width: `${c.share * 100}%`, background: TONE[c.tone] }} /></div>
+              <div className="meter" style={{ marginTop: 7 }}><i style={{ width: c.measured === false ? 0 : `${c.share * 100}%`, background: TONE[c.tone] }} /></div>
             </div>
           ))}
         </div>

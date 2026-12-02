@@ -103,7 +103,7 @@ export function Outputs() {
         <div className="kpi"><b>{c.fresh}</b><span>up to date</span></div>
         <div className="kpi"><b style={{ color: c.stale ? "var(--warn)" : undefined }}>{c.stale}</b><span>stale after a change</span></div>
         <div className="kpi"><b>{unbuilt}</b><span>not built</span></div>
-        <div className="kpi"><b>{c.planned}</b><span>coming (D3, D8)</span></div>
+        <div className="kpi"><b>{c.planned}</b><span>still to come</span></div>
         <div className="kpi"><b>{data.revision}</b><span>graph revision</span></div>
       </div>
 
@@ -157,7 +157,7 @@ function Card({ o, base, project, busy, disabled, onBuild }: {
         {o.status === "planned" ? <PackageOpen size={18} className="mute" /> : <FileOutput size={18} className="mute" />}
         <div className="grow">
           <b>{o.title}</b>
-          <div className="xs mute">{o.package} · {o.formats.map((f) => f.toUpperCase()).join(", ")}</div>
+          <div className="xs mute">{o.formats.map((f) => f.toUpperCase()).join(", ")}</div>
         </div>
         <span className={`badge ${tone}`}>{busy ? "Building…" : label}</span>
       </div>

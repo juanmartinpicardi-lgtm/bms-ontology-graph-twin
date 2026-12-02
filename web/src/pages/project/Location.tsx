@@ -117,7 +117,7 @@ export function Location() {
       <section className="card" style={{ display: "flex", flexDirection: "column", minHeight: 560 }}>
         <div className="card-head"><h3>Map</h3>{shown && <span className="badge warn">Preview of the selected result, not saved</span>}<span className="mute small">{map ? (map.kind === "google" ? "Google Maps" : "OpenStreetMap") : ""}</span></div>
         {mapUrl ? (
-          <iframe key={mapUrl} src={mapUrl} title="Map" style={{ flex: 1, border: 0, width: "100%", minHeight: 520 }} />
+          <iframe key={mapUrl} src={mapUrl} title="Map" className={map?.kind === "google" ? undefined : "map-frame"} style={{ flex: 1, border: 0, width: "100%", minHeight: 520 }} />
         ) : (
           <div className="empty"><MapPin size={28} /><span>The map appears once the building is found.</span></div>
         )}

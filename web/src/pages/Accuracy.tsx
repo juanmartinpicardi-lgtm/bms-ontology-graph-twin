@@ -143,7 +143,7 @@ export function Accuracy() {
   const toggle = (t: string) => setTypes((was) => { const n = new Set(was); if (n.has(t)) n.delete(t); else n.add(t); return n; });
   const jobs = (show === "below" ? below : data.jobs).filter((j) => !types.size || types.has(typeOf(j)));
   return (
-    <Page className="fade-in" intro={<>Per AI job: what the machine gets right on its own against the dev sets' answer keys (floor {data.floor_pct}%, aim
+    <Page className="fade-in" intro={<>Per AI job: what the machine gets right on its own against the checked answers of the practice buildings (floor {data.floor_pct}%, aim
             100%), and the auto-accept band, the facts confirmed with no person (target {data.auto_target_pct}% right).
             Everything else goes to a person, so nothing unconfirmed ships unmarked.</>}>
       <div className="card pad" style={{ marginBottom: 16 }}>

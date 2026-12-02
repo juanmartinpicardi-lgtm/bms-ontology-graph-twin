@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, ChevronRight, Pencil, RotateCcw, Slash, X } from "lucide-react";
 import { get, send } from "../api/client";
 import { useApp } from "../state";
-import { ErrorNote, Loading, fmtWhen } from "../ui";
+import { ErrorNote, Loading, codeWords, fmtWhen } from "../ui";
 
 type Cmd = {
   name: string; description: string; usage: string; version: number; builtin: boolean; editable: boolean;
@@ -180,7 +180,7 @@ function EditForm({ d, listing, onDone }: { d: Detail; listing: Listing; onDone:
         <div className="row wrap" style={{ gap: 12 }}>
           {listing.skills.map((s) => (
             <label key={s.name} className="row" style={{ gap: 5 }} title={s.description}>
-              <input type="checkbox" checked={skills.includes(s.name)} onChange={() => toggle(skills, setSkills, s.name)} /> {s.name}
+              <input type="checkbox" checked={skills.includes(s.name)} onChange={() => toggle(skills, setSkills, s.name)} /> {codeWords(s.name)}
             </label>
           ))}
         </div>

@@ -20,6 +20,7 @@ import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import "../../memory/memory.css";
 import { Page } from "../../shell/PageLayout";
+import { sourceText } from "./Prov";
 
 /** A document place from a file and a reference ("M-102 page 2", "row 12"), as the agent cites it. */
 const citeOf = (file: string, ref?: string | null) => {
@@ -99,7 +100,7 @@ export function Review() {
     { headerName: "How", field: "method", width: 100, cellRenderer: (p: { value: string }) => <Method m={p.value} /> },
     { headerName: "Agree", width: 80, valueGetter: (p) => p.data?.agree.length ?? 0, cellRenderer: (p: { value: number }) => p.value > 1 ? <span className="badge good">{p.value} docs</span> : <span className="mute">–</span> },
     {
-      headerName: "Source", flex: 1, minWidth: 180, valueGetter: (p) => `${p.data?.source_file ?? ""}${p.data?.source_ref ? " · " + p.data.source_ref : ""}`, cellClass: "mute",
+      headerName: "Source", flex: 1, minWidth: 180, valueGetter: (p) => sourceText(p.data?.source_file, p.data?.source_ref), cellClass: "mute",
       // the proposal's own place, and each disagreeing document's, open beside the queue at their page
       cellRenderer: (p: { data: QueueItem; value: string }) => {
         if (!p.data || !hasDoc(p.data.source_file)) return <>{p.value}</>;

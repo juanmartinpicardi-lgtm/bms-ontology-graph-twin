@@ -34,6 +34,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -53,6 +54,26 @@ ROOT = Path(__file__).resolve().parents[3]
 WEB = ROOT / "web/dist"
 FONTS = ROOT / "src/projectmodel/app/static/fonts"
 log = logging.getLogger("projectmodel.api")
+
+# How long a browser keeps a file without asking again (ux-review S2). The app's scripts and styles carry a hash in
+# their name, so a new build has new names: keep them a year. The fonts keep their name: a month. "private": the app
+# sits behind a sign-in, so only the person's own browser keeps them, never a shared cache.
+IMMUTABLE = "private, max-age=31536000, immutable"
+FONT_CACHE = "private, max-age=2592000"
+
+
+class CachedFiles(StaticFiles):
+    """Static files with a Cache-Control header, so a repeat visit opens from the browser's cache."""
+
+    def __init__(self, *a, cache: str, **kw):
+        super().__init__(*a, **kw)
+        self.cache = cache
+
+    async def get_response(self, path, scope):
+        r = await super().get_response(path, scope)
+        if r.status_code in (200, 304):
+            r.headers["Cache-Control"] = self.cache
+        return r
 
 
 def _seed(app: FastAPI) -> None:
@@ -95,6 +116,9 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
     app.state.seed_error = None
     app.state.restored = 0
     app.state.started = time.time()
+    # Compress every answer bigger than 1 KB: the main script goes from 988 to 291 KB, the review data from 558 to
+    # 16 KB (ux-review S1). Server-sent events (the agent, long jobs) are left alone by the middleware itself.
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
 
     @app.get("/api/health", tags=["system"])
     def health(request: Request) -> dict:
@@ -120,9 +144,9 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
         return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)
 
     if FONTS.is_dir():  # the app's typeface, shared with the Streamlit app and the viewers
-        app.mount("/fonts", StaticFiles(directory=FONTS), name="fonts")
+        app.mount("/fonts", CachedFiles(directory=FONTS, cache=FONT_CACHE), name="fonts")
     if serve_web and WEB.is_dir():
-        app.mount("/assets", StaticFiles(directory=WEB / "assets"), name="assets")
+        app.mount("/assets", CachedFiles(directory=WEB / "assets", cache=IMMUTABLE), name="assets")
 
         @app.get("/{path:path}", include_in_schema=False)
         def spa(path: str, user: User = Depends(current_user)):

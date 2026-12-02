@@ -13,6 +13,7 @@ import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, Spinner, fmtWhen } from "../../ui";
 import { useProjectId } from "./ProjectLayout";
 import { Page } from "../../shell/PageLayout";
+import { sourceText } from "./Prov";
 
 const AREAS: [ImpactArea, string, string][] = [
   ["points", "Point schedule rows", "points"],
@@ -302,7 +303,7 @@ function Item({ i, busy, onDecide }: { i: ChangeItem; busy: boolean; onDecide: (
         </table>
       )}
       {(i.source_file || i.source_ref) && (
-        <div className="xs mute">Source: {i.source_file}{i.source_ref ? `, ${i.source_ref}` : ""}</div>
+        <div className="xs mute">Source: {sourceText(i.source_file, i.source_ref)}</div>
       )}
     </div>
   );

@@ -20,6 +20,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from ..wording import plural
 from . import pdfdoc, tags
 
 TRUNK = re.compile(r"^(FC-\d+)\s+-\s+(.*)$")
@@ -104,7 +105,7 @@ def read(paths: list[tuple[Path, str]], equipment: list[dict], placements: list[
                     unread.append({"text": t, "src": src | {"bbox": l.bbox}})
             got = [a - b for a, b in zip((len(riser), len(points), len(typicals), len(rooms), len(rfis)), n_before)]
             if any(got):
-                parts = [f"{n} {w}" for n, w in zip(got, ["devices", "points", "typical points", "room rows", "RFIs"]) if n]
+                parts = [plural(n, w) for n, w in zip(got, ["device", "point", "typical point", "room row", "RFI"]) if n]
                 log(f"Page {page + 1} · {src['sheet']}: {', '.join(parts)}")
     facts = _devices(riser, equipment, log)
     pts = _points(points, typicals, riser, log)

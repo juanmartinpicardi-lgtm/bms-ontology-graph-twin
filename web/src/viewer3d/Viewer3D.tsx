@@ -16,6 +16,7 @@ import { Confidence, ErrorNote, Method, Spinner, StatusBadge } from "../ui";
 import { useViewerChannel, type PickedPoint, type ViewState, type ViewerEvent } from "./channel";
 import * as pool from "./pool";
 import "./viewer3d.css";
+import { shortPath, sourceText } from "../pages/project/Prov";
 
 export type ViewPreset = { key: string; label: string; title?: string };
 export const EQUIPMENT_VIEWS: ViewPreset[] = [
@@ -321,7 +322,7 @@ function PointDrawer({ project, point, s, onClose }: { project: string; point: P
           <span>Method</span><b><Method m={pr.method} /></b>
           <span>Confidence</span><b><Confidence value={pr.confidence} /></b>
           <span>Status</span><b><StatusBadge status={pr.status} by={pr.confirmed_by} /></b>
-          <span>Source</span><b className="ellipsis" title={pr.source_file}>{pr.source_file || pr.source || "—"}</b>
+          <span>Source</span><b className="ellipsis" title={sourceText(pr.source_file, pr.source_ref)}>{shortPath(pr.source_file) || pr.source || "—"}</b>
           <span>Row / path</span><b className="ellipsis" title={pr.source_ref}>{pr.source_ref || "—"}</b>
           <span>Revision</span><b>{pr.revision}</b>
           {data!.aliases.slice(0, 3).map((a) => <Fragment key={a.scheme + a.value}><span>{a.scheme}</span><b className="ellipsis">{a.value}</b></Fragment>)}

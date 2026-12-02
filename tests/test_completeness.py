@@ -35,7 +35,20 @@ def test_cards_count_what_they_say(tmp_path):
     assert "floors from the documents" in cards["twin"].sub
 
 
-def test_an_empty_project_has_zero_cards_and_no_twin_card_without_a_payload(tmp_path):
+def test_an_empty_project_has_unmeasured_cards_and_no_twin_card_without_a_payload(tmp_path):
     cards = completeness(Store(tmp_path / "kg.sqlite"), "none")
     assert [c.key for c in cards] == ["trusted", "grouped", "classed", "linked", "controlled", "units", "site"]
-    assert all(c.share == 0 and c.tone == "bad" for c in cards)
+    # nothing to count is not a failure: no red 0% (ux-review C9)
+    assert all(c.share == 0 and not c.measured and c.tone == "none" for c in cards)
+
+
+def test_what_the_input_lacks_is_not_measured_rather_than_red(tmp_path):
+    s = Store(tmp_path / "kg.sqlite")
+    node(s, "vav", "equipment", "VAV")
+    node(s, "t1", "point", "Temp_Sensor")
+    edge(s, "vav", "hasPoint", "t1")
+    cards = {c.key: c for c in completeness(s, "p")}
+    assert cards["grouped"].measured and cards["grouped"].tone == "good"
+    for k in ("controlled", "units", "site"):  # names alone carry no controllers, units or site
+        assert not cards[k].measured and cards[k].tone == "none" and cards[k].sub.startswith("not measured")
+    assert cards["linked"].measured and cards["linked"].tone == "bad"  # equipment exists, none linked: a real gap

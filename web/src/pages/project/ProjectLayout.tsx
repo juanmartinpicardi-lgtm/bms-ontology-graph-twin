@@ -2,7 +2,8 @@
 import { NavLink, Outlet, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, Hammer } from "lucide-react";
-import { get, pp } from "../../api/client";
+import { ApiError, get, pp } from "../../api/client";
+import { NotFound } from "../NotFound";
 import type { Project } from "../../api/types";
 import { AREAS, PROJECT_PAGES } from "../../nav";
 import { AreaTabs, useProjects } from "../../shell/Shell";
@@ -12,6 +13,9 @@ import { CostButton, useBuildingCost } from "../../costs/Cost";
 import { SourcePanel, useSource } from "../../viewers/Source";
 import { useEffect } from "react";
 
+// What each input of a building is called on screen (projects.py INPUTS), never its folder name (ux-review C6).
+const INPUT_NAME: Record<string, string> = { names_paths: "Names + folders", names_only: "Names only", documents: "From documents" };
+
 export function useProjectId() {
   const { site, input } = useParams();
   return `${site}/${input}`;
@@ -19,7 +23,9 @@ export function useProjectId() {
 
 export function useProject() {
   const id = useProjectId();
-  return useQuery({ queryKey: ["project", id], queryFn: () => get<Project>(pp(id)) });
+  // a project that doesn't exist is known at the first answer: no retry, so the page says so at once
+  return useQuery({ queryKey: ["project", id], queryFn: () => get<Project>(pp(id)),
+    retry: (n, e) => !(e instanceof ApiError && e.status === 404) && n < 1 });
 }
 
 export function ProjectLayout() {
@@ -55,16 +61,12 @@ export function ProjectLayout() {
       ))}
     </Popover>
   );
+  // One line that gives way: it shortens with "…" before it can reach the buttons (ux-review K1).
+  const meta = p && [p.kind, p.location, `${p.numbers.equipment.toLocaleString()} equipment`,
+    `${p.numbers.points.toLocaleString()} points`].filter(Boolean).join(" · ");
   const aside = (
     <>
-      {p && (
-        <span className="meta row" style={{ gap: 8, whiteSpace: "nowrap" }}>
-          <span>{p.kind}</span>
-          {p.location && <span>· {p.location}</span>}
-          <span>· {p.numbers.equipment.toLocaleString()} equipment</span>
-          <span>· {p.numbers.points.toLocaleString()} points</span>
-        </span>
-      )}
+      {meta && <span className="meta pl-meta" title={meta}>{meta}</span>}
       {p?.setup && (
         <NavLink to={`/setup/${encodeURIComponent(p.setup.slug)}/review`} className="btn sm" title={`Open ${p.setup.name} in the guided setup with everything it read and every answer: read more documents, change answers, then publish it again as a new revision of this project${p.setup.revision ? ` (now revision ${p.setup.revision})` : ""}`}>
           <Hammer size={14} /> Back to the build
@@ -74,7 +76,7 @@ export function ProjectLayout() {
       {p && p.inputs && p.inputs.length > 1 && (
         <div className="seg" title="The input this building was mapped from">
           {p.inputs.map((i) => (
-            <button key={i} className={i === id ? "on" : ""} onClick={() => nav(`/p/${i}/twin`)}>{i.split("/")[1].replace("_", " ")}</button>
+            <button key={i} className={i === id ? "on" : ""} onClick={() => nav(`/p/${i}/twin`)}>{INPUT_NAME[i.split("/")[1]] ?? i.split("/")[1].replace(/_/g, " ")}</button>
           ))}
         </div>
       )}
@@ -95,7 +97,10 @@ export function ProjectLayout() {
           ))}
         </SubTabs>
       </div>
-      {error ? <Page><ErrorNote error={error} /></Page> : (
+      {error instanceof ApiError && error.status === 404 ? (
+        <NotFound what={`There is no building called “${id.split("/")[0]}”`}
+          why="It may have been removed, or the link is from another copy of the app." />
+      ) : error ? <Page><ErrorNote error={error} /></Page> : (
         // the page on the left, where an item was read on the right (?src=): the page shrinks, never covered
         <div className={`proj-body${src.ref ? " with-source" : ""}`}>
           <div className="proj-page"><Outlet /></div>

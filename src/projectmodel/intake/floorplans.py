@@ -17,6 +17,7 @@ from collections import Counter, defaultdict
 from math import dist
 from pathlib import Path
 
+from ..wording import plural, proper
 from . import pdfdoc, tags
 
 LEVEL = [  # LEVEL, FLOOR and FLR: the words title blocks use for a numbered level, in any case ("Level 1 - HVAC PLAN")
@@ -97,7 +98,7 @@ def read(path: Path, file_name: str, log) -> list[dict]:
                           "field": None, "options": []}})
         if any(f["id"] == f"floor:{floor_id}" for f in facts[:-1]):  # a second sheet of the same floor
             facts.pop()
-        log(f"Page {page + 1} · {sheet}: {floor_name} — {len(rooms)} rooms, {len(seen)} equipment tags")
+        log(f"Page {page + 1} · {sheet}: {floor_name} — {plural(len(rooms), 'room')}, {plural(len(seen), 'equipment tag')}")
         for r in rooms:
             facts.append(_room_fact(r, floor_id, src))
         per_floor.append((floor_id, rooms, seen, src))
@@ -223,10 +224,10 @@ def _room_fact(r: dict, floor_id: str, src: dict) -> dict:
                "options": [{"value": "", "label": "Yes, a room without a name"}]}
     elif level_digit and not _on_level(number, level_digit):
         conf, note = 0.75, f"number does not start with the level ({level_digit})"
-        ask = {"q": f"Room {number} {name.title()} is on the {floor_id} plan but its number does not start with "
+        ask = {"q": f"Room {number} {proper(name)} is on the {floor_id} plan but its number does not start with "
                     f"{level_digit}. Keep it on this floor?", "field": None, "options": []}
-    return {"id": f"room:{number}", "kind": "room", "label": f"{number} {name.title()}".strip(),
-            "data": {"number": number, "name": name.title(), "floor": floor_id, "anchor": r["anchor"], "note": note},
+    return {"id": f"room:{number}", "kind": "room", "label": f"{number} {proper(name)}".strip(),
+            "data": {"number": number, "name": proper(name), "floor": floor_id, "anchor": r["anchor"], "note": note},
             "src": src | {"bbox": r["bbox"]}, "method": "rule", "conf": conf, "step": "plans", "ask": ask}
 
 
@@ -308,7 +309,7 @@ def _place_one(normal, tag, floor_id, rooms, occ, src, also) -> dict:
     data |= {"room": r1["number"], "distance": round(d1), "runner_up": round(d2)}
     ask = None
     if conf <= 0.6:
-        options = [{"value": r["number"], "label": f"{r['number']} {r['name'].title()}"}
+        options = [{"value": r["number"], "label": f"{r['number']} {proper(r['name'])}"}
                    for _, r in _distinct(ranked)[:4]]
         options.append({"value": None, "label": "None of these / outside"})
         verb = "serve" if rel == "serves" else "sit in"

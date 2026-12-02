@@ -262,7 +262,7 @@ def graphics_impact(items: list[dict], floor_names: dict[str, str], families: di
     def unit_views(uid: str, why: str, floor: str | None, points_only: bool = False) -> None:
         fam = families.get(uid, "")
         tag = unit_labels.get(uid) or uid.split(":", 1)[-1]
-        touch(f"equipment|{uid}", f"Equipments · {tag}", "equipment", why)
+        touch(f"equipment|{uid}", f"Equipment · {tag}", "equipment", why)
         if fam in PLANT_WATER:
             touch("plant|water", "Plant view · water side", "plant", why, "water_side.svg")
             touch("plant|3d", "Plant view · 3D", "plant", why, "plant_view.html")
