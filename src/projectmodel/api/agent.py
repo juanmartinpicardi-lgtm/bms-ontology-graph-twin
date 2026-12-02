@@ -112,6 +112,32 @@ def step_text(name: str, args: dict, tools, done: bool = False) -> str:
     return verb
 
 
+def cite_label(tools, cite: str) -> str | None:
+    """A citation in plain words for its chip in the dock: the node's name, "AHU-1 feeds VAV-12", a document page
+    (ux-review C2: the chips showed `unit:AHU1|feeds|unit:VAV12` and `pt:TROOPD-NAE01/...`)."""
+    from ..review import rel_words
+    try:
+        r = tools.resolve(cite) if tools is not None else None
+    except Exception:  # noqa: BLE001 - a chip without a name keeps its id
+        r = None
+    if not r:
+        return None
+    if r.get("kind") == "relation" and cite.startswith("rel:"):
+        src, rel, dst = cite[4:].split("|")
+        name = lambda i: (tools.resolve(i) or {}).get("label") or i.split(":", 1)[-1]  # noqa: E731
+        return f"{name(src)} {rel_words(rel)} {name(dst)}"
+    if r.get("kind") == "page":
+        where = f"page {r['page']}" if r.get("page") else f"row {r['row']}" if r.get("row") else ""
+        return f"{r['file']}{', ' + where if where else ''}"
+    if r.get("kind") == "issue":
+        return str(r.get("text") or "")[:60] or None
+    return r.get("label") or None
+
+
+def cite_labels(tools, cited: list[str]) -> dict[str, str]:
+    return {c: lab for c in dict.fromkeys(cited or []) if (lab := cite_label(tools, c))}
+
+
 @lru_cache(maxsize=2)
 def _knowledge(stamp: int):
     from ..memory import load_knowledge
@@ -297,6 +323,7 @@ def ask(a: Ask, request: Request, user: User = Depends(current_user)):
             res = agent.run(api, question, packet, emit=on, model=model, effort=ROUTE_EFFORT.get(a.route))
             res_turn = {"role": "assistant", "text": res.text, "model": res.model, "model_label": label_of(res.model),
                         "cost": res.cost_usd, "seconds": res.seconds, "error": res.error, "cited": res.cited,
+                        "cite_labels": cite_labels(tools, res.cited),
                         "bad_cites": res.bad_cites, "note": res.note, "via": a.via,
                         "actions": [st["input"] | {"tool": st["name"]} for st in res.steps
                                     if st["name"] in SCREEN_NAMES],
@@ -366,6 +393,7 @@ def command(a: CommandIn, request: Request, user: User = Depends(current_user)):
         turn = {"role": "assistant", "text": res.text, "model": res.model,
                 "model_label": label_of(res.model) if res.model else "Rules", "cost": res.cost_usd,
                 "seconds": res.seconds, "error": res.error, "cited": res.cited, "bad_cites": res.bad_cites,
+                "cite_labels": cite_labels(tn.tools, res.cited),
                 "note": res.note, "via": a.via, "steps": tn.steps(res.steps),
                 "command": {"name": res.command, "version": res.version, "target": res.target.get("label", ""),
                             "via": res.target.get("via", ""), "outcome": res.outcome, "link": res.link},

@@ -81,6 +81,7 @@ Rules come before models. People decide what a model only proposes.
     one-second freeze on the twin, the knowledge model loaded once, hover prefetch, no jumping Equipment page.
   - UX review fixes, batch 3, one flow from setup to project: continue an example instead of copying it, progress
   - UX review fixes, batch 4, polish (#101): the 3D views follow the design language and draw lighter (pixel ratio 1.5, the twin slows when idle), labels no longer pile up, Review shows names and an Equipment column, a Settings page and a fuller account menu, ⌘K finds verbs, skeletons and short fades, a theme change keeps the 3D view, accessibility fixes.
+  - UX review fixes, batch 5, the agent dock (#102): citation chips show names, a line says what the agent is doing when it goes quiet, typing no longer redraws the answers, one model picker (also on Settings), the building's name as context and one conversation per building, and the panel slides shut.
     in the lists, Review opens on what needs a look, Finish builds the schedule and every deliverable, Simulate from
     a setup building's sequences, Undo on every decision, decisions shown at once, plan pages read together, Build
     all says how far it is, the place found from a broader search, and the side view follows the step.

@@ -4,11 +4,11 @@
 // waiting in Review), and talks: push-to-talk or a hands-free call with Gemini Live (live.ts), reasoning handed to
 // Claude Opus 5.5 (ask_expert). A spoken "yes" confirms a proposal and shows in the transcript.
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, Check, ChevronRight, History, Mic, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
 import { get, send, stream } from "../api/client";
-import type { CommandChoice, CommandRun, ProposalCard, Turn } from "../api/types";
+import type { CommandChoice, CommandRun, Project, ProposalCard, Turn } from "../api/types";
 import { prefs, useApp } from "../state";
 import { Popover, Spinner, fmtWhen } from "../ui";
 import { isNo, isYes, openCite, runAction, undoLast, type ActionReceipt, type Ctx } from "./actions";
@@ -40,7 +40,7 @@ export function unitNamed(heard: string): string {
   return k === "ahu" || k.startsWith("air handl") ? "AHU" : k;
 }
 
-type Status = { ready: boolean; line: string; why: string; models: { key: string; label: string; note: string }[]; routes?: { key: string; label: string }[] };
+export type Status = { ready: boolean; line: string; why: string; models: { key: string; label: string; note: string }[]; routes?: { key: string; label: string }[] };
 
 // The answer's Markdown (react-markdown and remark, about 350 KB) loads with the first answer, not with the app
 // (ux-review S3). Until it is in, the text shows as it is.
@@ -70,6 +70,23 @@ function Steps({ steps, live }: { steps: NonNullable<Turn["steps"]>; live: boole
           ))}
         </ol>
       )}
+    </div>
+  );
+}
+
+/** After 2.5 s with nothing new from the agent, what it is doing and for how long (ux-review S8: a troubleshoot went
+ * 12 s with no visible change, and silence reads as stuck). */
+function Quiet({ doing, since, eager }: { doing?: string; since: number; eager?: boolean }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 500);
+    return () => window.clearInterval(t);
+  }, []);
+  const s = Math.floor((now - since) / 1000);
+  if (!eager && now - since < 2500) return null;
+  return (
+    <div className="dock-quiet fade-in" role="status">
+      <Spinner size={12} /> {doing ?? "Working"}{doing === "Writing" ? " the answer" : ""}{s >= 2 && <span className="mono">· {s} s</span>}
     </div>
   );
 }
@@ -120,6 +137,16 @@ export function Dock({ project }: { project: string | null }) {
   const setWidth = useCallback((w: number) => { setWidthState(w); prefs.set("pm.dock-w", String(w)); }, []);
   const [model, setModel] = useState(() => prefs.get("pm.model", "auto"));
   const [route, setRoute] = useState(() => prefs.get("pm.route", "auto"));
+  // the building in view: from the address only, so an Overview page doesn't say "this building" (ux-review F17)
+  const loc = useLocation();
+  const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: () => get<{ projects: Project[] }>("/api/projects"), staleTime: 60_000 });
+  const nameOf = useCallback((id: string) => projects?.projects.find((p) => p.id === id)?.name ?? id.split("/")[0].replace(/-/g, " "), [projects]);
+  const here = loc.pathname.match(/^\/p\/([^/]+)\/([^/]+)/);
+  const building = here ? `${decodeURIComponent(here[1])}/${decodeURIComponent(here[2])}` : null;
+  // A conversation belongs to the building it started on: opening another building starts a new one, and the
+  // earlier one stays in History (ux-review F17).
+  const [chatOf, setChatOf] = useState<string | null>(() => prefs.get("pm.chat.project", "") || null);
+  const [movedFrom, setMovedFrom] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -137,15 +164,24 @@ export function Dock({ project }: { project: string | null }) {
   }, [log, busy]);
   useEffect(() => {
     if (dockOpen) setTimeout(() => input.current?.focus(), 50);
+    // the picker may have changed on the Settings page while the dock was closed
+    if (dockOpen) { setModel(prefs.get("pm.model", "auto")); setRoute(prefs.get("pm.route", "auto")); }
+  }, [dockOpen]);
+  // The panel slides out as it slid in, then leaves (ux-review D2: it snapped shut)
+  const [shown, setShown] = useState(dockOpen);
+  useEffect(() => {
+    if (dockOpen) { setShown(true); return; }
+    const t = window.setTimeout(() => setShown(false), 160);
+    return () => window.clearTimeout(t);
   }, [dockOpen]);
 
   const chips = useMemo(() => {
     const out: { kind: string; label: string }[] = [];
-    if (screen.project) out.push({ kind: "project", label: screen.project.split("/")[0] });
+    if (screen.project) out.push({ kind: "project", label: nameOf(screen.project) });
     if (screen.title) out.push({ kind: "page", label: screen.title });
     for (const r of [screen.setup_step, screen.document, screen.floor, screen.focus, ...(screen.selection ?? [])]) if (r) out.push({ kind: r.kind, label: r.label });
     return out;
-  }, [screen]);
+  }, [screen, nameOf]);
 
   // a turn of the log, found by a marker we keep on it (the log grows while actions and voice run)
   const patchTurn = useCallback((mark: object, f: (t: Turn) => Turn) => setLog((l) => l.map((t) => (t as any)._m === mark ? f(t) : t)), []);
@@ -163,6 +199,7 @@ export function Dock({ project }: { project: string | null }) {
       if (!r.ok) toast(r.error ?? "Could not show it");
     });
   }, [patchTurn, toast]);
+  const openLink = useCallback((to: string) => nav(to), [nav]);
   const undo = useCallback(async (r: ActionReceipt) => {
     if (await undoLast(ctx.current(), r.id))
       setLog((l) => l.map((t) => ({ ...t, receipts: t.receipts?.map((x) => (x.id === r.id ? { ...x, undone: true } : x)) })));
@@ -175,7 +212,7 @@ export function Dock({ project }: { project: string | null }) {
     if (opts.via !== "voice") setText("");
     setBusy(true);
     const mark = {};
-    const live: Turn = { role: "assistant", text: "", steps: [], streaming: true, via: opts.via, _m: mark } as Turn;
+    const live: Turn = { role: "assistant", text: "", steps: [], streaming: true, via: opts.via, _m: mark, doing: "Thinking", heardAt: Date.now() } as Turn;
     const slash = parseSlash(q); // "/check AHU-2": a slash command (dock/commands.ts), run by POST /api/agent/command
     setLog((l) => [...l, { role: "user", text: opts.via === "voice" && !slash ? `Asked the expert: ${q}` : q, context: chips.map((c) => c.label), via: opts.via, command: slash ? slash.name || "help" : undefined }, live]);
     const patch = (f: (t: Turn) => Turn) => patchTurn(mark, f);
@@ -193,8 +230,12 @@ export function Dock({ project }: { project: string | null }) {
           else setCard(d);
           return;
         }
+        // every event says the agent is alive; between events, the line under the answer says what it is doing
+        const doing = ev === "step" ? `${d.text ?? "Working"}` : ev === "step_done" ? "Thinking about what it found"
+          : ev === "reset" ? "Checking the citations and rewriting" : ev === "model" ? `Asking ${d.label}` : ev === "text" ? "Writing" : null;
+        if (doing) patch((t) => ({ ...t, doing, heardAt: Date.now() }));
         if (ev === "command") { patch((t) => ({ ...t, command: { name: d.name, version: d.version, target: d.target?.label ?? "", via: d.target?.via ?? "" }, choices: d.choices ?? [] })); return; }
-        if (ev === "chat") { setChatId(d.id); prefs.set("pm.chat", d.id); }
+        if (ev === "chat") { setChatId(d.id); prefs.set("pm.chat", d.id); setChatOf(building); prefs.set("pm.chat.project", building ?? ""); }
         else if (ev === "text") patch((t) => ({ ...t, text: t.text + d.delta }));
         else if (ev === "reset") patch((t) => ({ ...t, text: "" }));
         else if (ev === "model") patch((t) => ({ ...t, model_label: d.label }));
@@ -219,7 +260,7 @@ export function Dock({ project }: { project: string | null }) {
       setBusy(false);
       abort.current = null;
     }
-  }, [busy, chatId, chips, model, project, qc, route, patchTurn, setCard]);
+  }, [busy, chatId, chips, model, project, qc, route, patchTurn, setCard, building]);
 
   // voice ----------------------------------------------------------------------------------------------------------
   const liveRef = useRef<LiveSession | null>(null);
@@ -379,12 +420,23 @@ export function Dock({ project }: { project: string | null }) {
     abort.current?.abort();
     setLog([]);
     setChatId(null);
+    setMovedFrom(null);
     prefs.set("pm.chat", "");
     input.current?.focus();
   };
+  useEffect(() => {
+    if (!building || !chatId || !chatOf || chatOf === building || busy) return;
+    setMovedFrom(chatOf);
+    setLog([]);
+    setChatId(null);
+    setChatOf(building);
+    prefs.set("pm.chat", "");
+    prefs.set("pm.chat.project", building);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [building]);
 
   const decideHeld = (yes: boolean) => decidePending(yes).then((d) => { if (!d.ok) toast(d.error ?? ""); else if (!yes) qc.invalidateQueries(); });
-  if (!dockOpen) {
+  if (!dockOpen && !shown) {
     return (
       <>
         {doc && <DocOverlay doc={doc} onClose={() => setDoc(null)} />}
@@ -401,9 +453,9 @@ export function Dock({ project }: { project: string | null }) {
       </>
     );
   }
-  const sugg = suggestions(screen.focus, screen.project ?? project);
+  const sugg = suggestions(screen.focus, building);
   return (
-    <aside className="dock" aria-label="Agent" style={width ? { width } : undefined}>
+    <aside className={`dock${dockOpen ? "" : " closing"}`} aria-label="Agent" aria-hidden={!dockOpen || undefined} style={width ? { width } : undefined}>
       <DockResize onWidth={setWidth} />
       {doc && <DocOverlay doc={doc} onClose={() => setDoc(null)} />}
       <div className="dock-head">
@@ -425,7 +477,8 @@ export function Dock({ project }: { project: string | null }) {
       <div className="dock-body" ref={scroller}>
         {!log.length && (
           <div className="dock-welcome fade-in">
-            <h3>{screen.project || project ? "Ask about this building" : "Ask about the app or your projects"}</h3>
+            <h3>{building ? `Ask about ${nameOf(building)}` : "Ask about the app or your projects"}</h3>
+            {movedFrom && <p className="xs mute">A new conversation for this building. The one about {nameOf(movedFrom)} is in History.</p>}
             <p>
               {status && !status.ready ? status.why : "It reads the knowledge graph, cites every fact with how far to trust it, and never changes anything on its own."}
             </p>
@@ -448,7 +501,8 @@ export function Dock({ project }: { project: string | null }) {
           <div key={i} className="turn agent">
             {t.command && typeof t.command === "object" && <CommandHead c={t.command} />}
             <Steps steps={t.steps ?? []} live={!!t.streaming && !t.text} />
-            {t.text ? <AnswerOrText text={t.text + (t.streaming ? " ▍" : "")} bad={t.bad_cites} onCite={(id) => cite((t as any)._m ?? t, id)} onLink={(to) => nav(to)} /> : t.streaming && !(t.steps ?? []).length ? <div className="thinking"><Spinner size={14} /> Thinking…</div> : null}
+            {t.streaming && t.heardAt && <Quiet doing={t.doing && t.doing === t.steps?.at(-1)?.text && !t.text ? "Still on that step" : t.doing} since={t.heardAt} eager={!t.text && !(t.steps ?? []).length} />}
+            {t.text ? <AnswerOrText text={t.text + (t.streaming ? " ▍" : "")} bad={t.bad_cites} labels={t.cite_labels} mark={(t as any)._m ?? t} onCite={cite} onLink={openLink} /> : t.streaming && !t.heardAt && !(t.steps ?? []).length ? <div className="thinking"><Spinner size={14} /> Thinking…</div> : null}
             {!t.streaming && (t.choices ?? []).length > 0 && typeof t.command === "object" && (
               <Choices cmd={t.command} choices={t.choices!} disabled={busy} onRun={(q) => ask(q)} />
             )}
@@ -476,7 +530,7 @@ export function Dock({ project }: { project: string | null }) {
             ref={input}
             rows={1}
             value={text}
-            placeholder={screen.focus ? `Ask about ${screen.focus.label}, or type / for commands…` : screen.project || project ? "Ask about this building, or type / for commands…" : "Ask about the app or your projects…"}
+            placeholder={screen.focus ? `Ask about ${screen.focus.label}, or type / for commands…` : building ? `Ask about ${nameOf(building)}, or type / for commands…` : "Ask about the app or your projects…"}
             onChange={(e) => { setText(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(160, e.target.scrollHeight) + "px"; }}
             aria-autocomplete="list"
             aria-expanded={menu.open}
@@ -521,17 +575,38 @@ export function Dock({ project }: { project: string | null }) {
           </div>
         )}
         <div className="row xs mute" style={{ gap: 6 }}>
-          <select className="pick" value={route} onChange={(e) => { setRoute(e.target.value); prefs.set("pm.route", e.target.value); }} title="How hard the agent thinks">
-            {(status?.routes ?? [{ key: "auto", label: "Auto-route" }]).map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-          </select>
-          <select className="pick" value={model} onChange={(e) => { setModel(e.target.value); prefs.set("pm.model", e.target.value); }} title="Which model answers">
-            {(status?.models ?? [{ key: "auto", label: "Auto", note: "" }]).map((m) => <option key={m.key} value={m.key}>{m.label}{m.note ? ` · ${m.note}` : ""}</option>)}
-          </select>
+          <AgentPick status={status} model={model} route={route} onPick={(m, r) => {
+            setModel(m); setRoute(r); prefs.set("pm.model", m); prefs.set("pm.route", r);
+          }} />
           <span className="grow" />
           <span>Enter to send · / for commands</span>
         </div>
       </div>
     </aside>
+  );
+}
+
+/** One picker for who answers and how hard it thinks (ux-review F17: there were two, "Auto-route" and "Auto · Now
+ * Opus 5.5"). Auto lets the app choose, quickly or thoroughly; a named model answers the whole turn. */
+export function AgentPick({ status, model, route, onPick, className = "pick", style }: {
+  status?: Status; model: string; route: string; onPick: (model: string, route: string) => void; className?: string;
+  style?: React.CSSProperties;
+}) {
+  const models = status?.models ?? [{ key: "auto", label: "Auto", note: "" }];
+  const auto = models.find((m) => m.key === "auto");
+  const opts: [string, string][] = [
+    ["auto|auto", `Auto${auto?.note ? ` (${auto.note.replace(/^Now /, "now ")})` : ""}`],
+    ["auto|quick", "Auto, quick answers"],
+    ["auto|thorough", "Auto, thinks longer"],
+    ...models.filter((m) => m.key !== "auto").map((m) => [`${m.key}|auto`, `${m.label}${m.note ? ` · ${m.note}` : ""}`] as [string, string]),
+  ];
+  const value = `${model}|${route}`;
+  if (!opts.some(([v]) => v === value)) opts.push([value, `${models.find((m) => m.key === model)?.label ?? model}, ${route}`]);
+  return (
+    <select className={className} style={style} value={value} aria-label="Who answers" title="Who answers, and how long it thinks"
+      onChange={(e) => { const [m, r] = e.target.value.split("|"); onPick(m, r); }}>
+      {opts.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+    </select>
   );
 }
 

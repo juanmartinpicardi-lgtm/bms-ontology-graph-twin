@@ -282,7 +282,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-499 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 70, and 210 more only partly (a button only as the last step of typing a form). By voice now: 487; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+498 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 70, and 210 more only partly (a button only as the last step of typing a form). By voice now: 486; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -292,7 +292,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Add a building: finish | 4 | 0 | 3 | 0 |
 | Add a building: knowledge | 29 | 4 | 12 | 1 |
 | Add a building: steps | 63 | 4 | 48 | 1 |
-| Agent dock | 32 | 2 | 0 | 0 |
+| Agent dock | 31 | 2 | 0 | 0 |
 | App | 1 | 0 | 1 | 0 |
 | Changes | 13 | 0 | 6 | 1 |
 | Cost Tab | 4 | 1 | 2 | 0 |
@@ -458,9 +458,9 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Add a building: steps | row “(computed label)” | `pages/setup/SetupBuilding.tsx:763` | no | setup_step / use_document; or grid open / select rows |
 | Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:848` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
 | Add a building: steps | button “Open the project” | `pages/setup/SetupBuilding.tsx:851` | partly: only after fill_form typed a field | setup_step / use_document; or press “Open the project” |
-| Agent dock | button “(computed label)” | `dock/Answer.tsx:34` | new | press “(computed label)” |
-| Agent dock | link “(computed label)” | `dock/Answer.tsx:45` | new | press “(computed label)” |
-| Agent dock | link “(computed label)” | `dock/Answer.tsx:46` | new | press “(computed label)” |
+| Agent dock | button “(computed label)” | `dock/Answer.tsx:49` | new | press “(computed label)” |
+| Agent dock | link “(computed label)” | `dock/Answer.tsx:60` | new | press “(computed label)” |
+| Agent dock | link “(computed label)” | `dock/Answer.tsx:61` | new | press “(computed label)” |
 | Agent dock | button “Undo” | `dock/Cards.tsx:33` | yes | confirm_action / undo; or press “Undo” |
 | Agent dock | button “Confirm” | `dock/Cards.tsx:73` | no | confirm_action / undo; or press “Confirm” |
 | Agent dock | button “Reject” | `dock/Cards.tsx:74` | no | confirm_action / undo; or press “Reject” |
@@ -469,25 +469,24 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Agent dock | button “Confirm” | `dock/Cards.tsx:131` | no | confirm_action / undo; or press “Confirm” |
 | Agent dock | button “Cancel” | `dock/Cards.tsx:132` | no | confirm_action / undo; or press “Cancel” |
 | Agent dock | button “live ? $ … : Thought in $ step$ steps.length === 1 ? "" : "s” | `dock/Dock.tsx:58` | no | press “live ? $ … : Thought in $ step$ steps.length === 1 ? "" : "s” |
-| Agent dock | button “Confirm” | `dock/Dock.tsx:394` | no | press “Confirm” |
-| Agent dock | button “Cancel” | `dock/Dock.tsx:394` | no | press “Cancel” |
-| Agent dock | button “Open the agent” | `dock/Dock.tsx:398` | no | press “Open the agent” |
-| Agent dock | button “New conversation” | `dock/Dock.tsx:415` | no | press “New conversation” |
-| Agent dock | button “Hide (⌘J)” | `dock/Dock.tsx:422` | no | press “Hide (⌘J)” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:434` | no | press “(computed label)” |
-| Agent dock | field “screen.focus ? Ask about $ , or type / for commands… : scree…” | `dock/Dock.tsx:475` | new | fill_form “screen.focus ? Ask about $ , or type / for commands… : scree…” |
-| Agent dock | button “Push to talk” | `dock/Dock.tsx:489` | no | press “Push to talk” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:501` | no | press “(computed label)” |
-| Agent dock | button “Stop” | `dock/Dock.tsx:508` | no | press “Stop” |
-| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:510` | no | press “Send (Enter)” |
-| Agent dock | button “End” | `dock/Dock.tsx:520` | no | press “End” |
-| Agent dock | choice “How hard the agent thinks” | `dock/Dock.tsx:524` | no | fill_form “How hard the agent thinks” (pick) |
-| Agent dock | choice “Which model answers” | `dock/Dock.tsx:527` | no | fill_form “Which model answers” (pick) |
-| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:542` | no | set_view dock_width: “make the agent panel wider” |
-| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:559` | no | press “Earlier conversations” |
-| Agent dock | button “questio” | `dock/Dock.tsx:578` | no | press “questio” |
-| Agent dock | button “Delete” | `dock/Dock.tsx:582` | no | press “Delete” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:608` | no | press “(computed label)” |
+| Agent dock | button “Confirm” | `dock/Dock.tsx:446` | no | press “Confirm” |
+| Agent dock | button “Cancel” | `dock/Dock.tsx:446` | no | press “Cancel” |
+| Agent dock | button “Open the agent” | `dock/Dock.tsx:450` | no | press “Open the agent” |
+| Agent dock | button “New conversation” | `dock/Dock.tsx:467` | no | press “New conversation” |
+| Agent dock | button “Hide (⌘J)” | `dock/Dock.tsx:474` | no | press “Hide (⌘J)” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:487` | no | press “(computed label)” |
+| Agent dock | field “screen.focus ? Ask about $ , or type / for commands… : build…” | `dock/Dock.tsx:529` | new | fill_form “screen.focus ? Ask about $ , or type / for commands… : build…” |
+| Agent dock | button “Push to talk” | `dock/Dock.tsx:543` | no | press “Push to talk” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:555` | no | press “(computed label)” |
+| Agent dock | button “Stop” | `dock/Dock.tsx:562` | no | press “Stop” |
+| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:564` | no | press “Send (Enter)” |
+| Agent dock | button “End” | `dock/Dock.tsx:574` | no | press “End” |
+| Agent dock | choice “Who answers” | `dock/Dock.tsx:606` | new | fill_form “Who answers” (pick) |
+| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:617` | no | set_view dock_width: “make the agent panel wider” |
+| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:634` | no | press “Earlier conversations” |
+| Agent dock | button “questio” | `dock/Dock.tsx:653` | no | press “questio” |
+| Agent dock | button “Delete” | `dock/Dock.tsx:657` | no | press “Delete” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:683` | no | press “(computed label)” |
 | Agent dock | link “Decide them beside the sketch” | `dock/ProposalsPanel.tsx:38` | yes | decide_proposal; or press “Decide them beside the sketch” |
 | Agent dock | option “/” | `dock/SlashMenu.tsx:49` | new | fill_form (pick “/”) |
 | App | button “(computed label)” | `main.tsx:73` | partly: only after fill_form typed a field | press “(computed label)” |
@@ -755,12 +754,12 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Sequences | row “s.counts” | `pages/project/Sequences.tsx:107` | partly: simulate | simulate; or grid open / select rows |
 | Sequences | button “applies to units · setpoints” | `pages/project/Sequences.tsx:180` | partly: simulate | simulate; or press “applies to units · setpoints” |
 | Sequences | button “Simulate on” | `pages/project/Sequences.tsx:190` | new | simulate; or press “Simulate on” |
-| Settings | other “(computed label)” | `pages/Settings.tsx:35` | new | press “(computed label)” |
-| Settings | button “(computed label)” | `pages/Settings.tsx:53` | new | press “(computed label)” |
-| Settings | link “See your journal on the Memory page” | `pages/Settings.tsx:58` | new | press “See your journal on the Memory page” |
-| Settings | link “Open a building” | `pages/Settings.tsx:67` | new | press “Open a building” |
-| Settings | link “How it works” | `pages/Settings.tsx:73` | new | press “How it works” |
-| Settings | link “Agent tour” | `pages/Settings.tsx:74` | new | press “Agent tour” |
+| Settings | other “(computed label)” | `pages/Settings.tsx:39` | new | press “(computed label)” |
+| Settings | button “(computed label)” | `pages/Settings.tsx:61` | new | press “(computed label)” |
+| Settings | link “See your journal on the Memory page” | `pages/Settings.tsx:66` | new | press “See your journal on the Memory page” |
+| Settings | link “Open a building” | `pages/Settings.tsx:75` | new | press “Open a building” |
+| Settings | link “How it works” | `pages/Settings.tsx:81` | new | press “How it works” |
+| Settings | link “Agent tour” | `pages/Settings.tsx:82` | new | press “Agent tour” |
 | Sketches | button “(computed label)” | `pages/project/Sketches.tsx:135` | no | press “(computed label)” |
 | Sketches | button “Upload or photo” | `pages/project/Sketches.tsx:171` | partly: only after fill_form typed a field | press “Upload or photo” |
 | Sketches | button “Draw” | `pages/project/Sketches.tsx:172` | partly: only after fill_form typed a field | press “Draw” |

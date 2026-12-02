@@ -190,8 +190,12 @@ export interface Turn {
   error?: string | null;
   note?: string | null;
   cited?: string[];
+  cite_labels?: Record<string, string>; // each cited id in plain words, for its chip (ux-review C2)
   bad_cites?: string[];
   streaming?: boolean;
+  // while it streams (ux-review S8): what it is doing now, and when anything last came in (ms)
+  doing?: string;
+  heardAt?: number;
   // D4: screen actions with their receipts, edit proposals, and voice
   receipts?: import("../dock/actions").ActionReceipt[];
   proposals?: ProposalCard[];
