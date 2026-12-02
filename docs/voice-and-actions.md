@@ -342,7 +342,7 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-539 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 70, and 210 more only partly (a button only as the last step of typing a form). By voice now: 527; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+544 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 70, and 210 more only partly (a button only as the last step of typing a form). By voice now: 532; 9 exceptions, each with its reason; 3 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -385,6 +385,7 @@ pass again, $0.11):
 | Review | 12 | 2 | 8 | 0 |
 | Search palette | 1 | 0 | 0 | 0 |
 | Sequences | 6 | 0 | 5 | 0 |
+| Set Password | 5 | 0 | 0 | 0 |
 | Settings | 7 | 0 | 0 | 0 |
 | Shell Parts | 2 | 0 | 0 | 0 |
 | Sketches | 34 | 3 | 18 | 3 |
@@ -522,26 +523,26 @@ pass again, $0.11):
 | Add a building: steps | row “(computed label)” | `pages/setup/SetupBuilding.tsx:763` | no | setup_step / use_document; or grid open / select rows |
 | Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:848` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
 | Add a building: steps | button “Open the project” | `pages/setup/SetupBuilding.tsx:851` | partly: only after fill_form typed a field | setup_step / use_document; or press “Open the project” |
-| Admin | field “Set-password link” | `pages/admin/Admin.tsx:51` | new | fill_form “Set-password link” |
-| Admin | button “Copy link” | `pages/admin/Admin.tsx:52` | new | press “Copy link” |
-| Admin | field “name@honeywell.com” | `pages/admin/Admin.tsx:80` | new | fill_form “name@honeywell.com” |
-| Admin | field “Last, First (optional)” | `pages/admin/Admin.tsx:84` | new | fill_form “Last, First (optional)” |
-| Admin | button “Invite” | `pages/admin/Admin.tsx:86` | new | press “Invite” |
-| Admin | button “New password link” | `pages/admin/Admin.tsx:124` | new | press “New password link” |
-| Admin | button “Enable” | `pages/admin/Admin.tsx:128` | new | press “Enable” |
-| Admin | button “Disable” | `pages/admin/Admin.tsx:129` | new | press “Disable” |
-| Admin | button “Remove” | `pages/admin/Admin.tsx:130` | new | press “Remove” |
-| Admin | field “(computed label)” | `pages/admin/Admin.tsx:141` | new | fill_form “(computed label)” |
-| Admin | button “Remove for good” | `pages/admin/Admin.tsx:142` | new | press “Remove for good” |
-| Admin | button “Keep” | `pages/admin/Admin.tsx:143` | new | press “Keep” |
-| Admin | choice “Person Everyone” | `pages/admin/Admin.tsx:200` | new | fill_form “Person Everyone” (pick) |
-| Admin | choice “Action Every action” | `pages/admin/Admin.tsx:207` | new | fill_form “Action Every action” (pick) |
-| Admin | field “From” | `pages/admin/Admin.tsx:212` | new | fill_form “From” |
-| Admin | field “To” | `pages/admin/Admin.tsx:213` | new | fill_form “To” |
-| Admin | field “A page, a person, a browser…” | `pages/admin/Admin.tsx:218` | new | fill_form “A page, a person, a browser…” |
-| Admin | button “Clear filters” | `pages/admin/Admin.tsx:221` | new | press “Clear filters” |
-| Admin | tab “People” | `pages/admin/Admin.tsx:265` | new | press “People” |
-| Admin | tab “Access log” | `pages/admin/Admin.tsx:268` | new | press “Access log” |
+| Admin | field “Set-password link” | `pages/admin/Admin.tsx:53` | new | fill_form “Set-password link” |
+| Admin | button “Copy link” | `pages/admin/Admin.tsx:54` | new | press “Copy link” |
+| Admin | field “name@honeywell.com” | `pages/admin/Admin.tsx:82` | new | fill_form “name@honeywell.com” |
+| Admin | field “Last, First (optional)” | `pages/admin/Admin.tsx:86` | new | fill_form “Last, First (optional)” |
+| Admin | button “Invite” | `pages/admin/Admin.tsx:88` | new | press “Invite” |
+| Admin | button “New password link” | `pages/admin/Admin.tsx:126` | new | press “New password link” |
+| Admin | button “Enable” | `pages/admin/Admin.tsx:130` | new | press “Enable” |
+| Admin | button “Disable” | `pages/admin/Admin.tsx:131` | new | press “Disable” |
+| Admin | button “Remove” | `pages/admin/Admin.tsx:132` | new | press “Remove” |
+| Admin | field “(computed label)” | `pages/admin/Admin.tsx:143` | new | fill_form “(computed label)” |
+| Admin | button “Remove for good” | `pages/admin/Admin.tsx:144` | new | press “Remove for good” |
+| Admin | button “Keep” | `pages/admin/Admin.tsx:145` | new | press “Keep” |
+| Admin | choice “Person Everyone” | `pages/admin/Admin.tsx:202` | new | fill_form “Person Everyone” (pick) |
+| Admin | choice “Action Every action” | `pages/admin/Admin.tsx:209` | new | fill_form “Action Every action” (pick) |
+| Admin | field “From” | `pages/admin/Admin.tsx:214` | new | fill_form “From” |
+| Admin | field “To” | `pages/admin/Admin.tsx:215` | new | fill_form “To” |
+| Admin | field “A page, a person, a browser…” | `pages/admin/Admin.tsx:220` | new | fill_form “A page, a person, a browser…” |
+| Admin | button “Clear filters” | `pages/admin/Admin.tsx:223` | new | press “Clear filters” |
+| Admin | tab “People” | `pages/admin/Admin.tsx:267` | new | press “People” |
+| Admin | tab “Access log” | `pages/admin/Admin.tsx:270` | new | press “Access log” |
 | Agent dock | button “(computed label)” | `dock/Answer.tsx:49` | new | press “(computed label)” |
 | Agent dock | link “(computed label)” | `dock/Answer.tsx:60` | new | press “(computed label)” |
 | Agent dock | link “(computed label)” | `dock/Answer.tsx:61` | new | press “(computed label)” |
@@ -573,7 +574,7 @@ pass again, $0.11):
 | Agent dock | button “(computed label)” | `dock/Dock.tsx:695` | no | press “(computed label)” |
 | Agent dock | link “Decide them beside the sketch” | `dock/ProposalsPanel.tsx:38` | yes | decide_proposal; or press “Decide them beside the sketch” |
 | Agent dock | option “/” | `dock/SlashMenu.tsx:49` | new | fill_form (pick “/”) |
-| App | button “(computed label)” | `main.tsx:76` | partly: only after fill_form typed a field | press “(computed label)” |
+| App | button “(computed label)” | `main.tsx:77` | partly: only after fill_form typed a field | press “(computed label)” |
 | Changes | button “Revision” | `pages/project/Changes.tsx:117` | partly: only after fill_form typed a field | press “Revision” |
 | Changes | choice “Step” | `pages/project/Changes.tsx:158` | no | fill_form “Step” (pick) |
 | Changes | upload “file picker” | `pages/project/Changes.tsx:164` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
@@ -855,6 +856,11 @@ pass again, $0.11):
 | Sequences | row “s.counts” | `pages/project/Sequences.tsx:107` | partly: simulate | simulate; or grid open / select rows |
 | Sequences | button “applies to units · setpoints” | `pages/project/Sequences.tsx:180` | partly: simulate | simulate; or press “applies to units · setpoints” |
 | Sequences | button “Simulate on” | `pages/project/Sequences.tsx:190` | new | simulate; or press “Simulate on” |
+| Set Password | link “Go to sign in” | `auth/SetPassword.tsx:89` | new | press “Go to sign in” |
+| Set Password | field “Email” | `auth/SetPassword.tsx:98` | new | fill_form “Email” |
+| Set Password | field “New password” | `auth/SetPassword.tsx:101` | new | fill_form “New password” |
+| Set Password | field “Same password again” | `auth/SetPassword.tsx:106` | new | fill_form “Same password again” |
+| Set Password | button “Set password and sign in” | `auth/SetPassword.tsx:111` | new | press “Set password and sign in” |
 | Settings | other “(computed label)” | `pages/Settings.tsx:39` | new | press “(computed label)” |
 | Settings | button “(computed label)” | `pages/Settings.tsx:61` | new | press “(computed label)” |
 | Settings | link “See your journal on the Memory page” | `pages/Settings.tsx:66` | new | press “See your journal on the Memory page” |

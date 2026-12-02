@@ -3,8 +3,9 @@
 How a person gets in:
     1. An admin invites them (admin.py) and gets a set-password link to send them by hand. Neither the app nor
        Firebase ever sends an email: the link is made with returnOobLink, which sends nothing.
-    2. They choose a password on Firebase's own page from that link. That proves they own the address (the email
-       becomes verified). A forgotten password: the admin makes a new link (New password link).
+    2. The link is short (<app>/i/XXXX-XXXX, make_short_link). On that page they choose a password, which the browser
+       sets with Firebase directly. That proves they own the address (the email becomes verified). A forgotten
+       password: the admin makes a new link (New password link).
     3. On the login screen (web/src/auth) the browser signs in with Firebase and posts the ID token here
        (POST /api/auth/session). We check it and set our own cookie: `pm_session`, httpOnly, Secure, SameSite=Lax,
        signed with PM_SESSION_KEY, good for SESSION_S. The Python Admin SDK can't make Firebase session cookies for
@@ -34,6 +35,8 @@ Routes (public, they are how one signs in):
     GET  /api/auth/config      which login the app uses, and the browser's Firebase settings
     POST /api/auth/session     {idToken} -> the cookie
     POST /api/auth/logout      clears the cookie
+    GET  /api/auth/link/{code}       a short set-password link: whose it is, and Firebase's code (throttled per address)
+    POST /api/auth/link/{code}/done  the password is set: the short link is used up
 Signed in:
     POST /api/auth/page-view   {path}: one access-log line per page the web app opens
 """
@@ -64,7 +67,11 @@ COOKIE = "pm_session"
 ALLOWED_DOMAINS = ("honeywell.com", "buildings.honeywell.com")
 ADMIN_EMAIL = "juan_martin@buildings.honeywell.com"
 CHECK_S = 60.0  # how old a looked-up account may be before we ask Firebase again
-ACTIONS = ("login", "page_view", "user_invited", "user_disabled", "user_enabled", "user_removed", "password_link_created")
+ACTIONS = ("login", "page_view", "user_invited", "user_disabled", "user_enabled", "user_removed", "password_link_created",
+           "password_set")
+LINK_S = 55 * 60  # a short link lives a little less than Firebase's own code (about an hour)
+CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # no 0/O, 1/I/L: easy to read aloud and to type
+CODE_LEN = 8  # shown as XXXX-XXXX; 31^8 is about 8.5e11, with LINK_S and LOOKUPS_PER_IP that is out of reach
 
 
 def session_s() -> int:
@@ -200,6 +207,10 @@ class Audit(Protocol):
     def set_profile(self, uid: str, data: dict) -> None: ...  # merges
     def profiles(self) -> dict[str, dict]: ...
     def logs(self, since: datetime | None, until: datetime | None, limit: int) -> list[dict]: ...  # newest first
+    # short set-password links (collection inviteLinks, keyed by a hash of the code, never the code itself)
+    def link(self, key: str) -> dict | None: ...
+    def set_link(self, key: str, data: dict) -> None: ...  # merges
+    def links_for(self, uid: str) -> dict[str, dict]: ...
 
 
 def _plain(d: dict) -> dict:
@@ -234,6 +245,18 @@ class FirestoreAudit:
         q = q.order_by("timestamp", direction=firestore.Query.DESCENDING).limit(limit)
         return [{"id": s.id, **_plain(s.to_dict())} for s in q.stream()]
 
+    def link(self, key: str) -> dict | None:
+        snap = self.db.collection("inviteLinks").document(key).get()
+        return snap.to_dict() if snap.exists else None
+
+    def set_link(self, key: str, data: dict) -> None:
+        self.db.collection("inviteLinks").document(key).set(data, merge=True)
+
+    def links_for(self, uid: str) -> dict[str, dict]:
+        from google.cloud import firestore
+        q = self.db.collection("inviteLinks").where(filter=firestore.FieldFilter("uid", "==", uid))
+        return {s.id: s.to_dict() for s in q.stream()}
+
 
 class MemoryAudit:
     """The same, in memory: the tests, and a local run against the Auth emulator without Firestore."""
@@ -241,7 +264,18 @@ class MemoryAudit:
     def __init__(self):
         self.entries: list[dict] = []
         self.users: dict[str, dict] = {}
+        self.links: dict[str, dict] = {}
         self._lock = threading.Lock()
+
+    def link(self, key: str) -> dict | None:
+        return dict(self.links[key]) if key in self.links else None
+
+    def set_link(self, key: str, data: dict) -> None:
+        with self._lock:
+            self.links.setdefault(key, {}).update(data)
+
+    def links_for(self, uid: str) -> dict[str, dict]:
+        return {k: dict(v) for k, v in self.links.items() if v.get("uid") == uid}
 
     def log(self, entry: dict) -> None:
         with self._lock:
@@ -417,6 +451,85 @@ def user_from_request(request: Request) -> User:
     return User(acc.email, acc.name or name_of(acc.email), "firebase", acc.uid, acc.admin)
 
 
+# --- short set-password links ------------------------------------------------------------------------------------------
+# Firebase's own link is about 250 characters. The admin gets <app>/i/XXXX-XXXX instead: the server keeps Firebase's
+# one-time code under a hash of the short code, for LINK_S, for one use. The page at /i/<code> (web/src/auth/SetPassword)
+# asks for it, sets the password with Firebase in the browser (the password never reaches our server), then says done.
+
+def new_code() -> str:
+    return "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LEN))
+
+
+def pretty(code: str) -> str:
+    return f"{code[:4]}-{code[4:]}"
+
+
+def normalize(code: str) -> str:
+    """What a person might type or paste: lower case, dashes, spaces."""
+    return "".join(ch for ch in (code or "").upper() if ch.isalnum())
+
+
+def link_key(code: str) -> str:
+    return hashlib.sha256(normalize(code).encode()).hexdigest()
+
+
+def public_url(request: Request | None) -> str:
+    base = os.environ.get("PM_PUBLIC_URL", "").rstrip("/")
+    if base or request is None:
+        return base
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    local = host.split(":")[0] in ("localhost", "127.0.0.1", "[::1]")
+    proto = request.headers.get("x-forwarded-proto") or ("http" if local else "https")
+    return f"{proto.split(',')[0].strip()}://{host}"
+
+
+def make_short_link(acc: Account, request: Request | None, made_by: str) -> dict:
+    """A fresh Firebase set-password code (nothing is emailed) behind a short code. Older unused short links for the
+    same person stop working, so only the newest one the admin sent is live."""
+    from urllib.parse import parse_qs, urlparse
+    svc = services()
+    long = svc.directory.reset_link(acc.email)
+    oob = (parse_qs(urlparse(long).query).get("oobCode") or [""])[0]
+    if not oob:
+        raise RuntimeError("Firebase returned a link without a code.")
+    now = time.time()
+    for key, old in svc.audit.links_for(acc.uid).items():
+        if not old.get("usedAt") and not old.get("replacedAt"):
+            svc.audit.set_link(key, {"replacedAt": now})
+    code = new_code()
+    svc.audit.set_link(link_key(code), {"uid": acc.uid, "email": acc.email, "name": acc.name, "oobCode": oob,
+                                        "createdAt": now, "expiresAt": now + LINK_S, "madeBy": made_by})
+    return {"link": f"{public_url(request)}/i/{pretty(code)}", "code": pretty(code),
+            "expiresAt": datetime.fromtimestamp(now + LINK_S, timezone.utc).isoformat()}
+
+
+_lookups: dict[str, list[float]] = {}
+LOOKUPS_PER_IP = 30  # tries per 10 minutes per address, right or wrong; a person needs two or three
+
+
+def _throttle(request: Request) -> None:
+    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "") or "?").split(",")[0].strip()
+    now = time.time()
+    hits = [t for t in _lookups.get(ip, []) if now - t < 600] + [now]
+    _lookups[ip] = hits
+    if len(hits) > LOOKUPS_PER_IP:
+        raise refuse(429, "Too many tries. Wait ten minutes, or ask the admin for a new link.")
+
+
+def live_link(code: str) -> tuple[str, dict]:
+    key = link_key(code)
+    data = services().audit.link(key) if len(normalize(code)) == CODE_LEN else None
+    if not data:
+        raise refuse(404, "This link isn't one we know. Check it, or ask the admin for a new one.")
+    if data.get("usedAt"):
+        raise refuse(410, "This link was already used. Sign in with your password, or ask the admin for a new link.")
+    if data.get("replacedAt"):
+        raise refuse(410, "The admin made a newer link for you; use that one.")
+    if float(data.get("expiresAt", 0)) <= time.time():
+        raise refuse(410, "This link has expired. Ask the admin for a new one.")
+    return key, data
+
+
 # --- routes --------------------------------------------------------------------------------------------------------------
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -474,6 +587,33 @@ def session(b: SessionIn, request: Request, response: Response) -> dict:
     except Exception:  # noqa: BLE001
         log.exception("updating the profile after sign-in failed")
     return user.to_dict()
+
+
+@router.get("/link/{code}")
+def link_info(code: str, request: Request) -> dict:
+    """The page at /i/<code>: whose link it is, and Firebase's one-time code so the browser can set the password."""
+    if mode() != "firebase":
+        raise HTTPException(404, "Firebase login is off (PM_AUTH).")
+    _throttle(request)
+    _, data = live_link(code)
+    return {"email": data["email"], "name": data.get("name") or name_of(data["email"]), "oobCode": data["oobCode"],
+            "expiresAt": datetime.fromtimestamp(float(data["expiresAt"]), timezone.utc).isoformat()}
+
+
+@router.post("/link/{code}/done")
+def link_done(code: str, request: Request) -> dict:
+    """The browser set the password with Firebase: the short link is used up, and the log says so."""
+    if mode() != "firebase":
+        raise HTTPException(404, "Firebase login is off (PM_AUTH).")
+    _throttle(request)
+    key, data = live_link(code)
+    svc = services()
+    svc.audit.set_link(key, {"usedAt": time.time()})
+    acc = svc.directory.get(data["uid"])
+    if acc is not None:
+        forget(acc.uid)
+        record("password_set", User(acc.email, acc.name or name_of(acc.email), "firebase", acc.uid, acc.admin), request)
+    return {"ok": True}
 
 
 @router.post("/logout")

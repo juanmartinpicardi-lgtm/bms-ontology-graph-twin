@@ -8,12 +8,19 @@ export class ApiError extends Error {
 
 async function parse(res: Response) {
   if (res.ok) return res.status === 204 ? null : res.json();
-  let msg = res.statusText;
+  // HTTP/2 (Cloud Run) has no status text, and a crash answers in plain text: never show an empty message.
+  let msg = "";
+  const text = await res.text().catch(() => "");
   try {
-    const body = await res.json();
+    const body = JSON.parse(text);
     msg = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail ?? body);
   } catch {
-    /* not JSON */
+    msg = text.trim().slice(0, 300);
+  }
+  if (!msg || msg === "Internal Server Error") {
+    msg = res.status >= 500
+      ? `The server hit an error (${res.status}). Try again; if it keeps happening, the app's logs say why.`
+      : `The request was refused (${res.status}${res.statusText ? ` ${res.statusText}` : ""}).`;
   }
   throw new ApiError(res.status, msg);
 }

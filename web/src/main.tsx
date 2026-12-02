@@ -14,6 +14,7 @@ import { ConsentAsk } from "./memory/Consent";
 import { Page } from "./shell/PageLayout";
 import { NotFound } from "./pages/NotFound";
 import { AuthGate } from "./auth/AuthGate";
+import { SetPassword } from "./auth/SetPassword";
 
 // Every page's code loads when the page is first opened, not with the app (ux-review S3): the first screen waits only
 // for the frame, Projects and the agent's button. Each page is its own file in dist/assets.
@@ -141,7 +142,11 @@ const router = createBrowserRouter([
   },
 ]);
 
+// A short set-password link (/i/XXXX-XXXX) opens before any sign-in: it is how an invited person gets a password.
+const setPasswordCode = window.location.pathname.match(/^\/i\/([^/]+)\/?$/)?.[1];
+
 createRoot(document.getElementById("root")!).render(
+  setPasswordCode ? <StrictMode><SetPassword code={decodeURIComponent(setPasswordCode)} /></StrictMode> :
   <StrictMode>
     <QueryClientProvider client={qc}>
       <AppState>

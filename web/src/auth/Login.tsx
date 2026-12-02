@@ -7,7 +7,7 @@ import { Spinner } from "../ui";
 
 type Fb = typeof import("./firebase");
 
-function Mark() {
+export function Mark() {
   return (
     <span className="brand-mark" aria-hidden="true">
       <svg width="18" height="18" viewBox="0 0 32 32">

@@ -5,7 +5,7 @@
 // fresh ID token (src/projectmodel/api/auth_firebase.py).
 import { initializeApp, type FirebaseApp } from "firebase/app";
 import {
-  browserLocalPersistence, connectAuthEmulator, getAuth, onIdTokenChanged, setPersistence,
+  browserLocalPersistence, confirmPasswordReset, connectAuthEmulator, getAuth, onIdTokenChanged, setPersistence,
   signInWithEmailAndPassword, signOut, type Auth, type User,
 } from "firebase/auth";
 
@@ -39,6 +39,21 @@ export async function session(u: User, force = false): Promise<Response> {
 }
 
 export const signIn = (a: Auth, email: string, password: string) => signInWithEmailAndPassword(a, email.trim(), password);
+
+/** The short link's page (/i/<code>): Firebase's one-time code sets the password, straight from the browser to
+ * Firebase, so the password never reaches our server. It also marks the address as verified. */
+export const setPassword = (a: Auth, oobCode: string, password: string) => confirmPasswordReset(a, oobCode, password);
+
+/** Firebase's refusals when setting a password, in plain words. */
+export function plainSetError(e: unknown): string {
+  const code = (e as { code?: string })?.code ?? "";
+  if (/password-does-not-meet|weak-password/.test(code)) return "That password is too short or too simple. Use at least 12 characters.";
+  if (/expired-action-code|invalid-action-code/.test(code)) return "This link has expired or was already used. Ask the admin for a new one.";
+  if (code.includes("user-disabled")) return "This account is disabled. Ask the admin.";
+  if (code.includes("too-many-requests")) return "Too many tries. Wait a few minutes.";
+  if (code.includes("network")) return "No connection to the sign-in service. Check your network.";
+  return "The password couldn't be set. Try again, or ask the admin for a new link.";
+}
 
 export async function leave(a: Auth) {
   await fetch("/api/auth/logout", { method: "POST" });

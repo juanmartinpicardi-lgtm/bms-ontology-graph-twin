@@ -3,9 +3,11 @@
 Only the admin gets here (admin_user: the custom claim AND the admin address, auth_firebase.is_admin). Every change
 is one line in the access log, and the admin can't disable or remove their own account.
 
-No email is ever sent, by the app or by Firebase. An invite and "New password link" return a set-password link that
-the admin copies and sends by hand. A link works once and expires after Firebase's default of about an hour; the
-admin can make a new one at any time.
+No email is ever sent, by the app or by Firebase. An invite and "New password link" return a short set-password link
+(<app>/i/XXXX-XXXX, auth_firebase.make_short_link) that the admin copies and sends by hand. It works once, expires
+in 55 minutes, and a newer link for the same person replaces it; the admin can make a new one at any time.
+
+A refusal from Firebase comes back as a sentence the page can show (_firebase), never as a bare 500.
 
     GET    /api/admin/users                    the tenant's accounts with their profiles
     POST   /api/admin/users                    {email, name}: invite (@honeywell.com or @buildings.honeywell.com)
@@ -17,6 +19,8 @@ admin can make a new one at any time.
 """
 from __future__ import annotations
 
+import logging
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -35,6 +39,21 @@ def admin_user(user: User = Depends(current_user)) -> User:
 
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(admin_user)])
+log = logging.getLogger("projectmodel.admin")
+
+
+@contextmanager
+def _firebase(what: str):
+    """Firebase saying no (a missing permission, a quota, the network) as a sentence for the admin page."""
+    try:
+        yield
+    except HTTPException:
+        raise
+    except Exception as e:  # noqa: BLE001
+        log.exception("Firebase refused: %s", what)
+        hint = " The app's service account is missing a permission (see infra/setup_firebase.sh, step 7)." \
+            if "Permission" in type(e).__name__ or "PERMISSION" in str(e) else ""
+        raise HTTPException(502, f"Firebase refused to {what} ({type(e).__name__}).{hint}") from e
 
 
 def _iso(t: float) -> str | None:
@@ -53,7 +72,9 @@ def _row(acc: fb.Account, prof: dict | None) -> dict:
 def users() -> dict:
     svc = fb.services()
     profiles = svc.audit.profiles()
-    rows = [_row(a, profiles.get(a.uid)) for a in svc.directory.list()]
+    with _firebase("list the accounts"):
+        accounts = svc.directory.list()
+    rows = [_row(a, profiles.get(a.uid)) for a in accounts]
     rows.sort(key=lambda r: (r["role"] != "admin", r["email"]))
     return {"users": rows, "domains": list(fb.ALLOWED_DOMAINS)}
 
@@ -69,15 +90,18 @@ def invite(b: Invite, request: Request, admin: User = Depends(admin_user)) -> di
     if not fb.allowed_email(email):
         raise HTTPException(400, "Only @honeywell.com and @buildings.honeywell.com addresses can be invited.")
     svc = fb.services()
-    if svc.directory.by_email(email):
-        raise HTTPException(409, f"{email} already has an account. Use New password link if they need a link.")
+    with _firebase("look the address up"):
+        if svc.directory.by_email(email):
+            raise HTTPException(409, f"{email} already has an account. Use New password link if they need a link.")
     name = b.name.strip()[:120] or fb.name_of(email)
-    acc = svc.directory.invite(email, name)
+    with _firebase("create the account"):
+        acc = svc.directory.invite(email, name)
     svc.audit.set_profile(acc.uid, {"email": email, "username": name, "role": "user", "status": "invited",
                                     "invitedBy": admin.email, "createdAt": fb.now_utc()})
-    link = svc.directory.reset_link(email)  # a link only: nothing is emailed
+    with _firebase("make the set-password link"):
+        short = fb.make_short_link(acc, request, admin.email)  # a link only: nothing is emailed
     fb.record("user_invited", admin, request, target=email)
-    return {"user": _row(acc, svc.audit.profile(acc.uid)), "link": link}
+    return {"user": _row(acc, svc.audit.profile(acc.uid)), **short}
 
 
 def _target(uid: str, admin: User, what: str) -> fb.Account:
@@ -94,20 +118,23 @@ def password_link(uid: str, request: Request, admin: User = Depends(admin_user))
     """A fresh set-password link for the admin to copy and send by hand (an invite that expired, a forgotten
     password). Nothing is emailed."""
     svc = fb.services()
-    acc = svc.directory.get(uid)
+    with _firebase("look the account up"):
+        acc = svc.directory.get(uid)
     if acc is None:
         raise HTTPException(404, "No such account.")
-    link = svc.directory.reset_link(acc.email)
+    with _firebase("make the set-password link"):
+        short = fb.make_short_link(acc, request, admin.email)
     fb.record("password_link_created", admin, request, target=acc.email)
-    return {"link": link}
+    return short
 
 
 @router.post("/users/{uid}/disable")
 def disable(uid: str, request: Request, admin: User = Depends(admin_user)) -> dict:
     svc = fb.services()
     acc = _target(uid, admin, "disable")
-    svc.directory.set_disabled(uid, True)
-    svc.directory.revoke(uid)  # signs them out of Firebase too, so the browser can't get a new cookie
+    with _firebase("disable the account"):
+        svc.directory.set_disabled(uid, True)
+        svc.directory.revoke(uid)  # signs them out of Firebase too, so the browser can't get a new cookie
     fb.forget(uid)
     svc.audit.set_profile(uid, {"status": "disabled"})
     fb.record("user_disabled", admin, request, target=acc.email)
@@ -118,7 +145,8 @@ def disable(uid: str, request: Request, admin: User = Depends(admin_user)) -> di
 def enable(uid: str, request: Request, admin: User = Depends(admin_user)) -> dict:
     svc = fb.services()
     acc = _target(uid, admin, "enable")
-    svc.directory.set_disabled(uid, False)
+    with _firebase("enable the account"):
+        svc.directory.set_disabled(uid, False)
     fb.forget(uid)
     svc.audit.set_profile(uid, {"status": "active" if acc.has_password else "invited"})
     fb.record("user_enabled", admin, request, target=acc.email)
@@ -132,7 +160,8 @@ def remove(uid: str, request: Request, confirm: str = Query("", description="the
     acc = _target(uid, admin, "remove")
     if confirm.strip().lower() != acc.email:
         raise HTTPException(400, f"To remove {acc.email}, confirm by giving that address.")
-    svc.directory.delete(uid)
+    with _firebase("remove the account"):
+        svc.directory.delete(uid)
     fb.forget(uid)
     svc.audit.set_profile(uid, {"status": "removed", "removedBy": admin.email, "removedAt": fb.now_utc()})
     fb.record("user_removed", admin, request, target=acc.email)
