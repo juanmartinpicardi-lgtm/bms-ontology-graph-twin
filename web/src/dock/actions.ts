@@ -8,6 +8,7 @@
 import { get, pp } from "../api/client";
 import { AREAS, OVERVIEW, PROJECTS, PROJECT_PAGES, SHARED, projectPath, type Item } from "../nav";
 import type { Screen, ThemePref } from "../state";
+import type { OutputCard, OutputFile } from "../api/types";
 import * as bus from "./viewerBus";
 import * as ui from "./screen";
 
@@ -223,6 +224,46 @@ function doneText(r: ui.Done, what: string): string {
   if (r.needs_confirm) return `Waiting for your yes: ${what}`;
   return r.text;
 }
+
+// deliverables: the names people use ("point list", "I/O list") -> the Deliverables card and file ------------------
+
+/** Words people use for a deliverable, to the outputs that hold it, best first (api/outputs.py ids). A file word
+ * picks the file inside the output ("point list" is the PDF point list of Data tables when there is no point
+ * schedule). */
+export const OUTPUT_NAMES: { words: RegExp; outputs: string[]; file?: RegExp }[] = [
+  { words: /\b(points?|i\s*\/?\s*o|io)\s*(list|schedule|sheet)s?\b/i, outputs: ["point_schedule", "data_tables"], file: /point/i },
+  { words: /\bi\s*\/?\s*o\s*plan\b/i, outputs: ["io_plan"] },
+  { words: /\b(controllers?( to order)?|bill of materials|bom|what to order)\b/i, outputs: ["controllers_to_order"] },
+  { words: /\b(brick|turtle|ttl|shacl|rdf)\b/i, outputs: ["brick"] },
+  { words: /\b(equipment (list|schedule)|make and model|models?)\b/i, outputs: ["equipment_list"] },
+  { words: /\b(data tables?|tables?|csv|excel|spreadsheet|workbook)\b/i, outputs: ["data_tables"] },
+  { words: /\b(graphics?|3d|plant view|floor plans?)\b/i, outputs: ["graphics"] },
+  { words: /\b(cost|model cost|spend)\b/i, outputs: ["model_cost"] },
+  { words: /\b(niagara|station|bog)\b.*\b(logic|wiresheet)\b|\bwiresheet\b/i, outputs: ["niagara_logic"] },
+  { words: /\b(px|niagara graphics?)\b/i, outputs: ["niagara_graphics"] },
+  { words: /\b(niagara|station|bog|tags?)\b/i, outputs: ["niagara_package"] },
+  { words: /\b(system )?test report|\bsystest\b|\btest results?\b/i, outputs: ["systest"] },
+  { words: /\b(change list|changes|revision)\b/i, outputs: ["change_list"] },
+];
+
+export function pickOutput(outputs: OutputCard[], what: string):
+  { output: OutputCard & { built: NonNullable<OutputCard["built"]> | null }; file?: OutputFile } | { error: string } {
+  const usable = (o: OutputCard) => o.status !== "unavailable" && o.status !== "planned";
+  const listing = () => outputs.filter(usable).map((o) => `${o.title} (${o.built ? "built" : "not built"})`).join("; ");
+  const rule = OUTPUT_NAMES.find((r) => r.words.test(what));
+  let cands = rule ? rule.outputs.map((id) => outputs.find((o) => o.id === id)).filter((o): o is OutputCard => !!o) : [];
+  if (!cands.length) { // its own title ("Equipment list with make and model")
+    const w = toksOf(what);
+    cands = outputs.filter((o) => w.length && w.every((x) => toksOf(o.title).some((t) => t.startsWith(x) || x.startsWith(t))));
+  }
+  if (!cands.length) return { error: `no deliverable like “${what}” in this project. The deliverables: ${listing()}` };
+  const o = cands.find(usable);
+  if (!o) return { error: `${cands[0].title} is not available for this project: ${cands[0].unavailable ?? "no data for it yet"}. The deliverables: ${listing()}` };
+  const file = rule?.file && o.built ? o.built.files.find((f) => rule.file!.test(`${f.label} ${f.download}`) && /pdf/i.test(f.media + f.download))
+    ?? o.built.files.find((f) => rule.file!.test(`${f.label} ${f.download}`)) : undefined;
+  return { output: o as any, file };
+}
+const toksOf = (s: string) => ui.toks(s).filter((w) => !["the", "a", "list", "file", "files", "with"].includes(w));
 
 // sequences: the simulation (simulate) ----------------------------------------------------------------------------------
 
@@ -563,13 +604,27 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         if (!r.ok) throw new Error(r.error);
         text = r.text;
         if (r.needs_confirm) needs = r.needs_confirm;
-        else if (args.press) {
+        let pressSent = false, opened: string[] | undefined;
+        if (!r.needs_confirm && args.press) {
           await sleep(60); // React enables the button once the fields are in
           const p = await pressBy({ control: String(args.press), role: "button" }, { confirmed: !!args.confirm && isYes(ctx.heard) });
-          text += ` · ${p.needs_confirm ? `waiting for your yes to press ${args.press}` : `pressed ${args.press}`}`;
+          pressSent = !!(p.needs_confirm || p.sent?.length);
           if (p.needs_confirm) needs = p.needs_confirm;
+          if (pressSent) text += ` · ${p.needs_confirm ? `waiting for your yes to press ${args.press}` : `pressed ${args.press}`}`;
+          else { // the press only opened or closed something (a form's "Add a note" toggle): it saved nothing
+            await sleep(150);
+            opened = ui.fields().map((c) => c.name.replace(/\s*\(.*\)\s*$/, "")).filter(Boolean);
+            text += ` · ${p.text.replace(/^Pressed /, "pressed ")}, which sent nothing: nothing is saved`;
+          }
         }
-        detail = { filled: r.filled, ...(r.missed.length ? { not_found: r.missed, fields_here: r.fields_here } : {}) };
+        // typing saves nothing (a search box excepted): say so, and which press would
+        const unsaved = !needs && !pressSent && !r.sent?.length && (!r.search || !!opened); // a press asked for: a save
+        detail = { filled: r.filled, ...(r.missed.length ? { not_found: r.missed, fields_here: r.fields_here } : {}),
+          ...(r.search ? { search: true } : {}),
+          ...(unsaved ? { saved: false, ...(r.save_with && !opened ? { save_with: r.save_with } : {}),
+            ...(opened ? { fields_now: opened } : {}) } : {}) };
+        if (unsaved && !opened) text += r.save_with ? ` · not saved yet: “${r.save_with}” saves it` : " · not saved yet";
+        if (opened) text += `; the fields now: ${opened.join("; ")}`;
         break;
       }
       case "press": {
@@ -719,24 +774,29 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         if (!/\/outputs(\?|$)/.test(ctx.path())) { go(pagePath("outputs", ctx.project)); await waitControl({ control: "Build all" }, 6000); }
         const what = String(args.output ?? "");
         const act = String(args.action ?? "download");
-        // the deliverables on the page, built or not, by the card each Build / Rebuild button sits in
-        const cards = new Map<string, boolean>();
-        for (const c of ui.scan()) if (c.near && /^(re)?build$/i.test(c.name)) cards.set(c.near, /^rebuild$/i.test(c.name));
-        const want = ui.toks(what).filter((w) => !["the", "a", "list", "file", "files"].includes(w));
-        const card = [...cards.keys()].find((n) => want.length && want.every((w) => ui.toks(n).some((t) => t.startsWith(w) || w.startsWith(t))))
-          ?? [...cards.keys()].find((n) => want.some((w) => w.length > 3 && ui.toks(n).some((t) => t.startsWith(w))));
-        const listing = [...cards].map(([n, built]) => `${n} (${built ? "built" : "not built"})`).join("; ");
-        if (cards.size && !card) throw new Error(`no deliverable like “${what}” here. The deliverables: ${listing}`);
-        if (card && act !== "build" && !cards.get(card))
-          throw new Error(`${card} is not built yet. Building it (export_output with action build) changes the project, so it waits for a yes`);
-        const near = card ?? what;
-        const r = act === "build"
-          ? await pressBy({ control: cards.get(near) ? "Rebuild" : "Build", near })
-          : act === "zip" ? await pressBy({ control: "All as zip", near })
-            : await pressBy({ control: "Download", near, role: "link" });
+        const page = await get<{ outputs: OutputCard[] }>(`${pp(ctx.project)}/outputs`);
+        const pick = pickOutput(page.outputs, what);
+        if ("error" in pick) throw new Error(pick.error);
+        const o = pick.output, f = pick.file;
+        const said = f ? `${f.label} (${o.title})` : o.title;
+        if (act === "build" || !o.built) {
+          // the click path: Build first (a write, so it waits for a yes); the download comes after
+          const r = await pressBy({ control: o.built ? "Rebuild" : "Build", near: o.title });
+          if (!r.ok) throw new Error(r.error);
+          text = act === "build" ? `${o.built ? "Rebuild" : "Build"} ${o.title}` : `${said} is not built yet: build ${o.title} first`;
+          if (r.needs_confirm) {
+            needs = { ...r.needs_confirm, what: act === "build" ? text : `Build ${o.title}, so ${said} can be downloaded` };
+            ui.relabelPending(needs.what);
+          }
+          detail = { output: o.title, built: !!o.built, then: act === "build" ? undefined : "after the build, say download again" };
+          break;
+        }
+        const r = f ? await pressBy({ control: `Download ${f.download}`, role: "link" })
+          : o.built.files.length > 1 ? await pressBy({ control: "All as zip", near: o.title })
+            : await pressBy({ control: `Download ${o.built.files[0]?.download ?? ""}`, role: "link" });
         if (!r.ok) throw new Error(r.error);
-        text = r.needs_confirm ? `Waiting for your yes: ${act} ${what}` : `${act === "build" ? "Building" : "Downloading"} ${what}`;
-        if (r.needs_confirm) needs = r.needs_confirm;
+        text = `Downloading ${said}`;
+        detail = { output: o.title, file: f?.download ?? (o.built.files.length > 1 ? "all as zip" : o.built.files[0]?.download) };
         break;
       }
       case "example_project": {

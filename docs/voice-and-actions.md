@@ -493,24 +493,24 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Agent dock | button “Confirm” | `dock/Cards.tsx:131` | no | confirm_action / undo; or press “Confirm” |
 | Agent dock | button “Cancel” | `dock/Cards.tsx:132` | no | confirm_action / undo; or press “Cancel” |
 | Agent dock | button “live ? $ … : Thought in $ step$ steps.length === 1 ? "" : "s” | `dock/Dock.tsx:58` | no | press “live ? $ … : Thought in $ step$ steps.length === 1 ? "" : "s” |
-| Agent dock | button “Confirm” | `dock/Dock.tsx:446` | no | press “Confirm” |
-| Agent dock | button “Cancel” | `dock/Dock.tsx:446` | no | press “Cancel” |
-| Agent dock | button “Open the agent” | `dock/Dock.tsx:450` | no | press “Open the agent” |
-| Agent dock | button “New conversation” | `dock/Dock.tsx:467` | no | press “New conversation” |
-| Agent dock | button “Hide (⌘J)” | `dock/Dock.tsx:474` | no | press “Hide (⌘J)” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:487` | no | press “(computed label)” |
-| Agent dock | field “screen.focus ? Ask about $ , or type / for commands… : build…” | `dock/Dock.tsx:529` | new | fill_form “screen.focus ? Ask about $ , or type / for commands… : build…” |
-| Agent dock | button “Push to talk” | `dock/Dock.tsx:543` | no | press “Push to talk” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:555` | no | press “(computed label)” |
-| Agent dock | button “Stop” | `dock/Dock.tsx:562` | no | press “Stop” |
-| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:564` | no | press “Send (Enter)” |
-| Agent dock | button “End” | `dock/Dock.tsx:574` | no | press “End” |
-| Agent dock | choice “Who answers” | `dock/Dock.tsx:606` | new | fill_form “Who answers” (pick) |
-| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:617` | no | set_view dock_width: “make the agent panel wider” |
-| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:634` | no | press “Earlier conversations” |
-| Agent dock | button “questio” | `dock/Dock.tsx:653` | no | press “questio” |
-| Agent dock | button “Delete” | `dock/Dock.tsx:657` | no | press “Delete” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:683` | no | press “(computed label)” |
+| Agent dock | button “Confirm” | `dock/Dock.tsx:458` | no | press “Confirm” |
+| Agent dock | button “Cancel” | `dock/Dock.tsx:458` | no | press “Cancel” |
+| Agent dock | button “Open the agent” | `dock/Dock.tsx:462` | no | press “Open the agent” |
+| Agent dock | button “New conversation” | `dock/Dock.tsx:479` | no | press “New conversation” |
+| Agent dock | button “Hide (⌘J)” | `dock/Dock.tsx:486` | no | press “Hide (⌘J)” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:499` | no | press “(computed label)” |
+| Agent dock | field “screen.focus ? Ask about $ , or type / for commands… : build…” | `dock/Dock.tsx:541` | new | fill_form “screen.focus ? Ask about $ , or type / for commands… : build…” |
+| Agent dock | button “Push to talk” | `dock/Dock.tsx:555` | no | press “Push to talk” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:567` | no | press “(computed label)” |
+| Agent dock | button “Stop” | `dock/Dock.tsx:574` | no | press “Stop” |
+| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:576` | no | press “Send (Enter)” |
+| Agent dock | button “End” | `dock/Dock.tsx:586` | no | press “End” |
+| Agent dock | choice “Who answers” | `dock/Dock.tsx:618` | new | fill_form “Who answers” (pick) |
+| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:629` | no | set_view dock_width: “make the agent panel wider” |
+| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:646` | no | press “Earlier conversations” |
+| Agent dock | button “questio” | `dock/Dock.tsx:665` | no | press “questio” |
+| Agent dock | button “Delete” | `dock/Dock.tsx:669` | no | press “Delete” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:695` | no | press “(computed label)” |
 | Agent dock | link “Decide them beside the sketch” | `dock/ProposalsPanel.tsx:38` | yes | decide_proposal; or press “Decide them beside the sketch” |
 | Agent dock | option “/” | `dock/SlashMenu.tsx:49` | new | fill_form (pick “/”) |
 | App | button “(computed label)” | `main.tsx:76` | partly: only after fill_form typed a field | press “(computed label)” |
@@ -719,7 +719,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Notes | field “About: the whole project, or find a unit or point” | `pages/project/Notes.tsx:172` | yes: fill_form | fill_form “About: the whole project, or find a unit or point” |
 | Notes | button “(computed label)” | `pages/project/Notes.tsx:176` | partly: only after fill_form typed a field | press “(computed label)” |
 | Notes | choice “Topic” | `pages/project/Notes.tsx:185` | no | fill_form “Topic” (pick) |
-| Notes | field “What you know: its history, how it is run, what a name means” | `pages/project/Notes.tsx:189` | yes: fill_form | fill_form “What you know: its history, how it is run, what a name means” |
+| Notes | field “The note” | `pages/project/Notes.tsx:189` | yes: fill_form (was named by its placeholder) | fill_form “The note” |
 | Notes | button “Add the note” | `pages/project/Notes.tsx:191` | partly: only after fill_form typed a field | press “Add the note” |
 | Outputs | toggle “Rebuild automatically” | `pages/project/Outputs.tsx:97` | no | export_output; or press “Rebuild automatically” (toggle) |
 | Outputs | button “Build all ( )” | `pages/project/Outputs.tsx:102` | partly: only after fill_form typed a field | export_output; or press “Build all ( )” |
