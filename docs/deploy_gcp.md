@@ -142,7 +142,7 @@ Decided and switched on 2 Dec 2026: `infra/cloudbuild.yaml` deploys with `PM_AUT
 
 It turns on multi-tenancy, comparing the project-level settings, providers and user count before and after (it stops
 if they changed). It then makes the tenant, the `projectmodel` database with its rules, and the secret. It grants
-`projectmodel-run` Firebase Authentication Admin, Cloud Datastore User on the `projectmodel` database only, and Secret
+`projectmodel-run` Firebase Authentication Admin, Identity Toolkit Viewer (without it every tenant call is refused), Cloud Datastore User on the `projectmodel` database only, and Secret
 Accessor on the key. Last, it makes the admin account with no password, the admin claim and a profile. At the end it
 prints the admin's set-password link (asked for with `returnOobLink`, so no email is sent) and the values for step 2.
 Open the link and choose the password; no one else ever sees it.
