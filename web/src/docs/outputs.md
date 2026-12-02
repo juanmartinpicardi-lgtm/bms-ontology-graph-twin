@@ -11,7 +11,7 @@ They are grouped as on the page. Formats are the ones each card offers today.
 | Graph | **Data tables** | Points, equipment and links as tables, and a PDF point list. | CSV, Excel, PDF |
 | Graph | **Brick model with SHACL report** | The knowledge graph in Brick with the provenance of every fact, a confirmed-only file, and the validation report. | Turtle, JSON |
 | Equipment | **Equipment list with make and model** | Each unit with its manufacturer, model and equipment library entry, or "representative". | CSV, Excel, PDF |
-| Estimate and I/O | **Point schedule** | Every point each unit needs, by controller and terminal, with its source and status. | CSV, Excel, PDF |
+| Estimate and I/O | **Point schedule** | Every point each unit needs, by controller and terminal, with its source and status. As built when a submittal or BMS export was read, else an estimate. | CSV, Excel, PDF |
 | Estimate and I/O | **I/O plan** | Each controller, module and gateway with the I/O it uses, keeps free and keeps spare, and the estimate summary. | CSV, Excel, PDF, JSON |
 | Estimate and I/O | **Controllers to order** | The controllers, modules, gateways and field devices the I/O plan needs, with quantities. | CSV, Excel |
 | Commissioning | **System test report (simulated)** | Every scenario step by step: expected (from the cited sequence) against observed (from the simulation), pass or fail. | PDF, JSON, CSV |
@@ -24,12 +24,18 @@ They are grouped as on the page. Formats are the ones each card offers today.
 
 A card says **Not for this project** when the project lacks what it needs (for example, a system test needs a building published from the guided setup). The card says why.
 
+To watch a system test play, open the project's **Sequences** page and press **Simulate on …** beside a sequence: it opens that unit on the **Equipment** page with its system test and its scenarios ready.
+
 > The system test report is **simulated**: the app has no live BMS values. It checks that the sequence and the graph agree, not that the building runs.
 
 ## Build and download
 
+A building finished in the guided setup has its deliverables built already: Finish builds them. Otherwise:
+
 1. Open the project's **Deliverables** page.
 2. Press **Build all** to build everything not built yet and rebuild what is stale, or **Build** on one card.
+   - While it runs, a bar says which file it is on ("Building 3 of 5: Brick model with SHACL report") and the time left.
+   - When it ends, the page scrolls to the first file built. The cards just built are outlined.
 3. Each built card lists its files with their size. Press the download button on a file.
 
 The top line counts what is up to date, stale, not built and coming, and shows the graph revision.

@@ -11,7 +11,9 @@ You have two ways in:
 - **An example project.** Under **Try it with an example project**, press **Start with this one**. Each step then offers that project's own document.
 - **Your own building.** Under **Or your own building**, type its name and address and press **Start**.
 
-Buildings you have started and not finished are listed under **In progress**. Press **Continue** to pick one up where you left it.
+Buildings you have started and not finished are listed under **In progress**, each with how far it got ("3 of 5 documents read · on the map"). Press **Continue** to pick one up where you left it.
+
+An example you already started offers **Continue where you left off**. **Start a new copy** asks first, and the copy you started before stays as it is.
 
 ## The steps
 
@@ -34,24 +36,27 @@ Later steps use what earlier ones found: the schedules need the plans' rooms, th
 
 ### 0 · Locate
 
-1. Search by address or by the building's name.
-2. Pick a result. The map on the right shows it as a preview.
-3. Press **This is the place** to save it.
+With the address filled in, the search runs as soon as the step opens, so the map on the right already shows the first result.
+
+1. Check the place. If it is wrong, pick another result, or search by address or by the building's name.
+2. Press **This is the place** to save it.
+
+When nothing matches the exact address, the search widens (the building's name with its town, then the street, down to the town) and says so. Pick the closest result.
 
 ### 1 to 5 · A document step
 
 1. Drop the files on the step, or **choose the files**. With an example, press **Preview** to look through its document first, then **Use this document**.
-2. Reading starts at once. The **Log** tab shows each stage as it runs: whether rules or a model read it, how long it took, and each model call with its model and cost.
-3. When it ends, the step shows three views:
+2. Reading starts at once. The **Log** tab shows each stage as it runs: whether rules or a model read it, how long it took, and each model call with its model and cost. A long stage shows a bar and the time left ("Page 2 of 4 read · about 40 s left"). The pages of a plan set are read together, not one after another.
+3. When it ends, the step opens on the document with what was read marked on it, and the right side shows what it built. If there are questions, the message offers **See the questions**. The step has three views:
    - **Document**: the file, with what was read marked on its pages.
    - **Results**: every fact read, with where, how, how sure and its status. A row opens its place in the document and selects it in the building and the graph.
    - **Log**: the reading, stage by stage.
-4. Answer what it asks under **Needs you** (in the **Review** view on the right). Each question shows its source, the method, the confidence and the proposed answer.
+4. Answer what it asks under **Needs you** (in the **Review** view on the right). Each question shows its source, the method, the confidence and the proposed answer. An answered question leaves the list at once.
    - **Yes, keep it** confirms the proposed answer.
    - A choice button, or a typed name, fixes it.
    - **Reject** says it is not real (no such room, unit or point).
-   - **Accept every suggestion** confirms what the reader proposed for every open question in the step.
-   - **Undo** under **Your answers** takes an answer back.
+   - **Accept all … suggestions** confirms what the reader proposed for every open question in the step. It says how many and asks first; **Undo** in the message that follows takes them all back.
+   - **Undo** under **Your answers** takes one answer back.
 5. Press **Next** for the following step.
 
 Use the folder button to add or remove a file, or to **Read again**. Reading again uses what the earlier steps know now, and keeps your answers.
@@ -74,13 +79,18 @@ A rule changes how the documents are read. A note travels with the graph.
 1. Check the totals: steps read, facts confirmed, questions open and the model cost so far.
 2. With an answer key (the Troop D example has one), the step scores the readers: the reader alone, and with your answers.
 3. Press **Finish: make it a project**. The knowledge graph forms and the twin rises floor by floor while the real stages run below it.
-4. Press **Open the project**.
+4. Finish then builds the project's **point schedule** and **every deliverable**:
+   - With a controls submittal or a BMS export read, the point schedule is built as built, by rules, in a few seconds.
+   - Without them, it is an **estimate** from the plans, schedules and sequences: models are asked about what the rules leave, so this stage takes longer (about 40 seconds usually). The stage names the model it asks.
+5. Press **Open the project**, or **See the deliverables**.
 
-Open questions stay in the project's Review, and you can read more documents later and press **Publish again**.
+Questions you never answered stay in the project's Review, and you can read more documents later and press **Publish again**.
 
 ## Built so far
 
-The right half of the page shows the building as it grows, in tabs: **Site**, **Building**, **Knowledge graph**, **Sequences** and **Review**. Use the buttons at its top right to open it full screen or hide it. Selecting a unit there shows every place in the documents that mentions it.
+The right half of the page shows the building as it grows, in tabs: **Site**, **Building**, **Knowledge graph**, **Sequences** and **Review**. It follows the step you are on: the map while locating, the floors while plans are read, the sequences beside the sequences, and the graph for the rest. A tab you pick by hand stays until the next step.
+
+Use the buttons at its top right to open it full screen or hide it. Selecting a unit there shows every place in the documents that mentions it.
 
 ## What is missing
 

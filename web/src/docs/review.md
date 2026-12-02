@@ -25,6 +25,12 @@ Below it is the list, sorted with conflicts first and then the least sure. Each 
 
 Use the chips (**Everything**, **Points**, **Equipment**, **Links**) and the **Filter the list** box to narrow it.
 
+### A building from the guided setup
+
+Your answers in the setup are already in, so Review opens on what was never asked there: the **Needs a look** chip is on. It shows what the documents disagree on, and what the machine is less than 75% sure of with no second document backing it. A note at the top counts what needs a look and what is likely right.
+
+Turn **Needs a look** off to see everything else; much of it can be accepted together with **Accept the … agreed**.
+
 ## Accept, fix, reject
 
 1. Select rows: click a row, shift-click for a range, or tick the box in the header for all.
@@ -32,15 +38,19 @@ Use the chips (**Everything**, **Points**, **Equipment**, **Links**) and the **F
    - **Accept** (`kbd:A`): the proposal is right.
    - **Fix class** (`kbd:F`): pick the right class from the list; type to search it, `kbd:↑` `kbd:↓` and `kbd:Enter` to choose. For points and equipment only.
    - **Reject** (`kbd:R`): it is wrong or not real.
-3. A short message confirms how many items changed.
+3. The rows leave the list at once. A short message says how many items changed.
+4. Changed your mind? Press **Undo** in that message: the items go back to waiting, as the machine proposed them.
+
+If a decision can't be saved, the rows come back and the message says nothing changed.
 
 Double-click a row to open it in the **Tree** with its full provenance.
 
 ## Bulk actions
 
 - Select many rows and decide them in one press: the buttons and keys work on the whole selection. (The keys do nothing while the cursor is in the filter box.)
-- **Accept the … agreed** accepts every item that two or more documents agree on, with no conflict.
-- In the setup, **Accept every suggestion** confirms every open question of a step. Spot checks are left out.
+- **Accept the … agreed** accepts every item that two or more documents agree on, with no conflict. It says how many and asks first.
+- In the setup, **Accept all … suggestions** confirms what the reader proposed for every open question of a step. It asks first, and spot checks are left out.
+- Both can be taken back with **Undo** in the message that follows.
 
 ## Why some items confirm on their own
 
