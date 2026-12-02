@@ -12,9 +12,9 @@ export function NotHere({ icon, page, why }: { icon: ReactNode; page: string; wh
   const other = data?.projects.find((x) => x.input === "documents");
   return (
     <Empty icon={icon} title="Not for this building">
-      <div className="col" style={{ gap: 12, alignItems: "center", maxWidth: 520 }}>
+      <div className="col" style={{ gap: 12, alignItems: "flex-start", maxWidth: 560 }}>
         <span>{why}</span>
-        <div className="row" style={{ gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           {other && <Link className="btn primary" to={`/p/${other.id}/${page}`}>See it on {other.name}</Link>}
           <Link className={`btn${other ? "" : " primary"}`} to="/setup"><Plus size={14} /> Add a building from its documents</Link>
         </div>
