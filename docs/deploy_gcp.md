@@ -6,7 +6,8 @@ deploys the app on its own.
 ## What you get
 
 - **The app** runs on **Cloud Run**, in `us-central1`. It is the React app and its Python API, in one container.
-- **Login** goes through **Identity-Aware Proxy (IAP)**. People sign in with their Google account. Only the people,
+- **Login**: since 2 Dec 2026 the live app uses its own **Firebase email + password login** (see "Firebase login" below);
+  the IAP setup described here is what it used before, and what "Going back" returns to. With IAP, people sign in with their Google account. Only the people,
   groups or domain you allow can open the app. The app reads who they are from IAP, and every review decision records
   that person.
 - **The database** is **Cloud SQL for Postgres**. It holds the knowledge graphs, the reviews, the conversations and the
@@ -96,10 +97,11 @@ gcloud iap web add-iam-policy-binding --resource-type=cloud-run --service=graph-
   --member=user:new.person@yourcompany.com --role=roles/iap.httpsResourceAccessor
 ```
 
-## Firebase login (built, switched off)
+## Firebase login (on since 2 Dec 2026)
 
 The app can use its own email + password login instead of IAP, so colleagues at Honeywell can be invited by email.
-It is in the code and switched off: `infra/cloudbuild.yaml` still deploys with `PM_AUTH=iap`. Decided 2 Dec 2026.
+Decided and switched on 2 Dec 2026: `infra/cloudbuild.yaml` deploys with `PM_AUTH=firebase` and IAP off. The trigger
+`projectmodel-main` carries `_FIREBASE_TENANT` and `_FIREBASE_API_KEY`.
 
 **How it works**
 

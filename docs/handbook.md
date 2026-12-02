@@ -95,7 +95,7 @@ Rules come before models. People decide what a model only proposes.
   - Work sessions message the coordinator when they are blocked. They don't merge on their own.
 - **Merge rule.** Merge when the full test suite passes and every job stays at or above the 85% accuracy floor. Where there is a recommended option, take it and say so. Ask only for decisions that are truly the user's.
 - **Deploy.**
-  - Every push to `main` deploys. The Cloud Build trigger `projectmodel-main` runs tests, then the image, then the Cloud Run service `graph-builder` in `us-central1`, behind IAP.
+  - Every push to `main` deploys. The Cloud Build trigger `projectmodel-main` runs tests, then the image, then the Cloud Run service `graph-builder` in `us-central1`, with the Firebase email + password login (IAP off since 2 Dec).
   - After a merge, watch the build. Submit a build by hand only if the trigger is broken.
 - **Explain in plain words.**
   - The user is the product owner, not a BMS engineer, so keep jargon out of answers. Keep visuals simple.
@@ -160,7 +160,7 @@ The items are in rough order of value. None is started.
 | 30 Nov | The app is called **Graph Builder** everywhere the user sees a name. "Project Model" is only the codebase name. |
 | 1 Dec | Willow: don't migrate. Stay on Brick + REC. Add a DTDL export when a buyer asks. |
 | 1 Dec | Voice: one male voice, "Charon", in `en-US`, set on the server and in the browser. |
-| 2 Dec | Login: Firebase email + password replaces IAP, built and switched off (`PM_AUTH=firebase`, `docs/deploy_gcp.md` "Firebase login"). Only exact `@honeywell.com` / `@buildings.honeywell.com`; invites only, no sign-up, no Google sign-in. No email ever, from the app or Firebase: the admin copies a set-password link (about an hour, renewable with New password link) and sends it by hand. One admin (claim + address, decided on the server), no promote-to-admin. Own tenant `projectmodel` and own Firestore database `projectmodel`, so the project's other Firebase apps are untouched. Our own signed cookie, because the Python Admin SDK can't make session cookies for tenant users. |
+| 2 Dec | Login: Firebase email + password replaces IAP, built, and switched on the same day (`PM_AUTH=firebase`, `docs/deploy_gcp.md` "Firebase login"). Only exact `@honeywell.com` / `@buildings.honeywell.com`; invites only, no sign-up, no Google sign-in. No email ever, from the app or Firebase: the admin copies a set-password link (about an hour, renewable with New password link) and sends it by hand. One admin (claim + address, decided on the server), no promote-to-admin. Own tenant `projectmodel` and own Firestore database `projectmodel`, so the project's other Firebase apps are untouched. Our own signed cookie, because the Python Admin SDK can't make session cookies for tenant users. |
 | 1 Dec | Slash commands: with nothing selected a command asks (buttons, no model call) rather than run on the whole building. `/help` and `/review` answer by rules; the others gather by rules and the model explains. Any signed-in person may propose and approve an edit; approved edits live in the database. |
 
 ## 6. Lessons learned
@@ -189,7 +189,7 @@ These are mistakes we made once and shouldn't repeat.
 | What | Where |
 |---|---|
 | Code | GitHub `juanmartinpicardi-lgtm/bms-ontology-graph-twin`, branch `main` |
-| Live app | Cloud Run `graph-builder`, `us-central1`, project `juan-martin-468414`, behind IAP (Firebase login built, switched off: `docs/deploy_gcp.md`) |
+| Live app | Cloud Run `graph-builder`, `us-central1`, project `juan-martin-468414`, Firebase email + password login, IAP off (`docs/deploy_gcp.md`, "Firebase login") |
 | Database and files | Cloud SQL `projectmodel-db`; bucket `juan-martin-468414-projectmodel-files` (`intake/`, `outputs/`) |
 | Raw document sets not in git | `data/raw/{msu_mbb,itd_d1_lab,troop_d,liberty_boe}` on the laptop, backed up to `gs://juan-martin-468414-projectmodel-files/backups/data-raw/` (checksums verified 1 Dec 2026). Restore with `gcloud storage rsync --recursive gs://…/backups/data-raw/<set> data/raw/<set>` |
 | Build and deploy | `infra/cloudbuild.yaml`; trigger `projectmodel-main`; GitHub connection `graph-builder-github` |
