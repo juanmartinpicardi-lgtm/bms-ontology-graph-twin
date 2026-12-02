@@ -69,22 +69,22 @@ Details, evidence and files for each finding are in section 3.
 | 3 | F2 | Review shortcuts die after ticking a row | Flow | major | S | fixed, batch 1 (#97) |
 | 4 | K1 | Project header text collides with its buttons | Consistency | major | S | fixed, batch 1 (#97) |
 | 5 | F14 | Consent prompt returns every load and covers the agent box | Flow | major | S | fixed, batch 1 (#97) |
-| 6 | F3 | Alpha (the demo) shows dead-end tabs and raw errors | Flow | major | M | |
-| 7 | K2 | 20 tabs wrap to 2–3 rows; the twin sits below the fold | Consistency | major | M | |
-| 8 | S3 | Every page's code loads up front | Speed | major | M | |
-| 9 | S4 | Twin page freezes for about 1.1 s on every visit | Speed | major | M | |
+| 6 | F3 | Alpha (the demo) shows dead-end tabs and raw errors | Flow | major | M | fixed, batch 2 |
+| 7 | K2 | 20 tabs wrap to 2–3 rows; the twin sits below the fold | Consistency | major | M | fixed, batch 2 |
+| 8 | S3 | Every page's code loads up front | Speed | major | M | fixed, batch 2 |
+| 9 | S4 | Twin page freezes for about 1.1 s on every visit | Speed | major | M | fixed, batch 2 |
 | 10 | F5 | Two review queues: 27 in setup, 787 in Review | Flow | major | L | |
 | 11 | F6 | After Finish, schedule and deliverables are still unbuilt | Flow | major | M | |
 | 12 | S6 | Review decisions wait on the server, then refetch 4 lists | Speed | major | M | |
 | 13 | F8 | Bulk accept has no confirm; nothing offers Undo | Flow | major | M | |
 | 14 | C1 | Local file paths shown in Tree and Review | Clarity | major | S | fixed, batch 1 (#97) |
 | 15 | C2 | Raw IDs instead of names (Review, agent citations) | Clarity | major | M | |
-| 16 | K3 | Floating agent button covers zoom controls and Continue links | Consistency | major | S | |
+| 16 | K3 | Floating agent button covers zoom controls and Continue links | Consistency | major | S | fixed, batch 2 |
 | 17 | K8 | Embedded views flash white before they draw | Consistency | major | S | fixed, batch 1 (#97) |
 | 18 | F4 | Starting an example twice makes silent duplicates | Flow | major | M | |
 | 19 | S10 | Plan reading goes page by page (2.5 min for Troop D) | Speed | major | M | |
 | 20 | F7 | No Simulate for projects made by guided setup | Flow | major | M | |
-| 21 | S5 | First visit to some tabs waits 0.7–2.2 s on the server | Speed | major | M | |
+| 21 | S5 | First visit to some tabs waits 0.7–2.2 s on the server | Speed | major | M | fixed, batch 2 |
 | 22 | K4 | 3D viewers drift from the design language | Consistency | major | M | |
 | 23 | S2 | No long-term caching; font not preloaded | Speed | minor | S | fixed, batch 1 (#97) |
 | 24 | S8 | Agent answers go quiet for about 12 s mid-answer | Speed | minor | M | |
@@ -93,7 +93,7 @@ Details, evidence and files for each finding are in section 3.
 | 27 | C8 | Same thing, two names | Clarity | minor | S | fixed, batch 1 (#97) |
 | 28 | F12 | Unknown project shows raw JSON; unknown URL silently redirects | Flow | minor | S | fixed, batch 1 (#97) |
 | 29 | F9 | MSU example's own address finds "No place" | Flow | minor | S | |
-| 30 | S12 | Equipment page jumps as the 3D view loads (CLS 0.11–0.21) | Speed | minor | S | |
+| 30 | S12 | Equipment page jumps as the 3D view loads (CLS 0.11–0.21) | Speed | minor | S | fixed, batch 2 |
 | 31 | S7 | Heavy 3D frames (Alpha twin and Graph 3D at about 30 fps) | Speed | minor | M | |
 | 32 | S11 | "Build all" is one 18.5 s wait with no per-file progress | Speed | minor | M | |
 | 33 | C3 | Brick class names shown raw (`Chilled_Water_Meter`) | Clarity | minor | S | |
@@ -101,7 +101,7 @@ Details, evidence and files for each finding are in section 3.
 | 35 | C5 | "99% sure" in the text next to a 70% bar | Clarity | minor | S | |
 | 36 | C9 | Alpha's twin shows alarming red 0% tiles | Clarity | minor | S | fixed, batch 1 (#97) |
 | 37 | F15 | Search finds nothing for "export", "simulate", "new building" | Flow | minor | S | |
-| 38 | F16 | The twin's 3D view swallows the mouse wheel | Flow | minor | S | |
+| 38 | F16 | The twin's 3D view swallows the mouse wheel | Flow | minor | S | fixed, batch 2 |
 | 39 | F10 | Locating a building takes two clicks with the address filled in | Flow | minor | S | |
 | 40 | F13 | No settings page; settings are scattered | Flow | minor | M | |
 | 41 | S9 | Typing in the agent box re-renders every answer | Speed | minor | S | |
@@ -397,12 +397,23 @@ The fixes follow §5, one pull request per batch. The Status column in §2 says 
 | Batch | Findings | Pull request |
 |---|---|---|
 | 1. Quick wins | S1, S2, F1, F2, F14, K1, K5, K8, C1, C6, C7, C8, C9, F12 | #97 |
+| 2. Project frame and loading speed | K2, F3, K3, S3, S4, S5, S12, F16 | batch 2 PR |
 
 **Batch 1, what changed**
 - **Speed (S1, S2).** Answers over 1 KB are gzipped. Hashed scripts and styles are kept by the browser for a year; the font for a month, and it is preloaded. Main script on the wire: 1,035 KB → 305 KB. `/review`: 572 KB → 17 KB. `/tree`: 339 KB → 15 KB.
 - **Broken things (F1, F2, F14, F12).** The Overview link remembers only Overview pages. A ticked row no longer stops A, R and F. "Ask me in a week" lasts a week, and the card sits inside the page area, clear of the agent. A bad link shows a "not found" page with a way back, and an unknown project says so in words.
 - **Frame and look (K1, K5, K8).** The project's meta line shortens with "…" before it reaches the buttons. The street map is dimmed in dark mode. Every embedded view reads its theme from its address before it paints, and fades in on the panel colour.
 - **Words (C1, C6, C7, C8, C9).** File names instead of machine paths. No plan codes ("D3, D8", "W2"), no "answer key", no raw kinds or skill slugs. Plurals, names in capitals put in normal case with their acronyms kept, no "the the". "Equipment" and "Documents" as tab names. Grey "—" instead of a red 0% when there is nothing to measure.
+
+**Batch 2, what changed**
+- **Tabs (K2).** A project's twenty pages sit in five groups (Building, Review, Engineering, Deliver, Knowledge): the groups, then the open group's pages, on one row at 1440 and two at 1280 with the agent open (it was two or three rows). A group opens on the page last used in it. The twin's eight number tiles are one strip. With the agent open, the twin's 3D view starts 312 px down at 1280 (was 485) and is 610 px tall at 1440 (was 428).
+- **Dead ends (F3).** A page that can't work on a building stays in its group, greyed, with why in its hint. The page says why in plain words and where to go: "See it on" a building set up from its documents, or "Add a building from its documents". On Alpha: Point schedule and Changes.
+- **The agent's button (K3).** It sits at the foot of the left rail, so it no longer covers the 3D views' zoom buttons or the setup's Continue links.
+- **Loading (S3).** Each page's code loads when the page opens, as do the command palette, the PDF viewer and the agent's answer formatting. The grid registers only the parts it uses. Main script: 1,074 KB → 522 KB (321 KB → 167 KB on the wire); grid: 1,205 KB → 917 KB (337 KB → 258 KB).
+- **The twin's freeze (S4).** The ground is painted from one noise tile instead of 260,000 separate dots, and the shaders compile before the first frame. The longest freeze on opening the twin: 1,121 ms → about 300 ms.
+- **First visits (S5).** The knowledge model is loaded once per server, and while it starts, instead of on the first request that needs it. Pointing at a tab fetches its code and its first list. First visit after a restart: point schedule 4.15 s → 0.002 s, sequences 1.29 s → 0.51 s, equipment 0.107 s → 0.047 s.
+- **The Equipment page's jumps (S12).** The project header keeps its height when its buttons arrive, and the model card's line is held while it loads. Layout shift on Alpha: 0.146 → 0.004.
+- **The wheel (F16).** On the twin, the wheel scrolls the page until the view is clicked, or zooms while ⌘ or Ctrl is held. A short hint says so.
 
 ## 9. Screenshots
 

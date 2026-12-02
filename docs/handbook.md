@@ -76,6 +76,9 @@ Rules come before models. People decide what a model only proposes.
   - UX review fixes (`docs/ux-review.md` §8), batch 1, quick wins: compression and caching, the Overview link, review
     shortcuts with a ticked row, the consent card, the project header, a "not found" page, no white flash in views,
     and plain words (file names, no codes, plurals).
+  - UX review fixes, batch 2, project frame and speed: project tabs in five groups on one row, pages that can't work
+    on a building say why and where to go, the agent's button in the rail, pages and the palette load on demand, no
+    one-second freeze on the twin, the knowledge model loaded once, hover prefetch, no jumping Equipment page.
 
 ## 3. How we work
 
