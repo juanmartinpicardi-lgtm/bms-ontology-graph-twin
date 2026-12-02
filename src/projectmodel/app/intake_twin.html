@@ -24,10 +24,10 @@
     --bg: #1e1e1e; --panel: rgba(48, 48, 48, 0.95); --line: #505050; --text: #f0f0f0; --muted: #b0b0b0;
     --accent: #64c3ff; --chip: #272727; --on-accent: #303030;
     --plate: #272727; --edge: #4a6a8c; --ink: #d5e3f2; --room: #9fd6ff; --room-bg: rgba(23, 60, 90, .9);
-    --s-confirmed: #68d560; --s-proposed: #64c3ff; --s-ask: #f2b134; --sel: #ff5c8a;
+    --s-confirmed: #89b445; --s-proposed: #64c3ff; --s-ask: #da8a39; --sel: #ff5c8a;
   }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
-    font: 500 12px/1.35 "Roobert", -apple-system, "Segoe UI", sans-serif; }
+    font: 400 12px/1.35 "Roobert", -apple-system, "Segoe UI", sans-serif; }
   #stage { position: absolute; inset: 0; }
   #stage canvas { display: block; outline: none; }
   #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -35,17 +35,17 @@
   .room { pointer-events: auto; cursor: pointer; font-size: 10px; padding: 0 4px; border-radius: 4px; color: var(--room);
     background: var(--room-bg); border: 1px solid color-mix(in srgb, var(--room) 45%, transparent); }
   .room.proposed { border-style: dashed; }
-  .room.ask { color: var(--s-ask); border-color: var(--s-ask); font-weight: 600; }
+  .room.ask { color: var(--s-ask); border-color: var(--s-ask); font-weight: 500; }
   .room.sel { outline: 2px solid var(--sel); }
   .room small { color: var(--muted); margin-left: 4px; font-size: 9px; }
-  .tag { font-size: 10px; font-weight: 600; color: var(--text); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 3px var(--bg); }
+  .tag { font-size: 10px; font-weight: 500; color: var(--text); text-shadow: 0 0 3px var(--bg), 0 0 3px var(--bg), 0 0 3px var(--bg); }
   .word { color: var(--ink); opacity: .78; font-family: Arial, Helvetica, sans-serif; line-height: 1; }
-  .floor { pointer-events: auto; cursor: pointer; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 4px;
+  .floor { pointer-events: auto; cursor: pointer; font-size: 13px; font-weight: 500; padding: 2px 8px; border-radius: 4px;
     background: var(--panel); border: 1px solid var(--line); }
   .floor small { font-weight: 400; color: var(--muted); margin-left: 6px; }
   .floor:hover { border-color: var(--accent); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(6px);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, .08); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; backdrop-filter: blur(6px);
+    box-shadow: none; }
   #hud { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; gap: 8px; align-items: flex-start;
     flex-wrap: wrap; z-index: 4; pointer-events: none; }
   #hud > * { pointer-events: auto; }
@@ -54,9 +54,9 @@
     cursor: pointer; }
   .seg button + button { border-left: 1px solid var(--line); }
   .seg button:hover, .chipbtn:hover { color: var(--accent); }
-  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
-  .chipbtn { border-radius: 10px; }
-  .chipbtn[aria-pressed="true"] { color: var(--s-ask); font-weight: 600; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 500; }
+  .chipbtn { border-radius: 4px; }
+  .chipbtn[aria-pressed="true"] { color: var(--s-ask); font-weight: 500; }
   #ask { display: flex; align-items: center; }
   #ask span { padding: 0 4px; color: var(--muted); min-width: 52px; text-align: center; }
   #ask button:disabled { opacity: .35; cursor: default; }
@@ -124,7 +124,7 @@ function readTheme() {
 
 // --- scene ---------------------------------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));  // at most 1.5 (ux-review S7)
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.add(new THREE.AmbientLight(0xffffff, 1.5));

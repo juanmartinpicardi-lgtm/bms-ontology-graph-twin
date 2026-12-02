@@ -61,7 +61,7 @@ export function ProjectTribal() {
           <div style={{ padding: "10px 16px 16px", display: "grid", gap: 12 }}>
             {data.proposals.length > 0 && (
               <div>
-                <div className="panel-title" style={{ marginBottom: 4 }}>Proposed from review fixes, waiting for approval ({data.proposals.length})</div>
+                <div className="panel-title" style={{ marginBottom: 4 }}>Proposed from review fixes, waiting for approval <span className="count">{data.proposals.length}</span></div>
                 <Table rows={data.proposals} rowKey={(r) => r.id} cols={[{ key: "says", label: "Says" }, { key: "fixes", label: "Fixes", num: true },
                   { key: "would_change", label: "Would change", num: true }]} />
                 <Link className="link xs" to="/tribal">Approve or reject them</Link>

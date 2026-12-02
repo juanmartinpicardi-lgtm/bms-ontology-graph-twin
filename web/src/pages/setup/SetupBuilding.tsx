@@ -123,7 +123,7 @@ export function SetupBuilding() {
       <div className="setup-box-head">
         <b className="row" style={{ gap: 8 }}>Step {flow[i]?.n} · {SHORT[current] ?? stepTitle}</b>
         <span className="grow" />
-        {i > 0 && <button className="btn ghost icon sm" onClick={() => go(flow[i - 1].id)} title={`Back: ${SHORT[flow[i - 1].id]}`}><ArrowLeft size={15} /></button>}
+        {i > 0 && <button className="btn ghost icon sm" onClick={() => go(flow[i - 1].id)} title={`Back: ${SHORT[flow[i - 1].id]}`} aria-label={`Back: ${SHORT[flow[i - 1].id]}`}><ArrowLeft size={15} /></button>}
         {i + 1 < flow.length && <button className="btn primary sm" onClick={() => go(flow[i + 1].id)} title={SHORT[flow[i + 1].id]}>Next · {SHORT[flow[i + 1].id]} <ArrowRight size={14} /></button>}
       </div>
       <div className="setup-box-body">
@@ -153,7 +153,7 @@ export function SetupBuilding() {
             </div>
           )}
         </Popover>
-        <Popover align="right" width={300} trigger={(_, toggle) => <button className="btn ghost icon sm" onClick={toggle} title={`Manage ${b.name}`}><Settings size={16} /></button>}>
+        <Popover align="right" width={300} trigger={(_, toggle) => <button className="btn ghost icon sm" onClick={toggle} title={`Manage ${b.name}`} aria-label={`Manage ${b.name}`}><Settings size={16} /></button>}>
           {(close) => (
             <div style={{ padding: 8 }} className="col">
               <b>{b.name}</b>
@@ -168,7 +168,7 @@ export function SetupBuilding() {
           {flow.map((f) => (
             <button key={f.id} className={`setup-step ${f.state}${f.id === current ? " on" : ""}`} onClick={() => go(f.id)} title={f.id === "locate" ? "Locate the building" : b.steps.find((s) => s.id === f.id)?.title ?? "Review and finish"}>
               {f.state === "done" ? <CircleCheck size={15} /> : f.state === "open" ? <CircleDot size={15} /> : null}
-              {f.n} {SHORT[f.id]}{f.open ? ` (${f.open})` : ""}
+              {f.n} {SHORT[f.id]}{f.open ? <span className="count" aria-label={`${f.open} open questions`}>{f.open}</span> : null}
             </button>
           ))}
         </SubTabs>}>
@@ -220,8 +220,8 @@ function Built({ b, slug, base, step, view, setView, sel, selFact, facts, setSel
         {mode === "full"
           ? <button className="btn ghost sm" onClick={() => setMode("side")} title="Back beside the step"><Minimize2 size={14} /> Exit full screen</button>
           : <>
-            <button className="btn ghost icon sm" onClick={() => setMode("full")} title="Open full screen"><Maximize2 size={15} /></button>
-            <button className="btn ghost icon sm" onClick={() => setMode("hidden")} title="Hide what is built"><PanelRightClose size={15} /></button>
+            <button className="btn ghost icon sm" onClick={() => setMode("full")} title="Open full screen" aria-label="Open full screen"><Maximize2 size={15} /></button>
+            <button className="btn ghost icon sm" onClick={() => setMode("hidden")} title="Hide what is built" aria-label="Hide what is built"><PanelRightClose size={15} /></button>
           </>}
       </div>
       {(v === "twin" || v === "graph") && selFact && <Selection f={selFact} facts={facts} onShow={(id) => setSel(id, { work: "doc" })} onClear={() => setSel(null)} onAnswer={() => setView("review")} />}
@@ -277,7 +277,7 @@ function Selection({ f, facts, onShow, onClear, onAnswer }: { f: Fact; facts: Fa
       ))}
       {open && <button className="btn sm" onClick={onAnswer} title={open.ask!.q}><CircleDot size={13} /> Answer</button>}
       <span className="grow" />
-      <button className="btn ghost icon sm" onClick={onClear} title="Clear the selection"><X size={14} /></button>
+      <button className="btn ghost icon sm" onClick={onClear} title="Clear the selection" aria-label="Clear the selection"><X size={14} /></button>
     </div>
   );
 }
@@ -512,8 +512,8 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
               {s.files.map((f) => (
                 <div key={f.name} className="row small" style={{ gap: 6 }}>
                   <FileText size={14} className="mute" /><span className="ellipsis grow">{f.name}</span><span className="xs mute">{fmtBytes(f.size)}</span>
-                  <a className="btn ghost icon sm" href={`${base}/file?file=${enc(f.name)}`} target="_blank" rel="noreferrer" title="Open the file"><ExternalLink size={13} /></a>
-                  <button className="btn ghost icon sm" disabled={busy} title={`Remove ${f.name}: the step is read again without it`} onClick={() => remove.mutate(f.name)}><Trash2 size={13} /></button>
+                  <a className="btn ghost icon sm" href={`${base}/file?file=${enc(f.name)}`} target="_blank" rel="noreferrer" title="Open the file" aria-label="Open the file"><ExternalLink size={13} /></a>
+                  <button className="btn ghost icon sm" disabled={busy} title={`Remove ${f.name}: the step is read again without it`} aria-label={`Remove ${f.name}`} onClick={() => remove.mutate(f.name)}><Trash2 size={13} /></button>
                 </div>
               ))}
               <div className="row" style={{ marginTop: 6 }}>
@@ -561,6 +561,7 @@ function Questions({ slug, step, base, refresh, onPick, first }: { slug: string;
   const { data } = useQuery({ queryKey: key, queryFn: () => get<{ questions: Fact[]; answered: Fact[] }>(`${base}/questions${step ? `?step=${step}` : ""}`) });
   const [said, setSaid] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const [leaving, setLeaving] = useState<Set<string>>(() => new Set());
   const rule = useSaveAsRule(); // the same answer given twice: "Save this as a rule?" (D5)
   const qc = useQueryClient();
   type Qs = { questions: Fact[]; answered: Fact[] };
@@ -612,7 +613,15 @@ function Questions({ slug, step, base, refresh, onPick, first }: { slug: string;
   const spots = qs.filter((f) => f.ask?.spot).length;
   const PER = 8;
   const pg = Math.min(page, Math.max(0, Math.ceil(qs.length / PER) - 1));
-  const go = (f: Fact, body: Record<string, unknown>) => answer.mutate({ f, body });
+  // An answered card folds away (150 ms, height and fade) before it leaves the list, so the eye follows (ux-review D3)
+  const go = (f: Fact, body: Record<string, unknown>) => {
+    if (body.status === "undo") { answer.mutate({ f, body }); return; }
+    setLeaving((l) => new Set(l).add(f.id));
+    window.setTimeout(() => {
+      answer.mutate({ f, body });
+      setLeaving((l) => { const n = new Set(l); n.delete(f.id); return n; });
+    }, 150);
+  };
 
   return (
     <section className="col" style={{ gap: 8 }}>
@@ -624,9 +633,13 @@ function Questions({ slug, step, base, refresh, onPick, first }: { slug: string;
       </div>
       <SaveAsRule asks={rule.asks} onDone={rule.done} />
       {spots > 0 && <div className="xs mute"><Target size={12} /> {spots} are spot checks: facts the reader was sure of, asked blind to measure it. Its answer shows after yours.</div>}
-      {said && <div className="note accent"><Target size={15} /><span className="grow">{said}</span><button className="btn icon ghost sm" onClick={() => setSaid(null)} title="Dismiss"><X size={14} /></button></div>}
+      {said && <div className="note accent"><Target size={15} /><span className="grow">{said}</span><button className="btn icon ghost sm" onClick={() => setSaid(null)} title="Dismiss" aria-label="Dismiss"><X size={14} /></button></div>}
       {!qs.length && <div className="note good"><Check size={15} /> {data.answered.length} answered.</div>}
-      {qs.slice(pg * PER, (pg + 1) * PER).map((f) => <QuestionCard key={f.id} f={f} go={go} busy={answer.isPending} onPick={onPick} on={f.id === first} />)}
+      {qs.slice(pg * PER, (pg + 1) * PER).map((f) => (
+        <div key={f.id} className={`q-fold${leaving.has(f.id) ? " gone" : ""}`} aria-hidden={leaving.has(f.id) || undefined}>
+          <div><QuestionCard f={f} go={go} busy={answer.isPending || leaving.has(f.id)} onPick={onPick} on={f.id === first} /></div>
+        </div>
+      ))}
       {qs.length > PER && (
         <div className="row">
           <button className="btn sm" disabled={pg === 0} onClick={() => setPage(pg - 1)}>Previous</button>

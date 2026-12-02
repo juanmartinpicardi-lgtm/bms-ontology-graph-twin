@@ -46,6 +46,7 @@ const ProjectMemory = page(() => import("./memory/ProjectMemory"), "ProjectMemor
 const OverviewPage = page(() => import("./pages/overview/Overview"), "OverviewPage");
 const Tour = page(() => import("./pages/overview/Tour"), "Tour");
 const Accuracy = page(() => import("./pages/Accuracy"), "Accuracy");
+const Settings = page(() => import("./pages/Settings"), "Settings");
 const KnowledgeModel = page(() => import("./pages/shared/KnowledgeModel"), "KnowledgeModel");
 const Tribal = page(() => import("./pages/shared/Tribal"), "Tribal");
 const EquipmentLibrary = page(() => import("./pages/shared/EquipmentLibrary"), "EquipmentLibrary");
@@ -97,6 +98,7 @@ const router = createBrowserRouter([
       { path: "roadmap", element: <OverviewPage which="roadmap" /> },
       { path: "tour", element: <Tour /> },
       { path: "accuracy", element: <Accuracy /> },
+      { path: "settings", element: <Settings /> },
       { path: "km", element: <KnowledgeModel /> },
       { path: "tribal", element: <Tribal /> },
       { path: "equipment-library", element: <EquipmentLibrary /> },
@@ -110,8 +112,8 @@ const router = createBrowserRouter([
           { path: "graph", element: <Graph3D /> },
           { path: "equipment", element: <Equipment /> },
           { path: "plant", element: <Plant /> },
-          { path: "review", element: <Suspense fallback={<Loading what="Opening the review" />}><Review /></Suspense> },
-          { path: "points", element: <Suspense fallback={<Loading what="Opening the point schedule" />}><PointSchedule /></Suspense> },
+          { path: "review", element: <Suspense fallback={<Loading what="Opening the review" shape="table" />}><Review /></Suspense> },
+          { path: "points", element: <Suspense fallback={<Loading what="Opening the point schedule" shape="table" />}><PointSchedule /></Suspense> },
           { path: "documents", element: <Documents /> },
           { path: "cost", element: <CostTab /> },
           { path: "outputs", element: <Outputs /> },
@@ -120,9 +122,9 @@ const router = createBrowserRouter([
           { path: "location", element: <Location /> },
           { path: "graphics", element: <Graphics /> },
           { path: "sequences", element: <Sequences /> },
-          { path: "data", element: <Suspense fallback={<Loading what="Opening the data tables" />}><DataTables /></Suspense> },
+          { path: "data", element: <Suspense fallback={<Loading what="Opening the data tables" shape="table" />}><DataTables /></Suspense> },
           { path: "notes", element: <Notes /> },
-          { path: "changes", element: <Suspense fallback={<Loading what="Opening the changes" />}><Changes /></Suspense> },
+          { path: "changes", element: <Suspense fallback={<Loading what="Opening the changes" shape="table" />}><Changes /></Suspense> },
           { path: "memory", element: <ProjectMemory /> },
           { path: "project-tribal", element: <ProjectTribal /> },
           { path: "later/:page", element: <Later /> },

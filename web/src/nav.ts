@@ -9,7 +9,35 @@ import {
 
 export const STREAMLIT = (import.meta.env.VITE_STREAMLIT_URL as string | undefined) ?? "https://bms-ontology-graph-twin.streamlit.app";
 
-export type Item = { key: string; title: string; icon: LucideIcon; later?: string; hint?: string };
+export type Item = { key: string; title: string; icon: LucideIcon; later?: string; hint?: string; words?: string };
+
+/** Other words people search with, verbs first (ux-review F15): ⌘K matches them as well as the page's name. */
+export const WORDS: Record<string, string> = {
+  twin: "3d model building view floors",
+  location: "map address site place",
+  tree: "equipment list hierarchy provenance",
+  graph: "knowledge graph network links",
+  equipment: "unit 3d model ahu vav",
+  plant: "chiller boiler water side air side",
+  review: "approve accept check fix reject confirm",
+  changes: "revision diff compare update new version",
+  points: "export io list i/o order controllers bom",
+  sequences: "simulate simulation test scenario sequence of operation",
+  graphics: "screens drawings px",
+  data: "export csv table download",
+  outputs: "export download files build contractor ship",
+  niagara: "export station bog tags write",
+  cost: "money price spend calls",
+  documents: "pdf upload files drawings submittal spec",
+  sketches: "drawing riser single line hand",
+  notes: "comment tribal knowledge",
+  setup: "new building create add import upload start",
+  projects: "buildings sites open",
+  km: "classes brick ontology templates rules",
+  accuracy: "score quality floor evaluation",
+  tour: "help agent demo",
+  how: "help guide explain",
+};
 
 export const OVERVIEW: Item[] = [
   { key: "idea", title: "The idea", icon: Sparkles, hint: "First the graph, then the agents" },

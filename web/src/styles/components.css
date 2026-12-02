@@ -865,6 +865,88 @@ table.plain tr:last-child td {
     transform: translateY(3px);
   }
 }
+/* A page fades in when it opens (ux-review D1): short, so moving between pages feels settled, not slow */
+.main > .page,
+.proj-page > .page {
+  animation: fade-only 140ms var(--ease);
+}
+@keyframes fade-only {
+  from {
+    opacity: 0;
+  }
+}
+/* Skeletons in the shape of what is coming: rows of a table, an indented tree, a 3D view (ux-review D1) */
+.skel {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0;
+  animation: fade-only 140ms var(--ease);
+}
+.skel-row {
+  height: 28px;
+}
+.skel-tree .skel-row {
+  height: 20px;
+}
+.skel-bar {
+  height: 32px;
+  margin-bottom: 6px;
+}
+.skel-block {
+  height: min(60vh, 520px);
+  border-radius: var(--r);
+}
+.skel-what {
+  margin-top: 4px;
+}
+.skel-fill {
+  position: absolute;
+  inset: 12px;
+  opacity: 0.55;
+}
+.loading > .row,
+.v3d-loading > .row {
+  position: relative;
+}
+/* A setup question folds away once answered (ux-review D3): its height and then its opacity, in 150 ms */
+.q-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 150ms var(--ease), opacity 150ms var(--ease), margin 150ms var(--ease);
+}
+.q-fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.q-fold.gone {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: -8px;
+}
+/* The account menu's dividers (ux-review C10) */
+.pop-sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--line);
+}
+/* Skip to the page (ux-review K7): hidden until a keyboard reaches it */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -40px;
+  z-index: 100;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+}
+.skip-link:focus {
+  top: 8px;
+}
+.main:focus {
+  outline: none;
+}
 .toasts {
   position: fixed;
   bottom: 18px;

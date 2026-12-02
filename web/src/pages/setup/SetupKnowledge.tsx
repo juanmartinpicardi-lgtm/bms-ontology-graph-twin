@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCheck, Download, FileUp, MessageCircleQuestion, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { enc, get, send, upload } from "../../api/client";
 import { useApp } from "../../state";
-import { ErrorNote, Loading, Spinner } from "../../ui";
+import { ErrorNote, Loading, Spinner, humanClass } from "../../ui";
 import { KIND_NAME } from "./kinds";
 
 type Tag = { prefix: string; class: string; family: string; terminal?: boolean; by: string };
@@ -24,7 +24,7 @@ type Knowledge = {
 };
 type Proposals = { file: string; model?: string; cost_usd?: number; tags: Tag[]; terms: Term[]; notes: NoteProposal[] } & Record<string, unknown>;
 
-const pretty = (c: string) => c.replace(/_/g, " ");
+const pretty = (c: string) => humanClass(c);
 
 export function KnowledgeStep({ slug, goStep }: { slug: string; goStep: (id: string) => void }) {
   const base = `/api/setup/${enc(slug)}`;
@@ -49,7 +49,7 @@ export function KnowledgeStep({ slug, goStep }: { slug: string; goStep: (id: str
       <div className="seg" role="tablist">
         <button className={tab === "ask" ? "on" : ""} onClick={() => setTab("ask")}>Questions to ask</button>
         <button className={tab === "add" ? "on" : ""} onClick={() => setTab("add")}>Add to the graph</button>
-        <button className={tab === "list" ? "on" : ""} onClick={() => setTab("list")}>Added ({count})</button>
+        <button className={tab === "list" ? "on" : ""} onClick={() => setTab("list")}>Added{count ? <span className="count">{count}</span> : null}</button>
       </div>
       {k.late.length > 0 && (
         <div className="note warn small">
@@ -232,7 +232,7 @@ function Added({ k, base, set, slug }: { k: Knowledge; base: string; set: (x: Kn
   const row = (kind: string, i: number, text: React.ReactNode, by: string) => (
     <div key={`${kind}${i}`} className="row small" style={{ gap: 8, padding: "6px 0", borderBottom: "1px solid var(--line)" }}>
       <span className="grow">{text} <span className="xs mute">· {by}</span></span>
-      <button className="btn ghost icon sm" disabled={del.isPending} onClick={() => del.mutate({ kind, i })} title="Remove"><Trash2 size={14} /></button>
+      <button className="btn ghost icon sm" disabled={del.isPending} onClick={() => del.mutate({ kind, i })} title="Remove" aria-label="Remove"><Trash2 size={14} /></button>
     </div>
   );
   const none = !k.tags.length && !k.terms.length && !k.notes.length;

@@ -224,11 +224,20 @@ def reject_edges(store: Store, project: str, keys: list[tuple[str, str, str]], r
     return _update_edges(store, project, keys, reviewer, "reject")
 
 
+def rel_words(rel: str) -> str:
+    """A relation as words: hasPoint -> "has point" (ux-review C2)."""
+    return re.sub(r"([a-z])([A-Z])", r"\1 \2", rel).replace("_", " ").lower()
+
+
 def queue(store: Store, project: str, kind: str | None = None) -> list[dict]:
     """What waits for a person: every proposed node (of `kind`, if given) and, unless a kind is given, every proposed
     edge. Conflicts between sources come first, then the least confident. Each item: target (node | edge), id (a node
     id, or src|rel|dst), label, class or rel, confidence, method, source, conflict (other sources' answers)."""
     out = []
+    # names, not ids (ux-review C2), and the unit each point hangs on, so look-alike points can be told apart (C4)
+    names = dict(store.conn.execute("SELECT id, label FROM nodes WHERE project = ?", (project,)).fetchall())
+    unit_of = {dst: names.get(src, src) for src, dst in store.conn.execute(
+        "SELECT src, dst FROM edges WHERE project = ? AND rel = 'hasPoint' AND status != 'rejected'", (project,))}
     q, args = "SELECT * FROM nodes WHERE project = ? AND status = 'proposed'", [project]
     if kind:
         q, args = q + " AND kind = ?", args + [kind]
@@ -237,13 +246,16 @@ def queue(store: Store, project: str, kind: str | None = None) -> list[dict]:
         out.append({"target": "node", "id": r["id"], "kind": r["kind"], "label": r["label"], "class": r["class"],
                     "confidence": r["confidence"], "method": r["method"], "source": r["source"],
                     "source_file": r["source_file"], "source_ref": r["source_ref"], "conflict": a.get("conflict", []),
-                    "agree": a.get("agree", []), "agree_confidence": a.get("agree_confidence")})
+                    "agree": a.get("agree", []), "agree_confidence": a.get("agree_confidence"),
+                    "equipment": unit_of.get(r["id"]) if r["kind"] == "point" else None})
     if not kind:
         for r in store.conn.execute("SELECT * FROM edges WHERE project = ? AND status = 'proposed'", (project,)):
             a = json.loads(r["attrs"] or "{}")
+            src_label, dst_label = names.get(r["src"], r["src"]), names.get(r["dst"], r["dst"])
             out.append({"target": "edge", "id": f"{r['src']}|{r['rel']}|{r['dst']}", "kind": "edge",
-                        "label": f"{r['src']} {r['rel']} {r['dst']}", "rel": r["rel"], "src": r["src"],
-                        "dst": r["dst"], "confidence": r["confidence"], "method": r["method"], "source": r["source"],
+                        "label": f"{src_label} {rel_words(r['rel'])} {dst_label}", "rel": r["rel"], "src": r["src"],
+                        "dst": r["dst"], "src_label": src_label, "dst_label": dst_label,
+                        "equipment": src_label if r["rel"] == "hasPoint" else None, "confidence": r["confidence"], "method": r["method"], "source": r["source"],
                         "source_file": r["source_file"], "source_ref": r["source_ref"],
                         "conflict": a.get("conflict", []), "agree": a.get("agree", []),
                         "agree_confidence": a.get("agree_confidence")})

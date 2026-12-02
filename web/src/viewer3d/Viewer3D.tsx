@@ -56,11 +56,17 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
   const host = useRef<HTMLDivElement>(null);
   const att = useRef<pool.Attached | null>(null);
   const url = pool.withShell(src);
+  // The theme is not a reason to reload: the unit and plant viewers re-theme when their <html data-theme> changes, so
+  // a theme switch (or its Undo) is handed to the open frame instead (ux-review F18). Any other change reloads.
+  const theme = new URLSearchParams(url.split("?")[1] ?? "").get("theme");
+  const page = url.replace(/([?&])theme=[^&]*&?/, "$1").replace(/[?&]$/, "");
+  const urlNow = useRef(url);
+  urlNow.current = url;
   const [loaded, setLoaded] = useState(false);
   // The frame is made here, not in JSX, so a warm one (preloaded, or kept from the last visit) can be moved in alive.
   // Layout effect: it is in place before the channel below looks for it, and goes back before the page is removed.
   useLayoutEffect(() => {
-    const a = pool.attach(url, host.current!, title, !!keep);
+    const a = pool.attach(urlNow.current, host.current!, title, !!keep);
     att.current = a;
     frame.current = a.frame;
     setLoaded(a.loaded());
@@ -72,11 +78,17 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
       frame.current = null;
       a.detach();
     };
-  }, [url, title, keep]);
+  }, [page, title, keep]); // eslint-disable-line react-hooks/exhaustive-deps -- the theme goes by the effect below
+  useEffect(() => {
+    try {
+      const root = frame.current?.contentDocument?.documentElement;
+      if (theme && root && root.dataset.theme !== theme) root.dataset.theme = theme;
+    } catch { /* another origin: it keeps the theme it opened with */ }
+  }, [theme]);
   const [point, setPoint] = useState<PickedPoint | null>(null);
   const { patchScreen } = useApp();
   const ch = useViewerChannel(frame, {
-    title, src: url, onOpenEquipment, readyNow: () => att.current?.ready() ?? null,
+    title, src: page, onOpenEquipment, readyNow: () => att.current?.ready() ?? null,
     onEvent: (e) => {
       if (e.event !== "select") return;
       if (e.point) {
@@ -86,7 +98,7 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
       onSelect?.(e);
     },
   });
-  useEffect(() => { setPoint(null); }, [url]);
+  useEffect(() => { setPoint(null); }, [page]);
   // Tell the view how much of it the bars cover (top bar, mode bar), so its camera presets frame the model in the
   // band between them at any size (item 10). Sent again whenever the box or the bars change size.
   const box = useRef<HTMLDivElement>(null);
@@ -106,7 +118,7 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
     el.querySelectorAll(".v3d-top, .v3d-modes, .v3d-scen").forEach((m) => ro.observe(m));
     send();
     return () => ro.disconnect();
-  }, [bars, url]);
+  }, [bars, page]);
   const s = ch.state;
   // what the agent sees of the view (Screen.view)
   const summary = s && JSON.stringify({ viewer: ch.viewer, view: s.view, xray: s.xray, explode: s.explode, section: s.section.on ? s.section : false,
@@ -117,7 +129,8 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
     <div ref={box} className={`v3d${variant ? " v3d-" + variant : ""}`}>
       <div ref={host} className="v3d-frame" />
       {!ch.ready && (
-        <div className="v3d-loading">
+        <div className="v3d-loading" role="status">
+          <div className="skeleton skel-fill" />
           <div className="row"><Spinner /> {loaded ? "Drawing" : "Opening"} the {title.toLowerCase()}…</div>
         </div>
       )}
@@ -165,8 +178,21 @@ function ModeBar({ s, run }: { s: ViewState; run: (c: string, a?: Record<string,
   // one command per 40 ms at most while dragging (a timer, not an animation frame: those stop in a hidden tab)
   const timer = useRef(0);
   const later = (f: () => void) => { clearTimeout(timer.current); timer.current = window.setTimeout(f, 40); };
+  // The system test card and the point drawer sit above this bar, however tall it gets when it wraps: the bar says
+  // where its top is (--modes-top on the view), and they keep clear of it (ux-review K4, the card over the toolbar)
+  const bar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = bar.current, box = el?.parentElement;
+    if (!el || !box) return;
+    const place = () => box.style.setProperty("--modes-top", `${Math.round(box.clientHeight - el.offsetTop)}px`);
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div className="v3d-modes v3d-glass" role="toolbar" aria-label="View modes">
+    <div ref={bar} className="v3d-modes v3d-glass" role="toolbar" aria-label="View modes">
       <label className="v3d-slider" title="Pull the parts apart (E)">
         <Box size={14} /> Explode
         <input type="range" min={0} max={100} value={Math.round(explode * 100)} aria-label="Explode"
@@ -266,7 +292,7 @@ function ScenarioPlayer({ project, query, s, run }: { project: string; query: st
             <span className={`badge ${pb.status === "pass" ? "good" : "bad"}`}>{pb.status}</span>
             <span className="badge" title={pb.label}>simulated</span>
             <span className="grow" />
-            <button className="btn ghost icon sm" title="Stop the system test" onClick={() => run("scenario", { clear: true })}><X size={14} /></button>
+            <button className="btn ghost icon sm" title="Stop the system test" aria-label="Stop the system test" onClick={() => run("scenario", { clear: true })}><X size={14} /></button>
           </div>
           <div className="row" style={{ gap: 8 }}>
             <button className="v3d-tog" onClick={() => run(s.playing ? "pause" : "play")}>{s.playing ? <Pause size={13} /> : <Play size={13} />}</button>

@@ -136,17 +136,21 @@ function ProjectTabs({ project, p }: { project: string; p?: Project }) {
       <nav className="seg proj-pages" aria-label={`${group.title} pages`}>
         {group.pages.map((k) => byKey.get(k)).filter((t) => t && t.later === undefined).map((t) => (
           <NavLink key={t!.key} to={t!.key} {...warm(t!.key)} title={limits[t!.key] ? `Not for this building. ${limits[t!.key]}` : t!.hint}
+            aria-label={t!.title} aria-describedby={`tab-hint-${t!.key}`}
             className={({ isActive }) => `${isActive ? "on" : ""}${limits[t!.key] ? " off" : ""}`}>
             {t!.title}
             {t!.key === "review" && count}
+            <span id={`tab-hint-${t!.key}`} hidden>{limits[t!.key] ? `Not for this building. ${limits[t!.key]}` : t!.hint}</span>
           </NavLink>
         ))}
       </nav>
     )}>
       {PROJECT_GROUPS.map((g) => (
         <Link key={g.id} to={`/p/${project}/${lastIn(g.id, g.pages[0])}`} title={g.hint} {...warm(lastIn(g.id, g.pages[0]))}
-          className={`setup-step${g.id === group.id ? " on" : ""}`} aria-current={g.id === group.id ? "true" : undefined}>
+          className={`setup-step${g.id === group.id ? " on" : ""}`} aria-current={g.id === group.id ? "true" : undefined}
+          aria-label={g.title} aria-describedby={`group-hint-${g.id}`}>
           {g.title}
+          <span id={`group-hint-${g.id}`} hidden>{g.hint}</span>
           {g.id === "review" && g.id !== group.id && count}
         </Link>
       ))}

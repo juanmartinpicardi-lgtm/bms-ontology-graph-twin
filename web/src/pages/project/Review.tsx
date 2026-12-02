@@ -13,7 +13,7 @@ import { get, pp, send } from "../../api/client";
 import type { QueueItem } from "../../api/types";
 import { useApp, useKeys, usePublishScreen } from "../../state";
 import { hasDoc, useSource } from "../../viewers/Source";
-import { Confidence, Empty, ErrorNote, Loading, Method, Popover } from "../../ui";
+import { Confidence, Empty, ErrorNote, Loading, Method, Popover, humanClass, relWords } from "../../ui";
 import { useProject, useProjectId } from "./ProjectLayout";
 import { ProposalsPanel } from "../../dock/ProposalsPanel";
 import { type Ask, useSaveAsRule } from "../../memory/api";
@@ -104,7 +104,7 @@ export function Review() {
       } else {
         const words: Record<string, string> = { accept: "Accepted", reject: "Rejected", fix: "Fixed", accept_agreed: "Accepted" };
         const back = r.ids ?? [];
-        toast(`${words[body.action] ?? "Changed"} ${n}${body.class ? ` as ${body.class.replace(/_/g, " ")}` : ""}.`,
+        toast(`${words[body.action] ?? "Changed"} ${n}${body.class ? ` as ${humanClass(body.class).toLowerCase()}` : ""}.`,
           back.length ? { label: "Undo", run: () => decide.mutate({ action: "undo", ids: back }) } : undefined);
         qc.invalidateQueries({ queryKey: ["review", project], refetchType: "none" });
       }
@@ -126,14 +126,16 @@ export function Review() {
       cellRenderer: (p: { data: QueueItem }) => (
         <span className="row" style={{ gap: 6, minWidth: 0 }}>
           {p.data.conflict.length > 0 && <CircleAlert size={13} color="var(--warn)" />}
-          <span className="ellipsis">{p.data.target === "edge" ? <>{p.data.src} <span className="mute">{p.data.rel}</span> {p.data.dst}</> : p.data.label}</span>
+          <span className="ellipsis">{p.data.target === "edge" ? <>{p.data.src_label ?? p.data.src} <span className="mute">{relWords(p.data.rel)}</span> {p.data.dst_label ?? p.data.dst}</> : p.data.label}</span>
         </span>
       ),
     },
-    { headerName: "Kind", field: "kind", width: 100 },
+    // the unit a point belongs to, so ten "Volume" rows can be told apart (ux-review C4)
+    { headerName: "Equipment", field: "equipment", width: 150, valueGetter: (p) => p.data?.equipment ?? (p.data?.target === "edge" ? "" : null), cellRenderer: (p: { value: string | null }) => p.value ? <span className="ellipsis">{p.value}</span> : <span className="mute">–</span> },
+    { headerName: "Kind", field: "kind", width: 100, valueFormatter: (p) => (p.value === "edge" ? "link" : p.value) },
     {
-      headerName: "Proposed", flex: 1, minWidth: 150, valueGetter: (p) => p.data?.class ?? p.data?.rel ?? "",
-      cellRenderer: (p: { data: QueueItem; value: string }) => <span className="ellipsis">{p.value}{p.data.conflict.length > 0 && <span className="mute"> · or {p.data.conflict.map((c: any) => c.class ?? c.dst).filter(Boolean).join(", ")}</span>}</span>,
+      headerName: "Proposed", flex: 1, minWidth: 150, valueGetter: (p) => p.data?.class ? humanClass(p.data.class) : relWords(p.data?.rel),
+      cellRenderer: (p: { data: QueueItem; value: string }) => <span className="ellipsis">{p.value}{p.data.conflict.length > 0 && <span className="mute"> · or {p.data.conflict.map((c: any) => c.class ? humanClass(c.class) : c.dst_label ?? c.dst).filter(Boolean).join(", ")}</span>}</span>,
     },
     { headerName: "Sure", field: "confidence", width: 110, sort: undefined, cellRenderer: (p: { value: number }) => <Confidence value={p.value} /> },
     { headerName: "How", field: "method", width: 100, cellRenderer: (p: { value: string }) => <Method m={p.value} /> },
@@ -158,7 +160,7 @@ export function Review() {
   ], []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <Page><ErrorNote error={error} /></Page>;
-  if (isLoading || !data) return <Loading what="Gathering what waits for review" />;
+  if (isLoading || !data) return <Loading what="Gathering what waits for review" shape="table" />;
   const n = data.nodes;
   const all = (n.confirmed ?? 0) + (n.proposed ?? 0) + (n.rejected ?? 0);
 
@@ -266,7 +268,7 @@ function ClassPicker({ classes, onPick }: { classes: { id: string; group: string
       <div style={{ maxHeight: 280, overflowY: "auto" }}>
         {list.map((c, k) => (
           <button key={c.id} className={`pop-item${k === i ? " on" : ""}`} onMouseEnter={() => setI(k)} onClick={() => onPick(c.id)}>
-            <div>{c.id.replace(/_/g, " ")}<small>{c.group}</small></div>
+            <div>{humanClass(c.id)}<small>{c.group}</small></div>
           </button>
         ))}
         {!list.length && <div className="small mute" style={{ padding: 8 }}>No class matches.</div>}

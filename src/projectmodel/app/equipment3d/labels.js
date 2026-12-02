@@ -153,7 +153,7 @@ const Labels = (() => {
       }
       // screen chrome (details panel, component dock) and the model's own labels (air streams, links) are taken
       for (const el of [...["panel", "dock", "tools", "header", "modes", "strip", "legend", "help"].map(id => document.getElementById(id)),
-                        ...viewer.labelLayer.querySelectorAll('.stream:not([data-crowd="1"]), .morechip')]) {
+                        ...viewer.labelLayer.querySelectorAll('.stream:not([data-crowd="1"]), .note:not([data-crowd="1"]), .tag, .morechip')]) {
         const r = el?.getBoundingClientRect();
         if (r?.width) placed.push({ x: r.left, y: r.top, w: r.width, h: r.height });
       }

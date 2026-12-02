@@ -2,6 +2,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 
+/** A knowledge-model class as people read it (ux-review C3): "Building_Air_Static_Pressure_Sensor" becomes "Building air
+ *  static pressure sensor". Acronyms and words with digits keep their capitals (AHU, CO2). */
+export function humanClass(c?: string | null): string {
+  if (!c) return "";
+  return c.replace(/_/g, " ").trim().split(/\s+/).map((w, i) =>
+    /^[A-Z0-9]{2,}$/.test(w) ? w : i === 0 ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase()).join(" ");
+}
+
+/** A relation as words: "hasPoint" becomes "has point", "feeds" stays (ux-review C2). */
+export const relWords = (r?: string | null) => (r ?? "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").toLowerCase();
+
 export function Confidence({ value }: { value: number | null | undefined }) {
   if (value == null) return <span className="mute">–</span>;
   const pct = Math.round(value * 100);
@@ -53,11 +64,32 @@ export function Spinner({ size = 16 }: { size?: number }) {
   return <Loader2 size={size} className="spin" />;
 }
 
-export function Loading({ what = "Loading" }: { what?: string }) {
+/** Waiting for a page's data. With a `shape`, the page's layout shows in grey while it comes (ux-review D1): rows for a
+ * table, an indented list for the tree, a block for a 3D view, so nothing jumps when the content arrives. */
+export function Loading({ what = "Loading", shape }: { what?: string; shape?: "table" | "tree" | "viewer" }) {
+  if (shape) return <Skeleton shape={shape} what={what} />;
   return (
-    <div className="empty">
+    <div className="empty" role="status">
       <Spinner size={20} />
       <span>{what}…</span>
+    </div>
+  );
+}
+
+export function Skeleton({ shape, what }: { shape: "table" | "tree" | "viewer"; what: string }) {
+  return (
+    <div className={`skel skel-${shape}`} role="status" aria-label={`${what}…`}>
+      {shape === "viewer" ? <div className="skeleton skel-block" /> : (
+        <>
+          {shape === "table" && <div className="skeleton skel-bar" style={{ width: "38%" }} />}
+          {Array.from({ length: shape === "table" ? 9 : 11 }, (_, i) => (
+            <div key={i} className="skeleton skel-row" style={shape === "tree"
+              ? { marginLeft: [0, 18, 36, 36, 18, 36, 0, 18, 36, 36, 18][i], width: `${[46, 40, 32, 36, 42, 30, 48, 38, 34, 28, 40][i]}%` }
+              : undefined} />
+          ))}
+        </>
+      )}
+      <span className="skel-what xs mute">{what}…</span>
     </div>
   );
 }
@@ -111,7 +143,8 @@ export function ViewerFrame({ src, title, msg, onEvent, onOpenEquipment }: {
   return (
     <div className="viewer">
       <iframe ref={ref} src={src} title={title} allow="fullscreen" onLoad={() => setLoaded(true)} className={loaded ? "on" : ""} />
-      <div className="loading" style={{ opacity: loaded ? 0 : 1, pointerEvents: loaded ? "none" : "auto" }}>
+      <div className="loading" style={{ opacity: loaded ? 0 : 1, pointerEvents: loaded ? "none" : "auto" }} role="status">
+        <div className="skeleton skel-fill" />
         <div className="row">
           <Spinner /> Opening the {title.replace(/^the /i, "").toLowerCase()}…
         </div>

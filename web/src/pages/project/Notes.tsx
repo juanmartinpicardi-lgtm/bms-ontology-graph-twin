@@ -165,7 +165,7 @@ function AddNote({ project, topics, onAdded }: { project: string; topics: string
           {about ? (
             <div className="row" style={{ gap: 6, height: 32 }}>
               <span className="badge accent">{about.label}</span><span className="xs mute">{about.kind}{about.class ? ` · ${about.class}` : ""}</span>
-              <button className="btn icon ghost sm" title="About the whole project instead" onClick={() => setAbout(null)}><X size={14} /></button>
+              <button className="btn icon ghost sm" title="About the whole project instead" aria-label="About the whole project instead" onClick={() => setAbout(null)}><X size={14} /></button>
             </div>
           ) : (
             <>

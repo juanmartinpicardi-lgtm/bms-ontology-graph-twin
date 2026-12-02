@@ -91,7 +91,7 @@ export function Changes() {
   });
 
   if (page.error) return <Page><ErrorNote error={page.error} /></Page>;
-  if (page.isLoading || !page.data) return <Loading what="Checking the revisions" />;
+  if (page.isLoading || !page.data) return <Loading what="Checking the revisions" shape="table" />;
   const d = page.data;
   const reading = up.isPending || test.isPending;
 
@@ -280,8 +280,8 @@ function Item({ i, busy, onDecide }: { i: ChangeItem; busy: boolean; onDecide: (
         <span className="xs mute">{i.element === "edge" ? `link · ${i.kind}` : i.kind}</span>
         {i.status === "proposed" ? (
           <>
-            <button className="btn icon sm" disabled={busy} title="Accept this change" onClick={() => onDecide("accept", [i.id])}><Check size={14} /></button>
-            <button className="btn icon sm ghost" disabled={busy} title="Reject this change" onClick={() => onDecide("reject", [i.id])}><X size={14} /></button>
+            <button className="btn icon sm" disabled={busy} title="Accept this change" aria-label="Accept this change" onClick={() => onDecide("accept", [i.id])}><Check size={14} /></button>
+            <button className="btn icon sm ghost" disabled={busy} title="Reject this change" aria-label="Reject this change" onClick={() => onDecide("reject", [i.id])}><X size={14} /></button>
           </>
         ) : (
           <span className={`badge ${st}`} title={i.decided_by ? `by ${i.decided_by} ${fmtWhen(i.decided_at)}` : undefined}>{stLabel}</span>

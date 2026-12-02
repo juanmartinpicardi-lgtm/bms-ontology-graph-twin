@@ -31,8 +31,8 @@ const Core = (() => {
   // going from low back up). Before, every level used FXAA alone and ambient occlusion at half resolution, which left
   // blocky edges on ultra, high and medium: that is why "low" (no AO) looked cleanest.
   const QUALITY = [
-    { name: "ultra", dpr: 2, msaa: 0, ao: true, bloom: true, shadows: true },
-    { name: "high", dpr: 2, msaa: 4, ao: false, bloom: true, shadows: true },
+    { name: "ultra", dpr: 1.5, msaa: 0, ao: true, bloom: true, shadows: true },
+    { name: "high", dpr: 1.5, msaa: 4, ao: false, bloom: true, shadows: true },
     { name: "medium", dpr: 1.5, msaa: 4, ao: false, bloom: false, shadows: true },
     { name: "low", dpr: 1, msaa: 0, ao: false, bloom: false, shadows: true },
   ];
@@ -69,7 +69,7 @@ const Core = (() => {
     inset ||= { top: 0, bottom: 0 };
     forceWebGL ||= new URLSearchParams(location.search).get("renderer") === "webgl";
     const renderer = new THREE.WebGPURenderer({ antialias: false, alpha: false, forceWebGL });
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio));  // at most 1.5 (ux-review S7)
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
@@ -552,15 +552,36 @@ const Core = (() => {
     // two meet on screen, the later one fades until the view moves apart. Point cards place themselves round the
     // ones shown (labels.js).
     let nFrame = 0;
+    // In order of what matters: a unit's tag (plant) always shows and takes its place first, then the air and water
+    // stream names, then part names ("Isolation valve", "Discharge"), then the "no point" chip (ux-review K4: part
+    // names piled up on the plant).
     function declutter() {
       const kept = [];
-      for (const el of labelLayer.querySelectorAll(".stream, .nopoint")) {  // the "no point" chip gives way last
+      // Unit tags always show. One that would land on another is lifted above it (CSS `translate`, which the label
+      // renderer's `transform` leaves alone), so pumps side by side stack their tags instead of piling them up.
+      const tags = [...labelLayer.querySelectorAll(".tag")].map(el => {
+        const lift = +(el.dataset.lift || 0), r = el.getBoundingClientRect();
+        return { el, lift, r: { left: r.left, right: r.right, top: r.top - lift, bottom: r.bottom - lift, width: r.width } };
+      }).filter(t => t.r.width).sort((a, b) => b.r.bottom - a.r.bottom);
+      for (const t of tags) {
+        let { top, bottom } = t.r, lift = 0;
+        for (let i = 0; i < 6; i++) {
+          const k = kept.find(k => t.r.left < k.right + 4 && t.r.right + 4 > k.left && top < k.bottom + 2 && bottom + 2 > k.top);
+          if (!k) break;
+          const up = bottom - k.top + 4;
+          lift -= up; top -= up; bottom -= up;
+        }
+        if (lift !== t.lift) { t.el.dataset.lift = String(lift); t.el.style.translate = lift ? `0 ${lift}px` : ""; }
+        kept.push({ left: t.r.left, right: t.r.right, top, bottom });
+      }
+      for (const sel of [".stream", ".note", ".nopoint"]) for (const el of labelLayer.querySelectorAll(sel)) {
         if (el.style.display === "none") continue;
         const r = el.getBoundingClientRect();
         if (!r.width) continue;
         const hit = kept.some(k => r.left < k.right + 4 && r.right + 4 > k.left && r.top < k.bottom + 2 && r.bottom + 2 > k.top);
         el.dataset.crowd = hit ? "1" : "";
         el.style.opacity = hit ? "0" : "";
+        el.style.pointerEvents = hit ? "none" : "";
         if (!hit) kept.push(r);
       }
     }

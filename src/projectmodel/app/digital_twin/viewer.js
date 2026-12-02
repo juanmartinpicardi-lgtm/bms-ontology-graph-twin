@@ -29,7 +29,7 @@ export function createViewer(host, cb) {
 
   // ---------- renderer and post ----------
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));  // at most 1.5 (ux-review S7)
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.localClippingEnabled = true;
   host.appendChild(renderer.domElement);
@@ -353,8 +353,15 @@ export function createViewer(host, cb) {
   // ---------- loop ----------
   const clock = new THREE.Clock();
   let moving = true;
+  // Idle (no pointer, wheel or key for 2 s, nothing flying or fading): draw every third frame. Only fans, weather and
+  // the flow on the selected chain still move then, and 20 frames a second is plenty for them (ux-review S7).
+  let lastInput = performance.now(), skip = 0;
+  for (const ev of ["pointerdown", "pointermove", "wheel", "keydown"]) el.addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true });
+  controls.addEventListener("change", () => { lastInput = performance.now(); });
   function frame() {
     requestAnimationFrame(frame);
+    const idle = !moving && !V.camGoal && performance.now() - lastInput > 2000;
+    if (idle && skip++ % 3) return;
     const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
     moving = false;
     for (const fl of B.floors.values()) {

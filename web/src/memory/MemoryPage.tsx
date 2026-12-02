@@ -272,7 +272,7 @@ function Journal({ highlight }: { highlight?: string }) {
             {e.summary}
             <div className="xs mute">{e.kind.replace("_", " ")}{e.action ? ` · ${e.action}` : ""}{e.project ? ` · ${e.project}` : ""}</div>
           </div>
-          <button className="btn ghost icon sm" title="Delete this entry" onClick={() => forget.mutate({ ids: [e.id] })}>×</button>
+          <button className="btn ghost icon sm" title="Delete this entry" aria-label="Delete this entry" onClick={() => forget.mutate({ ids: [e.id] })}>×</button>
         </div>
       ))}
     </>

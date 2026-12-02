@@ -58,6 +58,17 @@ def test_undo_takes_back_a_link(mapped):
     assert review.undo(s, P, ["|".join(key)], "ana") == 1 and _edge(s, key) == before
 
 
+
+def test_review_names_links_and_points_by_their_labels_not_their_ids(mapped):
+    """ux-review C2, C4: a link reads "<name> feeds <name>", and a point says which equipment it is on."""
+    assert review.rel_words("hasPoint") == "has point" and review.rel_words("feeds") == "feeds"
+    items = review.queue(mapped, P)
+    edge = next(i for i in items if i["target"] == "edge")
+    assert edge["label"] == f"{edge['src_label']} {review.rel_words(edge['rel'])} {edge['dst_label']}"
+    assert ":" not in edge["src_label"] and ":" not in edge["dst_label"]
+    points = [i for i in items if i["target"] == "node" and i.get("equipment")]
+    assert points and all(":" not in p["equipment"] for p in points)
+
 def test_the_setup_list_says_how_far_each_building_got(tmp_path, monkeypatch):
     from projectmodel.api import setup as api
     from projectmodel.intake import state

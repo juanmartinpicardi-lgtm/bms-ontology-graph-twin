@@ -358,8 +358,13 @@ export function Dock({ project }: { project: string | null }) {
     };
   }, [startVoice, stopVoice, voice]);
 
+  // A command with a trailing space ("/troubleshoot ", from ⌘K) is filled in for the person to finish, not sent.
   useEffect(() => {
-    onAsk.current = (q) => ask(q);
+    onAsk.current = (q) => {
+      if (!(q.startsWith("/") && q.endsWith(" "))) { ask(q); return; }
+      setText(q);
+      requestAnimationFrame(() => { const el = input.current; if (el) { el.focus(); el.setSelectionRange(q.length, q.length); } });
+    };
   }, [ask, onAsk]);
 
   /** A command picked in the / list: Enter runs it now; Tab or a click fills it in to add an item after it. */
@@ -407,14 +412,14 @@ export function Dock({ project }: { project: string | null }) {
           <div className="dock-title">Agent</div>
           <div className="dock-sub ellipsis" title={status?.why}>{status ? status.line : "…"}</div>
         </div>
-        <button className="btn ghost icon sm" onClick={fresh} title="New conversation"><SquarePen size={15} /></button>
+        <button className="btn ghost icon sm" onClick={fresh} title="New conversation" aria-label="New conversation"><SquarePen size={15} /></button>
         <History_ current={chatId} onOpen={async (id) => {
           const c = await get<{ log: Turn[] }>(`/api/agent/chats/${id}`);
           setLog(c.log);
           setChatId(id);
           prefs.set("pm.chat", id);
         }} onDeleted={(id) => { if (id === chatId) fresh(); toast("Conversation deleted"); }} />
-        <button className="btn ghost icon sm" onClick={() => setDockOpen(false)} title="Hide (⌘J)"><X size={15} /></button>
+        <button className="btn ghost icon sm" onClick={() => setDockOpen(false)} title="Hide (⌘J)" aria-label="Hide (⌘J)"><X size={15} /></button>
       </div>
 
       <div className="dock-body" ref={scroller}>
@@ -551,7 +556,7 @@ function History_({ current, onOpen, onDeleted }: { current: string | null; onOp
   const qc = useQueryClient();
   return (
     <Popover align="right" width={320} trigger={(_, toggle) => (
-      <button className="btn ghost icon sm" onClick={toggle} title="Earlier conversations"><History size={15} /></button>
+      <button className="btn ghost icon sm" onClick={toggle} title="Earlier conversations" aria-label="Earlier conversations"><History size={15} /></button>
     )}>
       {(close) => <HistoryList current={current} onOpen={(id) => { onOpen(id); close(); }} onDelete={async (id) => {
         await send("DELETE", `/api/agent/chats/${id}`);
@@ -574,7 +579,7 @@ function HistoryList({ current, onOpen, onDelete }: { current: string | null; on
             <div className="ellipsis">{c.title}</div>
             <small>{c.project ? c.project.split("/")[0] : "no project"} · {fmtWhen(c.updated_at)} · {Math.floor(c.n / 2)} questions</small>
           </button>
-          <button className="btn ghost icon sm" onClick={() => onDelete(c.id)} title="Delete"><Trash2 size={13} /></button>
+          <button className="btn ghost icon sm" onClick={() => onDelete(c.id)} title="Delete" aria-label="Delete"><Trash2 size={13} /></button>
         </div>
       ))}
     </>

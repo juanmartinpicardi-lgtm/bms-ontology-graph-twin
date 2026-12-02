@@ -8,7 +8,7 @@ import { Box, ChevronRight, CircleAlert, Cpu, FileText, ListTree, Search, Thermo
 import { get, pp } from "../../api/client";
 import type { EdgeRow, NodeDetail, TreeItem } from "../../api/types";
 import { useApp, useKeys, usePublishScreen } from "../../state";
-import { Confidence, Empty, ErrorNote, Loading, Method, StatusBadge } from "../../ui";
+import { Confidence, Empty, ErrorNote, Loading, Method, StatusBadge, humanClass } from "../../ui";
 import { UsedRules } from "../../memory/UsedRules";
 import { ModelCardView } from "../../library/ModelCard";
 import { useProjectId } from "./ProjectLayout";
@@ -98,7 +98,7 @@ export function Tree() {
   usePublishScreen({ page: "tree", title: "Tree", project, focus: sel ? { kind: sel.kind, id: sel.id, label: sel.label } : null });
 
   if (error) return <Page><ErrorNote error={error} /></Page>;
-  if (isLoading || !data) return <Loading what="Building the tree" />;
+  if (isLoading || !data) return <Loading what="Building the tree" shape="tree" />;
   return (
     <Page full style={{ flexDirection: "row", gap: 14 }}>
       <div className="card" style={{ width: "min(46%, 560px)", flex: "none", display: "flex", flexDirection: "column", minHeight: 0 }}>
@@ -132,7 +132,7 @@ export function Tree() {
               <span className="ellipsis grow">{r.item.label}</span>
               {r.item.conflict && <CircleAlert size={13} color="var(--warn)" />}
               <span className={`dot ${r.item.status === "confirmed" ? "good" : r.item.status === "proposed" ? "warn" : r.item.status === "rejected" ? "bad" : ""}`} title={r.item.status ?? ""} />
-              {r.item.kind === "equipment" && r.item.total_points ? <span className="xs mute num" style={{ width: 34, textAlign: "right" }}>{r.item.total_points}</span> : <span className="xs mute ellipsis" style={{ maxWidth: 150 }}>{r.item.class}</span>}
+              {r.item.kind === "equipment" && r.item.total_points ? <span className="xs mute num" style={{ width: 34, textAlign: "right" }}>{r.item.total_points}</span> : <span className="xs mute ellipsis" style={{ maxWidth: 150 }}>{humanClass(r.item.class)}</span>}
             </div>
           ))}
           {!rows.length && <div className="mute small" style={{ padding: 12 }}>Nothing matches “{q}”.</div>}
@@ -174,7 +174,7 @@ function EdgeList({ title, edges, dir, onGo, self }: { title: string; edges: Edg
             <button key={e.other} className={`edge-row${e.prov.status === "rejected" ? " rejected" : ""}`} onClick={() => onGo(e.other)} title={`${e.prov.method} · ${Math.round(e.prov.confidence * 100)}% · ${sourceText(e.prov.source_file, e.prov.source_ref)}`}>
               <span className="ellipsis grow">{e.other_label}</span>
               {hasDoc(e.prov.source_file) && (
-                <span role="button" tabIndex={0} className="btn ghost icon sm" title={`Where this link was read: ${sourceText(e.prov.source_file, e.prov.source_ref)}`}
+                <span role="button" tabIndex={0} className="btn ghost icon sm" aria-label="Where this link was read" title={`Where this link was read: ${sourceText(e.prov.source_file, e.prov.source_ref)}`}
                   onClick={(ev) => { ev.stopPropagation(); src.open(`rel:${dir ? e.other : self}|${e.rel}|${dir ? self : e.other}`); }}><FileText size={13} /></span>
               )}
               <Method m={e.prov.method} />
@@ -201,7 +201,7 @@ function NodePanel({ project, id, onGo }: { project: string; id: string; onGo: (
         <div className="row xs mute" style={{ textTransform: "uppercase", letterSpacing: "var(--track-caps)", fontWeight: 500 }}>{n.kind}</div>
         <h2 style={{ marginTop: 2, overflowWrap: "anywhere" }}>{n.label}</h2>
         <div className="row wrap" style={{ marginTop: 8, gap: 6 }}>
-          {n.class && <span className="badge accent">{n.class}</span>}
+          {n.class && <span className="badge accent" title={n.class}>{humanClass(n.class)}</span>}
           <StatusBadge status={p.status} by={p.confirmed_by} />
           <Method m={p.method} />
           <Confidence value={p.confidence} />
@@ -210,7 +210,7 @@ function NodePanel({ project, id, onGo }: { project: string; id: string; onGo: (
       {data.conflict.length > 0 && (
         <div className="note warn">
           <CircleAlert size={15} />
-          <div>Sources disagree: {data.conflict.map((c, i) => <span key={i}>{c.source} says <b>{c.class ?? c.dst ?? c.src}</b> ({Math.round(c.confidence * 100)}%){i < data.conflict.length - 1 ? "; " : ""}</span>)}. It waits in Review.</div>
+          <div>Sources disagree: {data.conflict.map((c, i) => <span key={i}>{c.source} says <b>{c.class ? humanClass(c.class) : c.dst ?? c.src}</b> ({Math.round(c.confidence * 100)}%){i < data.conflict.length - 1 ? "; " : ""}</span>)}. It waits in Review.</div>
         </div>
       )}
       <section>
@@ -225,7 +225,7 @@ function NodePanel({ project, id, onGo }: { project: string; id: string; onGo: (
           <dt>Revision</dt><dd>{p.revision}</dd>
           {p.sources && p.sources.length > 1 && (<><dt>Stated by</dt><dd>{p.sources.join(", ")}</dd></>)}
           {data.attrs.convention && (<><dt>Rules</dt><dd><UsedRules refs={data.attrs.convention} /></dd></>)}
-          {data.review && (<><dt>Decided</dt><dd>{data.review.action} by {data.review.by}{data.review.previous?.class ? ` (was ${data.review.previous.class})` : ""}</dd></>)}
+          {data.review && (<><dt>Decided</dt><dd>{data.review.action} by {data.review.by}{data.review.previous?.class ? ` (was ${humanClass(data.review.previous.class).toLowerCase()})` : ""}</dd></>)}
           {data.aliases.length > 0 && (<><dt>Also named</dt><dd>{data.aliases.map((a) => `${a.value} (${a.scheme.replace("_", " ")})`).join(", ")}</dd></>)}
         </dl>
       </section>
