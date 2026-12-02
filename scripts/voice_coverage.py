@@ -25,7 +25,7 @@ END = "<!-- voice-coverage:end -->"
 
 # the page a source file is on, as a person names it
 PAGES = {
-    "costs/Cost.tsx": "Top bar: cost", "dock/": "Agent dock", "library/": "Equipment library", "main.tsx": "App",
+    "costs/Cost.tsx": "Top bar: cost", "dock/": "Agent dock", "docs/": "Documentation (user guide)", "library/": "Equipment library", "main.tsx": "App",
     "memory/": "Memory and skills", "pages/Accuracy.tsx": "Accuracy", "pages/Later.tsx": "Later",
     "pages/Projects.tsx": "Projects", "pages/overview/": "Overview tour", "pages/setup/SetupHome.tsx": "Add a building",
     "pages/setup/SetupBuilding.tsx": "Add a building: steps", "pages/setup/SetupKnowledge.tsx": "Add a building: knowledge",

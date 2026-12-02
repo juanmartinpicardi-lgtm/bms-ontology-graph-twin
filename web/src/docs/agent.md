@@ -68,10 +68,27 @@ Ask the agent to show you something and it drives the app:
 | Run a sequence | "run a simulation of VAV 1-2-81" opens Sequences and plays it step by step |
 | Fill a form | "add a new building, the name is Lakeside Clinic, the address is 12 Main Street" |
 | Open a document | "open the sequences at the AHU section" |
+| Press a button | "open the notes page and add a note", "next step" |
+| Work a table | "filter the table on VAV", "sort it by confidence", "select the first three rows" |
+| Review items | "accept them", "reject the selected rows" |
 
-Each action leaves a **receipt** line in the dock with an **Undo** button, which goes back to the page, floor, selection and view from before.
+Each action leaves a **receipt** line in the dock with an **Undo** button where a click has one: the page, floor, selection and view go back to how they were.
 
-The agent fills fields but presses a button only when you ask it to.
+The agent fills fields but presses a button only when you ask it to. Several steps in one sentence ("open Review, filter on VAV and accept the first five") run one after the other, each with its own receipt.
+
+### When a name fits several things
+
+"Open the chiller" when there are three: nothing changes on screen, and the agent asks **"Which one: CH-1, CH-2 or CH-3?"**. Answer with the name, "the second one" or "any". It never picks one for you. "The chillers", plural, means all of them.
+
+### Changes wait for your yes
+
+Anything the agent does that would save something (accept review items, add a note, start an example building) is held first:
+
+1. A **Waits for your yes** card shows in the dock, saying what will change. Nothing has changed yet.
+2. Press **Confirm**, or say or type a clear "yes". "No", **Cancel**, anything else, or two minutes without an answer drops it.
+3. With the dock closed, the same question shows as a strip beside the agent button, with **Confirm** and **Cancel**.
+
+Your own clicks are never held: only what the agent presses waits.
 
 ## Edit proposals
 
@@ -85,20 +102,28 @@ A confirmed proposal is stored as a person's decision (`method=human`), naming t
 
 ## Voice
 
-Two buttons sit next to the send button:
+Almost anything you can do with clicks and typing, you can do by speaking. Two buttons sit next to the send button:
 
 - **Push to talk** (the microphone): hold it while you speak, release to send.
 - **Call** (the bars): a hands-free conversation. Speak normally; a short pause ends your turn. Press it again, or **End**, to hang up.
 
-A bar above the box shows the state: connecting, listening, working, speaking.
+A bar above the box shows the state: connecting, listening, working, speaking. With the dock closed, a **Step 2 ·** strip beside the agent button shows the step it is on.
 
-How it works today:
+What you can say:
+
+- **Anything on the screen.** Name a button, a tab, a field or a row the way you would read it: "open the tree", "filter the table on VAV", "switch to the light theme", "make the agent panel wider". The agent sees the page you are on, so "this" and "them" work.
+- **Commands.** "Check AHU-2", "troubleshoot this", "explain this" or "what waits for review here" run the same [command](/docs/commands) as typing it, with the same answer in the chat.
+- **Questions.** Anything that needs reasoning is handed to Claude Opus 5.5; its answer shows in the dock and is read out.
+
+Voice follows the same rules as the rest of the agent: it asks which one when a name fits several, and every change waits for a spoken or clicked yes (see [Changes wait for your yes](#changes-wait-for-your-yes)). A spoken yes confirms the card on screen, and the card says "Confirmed by voice" with the words heard.
+
+Three things still need your hands: choosing a file from your computer (say "use the example's floor plans" for an example building instead), drawing freehand on a sketch (say the units and links instead), and dragging the dock's edge (say "make the agent panel wider").
+
+How it works:
 
 - Voice runs on **Gemini Live**, in one voice ("Charon", a calm male voice) in US English. Your browser talks to Gemini Live directly, so the audio never passes through our server.
-- Quick screen commands ("show floor 2", "explode the AHU") are done by the voice model itself, usually in about a second.
-- Anything that needs reasoning is handed to Claude Opus 5.5, and its answer shows in the dock and is read out.
-- A spoken "yes" confirms the proposal on screen; the card says "Confirmed by voice" with the words heard.
-- A slash command can be spoken too: saying "troubleshoot too cold" runs the same command as typing it. See [Commands](/docs/commands).
+- Quick screen commands are done by the voice model itself, usually in a second or two.
+- A long call keeps going: if the connection drops or reaches Gemini Live's time limit, the call picks up the same conversation where it left off.
 - Each session is logged like any model call. The transcript, never the audio, goes to your journal once you have agreed to be recorded.
 
 > Try **Overview › Agent tour** for worked examples of voice commands, played on the real viewers.

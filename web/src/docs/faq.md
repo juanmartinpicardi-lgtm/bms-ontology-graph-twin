@@ -74,6 +74,10 @@ Nothing was selected and you typed no item. Rather than run on the whole buildin
 
 Yes, on **Shared knowledge › Memory › Commands**. Press **Edit**, change it, say why, and propose it. It runs once a person approves it. See [Commands](/docs/commands#edit-a-command).
 
+### Can I do everything by voice?
+
+Nearly. Voice reaches every button, tab, field and table a click reaches, runs the commands, and answers questions. Three things need your hands: choosing a file from your computer, drawing freehand on a sketch, and dragging the agent panel's edge (say "make the agent panel wider" instead). See [Voice](/docs/agent#voice).
+
 ### Does voice record me?
 
 Audio goes straight from your browser to Gemini Live and never through our server. The transcript, not the audio, goes to your journal, and only if you agreed to be recorded.

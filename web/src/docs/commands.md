@@ -141,7 +141,7 @@ Lists what on the selection waits for a person: the item, its parts and their po
 
 ## Typed or spoken
 
-Any message that starts with `/` runs as a command. Voice runs the same commands: saying "troubleshoot too cold" in a call does what typing `/troubleshoot too cold` does.
+Any message that starts with `/` runs as a command. Voice runs the same commands: saying "troubleshoot too cold" or "check AHU-2" in a call does what typing `/troubleshoot too cold` or `/check AHU-2` does, with the same answer in the chat. When the command needs to know which item, the agent asks you out loud.
 
 ## Edit a command
 
