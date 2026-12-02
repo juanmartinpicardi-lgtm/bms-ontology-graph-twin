@@ -94,21 +94,18 @@ class Stages:
                   seconds=round(time.perf_counter() - t0, 2))
 
 
-def page_progress(said: dict, batch: int | None = None):
-    """How far the plan reader is, for the stage (ux-review D4): "Page 3 of 6 read" and the seconds left. The first
-    page is asked alone, then the rest `batch` at a time, so the time left is the first page's time per round left."""
+def page_progress(said: dict, batch: int | None = None, typical: float | None = None):
+    """How far the plan reader is, for the stage (ux-review D4): "Page 3 of 6 read" and the seconds left. The pages are
+    asked `batch` at a time and one usually takes `typical` seconds (the call log's median), so the whole reading takes
+    about that per round; past it, the pages still out are said to be nearly back."""
     batch = batch or plan_ai.BATCH
+    typical = typical if typical is not None else plan_ai.typical_seconds()
     t0 = time.perf_counter()
-    first: list[float] = []
 
     def on(done: int, of: int) -> None:
-        if done and not first:
-            first.append(time.perf_counter() - t0)
-        left = None
-        if first and done < of:
-            left = round(first[0] * -(-(of - done) // batch))
-        text = (f"Page {done} of {of} read" if done else
-                f"Reading page 1 of {of} first, then the other {of - 1} together" if of > 1 else "Reading the page")
+        spent = time.perf_counter() - t0
+        left = max(5, round(typical * -(-of // batch) - spent)) if done < of else None
+        text = f"Page {done} of {of} read" if done else f"Reading {of} page{'s' if of != 1 else ''} at once"
         said["progress"](text, done=done, of=of, left=left)
     return on
 

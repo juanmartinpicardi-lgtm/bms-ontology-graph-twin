@@ -46,6 +46,7 @@ ROOT = Path(__file__).resolve().parents[3]
 DB = ROOT / "data/kg.sqlite"
 JOB = "plan_meaning"
 AI_CAP = 0.85  # below AUTO_ACCEPT: a model's reading of a plan is a proposal
+TYPICAL_S = 50.0  # seconds per page before the call log knows better
 BATCH = 6  # pages asked at once (the submittal step asks 8 at a time)
 MAX_PAGES = 12  # model calls per file; the rest of a whole drawing set keeps the rules' reading and says so
 MAX_ROOM_CANDS = 220
@@ -404,18 +405,37 @@ def pick_pages(path: Path, rule_pages: set[int], log) -> list[int]:
     return chosen[:MAX_PAGES]
 
 
+def typical_seconds(store=None, last: int = 40) -> float:
+    """How long one page usually takes the model: the median of the last answered calls of this job in the call log
+    (TYPICAL_S before there are any). The plans step's time left is said from it (ux-review D4)."""
+    try:
+        if store is None:
+            from projectmodel.db.store import Store
+            store = Store(DB)
+        rows = [r[0] for r in store.conn.execute(
+            "SELECT latency_s FROM llm_calls WHERE job = ? AND ok = 1 AND latency_s > 0 ORDER BY id DESC LIMIT ?",
+            (JOB, last))]
+    except Exception:  # noqa: BLE001 - an estimate never stops a reading
+        rows = []
+    if not rows:
+        return TYPICAL_S
+    rows.sort()
+    return float(rows[len(rows) // 2])
+
+
 def read_pages(path: Path, file_name: str, page_list: list[int], *, router, store, project: str, cache: dict,
-               model: str | None = None, log=print, overlay: bool = True, batch: int = BATCH,
+               model: str | None = None, log=print, overlay: bool = True, batch: int | None = None,
                progress=None) -> list[dict]:
     """Ask the job about each page. Returns [{page, cands, answer, checked}] (answer has `error` when it failed).
 
-    The pages are prepared one after another (the PDF is read on this thread), then asked `batch` at a time, the first
-    alone so the router learns which models answer (ux-review S10: one page after another took 2.5 min for Troop D).
-    `progress(done, total)` is called as each page is answered."""
+    The pages are prepared one after another (the PDF is read on this thread), then asked `batch` at a time (ux-review
+    S10: one page after another took 2.5 min for Troop D). The router has learnt which models answer before this
+    (`refine`), so no page waits for another. `progress(done, total)` is called as each page is answered."""
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
     from ..ai.prompts import load_prompt
     ref = load_prompt(JOB).ref
+    batch = batch or BATCH
     out: list[dict] = []
     todo: list[dict] = []
     for page in page_list:
@@ -455,10 +475,8 @@ def read_pages(path: Path, file_name: str, page_list: list[int], *, router, stor
         if progress:
             progress(done, total)
 
-    first, rest = asking[:1], asking[1:]
-    for r in first:
-        answered(r, ask(r))
-    if store is None or getattr(store, "path", ":memory:") == ":memory:" or batch <= 1:
+    rest = asking
+    if store is None or getattr(store, "path", ":memory:") == ":memory:" or batch <= 1 or len(rest) == 1:
         for r in rest:
             answered(r, ask(r))
     elif rest:

@@ -97,8 +97,7 @@ def test_an_address_that_finds_nothing_falls_back_to_a_broader_search():
 
 
 def test_plan_pages_are_asked_together_after_the_first_and_say_how_far_they_are(tmp_path, monkeypatch):
-    """S10: the plan reader asked one page after another (2.5 min for Troop D). Now the first page alone, then the
-    rest at once; and D4: each page answered is reported, so the step can show a bar and the time left."""
+    """S10: the plan reader asked one page after another (2.5 min for Troop D). Now every page at once; and D4: each page answered is reported, so the step can show a bar and the time left."""
     import threading
     import time
     from pathlib import Path
@@ -126,20 +125,22 @@ def test_plan_pages_are_asked_together_after_the_first_and_say_how_far_they_are(
                              project="t", cache={}, log=lambda m: None, progress=lambda d, of: seen.append((d, of)))
     asked = [r for r in out if r["answer"]]
     assert [r["page"] for r in out] == pages  # in page order, whatever order they were answered in
-    spans.sort()
-    first, rest = spans[0], spans[1:]
-    assert len(rest) >= 2 and all(s >= first[1] for s, _, _ in rest)  # the first page asked on its own
-    assert max(e for _, e, _ in rest) - min(s for s, _, _ in rest) < 0.4 * len(rest)  # the rest together
-    assert len({t for _, _, t in rest}) > 1
+    assert len(spans) >= 3
+    assert max(e for _, e, _ in spans) - min(s for s, _, _ in spans) < 0.4 * 2  # together, not one after another
+    assert len({t for _, _, t in spans}) > 1
     assert seen[0] == (0, len(asked)) and seen[-1] == (len(asked), len(asked))
     assert [d for d, _ in seen] == sorted(d for d, _ in seen)
     assert not any(k.startswith("_") for r in out for k in r)
 
     said = {}
     said["progress"] = lambda text, **far: said.update(text=text, **{k: v for k, v in far.items() if v is not None})
-    on = page_progress(said, batch=6)
-    on(0, 6)
-    assert said["text"] == "Reading page 1 of 6 first, then the other 5 together" and "left" not in said
-    time.sleep(0.05)
-    on(1, 6)
-    assert said["text"] == "Page 1 of 6 read" and said["done"] == 1 and said["of"] == 6 and said["left"] >= 0
+    on = page_progress(said, batch=6, typical=50)
+    on(0, 8)  # two rounds of about 50 s
+    assert said["text"] == "Reading 8 pages at once" and said["left"] == 100 and (said["done"], said["of"]) == (0, 8)
+    on(7, 8)
+    assert said["text"] == "Page 7 of 8 read" and 95 <= said["left"] <= 100
+    said.clear()
+    said["progress"] = lambda text, **far: said.update(text=text, **{k: v for k, v in far.items() if v is not None})
+    on(8, 8)
+    assert "left" not in said  # done: nothing left to say
+    assert plan_ai.typical_seconds(Store(tmp_path / "kg.sqlite")) == plan_ai.TYPICAL_S  # no calls logged yet

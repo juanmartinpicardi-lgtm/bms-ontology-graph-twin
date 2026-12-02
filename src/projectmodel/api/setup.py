@@ -431,7 +431,8 @@ def _after_publish(request: Request, s: Store, project: str, stage=None) -> None
                           f"{len(models['equipment']):,} with a 3D model")
     with stages(agent, detail=agent_d):
         graph_tools(request, s, project)
-    with stages(sched, detail=sched_d) as said:
+    # an estimate asks the models what the rules leave: the stage says so, with the model it tries first
+    with stages(sched, job="point_schedule" if _schedule_mode(project) == "estimate" else None, detail=sched_d) as said:
         said["detail"] = _schedule(s, project)
     with stages(deliver, detail=deliver_d) as said:
         from ..outputs import state as ost
@@ -451,14 +452,19 @@ def _after_publish(request: Request, s: Store, project: str, stage=None) -> None
                                                             if done["failed"] else ""))
 
 
+def _schedule_mode(project: str) -> str:
+    """As built when the submittal or the BMS export was read, else an estimate (which asks the point_schedule job)."""
+    from ..intake.state import Intake
+    it = Intake(project.split("/")[0])
+    return "as_built" if it.s and (it.done("submittal") or it.done("bms")) else "estimate"
+
+
 def _schedule(s: Store, project: str) -> str:
     """The project's point schedule, as the Point schedule page would build it: as built when the submittal or the
     BMS export was read (rules only, a couple of seconds), else an estimate from the plans, schedules and sequences
     (the models vote on what the rules leave). A schedule that can't be built leaves Finish done, and says why."""
-    from ..intake.state import Intake
     from ..iolist import project as io
-    it = Intake(project.split("/")[0])
-    mode = "as_built" if it.s and (it.done("submittal") or it.done("bms")) else "estimate"
+    mode = _schedule_mode(project)
     try:
         doc = io.build(project, mode=mode, use_ai=mode == "estimate", store=s)
     except io.IOListError as e:

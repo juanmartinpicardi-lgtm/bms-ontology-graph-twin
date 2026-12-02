@@ -73,17 +73,17 @@ Details, evidence and files for each finding are in section 3.
 | 7 | K2 | 20 tabs wrap to 2–3 rows; the twin sits below the fold | Consistency | major | M | fixed, batch 2 (#99) |
 | 8 | S3 | Every page's code loads up front | Speed | major | M | fixed, batch 2 (#99) |
 | 9 | S4 | Twin page freezes for about 1.1 s on every visit | Speed | major | M | fixed, batch 2 (#99) |
-| 10 | F5 | Two review queues: 27 in setup, 787 in Review | Flow | major | L | |
-| 11 | F6 | After Finish, schedule and deliverables are still unbuilt | Flow | major | M | |
-| 12 | S6 | Review decisions wait on the server, then refetch 4 lists | Speed | major | M | |
-| 13 | F8 | Bulk accept has no confirm; nothing offers Undo | Flow | major | M | |
+| 10 | F5 | Two review queues: 27 in setup, 787 in Review | Flow | major | L | fixed, batch 3 (#PR) |
+| 11 | F6 | After Finish, schedule and deliverables are still unbuilt | Flow | major | M | fixed, batch 3 (#PR) |
+| 12 | S6 | Review decisions wait on the server, then refetch 4 lists | Speed | major | M | fixed, batch 3 (#PR) |
+| 13 | F8 | Bulk accept has no confirm; nothing offers Undo | Flow | major | M | fixed, batch 3 (#PR) |
 | 14 | C1 | Local file paths shown in Tree and Review | Clarity | major | S | fixed, batch 1 (#97) |
 | 15 | C2 | Raw IDs instead of names (Review, agent citations) | Clarity | major | M | |
 | 16 | K3 | Floating agent button covers zoom controls and Continue links | Consistency | major | S | fixed, batch 2 (#99) |
 | 17 | K8 | Embedded views flash white before they draw | Consistency | major | S | fixed, batch 1 (#97) |
-| 18 | F4 | Starting an example twice makes silent duplicates | Flow | major | M | |
-| 19 | S10 | Plan reading goes page by page (2.5 min for Troop D) | Speed | major | M | |
-| 20 | F7 | No Simulate for projects made by guided setup | Flow | major | M | |
+| 18 | F4 | Starting an example twice makes silent duplicates | Flow | major | M | fixed, batch 3 (#PR) |
+| 19 | S10 | Plan reading goes page by page (2.5 min for Troop D) | Speed | major | M | fixed, batch 3 (#PR) |
+| 20 | F7 | No Simulate for projects made by guided setup | Flow | major | M | fixed, batch 3 (#PR) |
 | 21 | S5 | First visit to some tabs waits 0.7–2.2 s on the server | Speed | major | M | fixed, batch 2 (#99) |
 | 22 | K4 | 3D viewers drift from the design language | Consistency | major | M | |
 | 23 | S2 | No long-term caching; font not preloaded | Speed | minor | S | fixed, batch 1 (#97) |
@@ -92,25 +92,25 @@ Details, evidence and files for each finding are in section 3.
 | 26 | C6 | Internal words and codes on screen | Clarity | minor | S | fixed, batch 1 (#97) |
 | 27 | C8 | Same thing, two names | Clarity | minor | S | fixed, batch 1 (#97) |
 | 28 | F12 | Unknown project shows raw JSON; unknown URL silently redirects | Flow | minor | S | fixed, batch 1 (#97) |
-| 29 | F9 | MSU example's own address finds "No place" | Flow | minor | S | |
+| 29 | F9 | MSU example's own address finds "No place" | Flow | minor | S | fixed, batch 3 (#PR) |
 | 30 | S12 | Equipment page jumps as the 3D view loads (CLS 0.11–0.21) | Speed | minor | S | fixed, batch 2 (#99) |
 | 31 | S7 | Heavy 3D frames (Alpha twin and Graph 3D at about 30 fps) | Speed | minor | M | |
-| 32 | S11 | "Build all" is one 18.5 s wait with no per-file progress | Speed | minor | M | |
+| 32 | S11 | "Build all" is one 18.5 s wait with no per-file progress | Speed | minor | M | fixed, batch 3 (#PR) |
 | 33 | C3 | Brick class names shown raw (`Chilled_Water_Meter`) | Clarity | minor | S | |
 | 34 | C4 | Ten identical "Volume" rows with no equipment column | Clarity | minor | S | |
 | 35 | C5 | "99% sure" in the text next to a 70% bar | Clarity | minor | S | |
 | 36 | C9 | Alpha's twin shows alarming red 0% tiles | Clarity | minor | S | fixed, batch 1 (#97) |
 | 37 | F15 | Search finds nothing for "export", "simulate", "new building" | Flow | minor | S | |
 | 38 | F16 | The twin's 3D view swallows the mouse wheel | Flow | minor | S | fixed, batch 2 (#99) |
-| 39 | F10 | Locating a building takes two clicks with the address filled in | Flow | minor | S | |
+| 39 | F10 | Locating a building takes two clicks with the address filled in | Flow | minor | S | fixed, batch 3 (#PR) |
 | 40 | F13 | No settings page; settings are scattered | Flow | minor | M | |
 | 41 | S9 | Typing in the agent box re-renders every answer | Speed | minor | S | |
 | 42 | F17 | Agent: two model pickers, slug as context, chat not tied to project | Flow | minor | S | |
 | 43 | K5 | Street map stays light in dark mode | Consistency | minor | S | fixed, batch 1 (#97) |
 | 44 | K7 | Accessibility gaps: tab names, icon links, no skip link | Consistency | minor | S | |
 | 45 | D1 | No route transitions; spinners instead of skeletons | Delight | minor | M | |
-| 46 | D4 | Long jobs have no time estimate and don't land you on the result | Delight | minor | M | |
-| 47 | F11 | "Built so far" doesn't follow the step you're on | Flow | polish | S | |
+| 46 | D4 | Long jobs have no time estimate and don't land you on the result | Delight | minor | M | fixed, batch 3 (#PR) |
+| 47 | F11 | "Built so far" doesn't follow the step you're on | Flow | polish | S | fixed, batch 3 (#PR) |
 | 48 | F18 | Undoing a theme change reloads the 3D view | Flow | polish | S | |
 | 49 | C10 | Account menu only offers "Open the Streamlit app" | Clarity | polish | S | |
 | 50 | K6 | Step counts mix "(16)" and "⑨" | Consistency | polish | S | |
@@ -398,6 +398,7 @@ The fixes follow §5, one pull request per batch. The Status column in §2 says 
 |---|---|---|
 | 1. Quick wins | S1, S2, F1, F2, F14, K1, K5, K8, C1, C6, C7, C8, C9, F12 | #97 |
 | 2. Project frame and loading speed | K2, F3, K3, S3, S4, S5, S12, F16 | #99 |
+| 3. One continuous flow from setup to project | F4, F5, F6, F7, F8, S6, S10, S11, F9, F10, F11, D4 | #PR |
 
 **Batch 1, what changed**
 - **Speed (S1, S2).** Answers over 1 KB are gzipped. Hashed scripts and styles are kept by the browser for a year; the font for a month, and it is preloaded. Main script on the wire: 1,035 KB → 305 KB. `/review`: 572 KB → 17 KB. `/tree`: 339 KB → 15 KB.
@@ -414,6 +415,19 @@ The fixes follow §5, one pull request per batch. The Status column in §2 says 
 - **First visits (S5).** The knowledge model is loaded once per server, and while it starts, instead of on the first request that needs it. Pointing at a tab fetches its code and its first list. First visit after a restart: point schedule 4.15 s → 0.002 s, sequences 1.29 s → 0.51 s, equipment 0.107 s → 0.047 s.
 - **The Equipment page's jumps (S12).** The project header keeps its height when its buttons arrive, and the model card's line is held while it loads. Layout shift on Alpha: 0.146 → 0.004.
 - **The wheel (F16).** On the twin, the wheel scrolls the page until the view is clicked, or zooms while ⌘ or Ctrl is held. A short hint says so.
+
+**Batch 3, what changed**
+- **No look-alike copies (F4).** An example started before offers "Continue where you left off", and starting a new copy asks first. The setup list and Projects say how far each building got ("3 of 5 documents read · on the map"), and look-alike copies show the day they were started.
+- **One review (F5).** A building made in the setup opens Review on "Needs a look": what the documents disagree on, or what is below 75% with nothing agreeing. A short note says the setup already settled the rest, which can be accepted later in one go.
+- **Finish finishes (F6).** Finish now also builds the point schedule (as built when the submittal or BMS export was read, else an estimate) and every deliverable, and ends with a link to them. Crime Lab Demo: 0 → 12 deliverables built after Finish. An estimate asks the models, so Finish is longer for a building without a submittal or BMS export: its schedule took 2 min 20 s on a slow-model day (one call waited its full 120 s), about 40 s usually. The stage now says which model it asks.
+- **Simulate (F7).** A setup building's Sequences page has "Simulate on AHU-1", which opens the unit's system test, its list of scenarios already open.
+- **Undo and a count (F8).** Every decision's message has Undo, in Review and in the setup: accept, reject and fix are taken back as they were. "Accept all 34 suggestions" says the count and asks first.
+- **Decisions at once (S6).** The row leaves the list as soon as it is decided, and comes back if the server says no. After a decision the page asks the server for one small thing (the project's counts) instead of five lists.
+- **Plan pages together (S10).** The plan reader asks for every page at once instead of one after another. Troop D plans, measured the same day on a slow model: 4 min 34 s one after another → 2 min 29 s together (3 of the 4 pages back in 51 s; the slowest page sets the end). The review measured 2 min 29 s one after another on a faster day.
+- **Build all, file by file (S11, D4).** It says which file it is on ("Building 3 of 5: Brick model with SHACL report"), with a bar and the time left, and when it ends the page scrolls to the first file built, outlined.
+- **The place is found (F9, F10).** When the address finds nothing, the search widens: the building's name with its town, then the address without its first part, down to the town. MSU's own address now finds the campus. The search runs as soon as the step opens with an address, so the one click left is "This is the place".
+- **The side follows the step (F11).** The map while locating, the stacked floors while plans are read, the sequences beside the sequences, the graph for the rest; a tab picked by hand stays until the next step.
+- **Estimates and landing (D4).** A reading stage that takes a while shows a bar and "Page 2 of 4 read · about 40 s left", from the model's usual time per page in the call log. When the reading ends, the step shows the document with what was read, the side shows what it built, and the message offers "See the questions" when there are some.
 
 ## 9. Screenshots
 
