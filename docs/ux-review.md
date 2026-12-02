@@ -73,17 +73,17 @@ Details, evidence and files for each finding are in section 3.
 | 7 | K2 | 20 tabs wrap to 2–3 rows; the twin sits below the fold | Consistency | major | M | fixed, batch 2 (#99) |
 | 8 | S3 | Every page's code loads up front | Speed | major | M | fixed, batch 2 (#99) |
 | 9 | S4 | Twin page freezes for about 1.1 s on every visit | Speed | major | M | fixed, batch 2 (#99) |
-| 10 | F5 | Two review queues: 27 in setup, 787 in Review | Flow | major | L | fixed, batch 3 (#PR) |
-| 11 | F6 | After Finish, schedule and deliverables are still unbuilt | Flow | major | M | fixed, batch 3 (#PR) |
-| 12 | S6 | Review decisions wait on the server, then refetch 4 lists | Speed | major | M | fixed, batch 3 (#PR) |
-| 13 | F8 | Bulk accept has no confirm; nothing offers Undo | Flow | major | M | fixed, batch 3 (#PR) |
+| 10 | F5 | Two review queues: 27 in setup, 787 in Review | Flow | major | L | fixed, batch 3 (#100) |
+| 11 | F6 | After Finish, schedule and deliverables are still unbuilt | Flow | major | M | fixed, batch 3 (#100) |
+| 12 | S6 | Review decisions wait on the server, then refetch 4 lists | Speed | major | M | fixed, batch 3 (#100) |
+| 13 | F8 | Bulk accept has no confirm; nothing offers Undo | Flow | major | M | fixed, batch 3 (#100) |
 | 14 | C1 | Local file paths shown in Tree and Review | Clarity | major | S | fixed, batch 1 (#97) |
 | 15 | C2 | Raw IDs instead of names (Review, agent citations) | Clarity | major | M | |
 | 16 | K3 | Floating agent button covers zoom controls and Continue links | Consistency | major | S | fixed, batch 2 (#99) |
 | 17 | K8 | Embedded views flash white before they draw | Consistency | major | S | fixed, batch 1 (#97) |
-| 18 | F4 | Starting an example twice makes silent duplicates | Flow | major | M | fixed, batch 3 (#PR) |
-| 19 | S10 | Plan reading goes page by page (2.5 min for Troop D) | Speed | major | M | fixed, batch 3 (#PR) |
-| 20 | F7 | No Simulate for projects made by guided setup | Flow | major | M | fixed, batch 3 (#PR) |
+| 18 | F4 | Starting an example twice makes silent duplicates | Flow | major | M | fixed, batch 3 (#100) |
+| 19 | S10 | Plan reading goes page by page (2.5 min for Troop D) | Speed | major | M | fixed, batch 3 (#100) |
+| 20 | F7 | No Simulate for projects made by guided setup | Flow | major | M | fixed, batch 3 (#100) |
 | 21 | S5 | First visit to some tabs waits 0.7–2.2 s on the server | Speed | major | M | fixed, batch 2 (#99) |
 | 22 | K4 | 3D viewers drift from the design language | Consistency | major | M | |
 | 23 | S2 | No long-term caching; font not preloaded | Speed | minor | S | fixed, batch 1 (#97) |
@@ -92,25 +92,25 @@ Details, evidence and files for each finding are in section 3.
 | 26 | C6 | Internal words and codes on screen | Clarity | minor | S | fixed, batch 1 (#97) |
 | 27 | C8 | Same thing, two names | Clarity | minor | S | fixed, batch 1 (#97) |
 | 28 | F12 | Unknown project shows raw JSON; unknown URL silently redirects | Flow | minor | S | fixed, batch 1 (#97) |
-| 29 | F9 | MSU example's own address finds "No place" | Flow | minor | S | fixed, batch 3 (#PR) |
+| 29 | F9 | MSU example's own address finds "No place" | Flow | minor | S | fixed, batch 3 (#100) |
 | 30 | S12 | Equipment page jumps as the 3D view loads (CLS 0.11–0.21) | Speed | minor | S | fixed, batch 2 (#99) |
 | 31 | S7 | Heavy 3D frames (Alpha twin and Graph 3D at about 30 fps) | Speed | minor | M | |
-| 32 | S11 | "Build all" is one 18.5 s wait with no per-file progress | Speed | minor | M | fixed, batch 3 (#PR) |
+| 32 | S11 | "Build all" is one 18.5 s wait with no per-file progress | Speed | minor | M | fixed, batch 3 (#100) |
 | 33 | C3 | Brick class names shown raw (`Chilled_Water_Meter`) | Clarity | minor | S | |
 | 34 | C4 | Ten identical "Volume" rows with no equipment column | Clarity | minor | S | |
 | 35 | C5 | "99% sure" in the text next to a 70% bar | Clarity | minor | S | |
 | 36 | C9 | Alpha's twin shows alarming red 0% tiles | Clarity | minor | S | fixed, batch 1 (#97) |
 | 37 | F15 | Search finds nothing for "export", "simulate", "new building" | Flow | minor | S | |
 | 38 | F16 | The twin's 3D view swallows the mouse wheel | Flow | minor | S | fixed, batch 2 (#99) |
-| 39 | F10 | Locating a building takes two clicks with the address filled in | Flow | minor | S | fixed, batch 3 (#PR) |
+| 39 | F10 | Locating a building takes two clicks with the address filled in | Flow | minor | S | fixed, batch 3 (#100) |
 | 40 | F13 | No settings page; settings are scattered | Flow | minor | M | |
 | 41 | S9 | Typing in the agent box re-renders every answer | Speed | minor | S | |
 | 42 | F17 | Agent: two model pickers, slug as context, chat not tied to project | Flow | minor | S | |
 | 43 | K5 | Street map stays light in dark mode | Consistency | minor | S | fixed, batch 1 (#97) |
 | 44 | K7 | Accessibility gaps: tab names, icon links, no skip link | Consistency | minor | S | |
 | 45 | D1 | No route transitions; spinners instead of skeletons | Delight | minor | M | |
-| 46 | D4 | Long jobs have no time estimate and don't land you on the result | Delight | minor | M | fixed, batch 3 (#PR) |
-| 47 | F11 | "Built so far" doesn't follow the step you're on | Flow | polish | S | fixed, batch 3 (#PR) |
+| 46 | D4 | Long jobs have no time estimate and don't land you on the result | Delight | minor | M | fixed, batch 3 (#100) |
+| 47 | F11 | "Built so far" doesn't follow the step you're on | Flow | polish | S | fixed, batch 3 (#100) |
 | 48 | F18 | Undoing a theme change reloads the 3D view | Flow | polish | S | |
 | 49 | C10 | Account menu only offers "Open the Streamlit app" | Clarity | polish | S | |
 | 50 | K6 | Step counts mix "(16)" and "⑨" | Consistency | polish | S | |
@@ -398,7 +398,7 @@ The fixes follow §5, one pull request per batch. The Status column in §2 says 
 |---|---|---|
 | 1. Quick wins | S1, S2, F1, F2, F14, K1, K5, K8, C1, C6, C7, C8, C9, F12 | #97 |
 | 2. Project frame and loading speed | K2, F3, K3, S3, S4, S5, S12, F16 | #99 |
-| 3. One continuous flow from setup to project | F4, F5, F6, F7, F8, S6, S10, S11, F9, F10, F11, D4 | #PR |
+| 3. One continuous flow from setup to project | F4, F5, F6, F7, F8, S6, S10, S11, F9, F10, F11, D4 | #100 |
 
 **Batch 1, what changed**
 - **Speed (S1, S2).** Answers over 1 KB are gzipped. Hashed scripts and styles are kept by the browser for a year; the font for a month, and it is preloaded. Main script on the wire: 1,035 KB → 305 KB. `/review`: 572 KB → 17 KB. `/tree`: 339 KB → 15 KB.
