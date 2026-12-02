@@ -192,6 +192,26 @@ export interface Turn {
   proposals?: ProposalCard[];
   via?: "text" | "voice";
   latency_ms?: number;
+  // slash commands (backlog item 17, dock/commands.ts): the command a turn ran, and the choices it offers
+  command?: string | CommandRun;
+  choices?: CommandChoice[];
+}
+
+/** One slash command's run, as the agent's turn carries it. */
+export interface CommandRun {
+  name: string;
+  version: number;
+  target: string;
+  via: string;
+  outcome?: "answered" | "rules" | "asked" | "unknown" | "error";
+  link?: string | null;
+}
+
+/** A button under a command's question: runs the command again with these arguments (or another command). */
+export interface CommandChoice {
+  label: string;
+  args: string;
+  command?: string;
 }
 
 export interface ProposalCard {

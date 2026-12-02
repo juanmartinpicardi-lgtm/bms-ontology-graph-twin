@@ -19,6 +19,7 @@ Not a goal: production quality, auth, scale. Writing back to a source tool is al
 | **Ontology** | The class + relationship part of the knowledge model | Brick subset + BA extension (inside the knowledge model) |
 | **Knowledge graph** | The graph for one project, built with the knowledge model: typed instances, relationships, provenance | One project's nodes/edges, each pointing to a knowledge-model class |
 | **Digital twin** | Knowledge graph + state (checkout status, revision, sync) + views | Later phase |
+| **Command** | What a person types in the agent chat after `/` (`/check AHU-2`). The trigger; a **skill** is the procedure behind it. Commands read and explain; a change they would make waits in Review | `knowledge/commands/<name>.md`, run by `agent/commands.py`; edited on Shared knowledge › Memory › Commands |
 
 Rule of thumb: the knowledge model is reusable IP that improves across projects; the knowledge graph is per project.
 

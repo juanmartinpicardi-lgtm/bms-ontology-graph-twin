@@ -10,7 +10,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowUp, Check, ChevronRight, History, Mic, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
 import { get, send, stream } from "../api/client";
-import type { ProposalCard, Turn } from "../api/types";
+import type { CommandChoice, CommandRun, ProposalCard, Turn } from "../api/types";
 import { prefs, useApp } from "../state";
 import { Popover, Spinner, fmtWhen } from "../ui";
 import { isNo, isYes, openCite, runAction, undoLast, type ActionReceipt, type Ctx } from "./actions";
@@ -18,6 +18,8 @@ import { DocOverlay, HeldCard, ProposalView, ReceiptLine } from "./Cards";
 import { decidePending, onPending, pendingNow, scan as scanControls, snapshot, type Pending } from "./screen";
 import { LiveSession, type LiveMode, type LiveState } from "./live";
 import { AiAvatar, VoiceBars } from "../shell/AiMark";
+import { parseSlash, useSlashCommands, type SlashCommand } from "./commands";
+import { SlashHint, SlashMenu, slashKey, useSlashMenu } from "./SlashMenu";
 import "./dock.css";
 
 // the tools that run here in the browser (actions.ts): the screen, the generic controls layer and the domain actions
@@ -56,7 +58,7 @@ function withCites(text: string) {
   return text.replace(CITE, (_, id: string, trust?: string) => `[${citeLabel(id)}](#cite:${encodeURIComponent(id)}${trust ? `:${trust}` : ""})`);
 }
 
-const Answer = memo(function Answer({ text, bad, onCite }: { text: string; bad?: string[]; onCite: (id: string) => void }) {
+const Answer = memo(function Answer({ text, bad, onCite, onLink }: { text: string; bad?: string[]; onCite: (id: string) => void; onLink?: (to: string) => void }) {
   const md = useMemo(() => withCites(text), [text]);
   return (
     <div className="md">
@@ -80,6 +82,8 @@ const Answer = memo(function Answer({ text, bad, onCite }: { text: string; bad?:
                 </button>
               );
             }
+            // a link inside the app (a slash command's "Open the review for AHU-2"): open it here, no new tab
+            if (href?.startsWith("/") && onLink) return <a href={href} onClick={(e) => { e.preventDefault(); onLink(href); }}>{children}</a>;
             return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
           },
         }}
@@ -164,6 +168,8 @@ export function Dock({ project }: { project: string | null }) {
   const abort = useRef<AbortController | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const slashList = useSlashCommands(dockOpen);
+  const menu = useSlashMenu(text, slashList.data?.commands);
 
   // the open conversation comes back after a reload
   useEffect(() => {
@@ -215,14 +221,14 @@ export function Dock({ project }: { project: string | null }) {
     setBusy(true);
     const mark = {};
     const live: Turn = { role: "assistant", text: "", steps: [], streaming: true, via: opts.via, _m: mark } as Turn;
-    setLog((l) => [...l, { role: "user", text: opts.via === "voice" ? `Asked the expert: ${q}` : q, context: chips.map((c) => c.label), via: opts.via }, live]);
+    const slash = parseSlash(q); // "/check AHU-2": a slash command (dock/commands.ts), run by POST /api/agent/command
+    setLog((l) => [...l, { role: "user", text: opts.via === "voice" && !slash ? `Asked the expert: ${q}` : q, context: chips.map((c) => c.label), via: opts.via, command: slash ? slash.name || "help" : undefined }, live]);
     const patch = (f: (t: Turn) => Turn) => patchTurn(mark, f);
     abort.current = new AbortController();
     try {
-      const res = await stream<{ chat_id: string; turn: Turn }>("/api/agent/ask", {
-        question: q, chat_id: chatId, model: opts.model ?? model, route, via: opts.via ?? "text",
-        screen: { ...screenRef.current, project: screenRef.current.project ?? project },
-      }, (ev, d) => {
+      const common = { chat_id: chatId, model: opts.model ?? model, route, via: opts.via ?? "text", screen: { ...screenRef.current, project: screenRef.current.project ?? project } };
+      const res = await stream<{ chat_id: string; turn: Turn }>(slash ? "/api/agent/command" : "/api/agent/ask",
+        slash ? { command: slash.name, args: slash.args, ...common } : { question: q, ...common }, (ev, d) => {
         if (ev === "ui") {
           runAction(d.tool, d.args ?? {}, { ...ctx.current(), heard: d.heard ?? q }, d.resolved).then((r) => addReceipt(mark, r));
           return;
@@ -232,6 +238,7 @@ export function Dock({ project }: { project: string | null }) {
           else setCard(d);
           return;
         }
+        if (ev === "command") { patch((t) => ({ ...t, command: { name: d.name, version: d.version, target: d.target?.label ?? "", via: d.target?.via ?? "" }, choices: d.choices ?? [] })); return; }
         if (ev === "chat") { setChatId(d.id); prefs.set("pm.chat", d.id); }
         else if (ev === "text") patch((t) => ({ ...t, text: t.text + d.delta }));
         else if (ev === "reset") patch((t) => ({ ...t, text: "" }));
@@ -246,6 +253,7 @@ export function Dock({ project }: { project: string | null }) {
       }, abort.current.signal);
       if (res?.turn) patch((t) => ({ ...res.turn, receipts: t.receipts, proposals: t.proposals, via: opts.via, _m: mark } as Turn));
       qc.invalidateQueries({ queryKey: ["chats"] });
+      if (slash) qc.invalidateQueries({ queryKey: ["commands"] }); // usage counts on the Commands tab
       qc.invalidateQueries({ queryKey: ["proposals"] });
       return res?.turn?.text ?? "";
     } catch (e) {
@@ -393,6 +401,14 @@ export function Dock({ project }: { project: string | null }) {
     onAsk.current = (q) => ask(q);
   }, [ask, onAsk]);
 
+  /** A command picked in the / list: Enter runs it now; Tab or a click fills it in to add an item after it. */
+  const pickCommand = (c: SlashCommand, run: boolean) => {
+    if (run) { ask(`/${c.name}`); return; }
+    const next = `/${c.name} `;
+    setText(next);
+    requestAnimationFrame(() => { const el = input.current; if (el) { el.focus(); el.setSelectionRange(next.length, next.length); } });
+  };
+
   const fresh = () => {
     abort.current?.abort();
     setLog([]);
@@ -459,19 +475,23 @@ export function Dock({ project }: { project: string | null }) {
         {held && <HeldCard p={held} onDecide={decideHeld} />}
         {log.map((t, i) => t.role === "user" ? (
           <div key={i} className="turn user">
-            <div className="bubble">{t.via === "voice" && <Mic size={12} style={{ marginRight: 5, verticalAlign: -1 }} />}{t.text || (t.streaming ? "…" : "")}</div>
+            <div className="bubble">{t.via === "voice" && <Mic size={12} style={{ marginRight: 5, verticalAlign: -1 }} />}{t.command ? <CommandText text={t.text} /> : t.text || (t.streaming ? "…" : "")}</div>
             {t.context && t.context.length > 0 && <div className="about">About {t.context.join(" › ")}</div>}
           </div>
         ) : (
           <div key={i} className="turn agent">
+            {t.command && typeof t.command === "object" && <CommandHead c={t.command} />}
             <Steps steps={t.steps ?? []} live={!!t.streaming && !t.text} />
-            {t.text ? <Answer text={t.text + (t.streaming ? " ▍" : "")} bad={t.bad_cites} onCite={(id) => cite((t as any)._m ?? t, id)} /> : t.streaming && !(t.steps ?? []).length ? <div className="thinking"><Spinner size={14} /> Thinking…</div> : null}
+            {t.text ? <Answer text={t.text + (t.streaming ? " ▍" : "")} bad={t.bad_cites} onCite={(id) => cite((t as any)._m ?? t, id)} onLink={(to) => nav(to)} /> : t.streaming && !(t.steps ?? []).length ? <div className="thinking"><Spinner size={14} /> Thinking…</div> : null}
+            {!t.streaming && (t.choices ?? []).length > 0 && typeof t.command === "object" && (
+              <Choices cmd={t.command} choices={t.choices!} disabled={busy} onRun={(q) => ask(q)} />
+            )}
             {(t.receipts ?? []).map((r) => <ReceiptLine key={r.id} r={r} onUndo={undo} />)}
             {(t.proposals ?? []).map((p) => <ProposalView key={p.id} p={p} onDecided={(x) => { setCard(x); qc.invalidateQueries({ queryKey: ["proposals"] }); }} />)}
             {t.note && <div className="meta">{t.note}</div>}
             {t.error && <div className="note bad small"><CircleAlert size={14} /> {t.error}</div>}
             {!t.streaming && (t.model_label || t.cost != null) && (
-              <div className="meta">{[t.model_label, t.cost != null ? `$${t.cost.toFixed(4)}` : null, t.seconds ? `${t.seconds.toFixed(1)} s` : null,
+              <div className="meta">{[t.model_label, t.cost != null && (t.cost > 0 || !t.command) ? `$${t.cost.toFixed(4)}` : null, t.seconds ? `${t.seconds.toFixed(1)} s` : null,
                 t.latency_ms != null ? `screen ${(t.latency_ms / 1000).toFixed(1)} s after you spoke` : null].filter(Boolean).join(" · ")}</div>
             )}
           </div>
@@ -484,14 +504,18 @@ export function Dock({ project }: { project: string | null }) {
             {chips.map((c, i) => <span key={i} className={`dchip k-${c.kind}`}>{c.label}</span>)}
           </div>
         )}
+        <SlashMenu m={menu} onPick={pickCommand} />
         <div className="composer">
           <textarea
             ref={input}
             rows={1}
             value={text}
-            placeholder={screen.focus ? `Ask about ${screen.focus.label}…` : screen.project || project ? "Ask about this building…" : "Ask about the app or your projects…"}
+            placeholder={screen.focus ? `Ask about ${screen.focus.label}, or type / for commands…` : screen.project || project ? "Ask about this building, or type / for commands…" : "Ask about the app or your projects…"}
             onChange={(e) => { setText(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(160, e.target.scrollHeight) + "px"; }}
+            aria-autocomplete="list"
+            aria-expanded={menu.open}
             onKeyDown={(e) => {
+              if (slashKey(e, menu, pickCommand)) return; // the / list is open: arrows, Enter, Tab and Esc are its own
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); ask(text); }
               if (e.key === "Escape") (e.target as HTMLTextAreaElement).blur();
             }}
@@ -520,6 +544,7 @@ export function Dock({ project }: { project: string | null }) {
             <button className="send" onClick={() => ask(text)} disabled={!text.trim()} title="Send (Enter)"><ArrowUp size={16} /></button>
           )}
         </div>
+        {!menu.open && <SlashHint text={text} commands={slashList.data?.commands} screen={screen} />}
         {voice && (
           <div className={`voice-bar ${voice.state}`}>
             <i className="dot" />
@@ -537,7 +562,7 @@ export function Dock({ project }: { project: string | null }) {
             {(status?.models ?? [{ key: "auto", label: "Auto", note: "" }]).map((m) => <option key={m.key} value={m.key}>{m.label}{m.note ? ` · ${m.note}` : ""}</option>)}
           </select>
           <span className="grow" />
-          <span>Enter to send · Shift+Enter new line</span>
+          <span>Enter to send · / for commands</span>
         </div>
       </div>
     </aside>
@@ -592,5 +617,30 @@ function HistoryList({ current, onOpen, onDelete }: { current: string | null; on
         </div>
       ))}
     </>
+  );
+}
+
+/** "/check AHU-2" in the person's bubble: the command in the accent, its words after it. */
+function CommandText({ text }: { text: string }) {
+  const p = parseSlash(text);
+  if (!p) return <>{text}</>;
+  return <><span className="slash-cmd">/{p.name || "help"}</span>{p.args ? ` ${p.args}` : ""}</>;
+}
+
+/** Above a command's answer: which command (and version) ran, and on what. */
+function CommandHead({ c }: { c: CommandRun }) {
+  const on = c.target ? ` · on ${c.target}${c.via === "focus" || c.via === "selection" ? " (selected)" : ""}` : "";
+  return <div className="cmd-head"><span className="slash-cmd">/{c.name}</span>{c.version ? <span className="mute"> v{c.version}</span> : null}<span className="mute">{on}</span></div>;
+}
+
+/** The buttons under a command's question ("Which item?"): each runs the command again with its words. */
+function Choices({ cmd, choices, disabled, onRun }: { cmd: CommandRun; choices: CommandChoice[]; disabled: boolean; onRun: (q: string) => void }) {
+  return (
+    <div className="cmd-choices">
+      {choices.map((ch) => {
+        const q = `/${ch.command ?? cmd.name}${ch.args ? ` ${ch.args}` : ""}`;
+        return <button key={q} className="btn sm" disabled={disabled} onClick={() => onRun(q)} title={q}>{ch.label}</button>;
+      })}
+    </div>
   );
 }

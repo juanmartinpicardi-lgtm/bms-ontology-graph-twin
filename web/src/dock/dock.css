@@ -588,3 +588,116 @@
 }
 .doc-overlay iframe { flex: 1; border: 0; width: 100%; background: var(--surface-2); }
 @media (max-width: 900px) { .doc-overlay { left: 12px; right: 12px; } }
+
+/* ------------------------------------------------------------------ slash commands (backlog item 17) */
+/* The / list floats above the composer like a popover (the design language's floating layer: --shadow-lg). */
+.dock-compose {
+  position: relative;
+}
+.slash-menu {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% - 4px);
+  z-index: 40;
+  max-height: 300px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-lg);
+  padding: 4px;
+  animation: fade 120ms var(--ease);
+}
+.slash-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-2);
+}
+.slash-item.on {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.slash-name {
+  font: var(--w-strong) var(--fs-sm) / 1.3 var(--mono);
+  color: var(--accent);
+}
+.slash-name i {
+  font-style: normal;
+  font-weight: var(--w);
+  color: var(--faint);
+}
+.slash-desc {
+  /* one line, like Claude Code's list; the whole description is the item's tooltip */
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  color: var(--mute);
+}
+.slash-item.on .slash-desc {
+  color: var(--text-2);
+}
+.slash-foot {
+  position: sticky; /* the key hints stay in view while the list scrolls */
+  bottom: -4px;
+  background: var(--surface);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 8px 3px;
+  margin-top: 3px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 11px;
+}
+.slash-foot .kbd {
+  padding: 1px 4px;
+  margin-right: 2px;
+}
+.slash-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.slash-hint b {
+  font: var(--w-strong) var(--fs-xs) var(--mono);
+  color: var(--accent);
+}
+.slash-hint svg {
+  color: var(--accent);
+  flex: none;
+}
+.slash-hint.bad,
+.slash-hint.bad svg {
+  color: var(--bad);
+}
+.slash-cmd {
+  font-family: var(--mono);
+  font-weight: var(--w-strong);
+  color: var(--accent);
+}
+.cmd-head {
+  font-size: var(--fs-xs);
+  margin-bottom: 4px;
+}
+.cmd-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}

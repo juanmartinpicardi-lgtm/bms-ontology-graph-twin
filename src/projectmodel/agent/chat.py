@@ -60,6 +60,10 @@ SKILL_TOOL = {"name": "skill_view",
                   "required": ["name"]}}
 
 
+# Off during a slash command: confirming a proposal, and saving to memory (agent/commands.py).
+COMMAND_OFF = {"decide_proposal", "propose_memory"}
+
+
 @dataclass
 class Event:
     type: str
@@ -85,12 +89,18 @@ def citations(text: str) -> list[str]:
     return list(dict.fromkeys(re.findall(r"\[\[([^\]]+)\]\]", text)))
 
 
+COMMAND_FACTS = re.compile(r"<command_facts>(.*?)</command_facts>", re.S)
+
+
 def tool_text(history: list[dict]) -> str:
-    """Every tool result in the conversation, as one string: the ids an answer may cite."""
+    """Every tool result in the conversation, as one string: the ids an answer may cite. The facts a slash command
+    gathered by rules (<command_facts> in its question, agent/commands.py) count too: the same graph reads."""
     out = []
     for m in history:
         if m["role"] == "user" and isinstance(m["content"], list):
             out += [b.get("content", "") for b in m["content"] if isinstance(b, dict) and b.get("type") == "tool_result"]
+        elif m["role"] == "user" and isinstance(m["content"], str):
+            out += COMMAND_FACTS.findall(m["content"])
     return "\n".join(x if isinstance(x, str) else json.dumps(x) for x in out)
 
 
@@ -147,11 +157,15 @@ def _summary(name: str, result: dict) -> str:
 
 class Agent:
     def __init__(self, router: Router, tools: GraphTools | None = None, knowledge=None, project: str | None = None,
-                 person: str | None = None, store=None, app_context: str | None = None):
+                 person: str | None = None, store=None, app_context: str | None = None,
+                 commands: list[dict] | None = None):
         """`app_context`: what the agent knows about the app and every project (agent/foundations.py), so it can
-        coach and answer questions about the app itself on any page."""
+        coach and answer questions about the app itself on any page. `commands`: the slash commands (name,
+        description, usage), listed in the instructions so the agent can point a person to one."""
         self.router, self.tools, self.kb, self.project, self.person = router, tools, knowledge, project, person
-        self.store, self.app_context = store, app_context
+        self.store, self.app_context, self.commands = store, app_context, commands or []
+        # A slash command reads and explains (agent/commands.py): it cannot confirm a proposal or save to memory.
+        self.command_mode = False
         # memory_search, journal_search, propose_memory (agent_tools.MemoryTools): need the store
         self.memory = MemoryTools(store, getattr(tools, "km", None), project, person) if store is not None else None
         self._emit: Callable[[Event], None] = lambda e: None
@@ -172,6 +186,11 @@ class Agent:
             if idx := self.kb.skills_index(scopes):
                 parts.append("# Skills\nProcedures the team wrote. Read one with skill_view before you follow it.\n"
                              + "\n".join(f"- {s['name']} ({s['scope']}): {s['description']}" for s in idx))
+        if self.commands:
+            parts.append("# Commands\nSlash commands the person can type in this chat (or pick after typing /). When "
+                         "one fits what they ask, mention it, e.g. `/check AHU-2`.\n"
+                         + "\n".join(f"- /{c['name']}{(' ' + c['usage']) if c.get('usage') else ''}: "
+                                     f"{c['description']}" for c in self.commands))
         if self.app_context:
             parts.append("# The app and your projects\nWhat you know about this app and every project in it. Use it "
                          "to answer questions about the app itself (what a page is for, how the pipeline works, where "
@@ -192,9 +211,14 @@ class Agent:
         out += actions.SCREEN_TOOLS  # drive the screen: the dock runs them (agent/actions.py)
         if self.tools is not None and self.store is not None:
             out += actions.PROPOSE_TOOLS  # edits, as proposals a person confirms
+        if self.command_mode:
+            out = [t for t in out if t["name"] not in COMMAND_OFF]
         return out
 
     def _run_tool(self, name: str, args: dict) -> dict:
+        if self.command_mode and name in COMMAND_OFF:
+            return {"error": f"{name} is not available in a slash command: commands read and explain. Make the "
+                             "change a proposal (propose_*) for a person to confirm in Review."}
         if name in actions.SCREEN_NAMES:
             out = actions.screen_action(name, args, self.tools, getattr(self.tools, "km", None), heard=self._question)
             if "action" in out:
@@ -224,17 +248,18 @@ class Agent:
 
     def run(self, history: list[dict], question: str, packet: dict,
             emit: Callable[[Event], None] = lambda e: None, model: str | None = None,
-            effort: str | None = None) -> TurnResult:
+            effort: str | None = None, label: str | None = None) -> TurnResult:
         """One turn. `model` (a key in ai.models) pins the model for the whole turn: no handover; when this project
         cannot call it, the job's model answers and `note` says so.
-        `effort` overrides the job's (low | medium | high)."""
+        `effort` overrides the job's (low | medium | high). `label`: what the person typed, when the question is
+        built for them (a slash command): the journal keeps it instead of the whole question."""
         t0 = time.perf_counter()
         self._emit, self._question = emit, question
         system, prompt_ref = self.system()
         tools = self.tool_defs()
         user = f"<context>\n{json.dumps(packet, ensure_ascii=False)}\n</context>\n\n{question}"
         history.append({"role": "user", "content": user})
-        job = "agent_reason" if THINK.search(question) else "agent_chat"
+        job = "agent_reason" if THINK.search(label or question) else "agent_chat"
         pinned = model is not None
         asked = model
         model = model or pick_model(self.router, job)
@@ -335,7 +360,7 @@ class Agent:
         res.seconds = round(time.perf_counter() - t0, 2)
         res.cited = citations(res.text)
         res.bad_cites = check_citations(res.text, history, self.tools) if self.tools is not None else []
-        self._journal(question, res)
+        self._journal(label or question, res)
         return res
 
     def _journal(self, question: str, res: "TurnResult") -> None:

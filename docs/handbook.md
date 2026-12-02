@@ -70,7 +70,9 @@ Rules come before models. People decide what a model only proposes.
     - one male voice ("Charon");
     - the agent reads each project's own sequences;
     - "run a simulation" works;
-  - tag rules and units, and the Willow assessment (PR #92).
+  - tag rules and units, and the Willow assessment (PR #92);
+  - slash commands in the agent chat (`backlog.md` item 17, `docs/slash-commands.md`): `/help`, `/troubleshoot`,
+    `/explain`, `/check`, `/review`, editable on the Memory page's Commands tab.
 
 ## 3. How we work
 
@@ -99,34 +101,33 @@ Rules come before models. People decide what a model only proposes.
 
 The items are in rough order of value. None is started.
 
-1. **Slash commands in the agent chat** (`backlog.md` item 17): `/help`, `/troubleshoot`, `/explain`, `/check`, `/review`. They are editable on the Memory and skills page, and run on existing skills. The spec questions are open.
-2. **Moat write-up on the Overview** (item 16). It covers our versions of Willow's three moat pieces:
+1. **Moat write-up on the Overview** (item 16). It covers our versions of Willow's three moat pieces:
    - entity identification;
    - connectors;
    - the graph engine.
 
    Settle the word clash with our "skills" first. Feed it from `docs/assessment-willow.md`.
-3. **Willow DTDL export**, only when a buyer asks. Also, from the assessment, borrow:
+2. **Willow DTDL export**, only when a buyer asks. Also, from the assessment, borrow:
    - assets and documents as first-class nodes;
    - `substance` on feeds;
    - function × kind on the Ontology page;
    - scenario samples.
-4. **Hands-free voice call mode.** Built with voice parity (1 Dec): call mode beside push-to-talk, fresh screen notes
+3. **Hands-free voice call mode.** Built with voice parity (1 Dec): call mode beside push-to-talk, fresh screen notes
    each turn, every control reachable by voice (`voice-and-actions.md`, coverage table). The browser token is settled
    as an engineering fix: a Vertex-only `projectmodel-live` account mints it (`infra/setup_gcp.sh`, `_LIVE_SA`).
    Left: run that IAM step once in the project, with approval; until then the app's own token, cut to the session.
-5. **Known gaps** (`testing-guide.md` §4):
+4. **Known gaps** (`testing-guide.md` §4):
    - W6 plans: room outlines, scanned sheets, zones, and schedules with an unknown layout.
    - W8: the rules find no sequence headings on the real dev sets.
    - W7: 2 wrong auto-binds when the BMS drops objects.
    - W9: 153 Troop D points have no graphic anchor.
    - W10 runs on demand only.
    - W2's export doesn't run on every import.
-6. **Open decisions** (`plan-delivery.md` §7):
+5. **Open decisions** (`plan-delivery.md` §7):
    - Can we get 2–3 past projects with as-built exports as real answer keys?
    - Who rates the 3D against the five D7 criteria?
    - Niagara files need a Workbench check by a colleague.
-7. **Later phases** (`CLAUDE.md` §7):
+6. **Later phases** (`CLAUDE.md` §7):
    - Niagara and CPO Studio adapters with merge on device ID;
    - the twin-state layer, then D11;
    - a live Niagara connector.
@@ -146,6 +147,7 @@ The items are in rough order of value. None is started.
 | 30 Nov | The app is called **Graph Builder** everywhere the user sees a name. "Project Model" is only the codebase name. |
 | 1 Dec | Willow: don't migrate. Stay on Brick + REC. Add a DTDL export when a buyer asks. |
 | 1 Dec | Voice: one male voice, "Charon", in `en-US`, set on the server and in the browser. |
+| 1 Dec | Slash commands: with nothing selected a command asks (buttons, no model call) rather than run on the whole building. `/help` and `/review` answer by rules; the others gather by rules and the model explains. Any signed-in person may propose and approve an edit; approved edits live in the database. |
 
 ## 6. Lessons learned
 
@@ -176,4 +178,5 @@ These are mistakes we made once and shouldn't repeat.
 | Build and deploy | `infra/cloudbuild.yaml`; trigger `projectmodel-main`; GitHub connection `graph-builder-github` |
 | Knowledge model | `knowledge_model/` (classes, templates, name rules, shapes, units, I/O plan) |
 | Memory and skills | `knowledge/memory/`, `knowledge/skills/` |
+| Slash commands | `knowledge/commands/` (defaults); approved edits in the database (`command_versions`); `docs/slash-commands.md` |
 | Contractor conventions | `conventions/` |

@@ -1,7 +1,7 @@
 # Backlog — captured requirements
 
-Small requirements captured from the user. Items 1–15 are built and merged; the status line under each item says
-where. **Open: 16 and 17.** The full remaining backlog, including known gaps and open decisions, is in
+Small requirements captured from the user. Items 1–15 and 17 are built; the status line under each item says
+where. **Open: 16.** The full remaining backlog, including known gaps and open decisions, is in
 [`handbook.md`](handbook.md) §4.
 
 ## Captured 2026-11-26
@@ -85,3 +85,12 @@ Raw thoughts, not yet specified. Each has an architect's note: what it touches, 
         - Who may edit commands: everyone, or approvers only (we now have IAP login)? Shared commands only, or personal ones too?
         - Do commands take arguments (`/troubleshoot too cold`, `/check AHU-2`), or only the selection?
         - Fifth candidate if one of the above is cut: `/compare` (what the design documents say vs what the submittal or BMS says for this item).
+    - *Done 2026-12-01:* [`docs/slash-commands.md`](slash-commands.md). The five commands are files in `knowledge/commands/`; one entry point `agent/commands.py` `run_command` (API `POST /api/agent/command`, used by text and voice); the `/` list in the React dock (`web/src/dock/SlashMenu.tsx`); a **Commands** tab on Shared knowledge › Memory with Edit → approve → Revert; tests in `tests/test_commands.py`. The skill `troubleshoot-warm-zone` became `troubleshoot-symptom`; `/check` runs the new skill `commissioning-checks`. Decisions on the questions above, each the recommended option:
+        - *The selection:* the item in focus, then the ticked items; a room runs on the units that serve it; a floor alone is not an item; the table per page is in the doc and in `/help`.
+        - *Nothing selected:* the command asks which item, with buttons for the whole building and the three main units. No model is called for that question.
+        - *Streamlit:* not needed; Streamlit was retired in F1 and React shows a real autocomplete list.
+        - *Who edits:* any signed-in person may propose and approve, both recorded by email; shared commands only. There are no roles yet, and propose → approve with a named approver is the same safeguard skills use.
+        - *Arguments:* yes. An item (`/check AHU-2`, `/check the chillers`, `room 335`), a symptom for `/troubleshoot` (`too cold`), or `building`.
+        - *Who answers:* `/help` and `/review` by rules; the other three gather facts by rules and the model explains. During a command the agent cannot confirm proposals or save memory; a change becomes a proposal in Review.
+        - *Storage:* files in git are the defaults; approved edits live in the database (Cloud Run's disk resets on deploy). Revert is immediate and recorded.
+        - *`/compare`:* not built; it stays the next candidate.
