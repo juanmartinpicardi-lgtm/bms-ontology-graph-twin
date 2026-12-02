@@ -120,8 +120,11 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
             threading.Thread(target=_warm, daemon=True).start()
         yield
 
+    # The API's own reference lives under /api: /docs is the app's user guide (web/src/docs), and a shared link to
+    # /docs/<section> must open the React app, not Swagger.
     app = FastAPI(title="Graph Builder API", version="0.1", lifespan=lifespan,
-                  description="The knowledge graph of a building project, from its documents and exports.")
+                  description="The knowledge graph of a building project, from its documents and exports.",
+                  docs_url="/api/docs", redoc_url="/api/redoc", openapi_url="/api/openapi.json")
     app.state.db = str(db)
     app.state.version = 0
     app.state.lock = threading.Lock()

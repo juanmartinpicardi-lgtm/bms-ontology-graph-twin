@@ -41,6 +41,7 @@ const AREA_ICON: Record<AreaKey, string> = {
   overview: "M3.5 10.5 12 3.5l8.5 7 M5.5 9v11.5h13V9 M10 20.5v-6h4v6",
   projects: "M4.5 20.5V3.5h9.5v17 M14 8.5h5.5v12 M2.5 20.5h19 M7.5 7h1M10.5 7h1M7.5 10h1M10.5 10h1M7.5 13h1M10.5 13h1M7.5 16h1M10.5 16h1M16.5 12h1M16.5 15h1",
   shared: "M12 6.8v4.5M10.6 14.1l-4.2 3.1M13.4 14.1l4.2 3.1M6.8 18.5h10.4",
+  docs: "M3.5 5.5c2.9-.9 5.7-.6 8.5 1.2 2.8-1.8 5.6-2.1 8.5-1.2v13c-2.9-.9-5.7-.6-8.5 1.2-2.8-1.8-5.6-2.1-8.5-1.2z M12 6.7v13.2",
 };
 function AreaIcon({ area }: { area: AreaKey }) {
   return (

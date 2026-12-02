@@ -106,7 +106,12 @@ export const SHARED: Item[] = [
   { key: "memory", title: "Memory", icon: Brain, hint: "What the app learned from your work, for every project" },
 ];
 
-export type AreaKey = "overview" | "projects" | "shared";
+// The Documentation area (web/src/docs): one tab, the user guide; its sections are listed inside the page.
+export const DOCS: Item[] = [
+  { key: "docs", title: "User guide", icon: BookOpen, hint: "How to use Graph Builder: setup, review, outputs, the agent and its commands" },
+];
+
+export type AreaKey = "overview" | "projects" | "shared" | "docs";
 export type Area = { key: AreaKey; title: string; sub: string; items: Item[]; home: string };
 
 // The menu's three entries; `sub` is the line beside the area's title (Streamlit's AREA_SUBTITLES).
@@ -117,6 +122,8 @@ export const AREAS: Area[] = [
     sub: "Every building mapped into the knowledge graph, and a guided setup to add one." },
   { key: "shared", title: "Shared knowledge", home: "/km", items: SHARED,
     sub: "What every project reuses: the knowledge model, the team's tribal knowledge and the equipment library." },
+  { key: "docs", title: "Documentation", home: "/docs", items: DOCS,
+    sub: "How to use Graph Builder, step by step, and what each part does." },
 ];
 
 /** The path of an area's page. */
@@ -127,6 +134,7 @@ export const itemPath = (area: AreaKey, it: Item) =>
 export function areaOf(pathname: string): AreaKey {
   if (/^\/(p|projects|setup)(\/|$)/.test(pathname)) return "projects";
   const first = pathname.split("/")[1] ?? "";
+  if (first === "docs") return "docs";
   if (first === "memory" || SHARED.some((i) => i.key === first)) return "shared";
   if (first === "later") {
     const k = pathname.split("/")[2];

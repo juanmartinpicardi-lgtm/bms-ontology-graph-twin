@@ -67,6 +67,8 @@ PAGES = {
     # the menu's three areas (web/src/nav.ts AREAS): each opens its first page, its other pages are tabs
     "overview": "Overview: the idea, why, how, architecture, ontology, roadmap, accuracy, agent tour",
     "shared": "Shared knowledge: knowledge model, tribal knowledge, equipment library, memory",
+    "docs": "Documentation: how to use Graph Builder (setup, review, project views, deliverables, the agent, "
+            "slash commands, shortcuts, glossary)",
 }  # the menu's pages (web/src/nav.ts); the coverage test keeps the two in step
 PRESETS = ["hero", "front", "top", "side", "back", "iso", "fit", "air", "water", "reset"]
 
