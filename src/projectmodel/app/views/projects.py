@@ -52,7 +52,7 @@ def twin_levels(project: str, revision) -> tuple[list[dict], dict[str, int]]:  #
 
 @st.cache_data(show_spinner=False, max_entries=64)
 def completeness(project: str, revision) -> dict:  # revision: a re-map refreshes it
-    """The share of the graph standard this project meets, and what to do next (progress.py; Roadmap page)."""
+    """The share of the graph standard this project meets, and what to do next (progress.py)."""
     return project_progress(get_store(), knowledge_model(), project, n_next=1)
 
 

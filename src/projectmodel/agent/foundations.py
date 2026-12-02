@@ -4,8 +4,7 @@ this work", "where do I find…", "which of my projects…" on any page, the Ove
     foundations_text()     the app: idea, vocabulary, architecture, pages, guided setup, AI, roadmap status
     projects_text(store)   every project in the store and every building in the guided setup, with its counts
 
-ARCHITECTURE and PAGES are also what the Overview's Architecture page draws, so the page and the agent say the same
-thing. The roadmap status is read from roadmap.py, the project counts from the store: nothing here goes stale by hand.
+The Overview's Architecture and Roadmap pages were removed (2 Dec 2026); the agent still explains both. The roadmap status is read from roadmap.py, the project counts from the store: nothing here goes stale by hand.
 """
 from __future__ import annotations
 
@@ -63,9 +62,7 @@ PAGES = [
     ("Overview", "The idea", "The pitch: exports in, a knowledge graph of the building out."),
     ("Overview", "Why it matters", "The problem it solves for controls contractors and owners."),
     ("Overview", "How it works", "The pipeline step by step, the two layers, what every fact carries, the words used."),
-    ("Overview", "Architecture", "The components and how data moves between them."),
     ("Overview", "Ontology", "The Brick classes and relations used, and our extension."),
-    ("Overview", "Roadmap", "Each workflow stage: what rules, models and people do today and next; work packages."),
     ("Overview", "Accuracy", "Per AI job: what the machine gets right on its own, the auto-accept band, model and cost."),
     ("Overview", "Agent tour", "What voice commands can do, with worked examples; recorded agent walks on Alpha: root "
                                "cause, functional test, impact, tribal knowledge."),

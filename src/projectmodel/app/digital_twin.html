@@ -68,7 +68,19 @@ header.top { display: flex; align-items: center; gap: 12px; padding: 12px 18px; 
 .vsep { width: 1px; height: 22px; background: var(--line2); margin: 0 2px; }
 .lbl { color: var(--faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; }
 .link { color: var(--accent); cursor: pointer; background: none; border: 0; padding: 0; }
-main { display: grid; grid-template-columns: 200px 1fr 360px; min-height: 0; }
+main { --lw: 200px; --rw: 360px; display: grid; grid-template-columns: var(--lw) 1fr var(--rw); min-height: 0;
+  transition: grid-template-columns .18s ease; }
+/* the floors (left) and the detail (right) fold away to their own side; the tabs on the stage's edges bring them back */
+main.noleft { --lw: 0px; } main.noright { --rw: 0px; }
+main.noleft .floors, main.noright .detail { visibility: hidden; padding: 0; border: 0; overflow: hidden; }
+.edge { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 16px; height: 44px; padding: 0;
+  display: grid; place-items: center; cursor: pointer; color: var(--muted); background: var(--glass);
+  border: 1px solid var(--glass-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.edge:hover { color: var(--text); border-color: var(--accent); }
+.edge svg { width: 12px; height: 12px; transition: transform .18s ease; }
+.edge.l { left: 0; border-left: 0; border-radius: 0 4px 4px 0; }
+.edge.r { right: 0; border-right: 0; border-radius: 4px 0 0 4px; }
+main.noleft .edge.l svg, main.noright .edge.r svg { transform: rotate(180deg); }
 
 .floors { border-right: 1px solid var(--line); padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 6px; }
 .floor { border: 1px solid var(--line); background: var(--panel); border-radius: 4px; padding: 9px 11px; cursor: pointer; position: relative; transition: border-color .15s, background .15s; }
@@ -177,9 +189,10 @@ main { display: grid; grid-template-columns: 200px 1fr 360px; min-height: 0; }
 .mini-input { width: 100%; background: var(--panel); border: 1px solid var(--line2); border-radius: 4px; padding: 4px 8px; margin-bottom: 6px; outline: none; }
 .notes { position: fixed; right: 14px; top: 64px; z-index: 60; width: 340px; padding: 12px 14px; font-size: 12px; display: none; }
 .notes.on { display: block; } .notes h4 { margin: 0 0 6px; font-size: 13px; } .notes ul { margin: 0; padding-left: 16px; color: var(--muted); } .notes li { margin: 3px 0; }
-@media (max-width: 1350px) { main { grid-template-columns: 168px 1fr 310px; } .hint { display: none; } }
+@media (max-width: 1350px) { main { --lw: 168px; --rw: 310px; } .hint { display: none; } }
 /* ?compact=1: the 3D view and its tool bar only (the voice tour's main window); commands still drive everything */
-html.compact header.top, html.compact .filters, html.compact .floors, html.compact .detail, html.compact .hint { display: none; }
+html.compact header.top, html.compact .filters, html.compact .floors, html.compact .detail, html.compact .hint,
+html.compact .edge { display: none; }
 html.compact main { grid-template-columns: 1fr; grid-row: 3; }
 ::-webkit-scrollbar { width: 9px; height: 9px; } ::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
 </style>
@@ -197,6 +210,8 @@ html.compact main { grid-template-columns: 1fr; grid-row: 3; }
   <main>
     <nav class="floors" id="floorNav"></nav>
     <section class="stage">
+      <button class="edge l" id="leftTab" aria-controls="floorNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="edge r" id="rightTab" aria-controls="detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="view">
         <div id="view3d"><div class="loading" id="loading">Building the twin…</div></div>
         <div class="toolbar">
@@ -244,6 +259,29 @@ html.compact main { grid-template-columns: 1fr; grid-row: 3; }
 </div>
 
 <script>if (/[?&]compact=1\b/.test(location.search)) document.documentElement.classList.add("compact");</script>
+<script>
+// Fold the floors to the left and the detail to the right; each side's choice is remembered on this browser.
+(() => {
+  const main = document.querySelector("main");
+  const sides = [["leftTab", "noleft", "floors"], ["rightTab", "noright", "detail"]];
+  const label = (btn, cls, what) => {
+    const off = main.classList.contains(cls);
+    btn.title = (off ? "Show the " : "Hide the ") + what;
+    btn.setAttribute("aria-label", btn.title);
+    btn.setAttribute("aria-expanded", String(!off));
+  };
+  for (const [id, cls, what] of sides) {
+    const btn = document.getElementById(id), key = "twin." + cls;
+    try { if (localStorage.getItem(key) === "1") main.classList.add(cls); } catch {}
+    label(btn, cls, what);
+    btn.onclick = () => {
+      const off = main.classList.toggle(cls);
+      try { localStorage.setItem(key, off ? "1" : "0"); } catch {}
+      label(btn, cls, what);
+    };
+  }
+})();
+</script>
 <!--__TWIN__-->
 </body>
 </html>

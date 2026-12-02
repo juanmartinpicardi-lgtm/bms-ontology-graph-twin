@@ -1,7 +1,7 @@
 """The roadmap in data: the workflow stages with who does what (rules, a model, a person) today and next, the
 principles for using AI, and the work packages of docs/plan-workflow-ai.md with their status.
 
-The Roadmap page (app/views/roadmap.py) draws from here, and progress.py points each missing fact of a project at
+progress.py points each missing fact of a project at
 the package that builds it. Update a package's status and parts here when its work lands.
 """
 from __future__ import annotations

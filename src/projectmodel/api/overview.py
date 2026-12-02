@@ -2,14 +2,15 @@
 and served here as standalone documents the React page shows in a frame (like the viewers). Nothing here writes.
 
     GET  /api/overview                               the pages: key, title, kind (story, html, frame) and their sources
-    GET  /api/overview/{key}/page?theme=             one page as a document: idea, why, how, architecture, ontology,
-                                                     roadmap. A link inside posts {pm: "event", value: {name: "go", to}}
+    GET  /api/overview/{key}/page?theme=             one page as a document: idea, why, how, ontology.
+                                                     A link inside posts {pm: "event", value: {name: "go", to}}
     GET  /api/overview/tour                          the agent tours: which project they run on, and the use cases
     GET  /api/overview/tour/page?case=&theme=        one tour as a document (agent_tour.html, use_cases.html)
 
-The Complete graph page was taken out of both apps' menus (round 2, item 11).
+The Complete graph page was taken out of both apps' menus (round 2, item 11); Architecture and Roadmap
+(2 Dec 2026).
 
-Pages that read the graph (how, roadmap, tour) are cached until the graph changes (deps.changed) or for
+Pages that read the graph (how, tour) are cached until the graph changes (deps.changed) or for
 TOOLS_TTL_S, as the agent's tools are.
 """
 from __future__ import annotations
@@ -22,15 +23,15 @@ from fastapi.responses import HTMLResponse
 
 from ..db.store import Store
 from ..projects import label, list_projects
-from ..story_html import COLORS, render_page
+from ..story_html import render_page
 from .deps import TOOLS_TTL_S, knowledge_model, store
 
 router = APIRouter(prefix="/api/overview", tags=["overview"])
 
-STORIES = ("why", "how", "ontology", "roadmap")
+STORIES = ("why", "how", "ontology")
 PAGES = {  # key -> (title, kind)
     "idea": ("The idea", "frame"), "why": ("Why it matters", "story"), "how": ("How it works", "story"),
-    "architecture": ("Architecture", "html"), "ontology": ("Ontology", "story"), "roadmap": ("Roadmap", "story"),
+    "ontology": ("Ontology", "story"),
     "tour": ("Agent tour", "frame"),
 }
 TOURS = [  # key, label, caption (as in app/views/agent_tour.py)
@@ -74,11 +75,8 @@ def _html(doc: str) -> HTMLResponse:
 
 def build(key: str, s: Store, theme: str = "dark"):
     """One page as a story_html.Page (idea is a finished document: it is not a Page)."""
-    from ..overview import architecture, how, ontology, roadmap, why
-    km = knowledge_model()
-    if key == "architecture":
-        return architecture.build(COLORS[_theme(theme)])
-    return {"why": why, "how": how, "ontology": ontology, "roadmap": roadmap}[key].build(s, km)
+    from ..overview import how, ontology, why
+    return {"why": why, "how": how, "ontology": ontology}[key].build(s, knowledge_model())
 
 
 @router.get("")
@@ -116,7 +114,7 @@ def page(key: str, request: Request, theme: str = "dark", s: Store = Depends(sto
     if key == "idea":
         from ..overview.pitch import render
         return _html(render(_theme(theme)))
-    if key not in STORIES and key != "architecture":
+    if key not in STORIES:
         raise HTTPException(404, f"No overview page {key}")
     th = _theme(theme)
     return _html(_cached(request, ("page", key, th), lambda: render_page(build(key, s, th), th)))

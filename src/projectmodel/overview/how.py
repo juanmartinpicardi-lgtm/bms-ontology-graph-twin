@@ -123,8 +123,7 @@ def build(store, km) -> Page:
         Section("Use", "explore", "The graph powers every view here.",
                 p("Every page reads the same graph. So does the agent on the right of every page: ask it in plain words, "
                   "it answers from the graph and cites every fact."),
-                use, [Go("Watch the agent tour", "views/agent_tour.py", "play_circle"),
-                      Go("See the architecture", "views/architecture.py", "lan")]),
+                use, [Go("Watch the agent tour", "views/agent_tour.py", "play_circle")]),
         Section("Two layers", "layers", "Some knowledge is true of every building. Some is true of one.",
                 p("They live in different places, and feed each other.")
                 + features([

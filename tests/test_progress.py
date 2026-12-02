@@ -1,9 +1,8 @@
 """Progress per project: layers, overall and next steps from the graph standard; spaces, nameplate and agreement
-measured when a building from documents has them; the Roadmap page runs."""
+measured when a building from documents has them."""
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from projectmodel import progress, roadmap
 from projectmodel.db.store import Claim, Edge, Node, Store
@@ -79,8 +78,3 @@ def test_alpha_is_the_demo_and_gets_documents_next_steps():
     assert r["next"] and r["next"][0]["fact"] == "spaces"  # a BMS export has no floor plans
     assert all(n["in_app"] for n in r["next"]) or not any(n["in_app"] for n in r["next"][1:])  # doable first
 
-
-@needs_db
-def test_roadmap_page_runs():
-    at = AppTest.from_file(str(ROOT / "src/projectmodel/app/views/roadmap.py"), default_timeout=120).run()
-    assert not at.exception

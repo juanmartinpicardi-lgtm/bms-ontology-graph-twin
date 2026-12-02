@@ -57,7 +57,7 @@ PAGES = {
     "changes": "Changes: a revised document's diff of the graph and what it touches, to accept or reject",
     # the app
     "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
-    "how": "How it works", "architecture": "Architecture", "ontology": "Ontology", "roadmap": "Roadmap",
+    "how": "How it works", "ontology": "Ontology",
     "tour": "Agent tour: worked examples of voice commands, and the agent answering real questions on Alpha", "km": "Knowledge model", "tribal": "Shared tribal knowledge",
     "equipment-library": "Equipment library: OEM equipment and their point lists; approve or reject a proposed entry",
     "accuracy": "Accuracy: per AI job, what the machine gets right against the 85% floor, the auto-accept band, the "
@@ -65,7 +65,7 @@ PAGES = {
     "memory": "Memory: what applies here and what this project taught (the app-wide page when no project is open)",
     "all-memory": "Memory for every project: what the app learned from your work",
     # the menu's three areas (web/src/nav.ts AREAS): each opens its first page, its other pages are tabs
-    "overview": "Overview: the idea, why, how, architecture, ontology, roadmap, accuracy, agent tour",
+    "overview": "Overview: the idea, why, how, ontology, accuracy, agent tour",
     "shared": "Shared knowledge: knowledge model, tribal knowledge, equipment library, memory",
     "docs": "Documentation: how to use Graph Builder (setup, review, project views, deliverables, the agent, "
             "slash commands, shortcuts, glossary)",
@@ -444,9 +444,7 @@ COVERAGE = {
     "idea: open the page": ("navigate", {"page": "idea"}),
     "why: open the page": ("navigate", {"page": "why"}),
     "how: open the page": ("navigate", {"page": "how"}),
-    "architecture: open the page": ("navigate", {"page": "architecture"}),
     "ontology: open the page": ("navigate", {"page": "ontology"}),
-    "roadmap: open the page": ("navigate", {"page": "roadmap"}),
     "tour: open the page": ("navigate", {"page": "tour"}),
     "km: open the page": ("navigate", {"page": "km"}),
     "tribal: open the page": ("navigate", {"page": "tribal"}),
