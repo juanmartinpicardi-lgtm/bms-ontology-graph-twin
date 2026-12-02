@@ -151,9 +151,10 @@ SCREEN_TOOLS = [
                     "a new building, the name is Lakeside Clinic, the address is 12 Main Street\" -> navigate "
                     "page=setup, then fill_form with both fields. Each field is named by its label or the grey hint in "
                     "it (Building name, Address, Who said it, Phrase...); a choice list takes one of its options. "
-                    "Several fields in one call; a checkbox takes yes/no. It only types: the person checks and presses "
-                    "the button. `press`: a button's words (Start, Save, Add), ONLY when the person asks for it to be "
-                    "pressed; a press that writes waits for their yes (needs_confirm). When a field is not found, the "
+                    "Several fields in one call; a checkbox takes yes/no. It only types: nothing is saved (the result "
+                    "says saved: false and save_with: the button that would save). `press`: that button's words (Add "
+                    "the note, Start, Save) when the person asked to add, create, save or send it, or asked for the "
+                    "press; a press that writes waits for their yes (needs_confirm). When a field is not found, the "
                     "result lists the fields the page has.",
      "input_schema": {"type": "object", "properties": {
          "fields": {"type": "array", "items": {"type": "object", "properties": {
@@ -226,8 +227,12 @@ SCREEN_TOOLS = [
                       "required": ["target", "class"]}},
     {"name": "export_output",
      "description": "A deliverable on the Deliverables page: `action` download (a file, by words of its name), zip "
-                    "(all its files) or build (build or rebuild it; waits for a yes). `output`: words of the "
-                    "deliverable or file (point schedule, I/O plan, Brick, Niagara, system test report).",
+                    "(all its files) or build (build or rebuild it; waits for a yes). `output`: the person's words "
+                    "(point list, points list, I/O list, point schedule, I/O plan, controllers to order, Brick, "
+                    "equipment list, data tables, graphics, Niagara, system test report); the app maps them to the "
+                    "deliverable (a point list is the point schedule, or Data tables' PDF point list when the project "
+                    "has no point schedule). Downloading one that is not built builds it first, which waits for a yes; "
+                    "after the build, download again.",
      "input_schema": {"type": "object", "properties": {
          "output": _T, "action": {"type": "string", "enum": ["download", "zip", "build"]}}, "required": ["output"]}},
     {"name": "example_project",

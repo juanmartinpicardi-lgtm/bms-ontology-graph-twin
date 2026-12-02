@@ -226,10 +226,14 @@ answers with its question, and the voice model asks the person.
   model is given; on the live pages (PM_HEADLESS=1), each of 37 routes (every page and every guided-setup step) is
   opened in headless Chrome and every element React gave a click handler must be a control the voice layer finds by
   name, or say why not. A new control without a name fails it.
-- `scripts/voice_harness.py --suite parity`: 38 spoken utterances across the pages against the real Live API,
-  including questions back ("explode the AHU", "show me the exhaust fan") and writes held for a yes (accept items,
-  add a note and cancel it, start an example building, use the example's plans), with pass rate and latency
-  (`reports/voice/voice_parity.md`).
+- `scripts/voice_harness.py --suite parity --mode both`: 44 utterances across the pages against the real Live API,
+  spoken (`--mode audio`) and typed (`--mode text`), each pass on a fresh copy of the database and the guided-setup
+  folder. They include questions back ("explode the AHU", "show me the exhaust fan"), writes held for a yes (accept
+  items, add a note and cancel it, build and download the point list, start an example building, use the example's
+  plans), and things the project does not have, where the agent must say so in one sentence and offer what exists.
+  A download counts only when the file lands in the pass's download folder. Going to a page counts by the page it
+  ends on, whether the model called `navigate` or pressed the page's tab. Pass rate and latency go to
+  `reports/voice/voice_parity.md`.
 
 ### First run (1 Dec 2026)
 
@@ -256,7 +260,63 @@ utterances, $0.11 (`reports/voice/voice_parity.md`):
   Accept press came before the page took the selection and did nothing, while the receipt said done. `review` now
   waits for the page's own "3 selected" and fails out loud when no write was sent.
 
-The rerun with these fixes is pending: the machine's Google sign-in expired before it could start.
+### Rerun and fixes (2 Dec 2026)
+
+The rerun on main after PR 96 (`reports/voice/rerun-2026-12-02/`): spoken 35 of 38, typed 29 of 38. What it found,
+and what changed:
+
+- **Typed writes went through without a yes, or never happened.** "Add a note: …" typed the note and said it was
+  added, but nothing pressed the save button, so nothing waited for a yes and nothing was saved. Now `fill_form` says
+  `saved: false` and names the button that saves (`save_with`, e.g. "Add the note"), and the dock tells the model to
+  press it in the same turn; that press is held for the yes like a click. A press that only opens a form ("Add a
+  note") says it sent nothing and lists the fields that just opened. A search box ("Find a note") is not a save.
+  The note field got a name a person says ("The note").
+- **"Accept them" found the Accept button greyed.** An earlier turn ("filter the table on VAV") had run ahead and
+  held an Accept, which greys the page's buttons while it waits. Now a held write is cancelled when the next turn
+  asks for something else, a press on a button greyed by the held write returns that write instead of failing, and
+  the prompt says to do only what was asked (filtering is not accepting).
+- **The typed pass reused the spoken pass's state** (the example building already started, its plans already used).
+  Each pass now has its own database copy, guided-setup folder and server.
+- **"Download the point list"**: the deliverable is "Data tables" (its PDF point list). `export_output` maps the
+  names people use to the outputs: point list, points list, I/O list, point schedule, point sheet → the point
+  schedule when it is built, else the point list PDF in Data tables; also I/O plan, controllers / bill of materials,
+  Brick / TTL, equipment list, tables / CSV / Excel, graphics / 3D, model cost, Niagara logic / wiresheet, Px
+  graphics, Niagara station / tags, test report, change list. An output this project cannot make says so and why;
+  one not built yet is built first, and that build waits for a yes.
+- **Two cases failed on the data, not the voice.** Alpha has no point schedule and no equipment schedules document.
+  They now test the honest answer: "there isn't one" in one sentence plus an offer, nothing written, then the same
+  request where the thing exists ("open the data tables", filter there; "open the sequences document").
+- **"Explode the AHU" on floor 2** exploded AHU-3 without asking. Level 2 is served by AHU-3 alone (the twin says
+  "Level 2 · AHU-3 zones"), so that is right; the question is now tested from the whole building (four AHUs), and
+  "explode the AHU on this floor" must pick AHU-3.
+- **The harness itself**: the browser now saves downloads to a folder (headless Chrome had closed the page on one),
+  and a confirmed write that takes long (starting the Troop D example, about 35 s) is waited for up to 90 s.
+
+### Results after the fixes (2 Dec 2026, rebased on main at 8735035)
+
+`reports/voice/voice_parity.md` (both passes, one run, $0.22) and `reports/voice/voice_parity_text.md` (the typed
+pass again, $0.11):
+
+| | Did what it should | p50 | p95 | Within 2 s |
+|---|---|---|---|---|
+| Spoken | **42 of 44** (35 of 38 before) | 1.26 s | 1.84 s | 26 of 28 |
+| Typed | **44 of 44** (29 of 38 before) | 0.78 s | 1.87 s | 28 of 29 |
+
+- **Every write waited for its yes**, spoken and typed: accept three review items, build the point list, add a note
+  (then "no": nothing saved), start the Troop D example, use its floor plans. Each went through only on the spoken
+  or typed yes, and the point list PDF landed in the download folder.
+- **The two data cases** answered "there's no point schedule yet…" and "there is no equipment schedules document in
+  this project", wrote nothing, and the same requests then worked on Data tables and the sequences document.
+- **The 2 spoken misses**: "show me the exhaust fan" pressed the four-fan group instead of asking which one (the
+  typed pass asked); and speech recognition heard "VAV 1-2-14" as "VAV 1-4-14", where the agent said there is no
+  such unit, which is the honest answer to what it heard.
+- **The typed pass in the run of both** got 35 of 44: the Live call went silent for 8 turns (from "run a simulation
+  of AHU 2"), then answered them late; the simulation itself took 0.7 s once called. The typed pass alone, right
+  after, got 44 of 44. A stall like this is Live's, not the app's, and a person would see the dock still listening.
+- **Found by the rerun on main**: UX batch 2 trimmed the grid's modules and left out the client-side row model's API,
+  so in a built app voice found no rows to select or accept on Review, Data tables or Point schedule (AG Grid error
+  #200). It is back in `web/src/styles/grid.ts`, and the live test in `tests/test_voice_controls.py` now selects rows
+  on Review and Data tables.
 
 ## Known limits
 
@@ -493,24 +553,24 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Agent dock | button “Confirm” | `dock/Cards.tsx:131` | no | confirm_action / undo; or press “Confirm” |
 | Agent dock | button “Cancel” | `dock/Cards.tsx:132` | no | confirm_action / undo; or press “Cancel” |
 | Agent dock | button “live ? $ … : Thought in $ step$ steps.length === 1 ? "" : "s” | `dock/Dock.tsx:58` | no | press “live ? $ … : Thought in $ step$ steps.length === 1 ? "" : "s” |
-| Agent dock | button “Confirm” | `dock/Dock.tsx:446` | no | press “Confirm” |
-| Agent dock | button “Cancel” | `dock/Dock.tsx:446` | no | press “Cancel” |
-| Agent dock | button “Open the agent” | `dock/Dock.tsx:450` | no | press “Open the agent” |
-| Agent dock | button “New conversation” | `dock/Dock.tsx:467` | no | press “New conversation” |
-| Agent dock | button “Hide (⌘J)” | `dock/Dock.tsx:474` | no | press “Hide (⌘J)” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:487` | no | press “(computed label)” |
-| Agent dock | field “screen.focus ? Ask about $ , or type / for commands… : build…” | `dock/Dock.tsx:529` | new | fill_form “screen.focus ? Ask about $ , or type / for commands… : build…” |
-| Agent dock | button “Push to talk” | `dock/Dock.tsx:543` | no | press “Push to talk” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:555` | no | press “(computed label)” |
-| Agent dock | button “Stop” | `dock/Dock.tsx:562` | no | press “Stop” |
-| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:564` | no | press “Send (Enter)” |
-| Agent dock | button “End” | `dock/Dock.tsx:574` | no | press “End” |
-| Agent dock | choice “Who answers” | `dock/Dock.tsx:606` | new | fill_form “Who answers” (pick) |
-| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:617` | no | set_view dock_width: “make the agent panel wider” |
-| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:634` | no | press “Earlier conversations” |
-| Agent dock | button “questio” | `dock/Dock.tsx:653` | no | press “questio” |
-| Agent dock | button “Delete” | `dock/Dock.tsx:657` | no | press “Delete” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:683` | no | press “(computed label)” |
+| Agent dock | button “Confirm” | `dock/Dock.tsx:458` | no | press “Confirm” |
+| Agent dock | button “Cancel” | `dock/Dock.tsx:458` | no | press “Cancel” |
+| Agent dock | button “Open the agent” | `dock/Dock.tsx:462` | no | press “Open the agent” |
+| Agent dock | button “New conversation” | `dock/Dock.tsx:479` | no | press “New conversation” |
+| Agent dock | button “Hide (⌘J)” | `dock/Dock.tsx:486` | no | press “Hide (⌘J)” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:499` | no | press “(computed label)” |
+| Agent dock | field “screen.focus ? Ask about $ , or type / for commands… : build…” | `dock/Dock.tsx:541` | new | fill_form “screen.focus ? Ask about $ , or type / for commands… : build…” |
+| Agent dock | button “Push to talk” | `dock/Dock.tsx:555` | no | press “Push to talk” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:567` | no | press “(computed label)” |
+| Agent dock | button “Stop” | `dock/Dock.tsx:574` | no | press “Stop” |
+| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:576` | no | press “Send (Enter)” |
+| Agent dock | button “End” | `dock/Dock.tsx:586` | no | press “End” |
+| Agent dock | choice “Who answers” | `dock/Dock.tsx:618` | new | fill_form “Who answers” (pick) |
+| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:629` | no | set_view dock_width: “make the agent panel wider” |
+| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:646` | no | press “Earlier conversations” |
+| Agent dock | button “questio” | `dock/Dock.tsx:665` | no | press “questio” |
+| Agent dock | button “Delete” | `dock/Dock.tsx:669` | no | press “Delete” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:695` | no | press “(computed label)” |
 | Agent dock | link “Decide them beside the sketch” | `dock/ProposalsPanel.tsx:38` | yes | decide_proposal; or press “Decide them beside the sketch” |
 | Agent dock | option “/” | `dock/SlashMenu.tsx:49` | new | fill_form (pick “/”) |
 | App | button “(computed label)” | `main.tsx:76` | partly: only after fill_form typed a field | press “(computed label)” |
@@ -719,7 +779,7 @@ The rerun with these fixes is pending: the machine's Google sign-in expired befo
 | Notes | field “About: the whole project, or find a unit or point” | `pages/project/Notes.tsx:172` | yes: fill_form | fill_form “About: the whole project, or find a unit or point” |
 | Notes | button “(computed label)” | `pages/project/Notes.tsx:176` | partly: only after fill_form typed a field | press “(computed label)” |
 | Notes | choice “Topic” | `pages/project/Notes.tsx:185` | no | fill_form “Topic” (pick) |
-| Notes | field “What you know: its history, how it is run, what a name means” | `pages/project/Notes.tsx:189` | yes: fill_form | fill_form “What you know: its history, how it is run, what a name means” |
+| Notes | field “The note” | `pages/project/Notes.tsx:189` | yes: fill_form (was named by its placeholder) | fill_form “The note” |
 | Notes | button “Add the note” | `pages/project/Notes.tsx:191` | partly: only after fill_form typed a field | press “Add the note” |
 | Outputs | toggle “Rebuild automatically” | `pages/project/Outputs.tsx:97` | no | export_output; or press “Rebuild automatically” (toggle) |
 | Outputs | button “Build all ( )” | `pages/project/Outputs.tsx:102` | partly: only after fill_form typed a field | export_output; or press “Build all ( )” |

@@ -459,6 +459,9 @@ const describe = (c: Control) => `${c.name}${c.near ? ` (${c.near})` : ""}`;
 /** Press a control as a person would. `on`: for a toggle, the state wanted (nothing happens when it is already so). */
 export async function press(c: Control, opts: { on?: boolean; confirmed?: boolean } = {}): Promise<Done> {
   const el = c.el;
+  if (c.disabled && pending && pending.held.length) // the page greys its buttons while the held write is in flight
+    return { ok: true, text: `Already waiting for your yes: ${pending.label}`,
+      needs_confirm: { what: pending.label, writes: pending.held.map(describeWrite), asked: pending.asked } };
   if (c.role === "upload" || (el.tagName === "INPUT" && (el as HTMLInputElement).type === "file"))
     return { ok: false, text: "", error: "choosing a file from your computer needs your hands: click it and pick the file. I can use documents that are already uploaded (say which)." };
   if (c.disabled) return { ok: false, text: "", error: `“${c.name}” is greyed out now${c.why_disabled ? `: ${c.why_disabled}` : " (something it needs is missing or it is busy)"}` };
@@ -526,18 +529,40 @@ export function fields(): Control[] {
   return [...dialog, ...rest];
 }
 
+/** A box that filters as you type ("Find a note", a search field): typing in it is the whole action. */
+export function isSearch(el: HTMLElement): boolean {
+  const f = el as HTMLInputElement;
+  const words = `${f.getAttribute("aria-label") ?? ""} ${f.placeholder ?? ""} ${f.title ?? ""}`.trim();
+  return f.type === "search" || f.getAttribute("role") === "searchbox" || /^(find|search|filter)\b/i.test(words);
+}
+
 /** Several fields in one go, under the gate (a field that saves as you type waits for a yes). */
-export async function fill(want: { field: string; value: string }[], confirmed: boolean): Promise<Done & { filled: string[]; missed: string[]; fields_here: string[] }> {
+/** The button that saves what a field holds: its form's submit button, else the first primary button in the card or
+ * panel around it ("Add the note"). Typing saves nothing; this is the press that would. */
+export function saveButtonOf(el: HTMLElement): string | null {
+  let a: HTMLElement | null = el.parentElement;
+  for (let k = 0; a && k < 6; k++, a = a.parentElement) {
+    const b = a.querySelector<HTMLButtonElement>("button[type=submit], button.primary") ??
+      (a.tagName === "FORM" ? a.querySelector<HTMLButtonElement>("button:not([type=button])") : null);
+    if (b && shown(b)) return nameOf(b, "button").replace(/\s+/g, " ").trim() || null;
+    if (a.matches("form, .card, [role=dialog], .pop, section")) break;
+  }
+  return null;
+}
+
+export async function fill(want: { field: string; value: string }[], confirmed: boolean): Promise<Done & { filled: string[]; missed: string[]; fields_here: string[]; save_with?: string; search?: boolean }> {
   let list = fields();
   for (let k = 0; k < 40 && (!list.length || !list.some((c) => score(c, toks(want[0].field)) >= 1.4)); k++) {
     await new Promise((r) => setTimeout(r, 100)); // a page just opened may still be loading its form
     list = fields();
   }
   const filled: string[] = [], missed: string[] = [];
+  let first: HTMLElement | null = null;
   const g = await gated(() => {
     for (const { field, value } of want) {
       const f = find({ control: field }, list);
       if (!("hit" in f)) { missed.push(field); continue; }
+      first ??= f.hit.el;
       if (f.hit.disabled) { missed.push(`${field} (greyed out)`); continue; }
       try {
         filled.push(`${f.hit.name.replace(/\s*\(.*\)\s*$/, "")}: ${typeInto(f.hit.el as Field, String(value ?? ""))}`);
@@ -548,7 +573,10 @@ export async function fill(want: { field: string; value: string }[], confirmed: 
   }, confirmed, 400);
   const here = list.map((c) => c.name.replace(/\s*\(.*\)\s*$/, "")).filter(Boolean);
   if (!filled.length) return { ok: false, text: "", error: `no field like ${missed.map((m) => `“${m}”`).join(", ")}; the page has: ${here.join("; ") || "no fields"}`, filled, missed, fields_here: here };
-  const out: Done & { filled: string[]; missed: string[]; fields_here: string[] } = { ok: true, text: `Typed ${filled.join(" · ")}`, filled, missed, fields_here: here, sent: g.sent.map(describeWrite) };
+  const out: Done & { filled: string[]; missed: string[]; fields_here: string[]; save_with?: string; search?: boolean } = { ok: true, text: `Typed ${filled.join(" · ")}`, filled, missed, fields_here: here, sent: g.sent.map(describeWrite) };
+  // a search or filter box applies as you type: nothing to save
+  if (first && !isSearch(first)) out.save_with = saveButtonOf(first) ?? undefined;
+  if (first && isSearch(first)) out.search = true;
   if (!confirmed && (g.held.length || g.asked.length)) {
     const p = hold(`save ${filled.join(", ")}`, undefined, g);
     out.needs_confirm = { what: `save ${filled.join(", ")}`, writes: p.held.map(describeWrite), asked: g.asked };

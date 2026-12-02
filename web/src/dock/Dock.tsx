@@ -124,6 +124,7 @@ export function Dock({ project }: { project: string | null }) {
   });
   // a write a voice or typed action started, held until a yes (screen.ts): its card, and its answer by click
   const [held, setHeld] = useState<Pending | null>(() => pendingNow());
+  const heldTurn = useRef<unknown>(null); // the voice turn whose action is held, to cancel it when the next one moves on
   useEffect(() => onPending(setHeld), []);
   // a chain's progress, shown beside the agent button while the dock is hidden
   const [progress, setProgress] = useState<{ n: number; text: string } | null>(null);
@@ -304,6 +305,14 @@ export function Dock({ project }: { project: string | null }) {
           const end = s.speechEndedAt();
           // a spoken yes or no to what waits, when the model calls the press again or answers with words alone
           if (name === "confirm_action" && args.decision === "yes" && !isYes(turn.heard) && isNo(turn.heard)) args.decision = "no";
+          // a write held in an earlier turn, and the person asked for something else instead of a yes: like leaving
+          // a confirm dialog, it is cancelled (it would also keep the page's buttons greyed)
+          let dropped = "";
+          const held = pendingNow();
+          if (held && heldTurn.current && heldTurn.current !== turn && name !== "confirm_action" && name !== "read_screen") {
+            dropped = held.label;
+            await decidePending(false);
+          }
           const step = { id: `run-${Date.now()}-${Math.random()}`, tool: name, args, ok: true, text: `${RUNNING[name] ?? "Working"} ${argWords(args)}…`, ms: 0, at: Date.now(), pending: true } as ActionReceipt;
           if (name !== "read_screen") {
             addReceipt(m.agent, step);
@@ -329,6 +338,7 @@ export function Dock({ project }: { project: string | null }) {
           const done = await Promise.race([run, new Promise<null>((res) => setTimeout(() => res(null), 8000))]);
           if (!done) return { result: { ok: true, still_loading: "The view is still loading; the screen changes when it is ready." } };
           const { r, at } = done;
+          if (r.needs_confirm) heldTurn.current = turn;
           await new Promise((res) => setTimeout(res, 50)); // the page publishes what it shows
           const sc = screenRef.current;
           const now = { page: sc.title, focus: sc.focus?.label, floor: sc.floor?.label, selection: sc.selection?.slice(0, 3).map((x) => x.label), step: sc.setup_step?.label };
@@ -337,6 +347,8 @@ export function Dock({ project }: { project: string | null }) {
           const result = r.ok
             ? { ok: true, on_screen: r.text, ...(r.detail !== undefined ? { detail: r.detail } : {}),
                 ...(r.needs_confirm ? { needs_confirm: r.needs_confirm, note: "Nothing changed yet. Say in one sentence what it would do and ask “Shall I?”; after a clear yes call confirm_action." } : {}),
+                ...((r.detail as any)?.saved === false ? { note: `Typed only: nothing is saved.${(r.detail as any).save_with ? ` If the person asked to add, create, save or send it, press “${(r.detail as any).save_with}” now (that press waits for their yes).` : ""}${(r.detail as any).fields_now ? " A form opened: type into its field now (fields_now) and press its save button; that press waits for their yes." : ""}` } : {}),
+                ...(dropped ? { cancelled_before: `the earlier write that waited for a yes (${dropped}) was cancelled, since the person asked for something else` } : {}),
                 screen_now: now }
             : { error: r.error, screen_now: now };
           return { result, screenAt: r.ok && !r.needs_confirm && name !== "confirm_action" ? at : undefined };

@@ -186,7 +186,7 @@ function AddNote({ project, topics, onAdded }: { project: string; topics: string
           {topics.map((t) => <option key={t}>{t}</option>)}
         </select>
       </div>
-      <textarea className="input" rows={3} placeholder="What you know: its history, how it is run, what a name means" value={body} onChange={(e) => setBody(e.target.value)} style={{ marginTop: 8, width: "100%", height: "auto", padding: 8 }} />
+      <textarea className="input" rows={3} aria-label="The note" placeholder="What you know: its history, how it is run, what a name means" value={body} onChange={(e) => setBody(e.target.value)} style={{ marginTop: 8, width: "100%", height: "auto", padding: 8 }} />
       <div className="row" style={{ gap: 8, marginTop: 8 }}>
         <button className="btn primary sm" disabled={!body.trim() || add.isPending} onClick={() => add.mutate()}>{add.isPending ? <Spinner size={14} /> : <Plus size={14} />} Add the note</button>
         <span className="xs mute">Saved with your name, as {about ? `a note on ${about.label}` : "a note on the project"}.</span>
