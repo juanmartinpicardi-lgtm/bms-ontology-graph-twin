@@ -161,6 +161,11 @@ def test_every_control_on_every_page_is_reachable_by_voice(tmp_path, monkeypatch
                 time.sleep(1.2)
                 r = json.loads(page.eval(UNREACHABLE_JS))
                 seen[route] = r["controls"]
+                if route.startswith("/p/") and route.endswith(("/review", "/data")):  # voice reads and selects the rows a grid shows
+                    g = page.eval("window.pmVoice.act('grid', {select: 'first 2'}, '').then(r => JSON.parse(JSON.stringify(r)))")
+                    if not g.get("ok") or "selected 2" not in g.get("text", ""):
+                        bad[route + " grid"] = g
+                    page.eval("window.pmVoice.act('grid', {select: 'none'}, '')")
                 if r["unnamed"] or r["unreachable"]:
                     bad[route] = r
     finally:

@@ -2,7 +2,7 @@
 // follows light and dark; headers in the rows' colour, uppercase and letter-spaced (components.css); thin row lines;
 // near-square corners; regular weights. Every grid in the app uses this one theme.
 import {
-  CellApiModule, CellStyleModule, ClientSideRowModelModule, ColumnApiModule, EventApiModule, ModuleRegistry, QuickFilterModule,
+  CellApiModule, CellStyleModule, ClientSideRowModelApiModule, ClientSideRowModelModule, ColumnApiModule, EventApiModule, ModuleRegistry, QuickFilterModule,
   RenderApiModule, RowApiModule, RowSelectionModule, RowStyleModule, ScrollApiModule, SelectEditorModule, TextEditorModule,
   TooltipModule, ValidationModule, themeQuartz } from "ag-grid-community";
 
@@ -43,9 +43,10 @@ export const gridTheme = themeQuartz.withParams({
 
 // Only the grid features the three tables use (Review, Data tables, Point schedule), not AllCommunityModule: the grid's
 // script shrinks by more than half (ux-review S3). The voice and screen actions use the column, row, cell and scroll
-// APIs (dock/screen.ts). In development the validation module names any feature a table uses but misses here.
+// APIs (dock/screen.ts), and the client-side row model's API (forEachNodeAfterFilterAndSort: voice reads, selects and
+// accepts the rows shown; without it a production build finds no rows, AG Grid error #200). In development the validation module names any feature a table uses but misses here.
 ModuleRegistry.registerModules([
-  ClientSideRowModelModule, RowSelectionModule, QuickFilterModule, TextEditorModule, SelectEditorModule, TooltipModule,
+  ClientSideRowModelModule, ClientSideRowModelApiModule, RowSelectionModule, QuickFilterModule, TextEditorModule, SelectEditorModule, TooltipModule,
   CellStyleModule, RowStyleModule, ColumnApiModule, RowApiModule, ScrollApiModule, CellApiModule, RenderApiModule,
   EventApiModule, ...(import.meta.env.DEV ? [ValidationModule] : []),
 ]);
