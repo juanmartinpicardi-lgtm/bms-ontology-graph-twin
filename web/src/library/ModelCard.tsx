@@ -7,6 +7,7 @@ import { BookOpen, FileText } from "lucide-react";
 import { get, pp } from "../api/client";
 import type { LibraryEntryCard, ModelCard as Card } from "../api/types";
 import { Confidence, Method } from "../ui";
+import { hidePaths } from "../pages/project/Prov";
 
 const TONE: Record<string, string> = { approved: "good", pending: "warn", rejected: "bad", "no entry": "" };
 
@@ -61,7 +62,7 @@ export function ModelCardView({ project, node, compact }: { project: string; nod
       <b>{c.title}</b>
       {c.representative && <span className="badge accent" title="The documents name no model: a stand-in for diagrams and estimates, not field wiring">Representative</span>}
       <span className={`badge ${TONE[c.status_label] ?? ""}`} title="The library entry's status: pending until a person approves it">{c.status_label === "no entry" ? "No library entry" : c.status_label === "approved" ? "Approved" : c.status_label === "pending" ? "Pending" : "Rejected"}</span>
-      {compact && <span className="xs mute">{c.choice.evidence_label}{c.choice.cite ? ` · ${c.choice.cite}` : ""}</span>}
+      {compact && <span className="xs mute">{hidePaths(c.choice.evidence_label)}{c.choice.cite ? ` · ${hidePaths(c.choice.cite)}` : ""}</span>}
     </span>
   );
   const body = (
@@ -70,7 +71,7 @@ export function ModelCardView({ project, node, compact }: { project: string; nod
         <dt>Make and model</dt>
         <dd>{c.manufacturer || c.model ? `${c.manufacturer ?? "?"} ${c.model ?? "(model not in the documents)"}` : "Not in the documents"}</dd>
         <dt>Read from</dt>
-        <dd>{c.choice.evidence_label}{c.choice.cite ? <span className="mono"> · {c.choice.cite}</span> : null}</dd>
+        <dd>{hidePaths(c.choice.evidence_label)}{c.choice.cite ? <span> · {hidePaths(c.choice.cite)}</span> : null}</dd>
         <dt>How</dt>
         <dd className="row" style={{ gap: 6 }}><Method m={c.choice.method} /><Confidence value={c.choice.confidence} />
           <span className="mute">{c.choice.status}{c.choice.decided_by ? ` by ${c.choice.decided_by}` : ""}</span></dd>

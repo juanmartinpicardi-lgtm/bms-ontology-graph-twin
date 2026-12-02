@@ -107,10 +107,10 @@ export function ViewerFrame({ src, title, msg, onEvent, onOpenEquipment }: {
 
   return (
     <div className="viewer">
-      <iframe ref={ref} src={src} title={title} allow="fullscreen" onLoad={() => setLoaded(true)} />
+      <iframe ref={ref} src={src} title={title} allow="fullscreen" onLoad={() => setLoaded(true)} className={loaded ? "on" : ""} />
       <div className="loading" style={{ opacity: loaded ? 0 : 1, pointerEvents: loaded ? "none" : "auto" }}>
         <div className="row">
-          <Spinner /> Opening the {title.toLowerCase()}…
+          <Spinner /> Opening the {title.replace(/^the /i, "").toLowerCase()}…
         </div>
       </div>
     </div>
@@ -161,4 +161,19 @@ export function fmtWhen(t: number | string | null | undefined) {
   if (s < 3600) return `${Math.round(s / 60)} min ago`;
   if (s < 86400) return `${Math.round(s / 3600)} h ago`;
   return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+/** "1 room", "3 rooms"; `many` for an irregular plural (ux-review C7). */
+export const plural = (n: number, word: string, many?: string) => `${n.toLocaleString()} ${n === 1 ? word : many ?? `${word}s`}`;
+
+/** A phrase joined into a sentence: its first word in lower case, unless it is an acronym ("BMS export" stays,
+ * "One sheet per floor" becomes "one sheet per floor"). */
+export const inSentence = (s: string) => s.replace(/^(\S+)/, (w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase()));
+
+const ACRONYMS = new Set(["ahu", "vav", "fcu", "bms", "io", "hvac", "rtu", "ai", "pdf", "csv", "bacnet", "doas", "erv", "vfd"]);
+/** A code name in words: "classify-vav-points" → "Classify VAV points" (ux-review C6). */
+export function codeWords(slug: string): string {
+  const words = slug.split(/[-_\s]+/).filter(Boolean).map((w) => (ACRONYMS.has(w.toLowerCase()) ? (w.toLowerCase() === "bacnet" ? "BACnet" : w.toUpperCase()) : w.toLowerCase()));
+  const out = words.join(" ");
+  return out.replace(/^[a-z]/, (c) => c.toUpperCase());
 }

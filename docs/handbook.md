@@ -73,6 +73,9 @@ Rules come before models. People decide what a model only proposes.
   - tag rules and units, and the Willow assessment (PR #92);
   - slash commands in the agent chat (`backlog.md` item 17, `docs/slash-commands.md`): `/help`, `/troubleshoot`,
     `/explain`, `/check`, `/review`, editable on the Memory page's Commands tab.
+  - UX review fixes (`docs/ux-review.md` §8), batch 1, quick wins: compression and caching, the Overview link, review
+    shortcuts with a ticked row, the consent card, the project header, a "not found" page, no white flash in views,
+    and plain words (file names, no codes, plurals).
 
 ## 3. How we work
 

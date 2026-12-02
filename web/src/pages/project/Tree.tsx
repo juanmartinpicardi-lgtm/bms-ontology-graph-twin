@@ -14,6 +14,7 @@ import { ModelCardView } from "../../library/ModelCard";
 import { useProjectId } from "./ProjectLayout";
 import { SourceLink, hasDoc, useSource } from "../../viewers/Source";
 import { Page } from "../../shell/PageLayout";
+import { shortPath, sourceText } from "./Prov";
 
 type Row = { item: TreeItem; depth: number; parent: string | null; hasKids: boolean };
 
@@ -170,10 +171,10 @@ function EdgeList({ title, edges, dir, onGo, self }: { title: string; edges: Edg
         <div key={rel} style={{ marginTop: 8 }}>
           <div className="small text2" style={{ marginBottom: 3 }}>{REL_WORDS[rel]?.[dir] ?? rel} <span className="mute">· {es.length}</span></div>
           {es.slice(0, 60).map((e) => (
-            <button key={e.other} className={`edge-row${e.prov.status === "rejected" ? " rejected" : ""}`} onClick={() => onGo(e.other)} title={`${e.prov.method} · ${Math.round(e.prov.confidence * 100)}% · ${e.prov.source_file} ${e.prov.source_ref}`}>
+            <button key={e.other} className={`edge-row${e.prov.status === "rejected" ? " rejected" : ""}`} onClick={() => onGo(e.other)} title={`${e.prov.method} · ${Math.round(e.prov.confidence * 100)}% · ${sourceText(e.prov.source_file, e.prov.source_ref)}`}>
               <span className="ellipsis grow">{e.other_label}</span>
               {hasDoc(e.prov.source_file) && (
-                <span role="button" tabIndex={0} className="btn ghost icon sm" title={`Where this link was read: ${e.prov.source_file} ${e.prov.source_ref ?? ""}`}
+                <span role="button" tabIndex={0} className="btn ghost icon sm" title={`Where this link was read: ${sourceText(e.prov.source_file, e.prov.source_ref)}`}
                   onClick={(ev) => { ev.stopPropagation(); src.open(`rel:${dir ? e.other : self}|${e.rel}|${dir ? self : e.other}`); }}><FileText size={13} /></span>
               )}
               <Method m={e.prov.method} />
@@ -219,7 +220,7 @@ function NodePanel({ project, id, onGo }: { project: string; id: string; onGo: (
         </div>
         <dl className="kv">
           <dt>Source</dt><dd>{p.source || "–"}</dd>
-          <dt>File</dt><dd className="mono">{p.source_file}{p.source_ref ? ` · ${p.source_ref}` : ""}</dd>
+          <dt>File</dt><dd title={p.source_file ? shortPath(p.source_file) : undefined}>{sourceText(p.source_file, p.source_ref) || "–"}</dd>
           <dt>Method</dt><dd>{p.method}</dd>
           <dt>Revision</dt><dd>{p.revision}</dd>
           {p.sources && p.sources.length > 1 && (<><dt>Stated by</dt><dd>{p.sources.join(", ")}</dd></>)}

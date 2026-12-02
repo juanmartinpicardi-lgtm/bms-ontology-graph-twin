@@ -132,7 +132,7 @@ function levelsSummary() {
   const levels = n(f => f.kind === "zones" && !/^B\d*$/.test(f.id)), roof = n(f => f.kind === "roof");
   const rooms = REAL ? Object.values(D.rooms).reduce((a, r) => a + r.length, 0) : 0;
   return [`${levels} floor${levels === 1 ? "" : "s"}`, basements && (basements === 1 ? "basement" : basements + " basements"), roof && "roof"]
-    .filter(Boolean).join(" + ") + (rooms ? ` · ${rooms} rooms` : "");
+    .filter(Boolean).join(" + ") + (rooms ? ` · ${rooms} room${rooms === 1 ? "" : "s"}` : "");
 }
 // What the page says about where the building comes from: the graph's own floors and rooms, or inferred.
 if (REAL) {

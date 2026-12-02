@@ -321,7 +321,7 @@ function buildLabels() {
     }
     const el = document.createElement("div");
     el.className = "lb floor";
-    el.innerHTML = `${esc(F.data.name)}<small>${esc(F.data.sheet || "")} · ${F.data.rooms.length} rooms · ${F.data.units.length} units</small>`;
+    el.innerHTML = `${esc(F.data.name)}<small>${esc(F.data.sheet || "")} · ${F.data.rooms.length} room${F.data.rooms.length === 1 ? "" : "s"} · ${F.data.units.length} unit${F.data.units.length === 1 ? "" : "s"}</small>`;
     el.title = "Show this floor alone";
     el.onclick = () => setFocus(F.data.id);
     labels.appendChild(el);

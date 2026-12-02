@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search } from "lucide-react";
 import { get, send } from "../api/client";
 import { useApp, usePublishScreen } from "../state";
-import { Empty, ErrorNote, Loading, fmtWhen } from "../ui";
+import { Empty, ErrorNote, Loading, codeWords, fmtWhen } from "../ui";
 import { memoryKeys, useConsent, type Ask, type Episode, type MemItem } from "./api";
 import { useSetRecording } from "./Consent";
 import { ScopeGroups, WhyBox, scopeLabel } from "./Entry";
@@ -73,13 +73,13 @@ export function MemoryPage() {
       {isLoading && <Loading what="Reading memory" />}
       {data && tab === "rules" && (
         <>
-          <p className="small mute" style={{ marginTop: 0 }}>Rules change how documents are read and outputs are built. Each was saved by a person's click, for the scope they chose; a rule for everywhere was checked on the dev sets first.</p>
+          <p className="small mute" style={{ marginTop: 0 }}>Rules change how documents are read and deliverables are built. Each was saved by a person's click, for the scope they chose; a rule for everywhere was checked on the dev sets first.</p>
           <ScopeGroups items={data.items.filter((i) => i.lane === "rule")} open={item} empty="No rule saved yet. Fix the same thing twice in Review or the setup and you will be asked." />
         </>
       )}
       {data && tab === "remembered" && (
         <>
-          <p className="small mute" style={{ marginTop: 0 }}>Facts, preferences, principles and warnings. They do not change outputs; the agent reads them.</p>
+          <p className="small mute" style={{ marginTop: 0 }}>Facts, preferences, principles and warnings. They do not change deliverables; the agent reads them.</p>
           <Teach />
           <ScopeGroups items={data.items.filter((i) => i.lane === "remembered")} open={item} />
         </>
@@ -140,7 +140,7 @@ function Skills() {
         <div key={s.name} className={`mem-entry${open === s.name ? " open" : ""}`}>
           <button className="mem-entry-row" onClick={() => setOpen(open === s.name ? null : s.name)}>
             <div className="grow">
-              <b>{s.name}</b> <span className="mute small">v{s.version}</span>
+              <b title={s.name}>{codeWords(s.name)}</b> <span className="mute small">v{s.version}</span>
               <div className="small text2">{s.description}</div>
               <div className="mem-meta"><span>{scopeLabel(s.scope)}</span><span>{s.method}{s.approved_by ? ` · approved by ${s.approved_by}` : ""}</span>{s.rules.length > 0 && <span>{s.rules.join(", ")}</span>}</div>
             </div>

@@ -36,7 +36,15 @@ def _in_app() -> bool:
         return False
 
 
+# The theme from the page's own address (?theme=light|dark), set before the first paint: the views used to start in
+# their light default and switch when the app's message came, a white flash in a dark app (ux-review K8). A page
+# opened without ?theme= keeps its own default.
+THEME_JS = ('<script>try{var t=new URLSearchParams(location.search).get("theme");'
+            'if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>')
+
+
 def with_fonts(html: str, inline: bool | None = None) -> str:
-    """Fill the template's font slot: linked to the app's static font when running in the app, else inline."""
+    """Fill the template's font slot: linked to the app's static font when running in the app, else inline. The slot
+    also gets the theme from the address (THEME_JS)."""
     css = font_face_css() if (not _in_app() if inline is None else inline) else _face(STATIC_URL)
-    return html.replace(SLOT, f"<style>{css}</style>", 1)
+    return html.replace(SLOT, f"{THEME_JS}<style>{css}</style>", 1)

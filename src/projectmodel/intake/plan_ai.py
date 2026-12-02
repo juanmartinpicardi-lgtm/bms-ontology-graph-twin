@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from math import dist
 from pathlib import Path
 
+from ..wording import plural, proper
 from ..calibration import calibrate_model
 from . import pages as page_sort
 from . import pdfdoc, tags
@@ -429,8 +430,8 @@ def read_pages(path: Path, file_name: str, page_list: list[int], *, router, stor
             log(f"AI plan reader, page {page + 1}: {a['error'][:200]}")
         else:
             log(f"AI plan reader, page {page + 1} ({pc.sheet or 'no sheet number'}): {ch['kind']}, "
-                f"floors {', '.join(ch['floors']) or '-'}, {len(ch['rooms'])} rooms, {len(ch['placements'])} "
-                f"placements ({a.get('model')}, ${a.get('cost_usd', 0):.4f}{', saved answer' if cached else ''})")
+                f"floors {', '.join(ch['floors']) or '-'}, {plural(len(ch['rooms']), 'room')}, "
+                f"{plural(len(ch['placements']), 'placement')} ({a.get('model')}, ${a.get('cost_usd', 0):.4f}{', saved answer' if cached else ''})")
     return out
 
 
@@ -514,8 +515,8 @@ def merge(facts: list[dict], results: list[dict], file_name: str, log) -> dict:
             if f is None:
                 f = _room_fact({"number": x["number"], "name": x["name"], "anchor": x["anchor"], "bbox": x["bbox"]},
                                x["floor"], src)
-                f["data"]["name"] = x["name"].title()
-                f["label"] = f"{x['number']} {x['name'].title()}".strip()
+                f["data"]["name"] = proper(x["name"])
+                f["label"] = f"{x['number']} {proper(x['name'])}".strip()
                 f["method"], f["data"]["ai"] = "llm", ai
                 # the rules' question (no name, odd number) stays; the confidence is the model's, calibrated
                 f["conf"] = conf if not f.get("ask") else min(conf, f["conf"])
@@ -526,8 +527,8 @@ def merge(facts: list[dict], results: list[dict], file_name: str, log) -> dict:
             f["data"]["ai"] = ai
             rule_name = f["data"].get("name", "")
             if not rule_name and x["name"]:
-                f["data"]["name"], f["data"]["rule_name"] = x["name"].title(), ""
-                f["label"] = f"{x['number']} {x['name'].title()}"
+                f["data"]["name"], f["data"]["rule_name"] = proper(x["name"]), ""
+                f["label"] = f"{x['number']} {proper(x['name'])}"
                 f["method"], f["conf"] = "llm", conf
                 if f.get("ask") and f["ask"].get("field") == "name":
                     f["ask"] = None
@@ -536,13 +537,13 @@ def merge(facts: list[dict], results: list[dict], file_name: str, log) -> dict:
                 f["conf"] = max(f["conf"], conf)
                 summary["rooms_agreed"] += 1
             else:  # both read a name, not the same one: the model's (printed there, checked) is the proposal
-                f["data"]["rule_name"], f["data"]["name"] = rule_name, x["name"].title()
-                f["label"] = f"{x['number']} {x['name'].title()}"
+                f["data"]["rule_name"], f["data"]["name"] = rule_name, proper(x["name"])
+                f["label"] = f"{x['number']} {proper(x['name'])}"
                 f["method"], f["conf"] = "llm", min(conf, 0.7)
-                f["ask"] = {"q": f"Room {x['number']}: is it {x['name'].title()} (AI plan reader, {round(cal * 100)}% "
-                                 f"sure) or {rule_name.title()} (the rules)?", "field": "name",
-                            "options": [{"value": x["name"].title(), "label": x["name"].title()},
-                                        {"value": rule_name.title(), "label": rule_name.title()}]}
+                f["ask"] = {"q": f"Room {x['number']}: is it {proper(x['name'])} (AI plan reader, {round(cal * 100)}% "
+                                 f"sure) or {proper(rule_name)} (the rules)?", "field": "name",
+                            "options": [{"value": proper(x["name"]), "label": proper(x["name"])},
+                                        {"value": proper(rule_name), "label": proper(rule_name)}]}
                 summary["rooms_renamed"] += 1
             if x["box"]:
                 f["data"]["box"] = x["box"]

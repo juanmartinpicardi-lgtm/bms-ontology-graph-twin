@@ -8,7 +8,8 @@ import { ApiError, enc, get, send, stream, upload } from "../../api/client";
 import type { Building, Fact, SetupStep } from "../../api/types";
 import { prefs, useApp, usePublishScreen } from "../../state";
 import { SubTabs } from "../../shell/PageLayout";
-import { Confidence, ErrorNote, Loading, Method, Popover, Spinner, StatusBadge, ViewerFrame, fmtBytes, fmtWhen } from "../../ui";
+import { KIND_NAME } from "./kinds";
+import { Confidence, ErrorNote, Loading, Method, Popover, Spinner, StatusBadge, ViewerFrame, fmtBytes, fmtWhen, inSentence } from "../../ui";
 import { StageList, useStages } from "./Stages";
 import { ExampleDoc, SetupDoc } from "./SetupDoc";
 import { type Ask, useSaveAsRule } from "../../memory/api";
@@ -253,7 +254,6 @@ function EmptyBuilt({ what }: { what: string }) {
   );
 }
 
-const KIND_NAME: Record<string, string> = { floor: "Floor", room: "Room", placement: "Where a unit is", equipment: "Equipment", relation: "Connection", sequence: "Sequence", issue: "Check", controller: "Controller", point: "Point", room_check: "Room schedule check", alias: "BMS device", bms_object: "BMS object" };
 
 /** One line above the building or the graph: what is selected, every document place that mentions it (a click opens
  * it on the left), its question, and a way to clear it. */
@@ -281,7 +281,7 @@ function Selection({ f, facts, onShow, onClear, onAnswer }: { f: Fact; facts: Fa
 function SiteMap({ lat, lng }: { lat: number; lng: number }) {
   const d = 0.004;
   const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d * 1.6},${lat - d},${lng + d * 1.6},${lat + d}&layer=mapnik&marker=${lat},${lng}`;
-  return <iframe title="Map" src={src} style={{ width: "100%", flex: 1, minHeight: 300, border: 0, borderRadius: "var(--r)", background: "var(--sunken)" }} loading="lazy" />;
+  return <iframe className="map-frame" title="Map" src={src} style={{ width: "100%", flex: 1, minHeight: 300, borderRadius: "var(--r)" }} loading="lazy" />;
 }
 
 /** The Review tab beside a step: this step's questions first, then the whole building as it stands. */
@@ -426,7 +426,7 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
   const head = (
     <div>
       <h3 style={{ margin: "0 0 4px" }}>{s.title}</h3>
-      <p className="mute small" style={{ maxWidth: 720, margin: 0 }}>{s.ask}{/[.?!]$/.test(s.ask.trim()) ? "" : "."} It looks for {s.looks_for}; it builds {s.builds}</p>
+      <p className="mute small" style={{ maxWidth: 720, margin: 0 }}>{s.ask}{/[.?!]$/.test(s.ask.trim()) ? "" : "."} It looks for {inSentence(s.looks_for)}; it builds {inSentence(s.builds)}</p>
       {s.needs.length > 0 && <p className="xs mute" style={{ margin: "2px 0 0" }}>Reads best after: {s.needs.join(", ")}.</p>}
     </div>
   );
@@ -442,7 +442,7 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
             onDrop={(e) => { e.preventDefault(); setDrag(false); e.dataTransfer.files.length && add.mutate([...e.dataTransfer.files]); }}>
             {hidden}
             <FileUp size={30} color="var(--accent)" />
-            <b>Drop the {s.title.toLowerCase()} here</b>
+            <b>Drop the {inSentence(s.title)} here</b>
             <div className="small mute">{s.types.map((t) => t.toUpperCase()).join(" or ")} · or <button className="link" onClick={() => input.current?.click()}>choose the files</button></div>
           </div>
         )}
@@ -765,7 +765,7 @@ function Finish({ b, base, slug, set, onPick, sel }: { b: Building; base: string
       {cost && <div className="row xs mute" style={{ gap: 6, marginTop: -8 }}>{cost.summary} so far, every step and the agent included. <CostButton c={cost} label="by step" /></div>}
       {score && score.rows.length > 0 && (
         <div className="card">
-          <div className="card-head"><b>Against the answer key</b><span className="xs mute">{score.answer_key}</span></div>
+          <div className="card-head"><b>Against the checked answers</b><span className="xs mute">{score.answer_key}</span></div>
           <table className="plain">
             <thead><tr><th>Measure</th><th className="num">Reader alone</th><th className="num">With your answers</th><th className="num">Out of</th></tr></thead>
             <tbody>

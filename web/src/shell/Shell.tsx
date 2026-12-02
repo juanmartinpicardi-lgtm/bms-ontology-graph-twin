@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink, Menu, Monitor, Moon, Search, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
-import { AREAS, STREAMLIT, areaOf, itemPath, type Area, type AreaKey } from "../nav";
+import { AREAS, STREAMLIT, areaOf, areaOwns, itemPath, type Area, type AreaKey } from "../nav";
 import { prefs, useApp, useKeys, type ThemePref } from "../state";
 import { Popover } from "../ui";
 import { Dock } from "../dock/Dock";
@@ -172,12 +172,13 @@ export function Shell() {
 
   // Each area remembers its last page: the menu opens the area where the person left it.
   useEffect(() => {
-    if (!inProject) prefs.set(`pm.area.${areaKey}`, loc.pathname);
+    if (!inProject && areaOwns(areaKey, loc.pathname)) prefs.set(`pm.area.${areaKey}`, loc.pathname);
   }, [areaKey, inProject, loc.pathname]);
   const areaTo = (a: Area) => {
     if (a.key === areaKey) return a.home === "/projects" && project && inProject ? "/projects" : a.home;
     if (a.key === "projects" && project) return `/p/${project}/twin`;
-    return prefs.get(`pm.area.${a.key}`, a.home);
+    const last = prefs.get(`pm.area.${a.key}`, a.home);
+    return areaOwns(a.key, last) ? last : a.home;  // a bad path remembered before the fix goes home
   };
 
   return (

@@ -130,12 +130,21 @@ export function usePublishScreen(s: Screen) {
   }, [key]);
 }
 
+/** Inputs that are not for typing: a ticked checkbox in the grid must not swallow A, R and F (ux-review F2). */
+const NOT_TEXT = new Set(["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "image"]);
+
+/** Is the person typing in a field? Only text fields count; a checkbox, radio or button does not. */
+export function isTyping(t: HTMLElement | null): boolean {
+  if (!t) return false;
+  if (t.isContentEditable || t.tagName === "TEXTAREA" || t.tagName === "SELECT") return true;
+  return t.tagName === "INPUT" && !NOT_TEXT.has(((t as HTMLInputElement).type || "text").toLowerCase());
+}
+
 /** Keyboard shortcuts, ignored while typing in a field (unless `inFields`). */
 export function useKeys(map: Record<string, (e: KeyboardEvent) => void>, deps: unknown[] = [], inFields = false) {
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      const typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+      const typing = isTyping(e.target as HTMLElement | null);
       const k = (e.metaKey || e.ctrlKey ? "mod+" : "") + (e.shiftKey && e.key.length > 1 ? "shift+" : "") + e.key.toLowerCase();
       const fn = map[k];
       if (!fn || (typing && !inFields && !k.startsWith("mod+"))) return;

@@ -32,9 +32,12 @@ class Card:
     icon: str        # a Material Symbols name
     share: float     # 0-1
     sub: str         # what it counts
+    measured: bool = True  # False: the input holds nothing to count (no controllers, no units): not a failure
 
     @property
     def tone(self) -> str:
+        if not self.measured:
+            return "none"  # shown as "—" in a neutral colour, not a red 0% (ux-review C9)
         return "good" if self.share >= 0.9 else "warn" if self.share >= 0.6 else "bad"
 
 
@@ -91,23 +94,26 @@ def completeness(store: Store, project: str, payload: dict | None = None) -> lis
 
     cards = [
         Card("trusted", "Graph trusted", "verified", _pct(trusted, total),
-             f"{review:,} to review · avg. confidence {avg:.0%}"),
+             f"{review:,} to review · avg. confidence {avg:.0%}", measured=total > 0),
         Card("grouped", "Points on equipment", "sensors", _pct(grouped, n_points),
-             f"{grouped:,} of {n_points:,} points"),
+             f"{grouped:,} of {n_points:,} points", measured=n_points > 0),
         Card("classed", "Equipment classed", "category", _pct(classed, n_equip),
-             f"{classed:,} of {n_equip:,} · {sum(1 for r in classes if r['class'])} classes"),
+             f"{classed:,} of {n_equip:,} · {sum(1 for r in classes if r['class'])} classes", measured=n_equip > 0),
         Card("linked", "Equipment linked", "account_tree", _pct(linked, n_equip),
-             f"{rels.get('feeds', 0):,} feeds · {rels.get('hasPart', 0):,} parts"),
+             f"{rels.get('feeds', 0):,} feeds · {rels.get('hasPart', 0):,} parts", measured=n_equip > 0),
         Card("controlled", "On a controller", "memory", _pct(hosted, n_points),
              f"{hosted:,} of {n_points:,} points · {n_ctrl:,} controllers on {n_net:,} networks · "
-             f"{n_controlled:,} equipment controlled" if n_ctrl else "no controllers: needs the riser or BMS devices"),
+             f"{n_controlled:,} equipment controlled" if n_ctrl else "not measured: no riser or BMS devices yet",
+             measured=n_ctrl > 0),
         Card("units", "Point units", "straighten", _pct(with_unit + n_unitless, n_points),
              f"{with_unit:,} with a unit ({qudt:,} QUDT) · {n_unitless:,} binary" if with_unit or n_unitless
-             else "no units in the input"),
+             else "not measured: the input has no units", measured=bool(with_unit or n_unitless)),
         Card("site", "Site and building", "location_city", _pct(sum(site_checks), len(site_checks)) if
              spaces.get("Site") or spaces.get("Building") else 0.0,
              f"site {'yes' if site_checks[0] else 'no'} · building {'yes' if site_checks[1] else 'no'} · "
-             f"{floors_in} of {n_floors} floors in it"),
+             f"{floors_in} of {n_floors} floors in it" if spaces.get("Site") or spaces.get("Building")
+             else "not measured: no site or building in the input",
+             measured=bool(spaces.get("Site") or spaces.get("Building"))),
     ]
     if payload is not None:
         equip = payload.get("equip", [])
@@ -115,6 +121,9 @@ def completeness(store: Store, project: str, payload: dict | None = None) -> lis
         stated = sum(1 for e in equip if not e.get("room") and e.get("floor_hint"))
         floors = len(payload.get("levels", []))
         how = "floors from the documents" if payload.get("source") == "graph" else "floors inferred"
+        placed = rooms + stated > 0 or payload.get("source") == "graph"
         cards.append(Card("twin", "Twin from facts", "domain", _pct(rooms + stated, len(equip)),
-                          f"{rooms:,} in rooms · {stated:,} on a stated floor · {floors} levels, {how}"))
+                          f"{rooms:,} in rooms · {stated:,} on a stated floor · {floors} levels, {how}" if placed
+                          else f"not measured: no rooms or floors in the input · {floors} levels inferred",
+                          measured=placed and bool(equip)))
     return cards

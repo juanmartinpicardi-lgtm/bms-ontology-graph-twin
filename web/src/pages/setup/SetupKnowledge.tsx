@@ -9,6 +9,7 @@ import { CheckCheck, Download, FileUp, MessageCircleQuestion, Plus, RotateCcw, T
 import { enc, get, send, upload } from "../../api/client";
 import { useApp } from "../../state";
 import { ErrorNote, Loading, Spinner } from "../../ui";
+import { KIND_NAME } from "./kinds";
 
 type Tag = { prefix: string; class: string; family: string; terminal?: boolean; by: string };
 type Term = { phrase: string; class: string; by: string };
@@ -272,7 +273,7 @@ export function Waiting({ slug, onPick, refresh }: { slug: string; onPick: (id: 
       <div style={{ maxHeight: 220, overflow: "auto" }}>
         {rows.slice(0, 200).map((r) => (
           <button key={r.id} className="row small click" style={{ gap: 8, width: "100%", textAlign: "left", padding: "4px 0", background: "none", border: 0, color: "inherit" }} onClick={() => onPick(r.id)} title="Open where it was read">
-            <span className="grow ellipsis">{r.label}</span><span className="xs mute">{r.kind} · {Math.round(r.conf * 100)}%</span>
+            <span className="grow ellipsis">{r.label}</span><span className="xs mute">{KIND_NAME[r.kind] ?? r.kind.replace(/_/g, " ")} · {Math.round(r.conf * 100)}% sure</span>
           </button>
         ))}
       </div>

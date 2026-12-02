@@ -33,7 +33,7 @@ export const PROJECT_PAGES: Item[] = [
   { key: "location", title: "Location", icon: MapPin, hint: "Where the building is, on a map, and who confirmed it" },
   { key: "tree", title: "Tree", icon: ListTree, hint: "Equipment, points and provenance" },
   { key: "graph", title: "Graph 3D", icon: Orbit, hint: "The knowledge graph in 3D" },
-  { key: "equipment", title: "Equipments", icon: Box, hint: "One unit at a time, its points pinned" },
+  { key: "equipment", title: "Equipment", icon: Box, hint: "One unit at a time, its points pinned" },
   { key: "plant", title: "Plant view", icon: Factory, hint: "The water plant and the air side it serves, every point pinned" },
   { key: "sketches", title: "Sketches", icon: PenTool, hint: "A hand sketch, single line or riser, read as units and links" },
   { key: "review", title: "Review", icon: CheckCheck, hint: "Accept, fix or reject what the machine proposed" },
@@ -41,7 +41,7 @@ export const PROJECT_PAGES: Item[] = [
   { key: "graphics", title: "Graphics", icon: Gauge, hint: "Graphics made from the graph: coverage, floors, water and air side" },
   { key: "sequences", title: "Sequences", icon: Workflow, hint: "Sequences of operation linked to the graph, read or simulated" },
   { key: "data", title: "Data tables", icon: Table2, hint: "Points, equipment and links, flat, with their provenance" },
-  { key: "documents", title: "Documentation", icon: FolderOpen, hint: "Every document of the project" },
+  { key: "documents", title: "Documents", icon: FolderOpen, hint: "Every document of the project" },
   { key: "cost", title: "Cost", icon: Receipt, hint: "What the models cost: per step, job and model, per 1,000 points, every call, against the other buildings" },
   { key: "changes", title: "Changes", icon: GitCompare, hint: "A revised document: what it changes and what it touches" },
   { key: "outputs", title: "Deliverables", icon: FileOutput, hint: "Every file to ship, in the contractor's format, with what is still unconfirmed" },
@@ -86,6 +86,17 @@ export function areaOf(pathname: string): AreaKey {
     if (SHARED.some((i) => i.key === k)) return "shared";
   }
   return "overview";
+}
+
+/** Is this path one of the area's own pages? Only those are remembered as "where the person left the area": `/` and
+ * unknown paths redirect, and remembering them sent the Overview link to Projects (ux-review F1). */
+export function areaOwns(area: AreaKey, pathname: string): boolean {
+  const [, first = "", second = ""] = pathname.split("/");
+  if (area === "projects") return /^\/(p|projects|setup)(\/|$)/.test(pathname);
+  const items = area === "overview" ? OVERVIEW : SHARED;
+  if (first === "later") return items.some((i) => i.key === second);
+  if (area === "shared" && first === "memory") return true;
+  return items.some((i) => i.key === first);
 }
 
 export const ALL_PAGES = [...OVERVIEW, ...PROJECTS, ...SHARED];

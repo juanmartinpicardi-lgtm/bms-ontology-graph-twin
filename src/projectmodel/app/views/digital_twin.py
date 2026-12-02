@@ -50,8 +50,10 @@ HUE = {"trusted": "#3BA7FF", "grouped": "#C77DFF", "classed": "#E8A33D", "linked
 cards = "".join(
     f'<div class="kc" title="{escape(k.sub)}"><span class="kc-i" style="--h:{HUE.get(k.key, c["accent"])}">'
     f'<span class="ms">{k.icon}</span></span><div class="kc-b"><p class="kc-t">{escape(k.title)}</p>'
-    f'<p class="kc-v" style="color:{c[k.tone]}">{k.share:.0%}</p><p class="kc-s">{escape(k.sub)}</p>'
-    f'<div class="kc-bar"><i style="width:{k.share * 100:.1f}%;background:{c[k.tone]}"></i></div></div></div>'
+    f'<p class="kc-v" style="color:{c.get(k.tone, c["mute"])}">{f"{k.share:.0%}" if k.measured else "—"}</p>'
+    f'<p class="kc-s">{escape(k.sub)}</p>'
+    f'<div class="kc-bar"><i style="width:{k.share * 100 if k.measured else 0:.1f}%;background:{c.get(k.tone, c["mute"])}">'
+    f'</i></div></div></div>'
     for k in completeness(store, project, payload))
 st.html(f"""<style>
 .kcards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }}

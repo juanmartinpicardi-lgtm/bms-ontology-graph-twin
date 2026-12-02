@@ -15,6 +15,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from ..wording import plural, proper
 from . import pdfdoc, tags
 
 SYSTEM = re.compile(r"^([A-Z][A-Z \-/&]{3,}):$")
@@ -50,7 +51,7 @@ def read(paths: list[tuple[Path, str]], equipment: list[dict], log) -> list[dict
             unread = sorted(named - {s["title"] for s in systems})
             if unread:
                 text = (f"{len(unread)} sequence headings were found but none of their sections could be read "
-                        f"({', '.join(t.title() for t in unread[:4])}). Sections may be numbered or styled another way; "
+                        f"({', '.join(proper(t) for t in unread[:4])}). Sections may be numbered or styled another way; "
                         "these sequences wait for the AI reader.")
                 log(f"Coverage: {text}")
                 facts.append(_issue(f"coverage-sequences-unread-{page}", text,
@@ -59,7 +60,7 @@ def read(paths: list[tuple[Path, str]], equipment: list[dict], log) -> list[dict
             if not systems:
                 log(f"Page {page + 1} · {sheet}: no sequence headings found")
                 continue
-            log(f"Page {page + 1} · {sheet}: {len(systems)} systems — {', '.join(s['title'].title() for s in systems)}")
+            log(f"Page {page + 1} · {sheet}: {plural(len(systems), 'system')} — {', '.join(proper(s['title']) for s in systems)}")
             for s in systems:
                 facts += _system_facts(s, equipment, {"file": name, "page": page, "sheet": sheet}, log)
     return facts
@@ -145,31 +146,31 @@ def _system_facts(s, equipment, src, log) -> list[dict]:
     conf, ask = (0.92 if units else 0.6), None
     applies = sorted({e["data"]["tag"] for e in units}, key=_natural)
     if not family:
-        ask = {"q": f"Which equipment does the sequence '{s['title'].title()}' control?", "field": None, "options": []}
+        ask = {"q": f"Which equipment does the sequence '{proper(s['title'])}' control?", "field": None, "options": []}
     elif not units:
         conf = 0.6
-        ask = {"q": f"'{s['title'].title()}' describes {family.upper()} units but no schedule has any. Keep it?",
+        ask = {"q": f"'{proper(s['title'])}' describes {family.upper()} units but no schedule has any. Keep it?",
                "field": None, "options": []}
     elif len(prefixes) > 1 and family in ("vav", "fvav"):
         conf = 0.7
         groups = {p: [t for t in applies if tags.parse(t).prefix == p] for p in prefixes}
-        ask = {"q": f"'{s['title'].title()}' covers {' and '.join(f'{p} ({len(g)})' for p, g in groups.items())}: "
+        ask = {"q": f"'{proper(s['title'])}' covers {' and '.join(f'{p} ({len(g)})' for p, g in groups.items())}: "
                     f"all of them share the {family.upper()} schedule. Apply this sequence to all?",
                "field": "applies_to",
                "options": [{"value": applies, "label": "Yes, all " + str(len(applies))}] +
                           [{"value": g, "label": f"Only {p}"} for p, g in groups.items()]}
     sid = re.sub(r"[^a-z0-9]+", "-", s["title"].lower()).strip("-")
-    out = [{"id": f"seq:{sid}", "kind": "sequence", "label": s["title"].title(),
-            "data": {"title": s["title"].title(), "family": family, "applies_to": applies,
+    out = [{"id": f"seq:{sid}", "kind": "sequence", "label": proper(s["title"]),
+            "data": {"title": proper(s["title"]), "family": family, "applies_to": applies,
                      "sections": [{"letter": x["letter"], "title": x["title"], "text": x["text"][:TEXT_CHARS],
                                    "whole": x["text"][:SECTION_CHARS],
                                    "bbox": x["bbox"]} for x in s["sections"]],
                      "setpoints": setpoints},
             "src": src | {"bbox": s["bbox"]}, "method": "rule", "conf": conf, "step": "sequences", "ask": ask}]
-    log(f"  {s['title'].title()}: {len(s['sections'])} sections, {len(setpoints)} setpoints, applies to "
+    log(f"  {proper(s['title'])}: {len(s['sections'])} sections, {len(setpoints)} setpoints, applies to "
         f"{len(applies)} units")
     if skipped:
-        text = f"Sequence '{s['title'].title()}': sections {', '.join(skipped)} are missing (lettering jumps)."
+        text = f"Sequence '{proper(s['title'])}': sections {', '.join(skipped)} are missing (lettering jumps)."
         out.append(_issue(f"{sid}-skips", text, src | {"bbox": s["bbox"]}))
         log(f"  Check: {text}")
     heating = next((x for x in s["sections"] if "HEAT" in x["title"].upper()), None)
@@ -177,7 +178,7 @@ def _system_facts(s, equipment, src, log) -> list[dict]:
         no_heat = [e["data"]["tag"] for e in units
                    if e["data"]["family"] in ("vav", "fvav") and not e["data"]["attrs"].get("heat_kw")]
         if no_heat:
-            text = (f"Sequence '{s['title'].title()}' {heating['letter']}. {heating['title']}: it describes reheat, "
+            text = (f"Sequence '{proper(s['title'])}' {heating['letter']}. {heating['title']}: it describes reheat, "
                     f"but {len(no_heat)} of its units have no heater in the schedule ({', '.join(no_heat[:4])}…).")
             out.append(_issue(f"{sid}-reheat", text, src | {"bbox": heating["bbox"]}))
             log(f"  Check: {text}")

@@ -309,7 +309,7 @@ function viewSteps(viewer: string, a: Record<string, any>): [string, Record<stri
   if (viewer === "digital_twin") {
     if (a.xray !== undefined || a.flow !== undefined || a.play !== undefined || a.speed !== undefined ||
         a.cutaway !== undefined || a.test !== undefined || a.seek_step !== undefined || a.seek_t !== undefined)
-      throw new Error("the twin has no X-ray, flow, cutaway, playback or system tests; open the unit (Equipments) or the plant view for those");
+      throw new Error("the twin has no X-ray, flow, cutaway, playback or system tests; open the unit (Equipment) or the plant view for those");
     const t = { ...a };
     delete t.theme; delete t.dock; delete t.target;
     return Object.keys(t).length ? [["set_view", t]] : [];

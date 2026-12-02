@@ -37,7 +37,7 @@ PAGES = {
     "twin": "Digital twin: the building in 3D, floor by floor",
     "location": "Location: where the building is on a map, its address and who confirmed it",
     "tree": "Tree: equipment, points and provenance", "graph": "Graph 3D: the knowledge graph in space",
-    "equipment": "Equipments: one unit at a time as a 3D model with its points pinned",
+    "equipment": "Equipment: one unit at a time as a 3D model with its points pinned",
     "plant": "Plant view: the water plant and the air side it serves, in 3D, every point pinned",
     "review": "Review: accept, fix or reject proposals",
     "graphics": "Graphics: coverage per equipment type, floor plans, and the water and air side drawn from the graph",
@@ -75,7 +75,7 @@ _B = {"type": "boolean"}
 
 SCREEN_TOOLS = [
     {"name": "navigate",
-     "description": "Open a page of the app, without reloading. With `equipment`, open that unit (on Equipments, or "
+     "description": "Open a page of the app, without reloading. With `equipment`, open that unit (on Equipment, or "
                     "the page given). Pages: " + "; ".join(f"{k} = {v}" for k, v in PAGES.items()) + ". "
                     "Use `step` next/previous to move through the equipment list, `search` and `filter` to filter it, "
                     "`node` to open a node in the tree.",
@@ -93,7 +93,7 @@ SCREEN_TOOLS = [
      "input_schema": {"type": "object", "properties": {"floor": _T}, "required": ["floor"]}},
     {"name": "select",
      "description": "Select one thing on screen and open its details: a unit, a point, a part or a room, by name. "
-                    "On Equipments a point or part of the unit; on the plant a unit; on the twin a unit or room.",
+                    "On Equipment a point or part of the unit; on the plant a unit; on the twin a unit or room.",
      "input_schema": {"type": "object", "properties": {"target": _T}, "required": ["target"]}},
     {"name": "highlight",
      "description": "Make things glow on screen (points, parts or units by name), or clear the highlight.",
@@ -139,7 +139,7 @@ SCREEN_TOOLS = [
                     "\"play the sequence for this VAV\". `of`: the unit or the sequence in the person's words (VAV "
                     "1-2-81, AHU-2, chilled water plant); empty for the unit or sequence on screen. `step`: go to that "
                     "step (from 1) and stay there. `stop`: pause it. The result lists what each step says: tell the "
-                    "person in a sentence or two what they are watching. On a unit's 3D view (Equipments, plant), "
+                    "person in a sentence or two what they are watching. On a unit's 3D view (Equipment, plant), "
                     "set_view play runs that view's own simulated values instead.",
      "input_schema": {"type": "object", "properties": {
          "of": {"type": "string", "description": "A unit or a sequence, in the person's words"},

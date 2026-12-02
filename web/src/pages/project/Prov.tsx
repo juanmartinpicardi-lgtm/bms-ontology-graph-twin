@@ -25,11 +25,10 @@ export function ProvBadges({ prov }: { prov?: ProvLike | null }) {
   );
 }
 
-/** "mapper:names_paths.csv · data/blind/alpha/names_paths.csv · row 1042 · rev 14" */
+/** "names_paths.csv · row 1042 · rev 14": the file's name, never the machine path it was read from (ux-review C1). */
 export function provText(prov?: ProvLike | null): string {
   if (!prov) return "";
-  const file = prov.source_file ? shortPath(prov.source_file) : "";
-  return [prov.source, file, prov.source_ref, prov.revision != null ? `rev ${prov.revision}` : ""].filter(Boolean).join(" · ");
+  return [sourceText(prov.source_file, prov.source_ref) || prov.source, prov.revision != null ? `rev ${prov.revision}` : ""].filter(Boolean).join(" · ");
 }
 
 export function ProvLine({ prov }: { prov?: ProvLike | null }) {
@@ -37,8 +36,22 @@ export function ProvLine({ prov }: { prov?: ProvLike | null }) {
   return t ? <div className="xs mute ellipsis" title={t}>{t}</div> : null;
 }
 
-/** A stored path from another checkout keeps its tail from data/ on, so the line stays readable. */
-export function shortPath(p: string): string {
-  const i = p.indexOf("/data/");
-  return i > 0 ? p.slice(i + 1) : p;
+/** A stored path as the person knows it: the file's name alone. The folder is a detail of the machine that read it
+ * (`/Users/…/data/blind/alpha/names_paths.csv` → `names_paths.csv`), ux-review C1. */
+export function shortPath(p?: string | null): string {
+  if (!p) return "";
+  return p.split(/[\\/]/).filter(Boolean).pop() ?? p;
+}
+
+/** Any machine path inside a sentence ("…/data/blind/alpha/names_paths.csv · section AHU-2") down to the file's name. */
+export function hidePaths(text?: string | null): string {
+  return (text ?? "").replace(/(?:[A-Za-z]:)?(?:[\\/][^\\/·\n]+)+[\\/]([^\\/·\n]+?\.[A-Za-z0-9]{1,5})\b/g, "$1");
+}
+
+/** Where a fact was read, in words: "names_paths.csv · row 412", or "plans.pdf · page 3" as the reference says it. */
+export function sourceText(file?: string | null, ref?: string | null): string {
+  const name = shortPath(file);
+  const r = (ref ?? "").trim();
+  const where = /^\d+$/.test(r) ? `row ${Number(r).toLocaleString()}` : r;
+  return [name, where].filter(Boolean).join(" · ");
 }

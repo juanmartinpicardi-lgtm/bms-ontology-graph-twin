@@ -90,7 +90,8 @@ def project(site: str, input: str, s: Store = Depends(store)) -> dict:
     from ..twin_view import twin_payload
     payload = twin_payload(s, p, site_of(p).name)
     card["completeness"] = [{"key": c.key, "title": c.title, "icon": c.icon, "share": round(c.share, 4),
-                             "sub": c.sub, "tone": c.tone} for c in completeness(s, p, payload)]
+                             "sub": c.sub, "tone": c.tone, "measured": c.measured}
+                            for c in completeness(s, p, payload)]
     card["inputs"] = [x for x in list_projects(s) if x.split("/")[0] == site]
     card["setup"] = setup_of(p)
     return card
