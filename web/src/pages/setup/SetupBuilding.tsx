@@ -540,21 +540,49 @@ function Questions({ slug, step, base, refresh, onPick, first }: { slug: string;
   const [said, setSaid] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const rule = useSaveAsRule(); // the same answer given twice: "Save this as a rule?" (D5)
+  const qc = useQueryClient();
+  type Qs = { questions: Fact[]; answered: Fact[] };
+  // An answer shows at once: the question leaves the list before the server answers, and comes back if it refuses.
+  // Then only this list and the building's counts are read again (ux-review S6: it was five reads after each answer).
+  const settle = () => {
+    qc.invalidateQueries({ queryKey: key });
+    qc.invalidateQueries({ queryKey: ["setup", slug], exact: true });
+    qc.invalidateQueries({ queryKey: ["questions", slug], refetchType: "none" });
+    qc.invalidateQueries({ queryKey: ["facts", slug], refetchType: "none" });
+  };
   const answer = useMutation({
     mutationFn: ({ f, body }: { f: Fact; body: Record<string, unknown> }) => send<{ fact: Fact; spot_right: boolean | null; asks?: Ask[] }>("POST", `${base}/facts/${enc(f.id)}/answer`, body),
+    onMutate: async ({ f, body }) => {
+      if (body.status === "undo") return {};
+      await qc.cancelQueries({ queryKey: key });
+      const before = qc.getQueryData<Qs>(key);
+      if (before) qc.setQueryData<Qs>(key, { ...before, questions: before.questions.filter((x) => x.id !== f.id) });
+      return { before };
+    },
+    onSettled: () => settle(),
     onSuccess: (r, { f, body }) => {
       rule.take(r.asks);
       if (f.ask?.spot && !body.skipped && body.status !== "undo") {
         const s = f.ask.said;
         setSaid(r.spot_right ? `${f.label}: the reader said ${s} too.` : r.spot_right === null ? `${f.label}: you rejected it; the reader had ${s}.` : `${f.label}: the reader said ${s}. Your answer is kept and counts as a miss for the reader.`);
       }
-      refresh();
     },
-    onError: (e) => toast((e as Error).message),
+    onError: (e, _v, ctx) => { if (ctx?.before) qc.setQueryData(key, ctx.before); toast(`Not saved: ${(e as Error).message}`); },
+  });
+  // Accept every suggestion: asked first with the count, and undone in one click from the toast (ux-review F8)
+  const undoAll = useMutation({
+    mutationFn: (ids: string[]) => send<{ undone: number }>("POST", `${base}/questions/undo`, { ids }),
+    onSuccess: (r) => { toast(`Took back ${r.undone} ${r.undone === 1 ? "answer" : "answers"}: ${r.undone === 1 ? "it is" : "they are"} open again.`); refresh(); },
+    onError: (e) => toast(`Could not undo: ${(e as Error).message}`),
   });
   const all = useMutation({
-    mutationFn: () => send<{ confirmed: number }>("POST", `${base}/questions/accept-all${step ? `?step=${step}` : ""}`),
-    onSuccess: (r) => { toast(`Confirmed ${r.confirmed} suggestions.`); refresh(); },
+    mutationFn: () => send<{ confirmed: number; ids?: string[] }>("POST", `${base}/questions/accept-all${step ? `?step=${step}` : ""}`),
+    onSuccess: (r) => {
+      const ids = r.ids ?? [];
+      toast(`Confirmed ${r.confirmed} ${r.confirmed === 1 ? "suggestion" : "suggestions"}.`, ids.length ? { label: "Undo", run: () => undoAll.mutate(ids) } : undefined);
+      refresh();
+    },
+    onError: (e) => toast(`Could not save: ${(e as Error).message}`),
   });
   if (!data) return null;
   // the selected fact's question comes first (a click on the building, the graph or a document outline)
@@ -568,7 +596,9 @@ function Questions({ slug, step, base, refresh, onPick, first }: { slug: string;
     <section className="col" style={{ gap: 8 }}>
       <div className="row">
         <h3 className="grow">{qs.length ? `Needs you · ${qs.length}` : "Nothing to answer here"}</h3>
-        {qs.length > spots && <button className="btn ghost sm" disabled={all.isPending} onClick={() => all.mutate()} title="Confirm what the reader proposed for every open question here. Spot checks stay."><CheckCheck size={14} /> Accept every suggestion</button>}
+        {qs.length > spots && <button className="btn ghost sm" disabled={all.isPending}
+          onClick={() => confirm(`Accept what the reader suggested for ${qs.length - spots} ${qs.length - spots === 1 ? "question" : "questions"}? Spot checks stay open. You can undo it right after.`) && all.mutate()}
+          title="Confirm what the reader proposed for every open question here. Spot checks stay."><CheckCheck size={14} /> Accept {qs.length - spots === 1 ? "the suggestion" : `all ${qs.length - spots} suggestions`}</button>}
       </div>
       <SaveAsRule asks={rule.asks} onDone={rule.done} />
       {spots > 0 && <div className="xs mute"><Target size={12} /> {spots} are spot checks: facts the reader was sure of, asked blind to measure it. Its answer shows after yours.</div>}

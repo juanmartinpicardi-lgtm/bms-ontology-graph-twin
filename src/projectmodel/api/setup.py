@@ -17,6 +17,7 @@
                                                           check's {given, status}; {status: "undo"} takes it back.
                                                           Returns `asks`: "Save this as a rule?" lines due (D5)
     POST   /api/setup/{slug}/questions/accept-all         confirm what the readers proposed (spot checks stay)
+    POST   /api/setup/{slug}/questions/undo               {ids}: take those answers back (the toast's Undo)
     GET    /api/setup/{slug}/score                        the readers against the answer key, when there is one
     POST   /api/setup/{slug}/finish                       publish: the building becomes a project
     POST   /api/setup/{slug}/finish/stream                the same, its stages and model calls as server-sent events
@@ -358,7 +359,25 @@ def accept_all(slug: str, step: str | None = None, s: Store = Depends(store),
                        + (f" ({step})" if step else ""), {"facts": [f["id"] for f in qs][:500], "step": step},
                        project=it.project, action="confirmed_all")
     _saved(it)
-    return {"confirmed": len(qs)}
+    return {"confirmed": len(qs), "ids": [f["id"] for f in qs]}  # ids: what the toast's Undo takes back (F8)
+
+
+class Ids(BaseModel):
+    ids: list[str]
+
+
+@router.post("/{slug}/questions/undo")
+def undo_answers(slug: str, b: Ids, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
+    """Take back answers given together (Accept every suggestion's Undo, ux-review F8): each question is open again."""
+    with _lock(slug):
+        it = Intake(slug).attach(s, user.email)
+        if not it.s:
+            raise HTTPException(404, f"No building {slug} in the setup")
+        done = [i for i in b.ids if it.fact(i) is not None]
+        for i in done:
+            it.undo(i)
+    _saved(it)
+    return {"undone": len(done)}
 
 
 @router.get("/{slug}/score")
