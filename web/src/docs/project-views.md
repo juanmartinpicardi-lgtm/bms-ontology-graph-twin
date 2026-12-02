@@ -64,3 +64,4 @@ A page that can't work on this building (no sequences read yet, for example) is 
 - `kbd:G` then a letter jumps to a page of the open project: `kbd:T` twin, `kbd:H` tree, `kbd:G` graph, `kbd:E` equipment, `kbd:R` review, `kbd:D` its documents. See [Keyboard shortcuts](/docs/shortcuts).
 - What you select on a page (a unit in the twin, rows in Review) is what the agent and the [commands](/docs/commands) work on.
 - Hover a group or a page to read what it is for.
+- `kbd:⌘K` finds a page by what you want to do: "export", "simulate", "check" or "upload" find the pages that do it.

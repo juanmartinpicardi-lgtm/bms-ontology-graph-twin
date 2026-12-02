@@ -21,7 +21,14 @@ The top line counts:
 | Confirmed | The share of the graph's items that is confirmed. |
 | Decided by a person | How many items a person has decided. |
 
-Below it is the list, sorted with conflicts first and then the least sure. Each row shows the item, its kind, what was proposed (and the other documents' answers when they disagree), how sure the reader is, the method, how many documents agree, and the source. Click the source to open the document at that place.
+Below it is the list, sorted with conflicts first and then the least sure. Each row shows:
+
+- the item, and the **Equipment** it belongs to, so ten "Volume" points tell apart by their meter;
+- its kind: a point, a piece of equipment, or a **link** between two things;
+- what was proposed, in plain words: a class reads "Chilled water meter", a link reads "Waterside Chilled Water Plant feeds Airside AHU-2". When documents disagree, their other answers follow;
+- how sure the reader is, the method, how many documents agree, and the source.
+
+Click the source to open the document at that place.
 
 Use the chips (**Everything**, **Points**, **Equipment**, **Links**) and the **Filter the list** box to narrow it.
 

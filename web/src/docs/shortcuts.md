@@ -8,7 +8,7 @@ Single-letter shortcuts do nothing while you are typing in a field, so they neve
 
 | Keys | Does |
 |---|---|
-| `kbd:⌘K` | Search: go to any page, project, piece of equipment or docs section, or ask the agent. Works even while typing. |
+| `kbd:⌘K` | Search: go to any page, project, piece of equipment or docs section, run an action, or ask the agent. Works even while typing. |
 | `kbd:⌘J` | Show or hide the agent. |
 | `kbd:⌘\` | Show or hide the names of the areas in the left rail. |
 | `kbd:G` then `kbd:P` | All projects. |
@@ -36,6 +36,18 @@ Outside a project, they open that page of the last project you opened, or All pr
 | `kbd:↑` `kbd:↓` | Move through the results. |
 | `kbd:Enter` | Open the result. Type a question and pick **Ask the agent** to send it to the dock. |
 | `kbd:Esc` | Close. |
+
+The search knows other words for the pages: "export" finds the Point schedule, Data tables, Deliverables and Niagara; "simulate" finds Sequences; "new building" finds Add a building. It also has actions:
+
+| Action | Does |
+|---|---|
+| **Export the deliverables** | Opens the project's Deliverables, where **Build all** builds every file. |
+| **Simulate a sequence** | Opens the project's Sequences, ready to simulate. |
+| **Troubleshoot a problem** | Opens the agent with `/troubleshoot ` typed in: add the symptom. See [Commands](/docs/commands). |
+| **Add a new building** | Opens the guided setup. |
+| **Settings** | Opens your settings. |
+
+The first three need a project open.
 
 ## Review
 

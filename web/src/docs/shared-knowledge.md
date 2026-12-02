@@ -57,7 +57,7 @@ Scopes run from the widest to the narrowest: **Everywhere**, then a **Designer**
 
 ## Recording your work
 
-The journal records your work only if you agree. The first time, the app asks **May we record your work?** You can answer **Yes, record my work**, **No** or **Ask me in a week**, and change it on the Memory page at any time.
+The journal records your work only if you agree. The first time, the app asks **May we record your work?** You can answer **Yes, record my work**, **No** or **Ask me in a week**, and change it at any time on the **Settings** page (from the account menu) or on the Memory page.
 
 Only you see your journal in full. A rule's evidence shows what was done, not your whole journal. You can delete an entry.
 
