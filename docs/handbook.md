@@ -209,6 +209,7 @@ These are mistakes we made once and shouldn't repeat.
 - **Deploys can be late or flaky.** A merge's push trigger once fired minutes late, and two builds failed fetching `ghcr.io/astral-sh/uv` (a network error, not code). After a merge, check that a build exists for the merge commit; if not, run `gcloud builds triggers run projectmodel-main --branch=main`, and re-run a build that failed on a download.
 - **A second Vite in the same folder is refused.** Another session's dev server holds Vite's lock. Give the preview its own port and `--bypass-lock` (`lib-web` in `.claude/launch.json`), with its own API port.
 - **A new viewer command needs three places.** `equipment3d.html`, `docs/viewer-commands.md`, and either `VIEWER_COMMANDS_COVERED` or the read-only set in `tests/test_agent_actions.py`; the test fails otherwise.
+- **A new button needs a spoken name and a row in the voice table.** After adding controls, run `scripts/voice_coverage.py` (it rewrites the table in `docs/voice-and-actions.md`); a clickable cell or row must be a real button or carry a role and a name. `tests/test_voice_controls.py` fails otherwise, and only the full suite runs it.
 - **Worktrees need their own setup.** A new worktree has no `data/kg.sqlite`, no untracked `data/raw/` sets and no `web/node_modules`. Copy the database, link only the dev sets (never `liberty_boe`), and run `npm ci` before building.
 
 ## 7. Where things live

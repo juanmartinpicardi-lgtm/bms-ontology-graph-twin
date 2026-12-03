@@ -97,9 +97,12 @@ export function EquipmentLibrary() {
   const active = Object.values(f).some(Boolean) || !!q;
   const set = (k: keyof Filters, v: string) => setF((x) => ({ ...x, [k]: v }));
   const head = (key: SortKey, label: string, cls?: string, title?: string) => (
-    <th className={cls} title={title ?? "Sort"} aria-sort={sort?.key === key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
-      onClick={() => setSort((s) => (s?.key !== key ? { key, dir: 1 } : s.dir === 1 ? { key, dir: -1 } : null))}>
-      {label}{sort?.key === key && (sort.dir === 1 ? " ↑" : " ↓")}
+    <th className={cls} aria-sort={sort?.key === key ? (sort.dir === 1 ? "ascending" : "descending") : undefined}>
+      {/* a real button inside the header, so the keyboard and voice reach it and the cell stays a column header */}
+      <button className="lib-sort" title={title ?? `Sort by ${key}`} aria-label={`Sort by ${key}`}
+        onClick={() => setSort((s) => (s?.key !== key ? { key, dir: 1 } : s.dir === 1 ? { key, dir: -1 } : null))}>
+        {label}{sort?.key === key && (sort.dir === 1 ? " ↑" : " ↓")}
+      </button>
     </th>
   );
   const lead = (
