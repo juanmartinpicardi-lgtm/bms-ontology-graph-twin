@@ -85,10 +85,6 @@ PAGES = [
                                  "more; a model can say what a document is."),
     ("Project", "Changes", "A revised document re-read: the diff of the graph side by side, what it touches (point "
                            "schedule rows, controllers, tests, graphics, outputs), accept or reject, the change list."),
-    ("Project", "Sketches", "A hand sketch, single line or riser, uploaded, photographed or drawn on the page, read as "
-     "units, their types and the links between them (feeds, part of, network); each one waits in Review, with where "
-     "on the image it was read. A drawing that cannot work (a pump with no loop) asks: interpret it, or keep it as "
-     "drawn?"),
     ("Project", "Deliverables", "Also called outputs. Every file a contractor ships or a tool imports, rebuilt from the graph in the "
                            "contractor's own format: readiness (what is still proposed), last build, stale after a "
                            "change, download."),

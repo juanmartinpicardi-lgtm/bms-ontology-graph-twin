@@ -3,7 +3,7 @@
 // pages are the tabs of the project header. Pages that have not moved say so (`later`).
 import {
   Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
-  Orbit, Package, PenTool, Plus, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, Zap, type LucideIcon,
+  Orbit, Package, Plus, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, Zap, type LucideIcon,
   Receipt,
 } from "lucide-react";
 
@@ -29,7 +29,6 @@ export const WORDS: Record<string, string> = {
   niagara: "export station bog tags write",
   cost: "money price spend calls",
   documents: "pdf upload files drawings submittal spec",
-  sketches: "drawing riser single line hand",
   notes: "comment tribal knowledge",
   setup: "new building create add import upload start",
   projects: "buildings sites open",
@@ -71,7 +70,6 @@ export const PROJECT_PAGES: Item[] = [
   { key: "niagara", title: "Niagara", icon: Server, hint: "A new station from the I/O plan; tags written into a copy of an existing one, only when you confirm" },
   { key: "cost", title: "Cost", icon: Receipt, hint: "What the models cost: per step, job and model, per 1,000 points, every call, against the other buildings" },
   { key: "documents", title: "Documents", icon: FolderOpen, hint: "Every document of the project" },
-  { key: "sketches", title: "Sketches", icon: PenTool, hint: "A hand sketch, single line or riser, read as units and links" },
   { key: "notes", title: "Notes", icon: StickyNote, hint: "Tribal knowledge on the building, its units and points" },
   { key: "project-tribal", title: "Tribal knowledge", icon: Users, hint: "Notes, rules and an interview for this building" },
   { key: "memory", title: "Memory", icon: Brain, hint: "What applies here and what this project taught" },
@@ -89,8 +87,8 @@ export const PROJECT_GROUPS: PageGroup[] = [
     pages: ["points", "sequences", "graphics", "data"] },
   { id: "deliver", title: "Deliver", hint: "The files to ship, the Niagara station and what the models cost",
     pages: ["outputs", "niagara", "cost"] },
-  { id: "knowledge", title: "Knowledge", hint: "The documents, sketches, notes and what this project taught",
-    pages: ["documents", "sketches", "notes", "project-tribal", "memory"] },
+  { id: "knowledge", title: "Knowledge", hint: "The documents, notes and what this project taught",
+    pages: ["documents", "notes", "project-tribal", "memory"] },
 ];
 
 /** The group a project page belongs to. */

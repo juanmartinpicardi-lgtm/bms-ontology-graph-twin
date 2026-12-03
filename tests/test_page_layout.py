@@ -28,7 +28,7 @@ def test_every_route_page_renders_through_the_layout():
     pages = _route_modules()
     names = {p.stem for p in pages}
     # every section the user named: a project's pages, the Projects area and every Shared knowledge page
-    assert {"Sketches", "Graphics", "Sequences", "Documents", "CostTab", "Changes", "Outputs", "Niagara", "Notes",
+    assert {"Graphics", "Sequences", "Documents", "CostTab", "Changes", "Outputs", "Niagara", "Notes",
             "ProjectTribal", "ProjectMemory", "Projects", "SetupHome", "SetupBuilding", "KnowledgeModel", "Tribal",
             "EquipmentLibrary", "MemoryPage", "Accuracy", "Tour", "Overview"} <= names, names
     missing = [p.relative_to(WEB).as_posix() for p in pages

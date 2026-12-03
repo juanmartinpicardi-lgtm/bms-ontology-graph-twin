@@ -1,4 +1,6 @@
-"""A project's documents (library.py): the files the setup read, files added by people, and the raw sources.
+"""A project's documents (library.py): the files the setup read, the rest of the example set a building was started
+from, files added by people, the tribal knowledge (interviews, dropped notes and the document written from them),
+and the raw sources.
 
     GET    /api/projects/{site}/{input}/documents                     the list, by category
     GET    /api/projects/{site}/{input}/documents/file?id=            the file itself (inline: a PDF opens in the browser)
@@ -12,7 +14,7 @@
                                                                        can feed, its category (file_ai.digest)
     DELETE /api/projects/{site}/{input}/documents?id=                 remove (a setup file: its step is read again)
 
-Raw sources are read-only (CLAUDE.md §8). A change a person makes (category, replace, delete) goes in their journal
+Raw sources are read-only (CLAUDE.md §8), and so are an example's documents not read yet and what the app writes. A change a person makes (category, replace, delete) goes in their journal
 through the memory hook (memory_hooks.action, D5). Added files go to Cloud Storage when a bucket is set (db/blobs.py).
 """
 from __future__ import annotations
@@ -53,6 +55,8 @@ def _saved(project: str) -> None:
 @router.get("/{site}/{input}/documents")
 def documents(site: str, input: str, s: Store = Depends(store)) -> dict:
     p = require_project(s, project_id(site, input))
+    from .tribal import _sync
+    _sync(s, p)  # the tribal knowledge document follows the notes, wherever they were written
     docs = library.documents(p)
     return {"documents": [_doc_json(d) for d in docs], "categories": list(library.CATEGORIES),
             "summary": library.summary(docs)}

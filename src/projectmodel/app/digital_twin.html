@@ -18,6 +18,7 @@
   --text: #F0F0F0; --muted: #B0B0B0; --faint: #909090; --accent: #64C3FF; --accent-bg: rgba(100,195,255,.16);
   --ok: #89b445; --warn: #da8a39; --alarm: #FF644C; --off: #808080;
   --glass: rgba(48,48,48,.9); --glass-line: rgba(255,255,255,.08); --on-bg: #404040; --sim: #F0C27A; --inf: #C7B4F2;
+  --soft: rgba(30,30,30,.58); --soft-on: rgba(255,255,255,.10);
   --chain-bg: rgba(30,30,30,.9); --chain-fg: #F0F0F0; --room-line: #1E1E1E; --room-hover: #fff;
 }
 /* Light: the app's light theme sets data-theme="light"; standalone, the page follows the system. */
@@ -26,12 +27,14 @@
   --text: #303030; --muted: #606060; --faint: #909090; --accent: #1792E5; --accent-bg: rgba(23,146,229,.12);
   --ok: #007000; --alarm: #EE3124;
   --glass: rgba(255,255,255,.9); --glass-line: rgba(0,0,0,.10); --on-bg: #DDEFFC; --sim: #A86B10; --inf: #6B4FC2;
+  --soft: rgba(255,255,255,.66); --soft-on: rgba(0,0,0,.07);
   --chain-bg: rgba(255,255,255,.94); --chain-fg: #303030; --room-line: #FFFFFF; --room-hover: #303030; } }
 :root[data-theme="light"] {
   --bg: #F0F0F0; --panel: #FFFFFF; --panel2: #F7F7F7; --line: #E0E0E0; --line2: #D0D0D0;
   --text: #303030; --muted: #606060; --faint: #909090; --accent: #1792E5; --accent-bg: rgba(23,146,229,.12);
   --ok: #007000; --alarm: #EE3124;
   --glass: rgba(255,255,255,.9); --glass-line: rgba(0,0,0,.10); --on-bg: #DDEFFC; --sim: #A86B10; --inf: #6B4FC2;
+  --soft: rgba(255,255,255,.66); --soft-on: rgba(0,0,0,.07);
   --chain-bg: rgba(255,255,255,.94); --chain-fg: #303030; --room-line: #FFFFFF; --room-hover: #303030;
 }
 * { box-sizing: border-box; }
@@ -98,36 +101,80 @@ main.noleft .edge.l svg, main.noright .edge.r svg { transform: rotate(180deg); }
 #view3d canvas { display: block; }
 .dock { width: 44%; min-width: 320px; border-left: 1px solid var(--line); position: relative; display: none; background: var(--bg); }
 .dock.on { display: block; }
-.toolbar { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 5; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; pointer-events: none; }
-.toolbar > * { pointer-events: auto; }
+/* The controls on the 3D view are quiet until the pointer is on them: one soft bar per group, no outlines. The
+   Display menu (#uiMenu) switches each group, or all of them, on and off (main.js UI; remembered per browser). */
+.soft { background: var(--soft); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border-radius: 4px; opacity: .82; transition: opacity .15s; }
+.soft:hover, .soft:focus-within { opacity: 1; }
 .glass { background: var(--glass); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--glass-line); border-radius: 4px; }
-.tbtn { border: 1px solid var(--glass-line); background: var(--glass); backdrop-filter: blur(10px); border-radius: 4px; padding: 6px 11px;
+.toolbar { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 5; display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; pointer-events: none; }
+.toolbar > * { pointer-events: auto; }
+.grp { display: inline-flex; align-items: center; gap: 1px; padding: 3px; flex-wrap: wrap; }
+.tbtn { border: 0; background: none; border-radius: 3px; padding: 4px 9px; font-size: 12px; line-height: 18px;
   cursor: pointer; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
-.tbtn:hover { color: var(--text); border-color: var(--accent); }
-.tbtn.on { color: var(--text); background: var(--on-bg); border-color: var(--accent); }
-.glass .seg button.on, .seg.glass button.on { background: var(--on-bg); }
-.tbtn svg { width: 15px; height: 15px; }
-.modeSeg button { padding: 7px 14px; }
-.legend { position: absolute; left: 12px; bottom: 12px; z-index: 5; padding: 8px 11px; display: flex; gap: 10px; align-items: center; font-size: 11.5px; color: var(--muted); flex-wrap: wrap; max-width: calc(100% - 24px); }
-.legend .grad { width: 110px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #3A7BD5, #2BB5A8 35%, #3FB27F 50%, #E3A33B 70%, #E5534B); }
-.timebox { position: absolute; right: 12px; bottom: 12px; z-index: 5; padding: 9px 12px; display: none; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.tbtn:hover { color: var(--text); background: var(--soft-on); }
+.tbtn svg { width: 14px; height: 14px; }
+/* a switch says on or off with a dot, not with a filled button */
+.tbtn.tg::before { content: ""; width: 5px; height: 5px; border-radius: 50%; border: 1px solid var(--faint); flex: none; }
+.tbtn.tg.on { color: var(--text); }
+.tbtn.tg.on::before { background: var(--accent); border-color: var(--accent); }
+.grp .seg { border: 0; border-radius: 3px; }
+.grp .seg button { padding: 4px 9px; font-size: 12px; line-height: 18px; border-radius: 3px; }
+.grp .seg button + button { border-left: 0; }
+.grp .seg button.on { background: var(--soft-on); color: var(--text); font-weight: 400; }
+.gsep { width: 1px; height: 16px; background: var(--glass-line); margin: 0 3px; }
+/* bottom left: the tips, then the legend; they leave the bottom right to the time bar */
+.bl { position: absolute; left: 10px; bottom: 10px; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: calc(100% - 350px); pointer-events: none; }
+.bl > * { pointer-events: auto; }
+.view.no-time .bl, .view.analysis .bl { max-width: calc(100% - 20px); }
+.legend { padding: 5px 9px; display: flex; gap: 4px 9px; align-items: center; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+.legend .dot { width: 6px; height: 6px; }
+.legend .vsep { height: 12px; background: var(--glass-line); }
+.legend .grad { width: 110px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #3A7BD5, #2BB5A8 35%, #3FB27F 50%, #E3A33B 70%, #E5534B); }
+/* bottom right: the weather widget, then the time bar */
+.br { position: absolute; right: 10px; bottom: 10px; z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.br > * { pointer-events: auto; }
+.timebox { padding: 3px 8px 3px 3px; display: none; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
 .timebox.on { display: flex; }
-.timebox input[type=range] { width: 150px; accent-color: #F0C27A; }
-.timebox input[type=date] { background: none; border: 1px solid var(--glass-line); border-radius: 4px; color: var(--text);
-  font: inherit; padding: 4px 6px; color-scheme: dark; }
+.timebox input[type=range] { width: 130px; accent-color: var(--accent); }
+.timebox input[type=date] { background: none; border: 0; border-radius: 3px; color: var(--muted);
+  font: inherit; padding: 3px 4px; color-scheme: dark; }
+.timebox input[type=date]:hover, .timebox input[type=date]:focus { color: var(--text); background: var(--soft-on); outline: none; }
 :root[data-theme="light"] .timebox input[type=date] { color-scheme: light; }
-.wxchip { position: absolute; right: 12px; bottom: 62px; z-index: 5; padding: 8px 12px; display: none; gap: 2px;
-  flex-direction: column; font-size: 12px; color: var(--muted); border-radius: 4px; max-width: 340px; }
-.wxchip.on { display: flex; }
-.wxchip .l1 { display: flex; gap: 8px; align-items: center; color: var(--text); }
-.wxchip .l1 svg { width: 18px; height: 18px; flex: none; }
-.wxchip .t { font-variant-numeric: tabular-nums; }
-.wxchip .src { color: var(--faint); font-size: 11px; }
-.timebox b { color: var(--text); font-variant-numeric: tabular-nums; min-width: 42px; display: inline-block; }
-.cutbox { display: none; align-items: center; gap: 8px; padding: 4px 10px; }
+.timebox b { color: var(--text); font-weight: 400; font-variant-numeric: tabular-nums; min-width: 38px; display: inline-block; }
+/* the weather as a square widget: the place, the temperature large, the sky, then the day and the season */
+.wx { width: 148px; height: 148px; padding: 12px; display: none; flex-direction: column; font-size: 11px; line-height: 15px; color: var(--muted); }
+.wx.on { display: flex; }
+.wx .place { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); }
+.wx .place span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wx .temp { font-size: 40px; line-height: 44px; font-weight: 300; color: var(--text); font-variant-numeric: tabular-nums; margin: 2px 0 auto; }
+.wx .temp small { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--muted); display: block; white-space: normal; }
+.wx .sky { display: flex; align-items: center; gap: 6px; color: var(--text); }
+.wx .sky svg { width: 16px; height: 16px; flex: none; }
+.wx .sky span, .wx .when, .wx .more { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wx .more { color: var(--faint); }
+.cutbox { display: none; align-items: center; padding: 0 6px; }
 .cutbox.on { display: inline-flex; }
-.cutbox input { width: 130px; accent-color: var(--accent); }
-.hint { position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; z-index: 4; padding: 5px 10px; font-size: 11px; color: var(--faint); white-space: nowrap; }
+.cutbox input { width: 110px; accent-color: var(--accent); }
+.hint { padding: 4px 9px; font-size: 11px; color: var(--muted); transition: opacity .6s; }
+.hint.gone { opacity: 0; pointer-events: none; }
+/* Display: what floats on the view */
+.uimenu { position: relative; }
+.uipop { position: absolute; right: 0; top: calc(100% + 6px); width: 216px; padding: 6px; display: none; z-index: 8; }
+.uipop.on { display: block; }
+.uipop .lbl { display: block; padding: 6px 8px 3px; font-size: 10.5px; }
+.sw { width: 100%; border: 0; background: none; border-radius: 3px; padding: 5px 8px; cursor: pointer; color: var(--muted);
+  display: flex; align-items: center; gap: 8px; font-size: 12px; text-align: left; }
+.sw:hover { background: var(--soft-on); color: var(--text); }
+.sw span { flex: 1; }
+.sw i { width: 24px; height: 14px; border-radius: 7px; background: var(--line2); position: relative; flex: none; transition: background .15s; }
+.sw i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--text); transition: transform .15s; }
+.sw.on { color: var(--text); } .sw.on i { background: var(--accent); } .sw.on i::after { transform: translateX(10px); }
+.uipop .all { display: flex; gap: 4px; padding: 6px 4px 2px; border-top: 1px solid var(--glass-line); margin-top: 6px; }
+.uipop .all .tbtn { flex: 1; justify-content: center; }
+.uipop kbd { font-size: 10px; color: var(--faint); border: 1px solid var(--line2); border-radius: 3px; padding: 0 4px; }
+.view.no-tools .toolbar .tools, .view.no-legend .legend, .view.no-time .timebox, .view.no-wx .wx, .view.no-tips .hint { display: none; }
+.view.bare .uimenu > .soft { opacity: .5; } .view.bare .uimenu > .soft:hover, .view.bare .uimenu > .soft:focus-within { opacity: 1; }
 .tip { position: fixed; z-index: 50; pointer-events: none; padding: 7px 10px; font-size: 12px; display: none; max-width: 260px; }
 .tip b { display: block; }
 .flabel { font-size: 11px; color: var(--muted); padding: 3px 8px; border-radius: 4px; background: var(--glass); border: 1px solid var(--glass-line);
@@ -189,10 +236,10 @@ main.noleft .edge.l svg, main.noright .edge.r svg { transform: rotate(180deg); }
 .mini-input { width: 100%; background: var(--panel); border: 1px solid var(--line2); border-radius: 4px; padding: 4px 8px; margin-bottom: 6px; outline: none; }
 .notes { position: fixed; right: 14px; top: 64px; z-index: 60; width: 340px; padding: 12px 14px; font-size: 12px; display: none; }
 .notes.on { display: block; } .notes h4 { margin: 0 0 6px; font-size: 13px; } .notes ul { margin: 0; padding-left: 16px; color: var(--muted); } .notes li { margin: 3px 0; }
-@media (max-width: 1350px) { main { --lw: 168px; --rw: 310px; } .hint { display: none; } }
+@media (max-width: 1350px) { main { --lw: 168px; --rw: 310px; } }
 /* ?compact=1: the 3D view and its tool bar only (the voice tour's main window); commands still drive everything */
 html.compact header.top, html.compact .filters, html.compact .floors, html.compact .detail, html.compact .hint,
-html.compact .edge { display: none; }
+html.compact .edge, html.compact .uimenu { display: none; }
 html.compact main { grid-template-columns: 1fr; grid-row: 3; }
 ::-webkit-scrollbar { width: 9px; height: 9px; } ::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
 </style>
@@ -215,31 +262,57 @@ html.compact main { grid-template-columns: 1fr; grid-row: 3; }
       <div class="view">
         <div id="view3d"><div class="loading" id="loading">Building the twin…</div></div>
         <div class="toolbar">
-          <div class="seg glass modeSeg" id="modeSeg">
-            <button data-m="analysis"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/></svg>Analysis</button>
-            <button data-m="realistic" class="on"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>Realistic</button>
+          <div class="grp soft tools">
+            <div class="seg modeSeg" id="modeSeg">
+              <button data-m="analysis">Analysis</button>
+              <button data-m="realistic" class="on">Realistic</button>
+            </div>
+            <div class="seg" id="explodeSeg"><button data-x="0" class="on">Stacked</button><button data-x="1">Exploded</button></div>
+            <span class="gsep"></span>
+            <button class="tbtn tg" id="overlayBtn" title="Tint zones with the colour mode">Data overlay</button>
+            <button class="tbtn tg on" id="surrBtn" title="Trees, cars, street lights and neighbouring blocks: everything that is not the building">Surroundings</button>
+            <button class="tbtn tg on" id="systemsBtn" title="Ducts, VAV boxes, risers and pipes">Systems</button>
+            <button class="tbtn tg on" id="labelsBtn">Labels</button>
+            <button class="tbtn tg" id="cutBtn" title="Slice the building with a vertical section">Section</button>
+            <span class="cutbox" id="cutBox"><input type="range" id="cutRange" min="-36" max="36" step=".5" value="6" aria-label="Where the section cuts"></span>
           </div>
-          <div class="seg glass" id="explodeSeg"><button data-x="0" class="on">Stacked</button><button data-x="1">Exploded</button></div>
-          <button class="tbtn" id="overlayBtn" title="Tint zones with the colour mode">Data overlay</button>
-          <button class="tbtn on" id="surrBtn" title="Trees, cars, street lights and neighbouring blocks: everything that is not the building">Surroundings</button>
-          <button class="tbtn on" id="systemsBtn" title="Ducts, VAV boxes, risers and pipes">Systems</button>
-          <button class="tbtn on" id="labelsBtn">Labels</button>
-          <button class="tbtn" id="cutBtn" title="Slice the building with a vertical section">Section</button>
-          <span class="cutbox glass" id="cutBox"><input type="range" id="cutRange" min="-36" max="36" step=".5" value="6"></span>
           <span style="flex:1"></span>
-          <button class="tbtn" id="planBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 10h8v11M11 3v4M15 10h6"/></svg>Floor plan</button>
-          <button class="tbtn" id="resetCam">Reset view</button>
+          <div class="grp soft tools">
+            <button class="tbtn tg" id="planBtn">Floor plan</button>
+            <button class="tbtn" id="resetCam">Reset view</button>
+          </div>
+          <div class="uimenu">
+            <div class="grp soft"><button class="tbtn" id="uiMenu" title="Display: what floats on the view (H hides or shows all of it)" aria-haspopup="true" aria-expanded="false" aria-controls="uiPop">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Display</button></div>
+            <div class="uipop glass" id="uiPop">
+              <span class="lbl">On the view</span>
+              <button class="sw" data-ui="tools"><span>Tools</span><i></i></button>
+              <button class="sw" data-ui="legend"><span>Legend</span><i></i></button>
+              <button class="sw" data-ui="time"><span>Time of day</span><i></i></button>
+              <button class="sw" data-ui="wx"><span>Weather widget</span><i></i></button>
+              <button class="sw" data-ui="tips"><span>Tips</span><i></i></button>
+              <div id="sceneRows">
+                <span class="lbl">The scene</span>
+                <button class="sw on" id="seasonBtn" title="Trees, lawn and snow for the time of year, where the climate brings it"><span>Season</span><i></i></button>
+                <button class="sw on" id="weatherBtn" title="Clouds, rain, snow and fog now, from Open-Meteo, for today"><span>Weather in the sky</span><i></i></button>
+                <button class="sw" id="hqBtn" title="Ambient occlusion and soft shadows"><span>High quality</span><i></i></button>
+              </div>
+              <div class="all"><button class="tbtn" id="uiNone">Hide all</button><button class="tbtn" id="uiAll">Show all</button><kbd>H</kbd></div>
+            </div>
+          </div>
         </div>
-        <div class="legend glass" id="legend"></div>
-        <div class="wxchip glass" id="wxChip" aria-live="polite"></div>
-        <div class="timebox glass" id="timeBox">
-          <button class="tbtn on" id="nowBtn" title="Follow the building's local time and date, now">Now</button>
-          <input type="date" id="dateIn" title="The day: the sun's path and the season follow it">
-          <input type="range" id="timeRange" min="0" max="23.75" step=".25" value="15.5" title="Local time at the building"><b id="timeLbl">15:30</b>
-          <button class="tbtn on" id="seasonBtn" title="Trees, lawn and snow for the time of year, where the climate brings it">Season</button>
-          <button class="tbtn on" id="weatherBtn" title="Clouds, rain, snow and fog now, from Open-Meteo, for today">Weather</button>
-          <button class="tbtn" id="hqBtn" title="Ambient occlusion and soft shadows">High quality</button></div>
-        <div class="hint glass">Drag to orbit · right-drag to pan · scroll to zoom · click a floor, then a zone · [ ] floors · Esc back</div>
+        <div class="bl">
+          <div class="hint soft" id="hint">Drag to orbit · right-drag to pan · scroll to zoom · click a floor, then a zone · [ ] floors · Esc back</div>
+          <div class="legend soft" id="legend"></div>
+        </div>
+        <div class="br">
+          <div class="wx soft" id="wxChip" aria-live="polite"></div>
+          <div class="timebox soft" id="timeBox">
+            <button class="tbtn tg on" id="nowBtn" title="Follow the building's local time and date, now">Now</button>
+            <input type="date" id="dateIn" title="The day: the sun's path and the season follow it">
+            <input type="range" id="timeRange" min="0" max="23.75" step=".25" value="15.5" title="Local time at the building"><b id="timeLbl">15:30</b>
+          </div>
+        </div>
       </div>
       <div class="dock" id="dock"><div class="planwrap" id="plan"></div></div>
     </section>

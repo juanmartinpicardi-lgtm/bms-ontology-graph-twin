@@ -1,6 +1,6 @@
 """A project's documents: every file the project knows about, in one list with a category, for the Documentation page.
 
-Three origins, one list:
+Five origins, one list:
     setup    the files the guided setup read (data/intake/<site>/uploads/<step>/): plans, schedules, sequences, the
              controls submittal, the BMS export. Their category is the step that read them. Replacing or deleting one
              reads that step again and re-publishes it, so the knowledge graph follows.
@@ -8,6 +8,11 @@ Three origins, one list:
              or guessed from the name. They are kept and shown; the readers do not read them (yet).
     source   the raw source data a Haystack site was mapped from (data/raw/haystack/<site>.*) and its documents
              (data/documents/<site>/). Read-only: the app never changes the raw source files.
+    example  a building started from an example project (intake/examples.py): the documents of that example the
+             setup has not read yet, so the whole set shows here, not only the steps already done. Read-only; the
+             ones the setup did read are setup files, marked as the example's.
+    generated  a document the app writes from what people gave it and rebuilds when that changes: the tribal
+             knowledge document (tribal_capture.py). Read-only: change the notes, not the file.
 
 Nothing here writes to a source system. Write-back to a source tool happens only when the user asks, with a
 preview, a confirm and a log of every write (CLAUDE.md §8).
@@ -33,6 +38,7 @@ CATEGORIES = {
     "Sequences of operation": "sync_alt",
     "Controls submittal": "description",
     "BMS export": "dns",
+    "Tribal knowledge": "record_voice_over",   # what people said or wrote: interviews, dropped notes, the document
     "Source data": "database",
     "Specifications": "menu_book",
     "Points lists": "list_alt",
@@ -86,8 +92,8 @@ class Doc:
     path: Path
     size: int
     added: float
-    origin: str           # setup | library | source
-    step: str = ""        # the guided-setup step that read it (origin setup)
+    origin: str           # setup | library | source | example | generated
+    step: str = ""        # the guided-setup step that read it (origin setup), or would read it (origin example)
     note: str = ""
 
     @property
@@ -104,7 +110,7 @@ class Doc:
 
     @property
     def editable(self) -> bool:
-        return self.origin != "source"
+        return self.origin in ("setup", "library")
 
 
 def guess_category(name: str) -> str:
@@ -153,7 +159,7 @@ def add(project: str, name: str, data: bytes, category: str | None = None) -> Do
     rows = _index(site)
     digest, path = _store(site, name, data)
     for r in rows:
-        if r["sha256"] == digest:
+        if r["sha256"] == digest and r.get("origin", "library") == "library":
             return _doc(site, r)
     row = {"id": f"lib:{digest[:12]}", "name": Path(name).name, "category": category or guess_category(name),
            "file": str(path.relative_to(_dir(site))), "sha256": digest, "size": len(data), "added": time.time()}
@@ -163,7 +169,43 @@ def add(project: str, name: str, data: bytes, category: str | None = None) -> Do
 
 
 def _doc(site: str, r: dict) -> Doc:
-    return Doc(r["id"], r["name"], r["category"], _dir(site) / r["file"], r["size"], r["added"], "library")
+    return Doc(r["id"], r["name"], r["category"], _dir(site) / r["file"], r["size"], r["added"],
+               r.get("origin", "library"), note=r.get("note", ""))
+
+
+def put_generated(project: str, key: str, name: str, text: str, category: str, note: str) -> Doc:
+    """A document the app writes itself, kept under a fixed key and written again only when its text changed.
+    It belongs to one project (two inputs of a site each have their own)."""
+    site = site_of(project)
+    rows = _index(site)
+    data = text.encode("utf-8")
+    digest = hashlib.sha256(data).hexdigest()
+    rid = f"gen:{key}:{project.split('/')[-1]}"
+    old = next((r for r in rows if r["id"] == rid), None)
+    if old and old["sha256"] == digest and old["name"] == name and (_dir(site) / old["file"]).is_file():
+        return _doc(site, old)
+    if old:
+        rows.remove(old)
+        if not any(r["file"] == old["file"] for r in rows):  # two inputs of a site may hold the same text
+            (_dir(site) / old["file"]).unlink(missing_ok=True)
+    _, path = _store(site, name, data)
+    row = {"id": rid, "name": name, "category": category, "file": str(path.relative_to(_dir(site))), "sha256": digest,
+           "size": len(data), "added": time.time(), "origin": "generated", "note": note, "project": project}
+    rows.append(row)
+    _save_index(site, rows)
+    return _doc(site, row)
+
+
+def drop_generated(project: str, key: str) -> None:
+    site = site_of(project)
+    rows = _index(site)
+    rid = f"gen:{key}:{project.split('/')[-1]}"
+    keep = [r for r in rows if r["id"] != rid]
+    if len(keep) != len(rows):
+        for r in rows:
+            if r["id"] == rid and not any(k["file"] == r["file"] for k in keep):
+                (_dir(site) / r["file"]).unlink(missing_ok=True)
+        _save_index(site, keep)
 
 
 def set_category(project: str, doc_id: str, category: str) -> None:
@@ -184,12 +226,20 @@ def documents(project: str) -> list[Doc]:
     from .intake.state import Intake
     it = Intake(site)
     if it.s:
+        from .intake import examples
+        ex = examples.get(it.s.get("example"))
+        read: set[str] = set()
         for step, files in it.s.get("files", {}).items():
             for f in files:
+                d = ex.docs.get(step) if ex else None
+                mine = bool(d and d.name == f["name"])
+                read |= {step} if mine else set()
                 out.append(Doc(f"setup:{step}:{f['name']}", f["name"], STEP_CATEGORY.get(step, "Other"), it.path(f),
                                f["size"], f.get("added", it.s.get("created", 0)), "setup", step,
-                               "Read in the guided setup"))
-    out += [_doc(site, r) for r in _index(site)]
+                               f"Read in the guided setup · from the example {ex.name}" if mine
+                               else "Read in the guided setup"))
+        out += _example_docs(ex, read, it.s.get("created", 0)) if ex else []
+    out += [_doc(site, r) for r in _index(site) if r.get("project") in (None, project)]
     for p in sorted((RAW / "haystack").glob(f"{site}.*")):
         out.append(Doc(f"src:{p.name}", p.name, "Source data", p, p.stat().st_size, p.stat().st_mtime, "source",
                        note="Project Haystack export the graph was mapped from. Read-only."))
@@ -202,14 +252,44 @@ def documents(project: str) -> list[Doc]:
                                       d.name.lower()))
 
 
+def _example_docs(ex, read: set[str], created: float) -> list[Doc]:
+    """The example project's documents the setup has not read yet, when they are on this server (never a download
+    here: examples.available). So a building started from an example shows its whole document set."""
+    from .intake import examples
+    out = []
+    for step, d in ex.docs.items():
+        if step in read or not examples.available(ex.slug, step):
+            continue
+        try:
+            path = examples.file_for(ex.slug, step)
+        except Exception:  # noqa: BLE001 - the pages could not be cut from the drawings: leave it out
+            continue
+        if path is None or not path.is_file():
+            continue
+        note = f"From the example {ex.name}: {d.what}. Not read yet: add it in the guided setup."
+        if d.stand_in:
+            note += f" {d.stand_in}"
+        out.append(Doc(f"example:{step}:{d.name}", d.name, STEP_CATEGORY.get(step, "Other"), path,
+                       path.stat().st_size, created or path.stat().st_mtime, "example", step, note))
+    return out
+
+
 def find(project: str, doc_id: str) -> Doc | None:
     return next((d for d in documents(project) if d.id == doc_id), None)
 
 
-def delete(project: str, doc: Doc, store=None) -> None:
-    """Remove a document. A setup file: its step is read again without it and re-published."""
+def _writable(doc: Doc) -> None:
     if doc.origin == "source":
         raise ValueError("Source data is read-only: the raw sources are never changed.")
+    if doc.origin == "example":
+        raise ValueError("An example project's document is read-only: add it in the guided setup to have it read.")
+    if doc.origin == "generated":
+        raise ValueError("This document is written by the app and rebuilt when its notes change: edit the notes.")
+
+
+def delete(project: str, doc: Doc, store=None) -> None:
+    """Remove a document. A setup file: its step is read again without it and re-published."""
+    _writable(doc)
     site = site_of(project)
     if doc.origin == "library":
         rows = [r for r in _index(site) if r["id"] != doc.id]
@@ -222,8 +302,7 @@ def delete(project: str, doc: Doc, store=None) -> None:
 def replace(project: str, doc: Doc, name: str, data: bytes, store=None) -> Doc | None:
     """Put a new version in the old one's place, in the same category. A setup file: its step is read again with the
     new file and re-published, so the knowledge graph follows."""
-    if doc.origin == "source":
-        raise ValueError("Source data is read-only: the raw sources are never changed.")
+    _writable(doc)
     site = site_of(project)
     if doc.origin == "library":
         rows = _index(site)

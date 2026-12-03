@@ -112,3 +112,29 @@ def test_twin_copes_with_units_of_unknown_family():
     d = twin.payload(b, {"L1": {}}, None, {})
     assert {u["fam"] for u in d["floors"][0]["units"]} == {"other", "vav"}
     assert [x["fam"] for x in d["legend"]] == ["other", "vav"]
+
+
+@pytest.mark.skipif(not steps.TEST_PACKAGE.exists(), reason="no test package")
+def test_a_building_from_an_example_lists_the_whole_example_set(tmp_path, monkeypatch):
+    """Documents shows every document of the example the building was started from: the ones the setup read (as its
+    own files, marked as the example's) and the ones it has not read yet (read-only, from the example)."""
+    from projectmodel.intake import state
+    monkeypatch.setattr(state.Intake.__init__, "__defaults__", (tmp_path / "intake",))
+    monkeypatch.setattr(library, "LIBRARY", tmp_path / "library")
+    monkeypatch.setattr(library, "RAW", tmp_path / "raw")
+    monkeypatch.setattr(library, "DOCUMENTS", tmp_path / "documents")
+    it = Intake.create("Troop D copy", root=tmp_path / "intake", example="troop_d")
+    plans = examples.file_for("troop_d", "plans")
+    it.add_file("plans", plans.name, plans.read_bytes())
+    it.save()
+    docs = library.documents(f"{it.slug}/documents")
+    by_step = {d.step: d for d in docs}
+    assert set(by_step) == set(examples.get("troop_d").docs)  # the whole set, each once
+    assert by_step["plans"].origin == "setup" and "from the example Troop D Crime Lab" in by_step["plans"].note
+    rest = [d for d in docs if d.step != "plans"]
+    assert rest and all(d.origin == "example" and not d.editable and d.path.is_file() for d in rest)
+    with pytest.raises(ValueError):
+        library.delete(f"{it.slug}/documents", rest[0])
+    # a building that was not started from an example lists only what it was given
+    own = Intake.create("Own building", root=tmp_path / "intake")
+    assert library.documents(f"{own.slug}/documents") == []

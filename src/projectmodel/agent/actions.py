@@ -48,8 +48,6 @@ PAGES = {
     "project-tribal": "This site's tribal knowledge",
     "points": "Point schedule: points, controllers and what to order (I/O plan)",
     "outputs": "Deliverables (the outputs page): every file to ship, in the contractor's format, with what is still unconfirmed",
-    "sketches": "Sketches: upload, photograph or draw a sketch, single line or riser; it becomes proposed units and "
-                "links",
     "niagara": "Niagara: a new station built from the I/O plan with its wiresheet logic and graphics per unit, and "
                "tags written into a copy of an existing station",
     "cost": "Cost: what the models cost for this building, per step, job and model, per 1,000 points, every call "
@@ -294,17 +292,6 @@ PROPOSE_TOOLS = [
                     "confirm.",
      "input_schema": {"type": "object", "properties": {"equipment": _T, "what": _T, "label": _T},
                       "required": ["equipment", "what"]}},
-    {"name": "propose_from_sketch",
-     "description": "Turn a sketch, single line or riser the person gave (the one open on the Sketches page, else the "
-                    "newest one read) into proposals: its units and links wait in Review. `as_system`: the system its "
-                    "units belong to, in the person's words ('add this sketch as the chilled water plant'). When the "
-                    "result has `ask`, the sketch does not look like a working system: read the question to the "
-                    "person and call again with `gaps` = interpret or keep, as THEY answer. Never pick for them.",
-     "input_schema": {"type": "object", "properties": {
-         "sketch": {"type": "string", "description": "The sketch's id or words of its name; empty for this one"},
-         "as_system": {"type": "string", "description": "e.g. chilled water plant"},
-         "gaps": {"type": "string", "enum": ["interpret", "keep"],
-                  "description": "Only the person's own answer to the question in `ask`"}}}},
     {"name": "decide_proposal",
      "description": "Confirm or reject a waiting proposal, ONLY right after the person clearly said yes (confirm) or "
                     "no (reject) to it. Never confirm on your own. Without `id`, the latest waiting proposal.",
@@ -389,9 +376,6 @@ COVERAGE = {
     "niagara: steps 3 and 4 find a unit": ("navigate", {"page": "niagara", "search": "VAV"}),
     "niagara: steps 3 and 4 graphic chips (a unit with two folders)": ("navigate", {"page": "niagara",
                                                                                     "filter": "CH01a_2"}),
-    "sketches: open the page": ("navigate", {"page": "sketches"}),
-    "sketches: add to the graph (as a system)": ("propose_from_sketch", {"as_system": "chilled water plant"}),
-    "sketches: interpret or keep as drawn": ("propose_from_sketch", {"gaps": "interpret"}),
     "viewer: undo": ("undo", {}),
     "twin: floors": ("show_floor", {"floor": "2"}),
     "twin: whole building": ("show_floor", {"floor": "all"}),
@@ -581,8 +565,6 @@ def propose(store, km, tools, project: str, name: str, args: dict, person: str =
         elif name == "propose_add_point":
             p = pr.propose_add_point(store, km, tools, project, a.get("equipment", ""), a.get("what", ""),
                                      a.get("label", ""), **kw)
-        elif name == "propose_from_sketch":
-            return sketch_proposals(store, km, tools, project, a, person, source, heard)
         elif name == "decide_proposal":
             pid = a.get("id") or next((x["id"] for x in pr.listing(store, project)), None)
             if not pid:
@@ -601,14 +583,15 @@ def propose(store, km, tools, project: str, name: str, args: dict, person: str =
 
 
 def sketch_proposals(store, km, tools, project: str, a: dict, person: str, source: str, heard: str) -> dict:
-    """propose_from_sketch (D10): the sketch's units and links as proposals, or the question to ask first."""
+    """A sketch's units and links as proposals, or the question to ask first (D10). Not an agent tool since the
+    Sketches page was removed (2 Dec 2026); kept with the sketch reader for when a sketch comes in another way."""
     from ..sketch import checks
     from ..sketch import propose as sp
     from ..sketch import store as st
     s = st.find(store, project, a.get("sketch", "")) or st.latest(store, project) or st.latest(store, project,
                                                                                                 waiting=False)
     if not s:
-        return {"error": "no sketch in this project yet: upload, photograph or draw one on the Sketches page"}
+        return {"error": "no sketch in this project yet: none has been read"}
     if s["status"] == "proposed":
         v = sp.view(store, s)
         return {"sketch": {"id": s["id"], "name": s["name"]}, "already": True, "counts": v["counts"],
@@ -628,7 +611,7 @@ def sketch_proposals(store, km, tools, project: str, a: dict, person: str, sourc
             "proposals": len(out["proposals"]), "matched": out["matched"], "rule": out["rule"],
             "gaps": (out["sketch"]["gaps"] or {}).get("choice"), "still_open": checks.ask_text(probs) if probs and
             (out["sketch"]["gaps"] or {}).get("choice") == "keep" else "",
-            "note": "Nothing is in the graph yet: each unit and link waits in Review (and on the Sketches page) "
+            "note": "Nothing is in the graph yet: each unit and link waits in Review "
                     "for the person to confirm."}
 
 

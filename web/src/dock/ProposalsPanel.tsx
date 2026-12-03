@@ -17,7 +17,7 @@ export function ProposalsPanel({ project }: { project: string }) {
     refetchInterval: 15_000,
   });
   const waiting = (data?.proposals ?? []).filter((p) => !decided.some((d) => d.id === p.id));
-  // D10: a sketch's units and links are many small proposals: one line per sketch, decided on the Sketches page.
+  // D10: a sketch's units and links are many small proposals: one line per sketch, decided in Review (the Sketches page was removed).
   const isSketch = (p: ProposalCard) => p.kind === "sketch_unit" || p.kind === "sketch_link";
   const sketches = new Map<string, { name: string; n: number }>();
   waiting.filter(isSketch).forEach((p) => {
@@ -35,7 +35,7 @@ export function ProposalsPanel({ project }: { project: string }) {
       {[...sketches].map(([id, x]) => (
         <div key={id} className="row small" style={{ gap: 6, margin: "6px 0" }}>
           <PenTool size={14} /> {x.n} {x.n === 1 ? "item" : "items"} (units and links) read from {x.name}
-          <Link className="link" to={`/p/${project}/sketches`}>Decide them beside the sketch</Link>
+          <Link className="link" to={`/p/${project}/review`}>Decide them in Review</Link>
         </div>
       ))}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 8 }}>

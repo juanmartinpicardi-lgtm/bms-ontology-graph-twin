@@ -4,6 +4,10 @@ Calibration is off too (PM_CALIBRATION=off), except in test_calibration.py, and 
 (PM_SPOT_CHECK=0), except in test_spotcheck.py.
 
 Session scope, so module-scoped fixtures that run the guided setup (test_intake, test_stress_intake) are offline too.
+
+The projects' document library (projectmodel/library.py) is a temporary folder for the whole run: the app writes the
+tribal knowledge document there when notes change, and a test must never leave a file in data/library. Tests that
+need their own folder still set library.LIBRARY themselves.
 """
 import pytest
 
@@ -24,3 +28,12 @@ def _models_off():
         set_default_router(None)
         yield
     load_config.cache_clear()
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _library_in_tmp(tmp_path_factory):
+    from projectmodel import library
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(library, "LIBRARY", tmp_path_factory.mktemp("document_library"))
+        yield

@@ -83,7 +83,7 @@ ROUTES = [
     "/projects", "/setup", "/memory", "/accuracy", "/km", "/tribal", "/equipment-library", "/tour", "/idea",
     "/docs/commands",
     *[f"/p/alpha/names_paths/{p}" for p in (
-        "twin", "tree", "graph", "equipment", "plant", "review", "points", "documents", "cost", "outputs", "sketches",
+        "twin", "tree", "graph", "equipment", "plant", "review", "points", "documents", "cost", "outputs",
         "niagara", "location", "graphics", "sequences", "data", "notes", "changes", "memory", "project-tribal")],
 ]
 

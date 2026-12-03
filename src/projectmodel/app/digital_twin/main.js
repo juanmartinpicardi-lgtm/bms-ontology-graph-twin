@@ -55,25 +55,34 @@ const WX_ICON = {
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${WX_ICON[k] || WX_ICON.clear}</svg>`;
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// The weather as a square widget (digital_twin.html .wx): the place, the temperature large, the sky, then the day
+// and the season. What does not fit (the UTC offset, the sun's height, where the weather comes from) is in its tooltip.
 function renderWx() {
   const el = $("#wxChip"); el.classList.toggle("on", S.mode === "realistic");
   if (S.mode !== "realistic") return;
   const [y, m, d] = S.date.split("-").map(Number), wd = DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
   const off = offsetS() / 3600, utc = `UTC${off >= 0 ? "+" : "−"}${Math.abs(off) % 1 ? Math.abs(off).toFixed(1) : Math.abs(off)}`;
   const sun = envOpts().sky, season = seasonState(S.season ? S.date : null, LAT, CLIMATE);
-  const today = S.date === todayLocal();
-  let l1;
-  if (!S.weather) l1 = `${icon(sun.elev > 0 ? "clear" : "night")}<span>Weather off</span>`;
-  else if (WX && today) l1 = `${icon(WX.kind === "clear" && !WX.is_day ? "night" : WX.kind)}<span>${esc(WX.text)}${WX.temp_c != null ? ` · ${Math.round(WX.temp_c)} °C` : ""}${WX.wind_kmh ? ` · wind ${Math.round(WX.wind_kmh)} km/h` : ""}</span>`;
-  else if (WX) l1 = `${icon(sun.elev > 0 ? "clear" : "night")}<span>Weather is for today: clear sky on other days</span>`;
-  else l1 = `${icon(sun.elev > 0 ? "clear" : "night")}<span>${wxStatus === "loading" ? "Asking for the weather…" : wxStatus === "offline" ? "Weather unavailable: clear sky" : "No weather without a location"}</span>`;
-  const where = PLACE ? esc(PLACE.label) : "No location: set it on the Location page";
+  const today = S.date === todayLocal(), live = S.weather && WX && today;
+  const sky = live ? (WX.kind === "clear" && !WX.is_day ? "night" : WX.kind) : sun.elev > 0 ? "clear" : "night";
+  // without a live reading the large line says why, in words
+  const why = !S.weather ? "Weather off" : WX ? "Clear sky: the weather is for today"
+    : wxStatus === "loading" ? "Asking for the weather…" : wxStatus === "offline" ? "Weather unavailable" : "No weather without a location";
+  const temp = live && WX.temp_c != null ? `${Math.round(WX.temp_c)}°` : live ? "" : `<small>${why}</small>`;
+  const text = live ? `${esc(WX.text)}${WX.wind_kmh ? ` · ${Math.round(WX.wind_kmh)} km/h` : ""}` : sun.elev > 0 ? "Sun up" : "Sun down";
+  const where = PLACE ? PLACE.label : "No location: set it on the Location page";
   const seasonWords = !S.season ? "Season off (summer)" : season.tropics ? "Tropics: green all year"
     : `${SEASON_WORDS[season.name]}${season.snow ? " · snow lying" : season.name === "winter" && CLIMATE && !CLIMATE.snowy ? " · little snow here" : ""}`;
-  el.innerHTML = `<div class="l1">${l1}</div>
-    <div class="t">${where} · ${wd} ${d} ${MONTHS[m - 1]} · ${fmt(S.hours)} ${PLACE ? utc : "your time"}${S.now ? " · now" : ""}</div>
-    <div>${seasonWords} · sun ${sun.elev > 0 ? Math.round(sun.elev) + "° up" : "down"}</div>
-    ${WX && S.weather ? `<div class="src" title="${esc(CLIMATE?.from || "")}">Open-Meteo, ${WX.fetched_at ? Math.max(0, Math.round((Date.now() / 1000 - WX.fetched_at) / 60)) + " min ago" : "now"}</div>` : ""}`;
+  const age = WX?.fetched_at ? Math.max(0, Math.round((Date.now() / 1000 - WX.fetched_at) / 60)) + " min ago" : "now";
+  el.title = [where, `${wd} ${d} ${MONTHS[m - 1]} · ${fmt(S.hours)} ${PLACE ? utc : "your time"}${S.now ? " · now" : ""}`,
+    live ? `${WX.text}${WX.temp_c != null ? `, ${Math.round(WX.temp_c)} °C` : ""}${WX.wind_kmh ? `, wind ${Math.round(WX.wind_kmh)} km/h` : ""}` : why,
+    `${seasonWords} · sun ${sun.elev > 0 ? Math.round(sun.elev) + "° up" : "down"}`,
+    live ? `Weather from Open-Meteo, ${age}${CLIMATE?.from ? ` · ${CLIMATE.from}` : ""}` : ""].filter(Boolean).join("\n");
+  el.innerHTML = `<div class="place"><span>${esc(PLACE ? PLACE.label.split(",")[0] : "No location")}</span></div>
+    <div class="temp">${temp}</div>
+    <div class="sky">${icon(sky)}<span>${text}</span></div>
+    <div class="when">${wd} ${d} ${MONTHS[m - 1]} · ${fmt(S.hours)}${S.now ? " · now" : ""}</div>
+    <div class="more">${esc(seasonWords.split(" · ")[0])}${live ? " · Open-Meteo" : ""}</div>`;
 }
 async function loadWeather() {
   if (!ENV.weather_url || !PLACE) return;
@@ -235,6 +244,8 @@ function renderToolbar() {
   for (const [id, on] of [["overlayBtn", S.overlay], ["systemsBtn", S.systems], ["labelsBtn", S.labels], ["cutBtn", S.cut != null], ["planBtn", S.plan], ["hqBtn", S.hq], ["surrBtn", S.surroundings]]) $("#" + id).classList.toggle("on", on);
   $("#cutBox").classList.toggle("on", S.cut != null);
   $("#timeBox").classList.toggle("on", S.mode === "realistic");
+  $(".view").classList.toggle("analysis", S.mode !== "realistic");
+  $("#sceneRows").style.display = S.mode === "realistic" ? "" : "none";
   for (const [id, on] of [["nowBtn", S.now], ["seasonBtn", S.season], ["weatherBtn", S.weather]]) $("#" + id).classList.toggle("on", on);
   $("#timeRange").value = S.hours; $("#timeLbl").textContent = fmt(S.hours); $("#dateIn").value = S.date;
   renderWx();
@@ -286,9 +297,42 @@ $("#weatherBtn").onclick = () => { S.weather = !S.weather; applyEnv(); };
 setInterval(() => { if (S.now && S.mode === "realistic") { syncNow(); applyEnv(); } }, 60000);
 setInterval(loadWeather, 10 * 60000);
 $("#notesBtn").onclick = () => $("#notes").classList.toggle("on");
+
+// ---------- Display: what floats on the 3D view ----------
+// Each group (the tools, the legend, the time bar, the weather widget, the tips) can be switched off, or all of them
+// at once (the menu's Hide all, or H). The choice is remembered on this browser; ?compact=1 always shows the tools.
+const UI_KEYS = ["tools", "legend", "time", "wx", "tips"], COMPACT = document.documentElement.classList.contains("compact");
+const UI = Object.fromEntries(UI_KEYS.map(k => [k, true]));
+let uiBefore = null;  // what was on before H hid everything, so H brings the same back
+try { if (!COMPACT) Object.assign(UI, JSON.parse(localStorage.getItem("twin.ui") || "{}")); } catch {}
+function renderUi(save = true) {
+  const view = $(".view");
+  for (const k of UI_KEYS) view.classList.toggle("no-" + k, !UI[k]);
+  view.classList.toggle("bare", UI_KEYS.every(k => !UI[k]));
+  document.querySelectorAll(".sw[data-ui]").forEach(b => { b.classList.toggle("on", !!UI[b.dataset.ui]); b.setAttribute("aria-pressed", String(!!UI[b.dataset.ui])); });
+  if (save && !COMPACT) try { localStorage.setItem("twin.ui", JSON.stringify(UI)); } catch {}
+}
+function setAllUi(on) { for (const k of UI_KEYS) UI[k] = on; renderUi(); if (on) showTips(); }
+function toggleAllUi() {
+  if (UI_KEYS.some(k => UI[k])) { uiBefore = { ...UI }; setAllUi(false); }
+  else { Object.assign(UI, uiBefore && UI_KEYS.some(k => uiBefore[k]) ? uiBefore : Object.fromEntries(UI_KEYS.map(k => [k, true]))); renderUi(); showTips(); }
+}
+// the tips say how to move, then get out of the way: gone after a few seconds or the first drag
+let tipsTimer = 0;
+function showTips() { const h = $("#hint"); h.classList.remove("gone"); clearTimeout(tipsTimer); tipsTimer = setTimeout(() => h.classList.add("gone"), 9000); }
+$("#view3d").addEventListener("pointerdown", () => $("#hint").classList.add("gone"));
+document.querySelectorAll(".sw[data-ui]").forEach(b => b.onclick = () => { UI[b.dataset.ui] = !UI[b.dataset.ui]; renderUi(); if (b.dataset.ui === "tips" && UI.tips) showTips(); });
+$("#uiNone").onclick = () => setAllUi(false);
+$("#uiAll").onclick = () => setAllUi(true);
+const uiPop = (on) => { $("#uiPop").classList.toggle("on", on); $("#uiMenu").setAttribute("aria-expanded", String(on)); };
+$("#uiMenu").onclick = () => uiPop(!$("#uiPop").classList.contains("on"));
+document.addEventListener("pointerdown", ev => { if (!ev.target.closest(".uimenu")) uiPop(false); });
+renderUi(false); showTips();
 document.addEventListener("keydown", ev => {
   if (ev.target.tagName === "INPUT" || ev.target.tagName === "SELECT") { if (ev.key === "Escape") ev.target.blur(); return; }
   if (ev.key === "/") { ev.preventDefault(); $("#q").focus(); }
+  if ((ev.key === "h" || ev.key === "H") && !ev.metaKey && !ev.ctrlKey && !ev.altKey) toggleAllUi();
+  if (ev.key === "Escape" && $("#uiPop").classList.contains("on")) { uiPop(false); return; }
   if (ev.key === "Escape") S.sel ? select(null) : S.floor ? selectFloor(null) : clearFilters();
   if (ev.key === "[" || ev.key === "]") {
     const top = FLOORS.length - 1, i = S.floor ? FLOOR_IDX[S.floor] : ev.key === "]" ? -1 : top + 1, n = Math.max(0, Math.min(top, i + (ev.key === "]" ? 1 : -1)));

@@ -72,35 +72,46 @@ def capture(store: Store, km: KnowledgeModel, project: str, answers: dict[str, s
                 out["proposals"].append(pid)
         for s in _sentences(answers.get("classes", "")):
             m = CLASS.match(s)
-            cls = _point_class(km, m.group(2)) if m else None
-            if not m or not cls:
-                out["unread"].append({"answer": s, "why": "no point class of the knowledge model named" if m
-                                      else "not in the shape “… points are <class>”"})
+            if not m:
+                out["unread"].append({"answer": s, "why": "not in the shape “… points are <class>”"})
                 continue
-            words = [w for w in name_words(m.group(1)) if w not in ("the", "points", "point")]
-            if not words:
-                out["unread"].append({"answer": s, "why": "no name words to recognise the points by"})
-                continue
-            pattern = "(?i)^" + "".join(f"(?=.*{curator._w(w)})" for w in words)
-            rx = re.compile(pattern)
-            match = [pid for pid, p in graph.items() if rx.search(p["name"])]
-            contra = [p for p in match if graph[p]["human"] and graph[p]["class"] != cls]
-            if contra:
-                out["unread"].append({"answer": s, "why": f"contradicts {len(contra)} decisions people made"})
-                continue
-            change = [p for p in match if graph[p]["class"] != cls]
-            pid = curator.record(
-                store, project, "class_hints", {"pattern": pattern, "class": cls},
-                f"Points whose name has {' and '.join(f'“{w}”' for w in words)} are {cls}",
-                f"{person} said so in an interview: “{s}”. It would change {len(change)} points here now.",
-                [{"node": "", "name": s, "before": None, "after": cls, "by": person, "source": "interview",
-                  "at": iid}],
-                {"knowledge_model": "ok", "would_change": len(change),
-                 "examples": [graph[p]["name"] for p in change[:curator.EXAMPLES]], "phrased_by": "rules"},
-                extra={"interview": iid})
-            if pid:
+            pid, why = propose_class(store, km, project, m.group(1), m.group(2), person, "interview", iid, graph, s)
+            if why:
+                out["unread"].append({"answer": s, "why": why})
+            elif pid:
                 out["proposals"].append(pid)
     return out
+
+
+def propose_class(store: Store, km: KnowledgeModel, project: str, words_text: str, cls_text: str, person: str,
+                  source: str, ref: str, graph: dict | None = None, said: str = "") -> tuple[str | None, str | None]:
+    """“Points named <words> are <class>” as a proposed class hint (curator.record): (proposal id, None), or (None,
+    why it was not read). `source`: interview or document. Call inside `with store.conn:`."""
+    cls = _point_class(km, cls_text)
+    if not cls:
+        return None, "no point class of the knowledge model named"
+    words = [w for w in name_words(words_text) if w not in ("the", "points", "point")]
+    if not words:
+        return None, "no name words to recognise the points by"
+    graph = curator._graph(store, project) if graph is None else graph
+    pattern = "(?i)^" + "".join(f"(?=.*{curator._w(w)})" for w in words)
+    rx = re.compile(pattern)
+    match = [pid for pid, p in graph.items() if rx.search(p["name"])]
+    contra = [p for p in match if graph[p]["human"] and graph[p]["class"] != cls]
+    if contra:
+        return None, f"contradicts {len(contra)} decisions people made"
+    change = [p for p in match if graph[p]["class"] != cls]
+    said = said or f"{words_text} is {cls}"
+    how = "said so in an interview" if source == "interview" else "gave a document that says so"
+    pid = curator.record(
+        store, project, "class_hints", {"pattern": pattern, "class": cls},
+        f"Points whose name has {' and '.join(f'“{w}”' for w in words)} are {cls}",
+        f"{person} {how}: “{said}”. It would change {len(change)} points here now.",
+        [{"node": "", "name": said, "before": None, "after": cls, "by": person, "source": source, "at": ref}],
+        {"knowledge_model": "ok", "would_change": len(change),
+         "examples": [graph[p]["name"] for p in change[:curator.EXAMPLES]], "phrased_by": "rules"},
+        extra={source: ref})
+    return pid, None
 
 
 def propose_abbreviation(store: Store, km: KnowledgeModel, project: str, s: str, person: str, source: str, ref: str,

@@ -291,12 +291,11 @@ def test_the_api_refuses_what_is_not_an_image(client):
 
 # the agent ---------------------------------------------------------------------------------------------------------
 
-def test_the_agent_can_open_add_and_answer_by_voice():
-    assert "sketches" in actions.PAGES
-    names = {t["name"] for t in actions.PROPOSE_TOOLS}
-    assert "propose_from_sketch" in names
-    cov = {k: v for k, v in actions.COVERAGE.items() if k.startswith("sketches:")}
-    assert {v[0] for v in cov.values()} == {"navigate", "propose_from_sketch"}
+def test_the_sketches_page_and_its_agent_tool_are_gone():
+    """The Sketches section was removed (2 Dec 2026): no page to open, no tool that sends people to it."""
+    assert "sketches" not in actions.PAGES
+    assert "propose_from_sketch" not in {t["name"] for t in actions.PROPOSE_TOOLS}
+    assert not [k for k in actions.COVERAGE if k.startswith("sketches:")]
 
 
 def test_the_agent_asks_the_question_then_proposes(s, km):

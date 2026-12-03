@@ -59,7 +59,7 @@ Rules come before models. People decide what a model only proposes.
   - the 3D and plant views;
   - the Niagara output;
   - change impact;
-  - sketches as input;
+  - sketches as input (the Sketches page was removed on 2 Dec; `sketch/` and `api/sketches.py` stay, unused);
   - the Outputs hub;
   - the accuracy push to at least 85%;
   - React + FastAPI on GCP.
@@ -162,6 +162,11 @@ The items are in rough order of value. None is started.
 | 1 Dec | Voice: one male voice, "Charon", in `en-US`, set on the server and in the browser. |
 | 2 Dec | Login: Firebase email + password replaces IAP, built, and switched on the same day (`PM_AUTH=firebase`, `docs/deploy_gcp.md` "Firebase login"). Only exact `@honeywell.com` / `@buildings.honeywell.com`; invites only, no sign-up, no Google sign-in. No email ever, from the app or Firebase: the admin copies a set-password link (about an hour, renewable with New password link) and sends it by hand. One admin (claim + address, decided on the server), no promote-to-admin. Own tenant `projectmodel` and own Firestore database `projectmodel`, so the project's other Firebase apps are untouched. Our own signed cookie, because the Python Admin SDK can't make session cookies for tenant users. |
 | 2 Dec | Overview: the Architecture and Roadmap pages are removed from both apps (pages, API, agent's page list). `roadmap.py` stays as data for the project progress. The digital twin's floors (left) and detail (right) fold to their own side from tabs on the 3D view's edges, remembered per browser. |
+| 2 Dec | Digital twin controls: the toolbar, legend, time bar, weather and tips are quiet glass that brightens on hover, and each can be hidden from one Display menu (or all at once with `H`), remembered per browser. Weather is a square widget (place, temperature, sky, day and time), corners still 4px as the design language says. Season, live weather and high quality moved into the Display menu. |
+| 2 Dec | Plant view uses the Equipment layout: the plants are a searchable list on the left, the 3D view on the right, instead of tabs across the top. |
+| 2 Dec | The Sketches page is removed (nav, route, the agent's page list and its `propose_from_sketch` tool). The backend (`sketch/`, `api/sketches.py`, the `sketch_read` accuracy job) stays, unused, so it can come back. |
+| 2 Dec | Tribal knowledge is captured three ways on one page: drop a document, hold a live voice interview (Gemini Live with the `tribal_interview` prompt: it listens, asks one short question at a time, has no tools), or answer the written questions. A dropped file and an interview transcript are kept as documents (category Tribal knowledge) and read by `knowledge_extract`; nothing is filed until a person ticks it. A ticked note goes on the unit it names in the graph (else on the building); a naming rule becomes a proposal. The app writes one Markdown file per project, `Tribal knowledge - <building>.md`, from the notes and rules, and rewrites it when they change (`tribal_capture.py`). Audio is never kept. |
+| 2 Dec | Documents lists everything given while the building was built. A building started from an example shows the whole example set: files the setup read are marked as the example's, the ones not read yet are listed read-only (origin `example`). Files the app writes (origin `generated`) are read-only too. |
 | 1 Dec | Slash commands: with nothing selected a command asks (buttons, no model call) rather than run on the whole building. `/help` and `/review` answer by rules; the others gather by rules and the model explains. Any signed-in person may propose and approve an edit; approved edits live in the database. |
 
 ## 6. Lessons learned

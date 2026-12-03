@@ -131,7 +131,7 @@ Voice follows the same rules as the rest of the agent: it asks which one when a 
 
 If you ask for something else instead of answering, the change that was waiting is cancelled, as if you had closed a confirm dialog. Nothing was saved.
 
-Three things still need your hands: choosing a file from your computer (say "use the example's floor plans" for an example building instead), drawing freehand on a sketch (say the units and links instead), and dragging the dock's edge (say "make the agent panel wider").
+Two things still need your hands: choosing a file from your computer (say "use the example's floor plans" for an example building instead), and dragging the dock's edge (say "make the agent panel wider").
 
 How it works:
 

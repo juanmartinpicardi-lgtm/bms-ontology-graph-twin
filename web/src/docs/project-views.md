@@ -18,12 +18,12 @@ A page that can't work on this building (no sequences read yet, for example) is 
 
 | Page | What it shows | Use it to |
 |---|---|---|
-| **Digital twin** | The building in 3D, floor by floor, with its units and rooms. | Get your bearings; click a unit or a room to select it for the agent. |
+| **Digital twin** | The building in 3D, floor by floor, with its units and rooms. | Get your bearings; click a unit or a room to select it for the agent. The **Display** menu shows or hides the toolbar, legend, time bar, weather and tips (`kbd:H` hides or shows them all). |
 | **Location** | Where the building is on a map, its address and who confirmed it. | Check or correct the site. |
 | **Tree** | Every piece of equipment with its parts and points, and the provenance of each node. | Find a unit or point and see where each fact came from. `kbd:/` searches. |
 | **Graph 3D** | The knowledge graph itself, in 3D. | See how things connect; click a node to select it. |
 | **Equipment** | One unit at a time in 3D, its points pinned to where they sit. | Look at a unit closely. `kbd:↑` `kbd:↓` (or `kbd:J` `kbd:K`) step through the units. |
-| **Plant view** | The water plant and the air side it serves, every point pinned. | Follow chilled and hot water from the machines to the air handlers. |
+| **Plant view** | The water plant and the air side it serves, every point pinned. Pick a plant from the list on the left. | Follow chilled and hot water from the machines to the air handlers. |
 
 ## Review
 
@@ -53,10 +53,9 @@ A page that can't work on this building (no sequences read yet, for example) is 
 
 | Page | What it shows | Use it to |
 |---|---|---|
-| **Documents** | Every document of the project, by category, as a grid or a list. | Preview, replace or delete a document, or ask what one is. |
-| **Sketches** | A hand sketch, single line or riser, read as units and links. | Add what is only on a sketch. Nothing enters the graph until a person confirms it, here or in Review. |
+| **Documents** | Every document of the project, by category, as a grid or a list: what was given in the guided setup, what was added later, the whole example set when the building started from an example, and the files the app writes. | Preview, replace or delete a document you added, or ask what one is. Example, source and app-written files are read-only. |
 | **Notes** | Tribal knowledge on the building, its units and points. | Write down what isn't in any document. |
-| **Tribal knowledge** | Notes, rules and an interview for this building. | Capture conventions that change how names are read. |
+| **Tribal knowledge** | What people know that no document says: drop a document, hold a live voice interview, or answer in writing. The app keeps one Markdown document of it all with the building's documents. | Tick the notes and naming rules a model proposes; notes go on the unit they name, rules wait for approval. |
 | **Memory** | What applies here, and what this project taught. | See which shared rules shaped this building. See [Shared knowledge](/docs/shared-knowledge). |
 
 ## Moving around

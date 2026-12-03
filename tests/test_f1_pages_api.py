@@ -39,6 +39,8 @@ def env(tmp_path_factory):
     mp.setenv("PM_KNOWLEDGE_DIR", str(tmp / "knowledge"))
     mp.setenv("PM_DEV_USER", ME)
     mp.setattr(library, "LIBRARY", tmp / "library")
+    from projectmodel import library as doclib  # the projects' documents: this module's own folder
+    mp.setattr(doclib, "LIBRARY", tmp / "documents")
     mp.setattr(state, "INTAKE_DIR", tmp / "intake")
     mp.setattr(state.Intake.__init__, "__defaults__", (tmp / "intake",))
     mp.delenv("PM_BUCKET", raising=False)
@@ -293,3 +295,106 @@ def test_twin_is_realistic_with_its_place_and_weather(client, monkeypatch):
     client.get(f"{API}/weather")
     assert len(sent) == 2  # forecast and archive once each: the second visit is cached
     weather._cache.clear()
+
+
+# Tribal knowledge capture: a dropped document, a voice interview, the document (tribal_capture.py) -------------------
+
+READ = {"notes": [{"target_label": "AHU-2", "topic": "history", "body": "The supply fan motor was replaced in 2022.",
+                   "quote": "AHU-2 supply fan motor replaced 2022"},
+                  {"target_label": "the building", "topic": "operations", "body": "Night setback starts at 19:00.",
+                   "quote": "setback from 7pm"}],
+        "terms": [{"phrase": "Occupied status", "class": "Occupancy_Command", "quote": "OccSts is the command"}],
+        "tags": [{"prefix": "crac", "class": "Computer_Room_Air_Conditioning", "family": "ahu", "quote": "CRAC units"}],
+        "model": "opus", "cost_usd": 0.01}
+
+
+def test_a_dropped_document_is_kept_read_and_filed_only_when_ticked(client, monkeypatch):
+    from projectmodel import file_ai, library as doclib
+    monkeypatch.setattr(file_ai, "propose_knowledge", lambda *a, **k: dict(READ))
+    before = len(client.get(f"{API}/tribal").json()["notes"])
+    r = client.post(f"{API}/tribal/file", files={"file": ("handover notes.txt", b"AHU-2 supply fan motor replaced 2022")})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["problem"] is None and len(d["notes"]) == 2 and d["source"] == "document" and d["ref"] == "handover notes.txt"
+    # kept with the documents, in its own category; nothing filed yet
+    docs = client.get(f"{API}/documents").json()["documents"]
+    kept = next(x for x in docs if x["name"] == "handover notes.txt")
+    assert kept["category"] == "Tribal knowledge" and kept["origin"] == "library"
+    assert len(client.get(f"{API}/tribal").json()["notes"]) == before
+    # the person ticks: notes on the unit they name, the term as a proposal or a note, the tag as a naming note
+    items = ([{"kind": "note", "row": n} for n in READ["notes"]] + [{"kind": "term", "row": READ["terms"][0]}]
+             + [{"kind": "tag", "row": READ["tags"][0]}])
+    f = client.post(f"{API}/tribal/proposals", json={"file": "handover notes.txt", "person": "Sam, facilities lead",
+                                                     "source": "document", "ref": "handover notes.txt", "items": items})
+    assert f.status_code == 200, f.text
+    assert f.json()["notes"] >= 3 and f.json()["episode"]
+    t = client.get(f"{API}/tribal").json()
+    fan = next(n for n in t["notes"] if "replaced in 2022" in n["body"])
+    assert fan["target_kind"] == "node" and fan["target_label"].endswith("AHU-2") and fan["source"] == "document"
+    assert fan["author"] == "Sam, facilities lead" and "“AHU-2 supply fan motor replaced 2022”" in fan["body"]
+    assert any(n["target_kind"] == "project" and "Night setback" in n["body"] for n in t["notes"])
+    assert any("CRAC is a Computer_Room_Air_Conditioning" in n["body"] for n in t["notes"])
+    assert [c["name"] for c in t["captured"]] == ["handover notes.txt"]
+    # the document: written from the notes, listed with the documents, read-only, and it follows the notes
+    doc = t["document"]
+    assert doc and doc["name"] == "Tribal knowledge - Alpha.md"
+    md = client.get(f"{API}/tribal/document.md").text
+    assert md.startswith("# Tribal knowledge: Alpha") and "## By unit" in md and "replaced in 2022" in md
+    assert "handover notes.txt" in md and "Sam, facilities lead" in md
+    listed = next(x for x in client.get(f"{API}/documents").json()["documents"] if x["id"] == doc["id"])
+    assert listed["origin"] == "generated" and listed["category"] == "Tribal knowledge" and not listed["editable"]
+    assert client.delete(f"{API}/documents", params={"id": doc["id"]}).status_code == 422
+    assert doclib.find(P, doc["id"]).path.read_text() == md
+    # nothing readable, or no model: the file is kept and the answer says why
+    monkeypatch.setattr(file_ai, "propose_knowledge", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("AI is off")))
+    r = client.post(f"{API}/tribal/file", files={"file": ("email.txt", b"hello")}).json()
+    assert "could not be read by a model" in r["problem"] and r["notes"] == []
+    assert client.post(f"{API}/tribal/file", files={"file": ("empty.txt", b"")}).status_code == 422
+
+
+def test_a_voice_interview_is_kept_as_a_document_and_read(client, monkeypatch):
+    from projectmodel import file_ai
+    seen = {}
+
+    def fake(content, name, *a, **k):
+        seen["text"], seen["name"] = content.text, name
+        return {"notes": [READ["notes"][1]], "terms": [], "tags": [], "model": "opus", "cost_usd": 0.0}
+    monkeypatch.setattr(file_ai, "propose_knowledge", fake)
+    turns = [{"heard": "", "said": "Thanks for your time. Who are you, and what do you do here?"},
+             {"heard": "I'm Sam, I run facilities. We set back at seven.", "said": "Seven in the evening, every day?"}]
+    r = client.post(f"{API}/tribal/interview/voice", json={"person": "Sam", "turns": turns})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["source"] == "interview" and d["ref"].startswith("i-") and d["person"] == "Sam" and len(d["notes"]) == 1
+    assert d["file"].startswith("Interview - Sam - ") and d["file"].endswith(".md") and seen["name"] == d["file"]
+    assert "**Sam:** I'm Sam, I run facilities." in seen["text"] and "**Interviewer:** Seven in the evening" in seen["text"]
+    assert "the audio is not kept" in seen["text"]
+    cap = client.get(f"{API}/tribal").json()["captured"]
+    assert any(c["name"] == d["file"] and c["interview"] for c in cap)
+    f = client.post(f"{API}/tribal/proposals", json={"file": d["file"], "person": "Sam", "source": "interview",
+                                                     "ref": d["ref"], "items": [{"kind": "note", "row": d["notes"][0]}]})
+    assert f.json()["notes"] == 1
+    note = next(n for n in client.get(f"{API}/tribal").json()["notes"] if n["source_ref"] == d["ref"])
+    assert note["source"] == "interview" and note["author"] == "Sam"
+    assert client.post(f"{API}/tribal/interview/voice", json={"person": "Sam", "turns": [{"said": "Hello?"}]}).status_code == 422
+    assert client.post(f"{API}/tribal/interview/voice", json={"person": " ", "turns": turns}).status_code == 422
+
+
+def test_the_interviewer_live_session_listens_and_has_no_tools(client):
+    from projectmodel.ai.config import AIConfig
+    from projectmodel.ai import Router
+    app = client.app
+    app.state.agent_router = Router(AIConfig(project="test-project"), providers={})
+    app.state.live_token = lambda cfg: {"token": "tok-123", "expires_at": 2e9, "kind": "test"}
+    try:
+        r = client.get(f"{API}/tribal/live")
+        assert r.status_code == 200, r.text
+        d = r.json()
+    finally:
+        del app.state.agent_router, app.state.live_token
+    assert d["token"] == "tok-123" and d["tools"] == [] and d["voice"] == "Charon" and d["prompt"].startswith("tribal_interview")
+    assert d["endpoints"][0]["url"].startswith("wss://")
+    sys = d["system"]
+    assert "The building is Alpha" in sys and "One short question at a time" in sys and "$" not in sys
+    assert "Night setback" in sys           # what is already written down goes in, so it asks for what is missing
+    assert "AHU" in sys                     # and the units by their names in the graph

@@ -10,7 +10,7 @@ const CODE: Record<string, () => Promise<unknown>> = {
   review: () => import("./Review"), changes: () => import("./Changes"), points: () => import("./PointSchedule"),
   sequences: () => import("./Sequences"), graphics: () => import("./Graphics"), data: () => import("./DataTables"),
   outputs: () => import("./Outputs"), niagara: () => import("./Niagara"), cost: () => import("./CostTab"),
-  documents: () => import("./Documents"), sketches: () => import("./Sketches"), notes: () => import("./Notes"),
+  documents: () => import("./Documents"), notes: () => import("./Notes"),
   "project-tribal": () => import("./ProjectTribal"), memory: () => import("../../memory/ProjectMemory"),
 };
 

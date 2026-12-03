@@ -76,7 +76,7 @@ Yes, on **Shared knowledge › Memory › Commands**. Press **Edit**, change it,
 
 ### Can I do everything by voice?
 
-Nearly. Voice reaches every button, tab, field and table a click reaches, runs the commands, and answers questions. Three things need your hands: choosing a file from your computer, drawing freehand on a sketch, and dragging the agent panel's edge (say "make the agent panel wider" instead). See [Voice](/docs/agent#voice).
+Nearly. Voice reaches every button, tab, field and table a click reaches, runs the commands, and answers questions. Two things need your hands: choosing a file from your computer, and dragging the agent panel's edge (say "make the agent panel wider" instead). See [Voice](/docs/agent#voice).
 
 ### Does voice record me?
 

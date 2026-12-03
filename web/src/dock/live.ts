@@ -108,6 +108,12 @@ export class LiveSession {
   private speechEnd = 0;   // the end of speech this turn's latency counts from
   private closed = false;
   testMode = false;        // the harness feeds audio or text instead of the microphone
+  /** Where the session's token, instructions and tools come from. Default: the agent's (/api/agent/live). Another
+   *  voice (the tribal knowledge interviewer, api/tribal.py) sets its own before start(). */
+  configPath: string | null = null;
+  private configUrl() {
+    return this.configPath ?? `/api/agent/live${this.project ? `?project=${encodeURIComponent(this.project)}` : ""}`;
+  }
 
   constructor(mode: LiveMode, project: string | null, context: () => unknown, h: LiveHandlers, screenNote?: () => unknown) {
     this.mode = mode;
@@ -136,7 +142,7 @@ export class LiveSession {
   async start(opts: { mic?: boolean } = {}) {
     this.h.state("connecting");
     this.started = performance.now();
-    this.cfg = await get<Config>(`/api/agent/live${this.project ? `?project=${encodeURIComponent(this.project)}` : ""}`);
+    this.cfg = await get<Config>(this.configUrl());
     let lastErr = "";
     for (const ep of this.cfg.endpoints) {
       try {
@@ -168,7 +174,7 @@ export class LiveSession {
             voiceConfig: { prebuiltVoiceConfig: { voiceName: this.cfg!.voice ?? "Charon" } },
             ...(this.cfg!.language ? { languageCode: this.cfg!.language } : {}) } },
           systemInstruction: { parts: [{ text: `${this.cfg!.system}\n\n# Context now\n${JSON.stringify(this.context())}` }] },
-          tools: [{ functionDeclarations: this.cfg!.tools }],
+          ...(this.cfg!.tools?.length ? { tools: [{ functionDeclarations: this.cfg!.tools }] } : {}),
           inputAudioTranscription: {},
           outputAudioTranscription: {},
           realtimeInputConfig: vad,
@@ -321,7 +327,7 @@ export class LiveSession {
     this.resuming = true;
     const old = this.ws;
     try {
-      this.cfg = { ...this.cfg!, ...(await get<Config>(`/api/agent/live${this.project ? `?project=${encodeURIComponent(this.project)}` : ""}`)) };
+      this.cfg = { ...this.cfg!, ...(await get<Config>(this.configUrl())) };
       this.ws = null;
       await this.connect(this.ep ?? this.cfg.endpoints[0]);
       this.reconnects++;
@@ -477,6 +483,13 @@ export class LiveSession {
     this.speechEnd = this.lastVoice;
     this.turnNow.heard = text;
     this.h.heard(text);
+    this.sendJson({ realtimeInput: { text } });
+  }
+
+  /** A cue to the model that is not the person speaking (the interviewer's "begin"): it answers, nothing is shown
+   *  as heard. */
+  cue(text: string) {
+    if (this.closed || !this.ws) return;
     this.sendJson({ realtimeInput: { text } });
   }
 

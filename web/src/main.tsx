@@ -37,7 +37,6 @@ const CostTab = page(() => import("./pages/project/CostTab"), "CostTab");
 const Documents = page(() => import("./pages/project/Documents"), "Documents");
 const Plant = page(() => import("./pages/project/Plant"), "Plant");
 const Outputs = page(() => import("./pages/project/Outputs"), "Outputs");
-const Sketches = page(() => import("./pages/project/Sketches"), "Sketches");
 const Niagara = page(() => import("./pages/project/Niagara"), "Niagara");
 const Graphics = page(() => import("./pages/project/Graphics"), "Graphics");
 const Sequences = page(() => import("./pages/project/Sequences"), "Sequences");
@@ -121,7 +120,6 @@ const router = createBrowserRouter([
           { path: "documents", element: <Documents /> },
           { path: "cost", element: <CostTab /> },
           { path: "outputs", element: <Outputs /> },
-          { path: "sketches", element: <Sketches /> },
           { path: "niagara", element: <Niagara /> },
           { path: "location", element: <Location /> },
           { path: "graphics", element: <Graphics /> },

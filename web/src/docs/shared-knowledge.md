@@ -21,7 +21,7 @@ The knowledge model itself lives in the repository (`knowledge_model/`) and is c
 
 Tribal knowledge is what engineers, operators and contractors know that no document says.
 
-- **Per building**: the project's **Notes** and **Tribal knowledge** pages. Notes travel with the graph as context; conventions and rules change how names are read. The Tribal knowledge page also has an interview form.
+- **Per building**: the project's **Notes** and **Tribal knowledge** pages. Notes travel with the graph as context; conventions and rules change how names are read. On the Tribal knowledge page you add it three ways: drop a document, hold a live voice interview (the interviewer mostly listens and asks one short question at a time; the audio is not kept), or answer the questions in writing. A model proposes notes and naming rules from what was given, each with the words it comes from, and nothing is filed until you tick it. The app keeps it all in one Markdown document, listed on the building's Documents page.
 - **Shared**: **Shared knowledge › Tribal knowledge** holds conventions proposed from review fixes. When the same fix is made on many points, it becomes a proposal with its evidence and a dry run. Press **Approve** or **Reject**; a rejection is remembered, so it isn't proposed again. **Look for patterns** scans every project's review fixes now.
 
 ## Equipment library

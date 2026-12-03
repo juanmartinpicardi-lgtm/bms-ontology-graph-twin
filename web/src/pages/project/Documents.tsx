@@ -1,5 +1,7 @@
-// A project's documents by category: what the guided setup read, what people added, and the raw sources.
-// Drop files anywhere on the page to add them. Raw sources are read-only. As in Streamlit (views/documentation.py):
+// A project's documents by category: what the guided setup read, the rest of the example set a building was started
+// from, what people added, the tribal knowledge (interviews, dropped notes, the document the app writes from them),
+// and the raw sources. Drop files anywhere on the page to add them. Raw sources, example documents not read yet and
+// documents the app writes are read-only. As in Streamlit (views/documentation.py):
 // tiles with a preview of each document or a list, category chips, look through a document beside the list, replace
 // it with a new version (a setup file's step is read again), and "What is this document?" (a model reads it once).
 import { useMemo, useRef, useState } from "react";
@@ -12,9 +14,11 @@ import { useProjectId } from "./ProjectLayout";
 import { useSource } from "../../viewers/Source";
 import { Page } from "../../shell/PageLayout";
 
-type Doc = { id: string; name: string; category: string; size: number; added: number; origin: "setup" | "library" | "source"; step: string | null; note: string; ext: string; kind: string; editable: boolean };
+type Doc = { id: string; name: string; category: string; size: number; added: number; origin: "setup" | "library" | "source" | "example" | "generated"; step: string | null; note: string; ext: string; kind: string; editable: boolean };
 type Docs = { documents: Doc[]; categories: string[]; summary: { count: number; bytes: number; by_category: Record<string, number> } };
-const ORIGIN: Record<string, string> = { setup: "Guided setup", library: "Added here", source: "Source" };
+const ORIGIN: Record<string, string> = { setup: "Guided setup", library: "Added here", source: "Source", example: "Example set, not read yet", generated: "Written by the app" };
+const LOCKED: Record<string, string> = { source: "A raw source: read-only", example: "An example project's document: add it in the guided setup to have it read",
+  generated: "Written by the app and rebuilt when the notes change: edit the notes" };
 type Digest = { title: string; summary: string; equipment: string[]; useful_for: string[]; category: string; model: string; cost_usd: number };
 
 export function Documents() {
@@ -81,12 +85,12 @@ export function Documents() {
                       )}
                       <a className="btn icon ghost sm" href={`${base}/file?id=${enc(d.id)}`} target="_blank" rel="noreferrer" title="Open" aria-label={`Open ${d.name}`}><ExternalLink size={14} /></a>
                       <a className="btn icon ghost sm" href={`${base}/file?id=${enc(d.id)}&download=true`} title="Download" aria-label={`Download ${d.name}`}><Download size={14} /></a>
-                      {d.origin !== "source" && (
+                      {d.editable && (
                         <button className="btn icon ghost sm" aria-label={`Replace ${d.name} with a new version`} title={d.origin === "setup" ? "Replace with a new version: its setup step is read again" : "Replace with a new version"} disabled={replace.isPending}
                           onClick={() => { swapFor.current = d; swapInput.current?.click(); }}><RefreshCw size={14} /></button>
                       )}
-                      {d.origin === "source" ? (
-                        <span className="btn icon ghost sm" title="A raw source: read-only" aria-label="A raw source: read-only"><Lock size={14} className="faint" /></span>
+                      {!d.editable ? (
+                        <span className="btn icon ghost sm" title={LOCKED[d.origin] ?? "Read-only"} aria-label={LOCKED[d.origin] ?? "Read-only"}><Lock size={14} className="faint" /></span>
                       ) : (
                         <button className="btn icon ghost sm" aria-label={`Remove ${d.name}`} title={d.origin === "setup" ? "Remove: its setup step is read again without it" : "Remove"} disabled={remove.isPending}
                           onClick={() => confirm(`Remove ${d.name}?${d.origin === "setup" ? " The setup step that read it is read again without it." : ""}`) && remove.mutate(d)}>
