@@ -22,7 +22,7 @@ A page that can't work on this building (no sequences read yet, for example) is 
 | **Location** | Where the building is on a map, its address and who confirmed it. | Check or correct the site. |
 | **Tree** | Every piece of equipment with its parts and points, and the provenance of each node. | Find a unit or point and see where each fact came from. `kbd:/` searches. |
 | **Graph 3D** | The knowledge graph itself, in 3D. | See how things connect; click a node to select it. |
-| **Equipment** | One unit at a time in 3D, its points pinned to where they sit. | Look at a unit closely. `kbd:↑` `kbd:↓` (or `kbd:J` `kbd:K`) step through the units. |
+| **Equipment** | One unit at a time in 3D, its points pinned to where they sit. The strip along the bottom opens one part at a time (fan, coil, damper…) with the points on it. | Look at a unit closely. `kbd:↑` `kbd:↓` (or `kbd:J` `kbd:K`) step through the units. |
 | **Plant view** | The water plant and the air side it serves, every point pinned. Pick a plant from the list on the left. | Follow chilled and hot water from the machines to the air handlers. |
 
 ## Review

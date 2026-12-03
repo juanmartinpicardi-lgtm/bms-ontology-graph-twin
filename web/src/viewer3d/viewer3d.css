@@ -102,6 +102,8 @@
   position: absolute; top: 52px; left: 10px; width: 300px; max-height: calc(100% - 52px - var(--modes-top, 96px) - 12px);
   padding: 12px 12px 10px; display: flex; flex-direction: column; animation: fade 160ms;
 }
+/* on a project's unit the system-test box sits bottom left: the part panel stops above it */
+.v3d:has(.v3d-scen) .v3d-part { max-height: calc(100% - 52px - 216px); }
 .v3d-part-list { overflow: auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
 @media (max-width: 760px) {
   .v3d-part { width: auto; right: 10px; max-height: 40%; }

@@ -68,7 +68,7 @@ Rules come before models. People decide what a model only proposes.
     entries and controllers that folds to the left, with filters by brand, type, protocol and status; on the right
     the unit's 3D drawing from its own point list, its points, and its documents in the same slots for every item.
     The 3D viewer opens one part at a time from a strip along the bottom (viewer commands `points`, `values`,
-    `focus` with `pad`). 80 manufacturer links were filed by search, link only (`scripts/library_links.py`);
+    `focus` with `pad`), in the library and on a project's Equipment page. 80 manufacturer links were filed by search, link only (`scripts/library_links.py`);
   - 3 Dec 2026: a new mark (the letter G as a path ending on a node) with a wide wordmark; the
     welcome page as a two-act story the person drives (`overview/pitch.py`); a project's header on one row with the
     scores in one chip, and the twin's filters floating on the 3D view. Prototypes of the logo and the welcome page
@@ -145,8 +145,7 @@ The items are in rough order of value. None is started.
    - a **Logic** tab: the typical control logic of the unit as a wiresheet;
    - a **Fixes** tab: alarms and fault finding, read from the service and troubleshooting documents;
    - documents for the 16 models with none (five have no model named yet; for the rest the manufacturer's site
-     had nothing for that model), and wiring diagrams, which almost no entry has;
-   - the part strip on a project's Equipment page (`partNav` on `Viewer3D`), not only in the library.
+     had nothing for that model), and wiring diagrams, which almost no entry has.
 5. **Known gaps** (`testing-guide.md` §4):
    - W6 plans: room outlines, scanned sheets, zones, and schedules with an unknown layout.
    - W8: the rules find no sequence headings on the real dev sets.
