@@ -32,10 +32,25 @@ DOC_RULES = [
                        r"|bacnet|modbus"),
     ("controls_manual", r"controls? (manual|guide)|operation manual|controller"),
     ("iom_manual", r"installation,? operation|installation and operation|\bIOM\b|installation manual"),
+    ("troubleshooting_guide", r"troubleshooting (guide|manual)|fault finding|alarm (codes?|guide)"),
     ("wiring_diagram", r"wiring diagram"),
     ("service_schedule", r"maintenance schedule|service schedule"),
     ("submittal", r"submittal"),
     ("data_sheet", r"data ?sheet|product data|specification sheet|catalog"),
+]
+# A document known by its title alone (a controller's data sheet, a link a person attaches): the kind of document
+# first, since "controller" is in every controller document's title.
+TITLE_RULES = [
+    ("bacnet_pics", r"protocol implementation conformance|\bPICS\b"),
+    ("modbus_map", r"modbus (register|memory) map|register map"),
+    ("wiring_diagram", r"wiring (diagram|guide)|field wiring"),
+    ("troubleshooting_guide", r"troubleshoot|fault (finding|codes?)|alarm (codes?|guide)|diagnostic"),
+    ("service_schedule", r"(maintenance|service) (schedule|manual|instructions)"),
+    ("submittal", r"submittal"),
+    ("data_sheet", r"data ?sheet|product data|spec(ification)? sheet|catalog|brochure|technical data"),
+    ("iom_manual", r"installation|\bIOM\b|operating instructions|owner'?s manual|user'?s? (manual|guide)|mounting"),
+    ("protocol_guide", r"protocol|communication|integration|network|bacnet|modbus"),
+    ("controls_manual", r"controls? (manual|guide)|operation|configuration|programming|application|controller"),
 ]
 BACNET_OBJ = re.compile(r"\b(AI|AV|AO|BI|BV|BO|MSV|MSI|MSO|MV)\s?:?\s?\d{1,4}\b")
 MODBUS_REG = re.compile(r"\b[34]\d{4}\b|\b(holding|input) registers?\b", re.I)
@@ -122,6 +137,11 @@ def pdf_pages(path: Path) -> list[str]:
 def doc_type(title: str, first_page: str) -> str:
     text = f"{title}\n{first_page[:1500]}"
     return next((t for t, rx in DOC_RULES if re.search(rx, text, re.I)), "other")
+
+
+def title_type(title: str) -> str:
+    """A document's type from its title alone (no first page to read)."""
+    return next((t for t, rx in TITLE_RULES if re.search(rx, title, re.I)), "other")
 
 
 def doc_title(first_page: str, fallback: str) -> str:

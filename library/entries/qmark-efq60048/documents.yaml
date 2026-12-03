@@ -1,1 +1,8 @@
-documents: []
+documents:
+- id: a1
+  type: submittal
+  title: EFQ Series high output commercial fan-forced wall heater submittal sheet
+  url: https://www.marleymep.com/wp-content/uploads/Submittal_EFQ-Wallheat-Q_2025-03_v1-Fillable.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

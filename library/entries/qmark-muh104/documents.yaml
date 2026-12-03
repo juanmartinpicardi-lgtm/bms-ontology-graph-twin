@@ -1,1 +1,8 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: MUH Series unit heater installation and maintenance instructions
+  url: https://www.marleymep.com/wp-content/uploads/5200-11106-009_0.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: Gemini installation, operation and maintenance
+  url: https://www.lorencook.com/PDFs/IOMs/Gemini_IOM.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: data_sheet
+  title: Gemini product guide
+  url: https://www.lorencook.com/PDFs/Catalogs/Gemini%20Product%20Guide.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

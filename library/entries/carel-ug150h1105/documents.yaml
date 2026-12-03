@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: gaSteam UG gas-fired humidifier user manual (+0300122EN)
+  url: https://www.carel.com/documents/10191/0/+0300122EN/b5f100a2-099e-475f-a2d6-26bd03b55518?version=1.0
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: data_sheet
+  title: gaSteam brochure (+3000067EN)
+  url: https://www.carel.com/documents/10191/0/+3000067EN/2e837fe8-8e63-428a-a6c0-fc60dac19075?version=1.3
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

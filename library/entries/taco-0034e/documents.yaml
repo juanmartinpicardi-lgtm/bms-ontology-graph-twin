@@ -1,1 +1,22 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: 0034e circulator installation, operation and maintenance (102-543)
+  url: https://www.tacocomfort.com/documents/FileLibrary/0034e_IOM_102-543.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: data_sheet
+  title: 0034e circulator catalog (100-144)
+  url: https://www.tacocomfort.com/documents/FileLibrary/0034e_Catalog_100-144.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a3
+  type: submittal
+  title: 0034e ECM high-efficiency circulator submittal (101-192)
+  url: https://www.tacocomfort.com/documents/FileLibrary/0034e-ECM-High-Efficiency-Circulator_Submittal_101-192.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

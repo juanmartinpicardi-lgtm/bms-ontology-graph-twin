@@ -107,6 +107,31 @@ class Fetcher:
             raise OSError(f"{url}: HTTP {status}")
         return ctype, body
 
+    def probe(self, url: str) -> tuple[int, str]:
+        """(HTTP status, content type) of a URL we may fetch, without keeping its body: a HEAD request, or a GET of
+        its first byte where the site refuses HEAD. For checking that a link found by a search opens."""
+        self.check(url)
+        host = urllib.parse.urlsplit(url).hostname or ""
+        wait = self._last.get(host, 0) + self.delay_s - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        self._last[host] = time.monotonic()
+        return self._head(url)
+
+    @staticmethod
+    def _head(url: str) -> tuple[int, str]:
+        url = urllib.parse.quote(url, safe=":/?&=%#+@,;~()!$*'")
+        for method, extra in (("HEAD", {}), ("GET", {"Range": "bytes=0-0"})):
+            req = urllib.request.Request(url, method=method,
+                                         headers={"User-Agent": USER_AGENT, "Accept": "*/*", **extra})
+            try:
+                with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:  # noqa: S310 (http(s) only, checked above)
+                    return r.status, r.headers.get("Content-Type", "")
+            except urllib.error.HTTPError as e:
+                if method == "GET" or e.code not in (403, 405, 501):
+                    return e.code, ""
+        return 0, ""
+
     def download(self, url: str, entry: str) -> Fetched:
         """Fetch a document into data/library/oem/<entry>/, or reuse the copy already there."""
         name = _file_name(url)

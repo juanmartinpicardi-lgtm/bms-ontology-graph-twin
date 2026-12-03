@@ -1,8 +1,14 @@
 """The equipment library in the React app (F1): what we know about each make and model, the representative stand-ins,
 and the controller profiles (equipment_library/api.py does the work; this only carries it).
 
-    GET  /api/library                          every entry (a row each) and the counts the page shows on top
-    GET  /api/library/entries/{id}             one entry: its head, documents (with pages), protocols and point list
+    GET  /api/library                          every entry and every controller (a row each), the filters with their
+                                               counts, and the counts the page shows on top
+    GET  /api/library/entries/{id}             one entry: its head, documents (with pages, and sorted into the
+                                               slots every item has), protocols, point list, and whether it is drawn
+    GET  /api/library/entries/{id}/view        the entry's 3D drawing (the equipment viewer page, data inlined)
+    POST /api/library/entries/{id}/documents   {type, title, url, note?}: a person attaches a document link
+    GET  /api/library/controllers/{id}         one controller: inputs and outputs with their pages, its documents
+    POST /api/library/controllers/{id}/documents   the same, for a controller
     POST /api/library/entries/{id}/review      {decision: approved|rejected, why?}: a person approves or rejects a
                                                proposed entry. The signed-in person is who decides (method human);
                                                the library is checked again before the change is kept, and the
@@ -14,12 +20,14 @@ A machine proposes an entry; nothing here approves one on its own.
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
 from .. import memory_hooks
 from ..db.store import Store
 from ..equipment_library import api as lib
-from ..equipment_library.catalog import LIBRARY_DIR, LibraryError
+from ..equipment_library import workspace
+from ..equipment_library.catalog import LIBRARY_DIR, LibraryError, load_entry
 from .auth import User, current_user
 from .deps import knowledge_model, store
 
@@ -33,8 +41,15 @@ class Review(BaseModel):
     why: str = ""
 
 
+class NewDocument(BaseModel):
+    type: str
+    title: str
+    url: str
+    note: str = ""
+
+
 def _entries() -> list[dict]:
-    return lib.entries(LIBRARY, km=knowledge_model())
+    return workspace.rows(LIBRARY, km=knowledge_model())["entries"]
 
 
 def _known(entry_id: str) -> str:
@@ -45,17 +60,72 @@ def _known(entry_id: str) -> str:
 
 @router.get("")
 def entries() -> dict:
-    rows = _entries()
-    return {"entries": rows, "counts": {
-        "models": sum(r["kind"] == "model" for r in rows),
-        "with_point_list": sum(bool(r["point_list"]) for r in rows),
-        "waiting": sum(r["status"] == "proposed" for r in rows),
-        "stand_ins_waiting": sum(r["kind"] == "representative" and r["status"] == "proposed" for r in rows)}}
+    both = workspace.rows(LIBRARY, km=knowledge_model())
+    rows, ctl = both["entries"], both["controllers"]
+    items = rows + ctl
+    return {"entries": rows, "controllers": ctl, "facets": workspace.facets(items),
+            "slots": [{"key": s["key"], "label": s["label"]} for s in workspace.DOC_SLOTS],
+            "doc_types": [{"value": t, "label": workspace.TYPE_LABELS[t], "slot": workspace.SLOT_OF[t]}
+                          for t in workspace.DOC_TYPES],
+            "counts": {
+                "models": sum(r["kind"] == "model" for r in rows),
+                "with_point_list": sum(bool(r["point_list"]) for r in rows),
+                "waiting": sum(r["status"] == "proposed" for r in rows),
+                "stand_ins_waiting": sum(r["kind"] == "representative" and r["status"] == "proposed" for r in rows),
+                "controllers": len(ctl), "with_documents": sum(r["documents"] > 0 for r in items),
+                "documents": sum(r["documents"] for r in items), "drawn": sum(r["graphic"] for r in rows)}}
+
+
+def _detail(entry_id: str) -> dict:
+    d = lib.entry(entry_id, LIBRARY)
+    e = load_entry(LIBRARY / "entries" / entry_id)
+    d["entry"]["type_label"] = workspace.family_label(e.family)
+    d["documents"] = [workspace._doc(x) for x in d["documents"]]
+    d["slots"] = workspace.slots(d["documents"], e.kind)
+    d["graphic"] = workspace.graphic_summary(e, knowledge_model())
+    return d
 
 
 @router.get("/entries/{entry_id}")
 def entry(entry_id: str) -> dict:
-    return lib.entry(_known(entry_id), LIBRARY)
+    return _detail(_known(entry_id))
+
+
+@router.get("/entries/{entry_id}/view", response_class=HTMLResponse)
+def view(entry_id: str, theme: str = "dark") -> HTMLResponse:
+    """The entry's 3D drawing: the equipment viewer page (app/equipment3d.html, as a project's units use it) with
+    the entry's payload inlined. The React app puts it in a frame and drives it over postMessage."""
+    import time
+
+    from ..equipment_view import render_html
+    e = load_entry(LIBRARY / "entries" / _known(entry_id))
+    try:
+        payload = workspace.graphic_payload(e, knowledge_model())
+    except ValueError as err:
+        raise HTTPException(404, str(err)) from err
+    payload["sim"] = {"scenario": "normal", "started": time.time()}
+    return HTMLResponse(render_html(payload, theme if theme in ("light", "dark") else None),
+                        headers={"Cache-Control": "no-store"})
+
+
+def _attached(s: Store, user: User, what: str, target: str, d: dict, file: str) -> dict:
+    res = memory_hooks.action(
+        s, "review", user.email, f"Attached a document to {what} {target}: {d['title']}",
+        action="library_document_attached",
+        detail={"target": target, "document": d["id"], "type": d["type"], "url": d["url"], "method": "human",
+                "file": file})
+    return {"episode": res["episode"], "asks": res["asks"]}
+
+
+@router.post("/entries/{entry_id}/documents")
+def attach(entry_id: str, b: NewDocument, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
+    _known(entry_id)
+    try:
+        d = workspace.attach(entry_id, b.type, b.title, b.url, user.email, b.note, LIBRARY, km=knowledge_model())
+    except (ValueError, LibraryError) as e:
+        raise HTTPException(422, str(e)) from e
+    return {**_detail(entry_id), **_attached(s, user, "library entry", entry_id, d,
+                                             f"library/entries/{entry_id}/documents.yaml")}
 
 
 @router.post("/entries/{entry_id}/review")
@@ -81,3 +151,25 @@ def review(entry_id: str, r: Review, s: Store = Depends(store), user: User = Dep
 @router.get("/controllers")
 def controllers() -> dict:
     return {"controllers": lib.controllers(km=knowledge_model())}
+
+
+@router.get("/controllers/{controller_id}")
+def controller(controller_id: str) -> dict:
+    try:
+        return workspace.controller(controller_id, LIBRARY, km=knowledge_model())
+    except KeyError as e:
+        raise HTTPException(404, f"No controller {controller_id}") from e
+
+
+@router.post("/controllers/{controller_id}/documents")
+def attach_to_controller(controller_id: str, b: NewDocument, s: Store = Depends(store),
+                         user: User = Depends(current_user)) -> dict:
+    try:
+        d = workspace.attach_to_controller(controller_id, b.type, b.title, b.url, user.email, b.note, LIBRARY,
+                                           km=knowledge_model())
+    except KeyError as e:
+        raise HTTPException(404, f"No controller {controller_id}") from e
+    except (ValueError, LibraryError) as e:
+        raise HTTPException(422, str(e)) from e
+    return {**workspace.controller(controller_id, LIBRARY, km=knowledge_model()),
+            **_attached(s, user, "controller", controller_id, d, f"library/{workspace.ATTACHED}")}

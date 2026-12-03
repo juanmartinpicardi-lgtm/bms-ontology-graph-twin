@@ -36,7 +36,7 @@ which returns the same receipt.
 | `xray` | `on`: true, false or omitted to toggle | See-through shells; parts with points stay solid |
 | `cutaway` | `on`: true, false or omitted to toggle | Takes the casing fronts (covers) off to show the inside; the normal view keeps them closed |
 | `section` | `on`; `axis`: x, y, z (or across, height, depth); `at` 0–1; `flip` | Cuts the model with a plane |
-| `focus` | `point` (id or label) or `part`/`parts` (equipment page) or `unit` (plant page, with `isolate`) ; nothing clears | Flies to it; a point's card opens |
+| `focus` | `point` (id or label) or `part`/`parts` (equipment page; `pad` 0–3 leaves room round the part, `isolate: false` keeps the rest solid) or `unit` (plant page, with `isolate`) ; nothing clears | Flies to it; a point's card opens. A part is shown on its own: the rest is ghosted and only the pins of its points stay |
 | `select` | `point` (id or label), or `unit` on the plant page | Opens the details panel without moving more than needed |
 | `highlight` | `point`/`points`, `part`/`parts` (equipment), `unit`/`units` (plant); `clear: true` | Glows the parts and flags the pins |
 | `camera` | `position` [x,y,z], `target` [x,y,z], `fov`, `animate` | Free camera |
@@ -52,6 +52,8 @@ to 1.5x, 4x MSAA and shadows; **low** 1x and FXAA. **auto** starts at high, step
 back when a lower level does not raise the frame rate (the browser caps it, not the GPU). The shell sends
 `{pm: "inset", top, bottom}` (px its bars cover) so camera presets frame the model between them.
 | `parts` | — | The named parts and the source point ids on each (plant: per unit, plus the plant's own parts). Read only, used by the engineering check's traceability items |
+| `points` | — | The unit's points with the part each sits on (`{id, label, cls, part, role}`). Read only, equipment page |
+| `values` | `points` (ids or labels), or nothing for all | Each point's value now (`{text, state}`), simulated or from the loaded run. Read only, equipment page: the shell's part panel reads it |
 | `state` | — | The view state, nothing changes |
 | `list` | — | The commands this viewer knows |
 | `undo` | — | Puts the view back as it was before the last command (50 steps) |

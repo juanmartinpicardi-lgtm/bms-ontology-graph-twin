@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: CRS air and sediment separator installation, operation and maintenance
+  url: https://www.xylem.com/siteassets/brand/bell-amp-gossett/resources/manual/0121-01_1.0_en-us_2021-01_iom.crs.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: spec_sheet
+  title: CRS air and sediment separator specifications
+  url: https://www.xylem.com/siteassets/brand/bell-amp-gossett/resources/specification/crs-air-sediment-separator-specifications-crs-spec21-r3-4-2021-web.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

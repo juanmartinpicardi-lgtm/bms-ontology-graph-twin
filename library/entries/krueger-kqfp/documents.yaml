@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: Fan powered terminal units installation, operation and maintenance
+  url: https://www.krueger-hvac.com/file/10237/Fan_Powered_TU_IOM.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: data_sheet
+  title: KQFP mini catalog
+  url: https://www.krueger-hvac.com/file/4037/kqfp_minicatalog.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

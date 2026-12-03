@@ -1,0 +1,193 @@
+# Documents people attached to controller profiles (knowledge_model/controllers/), by controller id.
+controllers:
+  honeywell-n-adv-134:
+  - id: a1
+    type: iom_manual
+    title: Advanced Controller mounting instructions (31-00553-01)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/user-manuals/hbt-bms-advancedcontroller-31-00553-01-mountinginstructions.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  honeywell-io-16uio:
+  - id: a1
+    type: iom_manual
+    title: I/O modules, expansion modules and wiring adapter installation instructions (31-00589-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: iom_manual
+    title: I/O modules and wiring adapter mounting instructions (31-00555-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  honeywell-io-16ui:
+  - id: a1
+    type: iom_manual
+    title: I/O modules, expansion modules and wiring adapter installation instructions (31-00589-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: iom_manual
+    title: I/O modules and wiring adapter mounting instructions (31-00555-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  honeywell-io-16di:
+  - id: a1
+    type: iom_manual
+    title: I/O modules, expansion modules and wiring adapter installation instructions (31-00589-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: iom_manual
+    title: I/O modules and wiring adapter mounting instructions (31-00555-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  honeywell-io-8dor:
+  - id: a1
+    type: iom_manual
+    title: I/O modules, expansion modules and wiring adapter installation instructions (31-00589-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: iom_manual
+    title: I/O modules and wiring adapter mounting instructions (31-00555-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  honeywell-io-8uio:
+  - id: a1
+    type: iom_manual
+    title: I/O modules, expansion modules and wiring adapter installation instructions (31-00589-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: iom_manual
+    title: I/O modules and wiring adapter mounting instructions (31-00555-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  honeywell-io-4uio:
+  - id: a1
+    type: iom_manual
+    title: I/O modules, expansion modules and wiring adapter installation instructions (31-00589-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: iom_manual
+    title: I/O modules and wiring adapter mounting instructions (31-00555-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  honeywell-io-8ao:
+  - id: a1
+    type: iom_manual
+    title: I/O modules, expansion modules and wiring adapter installation instructions (31-00589-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: iom_manual
+    title: I/O modules and wiring adapter mounting instructions (31-00555-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  honeywell-io-8di:
+  - id: a1
+    type: iom_manual
+    title: I/O modules, expansion modules and wiring adapter installation instructions (31-00589-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: iom_manual
+    title: I/O modules and wiring adapter mounting instructions (31-00555-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  honeywell-io-4dor:
+  - id: a1
+    type: iom_manual
+    title: I/O modules, expansion modules and wiring adapter installation instructions (31-00589-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: iom_manual
+    title: I/O modules and wiring adapter mounting instructions (31-00555-04)
+    url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  jci-vma1930:
+  - id: a1
+    type: wiring_diagram
+    title: 'VMA1930 VAV controller installation guide: terminals and bus ports (24-10143-853, rev E)'
+    url: https://docs.johnsoncontrols.com/bas/r/Metasys/en-US/VMA1930-VAV-Controller-Installation-Guide/E/12.0/Wiring/VMA-terminals-and-bus-ports
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  tridium-io-r-16:
+  - id: a1
+    type: other
+    title: JACE controller IO-R frequently asked questions (2023-0024)
+    url: https://www.tridium.com/content/dam/tridium/en/documents/document-lists/jace/2023-0024-JACE-IOR-FAQs.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  tridium-io-r-34:
+  - id: a1
+    type: other
+    title: JACE controller IO-R frequently asked questions (2023-0024)
+    url: https://www.tridium.com/content/dam/tridium/en/documents/document-lists/jace/2023-0024-JACE-IOR-FAQs.pdf
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  jci-fac2611:
+  - id: a1
+    type: iom_manual
+    title: FAC2611-0U Advanced Application Field Equipment Controller installation guide (24-10143-01620)
+    url: https://docs.johnsoncontrols.com/bas/api/khub/documents/WC3M6pmhLvn8uA1Orbsrzw/content
+    method: llm
+    added_by: web search (2026-12-03)
+    note: Written for the -0U variant of this controller; check the terminals match.
+  jci-fac3611:
+  - id: a1
+    type: iom_manual
+    title: FAC3611 Advanced Application Controller installation guide (rev G)
+    url: https://docs.johnsoncontrols.com/bas/r/Metasys/en-US/FAC3611-Advanced-Application-Controller-Installation-Guide/G/Application
+    method: llm
+    added_by: web search (2026-12-03)
+    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  jci-iom4711:
+  - id: a1
+    type: iom_manual
+    title: IOM4711 Input/Output Module installation instructions (MS-IOM4711-0U)
+    url: https://docs.johnsoncontrols.com/bas/api/khub/documents/eMp3Sl_dFgkB93Nd88k0dw/content
+    method: llm
+    added_by: web search (2026-12-03)
+    note: Written for the -0U variant of this module; check the terminals match.

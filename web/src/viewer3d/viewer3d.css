@@ -81,3 +81,28 @@
 @media (max-width: 760px) {
   .v3d-drawer { left: 10px; width: auto; top: auto; height: 55%; }
 }
+
+/* Part navigation (Viewer3D partNav): the unit's parts as a strip along the bottom, the mode bar above it; an opened
+   part's points in a panel on the left */
+.v3d-parts {
+  position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; gap: 2px; padding: 3px; overflow-x: auto;
+  scrollbar-width: thin;
+}
+.v3d-parts button {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--text-2); font: inherit; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap; flex: none;
+}
+.v3d-parts button i { font-style: normal; font-family: var(--mono); font-size: var(--fs-xs); color: var(--faint); }
+.v3d-parts button .n { font-size: var(--fs-xs); color: var(--mute); }
+.v3d-parts button:hover { background: var(--surface-3); color: var(--text); }
+.v3d-parts button.on { background: var(--accent-soft); color: var(--accent); }
+.v3d-parts button.on i, .v3d-parts button.on .n { color: var(--accent); }
+.v3d-nav .v3d-modes { bottom: 54px; }
+.v3d-part {
+  position: absolute; top: 52px; left: 10px; width: 300px; max-height: calc(100% - 52px - var(--modes-top, 96px) - 12px);
+  padding: 12px 12px 10px; display: flex; flex-direction: column; animation: fade 160ms;
+}
+.v3d-part-list { overflow: auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+@media (max-width: 760px) {
+  .v3d-part { width: auto; right: 10px; max-height: 40%; }
+}

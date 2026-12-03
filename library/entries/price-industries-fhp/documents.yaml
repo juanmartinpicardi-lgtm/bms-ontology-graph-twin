@@ -1,1 +1,8 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: Horizontal high performance fan coils FHP manual
+  url: https://www.priceindustries.com/content/uploads/assets/literature/manuals/section%20a/fhp-horizontal-high-performance-fan-coil-manual.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

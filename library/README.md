@@ -10,14 +10,15 @@ What we know about each make and model of equipment, kept in git and reused by e
 | `families.yaml` | Our equipment families: their class in the knowledge model, their template, the schedule words and spec sections that name them |
 | `references.yaml` | Standards and open models (ASHRAE G36, Std 135, G13, G0, G1.1, Std 223P, Brick, Haystack, LBNL's G36 models). For paid documents we keep only the reference and our own notes |
 | `entries/<id>/` | One entry per model (or per family, for a representative) |
+| `controller_documents.yaml` | Document links attached to controller profiles, by controller id (the profiles in `knowledge_model/controllers/` stay as written) |
 | `seed-report.md` | The latest seed run's numbers on the dev sets |
 
 Each entry has four files:
 
 - `entry.yaml`: manufacturer, model family, model codes (with `*` as a wildcard), class, template, protocols, status, who proposed it and who approved it, the projects it was seen in.
-- `documents.yaml`: each manufacturer document: type, web address, date fetched, version, licence note, local path and future bucket path.
+- `documents.yaml`: each manufacturer document: type, web address, date fetched, version, licence note, local path and future bucket path. A document kept as a link only has `method` (`human` or `llm`), `added_by` and a `note` instead of a fetch date.
 - `points.yaml`: the point list: BACnet object (`AI:3`) or Modbus register (`HR:40001`), class, units, read or write, and the document and page each row comes from.
-- `variant.yaml`: what the 3D builder needs (empty for now).
+- `variant.yaml`: what the 3D builder needs that the point list does not say (for example `air_cooled: true` for an air-cooled chiller). Empty for most entries.
 
 The PDFs themselves are not in git. They are kept in `data/library/oem/<entry>/`.
 
@@ -32,6 +33,26 @@ Representative entries (`representative-<family>`) are ours. They are built by r
 ## Which model a unit is
 
 `equipment_library/resolve.py` takes the evidence in this order, strongest first: equipment schedule, specification, submittal, BMS export (BACnet vendor id and model name), nameplate photo. The first source that names a make or model decides; the others add agreement and candidates. With no make and no model, the unit gets the representative entry, and the specification's acceptable manufacturers become its candidates. Each choice is a fact with its source, method, confidence and status.
+
+## The library page
+
+*Shared knowledge › Equipment library* lists every entry and every controller profile in one table on the left (it folds away with `[`), with filters by brand, type, protocol, status and what is on hand. The right side is the workspace for the selected item:
+
+- **Graphic**: the 3D drawing of the unit, built from its template and its own point list, with no project behind it. Values are simulated and say so. The strip along the bottom opens one part at a time (fan, coil, damper…) with the points on it. Only the families with a 3D builder are drawn; the others say why not.
+- **Points**: the point list, each row with its document page, and whether the point is placed on the drawing.
+- **Documents**: the same slots for every item, so a gap is visible: point list and protocols, installation and operation manual, wiring diagram, service and troubleshooting (equipment only), data sheet and submittal. An empty slot says "missing" and offers *Attach a link* and *Search the web*.
+- **Details**: codes, protocols, where it was seen, and approve or reject.
+
+Controllers have *Inputs and outputs* and *Documents*.
+
+## Documents: read, or link only
+
+A document is in one of two states, and the page shows which:
+
+- **Read**: the reader fetched it, and point rows cite its pages. These have a fetch date, a page count and a checksum.
+- **Link only**: someone filed the web address and the library has not read it. `method: human` means a person attached it on the page (journaled as `library_document_attached`). `method: llm` means a web search found it: it is a proposal for a person to confirm, and some carry a note saying what to check (for example a manual written for the product family, not the exact model code).
+
+`scripts/library_links.py links.yaml` files a batch of search results. It keeps a link only when the host is a site in `manufacturers.yaml`, robots.txt allows it and it opens. It downloads nothing. On 3 Dec 2026 it filed 80 links: 33 of the 49 model entries and all 23 controllers now have at least one document. The 16 models still without one are the five "model to confirm" entries (no model to search for) and Bell & Gossett D40V, Car-Mon WXS-100, LG KSUXA421A and KUSXB181A, Markel 3420 and the six Phoenix Controls BSVA valves, where a search of the manufacturer's site found nothing for that model.
 
 ## Fetching rules
 

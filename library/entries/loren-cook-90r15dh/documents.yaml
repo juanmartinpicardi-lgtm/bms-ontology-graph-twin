@@ -1,1 +1,8 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: AC / VCR centrifugal roof and wall exhausters installation, operation and maintenance (B51003)
+  url: https://www.lorencook.com/pdfs/ioms/ac_vcr_iom.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: The model code reads like an ACRU upblast roof exhauster; confirm against the schedule before relying on it.
