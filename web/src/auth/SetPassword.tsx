@@ -1,7 +1,7 @@
 // The short set-password link's page: <app>/i/XXXX-XXXX (PM_AUTH=firebase). The admin sends this link by hand after an
 // invite or "New password link"; nothing is ever emailed. The server knows the code for 55 minutes and one use
 // (auth_firebase.make_short_link). The password goes from this page straight to Firebase, never to our server; then
-// the person is signed in and lands in the app.
+// the person is signed in and lands on the Overview (The idea), so the first thing they see says what the app is.
 import { useEffect, useState, type FormEvent } from "react";
 import { Spinner } from "../ui";
 import type { AuthConfig } from "./firebase";
@@ -71,7 +71,7 @@ export function SetPassword({ code }: { code: string }) {
       } catch {
         /* the password is set; the login screen takes it from here */
       }
-      window.location.replace("/");
+      window.location.replace("/idea");  // a new person starts on the Overview, at The idea
     } finally {
       setBusy(false);
     }

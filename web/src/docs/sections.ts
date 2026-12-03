@@ -11,7 +11,7 @@ export type DocSection = {
   keywords?: string;
 };
 
-export const DOC_GROUPS = ["Get started", "Use the app", "The agent", "Knowledge and quality", "Reference"] as const;
+export const DOC_GROUPS = ["Get started", "Use the app", "The agent", "Knowledge and quality", "How it is built", "Reference"] as const;
 export type DocGroup = (typeof DOC_GROUPS)[number];
 
 export const DOC_SECTIONS: DocSection[] = [
@@ -26,6 +26,7 @@ export const DOC_SECTIONS: DocSection[] = [
   { slug: "commands", title: "Commands", group: "The agent", keywords: "slash help troubleshoot explain check review" },
   { slug: "shared-knowledge", title: "Shared knowledge", group: "Knowledge and quality", keywords: "memory skills rules tribal library" },
   { slug: "accuracy-and-cost", title: "Accuracy and cost", group: "Knowledge and quality", keywords: "floor calibration model cost" },
+  { slug: "architecture", title: "Architecture and models", group: "How it is built", keywords: "pipeline stack claude opus gemini vertex cloud run database rules llm" },
   { slug: "shortcuts", title: "Keyboard shortcuts", group: "Reference", keywords: "keys hotkeys" },
   { slug: "glossary", title: "Glossary", group: "Reference", keywords: "words vocabulary terms" },
   { slug: "faq", title: "FAQ", group: "Reference", keywords: "questions help" },

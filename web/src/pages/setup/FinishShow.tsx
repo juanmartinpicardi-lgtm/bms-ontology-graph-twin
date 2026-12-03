@@ -105,7 +105,7 @@ export function FinishShow({ name, plan, stages, live, failed, project, onOpen, 
 
   return createPortal(
     <div className="fin-scrim" role="dialog" aria-modal="true" aria-label={`Making ${name} a project`}>
-      <div className="fin-panel">
+      <div className={`fin-panel ai-edge${ok || failed ? "" : " live"}`}>
         <div className="fin-head">
           <div className="grow">
             <div className="panel-title" style={{ margin: 0 }}>{ok ? "Ready" : failed ? "Stopped" : "Making it a project"}</div>

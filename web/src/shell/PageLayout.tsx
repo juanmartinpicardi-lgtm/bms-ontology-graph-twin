@@ -1,11 +1,11 @@
 // The one page layout every section uses (the user's layout reference, round 2 item 2):
 //
-//   Title  subtitle on the same line ............................................. aside
-//   [ tab | tab | tab ]                                     <- the area's pages as folder tabs
+//   Title  ( page | page | page )  subtitle ...................................... aside   <- one row, as a project's
 //   ( 0 sub | 1 sub | 2 sub )  ...................................... subAside  <- only where the section has them
 //   [ box ][ box ]                                          <- the page's boxes, aligned to the full width
 //
-// `PageFrame` draws the first two rows (the shell draws it for an area, ProjectLayout for a project). `Page` is the
+// `PageFrame` draws the first row for an area, on the same bar a project's header uses (`.proj-bar`, ProjectLayout),
+// so every section starts the same way and the page gets the height (3 Dec 2026). `Page` is the
 // body every route renders: an optional sub-tab row, an optional one-line intro with its actions, then the boxes. A
 // page never centres itself or caps its width; tests/test_page_layout.py checks that every page renders through it.
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
@@ -14,14 +14,12 @@ export function PageFrame({ title, sub, aside, tabs, label }: {
   title: ReactNode; sub?: ReactNode; aside?: ReactNode; tabs: ReactNode; label: string;
 }) {
   return (
-    <div className="area-head pl-frame">
-      <div className="phead pl-title">
-        <h1>{title}</h1>
-        {sub && <span className="meta ellipsis pl-sub">{sub}</span>}
-        <span className="grow" />
-        {aside}
-      </div>
-      <nav className="tabs pl-tabs" aria-label={label}>{tabs}</nav>
+    <div className="area-head pl-frame proj-bar area-bar">
+      <h1 className="area-title">{title}</h1>
+      {tabs && <SubTabs className="proj-tabs" label={label}>{tabs}</SubTabs>}
+      {sub && <span className="area-sub ellipsis" title={typeof sub === "string" ? sub : undefined}>{sub}</span>}
+      <span className="grow" />
+      {aside}
     </div>
   );
 }

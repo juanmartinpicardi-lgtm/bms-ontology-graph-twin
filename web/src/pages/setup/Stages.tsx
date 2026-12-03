@@ -53,7 +53,7 @@ export function StageList({ stages, live, title = "Reading" }: { stages: Stage[]
   const cost = calls.reduce((a, c) => a + (c.cost_usd || 0), 0);
   const models = [...new Set(calls.map((c) => c.model))];
   return (
-    <div className="stages">
+    <div className={`stages${stages.some((s) => s.by !== "rules") ? ` ai-edge${live ? " live" : ""}` : ""}`}>
       <div className="row xs mute" style={{ gap: 8, marginBottom: 6 }}>
         <span className="panel-title" style={{ margin: 0 }}>{title}</span>
         <span className="grow" />

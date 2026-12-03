@@ -102,9 +102,21 @@ All of these are classes in `components.css`. Use them as they are, and don't re
 
 - **Top bar** (`.topbar`). The menu button fills the rail's width. Then come the app's mark (the G path, no tile) and the
   name in 13px capitals set wide. Tools on the right are plain icons in the bar's colours.
-- **Rail** (`.menu`, `.menu-item`). Collapsed, it's the 56px icon rail. Open, it shows names. The open page is
-  `.active`: a grey tile with the blue bar.
-- **Page title** (`.page-head h1`, `.phead h1`). 28px regular, with its description in `--mute`.
+- **Rail** (`.menu`, `.menu-item`). It is always the 56px icon rail. Resting the pointer on it, or on the menu
+  button, slides it out over the page to show the names one after the other; it folds when the pointer leaves and
+  never stays open. The open page is `.active`: a grey tile with the blue bar.
+- **Section header** (`PageFrame`, `.proj-bar.area-bar`). Outside a project every section starts with the same one
+  row a project has: the section's name (16px, 500), its pages as segmented tabs, then its one-line description in
+  `--mute`, which gives way first when the row is narrow. There is no separate title row and no folder tabs.
+- **AI edge** (`.ai-edge`, `.ai-edge.live`, `.ai-edge.clip`). Anything a model does or drives carries one thin
+  outline that the assistant's colours (`--accent`, `--ai-violet`, `--ai-pink`, `--ai-amber`) travel around, slowly:
+  the Agent button, the agent's composer, the agent tours, the reading stages of the build, the voice interview,
+  "What is this document". `.live` (the model is working now) turns faster. It is the one place these colours are
+  used besides the assistant's mark. Don't put it on anything a model doesn't touch.
+- **Voice wave** (`.voice-glow`). While voice is on, soft waves in the same colours rise behind the composer and
+  drift; taller while it speaks, dimmer while it works. Decoration only: the voice bar says the state in words.
+- **Page title** (`.page-head h1`, `.phead h1`). 28px regular, with its description in `--mute` (pages inside a
+  frame, such as the Overview stories).
 - **Folder tabs** (`.tabs`, `.tab`). These are a project's pages. The tabs are grey, and the open one takes the colour
   of the band below it. The band fades into the page.
 - **Project header** (`.proj-bar`, `ProjectLayout.tsx`). Inside a project there is no title row and no folder tabs:

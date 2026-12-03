@@ -567,18 +567,18 @@ pass again, $0.11):
 | Agent dock | button “New conversation” | `dock/Dock.tsx:479` | no | press “New conversation” |
 | Agent dock | button “Hide (⌘J)” | `dock/Dock.tsx:486` | no | press “Hide (⌘J)” |
 | Agent dock | button “(computed label)” | `dock/Dock.tsx:499` | no | press “(computed label)” |
-| Agent dock | field “screen.focus ? Ask about $ , or type / for commands… : build…” | `dock/Dock.tsx:541` | new | fill_form “screen.focus ? Ask about $ , or type / for commands… : build…” |
-| Agent dock | button “Push to talk” | `dock/Dock.tsx:555` | no | press “Push to talk” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:567` | no | press “(computed label)” |
-| Agent dock | button “Stop” | `dock/Dock.tsx:574` | no | press “Stop” |
-| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:576` | no | press “Send (Enter)” |
-| Agent dock | button “End” | `dock/Dock.tsx:586` | no | press “End” |
-| Agent dock | choice “Who answers” | `dock/Dock.tsx:618` | new | fill_form “Who answers” (pick) |
-| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:629` | no | set_view dock_width: “make the agent panel wider” |
-| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:646` | no | press “Earlier conversations” |
-| Agent dock | button “questio” | `dock/Dock.tsx:665` | no | press “questio” |
-| Agent dock | button “Delete” | `dock/Dock.tsx:669` | no | press “Delete” |
-| Agent dock | button “(computed label)” | `dock/Dock.tsx:695` | no | press “(computed label)” |
+| Agent dock | field “screen.focus ? Ask about $ , or type / for commands… : build…” | `dock/Dock.tsx:545` | new | fill_form “screen.focus ? Ask about $ , or type / for commands… : build…” |
+| Agent dock | button “Push to talk” | `dock/Dock.tsx:559` | no | press “Push to talk” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:571` | no | press “(computed label)” |
+| Agent dock | button “Stop” | `dock/Dock.tsx:578` | no | press “Stop” |
+| Agent dock | button “Send (Enter)” | `dock/Dock.tsx:580` | no | press “Send (Enter)” |
+| Agent dock | button “End” | `dock/Dock.tsx:590` | no | press “End” |
+| Agent dock | choice “Who answers” | `dock/Dock.tsx:622` | new | fill_form “Who answers” (pick) |
+| Agent dock | other “set_view dock_width: “make the agent panel wider”” | `dock/Dock.tsx:633` | no | set_view dock_width: “make the agent panel wider” |
+| Agent dock | button “Earlier conversations” | `dock/Dock.tsx:650` | no | press “Earlier conversations” |
+| Agent dock | button “questio” | `dock/Dock.tsx:669` | no | press “questio” |
+| Agent dock | button “Delete” | `dock/Dock.tsx:673` | no | press “Delete” |
+| Agent dock | button “(computed label)” | `dock/Dock.tsx:699` | no | press “(computed label)” |
 | Agent dock | link “Decide them in Review” | `dock/ProposalsPanel.tsx:38` | new | decide_proposal; or press “Decide them in Review” |
 | Agent dock | option “/” | `dock/SlashMenu.tsx:49` | new | fill_form (pick “/”) |
 | App | button “(computed label)” | `main.tsx:76` | partly: only after fill_form typed a field | press “(computed label)” |
@@ -623,19 +623,19 @@ pass again, $0.11):
 | Document and source viewers | button “Sequence” | `viewers/Source.tsx:84` | partly: only after fill_form typed a field | open_source; or press “Sequence” |
 | Document and source viewers | button “also” | `viewers/Source.tsx:86` | partly: only after fill_form typed a field | open_source; or press “also” |
 | Document and source viewers | link “Open” | `viewers/Source.tsx:103` | no | open_source; or press “Open” |
-| Documentation (user guide) | link “Previous” | `docs/DocsPage.tsx:92` | new | press “Previous” |
-| Documentation (user guide) | link “Next” | `docs/DocsPage.tsx:98` | new | press “Next” |
-| Documentation (user guide) | field “Search the docs” | `docs/DocsPage.tsx:132` | new | fill_form “Search the docs” |
-| Documentation (user guide) | button “Clear the search” | `docs/DocsPage.tsx:146` | new | press “Clear the search” |
-| Documentation (user guide) | other “(computed label)” | `docs/DocsPage.tsx:154` | new | press “(computed label)” |
-| Documentation (user guide) | choice “Section” | `docs/DocsPage.tsx:165` | new | fill_form “Section” (pick) |
-| Documentation (user guide) | link “(computed label)” | `docs/DocsPage.tsx:178` | new | press “(computed label)” |
-| Documentation (user guide) | link “(computed label)” | `docs/DocsPage.tsx:201` | new | press “(computed label)” |
-| Documentation (user guide) | link “Link to this heading” | `docs/DocsPage.tsx:259` | new | press “Link to this heading” |
-| Documentation (user guide) | link “(computed label)” | `docs/DocsPage.tsx:279` | new | press “(computed label)” |
-| Documentation (user guide) | link “(computed label)” | `docs/DocsPage.tsx:280` | new | press “(computed label)” |
+| Documentation (user guide) | link “Previous” | `docs/DocsPage.tsx:94` | new | press “Previous” |
+| Documentation (user guide) | link “Next” | `docs/DocsPage.tsx:100` | new | press “Next” |
+| Documentation (user guide) | field “Search the docs” | `docs/DocsPage.tsx:134` | new | fill_form “Search the docs” |
+| Documentation (user guide) | button “Clear the search” | `docs/DocsPage.tsx:148` | new | press “Clear the search” |
+| Documentation (user guide) | other “(computed label)” | `docs/DocsPage.tsx:156` | new | press “(computed label)” |
+| Documentation (user guide) | choice “Section” | `docs/DocsPage.tsx:167` | new | fill_form “Section” (pick) |
+| Documentation (user guide) | link “(computed label)” | `docs/DocsPage.tsx:180` | new | press “(computed label)” |
+| Documentation (user guide) | link “(computed label)” | `docs/DocsPage.tsx:203` | new | press “(computed label)” |
+| Documentation (user guide) | link “Link to this heading” | `docs/DocsPage.tsx:261` | new | press “Link to this heading” |
 | Documentation (user guide) | link “(computed label)” | `docs/DocsPage.tsx:281` | new | press “(computed label)” |
-| Documentation (user guide) | button “Copy to the clipboard” | `docs/DocsPage.tsx:321` | new | press “Copy to the clipboard” |
+| Documentation (user guide) | link “(computed label)” | `docs/DocsPage.tsx:282` | new | press “(computed label)” |
+| Documentation (user guide) | link “(computed label)” | `docs/DocsPage.tsx:283` | new | press “(computed label)” |
+| Documentation (user guide) | button “Copy to the clipboard” | `docs/DocsPage.tsx:324` | new | press “Copy to the clipboard” |
 | Documentation (user guide) | link “Memory › Commands” | `docs/LiveCommands.tsx:44` | new | press “Memory › Commands” |
 | Documents | choice “Category” | `pages/project/Documents.tsx:77` | no | open_document; or fill_form “Category” (pick) |
 | Documents | button “What is this document? A model reads it once: what it is, th…” | `pages/project/Documents.tsx:81` | no | open_document; or press “What is this document? A model reads it once: what it is, th…” |
@@ -927,26 +927,26 @@ pass again, $0.11):
 | Settings | link “User guide” | `pages/Settings.tsx:81` | new | press “User guide” |
 | Settings | link “How it works” | `pages/Settings.tsx:82` | new | press “How it works” |
 | Settings | link “Agent tour” | `pages/Settings.tsx:83` | new | press “Agent tour” |
-| Shell Parts | link “Admin” | `auth/ShellParts.tsx:18` | new | press “Admin” |
-| Shell Parts | button “Sign out” | `auth/ShellParts.tsx:31` | new | press “Sign out” |
+| Shell Parts | link “Admin” | `auth/ShellParts.tsx:19` | new | press “Admin” |
+| Shell Parts | button “Sign out” | `auth/ShellParts.tsx:32` | new | press “Sign out” |
 | Tables (every table page) | row “(computed label)” | `pages/shared/Table.tsx:38` | no | grid; or grid open / select rows |
 | Tables (every table page) | button “(computed label)” | `pages/shared/Table.tsx:64` | partly: only after fill_form typed a field | grid; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:63` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:64` | yes: navigate | navigate; or press “(computed label)” |
 | Top bar and rail | link “(computed label)” | `shell/Shell.tsx:78` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:85` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | button “Theme” | `shell/Shell.tsx:106` | no | navigate; or press “Theme” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:111` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:127` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | link “Settings” | `shell/Shell.tsx:132` | new | navigate; or press “Settings” |
-| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:136` | new | navigate; or press “(computed label)” (toggle) |
-| Top bar and rail | link “User guide” | `shell/Shell.tsx:141` | new | navigate; or press “User guide” |
-| Top bar and rail | link “How it works” | `shell/Shell.tsx:142` | new | navigate; or press “How it works” |
-| Top bar and rail | link “Agent tour” | `shell/Shell.tsx:143` | new | navigate; or press “Agent tour” |
-| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:207` | new | navigate; or press “Skip to the page” |
-| Top bar and rail | button “Menu” | `shell/Shell.tsx:209` | no | navigate; or press “Menu” |
-| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:212` | yes: navigate | navigate; or press “Graph Builder” |
-| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:215` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
-| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:221` | no | navigate; or press “Agent ⌘J” (toggle) |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:84` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | button “Theme” | `shell/Shell.tsx:105` | no | navigate; or press “Theme” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:110` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:126` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | link “Settings” | `shell/Shell.tsx:131` | new | navigate; or press “Settings” |
+| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:135` | new | navigate; or press “(computed label)” (toggle) |
+| Top bar and rail | link “User guide” | `shell/Shell.tsx:140` | new | navigate; or press “User guide” |
+| Top bar and rail | link “How it works” | `shell/Shell.tsx:141` | new | navigate; or press “How it works” |
+| Top bar and rail | link “Agent tour” | `shell/Shell.tsx:142` | new | navigate; or press “Agent tour” |
+| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:213` | new | navigate; or press “Skip to the page” |
+| Top bar and rail | button “Menu” | `shell/Shell.tsx:215` | no | navigate; or press “Menu” |
+| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:219` | yes: navigate | navigate; or press “Graph Builder” |
+| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:222` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
+| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:228` | no | navigate; or press “Agent ⌘J” (toggle) |
 | Top bar: cost | button “(computed label)” | `costs/Cost.tsx:65` | partly: only after fill_form typed a field | press “(computed label)” |
 | Top bar: cost | other “not a control: keeps a click inside the cost popover” | `costs/Cost.tsx:72` | no | not a control (keeps a click inside the cost popover) |
 | Top bar: cost | link “Open the Cost tab: every call, against the other buildings” | `costs/Cost.tsx:73` | no | press “Open the Cost tab: every call, against the other buildings” |

@@ -224,7 +224,7 @@ export function VoiceTour() {
 
   return (
     <div className="vt">
-      <aside className="vt-work card" aria-label="What the agent does">
+      <aside className="vt-work card ai-edge clip" aria-label="What the agent does">
         <div className="panel-title">Worked examples</div>
         <ol className="vt-steps">
           {STEPS.map((s, k) => (

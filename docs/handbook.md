@@ -73,6 +73,11 @@ Rules come before models. People decide what a model only proposes.
     welcome page as a two-act story the person drives (`overview/pitch.py`); a project's header on one row with the
     scores in one chip, and the twin's filters floating on the 3D view. Prototypes of the logo and the welcome page
     are in `prototypes/` (untracked);
+  - 3 Dec 2026, shell polish: every section outside a project starts with the project's one header row (name, pages,
+    one line); the rail's names slide out on hover and never stay open; an invited person lands on Overview › The
+    idea after setting a password; Why, How and Ontology use The idea's left column (title, lead, tabs); the agent's
+    round button is bottom right; the AI edge and the voice wave (`design-language.md`); `>>` on the twin's fold
+    tabs; Documentation › Architecture and models (`web/src/docs/architecture.md`, two drawings);
   - UX rounds that restored the original design in React (PRs #73, #89, #90);
   - voice and agent fixes (PR #91):
     - voice fills forms;
@@ -186,6 +191,7 @@ The items are in rough order of value. None is started.
 | 2 Dec | Documents lists everything given while the building was built. A building started from an example shows the whole example set: files the setup read are marked as the example's, the ones not read yet are listed read-only (origin `example`). Files the app writes (origin `generated`) are read-only too. |
 | 3 Dec | Equipment library documents: every entry and every controller shows the same document slots, and an empty slot says "missing" instead of hiding. A document is either **read** (fetched, pages cited) or **link only**. A link a search found is filed as `method: llm` only when its host is a site in `manufacturers.yaml`, robots.txt allows it and it opens; nothing is downloaded, and a person confirms it. A person's own link is `method: human` and journaled. Controller links live in `library/controller_documents.yaml`, so the profiles stay as written. |
 | 3 Dec | A library entry is drawn without a project: its template's builder, its own point list placed by the same slot rules as a project unit, simulated values marked as such. A point no rule places is listed as "not on the drawing", never pinned to a guessed part. |
+| 3 Dec | The architecture is explained under Documentation (a section of the user guide), not as an Overview page (those were removed on 2 Dec). The rail has no fixed open state and no ⌘\ shortcut. The agent's round button moved from the foot of the rail to the bottom right, where the dock opens, at the user's request (it can sit over a page's corner). |
 | 1 Dec | Slash commands: with nothing selected a command asks (buttons, no model call) rather than run on the whole building. `/help` and `/review` answer by rules; the others gather by rules and the model explains. Any signed-in person may propose and approve an edit; approved edits live in the database. |
 
 ## 6. Lessons learned
