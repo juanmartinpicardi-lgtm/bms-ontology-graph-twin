@@ -1,1 +1,8 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: Series 1510 instruction manual (P81673)
+  url: https://www.xylem.com/siteassets/brand/bell-amp-gossett/resources/manual/series-1510-p81673k.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

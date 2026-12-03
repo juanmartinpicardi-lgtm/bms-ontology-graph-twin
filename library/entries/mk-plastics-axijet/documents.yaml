@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: Axijet high plume exhaust installation, operation and maintenance (Bulletin 77-03, November 2007)
+  url: https://www.mkplastics.com/documents/technical/Axijet_IOM_77-03-NOVEMBER_2007.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: data_sheet
+  title: Axijet laboratory exhaust catalog (77-01, March 2007)
+  url: https://www.mkplastics.com/documents/literature/Axijet-4-Page-Catalog-77-01-March-2007.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

@@ -28,6 +28,19 @@ Tribal knowledge is what engineers, operators and contractors know that no docum
 
 **Shared knowledge › Equipment library** holds what we know about each make and model: its manufacturer's documents, the protocols it speaks, its point list, and the inputs and outputs of controllers and I/O modules (the I/O plan sizes panels with these).
 
+The list on the left holds every model, stand-in and controller. Filter it by brand, type, protocol, status or what is on hand, and fold it away with `[` to give the unit the whole page. `↑` and `↓` step through the list.
+
+The right side is the selected unit:
+
+| Tab | Shows |
+|---|---|
+| Graphic | The unit in 3D, drawn from its own point list. The strip along the bottom opens one part at a time (fan, coil, damper…) with the points on it; explode, x-ray and the view presets work as on a project's unit. Values are simulated. |
+| Points | The point list, each row with the page it comes from, and whether the point is on the drawing. |
+| Documents | The same kinds of document for every unit: point list and protocols, installation and operation manual, wiring diagram, service and troubleshooting, data sheet and submittal. A kind with nothing says **missing**; **Attach a link** files one under your name. |
+| Details | Codes, protocols, the projects it was seen in, and approve or reject. |
+
+A document marked **read** was fetched and its pages are cited by the point list. One marked **link only** opens at the manufacturer's site and has not been read by the library; when a web search found it, it says so and waits for a person to confirm it.
+
 When a person confirms a model swap the library doesn't know, a **proposed** entry appears here for a person to approve or reject. Each decision is saved with the person's name.
 
 ## Memory

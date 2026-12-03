@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: 'Water cooling, heating and high capacity booster coils: installation and maintenance (IM 900)'
+  url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/Water%20Coils%20Daikin%20IM%20900.pdf/
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A manual for the coil family (types HI-F5 and E-F5), not for this model code alone.
+- id: a2
+  type: data_sheet
+  title: Water heating and high capacity booster coils catalog (CAT 412-9)
+  url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/Daikin_CAT_412_9%20WH-HiCap_Booster_Coil_Catalog.pdf/
+  method: llm
+  added_by: web search (2026-12-03)
+  note: The catalog that explains the 5WH and 5B model codes.

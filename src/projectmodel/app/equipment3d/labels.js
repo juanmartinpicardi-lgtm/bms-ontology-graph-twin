@@ -161,7 +161,7 @@ const Labels = (() => {
       for (const p of pins) {
         p.obj.getWorldPosition(wp);
         const cut = viewer.clipped?.(wp) || false;
-        p.obj.visible = shown && !cut;
+        p.obj.visible = shown && !cut && (!onlySet || p.ids.some(i => onlySet.has(i)));
         if (!p.obj.visible) continue;
         v3.copy(wp).project(cam);
         if (v3.z > 1) continue;  // behind the camera (CSS2DRenderer hides it)
@@ -227,6 +227,9 @@ const Labels = (() => {
       return pin;
     }
     function setVisible(on) { shown = !!on; for (const p of pins) p.obj.visible = shown; }
+    // Only these points' pins show (a part opened on its own); null shows every pin again.
+    let onlySet = null;
+    function only(ids) { onlySet = ids ? new Set(ids) : null; for (const p of pins) p.w = 0; }
     // Flag pins (a highlight command): their cards open fully whatever the distance.
     function flag(ids) {
       const set = new Set(ids || []);
@@ -235,7 +238,7 @@ const Labels = (() => {
 
     // values changed: cards may change width, so measure again on the next layout
     const remeasure = () => { for (const p of pins) p.w = 0; };
-    return { pins, layout, select, setVisible, flag, remeasure, missing, pinOf: id => byPoint.get(id), visible: () => shown };
+    return { pins, layout, select, setVisible, only, flag, remeasure, missing, pinOf: id => byPoint.get(id), visible: () => shown };
   }
 
   // Parts that are the unit's body or its connections, not components a point could evidence (the same list as

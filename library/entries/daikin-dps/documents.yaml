@@ -10,3 +10,24 @@ documents:
   local_path: data/library/oem/daikin-dps/ED_15112-20.pdf
   gcs_path: gs://<project-bucket>/library/oem/daikin-dps/ED_15112-20.pdf
   sha256: 192db9a9b7677b2abd4fe66253d7a7d512a0f9dda1aa7f3a2161a114ab1df861
+- id: a1
+  type: controls_manual
+  title: 'Rebel DPS 03-28: unit controller operation and maintenance manual (OM 1141-5)'
+  url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/Rebel%20DPS%2003-28%20-%20OM%201141-5%20(pub%201-11-21).pdf/
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: data_sheet
+  title: Rebel DPS catalog (CAT 256-17)
+  url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/Rebel%20DPS%20-%20CAT%20256-17%20(published%201-25-22).pdf/
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a3
+  type: iom_manual
+  title: Quick start and operations manual (OM 1164-4)
+  url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/OM1164-4.pdf/
+  method: llm
+  added_by: web search (2026-12-03)
+  note: Check it covers this size range before relying on it.

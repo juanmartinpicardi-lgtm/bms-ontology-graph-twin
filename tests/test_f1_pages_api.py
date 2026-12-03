@@ -149,6 +149,66 @@ def test_library_lists_and_opens_entries(client):
     assert client.get("/api/library/controllers").json()["controllers"]
 
 
+def test_library_lists_controllers_filters_and_document_slots(client):
+    d = client.get("/api/library").json()
+    assert d["controllers"] and all(c["kind"] == "controller" for c in d["controllers"])
+    f = d["facets"]
+    assert {"brand", "type", "kind", "status", "protocol"} <= set(f)
+    assert sum(x["count"] for x in f["kind"]) == len(d["entries"]) + len(d["controllers"])
+    assert all(x["label"] for x in f["type"])  # a family or a controller role, in words
+    # every make-and-model entry shows the same slots, the empty ones too, so the page says what is missing
+    e = client.get("/api/library/entries/daikin-dps").json()
+    keys = [s["key"] for s in e["slots"]]
+    assert keys[:5] == ["points", "manual", "wiring", "service", "data"]
+    have = {s["key"]: s["documents"] for s in e["slots"]}
+    assert have["points"] and have["points"][0]["type_label"] == "Protocol guide" and not have["wiring"]
+    # a controller: its inputs and outputs with the page they are read from, and its documents in the same slots
+    c = client.get(f"/api/library/controllers/{d['controllers'][0]['id']}").json()
+    assert c["io"] and c["controller"]["io_source"]["document"] and c["documents"]
+    assert {s["key"] for s in c["slots"]} >= {"points", "manual", "wiring", "data"}
+    assert client.get("/api/library/controllers/nope").status_code == 404
+
+
+def test_library_entry_is_drawn_from_its_template_and_point_list(client):
+    e = client.get("/api/library/entries/daikin-dps").json()
+    g = e["graphic"]
+    assert g["available"] and g["template"] == "rtu" and g["points_on"] > 0
+    assert g["points_on"] + g["points_off"] == len(e["points"])
+    page = client.get("/api/library/entries/daikin-dps/view?theme=dark")
+    assert page.status_code == 200 and "Rebel Packaged Rooftop" in page.text and '"value_source":"simulated"' in page.text
+    # an air-cooled chiller is drawn air-cooled (its variant.yaml), though it has condenser points
+    assert "air_cooled" in client.get("/api/library/entries/daikin-agz-f").json()["graphic"]["options"]
+    # a family with no template has nothing to draw, and says why
+    rows = client.get("/api/library").json()["entries"]
+    plain = next(r["id"] for r in rows if not r["graphic"])
+    assert client.get(f"/api/library/entries/{plain}").json()["graphic"]["why"]
+    assert client.get(f"/api/library/entries/{plain}/view").status_code == 404
+
+
+def test_a_person_attaches_a_document_link(client, env):
+    rows = client.get("/api/library").json()
+    one = next(r["id"] for r in rows["entries"] if r["kind"] == "model" and not r["documents"])
+    doc = {"type": "wiring_diagram", "title": "Field wiring diagram", "url": "https://example.com/wiring.pdf"}
+    assert client.post(f"/api/library/entries/{one}/documents", json={**doc, "type": "poster"}).status_code == 422
+    assert client.post(f"/api/library/entries/{one}/documents", json={**doc, "url": "wiring.pdf"}).status_code == 422
+    r = client.post(f"/api/library/entries/{one}/documents", json=doc)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    got = next(s for s in d["slots"] if s["key"] == "wiring")["documents"][0]
+    assert got["method"] == "human" and got["added_by"].startswith(ME) and not got["read"]
+    assert "wiring.pdf" in (env / "library/entries" / one / "documents.yaml").read_text()
+    ep = next(e for e in journal(client, kind="review") if e["id"] == d["episode"])
+    detail = ep["detail"] if isinstance(ep["detail"], dict) else json.loads(ep["detail"])
+    assert ep["action"] == "library_document_attached" and detail["method"] == "human" and detail["target"] == one
+    assert client.post(f"/api/library/entries/{one}/documents", json=doc).status_code == 422  # once
+    # a controller keeps what people attach beside its profile, which stays as written
+    cid = rows["controllers"][0]["id"]
+    r = client.post(f"/api/library/controllers/{cid}/documents", json={**doc, "title": "Controller wiring"})
+    assert r.status_code == 200, r.text
+    assert next(s for s in r.json()["slots"] if s["key"] == "wiring")["documents"][0]["method"] == "human"
+    assert cid in (env / "library/controller_documents.yaml").read_text()
+
+
 def test_a_person_approves_and_rejects_library_entries(client, env):
     rows = client.get("/api/library").json()["entries"]
     stand_in = next(r["id"] for r in rows if r["kind"] == "representative" and r["status"] == "proposed")

@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: 24SCA4 / 24SCA5 installation instructions
+  url: https://www.shareddocs.com/hvac/docs/1009/Public/06/24SCA4-24SCA5-2SI.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: data_sheet
+  title: 24SCA4 product data
+  url: https://www.shareddocs.com/hvac/docs/1009/Public/00/24SCA4-02PD.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

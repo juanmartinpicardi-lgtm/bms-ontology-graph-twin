@@ -342,11 +342,11 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-533 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 193 more only partly (a button only as the last step of typing a form). By voice now: 524; 7 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+570 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 191 more only partly (a button only as the last step of typing a form). By voice now: 561; 7 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
-| 3D viewer | 18 | 18 | 0 | 0 |
+| 3D viewer | 26 | 20 | 0 | 0 |
 | Accuracy | 3 | 0 | 1 | 0 |
 | Add a building | 8 | 2 | 2 | 0 |
 | Add a building: finish | 4 | 0 | 3 | 0 |
@@ -362,7 +362,7 @@ pass again, $0.11):
 | Documentation (user guide) | 14 | 0 | 0 | 0 |
 | Documents | 20 | 1 | 11 | 2 |
 | Equipment | 8 | 1 | 3 | 0 |
-| Equipment library | 7 | 2 | 2 | 0 |
+| Equipment library | 36 | 0 | 0 | 0 |
 | Graph3D | 1 | 1 | 0 | 0 |
 | Graphics | 9 | 0 | 7 | 0 |
 | Knowledge model | 7 | 2 | 0 | 0 |
@@ -397,24 +397,32 @@ pass again, $0.11):
 
 | Page | Action (role “name”) | Click path (source) | Voice before | Voice after |
 |---|---|---|---|---|
-| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:142` | yes: set_view | set_view / simulate; or press “(computed label)” |
-| 3D viewer | choice “Quality” | `viewer3d/Viewer3D.tsx:151` | yes: set_view | set_view / simulate; or fill_form “Quality” (pick) |
-| 3D viewer | toggle “(computed label)” | `viewer3d/Viewer3D.tsx:168` | yes: set_view | set_view / simulate; or press “(computed label)” (toggle) |
-| 3D viewer | field “Explode” | `viewer3d/Viewer3D.tsx:198` | yes: set_view | set_view / simulate; or fill_form “Explode” |
-| 3D viewer | choice “Section axis” | `viewer3d/Viewer3D.tsx:215` | yes: set_view | set_view / simulate; or fill_form “Section axis” (pick) |
-| 3D viewer | field “Section position” | `viewer3d/Viewer3D.tsx:218` | yes: set_view | set_view / simulate; or fill_form “Section position” |
-| 3D viewer | button “Flip” | `viewer3d/Viewer3D.tsx:220` | yes: set_view | set_view / simulate; or press “Flip” |
-| 3D viewer | choice “Playback speed” | `viewer3d/Viewer3D.tsx:227` | yes: set_view | set_view / simulate; or fill_form “Playback speed” (pick) |
-| 3D viewer | button “Undo the last view change” | `viewer3d/Viewer3D.tsx:231` | yes: set_view | set_view / simulate; or press “Undo the last view change” |
-| 3D viewer | button “System test” | `viewer3d/Viewer3D.tsx:269` | yes: set_view | set_view / simulate; or press “System test” |
-| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:277` | yes: set_view | set_view / simulate; or press “(computed label)” |
-| 3D viewer | button “Stop the system test” | `viewer3d/Viewer3D.tsx:295` | yes: set_view | set_view / simulate; or press “Stop the system test” |
-| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:298` | yes: set_view | set_view / simulate; or press “(computed label)” |
-| 3D viewer | field “Scenario time” | `viewer3d/Viewer3D.tsx:300` | yes: set_view | set_view / simulate; or fill_form “Scenario time” |
-| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:306` | yes: set_view | set_view / simulate; or press “(computed label)” |
-| 3D viewer | button “Close” | `viewer3d/Viewer3D.tsx:335` | yes: set_view | set_view / simulate; or press “Close” |
-| 3D viewer | button “In the tree” | `viewer3d/Viewer3D.tsx:369` | yes: set_view | set_view / simulate; or press “In the tree” |
-| 3D viewer | button “Ask” | `viewer3d/Viewer3D.tsx:371` | yes: set_view | set_view / simulate; or press “Ask” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:145` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | choice “Quality” | `viewer3d/Viewer3D.tsx:154` | yes: set_view | set_view / simulate; or fill_form “Quality” (pick) |
+| 3D viewer | button “Previous part” | `viewer3d/Viewer3D.tsx:240` | new | set_view / simulate; or press “Previous part” |
+| 3D viewer | button “Next part” | `viewer3d/Viewer3D.tsx:241` | new | set_view / simulate; or press “Next part” |
+| 3D viewer | button “Back to the whole unit” | `viewer3d/Viewer3D.tsx:242` | new | set_view / simulate; or press “Back to the whole unit” |
+| 3D viewer | button “All of it” | `viewer3d/Viewer3D.tsx:246` | new | set_view / simulate; or press “All of it” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:248` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:258` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | tab “00 Whole unit” | `viewer3d/Viewer3D.tsx:272` | new | set_view / simulate; or press “00 Whole unit” |
+| 3D viewer | tab “(computed label)” | `viewer3d/Viewer3D.tsx:274` | new | set_view / simulate; or press “(computed label)” |
+| 3D viewer | toggle “(computed label)” | `viewer3d/Viewer3D.tsx:285` | yes: set_view | set_view / simulate; or press “(computed label)” (toggle) |
+| 3D viewer | field “Explode” | `viewer3d/Viewer3D.tsx:315` | yes: set_view | set_view / simulate; or fill_form “Explode” |
+| 3D viewer | choice “Section axis” | `viewer3d/Viewer3D.tsx:332` | yes: set_view | set_view / simulate; or fill_form “Section axis” (pick) |
+| 3D viewer | field “Section position” | `viewer3d/Viewer3D.tsx:335` | yes: set_view | set_view / simulate; or fill_form “Section position” |
+| 3D viewer | button “Flip” | `viewer3d/Viewer3D.tsx:337` | yes: set_view | set_view / simulate; or press “Flip” |
+| 3D viewer | choice “Playback speed” | `viewer3d/Viewer3D.tsx:344` | yes: set_view | set_view / simulate; or fill_form “Playback speed” (pick) |
+| 3D viewer | button “Undo the last view change” | `viewer3d/Viewer3D.tsx:348` | yes: set_view | set_view / simulate; or press “Undo the last view change” |
+| 3D viewer | button “System test” | `viewer3d/Viewer3D.tsx:386` | yes: set_view | set_view / simulate; or press “System test” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:394` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | button “Stop the system test” | `viewer3d/Viewer3D.tsx:412` | yes: set_view | set_view / simulate; or press “Stop the system test” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:415` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | field “Scenario time” | `viewer3d/Viewer3D.tsx:417` | yes: set_view | set_view / simulate; or fill_form “Scenario time” |
+| 3D viewer | button “(computed label)” | `viewer3d/Viewer3D.tsx:423` | yes: set_view | set_view / simulate; or press “(computed label)” |
+| 3D viewer | button “Close” | `viewer3d/Viewer3D.tsx:452` | yes: set_view | set_view / simulate; or press “Close” |
+| 3D viewer | button “In the tree” | `viewer3d/Viewer3D.tsx:486` | yes: set_view | set_view / simulate; or press “In the tree” |
+| 3D viewer | button “Ask” | `viewer3d/Viewer3D.tsx:488` | yes: set_view | set_view / simulate; or press “Ask” |
 | Accuracy | toggle “Every type” | `pages/Accuracy.tsx:166` | no | press “Every type” (toggle) |
 | Accuracy | toggle “(computed label)” | `pages/Accuracy.tsx:170` | no | press “(computed label)” (toggle) |
 | Accuracy | button “show every type” | `pages/Accuracy.tsx:179` | partly: only after fill_form typed a field | press “show every type” |
@@ -659,11 +667,40 @@ pass again, $0.11):
 | Equipment | choice “Simulated values: the scenario keeps running as you move bet…” | `pages/project/Equipment.tsx:109` | no | fill_form “Simulated values: the scenario keeps running as you move bet…” (pick) |
 | Equipment library | link “(computed label)” | `library/ModelCard.tsx:46` | no | press “(computed label)” |
 | Equipment library | other “(computed label)” | `library/ModelCard.tsx:92` | no | press “(computed label)” |
-| Equipment library | field “Find a make, model or family” | `pages/shared/EquipmentLibrary.tsx:62` | yes: fill_form | fill_form “Find a make, model or family” |
-| Equipment library | link “(computed label)” | `pages/shared/EquipmentLibrary.tsx:141` | no | press “(computed label)” |
-| Equipment library | field “Why (optional, kept with the decision)” | `pages/shared/EquipmentLibrary.tsx:149` | yes: fill_form | fill_form “Why (optional, kept with the decision)” |
-| Equipment library | button “Approve” | `pages/shared/EquipmentLibrary.tsx:151` | partly: only after fill_form typed a field | press “Approve” |
-| Equipment library | button “Reject” | `pages/shared/EquipmentLibrary.tsx:152` | partly: only after fill_form typed a field | press “Reject” |
+| Equipment library | tab “(computed label)” | `library/Workspace.tsx:33` | new | press “(computed label)” |
+| Equipment library | button “Close” | `library/Workspace.tsx:114` | new | press “Close” |
+| Equipment library | link “(computed label)” | `library/Workspace.tsx:129` | new | press “(computed label)” |
+| Equipment library | field “Find a point, object or class” | `library/Workspace.tsx:155` | new | fill_form “Find a point, object or class” |
+| Equipment library | button “(computed label)” | `library/Workspace.tsx:160` | new | press “(computed label)” |
+| Equipment library | link “p.” | `library/Workspace.tsx:176` | new | press “p.” |
+| Equipment library | button “(computed label)” | `library/Workspace.tsx:179` | new | press “(computed label)” |
+| Equipment library | link “p.” | `library/Workspace.tsx:226` | new | press “p.” |
+| Equipment library | field “Why (optional, kept with the decision)” | `library/Workspace.tsx:233` | new | fill_form “Why (optional, kept with the decision)” |
+| Equipment library | button “Approve” | `library/Workspace.tsx:235` | new | press “Approve” |
+| Equipment library | button “Reject” | `library/Workspace.tsx:236` | new | press “Reject” |
+| Equipment library | link “(computed label)” | `library/Workspace.tsx:302` | new | press “(computed label)” |
+| Equipment library | button “Attach a link” | `library/Workspace.tsx:354` | new | press “Attach a link” |
+| Equipment library | link “Search the web” | `library/Workspace.tsx:356` | new | press “Search the web” |
+| Equipment library | button “Attach a link” | `library/Workspace.tsx:367` | new | press “Attach a link” |
+| Equipment library | link “(computed label)” | `library/Workspace.tsx:379` | new | press “(computed label)” |
+| Equipment library | link “p.” | `library/Workspace.tsx:388` | new | press “p.” |
+| Equipment library | choice “Kind of document” | `library/Workspace.tsx:417` | new | fill_form “Kind of document” (pick) |
+| Equipment library | field “Title” | `library/Workspace.tsx:421` | new | fill_form “Title” |
+| Equipment library | field “Web address” | `library/Workspace.tsx:422` | new | fill_form “Web address” |
+| Equipment library | button “Attach” | `library/Workspace.tsx:424` | new | press “Attach” |
+| Equipment library | button “Cancel” | `library/Workspace.tsx:425` | new | press “Cancel” |
+| Equipment library | button “(computed label)” | `pages/shared/EquipmentLibrary.tsx:102` | new | press “(computed label)” |
+| Equipment library | button “Previous” | `pages/shared/EquipmentLibrary.tsx:110` | new | press “Previous” |
+| Equipment library | button “Next” | `pages/shared/EquipmentLibrary.tsx:111` | new | press “Next” |
+| Equipment library | field “Find a make, model, type or code” | `pages/shared/EquipmentLibrary.tsx:124` | new | fill_form “Find a make, model, type or code” |
+| Equipment library | button “Fold the list away” | `pages/shared/EquipmentLibrary.tsx:126` | new | press “Fold the list away” |
+| Equipment library | button “(computed label)” | `pages/shared/EquipmentLibrary.tsx:130` | new | press “(computed label)” |
+| Equipment library | button “Clear” | `pages/shared/EquipmentLibrary.tsx:142` | new | press “Clear” |
+| Equipment library | row “(computed label)” | `pages/shared/EquipmentLibrary.tsx:157` | new | grid open / select rows |
+| Equipment library | button “Show the list” | `pages/shared/EquipmentLibrary.tsx:179` | new | press “Show the list” |
+| Equipment library | button “Previous” | `pages/shared/EquipmentLibrary.tsx:180` | new | press “Previous” |
+| Equipment library | button “Next” | `pages/shared/EquipmentLibrary.tsx:181` | new | press “Next” |
+| Equipment library | choice “(computed label)” | `pages/shared/EquipmentLibrary.tsx:201` | new | fill_form “(computed label)” (pick) |
 | Graph3D | button “in the tree” | `pages/project/Graph3D.tsx:23` | yes: set_view | set_view / focus; or press “in the tree” |
 | Graphics | button “(computed label)” | `pages/project/Graphics.tsx:61` | partly: only after fill_form typed a field | press “(computed label)” |
 | Graphics | row “ty.has_graphic ? yes : ty.needs_graphic ? no : not n” | `pages/project/Graphics.tsx:127` | no | grid open / select rows |

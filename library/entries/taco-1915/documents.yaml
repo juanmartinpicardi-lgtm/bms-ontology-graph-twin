@@ -1,1 +1,8 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: 1900 Series in-line pumps instruction sheet (302-015)
+  url: https://www.tacocomfort.com/documents/FileLibrary/1900_Series_In-Line_Pumps_Isheet_302-015.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

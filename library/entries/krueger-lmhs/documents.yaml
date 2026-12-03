@@ -1,1 +1,8 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: Single duct terminal units installation, operation and maintenance
+  url: https://www.krueger-hvac.com/file/7365/SDIOM.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: The manual for Krueger single duct terminals; confirm it names LMHS.

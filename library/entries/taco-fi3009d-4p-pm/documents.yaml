@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: FI / FE base mounted pumps installation, operation and maintenance (302-012)
+  url: https://www.tacocomfort.com/documents/FileLibrary/FI-FE_Base_Mounted_Pumps_IOM_302-012.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: data_sheet
+  title: FI / SFI frame-mounted end suction pumps catalog (300-2.4)
+  url: https://www.tacocomfort.com/documents/FileLibrary/FI_-_SFI_Frame-Mounted_End_Suction_Pumps_Catalog_300-2.4.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

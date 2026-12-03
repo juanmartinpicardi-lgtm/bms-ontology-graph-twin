@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: 4900 Series air and dirt separator instruction sheet (402-080)
+  url: https://www.tacocomfort.com/documents/FileLibrary/4900-Series-Air-Dirt-Separator_IOM_402-080.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: data_sheet
+  title: 4900 Series air and dirt separators catalog (100-2.9)
+  url: https://www.tacocomfort.com/documents/FileLibrary/REV_4900_Series_100-2.9_HIREZ_021419.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

@@ -1,1 +1,8 @@
-documents: []
+documents:
+- id: a1
+  type: service_schedule
+  title: 38MHRB service manual
+  url: https://www.shareddocs.com/hvac/docs/1009/Public/0F/SG-38MHRB-01.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

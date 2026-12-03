@@ -1,12 +1,12 @@
 // A 3D viewer (equipment or plant page, served by the API) in the shell: the frame, the shell's own controls for every
 // mode, the point drawer with provenance and the scenario player. Controls only send commands (channel.ts), so a
 // voice command or the agent changing the view shows here too.
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SourceLink, hasDoc } from "../viewers/Source";
 import { useNavigate } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Box, Eye, FlaskConical, Layers, ListTree, MessageSquare, Pause, Play, Scissors, SkipBack, Tag, Waves, X,
+  Box, ChevronLeft, ChevronRight, Eye, FlaskConical, Layers, ListTree, MessageSquare, Pause, Play, Scissors, SkipBack, Tag, Waves, X,
   PanelTopOpen,
 } from "lucide-react";
 import { get, pp } from "../api/client";
@@ -40,7 +40,7 @@ const QUALITY: [string, string][] = [
 const QUALITY_TIP = `Render quality\n${QUALITY.map(([k, v]) => `${k}: ${v}`).join("\n")}`;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 
-export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, onOpenEquipment, toolbar, variant, keep }: {
+export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, onOpenEquipment, toolbar, variant, keep, partNav, pointDrawer }: {
   src: string;                       // the viewer page; ?shell=1 is added here
   title: string;
   project: string;
@@ -51,6 +51,8 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
   toolbar?: ReactNode;               // the page's own buttons, top right
   variant?: "plant";                 // the plant page keeps a unit strip along the bottom
   keep?: boolean;                    // keep the viewer warm when the page closes, and use a warm one (pool.ts)
+  partNav?: boolean;                 // a strip of the unit's parts along the bottom: open one to see it alone, with its points
+  pointDrawer?: (point: PickedPoint, close: () => void) => ReactNode; // the picked point's panel, when it is not a project's node
 }) {
   const frame = useRef<HTMLIFrameElement | null>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -99,6 +101,7 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
     },
   });
   useEffect(() => { setPoint(null); }, [page]);
+  const nav = usePartNav(!!partNav && ch.ready && ch.viewer === "equipment3d", page, ch.run);
   // Tell the view how much of it the bars cover (top bar, mode bar), so its camera presets frame the model in the
   // band between them at any size (item 10). Sent again whenever the box or the bars change size.
   const box = useRef<HTMLDivElement>(null);
@@ -118,7 +121,7 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
     el.querySelectorAll(".v3d-top, .v3d-modes, .v3d-scen").forEach((m) => ro.observe(m));
     send();
     return () => ro.disconnect();
-  }, [bars, page]);
+  }, [bars, page, nav.parts.length]);
   const s = ch.state;
   // what the agent sees of the view (Screen.view)
   const summary = s && JSON.stringify({ viewer: ch.viewer, view: s.view, xray: s.xray, explode: s.explode, section: s.section.on ? s.section : false,
@@ -126,7 +129,7 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
   useEffect(() => { if (summary) patchScreen({ view: JSON.parse(summary) }); }, [summary, patchScreen]);
 
   return (
-    <div ref={box} className={`v3d${variant ? " v3d-" + variant : ""}`}>
+    <div ref={box} className={`v3d${variant ? " v3d-" + variant : ""}${nav.parts.length ? " v3d-nav" : ""}`}>
       <div ref={host} className="v3d-frame" />
       {!ch.ready && (
         <div className="v3d-loading" role="status">
@@ -155,12 +158,126 @@ export function Viewer3D({ src, title, project, views, scenarioQuery, onSelect, 
             </div>
           </div>
 
-          <ModeBar s={s} run={ch.run} />
+          <ModeBar s={s} run={ch.run} shift={nav.parts.length} />
           {scenarioQuery !== undefined && <ScenarioPlayer project={project} query={scenarioQuery} s={s} run={ch.run} />}
-          {point && <PointDrawer project={project} point={point} s={s} onClose={() => { setPoint(null); ch.run("highlight", { clear: true }); }} />}
+          {nav.parts.length > 0 && <PartNav nav={nav} run={ch.run} picked={point?.id ?? null} />}
+          {point && (pointDrawer
+            ? pointDrawer(point, () => { setPoint(null); ch.run("highlight", { clear: true }); })
+            : <PointDrawer project={project} point={point} s={s} onClose={() => { setPoint(null); ch.run("highlight", { clear: true }); }} />)}
         </>
       )}
     </div>
+  );
+}
+
+// --- part navigation: the unit's parts as a strip; one opened is shown alone, with the points on it -----------------
+type Part = { name: string; points: string[]; subs: { name: string; points: string[] }[] };
+type NavPoint = { id: string; label: string; cls: string | null; part: string | null; role: string | null };
+type Run = (c: string, a?: Record<string, unknown>) => Promise<any>;
+type Nav = { parts: Part[]; points: Map<string, NavPoint>; open: string | null; setOpen: (name: string | null) => void };
+const SHORT: Record<string, string> = { vfd: "VFD", oa: "OA", ra: "RA", chw: "CHW", hw: "HW", cw: "CW", dx: "DX", ref: "ref." };
+/** "supply_fan.vfd" -> "VFD", "outside_air_inlet" -> "Outside air inlet" */
+export const partLabel = (name: string) => {
+  const words = name.split(".").pop()!.split("_").map((w) => SHORT[w] ?? w).join(" ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+/** The parts and points of the unit on screen (the viewer's `parts` and `points` commands), read once it is drawn. */
+function usePartNav(on: boolean, page: string, run: Run): Nav {
+  const [parts, setParts] = useState<Part[]>([]);
+  const [points, setPoints] = useState<Map<string, NavPoint>>(new Map());
+  const [open, setOpenState] = useState<string | null>(null);
+  useEffect(() => {
+    setParts([]); setPoints(new Map()); setOpenState(null);
+    if (!on) return;
+    let live = true;
+    Promise.all([run("parts"), run("points")]).then(([a, b]) => {
+      if (!live || !a.ok || !b.ok) return;
+      const all = a.result as { name: string; points: string[] }[];
+      setParts(all.filter((x) => !x.name.includes(".")).map((x) => ({ ...x, subs: all.filter((y) => y.name.startsWith(x.name + ".")) })));
+      setPoints(new Map((b.result as NavPoint[]).map((x) => [x.id, x])));
+    });
+    return () => { live = false; };
+  }, [on, page, run]);
+  const setOpen = useCallback((name: string | null) => {
+    setOpenState(name);
+    run("focus", name ? { part: name, pad: 0.35 } : {}); // nothing: every part back, the whole unit in view
+  }, [run]);
+  return { parts, points, open, setOpen };
+}
+
+function PartNav({ nav, run, picked }: { nav: Nav; run: Run; picked: string | null }) {
+  const { parts, points, open, setOpen } = nav;
+  const top = open ? parts.find((x) => x.name === open.split(".")[0]) : undefined;
+  const ids = open === top?.name ? top?.points ?? [] : top?.subs.find((x) => x.name === open)?.points ?? [];
+  // the values of the open part's points, read again while it is open (simulated, as the pins)
+  const [values, setValues] = useState<Record<string, { text: string; state?: string } | null>>({});
+  const key = ids.join("|");
+  useEffect(() => {
+    if (!key) { setValues({}); return; }
+    let live = true;
+    const read = () => run("values", { points: key.split("|") }).then((r) => { if (live && r.ok) setValues(r.result); });
+    read();
+    const t = window.setInterval(read, 2000);
+    return () => { live = false; clearInterval(t); };
+  }, [key, run]);
+  const step = (d: number) => {
+    const names = [null, ...parts.map((x) => x.name)];
+    const i = names.indexOf(top?.name ?? null);
+    setOpen(names[(i + d + names.length) % names.length]);
+  };
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => { strip.current?.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [open]);
+  return (
+    <>
+      {top && (
+        <aside className="v3d-part v3d-glass" aria-label="Part details">
+          <div className="row" style={{ gap: 6 }}>
+            <div className="grow" style={{ minWidth: 0 }}>
+              <div className="xs mute">Part {parts.indexOf(top) + 1} of {parts.length}</div>
+              <h3 className="ellipsis" style={{ margin: "1px 0 0", fontSize: "var(--fs-md)" }}>{partLabel(top.name)}</h3>
+            </div>
+            <button className="btn ghost icon sm" onClick={() => step(-1)} title="Previous part" aria-label="Previous part"><ChevronLeft size={15} /></button>
+            <button className="btn ghost icon sm" onClick={() => step(1)} title="Next part" aria-label="Next part"><ChevronRight size={15} /></button>
+            <button className="btn ghost icon sm" onClick={() => setOpen(null)} title="Back to the whole unit" aria-label="Back to the whole unit"><X size={15} /></button>
+          </div>
+          {top.subs.length > 0 && (
+            <div className="row wrap" style={{ gap: 4, marginTop: 8 }}>
+              <button className={`chip${open === top.name ? " on" : ""}`} onClick={() => setOpen(top.name)}>All of it <span className="n">{top.points.length}</span></button>
+              {top.subs.map((x) => (
+                <button key={x.name} className={`chip${open === x.name ? " on" : ""}`} onClick={() => setOpen(x.name)}>{partLabel(x.name)} <span className="n">{x.points.length}</span></button>
+              ))}
+            </div>
+          )}
+          <div className="panel-title" style={{ margin: "12px 0 4px" }}>{ids.length ? `${ids.length} point${ids.length === 1 ? "" : "s"} here` : "No point sits on this part"}</div>
+          <div className="v3d-part-list">
+            {ids.map((id) => {
+              const pt = points.get(id);
+              const v = values[id];
+              return (
+                <button key={id} className={`eq-row${picked === id ? " on" : ""}`} onClick={() => run("select", { point: id })} title="Show this point on the model">
+                  <div className="row" style={{ gap: 8 }}>
+                    <span className="ellipsis grow" style={{ minWidth: 0 }}>{pt?.label ?? id}</span>
+                    {v?.text && <span className="mono xs nowrap" style={{ color: "var(--accent)" }}>{v.text}</span>}
+                  </div>
+                  <div className="xs mute ellipsis">{(pt?.cls ?? "no class").replace(/_/g, " ")}</div>
+                </button>
+              );
+            })}
+          </div>
+          <div className="xs mute" style={{ marginTop: 8 }}>Values are simulated.</div>
+        </aside>
+      )}
+      <div ref={strip} className="v3d-parts v3d-glass" role="tablist" aria-label="Parts of the unit">
+        <button role="tab" aria-selected={!open} className={!open ? "on" : ""} onClick={() => setOpen(null)}><i>00</i>Whole unit</button>
+        {parts.map((x, i) => (
+          <button key={x.name} role="tab" aria-selected={top?.name === x.name} className={top?.name === x.name ? "on" : ""} onClick={() => setOpen(x.name)}
+            title={`${partLabel(x.name)}: ${x.points.length} point${x.points.length === 1 ? "" : "s"}`}>
+            <i>{String(i + 1).padStart(2, "0")}</i>{partLabel(x.name)}{x.points.length > 0 && <span className="n">{x.points.length}</span>}
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -169,7 +286,7 @@ function Toggle({ on, onClick, title, children }: { on: boolean; onClick: () => 
 }
 
 /** Explode, X-ray, section (axis, position, flip), play / pause, speed. */
-function ModeBar({ s, run }: { s: ViewState; run: (c: string, a?: Record<string, unknown>) => Promise<unknown> }) {
+function ModeBar({ s, run, shift = 0 }: { s: ViewState; run: (c: string, a?: Record<string, unknown>) => Promise<unknown>; shift?: number }) {
   // sliders send at most one command per frame; the viewer's answer (state) moves them back if it clamps
   const [explode, setExplode] = useState(s.explode);
   const [at, setAt] = useState(s.section.at);
@@ -190,7 +307,7 @@ function ModeBar({ s, run }: { s: ViewState; run: (c: string, a?: Record<string,
     ro.observe(el);
     ro.observe(box);
     return () => ro.disconnect();
-  }, []);
+  }, [shift]); // the part strip under the bar moves it up
   return (
     <div ref={bar} className="v3d-modes v3d-glass" role="toolbar" aria-label="View modes">
       <label className="v3d-slider" title="Pull the parts apart (E)">

@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: data_sheet
+  title: YLAA air-cooled scroll chiller engineering guide (Form 150.72-EG6)
+  url: https://docs.johnsoncontrols.com/chillers/api/khub/documents/XgpCwgA3nTjTt7q8esVWXg/content
+  method: llm
+  added_by: web search (2026-12-03)
+  note: Check the style letter of this unit against the guide.
+- id: a2
+  type: service_schedule
+  title: YLAA log sheet (Form 150.72-MR1)
+  url: https://docs.johnsoncontrols.com/chillers/api/khub/documents/l2VYWvhzDRKTAc~IxZmN4w/content
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

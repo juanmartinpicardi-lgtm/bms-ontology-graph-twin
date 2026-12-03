@@ -1,1 +1,8 @@
-documents: []
+documents:
+- id: a1
+  type: data_sheet
+  title: CA expansion tanks catalog (400-1.2)
+  url: https://www.tacocomfort.com/documents/FileLibrary/CA_Expansion_Tanks_Catalog_400-1.2_120114.pdf
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

@@ -64,6 +64,11 @@ Rules come before models. People decide what a model only proposes.
   - the accuracy push to at least 85%;
   - React + FastAPI on GCP.
 - **Since the wave:**
+  - 3 Dec 2026: the Equipment library is a workspace (`library/README.md` "The library page"): one list of
+    entries and controllers that folds to the left, with filters by brand, type, protocol and status; on the right
+    the unit's 3D drawing from its own point list, its points, and its documents in the same slots for every item.
+    The 3D viewer opens one part at a time from a strip along the bottom (viewer commands `points`, `values`,
+    `focus` with `pad`), in the library and on a project's Equipment page. 80 manufacturer links were filed by search, link only (`scripts/library_links.py`);
   - 3 Dec 2026: a new mark (the letter G as a path ending on a node) with a wide wordmark; the
     welcome page as a two-act story the person drives (`overview/pitch.py`); a project's header on one row with the
     scores in one chip, and the twin's filters floating on the 3D view. Prototypes of the logo and the welcome page
@@ -133,18 +138,26 @@ The items are in rough order of value. None is started.
    each turn, every control reachable by voice (`voice-and-actions.md`, coverage table). The browser token is settled
    as an engineering fix: a Vertex-only `projectmodel-live` account mints it (`infra/setup_gcp.sh`, `_LIVE_SA`).
    Left: run that IAM step once in the project, with approval; until then the app's own token, cut to the session.
-4. **Known gaps** (`testing-guide.md` §4):
+4. **Equipment library, next steps.** Built on 3 Dec: the workspace, the document slots and the part-by-part 3D.
+   Left:
+   - let the reader (`library_seek`) fetch and read the linked manuals, so they open inside the app at the cited
+     page and feed the next two tabs (a download: needs a yes);
+   - a **Logic** tab: the typical control logic of the unit as a wiresheet;
+   - a **Fixes** tab: alarms and fault finding, read from the service and troubleshooting documents;
+   - documents for the 16 models with none (five have no model named yet; for the rest the manufacturer's site
+     had nothing for that model), and wiring diagrams, which almost no entry has.
+5. **Known gaps** (`testing-guide.md` §4):
    - W6 plans: room outlines, scanned sheets, zones, and schedules with an unknown layout.
    - W8: the rules find no sequence headings on the real dev sets.
    - W7: 2 wrong auto-binds when the BMS drops objects.
    - W9: 153 Troop D points have no graphic anchor.
    - W10 runs on demand only.
    - W2's export doesn't run on every import.
-5. **Open decisions** (`plan-delivery.md` §7):
+6. **Open decisions** (`plan-delivery.md` §7):
    - Can we get 2–3 past projects with as-built exports as real answer keys?
    - Who rates the 3D against the five D7 criteria?
    - Niagara files need a Workbench check by a colleague.
-6. **Later phases** (`CLAUDE.md` §7):
+7. **Later phases** (`CLAUDE.md` §7):
    - Niagara and CPO Studio adapters with merge on device ID;
    - the twin-state layer, then D11;
    - a live Niagara connector.
@@ -171,6 +184,8 @@ The items are in rough order of value. None is started.
 | 2 Dec | The Sketches page is removed (nav, route, the agent's page list and its `propose_from_sketch` tool). The backend (`sketch/`, `api/sketches.py`, the `sketch_read` accuracy job) stays, unused, so it can come back. |
 | 2 Dec | Tribal knowledge is captured three ways on one page: drop a document, hold a live voice interview (Gemini Live with the `tribal_interview` prompt: it listens, asks one short question at a time, has no tools), or answer the written questions. A dropped file and an interview transcript are kept as documents (category Tribal knowledge) and read by `knowledge_extract`; nothing is filed until a person ticks it. A ticked note goes on the unit it names in the graph (else on the building); a naming rule becomes a proposal. The app writes one Markdown file per project, `Tribal knowledge - <building>.md`, from the notes and rules, and rewrites it when they change (`tribal_capture.py`). Audio is never kept. |
 | 2 Dec | Documents lists everything given while the building was built. A building started from an example shows the whole example set: files the setup read are marked as the example's, the ones not read yet are listed read-only (origin `example`). Files the app writes (origin `generated`) are read-only too. |
+| 3 Dec | Equipment library documents: every entry and every controller shows the same document slots, and an empty slot says "missing" instead of hiding. A document is either **read** (fetched, pages cited) or **link only**. A link a search found is filed as `method: llm` only when its host is a site in `manufacturers.yaml`, robots.txt allows it and it opens; nothing is downloaded, and a person confirms it. A person's own link is `method: human` and journaled. Controller links live in `library/controller_documents.yaml`, so the profiles stay as written. |
+| 3 Dec | A library entry is drawn without a project: its template's builder, its own point list placed by the same slot rules as a project unit, simulated values marked as such. A point no rule places is listed as "not on the drawing", never pinned to a guessed part. |
 | 1 Dec | Slash commands: with nothing selected a command asks (buttons, no model call) rather than run on the whole building. `/help` and `/review` answer by rules; the others gather by rules and the model explains. Any signed-in person may propose and approve an edit; approved edits live in the database. |
 
 ## 6. Lessons learned
@@ -192,6 +207,9 @@ These are mistakes we made once and shouldn't repeat.
 - **Synthetic keys flatter.** Alpha repeats one VAV typical 138 times, and W7's scenarios are renamings of Troop D. Treat numbers from these as optimistic. Real answer keys from past projects are the fix (§4.6).
 - **Trimming bundles can break voice silently.** UX batch 2 dropped AG Grid's `ClientSideRowModelApiModule` to save bytes; clicks still worked, but voice could no longer select rows. `tests/test_voice_controls.py` now selects rows in the built app, so it fails if the module goes again.
 - **Deploys can be late or flaky.** A merge's push trigger once fired minutes late, and two builds failed fetching `ghcr.io/astral-sh/uv` (a network error, not code). After a merge, check that a build exists for the merge commit; if not, run `gcloud builds triggers run projectmodel-main --branch=main`, and re-run a build that failed on a download.
+- **A second Vite in the same folder is refused.** Another session's dev server holds Vite's lock. Give the preview its own port and `--bypass-lock` (`lib-web` in `.claude/launch.json`), with its own API port.
+- **A new viewer command needs three places.** `equipment3d.html`, `docs/viewer-commands.md`, and either `VIEWER_COMMANDS_COVERED` or the read-only set in `tests/test_agent_actions.py`; the test fails otherwise.
+- **A new button needs a spoken name and a row in the voice table.** After adding controls, run `scripts/voice_coverage.py` (it rewrites the table in `docs/voice-and-actions.md`); a clickable cell or row must be a real button or carry a role and a name. `tests/test_voice_controls.py` fails otherwise, and only the full suite runs it.
 - **Worktrees need their own setup.** A new worktree has no `data/kg.sqlite`, no untracked `data/raw/` sets and no `web/node_modules`. Copy the database, link only the dev sets (never `liberty_boe`), and run `npm ci` before building.
 
 ## 7. Where things live

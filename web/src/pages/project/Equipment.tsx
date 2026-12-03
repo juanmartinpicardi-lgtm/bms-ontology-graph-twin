@@ -121,6 +121,7 @@ export function Equipment() {
             title="Equipment 3D"
             project={project}
             views={EQUIPMENT_VIEWS}
+            partNav
             scenarioQuery={`equip=${encodeURIComponent(viewId)}`}
             onOpenEquipment={(id) => byId.has(id) && go(id)}
           />

@@ -411,7 +411,7 @@ Commands.create({
     viewer.setCamera({ position: s.camera.position, target: s.camera.target });
     ui.xray(s.xray); ui.explode(s.explode); ui.section(s.section); ui.labels(s.labels); ui.flow(s.flow);
     ui.play(s.playing); ui.speed(s.speed); setCutaway(s.cutaway);
-    viewer.isolate(null); viewer.highlight(null); labels.flag([]);
+    viewer.isolate(null); viewer.highlight(null); labels.flag([]); labels.only(null);
   },
   handlers: {
     set_view: a => {
@@ -432,10 +432,17 @@ Commands.create({
     focus: a => {
       if (a.point || a.points) { const [id] = pointsOf(a); const pin = labels.select(id); panels.highlight(id); if (pin) viewer.focus(pin.world(), a.dist ?? 6); return { point: id }; }
       const objs = partsOf(a);
-      if (!objs.length) { viewer.isolate(null); viewer.view("hero"); return { cleared: true }; }
+      if (!objs.length) { viewer.isolate(null); labels.only(null); viewer.view("hero"); return { cleared: true }; }
       const box = new THREE.Box3();
       for (const o of objs) box.expandByObject(o);
-      if (a.isolate !== false) viewer.isolate(objs);
+      // `pad`: room left round the part, as a share of its size, so a small part is seen in its place
+      if (a.pad !== undefined) box.expandByScalar(box.getSize(new THREE.Vector3()).length() * Commands.num(a.pad, "pad", 0, 3));
+      if (a.isolate !== false) {
+        viewer.isolate(objs);
+        // only the pins of the points on these parts stay: the part is read on its own
+        const names = objs.map(o => o.name);
+        labels.only(Object.entries(DATA.points).filter(([, p]) => p.part && names.some(n => p.part === n || p.part.startsWith(n + "."))).map(([id]) => id));
+      }
       viewer.focusBox(box);
       return { parts: objs.map(o => o.name) };
     },
@@ -459,6 +466,10 @@ Commands.create({
     pause: () => { ui.play(false); return { hour: +simState.h.toFixed(2) }; },
     // the named parts and the source points on each (read only: for traceability checks)
     parts: () => Object.keys(model.parts).map(name => ({ name, points: Object.entries(DATA.points).filter(([, p]) => p.part && (p.part === name || p.part.startsWith(name + "."))).map(([id]) => id) })),
+    // the points with where each sits ({id, label, cls, part, role}); read only
+    points: () => Object.entries(DATA.points).map(([id, p]) => ({ id, label: p.label, cls: p.cls, part: p.part || null, role: p.role || null })),
+    // every point's value now ({text, state}), or only the ones asked for (read only: the shell's part panel)
+    values: a => Object.fromEntries((a.points ? pointsOf(a) : Object.keys(DATA.points)).map(id => [id, valueOf(id) || null])),
     stats: () => ({ ...viewer.stats(), points: Object.keys(DATA.points).length, pinned: labels.pins.reduce((n, p) => n + p.ids.length, 0) }),
     ...Shell3D.commands(pbk, { play: ui.play, onLoad: () => { tick(); labels.flag(pbk.flagged()); } }),
   },

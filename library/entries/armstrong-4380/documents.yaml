@@ -1,1 +1,15 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: Series 4300, 4360 and 4380 vertical in-line pumps installation and operating instructions (43.80)
+  url: https://armstrongfluidtechnology.com/~/media/documents/installation_maintenance_parts/installation-and-operating-instructions/43-80_series_4300_4360_and_4380_vil_io.pdf?la=en
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+- id: a2
+  type: service_schedule
+  title: Series 4380 and 4360D service instructions (43.81)
+  url: https://armstrongfluidtechnology.com/~/media/documents/installation_maintenance_parts/installation-and-operating-instructions/43-81_4380_4360d_swi.pdf?la=en
+  method: llm
+  added_by: web search (2026-12-03)
+  note: A link a web search found and that opens; not read by the library yet. A person confirms it.

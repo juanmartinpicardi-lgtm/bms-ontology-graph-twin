@@ -34,7 +34,7 @@ STATUSES = ("proposed", "approved", "rejected")
 PROTOCOLS = ("bacnet_ip", "bacnet_mstp", "modbus_rtu", "modbus_tcp", "lonworks", "n2", "gateway", "none")
 PROTOCOL_HOW = ("native", "option_card", "gateway", "not_available")
 DOC_TYPES = ("data_sheet", "iom_manual", "controls_manual", "protocol_guide", "bacnet_pics", "modbus_map",
-             "wiring_diagram", "service_schedule", "submittal", "spec_sheet", "other")
+             "wiring_diagram", "service_schedule", "troubleshooting_guide", "submittal", "spec_sheet", "other")
 OBJECT = re.compile(r"^(AI|AO|AV|BI|BO|BV|MI|MO|MV|MSI|MSO|MSV|CSV|IV|LAV|DEV):\d+$|^(IR|HR|CO|DI):\d+$")
 ACCESS = ("R", "W", "RW")
 
@@ -52,6 +52,9 @@ class Document:
     local_path: str = ""          # data/library/oem/<entry>/<file>, git-ignored
     gcs_path: str = ""            # where it will live in our Cloud Storage bucket
     sha256: str = ""
+    method: str = ""              # how the document got here when not by library_seek: human (a person attached it),
+    added_by: str = ""            # llm (a web search found the link), with who and when
+    note: str = ""                # what a reader should know: "link only, not read yet", "covers the whole series"
 
 
 @dataclass
