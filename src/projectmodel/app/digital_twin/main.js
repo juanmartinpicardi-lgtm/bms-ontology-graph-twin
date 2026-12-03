@@ -120,15 +120,15 @@ function renderFilters() {
   const count = (k, v) => equip.filter(e => matchesExcept(e, k) && (k === "sys" ? e.sys : k === "status" ? sim.get(e.id).status : e.type) === v).length;
   const chips = (k, vals, dot) => vals.map(v => `<button class="chip ${S.f[k].has(v) ? "on" : ""}" data-k="${k}" data-v="${v}">
     ${dot ? `<i class="dot" style="background:${C[v]}"></i>` : ""}${v}<span class="n">${count(k, v)}</span></button>`).join("");
-  $("#filters").innerHTML = `
+  $("#filters").innerHTML = `<div class="grp soft">
     <label class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" placeholder="Search assets, zones, points…" value="${esc(S.q)}"><kbd>/</kbd></label>
     ${chips("sys", ALL.sys, true)}<span class="vsep"></span>${chips("status", ["alarm", "warning", "offline"], true)}<span class="vsep"></span>
     <select id="typeSel" aria-label="Type" class="chip" style="padding:4px 8px;background:var(--bg)"><option value="">All types</option>${ALL.type.map(t => `<option ${S.f.type.has(t) ? "selected" : ""}>${t}</option>`).join("")}</select>
     ${filtersOn() ? `<button class="link" id="clearF">Clear filters</button>` : ""}
-    <span class="spacer"></span><span class="lbl">Colour by</span>
+    </div><span class="spacer"></span><div class="grp soft"><span class="lbl">Colour by</span>
     <div class="seg" id="colorSeg">${[["status", "Status"], ["temp", "Zone temp"], ["system", "System"], ["mapping", "Review"]]
-      .map(([k, l]) => `<button data-c="${k}" class="${S.color === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+      .map(([k, l]) => `<button data-c="${k}" class="${S.color === k ? "on" : ""}">${l}</button>`).join("")}</div></div>`;
   const q = $("#q"); q.oninput = () => { S.q = q.value; update(); };
   if (had) { q.focus(); q.setSelectionRange(caret, caret); }
   $("#filters").querySelectorAll(".chip[data-k]").forEach(b => b.onclick = () => { const s = S.f[b.dataset.k]; s.has(b.dataset.v) ? s.delete(b.dataset.v) : s.add(b.dataset.v); update(); });
@@ -145,7 +145,7 @@ function levelsSummary() {
 }
 // What the page says about where the building comes from: the graph's own floors and rooms, or inferred.
 if (REAL) {
-  const b = document.querySelector("header .badge.inf");
+  const b = document.querySelector(".real .badge.inf");
   b.textContent = "◆ Floors & rooms from the plans · layout generated";
   b.title = "Levels, rooms and the room of every unit come from this project's knowledge graph (read from its floor plans and submittal). Room sizes, walls and geometry are generated; rooms keep the plan's arrangement.";
   document.querySelector("#notes li:nth-child(2)").innerHTML = "<b>From the documents</b>: the levels, every room with its number and name, which floor each unit is on and which room it serves or stands in, as published from the guided setup.";

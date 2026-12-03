@@ -342,7 +342,7 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-531 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 192 more only partly (a button only as the last step of typing a form). By voice now: 522; 7 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+533 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 193 more only partly (a button only as the last step of typing a form). By voice now: 524; 7 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -379,7 +379,7 @@ pass again, $0.11):
 | Overview tour | 10 | 0 | 4 | 0 |
 | Plant | 7 | 0 | 1 | 0 |
 | Point Schedule | 20 | 5 | 9 | 0 |
-| Project Layout | 6 | 0 | 3 | 0 |
+| Project Layout | 8 | 0 | 4 | 0 |
 | Project Tribal | 21 | 3 | 1 | 1 |
 | Projects | 3 | 0 | 1 | 0 |
 | Review | 12 | 2 | 8 | 0 |
@@ -687,9 +687,9 @@ pass again, $0.11):
 | Location | field “Your name (recorded with the location; your sign-in name if …” | `pages/project/Location.tsx:93` | yes: fill_form | fill_form “Your name (recorded with the location; your sign-in name if …” |
 | Location | toggle “place” | `pages/project/Location.tsx:102` | no | press “place” (toggle) |
 | Location | button “Use this location” | `pages/project/Location.tsx:107` | partly: only after fill_form typed a field | press “Use this location” |
-| Login | field “name@honeywell.com” | `auth/Login.tsx:50` | new | fill_form “name@honeywell.com” |
-| Login | field “Password” | `auth/Login.tsx:55` | new | fill_form “Password” |
-| Login | button “Sign in” | `auth/Login.tsx:59` | new | press “Sign in” |
+| Login | field “name@honeywell.com” | `auth/Login.tsx:54` | new | fill_form “name@honeywell.com” |
+| Login | field “Password” | `auth/Login.tsx:59` | new | fill_form “Password” |
+| Login | button “Sign in” | `auth/Login.tsx:63` | new | press “Sign in” |
 | Memory and skills | other “What “the selection” is on each page” | `memory/Commands.tsx:48` | new | press “What “the selection” is on each page” |
 | Memory and skills | button “/ — c.builtin ? Built in · not editable : <> Runs on c.con” | `memory/Commands.tsx:62` | new | press “/ — c.builtin ? Built in · not editable : <> Runs on c.con” |
 | Memory and skills | button “Edit” | `memory/Commands.tsx:107` | new | press “Edit” |
@@ -827,12 +827,14 @@ pass again, $0.11):
 | Point Schedule | button “(computed label)” | `pages/project/PointSchedule.tsx:274` | partly: only after fill_form typed a field | grid; or press “(computed label)” |
 | Point Schedule | link “(computed label)” | `pages/project/PointSchedule.tsx:298` | no | grid; or press “(computed label)” |
 | Point Schedule | button “Rebuild ( )” | `pages/project/PointSchedule.tsx:302` | partly: only after fill_form typed a field | grid; or press “Rebuild ( )” |
-| Project Layout | button “(computed label)” | `pages/project/ProjectLayout.tsx:49` | partly: only after fill_form typed a field | press “(computed label)” |
 | Project Layout | button “(computed label)” | `pages/project/ProjectLayout.tsx:55` | partly: only after fill_form typed a field | press “(computed label)” |
-| Project Layout | link “Back to the build” | `pages/project/ProjectLayout.tsx:71` | no | press “Back to the build” |
-| Project Layout | button “(computed label)” | `pages/project/ProjectLayout.tsx:79` | partly: only after fill_form typed a field | press “(computed label)” |
-| Project Layout | link “(computed label)” | `pages/project/ProjectLayout.tsx:138` | no | press “(computed label)” |
-| Project Layout | link “(computed label)” | `pages/project/ProjectLayout.tsx:149` | no | press “(computed label)” |
+| Project Layout | link “(computed label)” | `pages/project/ProjectLayout.tsx:64` | no | press “(computed label)” |
+| Project Layout | button “(computed label)” | `pages/project/ProjectLayout.tsx:68` | partly: only after fill_form typed a field | press “(computed label)” |
+| Project Layout | link “Build” | `pages/project/ProjectLayout.tsx:83` | new | press “Build” |
+| Project Layout | button “(computed label)” | `pages/project/ProjectLayout.tsx:91` | partly: only after fill_form typed a field | press “(computed label)” |
+| Project Layout | button “(computed label)” | `pages/project/ProjectLayout.tsx:133` | partly: only after fill_form typed a field | press “(computed label)” |
+| Project Layout | link “(computed label)” | `pages/project/ProjectLayout.tsx:189` | no | press “(computed label)” |
+| Project Layout | link “(computed label)” | `pages/project/ProjectLayout.tsx:200` | no | press “(computed label)” |
 | Project Tribal | button “(computed label)” | `pages/project/ProjectTribal.tsx:76` | new | press “(computed label)” |
 | Project Tribal | link “Approve or reject them” | `pages/project/ProjectTribal.tsx:112` | no | press “Approve or reject them” |
 | Project Tribal | link “Shared tribal knowledge, above all projects” | `pages/project/ProjectTribal.tsx:129` | no | press “Shared tribal knowledge, above all projects” |
@@ -892,22 +894,22 @@ pass again, $0.11):
 | Shell Parts | button “Sign out” | `auth/ShellParts.tsx:31` | new | press “Sign out” |
 | Tables (every table page) | row “(computed label)” | `pages/shared/Table.tsx:38` | no | grid; or grid open / select rows |
 | Tables (every table page) | button “(computed label)” | `pages/shared/Table.tsx:64` | partly: only after fill_form typed a field | grid; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:62` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:77` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:84` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | button “Theme” | `shell/Shell.tsx:105` | no | navigate; or press “Theme” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:110` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:126` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | link “Settings” | `shell/Shell.tsx:131` | new | navigate; or press “Settings” |
-| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:135` | new | navigate; or press “(computed label)” (toggle) |
-| Top bar and rail | link “User guide” | `shell/Shell.tsx:140` | new | navigate; or press “User guide” |
-| Top bar and rail | link “How it works” | `shell/Shell.tsx:141` | new | navigate; or press “How it works” |
-| Top bar and rail | link “Agent tour” | `shell/Shell.tsx:142` | new | navigate; or press “Agent tour” |
-| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:206` | new | navigate; or press “Skip to the page” |
-| Top bar and rail | button “Menu” | `shell/Shell.tsx:208` | no | navigate; or press “Menu” |
-| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:211` | yes: navigate | navigate; or press “Graph Builder” |
-| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:223` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
-| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:229` | no | navigate; or press “Agent ⌘J” (toggle) |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:63` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:78` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:85` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | button “Theme” | `shell/Shell.tsx:106` | no | navigate; or press “Theme” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:111` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:127` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | link “Settings” | `shell/Shell.tsx:132` | new | navigate; or press “Settings” |
+| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:136` | new | navigate; or press “(computed label)” (toggle) |
+| Top bar and rail | link “User guide” | `shell/Shell.tsx:141` | new | navigate; or press “User guide” |
+| Top bar and rail | link “How it works” | `shell/Shell.tsx:142` | new | navigate; or press “How it works” |
+| Top bar and rail | link “Agent tour” | `shell/Shell.tsx:143` | new | navigate; or press “Agent tour” |
+| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:207` | new | navigate; or press “Skip to the page” |
+| Top bar and rail | button “Menu” | `shell/Shell.tsx:209` | no | navigate; or press “Menu” |
+| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:212` | yes: navigate | navigate; or press “Graph Builder” |
+| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:215` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
+| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:221` | no | navigate; or press “Agent ⌘J” (toggle) |
 | Top bar: cost | button “(computed label)” | `costs/Cost.tsx:65` | partly: only after fill_form typed a field | press “(computed label)” |
 | Top bar: cost | other “not a control: keeps a click inside the cost popover” | `costs/Cost.tsx:72` | no | not a control (keeps a click inside the cost popover) |
 | Top bar: cost | link “Open the Cost tab: every call, against the other buildings” | `costs/Cost.tsx:73` | no | press “Open the Cost tab: every call, against the other buildings” |
@@ -927,6 +929,6 @@ pass again, $0.11):
 | Tribal knowledge | button “Approve” | `pages/shared/Tribal.tsx:163` | partly: only after fill_form typed a field | press “Approve” |
 | Tribal knowledge | button “Reject” | `pages/shared/Tribal.tsx:164` | partly: only after fill_form typed a field | press “Reject” |
 | Tribal knowledge | field “Why not? (kept with the rejection)” | `pages/shared/Tribal.tsx:165` | yes: fill_form | fill_form “Why not? (kept with the rejection)” |
-| Twin | button “Tree” | `pages/project/Twin.tsx:84` | yes: set_view | set_view / show_floor; or press “Tree” |
+| Twin | button “Tree” | `pages/project/Twin.tsx:82` | yes: set_view | set_view / show_floor; or press “Tree” |
 
 <!-- voice-coverage:end -->

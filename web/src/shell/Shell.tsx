@@ -17,6 +17,7 @@ import { Dock } from "../dock/Dock";
 import { Sparkle } from "./AiMark";
 import { PageFrame } from "./PageLayout";
 import { AdminLink, SignOutItem } from "../auth/ShellParts";
+import { Wordmark } from "../auth/Login";
 
 export function useProjects() {
   return useQuery({ queryKey: ["projects"], queryFn: () => get<{ projects: Project[]; all: string[] }>("/api/projects") });
@@ -208,17 +209,8 @@ export function Shell() {
         <button className="btn ghost icon" onClick={toggleMenu} title={menuMin ? "Show the names of the areas (⌘\\)" : "Hide the names (⌘\\)"} aria-label="Menu" aria-expanded={!menuMin}>
           <Menu size={24} strokeWidth={1.4} />
         </button>
-        <NavLink to="/projects" className="brand">
-          <span className="brand-mark">
-            <svg width="18" height="18" viewBox="0 0 32 32" aria-hidden="true">
-              <circle cx="9" cy="10" r="3.4" fill="currentColor" />
-              <circle cx="23" cy="10" r="3.4" fill="currentColor" />
-              <circle cx="16" cy="23" r="3.8" fill="currentColor" />
-              <path d="M9 10 L16 23 L23 10" stroke="currentColor" strokeWidth="2" fill="none" />
-            </svg>
-          </span>
-          <span className="brand-sep" aria-hidden="true" />
-          Graph Builder
+        <NavLink to="/projects" className="brand" aria-label="Graph Builder">
+          <Wordmark />
         </NavLink>
         <button className="search-trigger" onClick={() => setPaletteOpen(true)}>
           <Search size={15} />

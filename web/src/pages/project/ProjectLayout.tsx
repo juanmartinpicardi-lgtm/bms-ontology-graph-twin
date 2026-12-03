@@ -1,4 +1,6 @@
-// One project: its name and numbers on top, its pages as tabs, the page below.
+// One project: one row on top (the building, its page groups and pages, how complete the graph is, the build and the
+// model cost), then the page. The row replaced the title row, the area's tabs and the twin's strip of scores, so the
+// page (the 3D view most of all) gets the height.
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { prefetchPage } from "./prefetch";
@@ -7,8 +9,9 @@ import { ApiError, get, pp } from "../../api/client";
 import { NotFound } from "../NotFound";
 import type { Project } from "../../api/types";
 import { AREAS, PROJECT_GROUPS, PROJECT_PAGES, groupOf } from "../../nav";
-import { AreaTabs, useProjects } from "../../shell/Shell";
-import { Page, PageFrame, SubTabs } from "../../shell/PageLayout";
+import { itemPath } from "../../nav";
+import { useProjects } from "../../shell/Shell";
+import { Page, SubTabs } from "../../shell/PageLayout";
 import { ErrorNote, Loading, Popover } from "../../ui";
 import { CostButton, useBuildingCost } from "../../costs/Cost";
 import { SourcePanel, useSource } from "../../viewers/Source";
@@ -43,36 +46,45 @@ export function ProjectLayout() {
     return () => window.removeEventListener("keydown", k);
   }, [src.ref]); // eslint-disable-line react-hooks/exhaustive-deps
   const projects = AREAS.find((a) => a.key === "projects")!;
-  // the open building is the Projects area's active tab; its arrow switches building
-  const projectTab = (
-    <Popover width={300} trigger={(_, toggle) => (
-      <button className="tab active" onClick={toggle} title="Switch building">
-        {p?.name ?? id.split("/")[0]}
-        <ChevronDown size={14} className="mute" style={{ display: "inline" }} />
-      </button>
-    )}>
-      {(close) => (list?.projects ?? []).map((x) => (
-        <button key={x.id} className={`pop-item${x.id === id ? " on" : ""}`} onClick={() => { close(); nav(`/p/${x.id}/twin`); }}>
-          <div>
-            {x.name}
-            <small>{x.kind || x.input_label}</small>
-          </div>
-        </button>
-      ))}
-    </Popover>
-  );
-  // One line that gives way: it shortens with "…" before it can reach the buttons (ux-review K1).
+  // One line about the building (what it is, where, how big): the hint of its name and the head of its menu.
   const meta = p && [p.kind, p.location, `${p.numbers.equipment.toLocaleString()} equipment`,
     `${p.numbers.points.toLocaleString()} points`].filter(Boolean).join(" · ");
+  // The building's name opens the Projects area: the other buildings, the list of all and the guided setup.
+  const switcher = (
+    <Popover width={320} trigger={(_, toggle) => (
+      <button className="proj-switch" onClick={toggle} title={meta ? `${meta}. Switch building` : "Switch building"}>
+        <span className="ellipsis">{p?.name ?? id.split("/")[0]}</span>
+        <ChevronDown size={14} className="mute" />
+      </button>
+    )}>
+      {(close) => (
+        <>
+          {meta && <div className="xs mute" style={{ padding: "6px 10px 8px" }}>{meta}</div>}
+          {projects.items.map((it) => (
+            <NavLink key={it.key} className="pop-item" to={itemPath("projects", it)} onClick={close}><it.icon size={15} /> {it.title}</NavLink>
+          ))}
+          <div className="pop-sep" />
+          {(list?.projects ?? []).map((x) => (
+            <button key={x.id} className={`pop-item${x.id === id ? " on" : ""}`} onClick={() => { close(); nav(`/p/${x.id}/twin`); }}>
+              <div>
+                {x.name}
+                <small>{x.kind || x.input_label}</small>
+              </div>
+            </button>
+          ))}
+        </>
+      )}
+    </Popover>
+  );
   const aside = (
     <>
-      {meta && <span className="meta pl-meta" title={meta}>{meta}</span>}
+      <Scores cards={p?.completeness} />
       {p?.setup && (
-        <NavLink to={`/setup/${encodeURIComponent(p.setup.slug)}/review`} className="btn sm" title={`Open ${p.setup.name} in the guided setup with everything it read and every answer: read more documents, change answers, then publish it again as a new revision of this project${p.setup.revision ? ` (now revision ${p.setup.revision})` : ""}`}>
-          <Hammer size={14} /> Back to the build
+        <NavLink to={`/setup/${encodeURIComponent(p.setup.slug)}/review`} className="btn sm" title={`Back to the build: open ${p.setup.name} in the guided setup with everything it read and every answer: read more documents, change answers, then publish it again as a new revision of this project${p.setup.revision ? ` (now revision ${p.setup.revision})` : ""}`}>
+          <Hammer size={14} /> Build
         </NavLink>
       )}
-      <CostButton c={cost} tab={`/p/${id}/cost`} />
+      <CostButton c={cost} label="" tab={`/p/${id}/cost`} />
       {p && p.inputs && p.inputs.length > 1 && (
         <div className="seg" title="The input this building was mapped from">
           {p.inputs.map((i) => (
@@ -83,13 +95,14 @@ export function ProjectLayout() {
     </>
   );
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
-      <PageFrame title={projects.title} sub={projects.sub} aside={aside} label="Projects pages"
-        tabs={<AreaTabs area={projects} project={id} projectTab={projectTab} />} />
-      <div className="proj-main">
-      <div className="proj-sub">
+    <div className="proj-shell" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
+      <div className="proj-bar">
+        {switcher}
         <ProjectTabs project={id} p={p} />
+        <span className="grow" />
+        {aside}
       </div>
+      <div className="proj-main">
       {error instanceof ApiError && error.status === 404 ? (
         <NotFound what={`There is no building called “${id.split("/")[0]}”`}
           why="It may have been removed, or the link is from another copy of the app." />
@@ -102,6 +115,44 @@ export function ProjectLayout() {
       )}
       </div>
     </div>
+  );
+}
+
+const TONE: Record<string, string> = { good: "var(--good)", warn: "var(--warn)", bad: "var(--bad)" };
+
+/** How complete the graph is, in one chip: the share that is trusted and, when another score is lower, the weakest
+ * one, so a problem stays on screen. The chip opens all the scores (they were a strip of tiles above the twin). */
+function Scores({ cards }: { cards: Project["completeness"] }) {
+  const measured = (cards ?? []).filter((c) => c.measured !== false);
+  if (!cards?.length || !measured.length) return null;
+  const pct = (c: { share: number }) => `${Math.round(c.share * 100)}%`;
+  const first = measured[0];
+  const weak = measured.reduce((a, b) => (b.share < a.share ? b : a));
+  return (
+    <Popover width={340} align="right" trigger={(_, toggle) => (
+      <button className="btn sm proj-score" onClick={toggle}
+        title={`How complete the graph is. ${first.title}: ${pct(first)}${weak !== first ? `. Lowest: ${weak.title}, ${pct(weak)}` : ""}`}>
+        <span className="mute">{first.title}</span> <span style={{ color: TONE[first.tone] }}>{pct(first)}</span>
+        {weak !== first && <span className="proj-score-weak"><span className="mute"> · {weak.title}</span> <span style={{ color: TONE[weak.tone] }}>{pct(weak)}</span></span>}
+        <ChevronDown size={14} className="mute" />
+      </button>
+    )}>
+      {() => (
+        <div role="list" aria-label="How complete the graph is" style={{ padding: "6px 10px 10px" }}>
+          {cards.map((c) => (
+            <div key={c.key} role="listitem" title={`${c.title}: ${c.sub}`} style={{ padding: "6px 0" }}>
+              <div className="row" style={{ gap: 8, alignItems: "baseline" }}>
+                <span className="ellipsis grow">{c.title}</span>
+                {/* "—" in grey when there is nothing to count: a red 0% read as a failure on the demo (ux-review C9) */}
+                <span style={{ color: c.measured === false ? "var(--faint)" : TONE[c.tone] }}>{c.measured === false ? "—" : pct(c)}</span>
+              </div>
+              <div className="xs mute ellipsis">{c.sub}</div>
+              <div className="meter" style={{ marginTop: 4 }}><i style={{ width: c.measured === false ? 0 : `${c.share * 100}%`, background: TONE[c.tone] }} /></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </Popover>
   );
 }
 

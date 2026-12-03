@@ -67,23 +67,26 @@
 .brand:hover {
   color: var(--nav-fg);
 }
+/* The mark (auth/Login.tsx Mark): the letter G as one path ending on a node, in the text's colour, no tile.
+   The name after it is set wide in capitals, its second word quieter. The same in Streamlit (shell.py TOP_BAR). */
 .brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: var(--r);
-  background: var(--nav-mark);
+  width: 24px;
+  height: 24px;
   display: grid;
   place-items: center;
   flex: none;
+  color: inherit;
 }
-.brand-mark svg {
-  color: var(--brand-red);
+.brand-name {
+  font-size: var(--fs-sm);
+  font-weight: var(--w-strong);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.brand-sep {
-  width: 1px;
-  height: 26px;
-  background: var(--nav-fg);
-  opacity: 0.9;
+.brand-name i {
+  font-style: normal;
+  color: var(--faint);
 }
 .brand small {
   font-weight: var(--w);
@@ -2005,38 +2008,81 @@ table.plain tr.on td {
   display: flex;
   flex-direction: column;
 }
-.proj-sub {
-  padding: 12px 24px 0;
+/* A project's one header row (ProjectLayout): the building's name (opens the other buildings), the page groups and
+   the open group's pages, then how complete the graph is, the build and the model cost. On the tabs' band colour. */
+.proj-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 44px;
+  padding: 6px 24px;
+  background: var(--band);
+  border-bottom: 1px solid var(--line);
+}
+.proj-bar > * {
   flex: none;
 }
-.proj-sub .pl-subrow {
-  margin-bottom: 0;
+.proj-bar > .grow {
+  flex: 1 1 0;
 }
-/* The twin's numbers: one strip above the 3D view, sideways scroll when narrow (Twin.tsx, ux-review K2) */
-.twin-strip {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 10px;
+.proj-bar .pl-subrow {
+  margin-bottom: 0;
+  flex: 0 1 auto;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
-  flex: none;
 }
-.twin-tile {
-  flex: 1 0 150px;
-  min-width: 0;
-  padding: 7px 10px 8px;
-  display: flex;
-  flex-direction: column;
+.proj-switch {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-}
-.twin-tile .num {
+  max-width: 260px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
   font-size: var(--fs-md);
+  font-weight: var(--w-strong);
+  cursor: pointer;
+}
+.proj-switch:hover {
+  color: var(--accent);
+}
+.proj-score {
+  gap: 4px;
+}
+/* Narrower than one row needs (the agent's panel open, a small window): the pages take a second row under the
+   building's name and its numbers, at the full width, and never hide off the right edge. */
+.proj-shell {
+  container: proj / inline-size;
+}
+@container proj (max-width: 1500px) {
+  .proj-bar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .proj-bar .pl-subrow {
+    order: 10;
+    flex: 1 0 100%;
+  }
+}
+@container proj (max-width: 1640px) {
+  .proj-score-weak > .mute {
+    display: none;
+  }
+  .proj-score-weak::before {
+    content: "·";
+    color: var(--mute);
+    margin: 0 4px 0 2px;
+  }
 }
 /* A project's tabs on one row (ProjectLayout ProjectTabs, ux-review K2): the groups in their box, then the open
    group's pages as sub-tabs. When the row is too narrow the pages go under the groups, never more than two rows. */
 .proj-tabs {
-  flex-wrap: wrap;
-  row-gap: 6px;
+  flex-wrap: nowrap;
   column-gap: 20px;
 }
 .proj-tabs .setup-steps {

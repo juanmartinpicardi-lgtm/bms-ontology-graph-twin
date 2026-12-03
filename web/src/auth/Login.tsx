@@ -7,17 +7,21 @@ import { Spinner } from "../ui";
 
 type Fb = typeof import("./firebase");
 
+/** The app's mark: the letter G drawn as one path through a graph, ending on a node (docs/design-language.md). */
 export function Mark() {
   return (
     <span className="brand-mark" aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 32 32">
-        <circle cx="9" cy="10" r="3.4" fill="currentColor" />
-        <circle cx="23" cy="10" r="3.4" fill="currentColor" />
-        <circle cx="16" cy="23" r="3.8" fill="currentColor" />
-        <path d="M9 10 L16 23 L23 10" stroke="currentColor" strokeWidth="2" fill="none" />
+      <svg width="24" height="24" viewBox="0 0 32 32">
+        <path d="M26.5 9.5 21 4H10.5L4 10.5v11L10.5 28H21l6-6v-6H17" fill="none" stroke="currentColor" strokeWidth="3" strokeMiterlimit="6" />
+        <rect x="13" y="12.5" width="7" height="7" fill="currentColor" />
       </svg>
     </span>
   );
+}
+
+/** The mark and the name, as in the top bar: "GRAPH BUILDER", widely spaced, the second word quieter. */
+export function Wordmark() {
+  return <><Mark /><span className="brand-name">Graph <i>Builder</i></span></>;
 }
 
 export function Login({ fb, auth, notice }: { fb: Fb; auth: Auth; notice?: string }) {
@@ -42,7 +46,7 @@ export function Login({ fb, auth, notice }: { fb: Fb; auth: Auth; notice?: strin
   return (
     <main className="auth-screen">
       <form className="card auth-card" onSubmit={submit} aria-labelledby="auth-title">
-        <div className="auth-brand"><Mark /><span className="brand-sep" aria-hidden="true" />Graph Builder</div>
+        <div className="auth-brand" aria-label="Graph Builder"><Wordmark /></div>
         <h1 id="auth-title">Sign in</h1>
         {notice && <div className="note warn" role="alert">{notice}</div>}
         <label className="field">

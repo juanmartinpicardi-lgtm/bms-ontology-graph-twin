@@ -64,6 +64,10 @@ Rules come before models. People decide what a model only proposes.
   - the accuracy push to at least 85%;
   - React + FastAPI on GCP.
 - **Since the wave:**
+  - 3 Dec 2026: a new mark (the letter G as a path ending on a node) with a wide wordmark; the
+    welcome page as a two-act story the person drives (`overview/pitch.py`); a project's header on one row with the
+    scores in one chip, and the twin's filters floating on the 3D view. Prototypes of the logo and the welcome page
+    are in `prototypes/` (untracked);
   - UX rounds that restored the original design in React (PRs #73, #89, #90);
   - voice and agent fixes (PR #91):
     - voice fills forms;

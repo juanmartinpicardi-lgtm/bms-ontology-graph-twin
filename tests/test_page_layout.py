@@ -49,8 +49,9 @@ def test_no_page_draws_its_own_wrapper_or_title_block():
 
 def test_frame_draws_the_title_row_for_areas_and_projects():
     assert "<PageFrame" in (WEB / "shell/Shell.tsx").read_text()
+    # a project's header is one row (its name, its pages, its scores), not the title row: the page gets the height
     layout = (WEB / "pages/project/ProjectLayout.tsx").read_text()
-    assert "<PageFrame" in layout and "<SubTabs" in layout
+    assert 'className="proj-bar"' in layout and "<SubTabs" in layout and "<PageFrame" not in layout
     assert "<SubTabs" in (WEB / "pages/setup/SetupBuilding.tsx").read_text()  # the setup's steps, as in the reference
 
 

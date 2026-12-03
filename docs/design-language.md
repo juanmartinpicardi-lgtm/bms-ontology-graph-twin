@@ -20,7 +20,7 @@ The two must agree. If you change a value on one side, change it on the other si
 The app is called **Graph Builder**, in both apps and everywhere it names itself to the user or the agent. That
 covers the top bar (`APP_NAME` in `shell.py`, `Shell.tsx`), the browser tab (`st.set_page_config`, `index.html`,
 `state.tsx`), the agent's prompts (`ai/prompts/agent_*.md`, `agent/foundations.py`), the API title and the default
-author of generated files. In the top bar it's 20px regular, after the mark and a thin separator. "Project Model" is
+author of generated files. In the top bar it's the mark, then the name in 13px capitals set wide (0.32em), the second word quieter. The mark is the letter G drawn as one path with cut corners that ends on a square node, in the bar's text colour with no tile (`Mark` in `web/src/auth/Login.tsx`, `TOP_BAR` in `shell.py`, the favicon in `index.html`). "Project Model" is
 only the codebase's name (`projectmodel`, README); don't show it to users.
 
 ## The rules
@@ -100,13 +100,19 @@ Each `-soft` status colour is the same colour at 9–16%, used behind its text i
 
 All of these are classes in `components.css`. Use them as they are, and don't restyle them inside a page.
 
-- **Top bar** (`.topbar`). The menu button fills the rail's width. Then come the app's mark on a light tile, a thin
-  separator and the name in a regular 20px face. Tools on the right are plain icons in the bar's colours.
+- **Top bar** (`.topbar`). The menu button fills the rail's width. Then come the app's mark (the G path, no tile) and the
+  name in 13px capitals set wide. Tools on the right are plain icons in the bar's colours.
 - **Rail** (`.menu`, `.menu-item`). Collapsed, it's the 56px icon rail. Open, it shows names. The open page is
   `.active`: a grey tile with the blue bar.
 - **Page title** (`.page-head h1`, `.phead h1`). 28px regular, with its description in `--mute`.
 - **Folder tabs** (`.tabs`, `.tab`). These are a project's pages. The tabs are grey, and the open one takes the colour
   of the band below it. The band fades into the page.
+- **Project header** (`.proj-bar`, `ProjectLayout.tsx`). Inside a project there is no title row and no folder tabs:
+  one row on the band colour holds the building's name (it opens the other buildings, All projects and Add a
+  building), the page groups, the open group's pages, then one chip for how complete the graph is (it opens all the
+  scores), the build and the model cost. Narrower than about 1500px the pages take a second row. On the digital twin
+  the breadcrumb, the filters and the "what is real" badges float on the 3D view as soft groups (`.over .strip` in
+  `digital_twin.html`); a narrow view hides the chips first.
 - **Sub-tabs** (`.seg`). Plain labels. The open one is brighter and underlined in the accent. A count goes in a
   `.count` pill.
 - **Cards** (`.card`, `.card.pad`, `.card-head`). Flat and outlined. A `.card-head h3` or `.panel-title` is a section

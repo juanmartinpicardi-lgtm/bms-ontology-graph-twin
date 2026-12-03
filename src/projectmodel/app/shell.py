@@ -180,10 +180,9 @@ def chrome_css() -> str:
 #pm-nav summary:hover {{ background: {NAV["hover"]}; }}
 #pm-nav summary:focus-visible {{ outline: 2px solid {NAV["bar"]}; outline-offset: -2px; }}
 .pm-brand {{ display: flex; align-items: center; gap: 14px; margin-left: 6px; color: {NAV["fg"]}; white-space: nowrap; }}
-.pm-mark {{ width: 26px; height: 26px; border-radius: 6px; background: {NAV["mark"]}; display: flex; align-items: center;
-  justify-content: center; font-family: 'Material Symbols Rounded'; font-size: 20px; color: #EE3124; }}
-.pm-sep {{ width: 1px; height: 26px; background: {NAV["fg"]}; opacity: .9; }}
-.pm-name {{ font-size: 20px; line-height: 1; font-weight: 400; letter-spacing: .3px; }}
+.pm-mark {{ width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }}
+.pm-name {{ font-size: 13px; line-height: 1; font-weight: 500; letter-spacing: .32em; text-transform: uppercase; }}
+.pm-name i {{ font-style: normal; opacity: .55; }}
 
 /* Local navigation: a rail under the top bar (the top bar's colour), thin outline icons; the menu button opens it with names */
 .st-key-rail {{ position: fixed; left: 0; top: {TOP_H}px; bottom: 0; width: {RAIL_W}px; z-index: 999995;
@@ -600,10 +599,13 @@ _theme_watch = st.components.v2.component("projectmodel.theme_watch", js=THEME_W
 
 APP_NAME = "Graph Builder"  # the app's name, the same in React (docs/design-language.md)
 # The menu button is a <details>: it opens and closes with no rerun, and the rail widens to show the areas' names
-# while it is open (CSS :has). The mark is the app's icon, as in the browser tab.
+# while it is open (CSS :has). The mark is the app's icon, as in the browser tab: the letter G as one path that ends on
+# a node (web/src/auth/Login.tsx Mark).
 TOP_BAR = f"""<div id="pm-topbar"><details id="pm-nav"><summary title="Show the names of the areas"
-aria-label="Menu"></summary></details><div class="pm-brand"><span class="pm-mark" aria-hidden="true"
-translate="no">hub</span><span class="pm-sep"></span><span class="pm-name">{APP_NAME}</span></div></div>"""
+aria-label="Menu"></summary></details><div class="pm-brand"><span class="pm-mark" aria-hidden="true"><svg
+width="24" height="24" viewBox="0 0 32 32"><path d="M26.5 9.5 21 4H10.5L4 10.5v11L10.5 28H21l6-6v-6H17" fill="none"
+stroke="currentColor" stroke-width="3" stroke-miterlimit="6"/><rect x="13" y="12.5" width="7" height="7"
+fill="currentColor"/></svg></span><span class="pm-name" aria-label="{APP_NAME}">{" <i>".join(APP_NAME.split(" ", 1))}</i></span></div></div>"""
 RAIL_SLUG = {"Overview": "overview", "Projects": "projects", "Shared knowledge": "shared"}
 
 

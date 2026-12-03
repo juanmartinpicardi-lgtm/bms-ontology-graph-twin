@@ -5,7 +5,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Spinner } from "../ui";
 import type { AuthConfig } from "./firebase";
-import { Mark } from "./Login";
+import { Wordmark } from "./Login";
 import "./auth.css";
 
 type Info = { email: string; name: string; oobCode: string; expiresAt: string };
@@ -80,7 +80,7 @@ export function SetPassword({ code }: { code: string }) {
   return (
     <main className="auth-screen">
       <form className="card auth-card" onSubmit={submit} aria-labelledby="set-title">
-        <div className="auth-brand"><Mark /><span className="brand-sep" aria-hidden="true" />Graph Builder</div>
+        <div className="auth-brand" aria-label="Graph Builder"><Wordmark /></div>
         <h1 id="set-title">Set your password</h1>
         {s.st === "loading" && <div className="auth-wait" role="status"><Spinner size={16} /><span>Checking your link…</span></div>}
         {s.st === "bad" && (

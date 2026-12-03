@@ -41,8 +41,16 @@
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   font: 400 13px/1.4 "Roobert", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow: hidden; }
 button, input, select { font: inherit; color: inherit; }
-#app { display: grid; grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; height: 100vh; }
-header.top { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; row-gap: 8px; }
+/* One row: the stage with its side panels. The breadcrumb, the filters and the "what is real" badges float on the
+   3D view (.over .strip), above the tool bar, so the view gets the whole height. */
+#app { display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr; height: 100vh; }
+.over { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 5; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.strip { display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; pointer-events: none; }
+.strip > .grp, .filters > * { pointer-events: auto; }
+.strip > .grp { min-height: 32px; padding: 3px 8px; gap: 6px; }
+.strip .crumbs { font-size: 13px; flex-wrap: nowrap; white-space: nowrap; }
+.strip .crumbs b { font-size: 14px; line-height: 20px; }
+.strip .real .badge { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
 .crumbs { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 14px; flex-wrap: wrap; }
 .crumbs b { color: var(--text); font-size: 20px; line-height: 30px; font-weight: 500; }
 .crumbs a { color: var(--muted); cursor: pointer; }
@@ -58,8 +66,9 @@ header.top { display: flex; align-items: center; gap: 12px; padding: 12px 18px; 
   border: 1px solid var(--line2); color: var(--muted); white-space: nowrap; }
 .badge.sim { border-color: rgba(227,163,59,.45); color: var(--sim); }
 .badge.inf { border-color: rgba(169,139,232,.45); color: var(--inf); }
-.filters { display: flex; align-items: center; gap: 8px; padding: 9px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.search { display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--line2); border-radius: 4px; padding: 5px 10px; min-width: 230px; }
+.filters { flex: 1 1 380px; min-width: 0; display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; pointer-events: none; }
+.filters > .grp { min-height: 32px; padding: 3px 8px; gap: 6px; }
+.search { display: flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--line2); border-radius: 4px; padding: 3px 8px; min-width: 190px; }
 .search input { background: none; border: 0; outline: none; width: 100%; }
 .search kbd { font-size: 10px; color: var(--faint); border: 1px solid var(--line2); border-radius: 4px; padding: 0 4px; }
 .chip { border: 1px solid var(--line2); background: none; border-radius: 999px; padding: 4px 11px; cursor: pointer; color: var(--muted);
@@ -96,7 +105,13 @@ main.noleft .edge.l svg, main.noright .edge.r svg { transform: rotate(180deg); }
 .floor .pill { position: absolute; right: 9px; top: 9px; }
 
 .stage { position: relative; min-width: 0; min-height: 0; display: flex; }
-.view { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+.view { position: relative; flex: 1; min-width: 0; overflow: hidden; container: view / inline-size; }
+/* A narrow view (both side panels and the app's agent panel open): the floating strip keeps the search, the type
+   and the colour mode; the system and status chips and the badges' words give way so the building stays visible. */
+@container view (max-width: 760px) {
+  .filters .chip[data-k], .filters .vsep, .real .badge, .strip .crumbs span:not(.sep), .view .hint { display: none; }
+  .search { min-width: 150px; }
+}
 #view3d { position: absolute; inset: 0; }
 #view3d canvas { display: block; }
 .dock { width: 44%; min-width: 320px; border-left: 1px solid var(--line); position: relative; display: none; background: var(--bg); }
@@ -107,7 +122,7 @@ main.noleft .edge.l svg, main.noright .edge.r svg { transform: rotate(180deg); }
   border-radius: 4px; opacity: .82; transition: opacity .15s; }
 .soft:hover, .soft:focus-within { opacity: 1; }
 .glass { background: var(--glass); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--glass-line); border-radius: 4px; }
-.toolbar { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 5; display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; pointer-events: none; }
+.toolbar { display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; pointer-events: none; }
 .toolbar > * { pointer-events: auto; }
 .grp { display: inline-flex; align-items: center; gap: 1px; padding: 3px; flex-wrap: wrap; }
 .tbtn { border: 0; background: none; border-radius: 3px; padding: 4px 9px; font-size: 12px; line-height: 18px;
@@ -173,7 +188,7 @@ main.noleft .edge.l svg, main.noright .edge.r svg { transform: rotate(180deg); }
 .uipop .all { display: flex; gap: 4px; padding: 6px 4px 2px; border-top: 1px solid var(--glass-line); margin-top: 6px; }
 .uipop .all .tbtn { flex: 1; justify-content: center; }
 .uipop kbd { font-size: 10px; color: var(--faint); border: 1px solid var(--line2); border-radius: 3px; padding: 0 4px; }
-.view.no-tools .toolbar .tools, .view.no-legend .legend, .view.no-time .timebox, .view.no-wx .wx, .view.no-tips .hint { display: none; }
+.view.no-tools .toolbar .tools, .view.no-tools .strip, .view.no-legend .legend, .view.no-time .timebox, .view.no-wx .wx, .view.no-tips .hint { display: none; }
 .view.bare .uimenu > .soft { opacity: .5; } .view.bare .uimenu > .soft:hover, .view.bare .uimenu > .soft:focus-within { opacity: 1; }
 .tip { position: fixed; z-index: 50; pointer-events: none; padding: 7px 10px; font-size: 12px; display: none; max-width: 260px; }
 .tip b { display: block; }
@@ -234,26 +249,18 @@ main.noleft .edge.l svg, main.noright .edge.r svg { transform: rotate(180deg); }
 .btn { border: 1px solid var(--line2); background: var(--panel); border-radius: 4px; padding: 6px 11px; cursor: pointer; }
 .btn:hover { border-color: var(--accent); } .btn[disabled] { opacity: .5; cursor: not-allowed; }
 .mini-input { width: 100%; background: var(--panel); border: 1px solid var(--line2); border-radius: 4px; padding: 4px 8px; margin-bottom: 6px; outline: none; }
-.notes { position: fixed; right: 14px; top: 64px; z-index: 60; width: 340px; padding: 12px 14px; font-size: 12px; display: none; }
+.notes { position: fixed; right: 14px; top: 104px; z-index: 60; width: 340px; padding: 12px 14px; font-size: 12px; display: none; }
 .notes.on { display: block; } .notes h4 { margin: 0 0 6px; font-size: 13px; } .notes ul { margin: 0; padding-left: 16px; color: var(--muted); } .notes li { margin: 3px 0; }
 @media (max-width: 1350px) { main { --lw: 168px; --rw: 310px; } }
 /* ?compact=1: the 3D view and its tool bar only (the voice tour's main window); commands still drive everything */
-html.compact header.top, html.compact .filters, html.compact .floors, html.compact .detail, html.compact .hint,
+html.compact .strip, html.compact .floors, html.compact .detail, html.compact .hint,
 html.compact .edge, html.compact .uimenu { display: none; }
-html.compact main { grid-template-columns: 1fr; grid-row: 3; }
+html.compact main { grid-template-columns: 1fr; }
 ::-webkit-scrollbar { width: 9px; height: 9px; } ::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
 </style>
 </head>
 <body>
 <div id="app">
-  <header class="top">
-    <div class="crumbs" id="crumbs"></div>
-    <div class="spacer"></div>
-    <span class="badge inf" title="The source has no floor or space tags. Floors are inferred: each AHU gets a floor and its zones sit on it. Rooms and geometry are generated.">◆ Floors inferred · geometry generated</span>
-    <span class="badge sim" title="The source ships no live values. Every value and alarm here is simulated">● Values simulated</span>
-    <button class="btn" id="notesBtn">What is real</button>
-  </header>
-  <div class="filters" id="filters"></div>
   <main>
     <nav class="floors" id="floorNav"></nav>
     <section class="stage">
@@ -261,6 +268,16 @@ html.compact main { grid-template-columns: 1fr; grid-row: 3; }
       <button class="edge r" id="rightTab" aria-controls="detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="view">
         <div id="view3d"><div class="loading" id="loading">Building the twin…</div></div>
+        <div class="over">
+        <div class="strip">
+          <div class="grp soft crumbs" id="crumbs"></div>
+          <div class="filters" id="filters"></div>
+          <div class="grp soft real">
+            <span class="badge inf" title="The source has no floor or space tags. Floors are inferred: each AHU gets a floor and its zones sit on it. Rooms and geometry are generated.">◆ Floors inferred · geometry generated</span>
+            <span class="badge sim" title="The source ships no live values. Every value and alarm here is simulated">● Values simulated</span>
+            <button class="tbtn" id="notesBtn">What is real</button>
+          </div>
+        </div>
         <div class="toolbar">
           <div class="grp soft tools">
             <div class="seg modeSeg" id="modeSeg">
@@ -300,6 +317,7 @@ html.compact main { grid-template-columns: 1fr; grid-row: 3; }
               <div class="all"><button class="tbtn" id="uiNone">Hide all</button><button class="tbtn" id="uiAll">Show all</button><kbd>H</kbd></div>
             </div>
           </div>
+        </div>
         </div>
         <div class="bl">
           <div class="hint soft" id="hint">Drag to orbit · right-drag to pan · scroll to zoom · click a floor, then a zone · [ ] floors · Esc back</div>
