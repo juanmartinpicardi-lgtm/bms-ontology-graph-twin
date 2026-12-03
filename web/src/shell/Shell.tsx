@@ -194,6 +194,9 @@ export function Shell() {
     },
   }, [project]);
 
+  // an area was picked: the names fold away
+  useEffect(() => { clearTimeout(menuTimer.current); setMenuOpen(false); }, [loc.pathname]);
+
   // Each area remembers its last page: the menu opens the area where the person left it.
   useEffect(() => {
     if (!inProject && areaOwns(areaKey, loc.pathname)) prefs.set(`pm.area.${areaKey}`, loc.pathname);
@@ -229,7 +232,6 @@ export function Shell() {
       </header>
 
       <nav className="menu" id="areas" aria-label="Areas" onMouseEnter={openMenu} onMouseLeave={closeMenu} onFocus={openMenu} onBlur={closeMenu}
-        onClick={() => { clearTimeout(menuTimer.current); setMenuOpen(false); }}
         onKeyDown={(e) => { if (e.key === "Escape") setMenuOpen(false); }}>
         {AREAS.map((a, i) => <AreaLink key={a.key} i={i} area={a} on={a.key === areaKey && loc.pathname !== "/settings" && loc.pathname !== "/admin"} to={areaTo(a)} />)}
         <AdminLink />
