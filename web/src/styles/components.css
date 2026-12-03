@@ -213,16 +213,50 @@
   font-weight: var(--w-strong);
   font-size: var(--fs);
 }
+/* The rail is always the 56px icon rail in the grid. Resting the pointer on it (or on the menu button) slides it
+   out over the page to show the names, one after the other; it never takes the page's width (Shell.tsx). */
+.shell.menu-min .menu {
+  position: relative;
+  z-index: 40;
+  width: var(--menu-w-min);
+  transition: width 260ms var(--ease), box-shadow 260ms var(--ease);
+}
 .shell.menu-min .menu-group,
-.shell.menu-min .menu-item span,
 .shell.menu-min .menu-item .later,
 .shell.menu-min .menu-project {
   display: none;
 }
 .shell.menu-min .menu-item {
-  justify-content: center;
-  padding: 0;
+  padding: 0 14px 0 16px; /* the icon stays where it is on the rail: (56 - 24) / 2 */
   min-height: 48px;
+}
+.shell.menu-min .menu-item span {
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.shell.menu-open .menu {
+  width: var(--menu-w);
+  box-shadow: var(--shadow-lg); /* a floating layer while it is out */
+  border-right-color: var(--line);
+}
+.shell.menu-open .menu-item span {
+  opacity: 1;
+  transform: none;
+  transition: opacity 260ms ease, transform 420ms var(--ease);
+  transition-delay: calc(60ms + var(--i, 0) * 45ms);
+}
+.shell.menu-open .menu-item:hover svg {
+  transform: scale(1.08);
+}
+.menu-item svg {
+  transition: transform 200ms var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell.menu-min .menu,
+  .shell.menu-min .menu-item span {
+    transition: none;
+  }
 }
 .main {
   grid-row: 2;
@@ -348,8 +382,41 @@ button.tab {
 .area-head .phead .meta {
   min-width: 0;
 }
-.area-head + * {
-  background: linear-gradient(to bottom, var(--band), color-mix(in srgb, var(--band) 0%, transparent) 240px) no-repeat;
+/* The area's one row (PageFrame): the title where a project has its building's name, the pages as the segmented
+   tabs, then the area's line in the room that is left. */
+.main {
+  container: main / inline-size;
+}
+.proj-bar.area-bar .pl-subrow {
+  flex-shrink: 0; /* the pages keep their width: the area's line gives way first */
+}
+.area-title {
+  font-size: var(--fs-md);
+  line-height: 32px;
+  font-weight: var(--w-strong);
+  white-space: nowrap;
+}
+.proj-bar > .area-sub {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--mute);
+  font-size: var(--fs-sm);
+}
+.area-bar .setup-step svg {
+  color: var(--mute);
+}
+@container main (max-width: 760px) {
+  .proj-bar > .area-sub {
+    display: none;
+  }
+  .area-bar {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .proj-bar.area-bar .pl-subrow {
+    order: 10;
+    flex: 1 0 100%;
+  }
 }
 /* The band under the tabs: the first thing in the page area after them */
 .tabs + * {
@@ -2388,3 +2455,52 @@ table.plain tr.on td {
 .vt-chat-log { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
 .vt-turn { display: flex; flex-direction: column; gap: 8px; }
 @media (max-width: 1280px) { .vt { grid-template-columns: 240px minmax(0, 1fr) 290px; } }
+
+/* ---------------------------------------------------------------- the AI edge
+   Anything a model does or drives (the agent's button and composer, the agent tours, the reading stages of the build,
+   the voice interview) carries one thin outline that the assistant's colours travel around, slowly. `.live`: the
+   model is working now, so it turns faster and brighter. The colours are the avatar's (dock.css .ai-avatar). */
+@property --ai-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.ai-edge {
+  position: relative;
+  border-color: transparent !important;
+}
+.ai-edge::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    conic-gradient(from var(--ai-turn), transparent 0%, var(--accent) 9%, var(--ai-violet) 17%, transparent 30%,
+      transparent 50%, var(--ai-amber) 59%, var(--ai-pink) 67%, transparent 80%, transparent 100%),
+    var(--line-strong);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.8;
+  animation: ai-turn 9s linear infinite;
+}
+.ai-edge.clip::before {
+  inset: 0; /* an element that clips its own overflow keeps the edge inside its box */
+}
+.ai-edge.live::before {
+  opacity: 1;
+  animation-duration: 3s;
+}
+@keyframes ai-turn {
+  to {
+    --ai-turn: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-edge::before {
+    animation: none;
+  }
+}

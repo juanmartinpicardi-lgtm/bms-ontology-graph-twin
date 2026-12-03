@@ -106,9 +106,11 @@ export function ErrorNote({ error }: { error: unknown }) {
 /** A time still to go, rounded the way people say it: "about 40 s", "about 2 min" (ux-review D4). */
 export const about = (s: number) => (s < 60 ? `about ${Math.max(5, Math.round(s / 5) * 5)} s` : `about ${Math.round(s / 60)} min`);
 
-export function ViewerFrame({ src, title, msg, onEvent, onOpenEquipment }: {
+export function ViewerFrame({ src, title, msg, onEvent, onOpenEquipment, ai }: {
   src: string;
   title: string;
+  /** what the frame shows is an agent at work: it carries the AI edge (components.css .ai-edge) */
+  ai?: boolean;
   msg?: unknown;
   onEvent?: (v: any) => void;
   onOpenEquipment?: (id: string) => void;
@@ -141,7 +143,7 @@ export function ViewerFrame({ src, title, msg, onEvent, onOpenEquipment }: {
   }, [msg]);
 
   return (
-    <div className="viewer">
+    <div className={`viewer${ai ? " ai-edge clip" : ""}`}>
       <iframe ref={ref} src={src} title={title} allow="fullscreen" onLoad={() => setLoaded(true)} className={loaded ? "on" : ""} />
       <div className="loading" style={{ opacity: loaded ? 0 : 1, pointerEvents: loaded ? "none" : "auto" }} role="status">
         <div className="skeleton skel-fill" />

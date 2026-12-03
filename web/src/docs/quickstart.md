@@ -5,7 +5,7 @@ Open the Alpha demo to see a finished graph, then set up a building from an exam
 ## Before you start
 
 - You need a browser and your company sign-in. There is nothing to install.
-- The left rail has four areas: **Overview**, **Projects**, **Shared knowledge** and **Documentation**. Press the menu button at the top left (or `kbd:⌘\`) to show their names.
+- The left rail has four areas: **Overview**, **Projects**, **Shared knowledge** and **Documentation**. Rest the pointer on the rail, or on the menu button at the top left, to see their names.
 - The agent sits on the right of every page. Press `kbd:⌘J` to show or hide it.
 - `kbd:⌘K` opens the search: type any page, project or piece of equipment, or what you want to do ("export", "simulate"), and press `kbd:Enter`.
 - Your initials at the top right open the account menu: **Settings**, the theme, and help.

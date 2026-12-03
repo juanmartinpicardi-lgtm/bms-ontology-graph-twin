@@ -46,7 +46,7 @@ def _anchors(md: str) -> set[str]:
 
 
 def test_every_section_has_its_file_and_title():
-    assert len(SECTIONS) == 14, SECTIONS
+    assert len(SECTIONS) == 15, SECTIONS
     files = {p.stem for p in DOCS.glob("*.md")}
     assert files == {slug for slug, _ in SECTIONS}, files ^ {slug for slug, _ in SECTIONS}
     for slug, title in SECTIONS:

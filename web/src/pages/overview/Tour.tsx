@@ -42,7 +42,7 @@ export function Tour() {
           options={cases.map((x) => [x.key, x.label] as [string, string])} />
       </div>
       {c.key === "voice" ? <VoiceTour key={theme} /> : <>
-      <ViewerFrame key={`${c.key}-${theme}`} src={`/api/overview/tour/page?case=${c.key}&theme=${theme}`} title={`${c.label} tour`} />
+      <ViewerFrame ai key={`${c.key}-${theme}`} src={`/api/overview/tour/page?case=${c.key}&theme=${theme}`} title={`${c.label} tour`} />
       <p className="xs mute" style={{ marginTop: 8 }}>
         {c.key === "root" ? c.caption : `Scripted agent over the knowledge graph of Project Haystack site Alpha (names and folders only). ${c.caption}`}
       </p>

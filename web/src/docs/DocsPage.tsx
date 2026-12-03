@@ -8,6 +8,7 @@
 //   [Review](/p/@project/review)  a page of the open project (else the last one opened; else All projects)
 //   > text                     a note, drawn as the app's .note
 //   ```live-commands           the commands as the app has them now (LiveCommands.tsx)
+//   ```diagram-pipeline, ```diagram-stack   the Architecture section's two drawings (ArchDiagram.tsx)
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 import ReactMarkdown, { type Components } from "react-markdown";
@@ -19,6 +20,7 @@ import { Page } from "../shell/PageLayout";
 import { DOC_GROUPS, DOC_SECTIONS, docPath } from "./sections";
 import { headings, plainText, search, type Heading } from "./md";
 import { LiveCommands } from "./LiveCommands";
+import { ArchDiagram } from "./ArchDiagram";
 import "./docs.css";
 
 const FILES = import.meta.glob("./*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
@@ -290,6 +292,7 @@ function Doc({ md, heads }: { md: string; heads: Heading[] }) {
         const cls = (code?.properties?.className as string[] | undefined) ?? [];
         const lang = cls.find((c) => c.startsWith("language-"))?.slice(9) ?? "";
         if (lang === "live-commands") return <LiveCommands />;
+        if (lang === "diagram-pipeline" || lang === "diagram-stack") return <ArchDiagram kind={lang === "diagram-pipeline" ? "pipeline" : "stack"} />;
         return <CodeBlock lang={lang} text={hastText(code).replace(/\n$/, "")} />;
       },
       table: ({ children }) => <div className="card doc-table"><table className="plain">{children}</table></div>,

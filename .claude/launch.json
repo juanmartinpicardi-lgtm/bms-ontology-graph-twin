@@ -124,6 +124,29 @@
       ],
       "port": 5193,
       "autoPort": false
+    },
+    {
+      "name": "polish-api",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "projectmodel.api.main:app",
+        "--port",
+        "8095"
+      ],
+      "port": 8095,
+      "autoPort": false
+    },
+    {
+      "name": "polish-web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd web && PM_API_URL=http://127.0.0.1:8095 npx vite --port 5195 --strictPort --bypass-lock"
+      ],
+      "port": 5195,
+      "autoPort": false
     }
   ]
 }

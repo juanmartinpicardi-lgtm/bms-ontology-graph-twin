@@ -1,7 +1,8 @@
-// The frame around every page, as in the Streamlit app (app/shell.py): the top bar; the menu, which holds only the
-// three areas (an icon rail; the menu button shows their names); the area's title and its pages as tabs (a project's
-// pages are the tabs of its own header, ProjectLayout); the page; and the agent dock in its own column on the right.
-import { useEffect, useState, type ReactNode } from "react";
+// The frame around every page: the top bar; the menu, which holds only the areas (an icon rail; resting the pointer on
+// it or on the menu button slides their names out over the page, nothing stays open); one header row with the area's
+// title and its pages (a project's pages are in its own header row, ProjectLayout); the page; and the agent dock in
+// its own column on the right.
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { Suspense, lazy } from "react";
 // ⌘K search loads on first use (ux-review S3)
@@ -58,39 +59,37 @@ function AreaIcon({ area }: { area: AreaKey }) {
   );
 }
 
-function AreaLink({ area, on, to }: { area: Area; on: boolean; to: string }) {
+function AreaLink({ area, on, to, i }: { area: Area; on: boolean; to: string; i: number }) {
   return (
-    <NavLink to={to} className={`menu-item${on ? " active" : ""}`} title={area.title} aria-current={on ? "page" : undefined}>
+    <NavLink to={to} className={`menu-item${on ? " active" : ""}`} aria-label={area.title} aria-current={on ? "page" : undefined}
+      style={{ ["--i" as string]: i } as CSSProperties}>
       <AreaIcon area={area.key} />
       <span>{area.title}</span>
     </NavLink>
   );
 }
 
-/** The area's pages as folder tabs (Streamlit's area_header). In Projects the open building is a tab too, so it is
- * one click away; inside a project that tab is the open one and switches the building (ProjectLayout). */
-export function AreaTabs({ area, project, projectName, projectTab }: {
-  area: Area; project: string | null; projectName?: string; projectTab?: ReactNode;
-}) {
+/** The area's pages, in the header row (the same segmented tabs as a project's page groups). In Projects the open
+ * building is one too, so it is one click away. */
+export function AreaTabs({ area, project, projectName }: { area: Area; project: string | null; projectName?: string }) {
   return (
     <>
       {area.items.map((it) => (
-        <NavLink key={it.key} to={itemPath(area.key, it)} end={it.key === "projects"} className={({ isActive }) => `tab${isActive && !projectTab ? " active" : ""}`} title={it.hint} aria-label={it.title}>
-          <it.icon size={15} strokeWidth={1.8} />
+        <NavLink key={it.key} to={itemPath(area.key, it)} end={it.key === "projects"} className={({ isActive }) => `setup-step${isActive ? " on" : ""}`} title={it.hint} aria-label={it.title}>
           {it.title}
           {it.later !== undefined && <ExternalLink size={12} className="mute" />}
         </NavLink>
       ))}
-      {area.key === "projects" && (projectTab ?? (project && (
-        <NavLink to={`/p/${project}/twin`} className="tab" title="Open this building: its digital twin, then every project page">
+      {area.key === "projects" && project && (
+        <NavLink to={`/p/${project}/twin`} className="setup-step" title="Open this building: its digital twin, then every project page">
           {projectName ?? project.split("/")[0]}
         </NavLink>
-      )))}
+      )}
     </>
   );
 }
 
-/** Above every page outside a project: the area's title and line, then its pages as tabs (shell/PageLayout.tsx). */
+/** Above every page outside a project: one row with the area's title, its pages and its line (shell/PageLayout.tsx). */
 function AreaHeader({ area, project, projectName }: { area: Area; project: string | null; projectName?: string }) {
   return <PageFrame title={area.title} sub={area.sub} label={`${area.title} pages`}
     tabs={<AreaTabs area={area} project={project} projectName={projectName} />} />;
@@ -159,8 +158,14 @@ function Preparing() {
 
 export function Shell() {
   const { dockOpen, setDockOpen, paletteOpen, setPaletteOpen } = useApp();
-  // The rail shows only the areas' icons, as in Streamlit; the menu button shows their names.
-  const [menuMin, setMenuMin] = useState(() => prefs.get("pm.menu", "min") === "min");
+  // The rail shows only the areas' icons. Resting the pointer on it or on the menu button (or moving the keyboard
+  // focus into it) slides the names out over the page; leaving folds it again. Nothing is remembered: an open menu
+  // that stayed took the page's width (3 Dec 2026).
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuTimer = useRef(0);
+  const openMenu = () => { clearTimeout(menuTimer.current); menuTimer.current = window.setTimeout(() => setMenuOpen(true), 60); };
+  const closeMenu = () => { clearTimeout(menuTimer.current); menuTimer.current = window.setTimeout(() => setMenuOpen(false), 160); };
+  useEffect(() => () => clearTimeout(menuTimer.current), []);
   const project = useActiveProject();
   const { data } = useProjects();
   const nav = useNavigate();
@@ -169,12 +174,10 @@ export function Shell() {
   const areaKey = areaOf(loc.pathname);
   const area = AREAS.find((a) => a.key === areaKey)!;
   const inProject = loc.pathname.startsWith("/p/");
-  const toggleMenu = () => setMenuMin((m) => (prefs.set("pm.menu", m ? "full" : "min"), !m));
 
   useKeys({
     "mod+k": () => setPaletteOpen(true),
     "mod+j": () => setDockOpen((o) => !o),
-    "mod+\\": toggleMenu,
   }, [], true);
   useKeys({
     "g": () => {
@@ -203,10 +206,11 @@ export function Shell() {
   };
 
   return (
-    <div className={`shell${menuMin ? " menu-min" : ""}`}>
+    <div className={`shell menu-min${menuOpen ? " menu-open" : ""}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to the page</a>
       <header className="topbar">
-        <button className="btn ghost icon" onClick={toggleMenu} title={menuMin ? "Show the names of the areas (⌘\\)" : "Hide the names (⌘\\)"} aria-label="Menu" aria-expanded={!menuMin}>
+        <button className="btn ghost icon" onMouseEnter={openMenu} onMouseLeave={closeMenu} onFocus={openMenu} onBlur={closeMenu}
+          onClick={() => { clearTimeout(menuTimer.current); setMenuOpen(true); }} aria-label="Menu" aria-expanded={menuOpen} aria-controls="areas">
           <Menu size={24} strokeWidth={1.4} />
         </button>
         <NavLink to="/projects" className="brand" aria-label="Graph Builder">
@@ -218,14 +222,16 @@ export function Shell() {
           <span className="kbd">⌘K</span>
         </button>
         <ThemeMenu />
-        <button className={`btn ${dockOpen ? "" : "ghost"} sm agent-btn`} onClick={() => setDockOpen((o) => !o)} title={dockOpen ? "Hide the agent (⌘J)" : "Show the agent (⌘J)"} aria-pressed={dockOpen}>
+        <button className={`btn ${dockOpen ? "" : "ghost"} sm agent-btn ai-edge`} onClick={() => setDockOpen((o) => !o)} title={dockOpen ? "Hide the agent (⌘J)" : "Show the agent (⌘J)"} aria-pressed={dockOpen}>
           <Sparkle size={16} gradient /> Agent <span className="kbd">⌘J</span>
         </button>
         <Me />
       </header>
 
-      <nav className="menu" aria-label="Areas">
-        {AREAS.map((a) => <AreaLink key={a.key} area={a} on={a.key === areaKey && loc.pathname !== "/settings" && loc.pathname !== "/admin"} to={areaTo(a)} />)}
+      <nav className="menu" id="areas" aria-label="Areas" onMouseEnter={openMenu} onMouseLeave={closeMenu} onFocus={openMenu} onBlur={closeMenu}
+        onClick={() => { clearTimeout(menuTimer.current); setMenuOpen(false); }}
+        onKeyDown={(e) => { if (e.key === "Escape") setMenuOpen(false); }}>
+        {AREAS.map((a, i) => <AreaLink key={a.key} i={i} area={a} on={a.key === areaKey && loc.pathname !== "/settings" && loc.pathname !== "/admin"} to={areaTo(a)} />)}
         <AdminLink />
       </nav>
 

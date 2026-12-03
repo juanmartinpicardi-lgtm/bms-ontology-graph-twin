@@ -191,7 +191,7 @@ function DocInfo({ base, d, categories, onClose, onMove }: { base: string; d: Do
   });
   const g = data?.digest;
   return (
-    <section className="card pad" style={{ marginBottom: 14 }}>
+    <section className={`card pad ai-edge${ask.isPending ? " live" : ""}`} style={{ marginBottom: 14 }}>
       <div className="row" style={{ gap: 8, marginBottom: 6 }}>
         <Sparkles size={15} className="mute" /><b className="grow ellipsis">{d.name}</b>
         <button className="btn ghost sm" onClick={onClose}>Close</button>

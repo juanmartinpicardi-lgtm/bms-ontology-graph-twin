@@ -10,7 +10,6 @@ Single-letter shortcuts do nothing while you are typing in a field, so they neve
 |---|---|
 | `kbd:⌘K` | Search: go to any page, project, piece of equipment or docs section, run an action, or ask the agent. Works even while typing. |
 | `kbd:⌘J` | Show or hide the agent. |
-| `kbd:⌘\` | Show or hide the names of the areas in the left rail. |
 | `kbd:G` then `kbd:P` | All projects. |
 | `kbd:G` then `kbd:S` | Add a building (the guided setup). |
 

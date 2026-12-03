@@ -244,7 +244,7 @@ function VoiceCard({ project, label, onRead, onWrite }: { project: string; label
   };
   const mm = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
   return (
-    <div className="card" style={{ display: "flex", flexDirection: "column" }}>
+    <div className={`card ai-edge${on ? " live" : ""}`} style={{ display: "flex", flexDirection: "column" }}>
       <div className="card-head"><Mic size={16} strokeWidth={1.6} /><h3 className="grow">Voice interview</h3>
         {on && <span className="badge" aria-live="polite">{STATE[state!]} · {mm}</span>}</div>
       <div style={{ padding: "10px 16px 16px", display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>

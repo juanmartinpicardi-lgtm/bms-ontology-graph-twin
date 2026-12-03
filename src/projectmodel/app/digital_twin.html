@@ -85,11 +85,11 @@ main { --lw: 200px; --rw: 360px; display: grid; grid-template-columns: var(--lw)
 /* the floors (left) and the detail (right) fold away to their own side; the tabs on the stage's edges bring them back */
 main.noleft { --lw: 0px; } main.noright { --rw: 0px; }
 main.noleft .floors, main.noright .detail { visibility: hidden; padding: 0; border: 0; overflow: hidden; }
-.edge { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 16px; height: 44px; padding: 0;
+.edge { position: absolute; top: 50%; transform: translateY(-50%); z-index: 6; width: 20px; height: 44px; padding: 0;
   display: grid; place-items: center; cursor: pointer; color: var(--muted); background: var(--glass);
   border: 1px solid var(--glass-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .edge:hover { color: var(--text); border-color: var(--accent); }
-.edge svg { width: 12px; height: 12px; transition: transform .18s ease; }
+.edge svg { width: 14px; height: 14px; transition: transform .18s ease; }
 .edge.l { left: 0; border-left: 0; border-radius: 0 4px 4px 0; }
 .edge.r { right: 0; border-right: 0; border-radius: 4px 0 0 4px; }
 main.noleft .edge.l svg, main.noright .edge.r svg { transform: rotate(180deg); }
@@ -264,8 +264,8 @@ html.compact main { grid-template-columns: 1fr; }
   <main>
     <nav class="floors" id="floorNav"></nav>
     <section class="stage">
-      <button class="edge l" id="leftTab" aria-controls="floorNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <button class="edge r" id="rightTab" aria-controls="detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="edge l" id="leftTab" aria-controls="floorNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></button>
+      <button class="edge r" id="rightTab" aria-controls="detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
       <div class="view">
         <div id="view3d"><div class="loading" id="loading">Building the twin…</div></div>
         <div class="over">

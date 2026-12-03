@@ -354,11 +354,10 @@
 }
 /* Closed: a round button at the bottom right with the assistant's mark (the Streamlit app's dock_fab): the sparkle
    on a disc inside the turning gradient ring. */
-/* The agent's button sits at the foot of the rail, in the chrome, so it never covers a page's controls: the 3D views'
-   zoom buttons and the setup's Continue links sat under it in the page's corner (ux-review K3). */
+/* The agent's button sits at the bottom right, where the dock opens (3 Dec: it was at the foot of the rail). */
 .dock-fab {
   position: fixed;
-  left: calc((var(--menu-w-min) - 44px) / 2);
+  right: 16px;
   bottom: 14px;
   width: 44px;
   height: 44px;
@@ -722,4 +721,98 @@
   margin: 6px 0 2px;
   color: var(--mute);
   font-size: var(--fs-sm);
+}
+
+/* Voice is on (push to talk or a call): soft waves in the assistant's colours rise behind the composer and drift,
+   calm while it listens, slower and dimmer while it works, taller and quicker while it speaks. Decoration only:
+   the state is said in words by the voice bar. */
+.dock-compose {
+  isolation: isolate;
+}
+.voice-glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: -110px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, #000 35%, transparent);
+  mask-image: linear-gradient(to top, #000 35%, transparent);
+  animation: vg-in 500ms var(--ease) both;
+  --vg-speed: 1;
+  --vg-rise: 1;
+  --vg-dim: 0.5;
+}
+.voice-glow.connecting,
+.voice-glow.thinking {
+  --vg-speed: 1.7;
+  --vg-rise: 0.75;
+  --vg-dim: 0.34;
+}
+.voice-glow.speaking {
+  --vg-speed: 0.55;
+  --vg-rise: 1.45;
+  --vg-dim: 0.66;
+}
+.voice-glow i {
+  position: absolute;
+  bottom: -90px;
+  width: 62%;
+  height: 170px;
+  border-radius: 50%;
+  filter: blur(36px);
+  opacity: var(--vg-dim);
+  transform-origin: 50% 100%;
+  transition: opacity 500ms ease;
+  will-change: transform;
+}
+.voice-glow i:nth-child(1) {
+  left: -18%;
+  background: var(--accent);
+  animation: vg-a calc(5.2s * var(--vg-speed)) ease-in-out infinite alternate;
+}
+.voice-glow i:nth-child(2) {
+  left: 14%;
+  background: var(--ai-violet);
+  animation: vg-b calc(6.4s * var(--vg-speed)) ease-in-out infinite alternate;
+}
+.voice-glow i:nth-child(3) {
+  left: 44%;
+  background: var(--ai-pink);
+  animation: vg-a calc(7.1s * var(--vg-speed)) ease-in-out -2s infinite alternate-reverse;
+}
+.voice-glow i:nth-child(4) {
+  left: 62%;
+  background: var(--ai-amber);
+  animation: vg-b calc(5.8s * var(--vg-speed)) ease-in-out -1s infinite alternate;
+}
+@keyframes vg-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+@keyframes vg-a {
+  from {
+    transform: translate(-8%, 14px) scale(1, calc(0.7 * var(--vg-rise)));
+  }
+  to {
+    transform: translate(16%, -6px) scale(1.15, calc(1.05 * var(--vg-rise)));
+  }
+}
+@keyframes vg-b {
+  from {
+    transform: translate(12%, 4px) scale(1.1, calc(1 * var(--vg-rise)));
+  }
+  to {
+    transform: translate(-14%, 16px) scale(0.9, calc(0.65 * var(--vg-rise)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-glow,
+  .voice-glow i {
+    animation: none;
+  }
 }

@@ -531,13 +531,17 @@ export function Dock({ project }: { project: string | null }) {
       </div>
 
       <div className="dock-compose">
+        {/* voice is on: the assistant's colours rise and move behind the composer, as a voice agent that is live */}
+        {voice && voice.state !== "closed" && voice.state !== "error" && (
+          <div className={`voice-glow ${voice.state}`} aria-hidden="true"><i /><i /><i /><i /></div>
+        )}
         {chips.length > 0 && (
           <div className="dock-chips" title="What the agent is told you are looking at">
             {chips.map((c, i) => <span key={i} className={`dchip k-${c.kind}`}>{c.label}</span>)}
           </div>
         )}
         <SlashMenu m={menu} onPick={pickCommand} />
-        <div className="composer">
+        <div className={`composer ai-edge${busy || voice ? " live" : ""}`}>
           <textarea
             ref={input}
             rows={1}

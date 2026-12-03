@@ -64,7 +64,6 @@ The 3D viewers (`src/projectmodel/app/*.html`) are embedded unchanged. They talk
 |---|---|
 | ⌘K | Search pages, projects, equipment and actions |
 | ⌘J | Open or close the agent |
-| ⌘\ | Fold the menu |
 | g then t, r, e, d… | Go to twin, review, equipment, documents… |
 | ↑ ↓ ← → | Move in the tree and the equipment list |
 | A, R, F | Review: accept, reject, fix the class of the selected rows |

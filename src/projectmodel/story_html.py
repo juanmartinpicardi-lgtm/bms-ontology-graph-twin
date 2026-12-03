@@ -124,7 +124,9 @@ def glossary(terms: list[tuple[str, str]]) -> str:
         for i, (t, d) in enumerate(terms)) + "</dl>"
 
 
-def _html(sections: list[Section]) -> str:
+def _parts(sections: list[Section]) -> tuple[str, str]:
+    """The sections' navigation and their cards, apart, so a page can place them (render_page puts the navigation
+    under the title, in the left column)."""
     nav = "".join(f'<li><button type="button" data-i="{i}">{icon(s.icon)}<span>{esc(s.nav)}</span></button></li>'
                   for i, s in enumerate(sections))
     cards = []
@@ -136,9 +138,13 @@ def _html(sections: list[Section]) -> str:
             f'<span class="eyebrow">{i + 1:02d} · {esc(s.nav)}</span><h2 id="st-h-{i}">{esc(s.title)}</h2>'
             f'{s.body_html}' + (f'<div class="gos">{links}</div>' if links else "") +
             f'</div><div class="vis">{s.visual_html}</div></section>')
-    return (f'<div class="grid"><nav class="side" aria-label="Sections"><ul><li class="glider" aria-hidden="true">'
-            f'</li>{nav}</ul><div class="meter" aria-hidden="true"><i></i></div></nav>'
-            f'<div class="panels">{"".join(cards)}</div></div>')
+    return (f'<nav class="side" aria-label="Sections"><ul><li class="glider" aria-hidden="true"></li>{nav}</ul>'
+            f'<div class="meter" aria-hidden="true"><i></i></div></nav>', f'<div class="panels">{"".join(cards)}</div>')
+
+
+def _html(sections: list[Section]) -> str:
+    nav, cards = _parts(sections)
+    return f'<div class="grid">{nav}{cards}</div>'
 
 
 CSS = """
@@ -406,6 +412,36 @@ FLAT = """
 .story *, .arch * { box-shadow: none !important; }
 """
 
+# The idea's layout for a story page in the React app's frame: a left column that stays (the title, the lead, then the
+# sections as numbered tabs) and the cards on the right. The widths and the title's type are pitch.py's.
+LAY = """
+.story.lay { max-width: none; margin: 0; display: grid; grid-template-columns: clamp(380px, 35vw, 500px) minmax(0, 1fr);
+  gap: 36px; align-items: start; padding: 0 28px 0 40px; }
+.lay .lead-col { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; min-height: 0;
+  padding: 36px 0 28px; }
+.lay .hero h1 { font-weight: 400; font-size: clamp(30px, 2.9vw, 42px); line-height: 1.06; letter-spacing: -.03em;
+  margin: 0; text-wrap: balance; }
+.lay .hero .lead { font-size: 15px; line-height: 1.45; margin: 16px 0 0; max-width: 430px; }
+.lay .side { position: static; max-height: none; padding-top: 0; margin-top: 26px; flex: 1; min-height: 0;
+  overflow-y: auto; gap: 12px; max-width: 430px; }
+.lay .side ul { counter-reset: tab; }
+.lay .side li:not(.glider) { counter-increment: tab; }
+.lay .side button { height: 40px; padding: 0 12px; font-size: 15px; }
+.lay .side button::before { content: counter(tab, decimal-leading-zero); font: 400 12px ui-monospace, "SF Mono", Menlo,
+  monospace; color: var(--muted); }
+.lay .side button[aria-current="true"] { font-weight: 500; }
+.lay .side button[aria-current="true"]::before { color: var(--acc); }
+.lay .side button .ms { display: none; }
+.lay .glider { height: 40px; }
+.lay .meter { margin: 0 12px; }
+.lay .panels { padding: 36px 0 22vh; }
+@media (max-width: 900px) {
+  .story.lay { grid-template-columns: minmax(0, 1fr); padding: 0 24px; }
+  .lay .lead-col { position: static; height: auto; padding-bottom: 8px; }
+  .lay .panels { padding-top: 12px; }
+}
+"""
+
 PAGE_JS = """
 (() => {
   const root = document.querySelector(".story");
@@ -478,7 +514,14 @@ def render_page(page: Page, theme: str | None = "dark", fonts: bool = True) -> s
 
     t = theme if theme in COLORS else "dark"
     c = COLORS[t]
-    body = (f'<div class="story">{_html(page.sections)}</div>' if page.sections else page.body_html)
+    hero = f'<header class="hero"><h1>{esc(page.title)}</h1><p class="lead">{page.lead_html}</p></header>'
+    if page.sections:
+        # The layout of The idea (overview/pitch.py): the title, the lead and the sections' tabs in a left column that
+        # stays, the cards on the right. The same place on every Overview page.
+        nav, cards = _parts(page.sections)
+        main = f'<main class="story lay"><aside class="lead-col">{hero}{nav}</aside>{cards}</main>'
+    else:
+        main = f'<main class="wrap">{hero}{page.body_html}</main>'
     html = f"""<!doctype html><html lang="en" data-theme="{t}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(page.title)}</title>
 <!--__FONTS__-->
@@ -498,6 +541,6 @@ html, body {{ margin: 0; background: {c["bg"]}; color: {c["text"]}; font-family:
 .story .txt h2, .story b, .story .stat b, .story .walk b, .story .tile b {{ font-weight: 500; }}
 {CSS}
 {FLAT}
-</style></head><body><main class="wrap"><header class="hero"><h1>{esc(page.title)}</h1>
-<p class="lead">{page.lead_html}</p></header>{body}</main><script>{PAGE_JS}</script></body></html>"""
+{LAY}
+</style></head><body>{main}<script>{PAGE_JS}</script></body></html>"""
     return with_fonts(html) if fonts else html
