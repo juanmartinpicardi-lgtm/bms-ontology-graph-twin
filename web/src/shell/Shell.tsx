@@ -8,13 +8,14 @@ import { Suspense, lazy } from "react";
 // ⌘K search loads on first use (ux-review S3)
 const Palette = lazy(() => import("./Palette").then((m) => ({ default: m.Palette })));
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Bot, ExternalLink, LifeBuoy, Menu, Monitor, Moon, Search, Settings as SettingsIcon, Sun } from "lucide-react";
+import { BookOpen, Bot, ExternalLink, LifeBuoy, Menu, Monitor, Moon, Search, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
 import { AREAS, areaOf, areaOwns, itemPath, type Area, type AreaKey } from "../nav";
 import { prefs, useApp, useKeys, type ThemePref } from "../state";
 import { Loading, Popover } from "../ui";
 import { Dock } from "../dock/Dock";
+import { WelcomeHost, openWelcome } from "../welcome/host";
 import { Sparkle } from "./AiMark";
 import { PageFrame } from "./PageLayout";
 import { AdminLink, SignOutItem } from "../auth/ShellParts";
@@ -140,6 +141,7 @@ function Me() {
           <NavLink className="pop-item" to="/docs" onClick={close}><LifeBuoy size={15} /> User guide</NavLink>
           <NavLink className="pop-item" to="/how" onClick={close}><BookOpen size={15} /> How it works</NavLink>
           <NavLink className="pop-item" to="/tour" onClick={close}><Bot size={15} /> Agent tour</NavLink>
+          <button className="pop-item" onClick={() => { close(); openWelcome(); }}><Sparkles size={15} /> What’s new</button>
           <SignOutItem close={close} />
         </>
       )}
@@ -247,6 +249,7 @@ export function Shell() {
         <Suspense fallback={<Loading what="Opening the page" />}><Outlet /></Suspense>
       </main>
       <Dock project={project} />
+      <WelcomeHost />
       {paletteOpen && <Suspense fallback={null}><Palette project={project} /></Suspense>}
     </div>
   );
