@@ -122,6 +122,7 @@ Rules come before models. People decide what a model only proposes.
 - **Models.**
   - Claude means Opus 5.5 only, on Vertex AI in our GCP project. Never a personal Anthropic key.
   - Gemini stays for Live voice (`gemini-3.8-live`) and as the second family in votes.
+  - GPT-6 Astra is a third family for scanned floor plans only (4 Dec 2026), on Vertex's Model Garden. It is in the model list (`astra`) but in no job yet, and the project has no access to the preview yet.
   - No cost limit while calls are billed to GCP, but cost is always logged and shown.
 - **Data rules.**
   - Never tune rules or prompts on `liberty_boe`, which is held out. Run it only for headline counts, and don't open its questions, issues or facts.
@@ -193,6 +194,7 @@ The items are in rough order of value. None is started.
 | 1 Dec | Willow: don't migrate. Stay on Brick + REC. Add a DTDL export when a buyer asks. |
 | 1 Dec | Voice: one male voice, "Charon", in `en-US`, set on the server and in the browser. |
 | 2 Dec | Login: Firebase email + password replaces IAP, built, and switched on the same day (`PM_AUTH=firebase`, `docs/deploy_gcp.md` "Firebase login"). Only exact `@honeywell.com` / `@buildings.honeywell.com`; invites only, no sign-up, no Google sign-in. No email ever, from the app or Firebase: the admin copies a set-password link (about an hour, renewable with New password link) and sends it by hand. One admin (claim + address, decided on the server), no promote-to-admin. Own tenant `projectmodel` and own Firestore database `projectmodel`, so the project's other Firebase apps are untouched. Our own signed cookie, because the Python Admin SDK can't make session cookies for tenant users. |
+| 4 Dec | Floor plans: geometry is copied from the PDF's own lines, models only say what things mean, rules check, a person takes the rest (`docs/research-floor-plans.md`). GPT-6 Astra is added as a third model family for scanned plans, on Vertex so it stays billed to GCP. |
 | 2 Dec | Overview: the Architecture and Roadmap pages are removed from both apps (pages, API, agent's page list). `roadmap.py` stays as data for the project progress. The digital twin's floors (left) and detail (right) fold to their own side from tabs on the 3D view's edges, remembered per browser. |
 | 2 Dec | Digital twin controls: the toolbar, legend, time bar, weather and tips are quiet glass that brightens on hover, and each can be hidden from one Display menu (or all at once with `H`), remembered per browser. Weather is a square widget (place, temperature, sky, day and time), corners still 4px as the design language says. Season, live weather and high quality moved into the Display menu. |
 | 2 Dec | Plant view uses the Equipment layout: the plants are a searchable list on the left, the 3D view on the right, instead of tabs across the top. |

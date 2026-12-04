@@ -19,7 +19,8 @@ from ..db.store import Store
 from .config import AIConfig, load_config
 from .models import MODELS, Model, get_model
 from .providers import (ModelError, ModelNotEnabled, ModelRequest, ModelResponse, ModelTimeout, ModelUnavailable,
-                        NoModel, OnText, Provider, Scripted, VertexClaude, VertexGemini, not_enabled)
+                        NoModel, OnText, Provider, Scripted, VertexClaude, VertexGemini, VertexOpenAI,
+                        not_enabled)
 
 RETRIES_ON_TIMEOUT = 1  # a request that timed out (no answer seen, see providers.ModelTimeout) is tried once more
 
@@ -142,6 +143,8 @@ class Router:
                 self._providers[family] = VertexClaude(self.config)
             elif family == "gemini":
                 self._providers[family] = VertexGemini(self.config)
+            elif family == "openai":
+                self._providers[family] = VertexOpenAI(self.config)
             else:
                 raise KeyError(f"no provider for model family {family!r}")
         return self._providers[family]

@@ -1,0 +1,196 @@
+"""The plans step's geometry: each floor's walls and each room's outline, added to the plan facts.
+
+`floor_model.build` does the work on one page. Here its answer is written into the facts the plans step already has:
+
+    floor fact      data.geo      the scale, the drawing styles with their roles, the walls and door openings
+    room fact       data.outline  the room's outline in PDF points, with its area, how it closed and how much of it
+                                  lies on drawn lines
+    placement fact  data.outline_room   the room whose outline holds the unit's thermostat or label
+
+A unit's room was "the nearest room number" (floorplans.py). With outlines it is "the room the thermostat is inside".
+Where the two agree the question the rules asked is settled; where the rules were unsure and the outline is clear,
+the outline's room is taken and the rules' answer is kept beside it (`rule_room`); where a model had answered
+otherwise, both are shown and a person decides. Nothing here confirms a room on its own: the confidence stays under
+the auto-accept line, as for every reading of a plan.
+"""
+from __future__ import annotations
+
+import base64
+import math
+import os
+from array import array
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+
+from ..wording import plural
+from . import floor_model, pdfdoc
+
+ROOT = Path(__file__).resolve().parents[3]
+STYLES = ROOT / "knowledge_model" / "drawing_styles.yaml"
+MARGIN = 150.0          # points around the room numbers: the outer walls are beyond the outermost number
+OUTLINE_CAP = 0.88      # under AUTO_ACCEPT: a plan alone does not confirm a room
+NEAR_FT = 2.0           # a thermostat drawn on the wall belongs to the room whose outline is this close
+
+
+@lru_cache(maxsize=1)
+def known_styles() -> dict[str, str]:
+    """Drawing styles the knowledge model already knows (style -> role), from knowledge_model/drawing_styles.yaml."""
+    try:
+        doc = yaml.safe_load(STYLES.read_text()) or {}
+    except (OSError, yaml.YAMLError):
+        return {}
+    return {str(k): str(v) for k, v in (doc.get("styles") or {}).items()}
+
+
+def geometry_crop(crop, size) -> list[float]:
+    w, h = size
+    return [max(0.0, crop[0] - MARGIN), max(0.0, crop[1] - MARGIN), min(w, crop[2] + MARGIN), min(h, crop[3] + MARGIN)]
+
+
+def pack(segs, crop) -> str:
+    """Segments as int16 fractions of `crop` (0..32767), base64: the shape vectors.py uses for the plan's lines."""
+    x0, y0, x1, y1 = crop
+    w, h = (x1 - x0) or 1.0, (y1 - y0) or 1.0
+    out = array("h")
+    for a, b, c, d in segs:
+        p = ((a - x0) / w, (b - y0) / h, (c - x0) / w, (d - y0) / h)
+        if min(p) < -0.002 or max(p) > 1.002:
+            continue
+        out.extend(max(0, min(32767, round(v * 32767))) for v in p)
+    return base64.b64encode(out.tobytes()).decode()
+
+
+def _dist_to(poly, x: float, y: float) -> float:
+    return min(_seg_dist(x, y, poly[i], poly[(i + 1) % len(poly)]) for i in range(len(poly)))
+
+
+def _seg_dist(x, y, a, b) -> float:
+    ex, ey = b[0] - a[0], b[1] - a[1]
+    el2 = ex * ex + ey * ey
+    t = 0.0 if el2 < 1e-9 else max(0.0, min(1.0, ((x - a[0]) * ex + (y - a[1]) * ey) / el2))
+    return math.hypot(x - (a[0] + t * ex), y - (a[1] + t * ey))
+
+
+def room_at(rooms: list[dict], x: float, y: float, pt_per_ft: float) -> tuple[str | None, str]:
+    """The room whose outline holds the point: (number, 'inside') when its own walls close it, (number, 'within')
+    when the outline needed an opening closed (it may be too large); or the one outline within NEAR_FT when no
+    other is nearly as close (number, 'near'), else (None, '')."""
+    with_poly = [r for r in rooms if len(r.get("polygon") or []) >= 3 and r["status"] in ("closed", "bridged")]
+    for r in sorted(with_poly, key=lambda r: r["status"] != "closed"):
+        if floor_model.inside(r["polygon"], x, y):
+            return r["number"], "inside" if r["status"] == "closed" else "within"
+    near = sorted((_dist_to(r["polygon"], x, y), r["number"]) for r in with_poly)
+    if near and near[0][0] <= NEAR_FT * pt_per_ft and (len(near) == 1 or near[1][0] >= 1.5 * near[0][0] + 1.0):
+        return near[0][1], "near"
+    return None, ""
+
+
+def _by_outline(p: dict, number: str, how: str, names: dict[str, str], sheet: str) -> None:
+    """Settle one placement with the room its outline gives."""
+    d = p["data"]
+    d["outline_room"], d["outline_by"] = number, how
+    if how != "inside":
+        # next to an outline, or inside one that needed an opening closed: on Troop D that was wrong as often as
+        # right, so it is kept as a note for the reviewer and changes nothing
+        d["outline_note"] = f"its {d.get('by', 'label')} is {'next to' if how == 'near' else 'within'} room {number}'s outline"
+        return
+    cap = OUTLINE_CAP
+    if d.get("room") == number:
+        p["conf"] = max(p["conf"], cap)
+        p["ask"] = None
+        d["outline_note"] = f"its {d.get('by', 'label')} is {how} room {number}'s outline"
+        return
+    if p["method"] == "rule" and (p.get("ask") or p["conf"] <= 0.75):
+        d["rule_room"], d["room"] = d.get("room"), number
+        p["conf"], p["ask"] = cap - 0.08, None
+        d["outline_note"] = (f"its {d.get('by', 'label')} is {how} room {number}'s outline; the nearest room number "
+                             f"was {d['rule_room']}")
+        where = f"room {number}"
+        p["label"] = f"{d['tag']} {d['rel']} {where}"
+        return
+    was = d.get("room")
+    verb = "serve" if d.get("rel") == "serves" else "sit in"
+    options = [{"value": n, "label": f"{n} {names.get(n, '')}".strip()} for n in dict.fromkeys([was, number]) if n]
+    options.append({"value": None, "label": "None of these / outside"})
+    p["conf"] = min(p["conf"], 0.6)
+    p["ask"] = {"q": f"Which room does {d['tag']} {verb}? Its {d.get('by', 'label')} on {sheet} is {how} room "
+                     f"{number}'s walls, but it was read as room {was}.", "field": "room", "options": options}
+
+
+def add(path: Path, file_name: str, facts: list[dict], log, styles: dict[str, str] | None = None,
+        human_roles: dict[str, dict[str, str]] | None = None) -> dict:
+    """Add the geometry of every floor read from this file to `facts`, in place. `styles`: drawing styles named
+    before in this building (style -> role), on top of the knowledge model's; `human_roles`: a person's answers,
+    {floor id: {group id: role}}. Returns the styles named this time, to remember."""
+    learned: dict[str, str] = {}
+    if os.environ.get("PM_FLOOR_GEOMETRY", "").lower() in ("off", "0", "false"):
+        return learned  # the plans step as it was: room numbers as points, units by the nearest number
+    known = known_styles() | (styles or {})
+    floors = [f for f in facts if f["kind"] == "floor" and f["src"].get("file") == file_name
+              and f["data"].get("crop") and f["data"]["floor"] != "RF"]
+    for f in floors:
+        fl, page = f["data"]["floor"], f["src"]["page"]
+        rooms = [r for r in facts if r["kind"] == "room" and r["data"].get("floor") == fl
+                 and r["src"].get("file", file_name) == file_name and r["src"].get("page") == page
+                 and r["data"].get("anchor")]
+        if not rooms:
+            continue
+        crop = geometry_crop(f["data"]["crop"], pdfdoc.page_size(path, page))
+        labels = [(r["data"]["number"], r["data"]["anchor"][0], r["data"]["anchor"][1] + 6) for r in rooms]
+        try:
+            m = floor_model.build(path, page, crop, labels, pdfdoc.text(path, page), known_styles=known | learned,
+                                  human_roles=(human_roles or {}).get(fl), log=None)
+        except Exception as e:  # noqa: BLE001 - the geometry is an addition: a page it cannot take apart keeps its facts
+            log(f"{f['data']['name']}: the walls could not be read from the lines ({type(e).__name__}: {e})")
+            continue
+        count = {s: sum(r["status"] == s for r in m["rooms"]) for s in ("closed", "bridged", "shared", "open")}
+        named = [g for g in m["groups"] if g["role"] in floor_model.BARRIER | {"door"}]
+        for g in named:
+            if g["conf"] >= 0.8:
+                learned[g["style"]] = g["role"]
+        f["data"]["geo"] = {
+            "crop": m["crop"], "scale": m["scale"], "layered": m["layered"], "rooms": count,
+            "groups": [g for g in m["groups"] if g["role"] not in ("unknown", "other")][:12],
+            "walls": pack(m["walls"], f["data"]["crop"]), "n_walls": len(m["walls"]),
+            "doors": pack(m["doors"], f["data"]["crop"]),
+            "openings": [[round(float(v), 2) for v in o] for o in m["openings"]],
+        }
+        if m["scale"].get("assumed"):
+            f["data"]["geo"]["note"] = "no scale is printed on the sheet: 1/4 inch to the foot is assumed"
+        by_number = {r["number"]: r for r in m["rooms"]}
+        names = {r["data"]["number"]: r["data"].get("name", "") for r in rooms}
+        for r in rooms:
+            o = by_number.get(r["data"]["number"])
+            if not o:
+                continue
+            r["data"]["outline"] = {"polygon": o["polygon"], "area_sqft": o["area_sqft"], "status": o["status"],
+                                    "on_lines": o["on_lines"], "bridge_ft": o["bridge_ft"],
+                                    "shares_with": o["shares_with"], "conf": o["conf"], "why": o["why"],
+                                    "method": "rule"}
+        moved = agreed = asked = 0
+        for p in facts:
+            if p["kind"] != "placement" or p["data"].get("floor") != fl or p["src"].get("page") != page:
+                continue
+            xy = p["data"].get("at_xy") or p["data"].get("unit_xy")
+            if not xy:
+                continue
+            number, how = room_at(m["rooms"], xy[0], xy[1], m["scale"]["pt_per_ft"])
+            if not number:
+                continue
+            before = (p["data"].get("room"), bool(p.get("ask")))
+            _by_outline(p, number, how, names, f["src"].get("sheet") or f"page {page + 1}")
+            if p["data"].get("rule_room") is not None and before[0] != p["data"].get("room"):
+                moved += 1
+            elif p.get("ask") and not before[1]:
+                asked += 1
+            elif before[0] == number:
+                agreed += 1
+        walls = ", ".join(f"{g['id']} ({g['method']})" for g in named) or "none found"
+        log(f"{f['data']['name']}: walls from {plural(len(m['walls']), 'line')} [{walls}], scale "
+            f"{m['scale']['text'] or 'assumed'}; {count['closed']} of {plural(len(m['rooms']), 'room')} closed by "
+            f"their walls, {count['bridged']} across an opening, {count['shared']} sharing an area, "
+            f"{count['open']} not closed. Units: {agreed} agree with the outlines, {moved} moved to the room they "
+            f"are inside, {asked} asked.")
+    return learned

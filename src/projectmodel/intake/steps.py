@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import binding, bms, coverage, floorplans, knowledge, plan_ai, point_ai, schedules, sequence_text, submittal
+from . import binding, bms, coverage, floor_geometry, floorplans, knowledge, plan_ai, point_ai, schedules, sequence_text, submittal
 from .state import Intake
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -138,6 +138,13 @@ def run(it: Intake, step_id: str, log, stage=None) -> int:
                         detail="the page image read with the rules' candidates") as said:
                 plan_ai.refine(path, name, read, say, project=f"intake:{it.slug}",
                                cache=it.s.setdefault("ai_plan_meaning", {}), progress=page_progress(said))
+            # walls, door openings and room outlines, copied from the page's own lines (floor_model.py); a drawing
+            # style named on one sheet is used on the building's other sheets
+            with stages(f"Walls and room outlines from the drawing's lines: {name}",
+                        detail="which lines are walls, each room's outline, and the room each unit is inside"):
+                styles = it.s.setdefault("line_styles", {})
+                styles.update(floor_geometry.add(path, name, read, say, styles=styles,
+                                                 human_roles=it.s.get("line_roles", {}).get(name)))
             facts += read
     elif step_id == "schedules":
         plan = {p["data"]["normal"]: p for p in live("placement")}

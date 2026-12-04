@@ -91,11 +91,12 @@ def building(it: Intake) -> dict:
     for num, r in rooms.items():
         room_list.append({"number": num, "name": r["data"]["name"], "floor": r["data"]["floor"],
                           "anchor": r["data"]["anchor"], "status": r["status"], "fact": r["id"],
+                          "outline": r["data"].get("outline"),
                           "units": [e["tag"] for e in equip.values() if e["room"] == num]})
     rels = live("relation")
     return {"floors": [{"id": f["data"]["floor"], "name": f["data"]["name"], "crop": f["data"]["crop"],
                         "file": f["src"]["file"], "page": f["src"]["page"], "sheet": f["src"].get("sheet"),
-                        "status": f["status"]} for f in floors],
+                        "status": f["status"], "geo": f["data"].get("geo")} for f in floors],
             "rooms": sorted(room_list, key=lambda r: r["number"]), "equip": equip, "relations": rels,
             "sequences": seqs, "points": points, "served": served,
             "issues": [i for i in live("issue")]}
