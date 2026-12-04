@@ -27,6 +27,7 @@ const Changes = page(() => import("./pages/project/Changes"), "Changes");
 const PointSchedule = page(() => import("./pages/project/PointSchedule"), "PointSchedule");
 const DataTables = page(() => import("./pages/project/DataTables"), "DataTables");
 const Later = page(() => import("./pages/Later"), "Later");
+const Collaborate = page(() => import("./pages/Collaborate"), "Collaborate");
 const SetupHome = page(() => import("./pages/setup/SetupHome"), "SetupHome");
 const SetupBuilding = page(() => import("./pages/setup/SetupBuilding"), "SetupBuilding");
 const Twin = page(() => import("./pages/project/Twin"), "Twin");
@@ -107,7 +108,7 @@ const router = createBrowserRouter([
       { path: "docs/:section?", element: <Suspense fallback={<Loading what="Opening the documentation" />}><Docs /></Suspense> },
       { path: "admin", element: <Admin /> },
       { path: "feedback", element: <FeedbackPage /> },
-      { path: "join", element: <Navigate to="/projects" replace /> },
+      { path: "join", element: <Collaborate /> },  // signed in: "Come build with us" (signed out, AuthGate shows the ask for access)
       {
         path: "p/:site/:input",
         element: <ProjectLayout />,

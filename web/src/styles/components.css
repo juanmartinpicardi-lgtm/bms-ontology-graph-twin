@@ -601,6 +601,14 @@ button.tab {
   box-shadow: var(--focus);
 }
 .input::placeholder,
+/* a text box of several lines: as tall as its rows, never the one-line height */
+textarea.input {
+  height: auto;
+  min-height: 36px;
+  padding: 8px 10px;
+  line-height: 20px;
+  resize: vertical;
+}
 textarea::placeholder {
   font-style: italic;
   color: var(--mute);
@@ -618,7 +626,8 @@ textarea::placeholder {
 .input-icon .input {
   padding-left: 30px;
 }
-label.field {
+label.field,
+div.field {
   display: flex;
   flex-direction: column;
   gap: 5px;

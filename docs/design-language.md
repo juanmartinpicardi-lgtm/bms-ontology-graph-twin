@@ -146,7 +146,7 @@ All of these are classes in `components.css`. Use them as they are, and don't re
   like the rail.
 - **Floating layers** (`.pop`, `.palette`, `.toast`). These are `--surface` with a `--line-strong` outline and
   `--shadow-lg`.
-- **Agent dock** (`.dock`). A flat panel with a `--line-strong` border on its left. The composer is a field. The send
+- **Agent dock** (`.dock`). A box of its own beside the page: a `--line-strong` outline, the panels' 4px corners, its top and bottom level with the page's boxes (it starts under the header row, whose band runs on above it). The composer is a field. The send
   button is a 4px accent square.
 - **Welcome tour** (`.wn`, `web/src/welcome/`). The "what's new" layer, opened once per release (`WELCOME_VERSION`)
   and from the account menu. A veil (`--veil`) blurs the app, and an outlined panel (`--veil-panel`, `--shadow-lg`

@@ -17,8 +17,8 @@ export function FeedbackButton() {
   return (
     <Popover align="right" width={360} trigger={(open, toggle) => (
       <button className={`btn ghost sm fb-btn fb-edge${fb.on || open ? " live" : ""}`} onClick={toggle} aria-haspopup="menu" aria-expanded={open}
-        title="Tell the product team what works and what doesn’t" aria-label="Feedback">
-        <FocusIcon size={16} /> Feedback
+        title="Tell the product team what works and what doesn’t" aria-label="Feedback mode">
+        <FocusIcon size={16} /> Feedback mode
       </button>
     )}>
       {(close) => (

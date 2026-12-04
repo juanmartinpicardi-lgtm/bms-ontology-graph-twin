@@ -1,4 +1,7 @@
 /* The agent dock: a flat panel beside the page, in the app's design language (docs/design-language.md) */
+/* It is a box of its own (4 Dec 2026): outlined, with the panels' corners, starting where the page's boxes start
+   (under the header row, --head-h, measured in Shell.tsx) and ending where they end. The header row's band goes on
+   above it, so the row reads as one bar across the window and the panel never crosses it. */
 .dock {
   position: relative;
   grid-row: 2;
@@ -6,10 +9,24 @@
   width: var(--dock-w);
   display: flex;
   flex-direction: column;
-  border-left: 1px solid var(--line-strong);
+  margin: calc(var(--head-h, 0px) + 14px) 16px 16px 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
   background: var(--surface);
   min-height: 0;
   animation: slide 180ms var(--ease);
+}
+.dock::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -17px;
+  top: calc(-15px - var(--head-h, 0px));
+  height: var(--head-h, 0px);
+  box-sizing: border-box;
+  background: var(--band);
+  border-bottom: 1px solid var(--line);
+  pointer-events: none;
 }
 @keyframes slide {
   from {

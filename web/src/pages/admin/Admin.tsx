@@ -11,6 +11,7 @@ import { Page } from "../../shell/PageLayout";
 import { useMe } from "../../auth/ShellParts";
 import { LinkNote, type Sent } from "./LinkNote";
 import { Requests, useRequests } from "./Requests";
+import { Offers, useOffers } from "./Offers";
 
 type Person = {
   uid: string; email: string; name: string; role: "admin" | "user"; status: "active" | "invited" | "disabled";
@@ -231,14 +232,16 @@ function AccessLog({ people }: { people: Person[] }) {
   );
 }
 
-type Tab = "people" | "requests" | "log";
+type Tab = "people" | "requests" | "offers" | "log";
 
 export function Admin() {
   const [params, setParams] = useSearchParams();
-  const tab: Tab = params.get("tab") === "requests" ? "requests" : params.get("tab") === "log" ? "log" : "people";
+  const asked_tab = params.get("tab");
+  const tab: Tab = asked_tab === "requests" || asked_tab === "offers" || asked_tab === "log" ? asked_tab : "people";
   const setTab = (t: Tab) => setParams(t === "people" ? {} : { tab: t }, { replace: true });
   const me = useMe();
   const asked = useRequests(!!me.data?.admin);
+  const offered = useOffers(!!me.data?.admin);
   const people = useQuery({ queryKey: ["admin", "users"], queryFn: () => get<{ users: Person[] }>("/api/admin/users"), enabled: !!me.data?.admin });
   usePublishScreen({ page: "admin", title: "Admin", view: { tab, people: people.data?.users.length ?? 0, waiting: asked.data?.waiting ?? 0 } });
 
@@ -248,7 +251,7 @@ export function Admin() {
   const list = people.data?.users ?? [];
   return (
     <Page
-      intro="Who can sign in to Graph Builder, who is asking to, and what they opened."
+      intro="Who can sign in to Graph Builder, who is asking to, who offered to help, and what they opened."
       subtabs={
         <div className="pl-subrow">
           <div className="seg" role="tablist" aria-label="Admin sections">
@@ -257,6 +260,9 @@ export function Admin() {
             </button>
             <button role="tab" aria-selected={tab === "requests"} className={tab === "requests" ? "on" : ""} onClick={() => setTab("requests")}>
               Requests {!!asked.data?.waiting && <span className="count">{asked.data.waiting}</span>}
+            </button>
+            <button role="tab" aria-selected={tab === "offers"} className={tab === "offers" ? "on" : ""} onClick={() => setTab("offers")} title="People with access who offered to help (Come build with us)">
+              Build with us {!!offered.data?.counts.New && <span className="count">{offered.data.counts.New}</span>}
             </button>
             <button role="tab" aria-selected={tab === "log"} className={tab === "log" ? "on" : ""} onClick={() => setTab("log")}>Access log</button>
           </div>
@@ -267,7 +273,7 @@ export function Admin() {
       {people.error ? <ErrorNote error={people.error} />
         : people.isLoading || !me.data ? <Loading what="Reading who can sign in" shape="table" />
         : tab === "people" ? <People people={list} me={me.data.email} />
-        : tab === "requests" ? <Requests /> : <AccessLog people={list} />}
+        : tab === "requests" ? <Requests /> : tab === "offers" ? <Offers /> : <AccessLog people={list} />}
     </Page>
   );
 }
