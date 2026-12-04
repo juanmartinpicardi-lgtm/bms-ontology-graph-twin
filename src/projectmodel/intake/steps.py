@@ -144,7 +144,9 @@ def run(it: Intake, step_id: str, log, stage=None) -> int:
                         detail="which lines are walls, each room's outline, and the room each unit is inside"):
                 styles = it.s.setdefault("line_styles", {})
                 styles.update(floor_geometry.add(path, name, read, say, styles=styles,
-                                                 human_roles=it.s.get("line_roles", {}).get(name)))
+                                                 human_roles=it.s.get("line_roles", {}).get(name),
+                                                 project=f"intake:{it.slug}",
+                                                 room_answers=it.s.get("room_spaces", {}).get(name)))
             facts += read
     elif step_id == "schedules":
         plan = {p["data"]["normal"]: p for p in live("placement")}

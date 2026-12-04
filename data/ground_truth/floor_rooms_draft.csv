@@ -1,0 +1,22 @@
+set,page,number,kind,x,y,note
+troop_d,0,105,room,993.1,1433.2,WORK ROOM: leader to the room above the number
+troop_d,0,107,room,1097.0,1431.7,FUTURE OFFICE: leader to the room above the number
+troop_d,0,123,room,1899.5,1409.0,TOOL ROOM: leader to the room left of the number
+troop_d,0,128,room,1902.6,929.6,GAS STORAGE: leader to the room left of the number
+troop_d,0,130,room,1681.4,922.9,STORAGE: leader down to the room under the stair
+troop_d,0,132,open_area,,,STAIR: the stair is not closed by walls
+troop_d,0,143,room,1117.4,735.4,ELEV. MACHINE ROOM: leader to the small room on the left
+troop_d,1,211,room,1885.2,1419.5,EXAM ROOM: leader up into the room
+troop_d,1,216,room,1484.0,854.4,leader down into the room
+troop_d,1,218,room,1384.3,822.3,leader down into the room
+troop_d,2,322,room,1152.6,844.0,DATA ROOM: leader down into the room
+troop_d,2,323,room,1382.8,821.3,DATA/STORAGE: leader down into the room
+troop_d,2,324,room,1477.3,854.5,WORK/FILE ROOM: leader down into the room
+itd_d1_lab,2,115,either_not_room,,,IT: a real small room whose walls did not close; none of the marked areas
+itd_d1_lab,2,129,open_area,,,Cover Outdoor Public Storage: an outdoor covered area
+itd_d1_lab,2,130,either_not_room,,,Residency room: the leader points to a room that is not one of the marked areas (the rule's pick is casework)
+msu_mbb,21,152,either_not_room,,,a room of the existing building whose walls did not close
+msu_mbb,21,160,either_not_room,,,LAB 160: walls did not close
+msu_mbb,21,163,either_not_room,,,walls did not close
+msu_mbb,21,2021,not_a_room,,,2021 IBC in the general notes
+msu_mbb,22,2021,not_a_room,,,2021 IBC in the general notes

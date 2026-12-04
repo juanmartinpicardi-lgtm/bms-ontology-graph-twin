@@ -504,6 +504,24 @@ def costs(reports: Path) -> dict:
                     "of its models; for the floor plans (no vote) it counts the dearer member."}
 
 
+def plan_rooms(reports: Path) -> list[dict]:
+    """The room outlines check (intake/plan_rooms.py), from scripts/eval_plan_rooms.py's report. The key is a draft
+    drawn up by eye and small, and the entry says so."""
+    r = _load("plan_rooms", reports)
+    if not r or not r.get("rows"):
+        return []
+    best = max(r["rows"], key=lambda x: (x["exact_pct"] or 0, -x["cost_usd"]))
+    auto = {"n": 0, "right_pct": None, "note": "capped below auto-accept: a person confirms every answer",
+            "top_band": {"n": best["sure_n"], "right_pct": best["sure_pct"]}}
+    return [_entry("plan_rooms", "Room outlines check (floor plans)",
+                   f"room numbers drawn outside their room matched to the right room, or rightly left unmatched; "
+                   f"{r['n']} numbers, a draft key drawn up by eye, not yet checked by a person",
+                   r["sets"], best["exact_pct"], auto, best=f"all dev sets \u00b7 {best['model']}", models=_models(r),
+                   rules=r.get("rules_exact_pct"),
+                   why=["Too few keyed numbers to say more."], closes=["A key checked by a person, on more buildings."],
+                   extra={"rows": {x["model"]: x["exact_pct"] for x in r["rows"]}, "geometry": r.get("geometry")})]
+
+
 def _member_cost(job_costs: dict, model: str) -> float:
     if model.startswith("vote:"):
         return max((job_costs.get(m, 0.0) for m in model.split(":", 1)[1].split("+")), default=0.0)
@@ -512,7 +530,7 @@ def _member_cost(job_costs: dict, model: str) -> float:
 
 def build(reports: Path = REPORTS, not_enabled: dict[str, str] | None = None) -> dict:
     """The accuracy page from the job reports in `reports`. `not_enabled`: models this GCP project cannot call."""
-    jobs = [*point_classes(reports), *plan_meaning(reports), *sequence_read(reports), *point_bind(reports),
+    jobs = [*point_classes(reports), *plan_meaning(reports), *plan_rooms(reports), *sequence_read(reports), *point_bind(reports),
             *agent(reports), *learning(reports), *point_schedule(reports), *sketch_read(reports),
             *engineering_3d(reports),
             *model_jobs.accuracy_entries(reports, _entry)]  # Q1: every other model job (scoring/model_jobs.py)

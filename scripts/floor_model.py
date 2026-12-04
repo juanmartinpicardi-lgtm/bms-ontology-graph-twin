@@ -25,6 +25,11 @@ def draw(model: dict, out: Path, scale: float = 1.5) -> None:
     dr = ImageDraw.Draw(im, "RGBA")
     P = lambda x, y: ((x - x0) * scale, (y - y0) * scale)  # noqa: E731
     tint = {"closed": (120, 200, 140, 110), "bridged": (240, 200, 90, 120), "shared": (150, 170, 240, 110)}
+    tint["leader"] = (200, 150, 230, 120)
+    for s in model.get("spaces", []):
+        if not s["taken"]:
+            dr.polygon([P(*p) for p in s["polygon"]], fill=(225, 225, 225, 140), outline=(120, 120, 120, 255))
+            dr.text(P(*s["centre"]), s["id"], fill=(90, 90, 90, 255))
     for r in model["rooms"]:
         if len(r["polygon"]) >= 3:
             dr.polygon([P(*p) for p in r["polygon"]], fill=tint.get(r["status"], (200, 200, 200, 90)),

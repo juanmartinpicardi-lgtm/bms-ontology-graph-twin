@@ -40,6 +40,9 @@ OPENING_MIN_FT = 1.5  # a break in a wall line between these widths is a door op
 OPENING_MAX_FT = 4.2
 WIDE_OPENING_FT = 8.0  # a double door or a cased opening: closed only where that gives a numbered room of its own
 MIN_ROOM_SQFT = 12.0
+MIN_SPACE_SQFT = 20.0   # a closed area with no number in it is a room only from this size...
+MIN_SPACE_WIDTH_FT = 2.5  # ...and this wide: the gap between a wall's two lines is not a room
+LEADER_FT = 14.0        # a room number drawn outside its room (on a leader) is at most this far from it
 LAYER_ROLE = [  # CAD layer names (US National CAD Standard and common variants) -> role
     (re.compile(r"(^|[-_ ])(WALL|WALLS|PRTN|PARTITION)([-_ ]|$)", re.I), "wall"),
     (re.compile(r"(^|[-_ ])(DOOR|DOORS)([-_ ]|$)", re.I), "door"),
@@ -49,6 +52,8 @@ LAYER_ROLE = [  # CAD layer names (US National CAD Standard and common variants)
     (re.compile(r"(^|[-_ ])(FURN|CASE|EQPM|FIXT)([-_ ]|$)", re.I), "furniture"),
 ]
 BARRIER = {"wall", "glazing", "column"}  # roles a room cannot extend through; doors are handled apart
+ROLES = ("wall", "door", "glazing", "grid", "column", "furniture", "other")
+MODEL_CAP = 0.85     # a model's reading of a drawing style never confirms itself (plan_ai.AI_CAP)
 SCALE_IMPERIAL = re.compile(r"(\d+)\s*/\s*(\d+)\s*\"\s*=\s*1\s*'\s*-?\s*0?\s*\"?")
 SCALE_WHOLE = re.compile(r"(?<![/\d])(\d+)\s*\"\s*=\s*1\s*'\s*-?\s*0?\s*\"?")
 SCALE_METRIC = re.compile(r"\b1\s*:\s*(\d{2,4})\b")
@@ -594,7 +599,7 @@ def _closed(barrier: np.ndarray, seeds: list[tuple[int, int]], r: int, min_cells
         k = int(lab[y, x])
         if k and not edge[k] and min_cells <= size[k] + 0 <= max_cells:
             out[i] = k
-    return out, lab, size
+    return out, lab, size, edge
 
 
 def _score(closed: dict[int, int]) -> float:
@@ -614,7 +619,7 @@ def roles_from_closure(lw: Linework, seeds_pt: list[tuple[float, float]], pt_per
     cell_ft = 1.0 / (pt_per_ft * RES)
     min_cells = MIN_ROOM_SQFT / cell_ft ** 2
     max_cells = 0.6 * grid.w * grid.h
-    fixed = {g.id for g in lw.groups if g.method in ("human", "parsed", "rule") and g.role != "unknown"}
+    fixed = {g.id for g in lw.groups if g.method in ("human", "parsed", "rule", "llm") and g.role != "unknown"}
     walls = [g.id for g in lw.groups if g.id in fixed and g.role in BARRIER | {"door"}]
     cands = [g for g in lw.groups if g.id not in fixed and g.length >= MIN_GROUP_LEN][:MAX_CANDIDATES]
 
@@ -653,7 +658,8 @@ class Room:
     seed: tuple[float, float]
     polygon: list[tuple[float, float]] = field(default_factory=list)
     area_sqft: float | None = None
-    status: str = "open"      # closed | bridged | shared | open
+    status: str = "open"      # closed | bridged | shared | leader | open
+    space: str = ""           # leader: the unnumbered area (U1...) this number was given
     on_lines: float = 0.0     # share of the outline that lies on drawn lines
     bridge_ft: float = 0.0    # the widest opening that had to be closed
     shares_with: list[str] = field(default_factory=list)
@@ -664,18 +670,22 @@ class Room:
         return {"number": self.number, "seed": [round(v, 1) for v in self.seed],
                 "polygon": [[round(x, 2), round(y, 2)] for x, y in self.polygon], "area_sqft": self.area_sqft,
                 "status": self.status, "on_lines": round(self.on_lines, 3), "bridge_ft": round(self.bridge_ft, 2),
-                "shares_with": self.shares_with, "conf": round(self.conf, 3), "why": self.why}
+                "shares_with": self.shares_with, "conf": round(self.conf, 3), "why": self.why,
+                "space": self.space}
 
 
 def find_rooms(lw: Linework, labels: list[tuple[str, float, float]], pt_per_ft: float,
-               closures: list[tuple[float, float, float, float]] | None = None) -> list[Room]:
+               closures: list[tuple[float, float, float, float]] | None = None,
+               spaces: list[dict] | None = None) -> list[Room]:
     """Fill each room number out to the walls. Three passes, each only for the rooms the one before left unsettled:
     1. door openings closed on the wall lines (`openings`): closed;
     2. wider openings (a double door, a cased opening) closed the same way, kept only where that gives a room of its
        own: bridged, with the width;
     3. any opening up to a door's width bridged, wherever it is: bridged.
     `closures` are extra segments that close an opening (a person's or a model's answer). Two numbers left in one
-    area are `shared`; a number whose walls never close is `open`."""
+    area are `shared`; a number whose walls never close is `open`. `spaces`, when given, is filled with the closed
+    areas that hold no number ({id, polygon, area_sqft, on_lines, centre}): a small room whose number is drawn
+    outside it on a leader, a shaft, a room the plan does not number."""
     grid = Grid(lw.crop)
     cell_ft = 1.0 / (pt_per_ft * RES)
     wall_segs = lw.of({g.id for g in lw.groups if g.role in BARRIER})
@@ -687,10 +697,13 @@ def find_rooms(lw: Linework, labels: list[tuple[str, float, float]], pt_per_ft: 
     seeds = [grid.px(x, y) for _, x, y in labels]
     r_max = max(3, int(round(DOOR_FT / 2 / cell_ft)))
 
+    last: dict = {}
+
     def run(gaps: np.ndarray, r: int):
         snap_segs = np.vstack([wall_segs, gaps[:, :4], extra])
         barrier = grid.draw(np.vstack([snap_segs, door_segs]))
-        closed, lab, _ = _closed(barrier, seeds, r, min_cells * (0.25 if r > 3 else 1.0), max_cells)
+        closed, lab, size, edge = _closed(barrier, seeds, r, min_cells * (0.25 if r > 3 else 1.0), max_cells)
+        last["size"], last["edge"] = size, edge
         by_area: dict[int, list[int]] = {}
         for i, k in closed.items():
             by_area.setdefault(k, []).append(i)
@@ -723,7 +736,7 @@ def find_rooms(lw: Linework, labels: list[tuple[str, float, float]], pt_per_ft: 
         rm.area_sqft = round(abs(_area(poly)) / pt_per_ft ** 2, 1)
         rm.shares_with, rm.status, rm.why = others, status, why
         rm.conf = {"closed": round(0.7 + 0.29 * min(1.0, on / 0.9), 3), "bridged": round(0.45 + 0.3 * on, 3),
-                   "shared": 0.5}[status]
+                   "shared": 0.5, "leader": 0.55}[status]
 
     # 1. door openings on the wall lines
     gaps = openings(wall_segs, pt_per_ft)
@@ -741,6 +754,23 @@ def find_rooms(lw: Linework, labels: list[tuple[str, float, float]], pt_per_ft: 
                 shared.append(i)
             else:
                 settle(i, poly, on, "closed", 0.0, [], f"its walls close it; {on:.0%} of the outline is on drawn lines")
+    if spaces is not None:
+        size, edge = last["size"], last["edge"]
+        lo = MIN_SPACE_SQFT / cell_ft ** 2
+        for k in np.nonzero((size >= lo) & (size <= max_cells) & ~edge)[0]:
+            if k == 0 or int(k) in by_area:
+                continue
+            ys, xs = np.nonzero(lab == k)
+            if size[k] / max(np.ptp(xs) + 1, np.ptp(ys) + 1) * cell_ft < MIN_SPACE_WIDTH_FT:
+                continue
+            got = shape(int(k), lab, free0, snap_segs, 1)
+            if not got or len(got[0]) < 3:
+                continue
+            poly, on = got
+            spaces.append({"id": f"U{len(spaces) + 1}", "polygon": [[round(x, 2), round(y, 2)] for x, y in poly],
+                           "area_sqft": round(abs(_area(poly)) / pt_per_ft ** 2, 1), "on_lines": round(on, 3),
+                           "centre": [round(float(xs.mean()) / RES + grid.x0, 1),
+                                      round(float(ys.mean()) / RES + grid.y0, 1)]})
     # 2. wider openings, kept where they give a room of its own
     unsettled = set(shared) | {i for i, r in enumerate(rooms) if r.status == "open"}
     if unsettled:
@@ -773,7 +803,7 @@ def find_rooms(lw: Linework, labels: list[tuple[str, float, float]], pt_per_ft: 
     for r in sorted({2, 3, 5, 8, max(8, r_max // 2), r_max}):
         if not todo:
             break
-        closed, lab, _ = _closed(barrier, seeds, r, min_cells * (0.25 if r > 3 else 1.0), max_cells)
+        closed, lab, _, _ = _closed(barrier, seeds, r, min_cells * (0.25 if r > 3 else 1.0), max_cells)
         by: dict[int, list[int]] = {}
         for i, k in closed.items():
             if i in todo:
@@ -794,6 +824,57 @@ def find_rooms(lw: Linework, labels: list[tuple[str, float, float]], pt_per_ft: 
     return rooms
 
 
+def _poly_dist(poly, x: float, y: float) -> float:
+    if inside(poly, x, y):
+        return 0.0
+    best = float("inf")
+    for i in range(len(poly)):
+        a, b = poly[i], poly[(i + 1) % len(poly)]
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        el2 = ex * ex + ey * ey
+        t = 0.0 if el2 < 1e-9 else max(0.0, min(1.0, ((x - a[0]) * ex + (y - a[1]) * ey) / el2))
+        best = min(best, math.hypot(x - (a[0] + t * ex), y - (a[1] + t * ey)))
+    return best
+
+
+def leader_candidates(rooms: list[Room], spaces: list[dict], pt_per_ft: float, far_ft: float = 3 * LEADER_FT):
+    """For each number whose walls never closed: the unnumbered areas near it, nearest first, as (id, feet)."""
+    out: dict[str, list[tuple[str, float]]] = {}
+    taken = {r.space for r in rooms if r.space}
+    for r in rooms:
+        if r.status != "open":
+            continue
+        near = sorted((round(_poly_dist(s["polygon"], *r.seed) / pt_per_ft, 1), s["id"]) for s in spaces
+                      if s["id"] not in taken)
+        out[r.number] = [(i, d) for d, i in near if d <= far_ft][:4]
+    return out
+
+
+def give_space(room: Room, space: dict, why: str, conf: float = 0.55) -> None:
+    room.polygon = [tuple(p) for p in space["polygon"]]
+    room.area_sqft, room.on_lines, room.space = space["area_sqft"], space["on_lines"], space["id"]
+    room.status, room.conf, room.why = "leader", conf, why
+
+
+def rooms_on_leaders(rooms: list[Room], spaces: list[dict], pt_per_ft: float) -> int:
+    """A number that sits in no closed area, next to exactly one unnumbered room: the number was drawn outside the
+    room it names. Taken only when one area is clearly the nearest and no other number wants it."""
+    cands = leader_candidates(rooms, spaces, pt_per_ft)
+    by_id = {s["id"]: s for s in spaces}
+    want: dict[str, list[str]] = {}
+    for number, near in cands.items():
+        if near and near[0][1] <= LEADER_FT and (len(near) == 1 or near[1][1] >= 1.6 * near[0][1] + 2.0):
+            want.setdefault(near[0][0], []).append(number)
+    n = 0
+    for r in rooms:
+        for sid, numbers in want.items():
+            if numbers == [r.number]:
+                d = cands[r.number][0][1]
+                give_space(r, by_id[sid], f"the number is drawn {d:g} ft outside the only unnumbered room next to it")
+                n += 1
+    return n
+
+
 def _near_edge(x: float, y: float, a, b, tol: float) -> bool:
     ex, ey = b[0] - a[0], b[1] - a[1]
     el2 = ex * ex + ey * ey
@@ -807,10 +888,20 @@ def _near_edge(x: float, y: float, a, b, tol: float) -> bool:
 
 def build(path: Path, page: int, crop, labels: list[tuple[str, float, float]], page_text: str,
           known_styles: dict[str, str] | None = None, human_roles: dict[str, str] | None = None,
-          closures: list | None = None, log=None) -> dict:
+          closures: list | None = None, log=None, **more) -> dict:
     """One floor's model from one plan page. `labels`: (room number, x, y) of each room number. `known_styles`: the
     knowledge model's memory of drawing styles; `human_roles`: a person's answers by group id."""
-    lw = read_linework(path, page, crop)
+    return build_from(read_linework(path, page, crop), labels, page_text, known_styles, human_roles, closures, log,
+                      page=page, **more)
+
+
+def build_from(lw: Linework, labels: list[tuple[str, float, float]], page_text: str = "",
+               known_styles: dict[str, str] | None = None, human_roles: dict[str, str] | None = None,
+               closures: list | None = None, log=None, page: int = 0, model_roles: dict[str, dict] | None = None,
+               room_spaces: dict[str, str] | None = None) -> dict:
+    """The floor model from line work already read: every reader in turn, then the rooms. `model_roles`: a model's
+    answers by group id, {"role", "conf", "why"}; they rank under a layer, memory and a person, and the 'closes'
+    rule still checks them (a group a model calls a wall is used as one; the rule may add more)."""
     for g in lw.groups:  # a cached Linework is shared: start from a clean slate each time
         g.role, g.method, g.conf, g.why = "unknown", "", 0.0, ""
     scale = scale_of(page_text) or {"pt_per_ft": 18.0, "text": "", "method": "rule", "conf": 0.3, "others": [],
@@ -820,9 +911,27 @@ def build(path: Path, page: int, crop, labels: list[tuple[str, float, float]], p
             g.role, g.method, g.conf, g.why = human_roles[g.id], "human", 1.0, "answered in review"
     n_layer = roles_from_layers(lw)
     n_mem = roles_from_memory(lw, known_styles or {})
+    for g in lw.groups:
+        a = (model_roles or {}).get(g.id)
+        if a and g.method == "" and a.get("role") in ROLES:
+            g.role, g.method, g.conf, g.why = a["role"], "llm", min(MODEL_CAP, float(a.get("conf", 0.7))), a.get("why", "")
     seeds = [(x, y) for _, x, y in labels]
     sel = roles_from_closure(lw, seeds, scale["pt_per_ft"], log)
-    rooms = find_rooms(lw, labels, scale["pt_per_ft"], closures)
+    spaces: list[dict] = []
+    rooms = find_rooms(lw, labels, scale["pt_per_ft"], closures, spaces)
+    n_lead = rooms_on_leaders(rooms, spaces, scale["pt_per_ft"])
+    for number, sid in (room_spaces or {}).items():  # a model's or a person's answer: number -> unnumbered area
+        if sid is None:  # the rule's own proposal is taken back
+            for r in rooms:
+                if r.number == number and r.status == "leader":
+                    r.polygon, r.area_sqft, r.on_lines, r.space, r.status, r.conf = [], None, 0.0, "", "open", 0.0
+                    r.why = "the unnumbered room beside it may not be the room this number names"
+            continue
+        r = next((r for r in rooms if r.number == number and r.status == "open"), None)
+        sp = next((s for s in spaces if s["id"] == sid), None)
+        if r and sp and not any(o.space == sid for o in rooms):
+            give_space(r, sp, "a model matched the number to this unnumbered room; check it", 0.6)
+    cands = leader_candidates(rooms, spaces, scale["pt_per_ft"])
     wall_ids = {g.id for g in lw.groups if g.role in BARRIER}
     door_ids = {g.id for g in lw.groups if g.role == "door"}
     gaps = openings(lw.of(wall_ids), scale["pt_per_ft"])
@@ -835,4 +944,6 @@ def build(path: Path, page: int, crop, labels: list[tuple[str, float, float]], p
             "groups": [g.as_dict() for g in lw.groups[:40]],
             "walls": np.round(lw.of(wall_ids), 2).tolist(), "doors": np.round(lw.of(door_ids), 2).tolist(),
             "openings": np.round(gaps, 2).tolist(),
-            "rooms": [r.as_dict() for r in rooms], "selection": sel}
+            "rooms": [r.as_dict() for r in rooms], "selection": sel,
+            "spaces": [s | {"taken": any(r.space == s["id"] for r in rooms)} for s in spaces],
+            "leaders": n_lead, "candidates": {k: [list(c) for c in v] for k, v in cands.items()}}
