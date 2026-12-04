@@ -219,3 +219,23 @@
 
 @media (max-height: 760px) { .wn-head p { display: none; } }
 @media (max-width: 900px) { .wn-mem { grid-template-columns: 1fr; } .wn-items { display: none; } .wn-split { grid-template-columns: 1fr; } .wn-side { display: none; } .wn-stage, .wn-under { margin-left: 12px; margin-right: 12px; padding-left: 0; padding-right: 0; } }
+
+/* feedback mode and build with us: the top bar's button as it looks there, a note's line, the graph beside the cards */
+.wn-btn { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; margin-right: 6px; border: 1px solid var(--accent); border-radius: var(--r); font-size: var(--fs-sm); white-space: nowrap; vertical-align: 1px; }
+.wn-btn svg { color: var(--accent); }
+.wn-btn.fb { border-color: var(--fb-line); }
+.wn-btn.fb svg { color: var(--fb-1); }
+.wn-notes p { display: grid; gap: 4px; padding: 8px 10px; }
+.wn-notes p em { display: inline; }
+.wn-notes p small { color: var(--mute); font-size: var(--fs-xs); display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.wn-notes p .badge { justify-self: start; }
+.wn-notes p.cur { border-left-color: var(--fb-1); background: var(--fb-soft); }
+.wn-typed { min-height: 60px; color: var(--text-2); }
+.wn-card.on .wn-typed { color: var(--text); }
+.wn-typed > i { display: inline-block; width: 1px; height: 15px; margin-left: 1px; vertical-align: -2px; background: var(--accent); }
+.wn-build { position: relative; border-left: 1px solid var(--line); overflow: hidden; padding: 20px; min-height: 0; }
+.wn-build canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wn-build > :not(canvas) { position: relative; }
+.wn-build h2 { margin: 6px 0 0; font-size: 22px; line-height: 28px; font-weight: 400; }
+.wn-build h2 em { font-style: normal; color: var(--accent); }
+@media (max-width: 900px) { .wn-build { display: none; } }

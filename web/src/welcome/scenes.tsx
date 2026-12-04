@@ -17,12 +17,15 @@
 // answer shown here is not sent, and the chat the agent question opens is deleted when the answer is in.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, Brain, Check, CircleAlert, FileText, Layers, MousePointer2, Share2, Upload, X } from "lucide-react";
+import { Activity, Brain, Check, CircleAlert, FileText, Handshake, Layers, MousePointer2, Share2, Upload, X } from "lucide-react";
 import { enc, get, pp, send, stream } from "../api/client";
 import { Spinner } from "../ui";
 import { VoiceBars } from "../shell/AiMark";
 import { unitViewerSrc, withShell } from "../viewer3d/pool";
 import { useViewerLink, type Receipt } from "./link";
+import { FocusIcon } from "../feedback/parts";
+import { JoinGraph } from "../auth/JoinGraph";
+import "../feedback/feedback.css";
 
 // the dock's own answer renderer (Markdown, citations as chips), loaded with the first answer as the dock does
 const AnswerMd = lazy(() => import("../dock/Answer"));
@@ -683,6 +686,113 @@ function MemoryScene(p: SceneProps) {
   );
 }
 
+/* ---------- feedback mode: notes that keep their screen, and what happens to them ---------- */
+const NOTES = [
+  { where: "Alpha › Equipment › AHU-2", text: "The supply fan status says Off while the fan speed reads 62%.", pin: "Supply Fan Status", stands: "Planned" },
+  { where: "Alpha › Point schedule", text: "I expected this list to sort by controller, like our submittals do.", pin: "", stands: "Seen" },
+];
+
+function FeedbackScene(p: SceneProps) {
+  const k = p.step;
+  useStep(p, async () => { await wait(quick ? 0 : 900); });
+  return (
+    <div className="wn-split">
+      <div className="wn-mem">
+        <div className="wn-flow">
+          <div className="wn-card on">
+            <div className="wn-caps">1 · Turn it on, in the top bar</div>
+            <p><span className="wn-btn fb"><FocusIcon size={15} /> Feedback mode</span> A green edge goes around the screen, and the agent’s panel takes notes instead of answering.</p>
+            <small>Or pick Interview mode: the agent asks about your work, by voice or typed.</small>
+          </div>
+          <div className={`wn-card${k >= 1 ? " on" : ""}`}>
+            <div className="wn-caps">2 · Use the app, and say what you see</div>
+            <p>Type it or say it. Each note keeps its screen: the page, what was selected, what it showed. Alt + click pins a note to one thing, and a file dropped anywhere is attached.</p>
+          </div>
+          <div className={`wn-card${k >= 3 ? " on" : ""}`}>
+            <div className="wn-caps">3 · You send it, then you can follow it</div>
+            <p>Your notes become a report you can change before it goes. Under My feedback, each point shows where it stands, and the product team answers there.</p>
+          </div>
+        </div>
+        <div className={`wn-items wn-notes${k >= 1 ? " on" : ""}`}>
+          <section>
+            <div className="wn-caps">Your notes · an example</div>
+            {NOTES.map((n, i) => (
+              <p key={i} className={k >= 1 ? "cur" : ""}>
+                <em>{i + 1}</em>{n.text}
+                <small>{n.where}{n.pin && k >= 2 && <> · <MousePointer2 size={11} /> pinned to {n.pin}</>}</small>
+                {k >= 3 && <span className={`badge ${n.stands === "Planned" ? "good" : ""}`}>{n.stands}</span>}
+              </p>
+            ))}
+          </section>
+        </div>
+      </div>
+      <aside className="wn-side wn-ledger">
+        <div className="panel-title">Feedback</div>
+        <Row at={0} k={k} title="Feedback mode" count="top bar"><p>About what is on screen. You keep working; the app keeps the context, so you don’t describe where you were.</p></Row>
+        <Row at={1} k={k} title="Notes" count={<><Num to={NOTES.length} run={k === 1} /> notes · each with its screen</>}><p>Short is fine. Say what you expected and what you got.</p></Row>
+        <Row at={2} k={k} tone="ask" title="Pinned" count="Alt + click"><p>Point at the value, the row or the part you mean. The note stays attached to it.</p></Row>
+        <Row at={3} k={k} tone="llm" title="Where it stands" count="seen · planned · shipped"><p>Nothing is sent until you have read the report. After that, every point has a status you can see.</p></Row>
+      </aside>
+    </div>
+  );
+}
+
+/* ---------- come build with us: the page, the ways to help, a couple of lines, the answer ---------- */
+type Collab = { mine: { status: string; reply: string } | null; ways: Record<string, string> };
+const WAYS: Record<string, string> = { job: "Test it on a real job", rules: "Share naming rules or templates", interview: "Give an interview", build: "Help build it" };
+const LINES = "We do schools and labs on Niagara. Happy to run our next job through it and share our naming standard.";
+
+function BuildScene(p: SceneProps) {
+  const { data } = useQuery({ queryKey: ["welcome-collab"], staleTime: 60_000, queryFn: () => get<Collab>("/api/collab").catch(() => null) });
+  const ways = Object.entries(data?.ways ?? WAYS);
+  const [typed, setTyped] = useState(0);
+  const k = p.step;
+  useStep(p, async (step, live) => {
+    setTyped(step > 2 ? LINES.length : 0);
+    await wait(quick ? 0 : 700);
+    if (step !== 2) return;
+    if (quick) return setTyped(LINES.length);
+    for (let i = 2; live() && i < LINES.length + 2; i += 2) { setTyped(i); await wait(34); }
+  });
+  return (
+    <div className="wn-split">
+      <div className="wn-mem">
+        <div className="wn-flow">
+          <div className="wn-card on">
+            <div className="wn-caps">1 · We’re still early</div>
+            <p><span className="wn-btn"><Handshake size={15} /> Build with us</span> The app still gets things wrong, and the people who know buildings find where. Say how you’d like to help.</p>
+            <div className="wn-opts">
+              {ways.map(([id, label], i) => <span key={id} className={`wn-opt${k >= 1 && i < 2 ? " picked" : ""}`}>{k >= 1 && i < 2 && <Check size={13} />}{label}</span>)}
+            </div>
+          </div>
+          <div className={`wn-card${k >= 2 ? " on" : ""}`}>
+            <div className="wn-caps">2 · A couple of lines is enough</div>
+            <p className="wn-typed">{k >= 2 ? LINES.slice(0, typed) : "What you work on, and what you’d like to try."}{k === 2 && typed < LINES.length && <i />}</p>
+            <small>An example. You can change your note or take it back at any time.</small>
+          </div>
+          <div className={`wn-card${k >= 3 ? " on" : ""}`}>
+            <div className="wn-caps">3 · The product team answers, here</div>
+            <p>Every note is read by the people who build the app. Their answer shows on the same page; the app sends no email.</p>
+            {data?.mine && <small>You already sent one. It stands at: {data.mine.status === "New" ? "sent" : data.mine.status.toLowerCase()}{data.mine.reply ? ", with an answer waiting for you." : "."}</small>}
+          </div>
+        </div>
+        <div className="wn-build">
+          <JoinGraph />
+          <div className="wn-caps">Early testing</div>
+          <h2>We’re still early.<br /><em>Come build with us.</em></h2>
+        </div>
+      </div>
+      <aside className="wn-side wn-ledger">
+        <div className="panel-title">Build with us</div>
+        <Row at={0} k={k} title="The page" count="top bar"><p>Open to everyone who has access. No form to fill in: one page, one box.</p></Row>
+        <Row at={1} k={k} tone="ask" title="How you’d help" count={<><Num to={ways.length} run={k === 1} /> ways · pick any</>}><p>A real job, your naming rules, an interview, or building it with us.</p></Row>
+        <Row at={2} k={k} title="Your words" count="a couple of lines"><p>What you work on and what you’d like to try. That is all we need to start.</p></Row>
+        <Row at={3} k={k} tone="llm" title="An answer" count="in the app"><p>You see when it was read and what the team said, on the same page.</p></Row>
+      </aside>
+    </div>
+  );
+}
+
 export const FEATURES: Feature[] = [
   { id: "plans", chip: "Floor plans to graph and twin", icon: <Layers size={15} />, title: "A PDF floor plan becomes the graph and the digital twin",
     lead: "Rules read what is certain, a model reads what rules can’t, rules check the model, and you answer only what is left. These are real plans from the guided setup, with everything that was read from them.",
@@ -733,5 +843,23 @@ export const FEATURES: Feature[] = [
       { label: "It asks first", say: "Nothing is kept without a yes, and you choose who it applies to.", ms: 4600 },
       { label: "What it knows", say: "Everything it holds, by scope, in plain words you can edit or delete.", ms: 5200 },
       { label: "The next project", say: "A new building by the same designer starts with what the last one taught.", ms: 6000 },
+    ] },
+  { id: "feedback", chip: "Feedback mode", icon: <FocusIcon size={15} />, title: "Tell us what works and what doesn’t, without leaving your work",
+    lead: "Turn feedback mode on and keep using the app. What you type or say is noted with the screen it was about, so nobody has to ask where you were. You read the report before it is sent, and you can follow every point after.",
+    cta: "Open my feedback", to: () => "/feedback?tab=mine", Scene: FeedbackScene,
+    steps: [
+      { label: "Turn it on", say: "Feedback mode is in the top bar, on every page. A green edge shows it is on.", ms: 4200 },
+      { label: "Say what you see", say: "Type or say what you notice as you work. Each note keeps the screen it was about.", ms: 4800 },
+      { label: "Point at it", say: "Hold Alt and click the thing you mean. The note stays pinned to it.", ms: 4200 },
+      { label: "Send, and follow it", say: "You change the report before it goes. Then each point shows where it stands.", ms: 5200 },
+    ] },
+  { id: "build", chip: "Build with us", icon: <Handshake size={15} />, title: "We’re still early. Come build with us",
+    lead: "If you’d like to do more than use it, say so. Build with us, in the top bar, opens one page where you tell the product team in a couple of lines how you’d like to help. They answer in the app.",
+    cta: "Open Build with us", to: () => "/join", Scene: BuildScene,
+    steps: [
+      { label: "The page", say: "Build with us is in the top bar, for everyone who has access.", ms: 4200 },
+      { label: "How you’d help", say: "Pick any of the ways to help: a real job, your rules, an interview, or building it.", ms: 4200 },
+      { label: "A couple of lines", say: "Write what you work on and what you’d like to try. Two lines is enough.", ms: 5200 },
+      { label: "The team answers", say: "The product team reads every note and answers on the same page.", ms: 4600 },
     ] },
 ];

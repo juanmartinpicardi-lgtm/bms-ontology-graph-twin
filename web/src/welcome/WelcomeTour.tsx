@@ -14,12 +14,14 @@ import { FEATURES, SPEED, loadPlans } from "./scenes";
 import { setSoundOn, soundOn, stopWelcomeSound, welcomeSound } from "./sound";
 import "./welcome.css";
 
+/** The stages that carry a moving edge: the assistant's colours, or feedback's greens. */
+const EDGE: Record<string, string> = { voice: " ai-edge", build: " ai-edge", feedback: " fb-edge live" };
 const still = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function WelcomeTour({ onClose }: { onClose: () => void }) {
+export function WelcomeTour({ onClose, from }: { onClose: () => void; from?: string }) {
   const { theme } = useApp();
   const nav = useNavigate();
-  const [at, setAt] = useState({ f: 0, s: 0, run: 0 });
+  const [at, setAt] = useState(() => ({ f: Math.max(0, FEATURES.findIndex((x) => x.id === from)), s: 0, run: 0 }));
   const [ready, setReady] = useState(false);     // the stage has done this step: its timer may run
   const [playing, setPlaying] = useState(!still);
   const [seen, setSeen] = useState<number[]>([]);
@@ -92,7 +94,7 @@ export function WelcomeTour({ onClose }: { onClose: () => void }) {
             </button>
           ))}
         </div>
-        <div className={`wn-stage${f.id === "voice" ? " ai-edge" : ""}`}>
+        <div className={`wn-stage${EDGE[f.id] ?? ""}`}>
           {mounted.map((i) => {
             const x = FEATURES[i], Scene = x.Scene, on = i === at.f;
             return (

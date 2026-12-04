@@ -112,8 +112,28 @@
   border-color: var(--faint);
   color: var(--nav-fg);
 }
+.search-trigger {
+  min-width: 0;
+  flex: 0 1 auto;
+}
 .search-trigger .grow {
   text-align: left;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Build with us: the Agent button's edge, and filled while its page is open. On a narrow window the tools keep
+   their icons and the words go, so the account is never pushed off the bar. */
+.topbar .build-btn {
+  flex: none;
+  text-decoration: none;
+}
+@media (max-width: 1180px) {
+  .topbar .build-btn > span,
+  .topbar .agent-btn > .kbd {
+    display: none;
+  }
 }
 .kbd {
   display: inline-flex;
