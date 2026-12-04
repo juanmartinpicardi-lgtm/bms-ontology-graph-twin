@@ -135,6 +135,6 @@ Its state: `{ sequence, mode, step, steps, playing, selected }`. The agent's `si
 
 ## Page options (query string)
 
-- `?theme=light|dark`, `?renderer=webgl` (skip WebGPU), `?embed=1` (no tool bars), `?shell=1` (the React shell draws
+- `?theme=light|dark`, `?renderer=webgl` (skip WebGPU), `?embed=1` (no tool bars; in a frame under 420px high the header shrinks to the name and the simulated line, and the point card and zoom bar are hidden, so the cards do not cover the unit), `?shell=1` (the React shell draws
   the header, tool bars, mode bar and details; the view sends `select` events instead of opening its own panel), `?seed=…&scenario=…&hour=…`
   (simulated values the same on every load).
