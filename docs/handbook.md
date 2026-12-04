@@ -99,6 +99,7 @@ Rules come before models. People decide what a model only proposes.
     in the lists, Review opens on what needs a look, Finish builds the schedule and every deliverable, Simulate from
     a setup building's sequences, Undo on every decision, decisions shown at once, plan pages read together, Build
     all says how far it is, the place found from a broader search, and the side view follows the step.
+  - the welcome tour (`web/src/welcome/`, 4 Dec 2026): a "what's new" layer shown once per release and from the account menu. Four features, each on the app's real views: voice commands on Alpha's twin (real commands and receipts), a real setup sheet read by parsing, rules, the model and a person and then its building in 3D, Alpha's sequences as a graph, and a simulated scenario on one of Alpha's air handlers. A soft opening chord, with mute. Not shown to headless browsers.
   - the Documentation area in the left rail (`/docs/<section>`, text in `web/src/docs/*.md`, commands listed live); the API reference moved to `/api/docs`.
 
 ## 3. How we work

@@ -148,6 +148,14 @@ All of these are classes in `components.css`. Use them as they are, and don't re
   `--shadow-lg`.
 - **Agent dock** (`.dock`). A flat panel with a `--line-strong` border on its left. The composer is a field. The send
   button is a 4px accent square.
+- **Welcome tour** (`.wn`, `web/src/welcome/`). The "what's new" layer, opened once per release (`WELCOME_VERSION`)
+  and from the account menu. A veil (`--veil`) blurs the app, and an outlined panel (`--veil-panel`, `--shadow-lg`
+  as a floating layer) holds a title, one chip per feature, a stage and the steps under it. The assistant's four
+  colours appear only as the waves low in the panel (`--veil-wave` sets their strength) and as the AI edge of the
+  stage while the agent drives it. The stage shows the app's real views of a real project, never a drawing of them.
+  On a sheet, what rules read is outlined in `--good`, what the model proposed in `--violet`, what waits for a
+  person in `--warn`. These three tokens exist in React only: Streamlit has no such layer. One soft chord plays on
+  opening (`sound.ts`, made with Web Audio, quiet, with a mute button that is remembered).
 - **3D viewers.** Pass the theme on the URL: `?theme=${theme}` from `useApp()`. The page's controls sit over the
   viewer on `.v3d-glass`: a flat panel at 86% opacity with no shadow.
 
