@@ -13,8 +13,8 @@ import { snapshot } from "../dock/screen";
 import { FileRow, KindBadge, PickFiles, ScreenCard } from "./parts";
 import { useFeedback, type FbNote } from "./state";
 
-type Line = { t: "agent" | "user"; text: string; voice?: boolean } | { t: "note"; id: string };
-const HELLO = "Feedback mode is on. Use the app as usual and say or type what you see: what looks wrong, what’s missing, what you’d add. I keep each note with its screen. Hold Alt and click anything to pin your next note to it.";
+type Line = { t: "hello" } | { t: "agent" | "user"; text: string; voice?: boolean } | { t: "note"; id: string };
+const HELLO = "Navigate the app and let’s just talk. I’ll capture the context automatically, ask a few clarifying questions and write a feedback report for you, so we make the most of your time.";
 const VOICE_WORDS: Record<LiveState, string> = { connecting: "connecting", listening: "listening", thinking: "noting", speaking: "speaking", closed: "ended", error: "stopped" };
 
 function NoteCard({ note, n }: { note: FbNote; n: number }) {
@@ -42,7 +42,7 @@ export function FeedbackDock() {
   const { screen, toast, dockOpen: open, setDockOpen } = useApp();
   const width = Number(prefs.get("pm.dock-w", "")) || null;
   const onHide = () => setDockOpen(false);
-  const [lines, setLines] = useState<Line[]>(() => [{ t: "agent", text: HELLO }, ...(fb.doc?.items ?? []).map((i) => ({ t: "note", id: i.id }) as Line)]);
+  const [lines, setLines] = useState<Line[]>(() => [{ t: "hello" }, ...(fb.doc?.items ?? []).map((i) => ({ t: "note", id: i.id }) as Line)]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [awaiting, setAwaiting] = useState<string | null>(null);   // the note whose follow-up waits for an answer
@@ -176,6 +176,7 @@ export function FeedbackDock() {
 
       <div className="dock-body" ref={scroller}>
         {lines.map((l, i) => l.t === "note" ? (byId.has(l.id) ? <NoteCard key={l.id} {...byId.get(l.id)!} /> : null)
+          : l.t === "hello" ? <div key={i} className="fb-hello"><b>Hey, we’re in feedback mode.</b><span>{HELLO}</span></div>
           : l.t === "user" ? <div key={i} className="turn user"><div className="bubble">{l.voice && <Mic size={12} style={{ marginRight: 5, verticalAlign: -1 }} />}{l.text}</div></div>
           : <div key={i} className="turn agent"><div className="md">{l.text}</div></div>)}
         {now.heard && !said.current && <div className="turn user"><div className="bubble"><Mic size={12} style={{ marginRight: 5, verticalAlign: -1 }} />{now.heard}</div></div>}

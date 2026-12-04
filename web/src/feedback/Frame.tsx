@@ -1,6 +1,6 @@
 // Feedback mode's frame: slow green ribbons along the four edges of the window, so the person always knows the mode
 // is on, without anything in the way. It never takes a click. The ribbons rise a little while the person speaks
-// (`level`). With reduced motion it is one still line.
+// (`level`), and swell once as the mode comes on. With reduced motion it is one still line.
 import { useEffect, useRef } from "react";
 import { useFeedback } from "./state";
 
@@ -14,7 +14,7 @@ export function FeedbackFrame() {
     const g = cv?.getContext("2d");
     if (!on || !cv || !g) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let w = 0, h = 0, t = 0, cur = 0, last = performance.now(), raf = 0;
+    let w = 0, h = 0, t = 0, cur = still ? 0 : 1, last = performance.now(), raf = 0;
     let cols: string[] = [];
     const read = () => {
       const s = getComputedStyle(document.documentElement);
@@ -31,7 +31,7 @@ export function FeedbackFrame() {
     };
     // one edge: ribbons that rise from the edge inward. L is the edge's length; drawn along x, growing in +y.
     const edge = (L: number, k: number) => cols.forEach((c, i) => {
-      const base = 3 + i * 2 + cur * 5, amp = 2.5 + cur * 5, f = (2.2 + i * 0.9) * Math.PI / 500, sp = 0.5 + i * 0.17;
+      const base = 6 + i * 4 + cur * 10, amp = 5 + cur * 10, f = (2.2 + i * 0.9) * Math.PI / 500, sp = 0.5 + i * 0.17;
       g.beginPath(); g.moveTo(0, 0);
       for (let x = 0; x <= L + 10; x += 10) g.lineTo(x, base + Math.sin(x * f + t * sp + i * 2 + k) * amp + Math.sin(x * 0.011 - t * sp * 0.7 + k * 3) * amp * 0.5);
       g.lineTo(L, 0); g.closePath();
