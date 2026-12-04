@@ -290,11 +290,20 @@ def legacy_source(project: str, method: str, source_file: str) -> str:
     return f"mapper:{Path(source_file).name}"
 
 
+_READY: set[tuple[str, str]] = set()  # Postgres (url, schema) whose tables this process has already checked
+
+
 class Store:
     def __init__(self, path: Path | str, auto: AutoAccept | None = None):
         self.path = str(path)
         self.auto = auto or AutoAccept.from_env()
         self.conn = connect(self.path)  # a SQLite file, or Postgres when PM_DATABASE_URL is set (backend.py)
+        # The API opens a store per request. On Postgres the checks below are some twenty statements sent to the
+        # server each time: do them once per process and schema. (A SQLite file can be deleted and made again under
+        # the same name, by a test or a person, so it is always checked; there the checks cost nothing.)
+        ready = getattr(self.conn, "ready_key", None)
+        if ready is not None and ready in _READY:
+            return
         self._migrate_methods()
         self._migrate_row_columns()
         self.conn.executescript(SCHEMA)
@@ -302,6 +311,8 @@ class Store:
         if self.conn.execute("SELECT 1 FROM nodes WHERE source = '' UNION ALL SELECT 1 FROM edges WHERE source = ''"
                              " LIMIT 1").fetchone():
             self._migrate_sources()
+        if ready is not None:
+            _READY.add(ready)
 
     LLM_CALL_COLUMNS = {"job": "TEXT", "prompt": "TEXT", "input_tokens": "INTEGER NOT NULL DEFAULT 0",
                         "output_tokens": "INTEGER NOT NULL DEFAULT 0", "cached_tokens": "INTEGER NOT NULL DEFAULT 0",

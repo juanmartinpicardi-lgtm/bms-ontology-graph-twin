@@ -27,7 +27,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 from ..intake import examples, graph as intake_graph, knowledge, pdfdoc, sequence_links, submittal, twin, vectors
 from ..intake.model import building
 from ..intake.state import Intake
-from ..knowledge_model import load_knowledge_model
+from ..knowledge_model import shared_knowledge_model
 
 router = APIRouter(prefix="/api/setup", tags=["setup"])
 APP = Path(__file__).resolve().parents[1] / "app"
@@ -36,7 +36,7 @@ VIEWS = ("twin", "graph", "sequences")
 
 @lru_cache(maxsize=1)
 def _km():
-    return load_knowledge_model()
+    return shared_knowledge_model()  # the copy the API already holds: a second load takes seconds
 
 
 def _open(slug: str) -> Intake:

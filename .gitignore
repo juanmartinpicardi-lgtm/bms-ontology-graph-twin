@@ -16,6 +16,7 @@ data/raw/itd_d1_lab/
 data/raw/liberty_boe/
 # guided setup: uploaded documents and answers, per building
 data/intake/
+data/derived/
 data/eval/
 # Brick Turtle exports (scripts/export_brick.py); the SHACL reports in reports/shacl/ are kept
 data/export/

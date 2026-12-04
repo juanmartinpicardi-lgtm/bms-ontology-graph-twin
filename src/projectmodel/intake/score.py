@@ -34,8 +34,8 @@ def _is_a(cls: str, ancestor: str) -> bool:
 
 @lru_cache
 def _km():
-    from projectmodel.knowledge_model import load_knowledge_model
-    return load_knowledge_model()
+    from projectmodel.knowledge_model import shared_knowledge_model
+    return shared_knowledge_model()  # the one the API holds: loading a second copy takes seconds
 
 
 class _MachineOnly(Intake):

@@ -87,6 +87,9 @@ These are in `infra/cloudbuild.yaml`, in the deploy step:
   then copied to the bucket. Two instances would each have their own disk. Keep it at 1.
 - **Scales to zero** (`--min-instances=0`). The first visit after a quiet spell waits a few seconds. Set it to 1 to
   keep the app warm; it then costs about the same as a small machine running all month.
+  A new instance (after a deploy too) loads what the first agent question and document view need in the background
+  (`_warm` in `api/main.py`, about a minute; the log lines start with `warm:`). What was read from PDFs comes back from
+  the bucket (`derived/`), so no file is read twice.
 - **2 CPUs, 4 GB** of memory. The 3D views and PDF reading need it.
 - **Postgres size**: `SQL_TIER=db-custom-2-7680 ./infra/setup_gcp.sh` before the first run makes a larger one.
 
