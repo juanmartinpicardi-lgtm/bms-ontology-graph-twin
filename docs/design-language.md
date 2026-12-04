@@ -154,7 +154,8 @@ All of these are classes in `components.css`. Use them as they are, and don't re
   colours appear only as the waves low in the panel (`--veil-wave` sets their strength) and as the AI edge of the
   stage while the agent drives it. The stage shows the app's real views of a real project, never a drawing of them.
   On a sheet, what rules read is outlined in `--good`, what the model proposed in `--violet`, what waits for a
-  person in `--warn`. These three tokens exist in React only: Streamlit has no such layer. One soft chord plays on
+  person in `--warn`. Each card of the side ledger fills a 2px bar while its step runs. The tour writes nothing: a
+  review answer it shows is not sent, and the one question it asks the agent leaves no conversation behind. The three veil tokens exist in React only: Streamlit has no such layer. One soft chord plays on
   opening (`sound.ts`, made with Web Audio, quiet, with a mute button that is remembered).
 - **3D viewers.** Pass the theme on the URL: `?theme=${theme}` from `useApp()`. The page's controls sit over the
   viewer on `.v3d-glass`: a flat panel at 86% opacity with no shadow.

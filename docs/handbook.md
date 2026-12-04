@@ -99,7 +99,7 @@ Rules come before models. People decide what a model only proposes.
     in the lists, Review opens on what needs a look, Finish builds the schedule and every deliverable, Simulate from
     a setup building's sequences, Undo on every decision, decisions shown at once, plan pages read together, Build
     all says how far it is, the place found from a broader search, and the side view follows the step.
-  - the welcome tour (`web/src/welcome/`, 4 Dec 2026): a "what's new" layer shown once per release and from the account menu. Four features, each on the app's real views: voice commands on Alpha's twin (real commands and receipts), a real setup sheet read by parsing, rules, the model and a person and then its building in 3D, Alpha's sequences as a graph, and a simulated scenario on one of Alpha's air handlers. A soft opening chord, with mute. Not shown to headless browsers.
+  - the welcome tour (`web/src/welcome/`, 4 Dec 2026): a "what's new" layer shown once per release and from the account menu. Five features, each on the app's real views: voice commands on Alpha's twin (real commands and receipts); a setup building's plans from the dropped PDF through parsing, rules, the model and two of its real questions answered on screen (shown only, nothing saved), to its building in 3D and its graph; a setup building's sequences PDF and the sequences read from it, then Alpha's sequence simulated and Alpha's graph with the behaviour layer on; one of Alpha's air handlers turned, pulled apart, cut, run on a scenario, then a VAV it feeds and one real question to the agent about it (the chat is deleted after); and memory, following one real lesson to what the next project starts with. A soft opening chord, with mute. Not shown to headless browsers.
   - the Documentation area in the left rail (`/docs/<section>`, text in `web/src/docs/*.md`, commands listed live); the API reference moved to `/api/docs`.
 
 ## 3. How we work
@@ -129,6 +129,13 @@ Rules come before models. People decide what a model only proposes.
 
 The items are in rough order of value. None is started.
 
+0. **Sign-up for testing, and a Feedback section** (asked 4 Dec). Six prototypes wait for a pick in
+   `prototypes/access-feedback/` (untracked; open `index.html`, or `python3 prototypes/access-feedback/build.py`
+   after an edit in `src/`): three for asking for access (the admin is told in the app and approves from the Admin
+   page; approving is today's Invite), three for feedback (voice interview with an editable report, feedback mode
+   across the app in the agent dock, any file). New tokens to add when one is built: the feedback greens
+   `--fb-1..3`, used only to show feedback mode. Open: whether the admin may also get an email (today: no email
+   ever), and whether the sign-up questions may call a model before sign-in (the prototype asks by rules).
 1. **Moat write-up on the Overview** (item 16). It covers our versions of Willow's three moat pieces:
    - entity identification;
    - connectors;

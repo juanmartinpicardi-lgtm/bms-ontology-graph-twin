@@ -8,12 +8,14 @@ export type Receipt = { ok: boolean; cmd?: string; result?: any; state?: any; er
 /**
  * `ref` goes on the iframe. `cmd` waits until the viewer said it is ready, sends one command and resolves with its
  * receipt. `data` is what a page of the older bridge is sent when it says {pm: "ready"} (the setup's building view).
+ * `page` says the frame is such a page, which takes no commands: it is ready when it says {pm: "ready"}.
  * `src` names the page in the frame: a new one starts over.
  */
-export function useViewerLink(src: string, data?: unknown) {
+export function useViewerLink(src: string, data?: unknown, page = data !== undefined) {
   const ref = useRef<HTMLIFrameElement>(null);
-  const st = useRef({ n: 0, ready: false, waiting: new Map<string, (r: Receipt) => void>(), onReady: [] as (() => void)[], data });
+  const st = useRef({ n: 0, ready: false, waiting: new Map<string, (r: Receipt) => void>(), onReady: [] as (() => void)[], data, page });
   st.current.data = data;
+  st.current.page = page;
 
   useEffect(() => {
     const s = st.current;
@@ -23,7 +25,7 @@ export function useViewerLink(src: string, data?: unknown) {
       if (!f || e.source !== f.contentWindow || !e.data) return;
       const d = e.data;
       if (d.pm === "ready" && s.data !== undefined) f.contentWindow?.postMessage({ pm: "data", data: s.data }, "*");
-      if (d.pm === "viewer_ready" || (d.pm === "ready" && s.data !== undefined)) {
+      if (d.pm === "viewer_ready" || (d.pm === "ready" && s.page)) {
         s.ready = true;
         s.onReady.splice(0).forEach((go) => go());
       } else if (d.pm === "receipt" && s.waiting.has(d.id)) {
