@@ -3,14 +3,14 @@
 // stepped, paused or skipped at any moment. The stage is always a real view of the app (scenes.tsx).
 //
 // A step's timer starts only when its view has done what the step says (the scene calls `done`), so a slow viewer is
-// never skipped over. Esc or Skip closes; arrows step; space pauses. With reduced motion nothing advances by itself.
+// never skipped over. The next feature's stage loads behind the one on screen, so it opens at once. Esc or Skip closes; arrows step; space pauses. With reduced motion nothing advances by itself.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { useApp } from "../state";
-import { FEATURES, loadPlans } from "./scenes";
+import { FEATURES, SPEED, loadPlans } from "./scenes";
 import { setSoundOn, soundOn, stopWelcomeSound, welcomeSound } from "./sound";
 import "./welcome.css";
 
@@ -47,6 +47,7 @@ export function WelcomeTour({ onClose }: { onClose: () => void }) {
     setTimeout(() => { onClose(); if (to) nav(to); }, still ? 0 : 380);
   }, [onClose, nav]);
   const done = useCallback(() => setReady(true), []);
+  const idle = useCallback(() => undefined, []);
 
   useEffect(() => { welcomeSound(); box.current?.focus(); return () => stopWelcomeSound(); }, []);
   // the floor plan scene reads a real sheet, and a fresh server takes seconds over it: start now, not at its chip
@@ -64,7 +65,9 @@ export function WelcomeTour({ onClose }: { onClose: () => void }) {
   }, [close, next, prev]);
 
   const toggleSound = () => { const on = !sound; setSound(on); setSoundOn(on); if (on) welcomeSound(); else stopWelcomeSound(true); };
-  const Scene = f.Scene;
+  // The stage on screen, and the next one loading behind it: its views (the twin, a unit in 3D) take seconds to
+  // open, so they open while the stage before them plays and are there the moment their chip comes up.
+  const mounted = lastFeature ? [at.f] : [at.f, at.f + 1];
   return createPortal(
     <div className={`wn${leaving ? " out" : ""}`}>
       <section className="wn-box" role="dialog" aria-modal="true" aria-labelledby="wn-title" tabIndex={-1} ref={box}>
@@ -90,14 +93,21 @@ export function WelcomeTour({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         <div className={`wn-stage${f.id === "voice" ? " ai-edge" : ""}`}>
-          <Scene key={`${f.id}-${theme}`} step={at.s} run={at.run} theme={theme} done={done} />
+          {mounted.map((i) => {
+            const x = FEATURES[i], Scene = x.Scene, on = i === at.f;
+            return (
+              <div key={`${x.id}-${theme}`} className={`wn-scene${on ? "" : " idle"}`} aria-hidden={on ? undefined : true} inert={on ? undefined : true}>
+                <Scene step={on ? at.s : 0} run={on ? at.run : 0} theme={theme} done={on ? done : idle} idle={!on} />
+              </div>
+            );
+          })}
         </div>
         <div className="wn-under">
           <div className="wn-steps" role="group" aria-label={`${f.chip}: the workflow`}>
             {f.steps.map((x, i) => (
               <button key={i} className={`wn-step${i === at.s ? " on" : i < at.s ? " done" : ""}`} aria-current={i === at.s ? "step" : undefined} onClick={() => go(at.f, i)}>
                 <small>{i + 1}</small><span>{x.label}</span>
-                {i === at.s && !still && <i key={at.run} style={{ animationDuration: `${step.ms}ms`, animationPlayState: playing && ready && !leaving ? "running" : "paused" }} onAnimationEnd={next} />}
+                {i === at.s && !still && <i key={at.run} style={{ animationDuration: `${step.ms / SPEED}ms`, animationPlayState: playing && ready && !leaving ? "running" : "paused" }} onAnimationEnd={next} />}
               </button>
             ))}
           </div>

@@ -46,6 +46,12 @@
 
 .wn-stage { margin: 0 28px; min-height: 0; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-lg); display: grid; }
 .wn-stage > * { min-height: 0; min-width: 0; }
+/* the stage on screen, and the next one loading behind it at its real size (a 3D view needs one to start) */
+.wn-scene { grid-area: 1 / 1; display: grid; }
+.wn-scene > * { min-height: 0; min-width: 0; }
+.wn-scene.idle { visibility: hidden; pointer-events: none; }
+.wn-split.wide { grid-template-columns: minmax(0, 1fr); }
+.wn-split.wide > .wn-side { display: none; }
 .wn-split { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 26%, 330px); height: 100%; overflow: hidden; border-radius: var(--r); }
 .wn-stage .viewer { min-height: 0; height: 100%; border: 0; border-radius: 0; }
 .wn-stack { position: relative; min-width: 0; display: grid; }
@@ -80,7 +86,7 @@
 .wn-bar { grid-column: 1 / -1; height: 2px; margin: 5px 0 3px; background: var(--line); position: relative; overflow: hidden; }
 .wn-bar::after { content: ""; position: absolute; inset: 0; width: 0; background: var(--good); }
 .wn-row.on .wn-bar::after { width: 100%; }
-.wn-row.run .wn-bar::after { animation: wn-fill 2600ms var(--ease) both; }
+.wn-row.run .wn-bar::after { animation: wn-fill 1700ms var(--ease) both; }
 .wn-row.llm .wn-bar::after { background: var(--violet); }
 .wn-row.ask .wn-bar::after { background: var(--warn); }
 .wn-row.run b { color: var(--text); }
@@ -114,7 +120,7 @@
 .wn-fact.cur { opacity: 1; outline: 1px solid var(--text); outline-offset: 2px; }
 @keyframes wn-ask { from { box-shadow: 0 0 0 0 var(--warn-soft); } to { box-shadow: 0 0 0 5px var(--warn-soft); } }
 /* the text layer being read: one line down the sheet */
-.wn-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); animation: wn-scan 2400ms var(--ease) both; }
+.wn-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); animation: wn-scan 1600ms var(--ease) both; }
 @keyframes wn-scan { from { top: 0; opacity: 1; } 90% { opacity: 1; } to { top: 100%; opacity: 0; } }
 
 /* the first step: the PDF is dropped on the setup's own step */
@@ -138,17 +144,26 @@
 .wn-drop.d2 .wn-thumbs figure { opacity: 1; transform: none; }
 
 /* a question answered on the sheet, and the choices of the memory step */
-.wn-review { position: absolute; right: 12px; bottom: 12px; width: min(380px, calc(100% - 24px)); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r);
+.wn-review { position: absolute; right: 12px; bottom: 12px; width: min(420px, calc(100% - 24px)); overflow: hidden; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r);
   box-shadow: var(--shadow-lg); padding: 12px 14px; display: grid; gap: 8px; animation: wn-rise 400ms var(--ease) both; }
 .wn-review p { margin: 0; font-size: var(--fs-sm); line-height: 19px; }
 .wn-review > small, .wn-card small { color: var(--mute); font-size: var(--fs-xs); }
 .wn-opts { display: flex; flex-wrap: wrap; gap: 6px; }
-.wn-opt { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; white-space: nowrap; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: var(--r); font-size: var(--fs-sm);
+.wn-opt { position: relative; flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 26px; white-space: nowrap; padding: 0 9px; border: 1px solid var(--line-strong); border-radius: var(--r); font-size: var(--fs-sm);
   transition: border-color 300ms, background 300ms, opacity 300ms, color 300ms; }
 .wn-opt small { color: var(--violet); font-size: var(--fs-xs); }
-.wn-opt.pick { border-color: var(--good); background: var(--good-soft); color: var(--text); }
-.wn-opt.pick svg { color: var(--good); }
+.wn-opt.picked { border-color: var(--good); background: var(--good-soft); color: var(--text); }
+.wn-opt.picked svg { color: var(--good); }
+.wn-opt svg { flex: none; }
 .wn-opt.off { opacity: 0.5; }
+/* the pointer of the review step: it travels to the answer, then presses it */
+.wn-ptr { position: absolute; right: 6px; top: 60%; color: var(--text); pointer-events: none; animation: wn-aim 760ms var(--ease) both; filter: drop-shadow(0 1px 2px var(--scrim)); }
+.wn-ptr svg { color: var(--text) !important; fill: var(--surface); display: block; }
+.wn-ptr.hit { animation: wn-hit 320ms ease-out both; }
+.wn-ptr.hit::after { content: ""; position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; border: 1.5px solid var(--good); border-radius: 50%; animation: wn-ring 520ms ease-out both; }
+@keyframes wn-aim { from { transform: translate(150px, 90px); opacity: 0; } 30% { opacity: 1; } to { transform: none; } }
+@keyframes wn-hit { 40% { transform: scale(0.82); } to { transform: none; } }
+@keyframes wn-ring { from { transform: scale(0.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 .wn-opt.off svg { color: var(--bad); }
 
 /* what the view is being told, over a 3D stage */

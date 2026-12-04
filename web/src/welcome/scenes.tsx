@@ -2,7 +2,6 @@
 // real data, driven by the same commands the agent sends (docs/viewer-commands.md), so it always shows the project
 // as it is today.
 //
-//   Voice commands        Alpha's digital twin (views/twin), the commands a spoken request becomes, their receipts
 //   Floor plans to twin   a building of the guided setup: its PDF, its own sheet, every fact read from it with the
 //                         method that found it (rule, model, person), two of its open questions answered on screen
 //                         (shown only, never saved), then the building and the graph they make
@@ -10,6 +9,7 @@
 //                         simulated (sequences/page) and Alpha's graph with the behaviour layer on
 //   Equipment and testing one of Alpha's air handlers in 3D (views/equipment): views, parts, cuts, a scenario on
 //                         simulated values, a VAV it feeds, and one real question to the agent about that VAV
+//   Voice commands        Alpha's digital twin (views/twin), the commands a spoken request becomes, their receipts
 //   Memory                what the app remembers (api/memory): one real lesson, its scope, and what applies next
 //
 // Alpha was mapped from a BMS export and has no drawings, so the document stages use buildings of the guided setup.
@@ -17,7 +17,7 @@
 // answer shown here is not sent, and the chat the agent question opens is deleted when the answer is in.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, Brain, Check, CircleAlert, FileText, Layers, Share2, Upload, X } from "lucide-react";
+import { Activity, Brain, Check, CircleAlert, FileText, Layers, MousePointer2, Share2, Upload, X } from "lucide-react";
 import { enc, get, pp, send, stream } from "../api/client";
 import { Spinner } from "../ui";
 import { VoiceBars } from "../shell/AiMark";
@@ -29,13 +29,16 @@ const AnswerMd = lazy(() => import("../dock/Answer"));
 const NO_CITE = () => undefined, MARK = {};
 
 const P = "alpha/names_paths";
-export type SceneProps = { step: number; run: number; theme: string; done: () => void };
+/** `idle`: the stage is loaded ahead of its turn, behind the one on screen: its views open, nothing plays. */
+export type SceneProps = { step: number; run: number; theme: string; done: () => void; idle?: boolean };
 export type Feature = {
   id: string; chip: string; icon: ReactNode; title: string; lead: string; cta: string; to: () => string;
   steps: { label: string; say: string; ms: number }[]; Scene: ComponentType<SceneProps>;
 };
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** How fast the tour plays: every pause and every step's time is divided by this. */
+export const SPEED = 1.5;
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms / SPEED));
 const quick = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Run a step's action each time the step is entered; tell the tour when it has finished, so the timer starts then. */
@@ -43,10 +46,11 @@ function useStep(p: SceneProps, act: (step: number, live: () => boolean) => Prom
   const now = useRef({ act, done: p.done });
   now.current = { act, done: p.done };
   useEffect(() => {
+    if (p.idle) return;
     let on = true;
     now.current.act(p.step, () => on).then(() => on && now.current.done(), () => on && now.current.done());
     return () => { on = false; };
-  }, [p.run, p.step]);
+  }, [p.run, p.step, p.idle]);
 }
 
 function Frame({ link, src, title, hidden }: { link: { ref: React.RefObject<HTMLIFrameElement | null> }; src: string; title: string; hidden?: boolean }) {
@@ -237,7 +241,7 @@ function PlansScene(p: SceneProps) {
   const floors = Array.isArray((twinData as any)?.floors) ? (twinData as any).floors.length : 0;
   const [lines, setLines] = useState(0);
   const [drop, setDrop] = useState(0);                       // 0 the file is held, 1 it lands, 2 its pages show
-  const [rev, setRev] = useState<{ i: number; picked: boolean } | null>(null);
+  const [rev, setRev] = useState<{ i: number; aim: boolean; picked: boolean } | null>(null);   // the question, the pointer on its way, the click
   const [decided, setDecided] = useState<Record<string, "kept" | "changed">>({});
   const img = useRef<HTMLImageElement>(null);
   if (data) planSlug = data.slug;
@@ -256,11 +260,12 @@ function PlansScene(p: SceneProps) {
       for (let i = 1; i <= data.log.length && live(); i++) { setLines(i); await wait(quick ? 0 : 380); }
     } else if (k === 4) {
       for (let i = 0; i < data.demo.length && live(); i++) {
-        setRev({ i, picked: false }); await wait(quick ? 0 : 2400); if (!live()) return;
-        setRev({ i, picked: true });
+        setRev({ i, aim: false, picked: false }); await wait(quick ? 0 : 2100); if (!live()) return;
+        setRev({ i, aim: true, picked: false }); await wait(quick ? 0 : 1300); if (!live()) return;
+        setRev({ i, aim: true, picked: true });
         const d = data.demo[i];
         setDecided((o) => ({ ...o, [d.id]: d.pick === d.proposed ? "kept" : "changed" }));
-        await wait(quick ? 0 : 1900);
+        await wait(quick ? 0 : 2300);
       }
     } else if (k === 5) await twin.ready(12000);
     else if (k === 6) await graph.ready(15000);
@@ -316,12 +321,13 @@ function PlansScene(p: SceneProps) {
             <p>{cur.q}</p>
             <div className="wn-opts">
               {cur.options.map((o, i) => (
-                <span key={i} className={`wn-opt${i === cur.proposed ? " prop" : ""}${rev.picked && i === cur.pick ? " pick" : ""}${rev.picked && i !== cur.pick ? " off" : ""}`}>
+                <span key={i} className={`wn-opt${i === cur.proposed ? " prop" : ""}${rev.picked && i === cur.pick ? " picked" : ""}${rev.picked && i !== cur.pick ? " off" : ""}`}>
                   {rev.picked && i === cur.pick ? <Check size={13} /> : rev.picked && i === cur.proposed ? <X size={13} /> : null}{o}{i === cur.proposed && <small>proposed</small>}
+                  {rev.aim && i === cur.pick && <i className={`wn-ptr${rev.picked ? " hit" : ""}`} aria-hidden="true"><MousePointer2 size={18} /></i>}
                 </span>
               ))}
             </div>
-            <small>{!rev.picked ? "Shown here only: the tour saves nothing."
+            <small>{!rev.picked ? (rev.aim ? (cur.pick === cur.proposed ? "You agree with the proposal: one click." : "You know better than the proposal: pick the right one.") : "You read the question against the sheet. (Shown here only: the tour saves nothing.)")
               : cur.pick === cur.proposed ? "Confirmed. The fact is kept with your name as its method."
               : "Corrected. Your answer replaces the proposal, and the proposal is kept as rejected."}</small>
           </div>
@@ -412,7 +418,7 @@ function SeqScene(p: SceneProps) {
   const k = p.step;
   const units = doc ? new Set(doc.view.sequences.flatMap((s) => s.applies)).size : 0;
   return (
-    <div className="wn-split">
+    <div className={`wn-split${k === 2 ? " wide" : ""}`}>
       <div className="wn-stack wn-sheet-box">
         {doc && (
           <div className="wn-sheet" style={{ aspectRatio: `${doc.pg.w} / ${doc.pg.h}` }} hidden={k !== 0}>
@@ -475,7 +481,8 @@ function TestScene(p: SceneProps) {
       const pts = await v.cmd("points");
       (Array.isArray(pts.result) ? pts.result : pts.result?.points ?? []).forEach((x: any) => names.current.set(x.id, x.label));
     }
-    const reset = async () => { await v.cmd("section", { on: false }); await v.cmd("cutaway", { on: false }); await v.cmd("xray", { on: false }); await v.cmd("focus", {}); await v.cmd("highlight", { clear: true }); };
+    // cut-away is how the tour shows a unit: the covers are off, so what is inside is seen from the first moment
+    const reset = async () => { await v.cmd("section", { on: false }); await v.cmd("cutaway", { on: true }); await v.cmd("xray", { on: false }); await v.cmd("focus", {}); await v.cmd("highlight", { clear: true }); };
     if (step === 0) {
       await v.cmd("pause"); await reset(); await v.cmd("explode", { amount: 0 });
       await go("Hero view", "set_view", { view: "hero", labels: false }, 1200);
@@ -494,11 +501,12 @@ function TestScene(p: SceneProps) {
       if (best) { await go(`One part: ${String(best.name).replace(/[._]/g, " ")}`, "focus", { part: best.name, pad: 1 }, 2200); await go("All of it again", "focus", {}, 500); }
     } else if (step === 2) {
       await v.cmd("focus", {}); await v.cmd("explode", { amount: 0 }); await v.cmd("set_view", { view: "hero", labels: false });
+      await go("Covers on", "cutaway", { on: false }, 1500);
       await go("X-ray", "xray", { on: true }, 1900);
-      await go("Covers off", "xray", { on: false }, 0); await go("Covers off", "cutaway", { on: true }, 1900);
-      await v.cmd("cutaway", { on: false });
+      await v.cmd("xray", { on: false });
+      await go("Covers off", "cutaway", { on: true }, 1500);
       for (const at of [0.25, 0.4, 0.55, 0.7]) await go("Cut along its length", "section", { on: true, axis: "x", at }, 700);
-      await go("Whole again", "section", { on: false }, 300);
+      await go("Cut-away again", "section", { on: false }, 300);
     } else if (step === 3) {
       await reset(); await v.cmd("explode", { amount: 0 });
       await go("Hot afternoon, 8× speed", "set_view", { view: "hero", labels: true }, 0);
@@ -509,7 +517,7 @@ function TestScene(p: SceneProps) {
         await w.ready(20000);
         const pts = await w.cmd("points");
         (Array.isArray(pts.result) ? pts.result : pts.result?.points ?? []).forEach((x: any) => names.current.set(x.id, x.label));
-        await go(`${vav.label}, fed by ${unit.label}`, "set_view", { view: "hero", labels: true }, 900, w); await go("Pulled apart", "explode", { amount: 0.5 }, 1400, w); await go("Running", "explode", { amount: 0 }, 0, w); await w.cmd("play", { scenario: "hot", hour: 15, speed: 8 });
+        await w.cmd("cutaway", { on: true }); await go(`${vav.label}, fed by ${unit.label}`, "set_view", { view: "hero", labels: true }, 900, w); await go("Pulled apart", "explode", { amount: 0.5 }, 1400, w); await go("Running", "explode", { amount: 0 }, 0, w); await w.cmd("play", { scenario: "hot", hour: 15, speed: 8 });
       }
     } else if (vav) {
       setDoing(`Asking about ${vav.label}`);
@@ -588,8 +596,8 @@ function TestScene(p: SceneProps) {
             <p>Drawn from its template{unit.fed_by[0] ? `, fed by ${unit.fed_by.map((f) => f.label).slice(0, 2).join(" and ")}` : ""}. Any side, any angle.</p></Row>
           <Row at={1} k={k} title="Parts and points" count={<><Num to={names.current.size || unit.points} run={k === 1} /> pinned</>}>
             <p>Every point of the graph sits on the part it measures or drives. Show them, hide them, or take one part alone.</p></Row>
-          <Row at={2} k={k} title="Inside" count="x-ray · covers · cut">
-            <p>See through the casing, take the covers off, or cut the unit with a plane.</p></Row>
+          <Row at={2} k={k} title="Inside" count="covers · x-ray · cut">
+            <p>Shown cut-away, with the covers off. Put them back, see through the casing, or cut the unit with a plane.</p></Row>
           <Row at={3} k={k} title="Hot afternoon, 8× speed" count={k === 3 ? "running" : "run"}>
             {k === 3 && table ? table : <p>A scenario before anyone is on site. Every pin shows its value, and the app says they are simulated.</p>}</Row>
           <Row at={4} k={k} title={vav ? vav.label : "What it feeds"} count={<>{fed.length} units fed</>}>
@@ -644,7 +652,7 @@ function MemoryScene(p: SceneProps) {
             <div className="wn-caps">2 · The app asks before it keeps a rule</div>
             <p>Keep this for later? It is saved only when you say yes, and you choose how far it reaches.</p>
             <div className="wn-opts">
-              {["site", "designer", "contractor", "global"].map((s) => <span key={s} className={`wn-opt${k >= 1 && s === kind ? " pick" : ""}`}>{k >= 1 && s === kind && <Check size={13} />}{SCOPE_SAYS[s].replace(/^./, (c) => c.toUpperCase())}</span>)}
+              {["site", "designer", "contractor", "global"].map((s) => <span key={s} className={`wn-opt${k >= 1 && s === kind ? " picked" : ""}`}>{k >= 1 && s === kind && <Check size={13} />}{SCOPE_SAYS[s].replace(/^./, (c) => c.toUpperCase())}</span>)}
             </div>
           </div>
           <div className={`wn-card${k >= 3 ? " on" : ""}`}>
@@ -676,16 +684,7 @@ function MemoryScene(p: SceneProps) {
 }
 
 export const FEATURES: Feature[] = [
-  { id: "voice", chip: "Voice commands", icon: <VoiceBars size={15} />, title: "Say it, and the screen does it",
-    lead: "Talk to the agent and it drives the twin and the units: a floor, a time of day, the zone that runs warm. This is Alpha’s own twin, taking the same commands your voice sends.",
-    cta: "Open the voice tour", to: () => "/tour", Scene: VoiceScene,
-    steps: [
-      { label: "Ask for a view", say: "Ask for the building as it is now. The twin follows the building’s own clock.", ms: 4200 },
-      { label: "Go to a floor", say: "Name a floor. The ones above lift away so you can see in.", ms: 4200 },
-      { label: "Find what’s wrong", say: "Ask which zone runs warm. The agent finds it, selects it and says why.", ms: 5000 },
-      { label: "Change the view", say: "Colours, floors apart, analysis: every control on the screen answers to voice.", ms: 5000 },
-    ] },
-  { id: "plans", chip: "Floor plans to twin", icon: <Layers size={15} />, title: "A PDF floor plan becomes the digital twin",
+  { id: "plans", chip: "Floor plans to graph and twin", icon: <Layers size={15} />, title: "A PDF floor plan becomes the graph and the digital twin",
     lead: "Rules read what is certain, a model reads what rules can’t, rules check the model, and you answer only what is left. These are real plans from the guided setup, with everything that was read from them.",
     cta: "Open this building’s setup", to: () => (planSlug ? `/setup/${planSlug}/plans` : "/setup"), Scene: PlansScene,
     steps: [
@@ -712,10 +711,19 @@ export const FEATURES: Feature[] = [
     steps: [
       { label: "Every side", say: "One of Alpha’s air handlers, from the front, the side and above.", ms: 1400 },
       { label: "Parts and points", say: "Pull it apart: each point sits on the part it measures or drives. Show them, hide them, take one part alone.", ms: 1400 },
-      { label: "Look inside", say: "X-ray, covers off, or a cut along its length.", ms: 1200 },
+      { label: "Look inside", say: "Covers on, x-ray, covers off again, then a cut along its length.", ms: 1200 },
       { label: "Run a scenario", say: "A hot afternoon at eight times speed, with the values moving on the pins.", ms: 6500 },
       { label: "Follow the air", say: "Go to a VAV box this air handler feeds and open it the same way.", ms: 5000 },
       { label: "Ask about it", say: "Ask the agent about the unit on screen. It answers from this project’s graph.", ms: 12000 },
+    ] },
+  { id: "voice", chip: "Voice commands", icon: <VoiceBars size={15} />, title: "Say it, and the screen does it",
+    lead: "Talk to the agent and it drives the twin and the units: a floor, a time of day, the zone that runs warm. This is Alpha’s own twin, taking the same commands your voice sends.",
+    cta: "Open the voice tour", to: () => "/tour", Scene: VoiceScene,
+    steps: [
+      { label: "Ask for a view", say: "Ask for the building as it is now. The twin follows the building’s own clock.", ms: 4200 },
+      { label: "Go to a floor", say: "Name a floor. The ones above lift away so you can see in.", ms: 4200 },
+      { label: "Find what’s wrong", say: "Ask which zone runs warm. The agent finds it, selects it and says why.", ms: 5000 },
+      { label: "Change the view", say: "Colours, floors apart, analysis: every control on the screen answers to voice.", ms: 5000 },
     ] },
   { id: "memory", chip: "Memory", icon: <Brain size={15} />, title: "It learns from you, so the next project is faster",
     lead: "A correction made once is not made twice. The app asks before it keeps a rule, you choose how far it reaches, and the next project by the same designer or contractor starts with it. This is what it holds today.",
