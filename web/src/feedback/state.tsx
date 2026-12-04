@@ -9,6 +9,7 @@ import { get, send, upload } from "../api/client";
 import type { Project } from "../api/types";
 import { useApp, type Ref, type Screen } from "../state";
 import { snapshot } from "../dock/screen";
+import { feedbackSound } from "./sound";
 
 export const KINDS = ["Idea", "Problem", "Question", "Praise", "Note"] as const;
 export const STATUSES = ["New", "Seen", "Planned", "Shipped", "Won't do"] as const;
@@ -135,6 +136,7 @@ export function Feedback({ children }: { children: ReactNode }) {
     try {
       const d = await send<FbDoc>("POST", "/api/feedback", { how: "mode" });
       setDoc(d); setOn(true); setSince(Date.now()); setDockOpen(true);
+      feedbackSound();
       try { sessionStorage.setItem(KEY, d.id); } catch { /* */ }
     } catch (e) {
       toast(`Feedback mode could not start: ${(e as Error).message}`);

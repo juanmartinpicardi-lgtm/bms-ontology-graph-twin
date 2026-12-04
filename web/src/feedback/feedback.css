@@ -148,6 +148,35 @@
   }
 }
 
+/* the hello: the first thing in the note-taker's panel when the mode comes on */
+.fb-hello {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--fb-line);
+  border-radius: var(--r);
+  background: var(--fb-soft);
+  line-height: 1.5;
+  animation: fb-hello 700ms var(--ease) 150ms both;
+}
+.fb-hello b {
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--fb-1);
+}
+@keyframes fb-hello {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fb-hello {
+    animation: none;
+  }
+}
+
 /* pointing: hold Alt, the thing under the pointer is outlined, a click pins the next note to it */
 body.fb-pick .main,
 body.fb-pick .main * {
