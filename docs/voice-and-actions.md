@@ -969,14 +969,14 @@ pass again, $0.11):
 | Tribal knowledge | button “Reject” | `pages/shared/Tribal.tsx:164` | partly: only after fill_form typed a field | press “Reject” |
 | Tribal knowledge | field “Why not? (kept with the rejection)” | `pages/shared/Tribal.tsx:165` | yes: fill_form | fill_form “Why not? (kept with the rejection)” |
 | Twin | button “Tree” | `pages/project/Twin.tsx:82` | yes: set_view | set_view / show_floor; or press “Tree” |
-| Welcome Tour | toggle “(computed label)” | `welcome/WelcomeTour.tsx:75` | new | press “(computed label)” (toggle) |
-| Welcome Tour | button “Skip the tour” | `welcome/WelcomeTour.tsx:78` | new | press “Skip the tour” |
-| Welcome Tour | tab “(computed label)” | `welcome/WelcomeTour.tsx:86` | new | press “(computed label)” |
-| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:98` | new | press “(computed label)” |
+| Welcome Tour | toggle “(computed label)” | `welcome/WelcomeTour.tsx:78` | new | press “(computed label)” (toggle) |
+| Welcome Tour | button “Skip the tour” | `welcome/WelcomeTour.tsx:81` | new | press “Skip the tour” |
+| Welcome Tour | tab “(computed label)” | `welcome/WelcomeTour.tsx:89` | new | press “(computed label)” |
 | Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:108` | new | press “(computed label)” |
-| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:114` | new | press “(computed label)” |
-| Welcome Tour | button “Back” | `welcome/WelcomeTour.tsx:115` | new | press “Back” |
-| Welcome Tour | button “Get started” | `welcome/WelcomeTour.tsx:117` | new | press “Get started” |
 | Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:118` | new | press “(computed label)” |
+| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:124` | new | press “(computed label)” |
+| Welcome Tour | button “Back” | `welcome/WelcomeTour.tsx:125` | new | press “Back” |
+| Welcome Tour | button “Get started” | `welcome/WelcomeTour.tsx:127` | new | press “Get started” |
+| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:128` | new | press “(computed label)” |
 
 <!-- voice-coverage:end -->
