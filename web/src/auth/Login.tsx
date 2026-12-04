@@ -1,5 +1,6 @@
-// The login screen (PM_AUTH=firebase): email and password. No sign-up (the admin invites people) and no email of any
-// kind: a forgotten password means asking the admin for a new link. After a sign-in, AuthGate trades the token for
+// The login screen (PM_AUTH=firebase): email and password. No account is made here: a person asks for access
+// (Join.tsx) and the admin approves, or the admin invites them. No email of any kind: a forgotten password means
+// asking the admin for a new link. After a sign-in, AuthGate trades the token for
 // the API's cookie.
 import { useState, type FormEvent } from "react";
 import type { Auth } from "firebase/auth";
@@ -24,7 +25,7 @@ export function Wordmark() {
   return <><Mark /><span className="brand-name">Graph <i>Builder</i></span></>;
 }
 
-export function Login({ fb, auth, notice }: { fb: Fb; auth: Auth; notice?: string }) {
+export function Login({ fb, auth, notice, onJoin }: { fb: Fb; auth: Auth; notice?: string; onJoin?: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,7 +67,7 @@ export function Login({ fb, auth, notice }: { fb: Fb; auth: Auth; notice?: strin
         </button>
         <div className="auth-foot">
           <span className="xs mute">Forgot your password? Ask the admin for a new link.</span>
-          <span className="xs mute">No account? Ask the admin to invite you.</span>
+          <span className="xs mute">No account? {onJoin ? <button className="link" type="button" onClick={onJoin}>Ask for early access</button> : "Ask the admin to invite you."}</span>
         </div>
       </form>
     </main>

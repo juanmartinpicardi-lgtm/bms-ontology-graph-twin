@@ -176,6 +176,18 @@ CREATE TABLE IF NOT EXISTS notes (
     created_at   TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS feedback (          -- what testers tell the product team (feedback.py)
+    id          TEXT PRIMARY KEY,
+    person      TEXT NOT NULL,                -- the signed-in person's email
+    name        TEXT NOT NULL DEFAULT '',
+    how         TEXT NOT NULL CHECK (how IN ('mode', 'interview', 'files')),
+    status      TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'sent', 'withdrawn')),
+    title       TEXT NOT NULL DEFAULT '',
+    body        TEXT NOT NULL,                -- JSON: summary, items (each with its screen and where it stands), files, reply
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    sent_at     TEXT
+);
 """
 NEW_ROW_COLUMNS = {"source": "TEXT NOT NULL DEFAULT ''",
                    "confirmed_by": f"TEXT CHECK (confirmed_by IS NULL OR confirmed_by IN {CONFIRMED_BY})"}

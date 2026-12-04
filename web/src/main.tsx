@@ -54,6 +54,7 @@ const EquipmentLibrary = page(() => import("./pages/shared/EquipmentLibrary"), "
 const ProjectTribal = page(() => import("./pages/project/ProjectTribal"), "ProjectTribal");
 const Docs = page(() => import("./docs/DocsPage"), "DocsPage");
 const Admin = page(() => import("./pages/admin/Admin"), "Admin");
+const FeedbackPage = page(() => import("./pages/feedback/Feedback"), "FeedbackPage");
 
 const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1, refetchOnWindowFocus: false } } });
 
@@ -105,6 +106,8 @@ const router = createBrowserRouter([
       { path: "equipment-library", element: <EquipmentLibrary /> },
       { path: "docs/:section?", element: <Suspense fallback={<Loading what="Opening the documentation" />}><Docs /></Suspense> },
       { path: "admin", element: <Admin /> },
+      { path: "feedback", element: <FeedbackPage /> },
+      { path: "join", element: <Navigate to="/projects" replace /> },
       {
         path: "p/:site/:input",
         element: <ProjectLayout />,

@@ -95,3 +95,11 @@ The project's **Cost** page shows it, per step, job and model, and per 1,000 poi
 ### What isn't built yet?
 
 Live BMS values (so "running as designed right now" is always unknown), Niagara and CPO Studio adapters that import directly, and the live state layer of the digital twin. The app says when something isn't available for a project.
+
+### How do I tell you what works and what doesn't?
+
+Use **Feedback** in the top bar, on any page. **Feedback mode** is about what is on screen: a green frame appears, and the panel on the right keeps each thing you type or say as a note, with the screen it was made on. Hold Alt and click something to point at it; drop a file anywhere to attach it. **Interview mode** is about your work: the agent asks six short questions, by voice or typed. Both end in a report you can change; nothing is sent until you press Send. **Feedback** in the left rail shows what you sent and where each point stands.
+
+### A colleague wants to try it. How do they get in?
+
+On the sign-in page they choose **Ask for early access** and give their work email, their name and what they would test. The admin answers in the app and sends them a link to set a password. The app itself sends no email.

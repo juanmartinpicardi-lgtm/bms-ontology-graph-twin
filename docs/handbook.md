@@ -100,6 +100,8 @@ Rules come before models. People decide what a model only proposes.
     a setup building's sequences, Undo on every decision, decisions shown at once, plan pages read together, Build
     all says how far it is, the place found from a broader search, and the side view follows the step.
   - the welcome tour (`web/src/welcome/`, 4 Dec 2026): a "what's new" layer shown once per release and from the account menu. Five features, each on the app's real views: voice commands on Alpha's twin (real commands and receipts); a setup building's plans from the dropped PDF through parsing, rules, the model and two of its real questions answered on screen (shown only, nothing saved), to its building in 3D and its graph; a setup building's sequences PDF and the sequences read from it, then Alpha's sequence simulated and Alpha's graph with the behaviour layer on; one of Alpha's air handlers turned, pulled apart, cut, run on a scenario, then a VAV it feeds and one real question to the agent about it (the chat is deleted after); and memory, following one real lesson to what the next project starts with. A soft opening chord, with mute. Not shown to headless browsers.
+  - asking for early access (4 Dec 2026): `/join` before sign-in (`web/src/auth/Join.tsx`, `api/access.py`), three fields (work email, name, what you would test), a graph behind, "We're still early. Come build with us." The person gets a ticket (`GB-0000`) the page remembers and re-reads, with the admin's question if there is one. The admin sees it on the bell in the top bar and on Admin › Requests (`web/src/pages/admin/`): approve (which is today's Invite: an account and a set-password link to copy and send by hand), ask a question, decline, undo. No email is ever sent. Requests live in Firestore (`accessRequests`), only the token's hash is kept, and the form never says whether an account exists.
+  - Feedback (4 Dec 2026, `web/src/feedback/`, `src/projectmodel/feedback.py`, `api/feedback.py`, table `feedback`): one Feedback button in the top bar with a green edge. **Feedback mode** puts a subtle green wave frame around the screen and turns the agent dock into a note-taker: the person uses the app and types or says what they see; each note keeps its screen (address, title, selection, what the page showed), Alt + click pins a note to a thing, a file dropped anywhere is attached. **Interview mode** is a full-screen conversation, by voice (Gemini Live) or typed, six topics, digging for the concrete case. Both end in a report the person edits before sending. `/feedback` holds the person's own feedback with where each point stands, and the admin's inbox (set New / Seen / Planned / Shipped / Won't do per point, reply in the app).
   - the Documentation area in the left rail (`/docs/<section>`, text in `web/src/docs/*.md`, commands listed live); the API reference moved to `/api/docs`.
 
 ## 3. How we work
@@ -129,13 +131,11 @@ Rules come before models. People decide what a model only proposes.
 
 The items are in rough order of value. None is started.
 
-0. **Sign-up for testing, and a Feedback section** (asked 4 Dec). Six prototypes wait for a pick in
-   `prototypes/access-feedback/` (untracked; open `index.html`, or `python3 prototypes/access-feedback/build.py`
-   after an edit in `src/`): three for asking for access (the admin is told in the app and approves from the Admin
-   page; approving is today's Invite), three for feedback (voice interview with an editable report, feedback mode
-   across the app in the agent dock, any file). New tokens to add when one is built: the feedback greens
-   `--fb-1..3`, used only to show feedback mode. Open: whether the admin may also get an email (today: no email
-   ever), and whether the sign-up questions may call a model before sign-in (the prototype asks by rules).
+0. **Sign-up and Feedback, follow-ups** (built 4 Dec, see §2). Still open: try both voice paths with a
+   microphone on the deployed app (the typed paths were checked end to end); a note takes about ten seconds to come
+   back because a model picks its kind and the follow-up question (make it answer at once and fill those in after);
+   real pixel screenshots, if the schematic screen card is not enough (asked for as "exact screens": today a note
+   keeps the page's address, its title, what was selected and what the page said it showed, not a picture).
 1. **Moat write-up on the Overview** (item 16). It covers our versions of Willow's three moat pieces:
    - entity identification;
    - connectors;
@@ -201,6 +201,10 @@ The items are in rough order of value. None is started.
 | 3 Dec | A library entry is drawn without a project: its template's builder, its own point list placed by the same slot rules as a project unit, simulated values marked as such. A point no rule places is listed as "not on the drawing", never pinned to a guessed part. |
 | 3 Dec | The architecture is explained under Documentation (a section of the user guide), not as an Overview page (those were removed on 2 Dec). The rail has no fixed open state and no ⌘\ shortcut. The agent's round button moved from the foot of the rail to the bottom right, where the dock opens, at the user's request (it can sit over a page's corner). |
 | 1 Dec | Slash commands: with nothing selected a command asks (buttons, no model call) rather than run on the whole building. `/help` and `/review` answer by rules; the others gather by rules and the model explains. Any signed-in person may propose and approve an edit; approved edits live in the database. |
+| 4 Dec | Asking for access never reveals whether an address has an account, never sends email, and approving is the existing Invite. An approval can be undone only until the person sets a password. One request per address: asking again replaces it. |
+| 4 Dec | Feedback's model calls (`feedback_note`, `feedback_interview`, `feedback_report`) are logged with their cost like every call but are not in `JOBS`: they write a draft a person edits, there is no answer key to score them against. Each has a rules fallback, so feedback works with the models off. |
+| 4 Dec | A feedback note's "screen" is what the page reports about itself (address, title, selection, visible text), drawn as a small schematic card with a link back, not a pixel screenshot. Nothing leaves the browser until the person presses Send on the report. |
+| 4 Dec | While feedback mode is on, the agent dock is replaced by the note-taker, so the agent does not answer or listen in; leaving the mode brings it back. The greens (`--fb-*`) mean "this is being noted as feedback" and appear nowhere else. |
 
 ## 6. Lessons learned
 
@@ -224,6 +228,8 @@ These are mistakes we made once and shouldn't repeat.
 - **A second Vite in the same folder is refused.** Another session's dev server holds Vite's lock. Give the preview its own port and `--bypass-lock` (`lib-web` in `.claude/launch.json`), with its own API port.
 - **A new viewer command needs three places.** `equipment3d.html`, `docs/viewer-commands.md`, and either `VIEWER_COMMANDS_COVERED` or the read-only set in `tests/test_agent_actions.py`; the test fails otherwise.
 - **A new button needs a spoken name and a row in the voice table.** After adding controls, run `scripts/voice_coverage.py` (it rewrites the table in `docs/voice-and-actions.md`); a clickable cell or row must be a real button or carry a role and a name. `tests/test_voice_controls.py` fails otherwise, and only the full suite runs it.
+- **File names that differ only in case break the build.** `requests.ts` beside `Requests.tsx` compiles on macOS until one file imports each; TypeScript then refuses. Name them apart (`accessRequests.ts`).
+- **Trying the login locally.** `auth-emulator` and `login-api` in `.claude/launch.json` run the Firebase Auth emulator and the API against it (`docs/deploy_gcp.md`, Local runs). The emulator makes a new tenant id each start: put it in `login-api`. The admin claim is set with `accounts:update`, not at sign-up.
 - **Worktrees need their own setup.** A new worktree has no `data/kg.sqlite`, no untracked `data/raw/` sets and no `web/node_modules`. Copy the database, link only the dev sets (never `liberty_boe`), and run `npm ci` before building.
 
 ## 7. Where things live

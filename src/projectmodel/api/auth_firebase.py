@@ -37,6 +37,7 @@ Routes (public, they are how one signs in):
     POST /api/auth/logout      clears the cookie
     GET  /api/auth/link/{code}       a short set-password link: whose it is, and Firebase's code (throttled per address)
     POST /api/auth/link/{code}/done  the password is set: the short link is used up
+    POST /api/auth/access-request    a person asks for access; the admin answers on the Admin page (api/access.py)
 Signed in:
     POST /api/auth/page-view   {path}: one access-log line per page the web app opens
 """
@@ -68,7 +69,7 @@ ALLOWED_DOMAINS = ("honeywell.com", "buildings.honeywell.com")
 ADMIN_EMAIL = "juan_martin@buildings.honeywell.com"
 CHECK_S = 60.0  # how old a looked-up account may be before we ask Firebase again
 ACTIONS = ("login", "page_view", "user_invited", "user_disabled", "user_enabled", "user_removed", "password_link_created",
-           "password_set")
+           "password_set", "access_requested", "access_question", "access_declined", "access_reopened")
 LINK_S = 55 * 60  # a short link lives a little less than Firebase's own code (about an hour)
 CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"  # no 0/O, 1/I/L: easy to read aloud and to type
 CODE_LEN = 8  # shown as XXXX-XXXX; 31^8 is about 8.5e11, with LINK_S and LOOKUPS_PER_IP that is out of reach
@@ -211,6 +212,11 @@ class Audit(Protocol):
     def link(self, key: str) -> dict | None: ...
     def set_link(self, key: str, data: dict) -> None: ...  # merges
     def links_for(self, uid: str) -> dict[str, dict]: ...
+    # people asking for access (collection accessRequests, api/access.py)
+    def request(self, rid: str) -> dict | None: ...
+    def set_request(self, rid: str, data: dict) -> None: ...  # merges
+    def requests(self) -> dict[str, dict]: ...
+    def delete_request(self, rid: str) -> None: ...
 
 
 def _plain(d: dict) -> dict:
@@ -257,6 +263,19 @@ class FirestoreAudit:
         q = self.db.collection("inviteLinks").where(filter=firestore.FieldFilter("uid", "==", uid))
         return {s.id: s.to_dict() for s in q.stream()}
 
+    def request(self, rid: str) -> dict | None:
+        snap = self.db.collection("accessRequests").document(rid).get()
+        return snap.to_dict() if snap.exists else None
+
+    def set_request(self, rid: str, data: dict) -> None:
+        self.db.collection("accessRequests").document(rid).set(data, merge=True)
+
+    def requests(self) -> dict[str, dict]:
+        return {s.id: s.to_dict() for s in self.db.collection("accessRequests").stream()}
+
+    def delete_request(self, rid: str) -> None:
+        self.db.collection("accessRequests").document(rid).delete()
+
 
 class MemoryAudit:
     """The same, in memory: the tests, and a local run against the Auth emulator without Firestore."""
@@ -265,7 +284,22 @@ class MemoryAudit:
         self.entries: list[dict] = []
         self.users: dict[str, dict] = {}
         self.links: dict[str, dict] = {}
+        self.asked: dict[str, dict] = {}
         self._lock = threading.Lock()
+
+    def request(self, rid: str) -> dict | None:
+        return dict(self.asked[rid]) if rid in self.asked else None
+
+    def set_request(self, rid: str, data: dict) -> None:
+        with self._lock:
+            self.asked.setdefault(rid, {}).update(data)
+
+    def requests(self) -> dict[str, dict]:
+        return {k: dict(v) for k, v in self.asked.items()}
+
+    def delete_request(self, rid: str) -> None:
+        with self._lock:
+            self.asked.pop(rid, None)
 
     def link(self, key: str) -> dict | None:
         return dict(self.links[key]) if key in self.links else None
@@ -338,10 +372,13 @@ def now_utc() -> datetime:
 
 
 def record(action: str, user: User | None, request: Request | None = None, *, page: str | None = None,
-           target: str | None = None) -> None:
+           target: str | None = None, asker: tuple[str, str] | None = None) -> None:
     """One line in accessLogs. Written by the server only, under the verified user. A failure to write is logged,
-    not shown: losing one log line must not lock the app."""
+    not shown: losing one log line must not lock the app. `asker` (email, name): a person with no account yet, who
+    asked for access; the line says so by its action, and the address is what they typed, not a verified one."""
     assert action in ACTIONS, action
+    if user is None and asker:
+        user = User(asker[0], asker[1], "firebase")
     entry = {"uid": user.uid if user else "", "email": user.email if user else "", "username": user.name if user else "",
              "action": action, "pagePath": page, "targetEmail": target,
              "userAgent": (request.headers.get("user-agent", "") if request else "")[:300], "timestamp": now_utc()}
@@ -637,8 +674,9 @@ def page_view(b: PageView, request: Request, user: User = Depends(current_user))
 def install(app: FastAPI) -> None:
     """main.py's one call: the sign-in routes, the admin routes, and the API's own reference (Swagger, ReDoc, the
     OpenAPI schema, wherever main.py puts them) locked like the API."""
-    from . import admin
+    from . import access, admin
     app.include_router(router)
+    app.include_router(access.router)  # asking for access: public, like the sign-in routes
     app.include_router(admin.router)  # admin only: the router itself depends on admin.admin_user
     locked = {u for u in (app.docs_url, app.redoc_url, app.openapi_url, app.swagger_ui_oauth2_redirect_url) if u}
 

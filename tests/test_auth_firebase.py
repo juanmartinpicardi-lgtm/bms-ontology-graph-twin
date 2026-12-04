@@ -126,7 +126,8 @@ def test_cookie_is_signed_and_expires(monkeypatch):
 # --- the lock on every router -------------------------------------------------------------------------------------------
 
 PUBLIC = {"/api/health", "/api/auth/config", "/api/auth/session", "/api/auth/logout",
-          "/api/auth/link/{code}", "/api/auth/link/{code}/done"}  # the short set-password links: 404 without a real code
+          "/api/auth/link/{code}", "/api/auth/link/{code}/done",  # the short set-password links: 404 without a real code
+          "/api/auth/access-request", "/api/auth/access-request/{token}"}  # asking for access: 404 without a real token
 
 
 def _filled(path: str) -> str:
@@ -341,6 +342,7 @@ def test_no_code_sends_email():
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
     srcs = [root / "src/projectmodel/api/auth_firebase.py", root / "src/projectmodel/api/admin.py",
+            root / "src/projectmodel/api/access.py",
             *(root / "web/src/auth").glob("*.ts*"), *(root / "web/src/pages/admin").glob("*.tsx")]
     for f in srcs:
         t = f.read_text()
@@ -423,3 +425,105 @@ def test_firebase_refusal_is_a_sentence_not_a_500(env):
     d.invite = boom
     r = c.post("/api/admin/users", json={"email": USER})
     assert r.status_code == 502 and "create the account" in r.json()["detail"] and "permission" in r.json()["detail"]
+
+
+# --- asking for access ---------------------------------------------------------------------------------------------------
+
+def test_a_person_asks_and_the_admin_approves_like_an_invite(env):
+    c, d, audit = env
+    # only the two Honeywell domains, checked on the server; the form never says whether an address has an account
+    assert c.post("/api/auth/access-request", json={"email": "dana@gmail.com"}).status_code == 400
+    assert c.post("/api/auth/access-request", json={"email": "dana@evilhoneywell.com"}).status_code == 400
+    r = c.post("/api/auth/access-request", json={"email": " Dana.Kim@Honeywell.com ", "name": "Kim,  Dana",
+                                                 "note": "Two hospital jobs in January"})
+    assert r.status_code == 200, r.text
+    mine = r.json()
+    assert mine["status"] == "waiting" and mine["email"] == "dana.kim@honeywell.com" and mine["name"] == "Kim, Dana"
+    assert re.fullmatch(r"GB-[2-9]{4}", mine["ref"]) and len(mine["token"]) > 20
+    assert not d.users and not d.links  # nothing is created and nothing is sent by asking
+    assert mine["token"] not in str(audit.asked)  # only the token's hash is kept
+    assert c.get(f"/api/auth/access-request/{mine['token']}").json()["note"] == "Two hospital jobs in January"
+    assert c.get("/api/auth/access-request/not-a-token").status_code == 404
+    assert "link" not in c.get(f"/api/auth/access-request/{mine['token']}").json()
+
+    # the person changes it while it waits
+    r = c.post(f"/api/auth/access-request/{mine['token']}", json={"note": "Three hospital jobs"})
+    assert r.json()["note"] == "Three hospital jobs"
+
+    # a signed-in person who is not the admin sees nothing of it
+    login(c, d.add(USER))
+    assert c.get("/api/admin/requests").status_code == 403
+    c.cookies.clear()
+
+    admin = d.add(ADMIN, admin=True)
+    login(c, admin)
+    box = c.get("/api/admin/requests").json()
+    assert box["waiting"] == 1 and box["requests"][0]["email"] == "dana.kim@honeywell.com"
+    rid = box["requests"][0]["id"]
+    assert box["requests"][0]["account"] is None and "tokenHash" not in box["requests"][0]
+
+    # a question: the person sees it on their page and answers
+    assert c.post(f"/api/admin/requests/{rid}/question", json={"text": " "}).status_code == 422
+    assert c.post(f"/api/admin/requests/{rid}/question", json={"text": "Which region?"}).json()["ok"]
+    other = TestClient(c.app, base_url="https://testserver")
+    assert other.get(f"/api/auth/access-request/{mine['token']}").json()["question"] == "Which region?"
+    assert other.post(f"/api/auth/access-request/{mine['token']}", json={"answer": "EMEA"}).json()["answer"] == "EMEA"
+    assert c.get("/api/admin/requests").json()["requests"][0]["answer"] == "EMEA"
+
+    # approve = invite: an account without a password, and a link to send by hand
+    r = c.post(f"/api/admin/requests/{rid}/approve")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert re.fullmatch(r"https://testserver/i/[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}", body["link"])
+    assert body["user"]["status"] == "invited" and body["user"]["name"] == "Kim, Dana" and d.links == ["dana.kim@honeywell.com"]
+    assert body["request"]["status"] == "approved" and body["request"]["account"] == "invited"
+    assert c.post(f"/api/admin/requests/{rid}/approve").status_code == 409
+    seen = other.get(f"/api/auth/access-request/{mine['token']}").json()
+    assert seen["status"] == "approved" and "link" not in seen  # the link goes by hand, never through this page
+    assert other.post(f"/api/auth/access-request/{mine['token']}", json={"note": "x"}).status_code == 409
+
+    # undo while no password is set: the account goes, the request waits again
+    uid = body["user"]["uid"]
+    assert c.post(f"/api/admin/requests/{rid}/reopen").json()["ok"]
+    assert uid not in d.users and c.get("/api/admin/requests").json()["waiting"] == 1
+    # once they have a password, an approval can't be taken back from here
+    uid = c.post(f"/api/admin/requests/{rid}/approve").json()["user"]["uid"]
+    d.users[uid].has_password = d.users[uid].email_verified = True
+    assert c.post(f"/api/admin/requests/{rid}/reopen").status_code == 409
+
+    acts = [(e["action"], e["email"], e["targetEmail"]) for e in audit.entries if e["action"] not in ("login",)]
+    assert acts[0] == ("access_requested", "dana.kim@honeywell.com", "dana.kim@honeywell.com")
+    assert [a for a, _, _ in acts[1:]] == ["access_question", "user_invited", "user_removed", "access_reopened", "user_invited"]
+
+
+def test_asking_again_replaces_and_decline_can_be_undone(env):
+    c, d, audit = env
+    first = c.post("/api/auth/access-request", json={"email": "sam@buildings.honeywell.com"}).json()
+    second = c.post("/api/auth/access-request", json={"email": "sam@buildings.honeywell.com", "note": "again"}).json()
+    assert len(audit.asked) == 1 and second["name"] == "Sam"
+    assert c.get(f"/api/auth/access-request/{first['token']}").status_code == 404  # the older token stops working
+    # an address that already has an account: the form answers the same; the admin sees it and approving makes a link
+    have = d.add("old.hand@honeywell.com")
+    assert c.post("/api/auth/access-request", json={"email": have.email}).status_code == 200
+    login(c, d.add(ADMIN, admin=True))
+    rows = {r["email"]: r for r in c.get("/api/admin/requests").json()["requests"]}
+    assert rows[have.email]["account"] == "active" and rows[have.email]["sameDomain"] == 0
+    out = c.post(f"/api/admin/requests/{rows[have.email]['id']}/approve").json()
+    assert out["user"]["uid"] == have.uid and len(d.users) == 2  # no second account
+    assert c.post(f"/api/admin/requests/{rows[have.email]['id']}/reopen").status_code == 409  # they have a password
+    rid = rows["sam@buildings.honeywell.com"]["id"]
+    assert c.post(f"/api/admin/requests/{rid}/decline").json()["ok"]
+    assert c.get(f"/api/auth/access-request/{second['token']}").json()["status"] == "declined"
+    assert c.post(f"/api/admin/requests/{rid}/reopen").json()["ok"]
+    assert c.get(f"/api/auth/access-request/{second['token']}").json()["status"] == "waiting"
+    assert c.post("/api/admin/requests/nope/approve").status_code == 404
+
+
+def test_asking_is_throttled_and_off_without_the_firebase_login(env, monkeypatch):
+    c, _, _ = env
+    monkeypatch.setattr(fb, "LOOKUPS_PER_IP", 2)
+    codes = [c.post("/api/auth/access-request", json={"email": f"p{i}@honeywell.com"}).status_code for i in range(3)]
+    assert codes == [200, 200, 429]
+    monkeypatch.setenv("PM_AUTH", "dev")
+    fb._lookups.clear()
+    assert c.post("/api/auth/access-request", json={"email": "p@honeywell.com"}).status_code == 404

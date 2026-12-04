@@ -8,7 +8,7 @@ import { Suspense, lazy } from "react";
 // ⌘K search loads on first use (ux-review S3)
 const Palette = lazy(() => import("./Palette").then((m) => ({ default: m.Palette })));
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Bot, ExternalLink, LifeBuoy, Menu, Monitor, Moon, Search, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
+import { BookOpen, Bot, ExternalLink, Inbox, LifeBuoy, Menu, Monitor, Moon, Search, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
 import { AREAS, areaOf, areaOwns, itemPath, type Area, type AreaKey } from "../nav";
@@ -20,6 +20,12 @@ import { Sparkle } from "./AiMark";
 import { PageFrame } from "./PageLayout";
 import { AdminLink, SignOutItem } from "../auth/ShellParts";
 import { Wordmark } from "../auth/Login";
+import { Bell } from "../pages/admin/Bell";
+import { Feedback, useFeedback } from "../feedback/state";
+import { FeedbackButton, FeedbackLink, FeedbackPill } from "../feedback/Button";
+import { FeedbackDock } from "../feedback/FeedbackDock";
+import { FeedbackLayers } from "../feedback/Layers";
+import "../feedback/feedback.css";
 
 export function useProjects() {
   return useQuery({ queryKey: ["projects"], queryFn: () => get<{ projects: Project[]; all: string[] }>("/api/projects") });
@@ -130,6 +136,7 @@ function Me() {
         <>
           <div style={{ padding: "8px 10px" }}><b>{data.name}</b><div className="xs mute">{data.email}{data.via === "dev" ? " · local run, no login" : ""}</div></div>
           <NavLink className="pop-item" to="/settings" onClick={close}><SettingsIcon size={15} /> Settings</NavLink>
+          <NavLink className="pop-item" to="/feedback?tab=mine" onClick={close}><Inbox size={15} /> My feedback</NavLink>
           <div className="pop-sep" />
           <div className="xs mute" style={{ padding: "4px 10px" }}>Theme</div>
           {THEMES.map(([k, label, Icon]) => (
@@ -158,8 +165,14 @@ function Preparing() {
   return <div className={`note ${data.error ? "bad" : "accent"}`} style={{ margin: "12px 28px 0" }}>{data.preparing ?? data.error}</div>;
 }
 
+/** The frame, inside the feedback state: the top bar's button, the frame and the dock all read it. */
 export function Shell() {
-  const { dockOpen, setDockOpen, paletteOpen, setPaletteOpen } = useApp();
+  return <Feedback><Frame /></Feedback>;
+}
+
+function Frame() {
+  const fb = useFeedback();
+  const { dockOpen, setDockOpen, paletteOpen, setPaletteOpen, screen } = useApp();
   // The rail shows only the areas' icons. Resting the pointer on it or on the menu button (or moving the keyboard
   // focus into it) slides the names out over the page; leaving folds it again. Nothing is remembered: an open menu
   // that stayed took the page's width (3 Dec 2026).
@@ -176,6 +189,7 @@ export function Shell() {
   const areaKey = areaOf(loc.pathname);
   const area = AREAS.find((a) => a.key === areaKey)!;
   const inProject = loc.pathname.startsWith("/p/");
+  const alone = ["/settings", "/admin", "/feedback"].includes(loc.pathname);  // pages outside the four areas
 
   useKeys({
     "mod+k": () => setPaletteOpen(true),
@@ -221,11 +235,15 @@ export function Shell() {
         <NavLink to="/projects" className="brand" aria-label="Graph Builder">
           <Wordmark />
         </NavLink>
-        <button className="search-trigger" onClick={() => setPaletteOpen(true)}>
-          <Search size={15} />
-          <span className="grow">Search pages, projects, equipment…</span>
-          <span className="kbd">⌘K</span>
-        </button>
+        {fb.on ? <FeedbackPill place={[inProject && card?.name, screen.title].filter(Boolean).join(" › ")} /> : (
+          <button className="search-trigger" onClick={() => setPaletteOpen(true)}>
+            <Search size={15} />
+            <span className="grow">Search pages, projects, equipment…</span>
+            <span className="kbd">⌘K</span>
+          </button>
+        )}
+        <FeedbackButton />
+        <Bell />
         <ThemeMenu />
         <button className={`btn ${dockOpen ? "" : "ghost"} sm agent-btn ai-edge`} onClick={() => setDockOpen((o) => !o)} title={dockOpen ? "Hide the agent (⌘J)" : "Show the agent (⌘J)"} aria-pressed={dockOpen}>
           <Sparkle size={16} gradient /> Agent <span className="kbd">⌘J</span>
@@ -235,7 +253,8 @@ export function Shell() {
 
       <nav className="menu" id="areas" aria-label="Areas" onMouseEnter={openMenu} onMouseLeave={closeMenu} onFocus={openMenu} onBlur={closeMenu}
         onKeyDown={(e) => { if (e.key === "Escape") setMenuOpen(false); }}>
-        {AREAS.map((a, i) => <AreaLink key={a.key} i={i} area={a} on={a.key === areaKey && loc.pathname !== "/settings" && loc.pathname !== "/admin"} to={areaTo(a)} />)}
+        {AREAS.map((a, i) => <AreaLink key={a.key} i={i} area={a} on={a.key === areaKey && !alone} to={areaTo(a)} />)}
+        <FeedbackLink on={loc.pathname === "/feedback"} />
         <AdminLink />
       </nav>
 
@@ -243,12 +262,14 @@ export function Shell() {
         <Preparing />
         {loc.pathname === "/settings"
           ? <PageFrame title="Settings" sub="Your theme, your journal, and where the rest lives" label="Settings" tabs={null} />
+          : loc.pathname === "/feedback" ? <PageFrame title="Feedback" sub="What works, what doesn’t, what’s missing: told to the product team" label="Feedback" tabs={null} />
           : loc.pathname === "/admin" ? <PageFrame title="Admin" sub="People who can sign in, and the access log" label="Admin" tabs={null} />
           : !inProject && <AreaHeader area={area} project={project} projectName={card?.name} />}
         {/* a page's code loads when it is opened (main.tsx): the frame stays while it comes */}
         <Suspense fallback={<Loading what="Opening the page" />}><Outlet /></Suspense>
       </main>
-      <Dock project={project} />
+      {fb.on ? <FeedbackDock /> : <Dock project={project} />}
+      <FeedbackLayers />
       <WelcomeHost />
       {paletteOpen && <Suspense fallback={null}><Palette project={project} /></Suspense>}
     </div>

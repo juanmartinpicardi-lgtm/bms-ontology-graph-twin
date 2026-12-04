@@ -157,6 +157,14 @@ All of these are classes in `components.css`. Use them as they are, and don't re
   person in `--warn`. Each card of the side ledger fills a 2px bar while its step runs. The tour writes nothing: a
   review answer it shows is not sent, and the one question it asks the agent leaves no conversation behind. The three veil tokens exist in React only: Streamlit has no such layer. One soft chord plays on
   opening (`sound.ts`, made with Web Audio, quiet, with a mute button that is remembered).
+- **Feedback mode** (`web/src/feedback/`, `.fb-*`). The one place a second colour family is used: the feedback
+  greens `--fb-1`, `--fb-2`, `--fb-3` (with `--fb-soft`, `--fb-line` and `--on-fb`). They mean "what you say is
+  being noted for the product team" and appear only on: the Feedback button's travelling edge (`.fb-edge`, the AI
+  edge in green), the pill in the top bar and the wave frame at the screen's four edges while the mode is on
+  (`Frame.tsx`, subtle at rest, a little stronger while the person speaks), a note's number and pin, and the
+  interview's voice bars. Everything else in feedback is the app's own: flat outlined cards, the accent for primary
+  buttons, 4px corners. The interview and the report are one full layer over the app (`.fb-layer`), not a modal.
+  These tokens exist in React only.
 - **3D viewers.** Pass the theme on the URL: `?theme=${theme}` from `useApp()`. The page's controls sit over the
   viewer on `.v3d-glass`: a flat panel at 86% opacity with no shadow.
 
