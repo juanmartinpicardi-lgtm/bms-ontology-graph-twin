@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { Auth } from "firebase/auth";
 import { Spinner } from "../ui";
 import { Login } from "./Login";
+import { Join } from "./Join";
 import type { AuthConfig } from "./firebase";
 import "./auth.css";
 
@@ -121,10 +122,17 @@ export function AuthGate({ children, router }: { children: ReactNode; router: Ro
   if (st.phase === "error") {
     return <div className="auth-screen"><div className="note bad">{st.msg}</div></div>;
   }
-  if (st.phase === "out") return <Login fb={st.fb} auth={st.auth} notice={st.msg} />;
+  if (st.phase === "out") return <SignedOut fb={st.fb} auth={st.auth} notice={st.msg} />;
 
   const ctx: Ctx = st.phase === "in"
     ? { firebase: true, signOut: async () => { await st.fb.leave(st.auth); window.location.assign("/"); } }
     : { firebase: false, signOut: async () => {} };
   return <AuthCtx.Provider value={ctx}>{children}</AuthCtx.Provider>;
+}
+
+/** Signed out: the login card, or at /join the page to ask for early access. Each links to the other. */
+function SignedOut({ fb, auth, notice }: { fb: Fb; auth: Auth; notice?: string }) {
+  const [join, setJoin] = useState(() => /^\/join\/?$/.test(window.location.pathname));
+  const go = (j: boolean) => { window.history.replaceState(null, "", j ? "/join" : "/"); setJoin(j); };
+  return join ? <Join onSignIn={() => go(false)} /> : <Login fb={fb} auth={auth} notice={notice} onJoin={() => go(true)} />;
 }

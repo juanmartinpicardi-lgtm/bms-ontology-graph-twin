@@ -16,6 +16,14 @@ A refusal from Firebase comes back as a sentence the page can show (_firebase), 
     POST   /api/admin/users/{uid}/enable
     DELETE /api/admin/users/{uid}?confirm=<their email>   remove; the profile stays, marked removed, for the log
     GET    /api/admin/logs?email=&action=&since=&until=&q=&limit=   the access log, newest first
+
+People asking for access (api/access.py is their side):
+    GET    /api/admin/requests                 who asked, newest first, with the counts the page and the bell show
+    POST   /api/admin/requests/{id}/approve    what Invite does: the account, and the link to send by hand
+    POST   /api/admin/requests/{id}/question   {text}: a question the person sees on their request page
+    POST   /api/admin/requests/{id}/decline
+    POST   /api/admin/requests/{id}/reopen     undo: a declined request waits again; an approval is taken back while
+                                               the person has not set a password (their account is removed)
 """
 from __future__ import annotations
 
@@ -26,6 +34,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 
+from . import access
 from . import auth_firebase as fb
 from .auth import User, current_user, mode
 
@@ -84,6 +93,19 @@ class Invite(BaseModel):
     name: str = ""
 
 
+def _invite(email: str, name: str, request: Request, admin: User) -> dict:
+    """A new account without a password, and the set-password link the admin sends by hand (nothing is emailed)."""
+    svc = fb.services()
+    with _firebase("create the account"):
+        acc = svc.directory.invite(email, name)
+    svc.audit.set_profile(acc.uid, {"email": email, "username": name, "role": "user", "status": "invited",
+                                    "invitedBy": admin.email, "createdAt": fb.now_utc()})
+    with _firebase("make the set-password link"):
+        short = fb.make_short_link(acc, request, admin.email)  # a link only: nothing is emailed
+    fb.record("user_invited", admin, request, target=email)
+    return {"user": _row(acc, svc.audit.profile(acc.uid)), **short}
+
+
 @router.post("/users")
 def invite(b: Invite, request: Request, admin: User = Depends(admin_user)) -> dict:
     email = b.email.strip().lower()
@@ -93,15 +115,7 @@ def invite(b: Invite, request: Request, admin: User = Depends(admin_user)) -> di
     with _firebase("look the address up"):
         if svc.directory.by_email(email):
             raise HTTPException(409, f"{email} already has an account. Use New password link if they need a link.")
-    name = b.name.strip()[:120] or fb.name_of(email)
-    with _firebase("create the account"):
-        acc = svc.directory.invite(email, name)
-    svc.audit.set_profile(acc.uid, {"email": email, "username": name, "role": "user", "status": "invited",
-                                    "invitedBy": admin.email, "createdAt": fb.now_utc()})
-    with _firebase("make the set-password link"):
-        short = fb.make_short_link(acc, request, admin.email)  # a link only: nothing is emailed
-    fb.record("user_invited", admin, request, target=email)
-    return {"user": _row(acc, svc.audit.profile(acc.uid)), **short}
+    return _invite(email, b.name.strip()[:120] or fb.name_of(email), request, admin)
 
 
 def _target(uid: str, admin: User, what: str) -> fb.Account:
@@ -198,3 +212,130 @@ def logs(email: str = "", action: str = "", since: str = "", until: str = "", q:
         rows = [r for r in rows if needle in " ".join(str(r.get(k) or "") for k in
                                                      ("email", "username", "action", "pagePath", "targetEmail", "userAgent")).lower()]
     return {"logs": rows[:limit], "total": len(rows), "scanned": scanned, "actions": list(fb.ACTIONS)}
+
+
+# --- people asking for access ------------------------------------------------------------------------------------------
+
+WEEK_S = 7 * 86400
+
+
+def _request_row(rid: str, r: dict, accounts: dict[str, fb.Account]) -> dict:
+    acc = accounts.get(r["email"])
+    domain = r["email"].split("@")[1]
+    return {"id": rid, "ref": r.get("ref") or rid, "email": r["email"], "name": r.get("name") or fb.name_of(r["email"]),
+            "note": r.get("note", ""), "status": r.get("status", "waiting"), "createdAt": access.iso(r.get("createdAt")),
+            "decidedAt": access.iso(r.get("decidedAt")), "decidedBy": r.get("decidedBy"),
+            "question": r.get("question") or None, "answer": r.get("answer") or None,
+            "answeredAt": access.iso(r.get("answeredAt")),
+            # what the admin should know before answering: the address already has an account, and who else is in
+            "account": None if acc is None else ("disabled" if acc.disabled else "active" if acc.has_password else "invited"),
+            "sameDomain": sum(1 for e in accounts if e != r["email"] and e.split("@")[1] == domain), "domain": domain}
+
+
+def _the_request(rid: str) -> dict:
+    r = fb.services().audit.request(rid)
+    if r is None:
+        raise HTTPException(404, "No such request. The person may have asked again; reload the list.")
+    return r
+
+
+@router.get("/requests")
+def requests() -> dict:
+    svc = fb.services()
+    asked = svc.audit.requests()
+    with _firebase("list the accounts"):
+        accounts = {a.email: a for a in svc.directory.list()}
+    rows = [_request_row(rid, r, accounts) for rid, r in asked.items()]
+    rows.sort(key=lambda r: (r["status"] != "waiting", -(datetime.fromisoformat(r["createdAt"]).timestamp() if r["createdAt"] else 0)))
+    now = datetime.now(timezone.utc).timestamp()
+    done = [r for r in asked.values() if r.get("status") in ("approved", "declined") and r.get("decidedAt") and r.get("createdAt")]
+    waits = sorted(float(r["decidedAt"]) - float(r["createdAt"]) for r in done)
+    return {"requests": rows, "waiting": sum(1 for r in rows if r["status"] == "waiting"),
+            "approvedThisWeek": sum(1 for r in asked.values() if r.get("status") == "approved" and now - float(r.get("decidedAt") or 0) < WEEK_S),
+            "usualWaitS": round(waits[len(waits) // 2]) if waits else None}
+
+
+@router.post("/requests/{rid}/approve")
+def approve_request(rid: str, request: Request, admin: User = Depends(admin_user)) -> dict:
+    """What Invite does, for the person who asked: the account (or, when the address already has one, a fresh link
+    for it) and the set-password link to send by hand."""
+    import time
+    svc = fb.services()
+    r = _the_request(rid)
+    if r.get("status", "waiting") != "waiting":
+        raise HTTPException(409, f"This request is already {r['status']}.")
+    email = r["email"]
+    if not fb.allowed_email(email):  # checked when they asked; the rule may have changed since
+        raise HTTPException(400, "Only @honeywell.com and @buildings.honeywell.com addresses can be invited.")
+    with _firebase("look the address up"):
+        acc = svc.directory.by_email(email)
+    if acc is None:
+        out = _invite(email, r.get("name") or fb.name_of(email), request, admin)
+        made = True
+    else:  # the address already has an account: a new link for it, as New password link does
+        with _firebase("make the set-password link"):
+            short = fb.make_short_link(acc, request, admin.email)
+        fb.record("password_link_created", admin, request, target=email)
+        out = {"user": _row(acc, svc.audit.profile(acc.uid)), **short}
+        made = False
+    update = {"status": "approved", "decidedAt": time.time(), "decidedBy": admin.email, "uid": out["user"]["uid"],
+              "madeAccount": made}
+    svc.audit.set_request(rid, update)
+    now = svc.directory.get(out["user"]["uid"])
+    return {**out, "request": _request_row(rid, {**r, **update}, {email: now} if now else {})}
+
+
+class Question(BaseModel):
+    text: str
+
+
+@router.post("/requests/{rid}/question")
+def ask_request(rid: str, b: Question, request: Request, admin: User = Depends(admin_user)) -> dict:
+    import time
+    r = _the_request(rid)
+    if r.get("status", "waiting") != "waiting":
+        raise HTTPException(409, f"This request is already {r['status']}.")
+    text = b.text.strip()[:500]
+    if not text:
+        raise HTTPException(422, "Write the question first.")
+    fb.services().audit.set_request(rid, {"question": text, "questionAt": time.time(), "answer": "", "answeredAt": None})
+    fb.record("access_question", admin, request, target=r["email"])
+    return {"ok": True}
+
+
+@router.post("/requests/{rid}/decline")
+def decline_request(rid: str, request: Request, admin: User = Depends(admin_user)) -> dict:
+    import time
+    r = _the_request(rid)
+    if r.get("status", "waiting") != "waiting":
+        raise HTTPException(409, f"This request is already {r['status']}.")
+    fb.services().audit.set_request(rid, {"status": "declined", "decidedAt": time.time(), "decidedBy": admin.email})
+    fb.record("access_declined", admin, request, target=r["email"])
+    return {"ok": True}
+
+
+@router.post("/requests/{rid}/reopen")
+def reopen_request(rid: str, request: Request, admin: User = Depends(admin_user)) -> dict:
+    """Undo. A declined request waits again. An approval is taken back only while the person has not set a password:
+    the account that approving made is removed (never one that existed before)."""
+    svc = fb.services()
+    r = _the_request(rid)
+    status = r.get("status", "waiting")
+    if status == "waiting":
+        return {"ok": True}
+    if status == "approved":
+        with _firebase("look the account up"):
+            acc = svc.directory.get(r.get("uid") or "")
+        if acc is not None and acc.has_password:
+            raise HTTPException(409, f"{r['email']} already set a password. Disable or remove them on the People tab.")
+        if acc is not None and r.get("madeAccount"):
+            if acc.uid == admin.uid:
+                raise HTTPException(400, "You can't remove your own account.")
+            with _firebase("remove the account"):
+                svc.directory.delete(acc.uid)
+            fb.forget(acc.uid)
+            svc.audit.set_profile(acc.uid, {"status": "removed", "removedBy": admin.email, "removedAt": fb.now_utc()})
+            fb.record("user_removed", admin, request, target=r["email"])
+    svc.audit.set_request(rid, {"status": "waiting", "decidedAt": None, "decidedBy": None, "uid": None, "madeAccount": None})
+    fb.record("access_reopened", admin, request, target=r["email"])
+    return {"ok": True}

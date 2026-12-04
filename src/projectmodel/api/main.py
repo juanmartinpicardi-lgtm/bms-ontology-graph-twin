@@ -20,6 +20,8 @@ Routes, by area (each module's docstring lists its own):
     /api/km/..., /api/library/..., /api/tribal   the knowledge model, the equipment library, tribal knowledge (shared;
                                                  a project's own: /api/projects/.../tribal)
     /api/costs, /api/costs/{building}            model cost per building, per step, job and model (costs.py)
+    /api/feedback/...                            testers' feedback: notes with their screen, the interview, files, and
+                                                 the admin's inbox (feedback.py)
     everything else                              the React app (web/dist), so a deep link like /p/alpha/names_paths/tree
                                                  opens the app on that page
 
@@ -48,6 +50,7 @@ from . import costs, setup_knowledge, setup_views, sketches, sources
 from . import graphics, location, notes, sequences, tables  # F1: pages moved from Streamlit
 from . import accuracy, km, library, overview, tribal  # F1 part 2: Overview, shared knowledge, accuracy (Q1)
 from . import commands  # slash commands' Commands tab (backlog item 17)
+from . import feedback  # testers' feedback: feedback mode, the interview, files, the inbox
 from .auth import User, current_user, mode, page_user
 from .auth_firebase import install as install_login  # PM_AUTH=firebase: sign-in, admin, access log
 from .deps import DB
@@ -154,7 +157,8 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
               niagara.router,
               sketches.router, costs.router,
               graphics.router, sequences.router, sources.router, tables.router, location.router, notes.router,
-              accuracy.router, km.router, library.router, overview.router, tribal.router, commands.router):
+              accuracy.router, km.router, library.router, overview.router, tribal.router, commands.router,
+              feedback.router):
         app.include_router(r, dependencies=[Depends(current_user)])
     install_login(app)
 

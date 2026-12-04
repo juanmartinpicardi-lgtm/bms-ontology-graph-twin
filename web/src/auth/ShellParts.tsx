@@ -16,7 +16,7 @@ export function AdminLink() {
   const on = useLocation().pathname.startsWith("/admin");
   if (!data?.admin) return null;
   return (
-    <NavLink to="/admin" className={`menu-item${on ? " active" : ""}`} aria-label="Admin" style={{ ["--i" as string]: 4 } as CSSProperties} aria-current={on ? "page" : undefined}>
+    <NavLink to="/admin" className={`menu-item${on ? " active" : ""}`} aria-label="Admin" style={{ ["--i" as string]: 5 } as CSSProperties} aria-current={on ? "page" : undefined}>
       <ShieldCheck size={24} strokeWidth={1.25} aria-hidden="true" />
       <span>Admin</span>
     </NavLink>

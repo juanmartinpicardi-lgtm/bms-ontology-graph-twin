@@ -45,3 +45,221 @@
   border-top: 1px solid var(--line);
   padding-top: 12px;
 }
+
+/* Asking for early access (Join.tsx): the story on the band, with a knowledge graph moving low behind it, and one
+   short form on a flat outlined card. Tokens only. */
+.join {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(380px, 48%) 1fr;
+  background: var(--bg);
+  color: var(--text);
+}
+.join-story {
+  background: var(--band);
+  border-right: 1px solid var(--line);
+  padding: 36px 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+  min-height: 860px;
+}
+.join-story > * {
+  position: relative;
+}
+.join-story canvas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 37%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%);
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+.join-caps {
+  margin-top: 28px;
+  font-size: var(--fs-xs);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.join-story h1 {
+  margin: 8px 0 0;
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: var(--w);
+  letter-spacing: -0.015em;
+  max-width: 520px;
+}
+.join-story h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.join-lead {
+  margin: 0;
+  color: var(--mute);
+  max-width: 500px;
+  font-size: var(--fs-md);
+  line-height: 24px;
+}
+.join-pts {
+  display: grid;
+  gap: 12px;
+  max-width: 480px;
+  margin-top: 6px;
+}
+.join-pts > div {
+  display: flex;
+  gap: 12px;
+}
+.join-pts small {
+  font: 400 11px/20px var(--mono);
+  color: var(--accent);
+  width: 18px;
+  flex: none;
+}
+.join-pts span {
+  display: block;
+  color: var(--mute);
+  font-size: var(--fs-sm);
+}
+.join-triple {
+  font: 400 12px/20px var(--mono);
+  color: var(--faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.join-triple b {
+  font-weight: 400;
+  color: var(--text-2);
+}
+.join-triple i {
+  font-style: normal;
+  color: var(--accent);
+}
+.join-form {
+  display: grid;
+  place-items: center;
+  padding: 32px 24px;
+}
+.join-card {
+  width: min(460px, 100%);
+  padding: 28px;
+  display: grid;
+  gap: 18px;
+}
+.join-card h2 {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 30px;
+  font-weight: var(--w);
+}
+.join-card b {
+  font-weight: var(--w-strong);
+}
+.join-go {
+  justify-content: center;
+  height: 40px;
+}
+.join-err {
+  color: var(--bad);
+}
+.join-foot {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.join-kv {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  gap: 10px 16px;
+  font-size: var(--fs-sm);
+}
+.join-kv > span:nth-child(odd) {
+  color: var(--mute);
+}
+.join-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.join-steps li {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 14px;
+  color: var(--faint);
+  position: relative;
+}
+.join-steps li:last-child {
+  padding-bottom: 0;
+}
+.join-steps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 22px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--line);
+}
+.join-steps li > i {
+  width: 19px;
+  height: 19px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 1px;
+}
+.join-steps li span {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--mute);
+}
+.join-steps li.done {
+  color: var(--text-2);
+}
+.join-steps li.done > i {
+  color: var(--good);
+}
+.join-steps li.now {
+  color: var(--text);
+}
+.join-steps li.now > i {
+  color: var(--accent);
+}
+.join-steps li.now > i::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: join-beat 1.6s ease-in-out infinite;
+}
+@keyframes join-beat {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (max-width: 900px) {
+  .join {
+    grid-template-columns: 1fr;
+  }
+  .join-story {
+    min-height: 560px;
+    padding: 28px 24px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .join-steps li.now > i::after {
+    animation: none;
+  }
+}

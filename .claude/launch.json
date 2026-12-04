@@ -147,6 +147,39 @@
       ],
       "port": 5195,
       "autoPort": false
+    },
+    {
+      "name": "prototypes",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8831",
+        "--directory",
+        "prototypes"
+      ],
+      "port": 8831,
+      "autoPort": false
+    },
+    {
+      "name": "auth-emulator",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "firebase emulators:start --only auth --project demo-pm --config infra/firebase.emulator.json"
+      ],
+      "port": 9099,
+      "autoPort": false
+    },
+    {
+      "name": "login-api",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PM_AUTH=firebase PM_AUDIT=memory PM_GCP_PROJECT=demo-pm GOOGLE_CLOUD_PROJECT=demo-pm FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 PM_FIREBASE_API_KEY=demo-key PM_FIREBASE_TENANT=OU4ieFA32ZwnT5NWO1ZLqTg9734b exec .venv/bin/python -m uvicorn projectmodel.api.main:app --port 8097"
+      ],
+      "port": 8097,
+      "autoPort": false
     }
   ]
 }

@@ -1,0 +1,147 @@
+/* Admin › Requests and the top bar's bell (docs/design-language.md): flat outlined cards, tokens only. */
+.req-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.req-stat {
+  padding: 12px 16px;
+  display: grid;
+  gap: 2px;
+}
+.req-stat b {
+  font-weight: var(--w);
+  font-size: var(--fs-xl);
+  line-height: 30px;
+}
+.req-inbox {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.req-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+}
+.req-row:hover {
+  background: var(--surface-2);
+}
+.req-row.on {
+  background: var(--surface-3);
+}
+.req-row.on::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+}
+.req-row.gone > :not(.badge) {
+  opacity: 0.6;
+}
+.req-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  font-size: var(--fs-xs);
+  font-weight: var(--w-strong);
+  flex: none;
+}
+.req-avatar.lg {
+  width: 36px;
+  height: 36px;
+  font-size: var(--fs-sm);
+}
+.req-head {
+  padding: 14px 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.req-name {
+  font-size: var(--fs-md);
+  font-weight: var(--w-strong);
+}
+.req-quote {
+  margin: 0;
+  border-left: 2px solid var(--line-strong);
+  padding-left: 10px;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.req-kv {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px 16px;
+  font-size: var(--fs-sm);
+}
+.req-kv > span:nth-child(odd) {
+  color: var(--mute);
+}
+.req-actions {
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+/* the bell: who asks for access and what feedback is new, for the admin */
+.bell {
+  position: relative;
+}
+.bell .bell-n {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: var(--w-strong);
+  text-align: center;
+}
+.bell-card {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+.bell-card .small {
+  color: var(--text-2);
+}
+.menu-item .menu-dot {
+  position: absolute;
+  top: 9px;
+  left: 33px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@media (max-width: 900px) {
+  .req-inbox,
+  .req-stats {
+    grid-template-columns: 1fr;
+  }
+}

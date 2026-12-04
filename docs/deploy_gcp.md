@@ -178,7 +178,11 @@ Push to `main` and watch the build. Then open the app: it shows the login screen
   authorized domains. That is a project-level setting, so ask first. Email + password doesn't normally need it.
 - Local runs stay on `PM_AUTH=dev`. To try the login locally, run the Firebase Auth emulator
   (`firebase emulators:start --only auth`), make a tenant in it, and start the API with `PM_AUTH=firebase`,
-  `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`, `PM_AUDIT=memory` and `PM_FIREBASE_TENANT=<tenant id>`.
+  `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`, `PM_AUDIT=memory` and `PM_FIREBASE_TENANT=<tenant id>`. `.claude/launch.json` has both
+  as `auth-emulator` (config in `infra/firebase.emulator.json`) and `login-api` (port 8097; put the tenant id in
+  it). Make the tenant with `POST /identitytoolkit.googleapis.com/v2/projects/demo-pm/tenants` on the emulator
+  (header `Authorization: Bearer owner`), an account with `.../v1/projects/demo-pm/tenants/<id>/accounts`, and the
+  admin claim with `accounts:update` and `customAttributes`. Requests for access are kept in memory in this mode.
 
 ## If something goes wrong
 

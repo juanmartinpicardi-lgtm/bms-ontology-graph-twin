@@ -342,7 +342,7 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-580 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 191 more only partly (a button only as the last step of typing a form). By voice now: 571; 7 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+661 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 191 more only partly (a button only as the last step of typing a form). By voice now: 651; 8 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -352,9 +352,11 @@ pass again, $0.11):
 | Add a building: finish | 4 | 0 | 3 | 0 |
 | Add a building: knowledge | 29 | 4 | 12 | 1 |
 | Add a building: steps | 63 | 4 | 48 | 1 |
-| Admin | 20 | 0 | 0 | 0 |
+| Admin | 19 | 0 | 0 | 0 |
 | Agent dock | 31 | 1 | 0 | 0 |
 | App | 1 | 0 | 1 | 0 |
+| Bell | 5 | 0 | 0 | 0 |
+| Button | 7 | 0 | 0 | 0 |
 | Changes | 13 | 0 | 6 | 1 |
 | Cost Tab | 4 | 1 | 2 | 0 |
 | Data Tables | 4 | 1 | 2 | 0 |
@@ -363,12 +365,17 @@ pass again, $0.11):
 | Documents | 20 | 1 | 11 | 2 |
 | Equipment | 8 | 1 | 3 | 0 |
 | Equipment library | 36 | 0 | 0 | 0 |
+| Feedback | 11 | 0 | 0 | 0 |
+| Feedback Dock | 10 | 0 | 0 | 0 |
 | Graph3D | 1 | 1 | 0 | 0 |
 | Graphics | 9 | 0 | 7 | 0 |
+| Interview | 9 | 0 | 0 | 0 |
+| Join | 11 | 0 | 0 | 0 |
 | Knowledge model | 7 | 2 | 0 | 0 |
 | Later | 1 | 0 | 0 | 0 |
+| Link Note | 3 | 0 | 0 | 0 |
 | Location | 5 | 2 | 2 | 0 |
-| Login | 3 | 0 | 0 | 0 |
+| Login | 4 | 0 | 0 | 0 |
 | Memory and skills | 47 | 4 | 15 | 0 |
 | Niagara | 15 | 0 | 6 | 1 |
 | Niagara Steps34 | 7 | 1 | 2 | 0 |
@@ -382,6 +389,8 @@ pass again, $0.11):
 | Project Layout | 8 | 0 | 4 | 0 |
 | Project Tribal | 21 | 3 | 1 | 1 |
 | Projects | 3 | 0 | 1 | 0 |
+| Report | 10 | 0 | 0 | 0 |
+| Requests | 8 | 0 | 0 | 0 |
 | Review | 12 | 2 | 8 | 0 |
 | Search palette | 1 | 0 | 0 | 0 |
 | Sequences | 6 | 0 | 5 | 0 |
@@ -389,12 +398,13 @@ pass again, $0.11):
 | Settings | 7 | 0 | 0 | 0 |
 | Shell Parts | 2 | 0 | 0 | 0 |
 | Tables (every table page) | 2 | 0 | 1 | 0 |
-| Top bar and rail | 17 | 4 | 3 | 0 |
+| Top bar and rail | 18 | 4 | 3 | 0 |
 | Top bar: cost | 3 | 0 | 1 | 0 |
 | Tree | 9 | 1 | 3 | 0 |
 | Tribal knowledge | 7 | 1 | 4 | 0 |
 | Twin | 1 | 1 | 0 | 0 |
 | Welcome Tour | 9 | 0 | 0 | 0 |
+| parts | 6 | 0 | 0 | 1 |
 
 | Page | Action (role “name”) | Click path (source) | Voice before | Voice after |
 |---|---|---|---|---|
@@ -531,26 +541,25 @@ pass again, $0.11):
 | Add a building: steps | row “(computed label)” | `pages/setup/SetupBuilding.tsx:763` | no | setup_step / use_document; or grid open / select rows |
 | Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:848` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
 | Add a building: steps | button “Open the project” | `pages/setup/SetupBuilding.tsx:851` | partly: only after fill_form typed a field | setup_step / use_document; or press “Open the project” |
-| Admin | field “Set-password link” | `pages/admin/Admin.tsx:53` | new | fill_form “Set-password link” |
-| Admin | button “Copy link” | `pages/admin/Admin.tsx:54` | new | press “Copy link” |
-| Admin | field “name@honeywell.com” | `pages/admin/Admin.tsx:82` | new | fill_form “name@honeywell.com” |
-| Admin | field “Last, First (optional)” | `pages/admin/Admin.tsx:86` | new | fill_form “Last, First (optional)” |
-| Admin | button “Invite” | `pages/admin/Admin.tsx:88` | new | press “Invite” |
-| Admin | button “New password link” | `pages/admin/Admin.tsx:126` | new | press “New password link” |
-| Admin | button “Enable” | `pages/admin/Admin.tsx:130` | new | press “Enable” |
-| Admin | button “Disable” | `pages/admin/Admin.tsx:131` | new | press “Disable” |
-| Admin | button “Remove” | `pages/admin/Admin.tsx:132` | new | press “Remove” |
-| Admin | field “(computed label)” | `pages/admin/Admin.tsx:143` | new | fill_form “(computed label)” |
-| Admin | button “Remove for good” | `pages/admin/Admin.tsx:144` | new | press “Remove for good” |
-| Admin | button “Keep” | `pages/admin/Admin.tsx:145` | new | press “Keep” |
-| Admin | choice “Person Everyone” | `pages/admin/Admin.tsx:202` | new | fill_form “Person Everyone” (pick) |
-| Admin | choice “Action Every action” | `pages/admin/Admin.tsx:209` | new | fill_form “Action Every action” (pick) |
-| Admin | field “From” | `pages/admin/Admin.tsx:214` | new | fill_form “From” |
-| Admin | field “To” | `pages/admin/Admin.tsx:215` | new | fill_form “To” |
-| Admin | field “A page, a person, a browser…” | `pages/admin/Admin.tsx:220` | new | fill_form “A page, a person, a browser…” |
-| Admin | button “Clear filters” | `pages/admin/Admin.tsx:223` | new | press “Clear filters” |
-| Admin | tab “People” | `pages/admin/Admin.tsx:267` | new | press “People” |
-| Admin | tab “Access log” | `pages/admin/Admin.tsx:270` | new | press “Access log” |
+| Admin | field “name@honeywell.com” | `pages/admin/Admin.tsx:65` | new | fill_form “name@honeywell.com” |
+| Admin | field “Last, First (optional)” | `pages/admin/Admin.tsx:69` | new | fill_form “Last, First (optional)” |
+| Admin | button “Invite” | `pages/admin/Admin.tsx:71` | new | press “Invite” |
+| Admin | button “New password link” | `pages/admin/Admin.tsx:109` | new | press “New password link” |
+| Admin | button “Enable” | `pages/admin/Admin.tsx:113` | new | press “Enable” |
+| Admin | button “Disable” | `pages/admin/Admin.tsx:114` | new | press “Disable” |
+| Admin | button “Remove” | `pages/admin/Admin.tsx:115` | new | press “Remove” |
+| Admin | field “(computed label)” | `pages/admin/Admin.tsx:126` | new | fill_form “(computed label)” |
+| Admin | button “Remove for good” | `pages/admin/Admin.tsx:127` | new | press “Remove for good” |
+| Admin | button “Keep” | `pages/admin/Admin.tsx:128` | new | press “Keep” |
+| Admin | choice “Person Everyone” | `pages/admin/Admin.tsx:185` | new | fill_form “Person Everyone” (pick) |
+| Admin | choice “Action Every action” | `pages/admin/Admin.tsx:192` | new | fill_form “Action Every action” (pick) |
+| Admin | field “From” | `pages/admin/Admin.tsx:197` | new | fill_form “From” |
+| Admin | field “To” | `pages/admin/Admin.tsx:198` | new | fill_form “To” |
+| Admin | field “A page, a person, a browser…” | `pages/admin/Admin.tsx:203` | new | fill_form “A page, a person, a browser…” |
+| Admin | button “Clear filters” | `pages/admin/Admin.tsx:206` | new | press “Clear filters” |
+| Admin | tab “People” | `pages/admin/Admin.tsx:255` | new | press “People” |
+| Admin | tab “Requests” | `pages/admin/Admin.tsx:258` | new | press “Requests” |
+| Admin | tab “Access log” | `pages/admin/Admin.tsx:261` | new | press “Access log” |
 | Agent dock | button “(computed label)” | `dock/Answer.tsx:49` | new | press “(computed label)” |
 | Agent dock | link “(computed label)” | `dock/Answer.tsx:60` | new | press “(computed label)” |
 | Agent dock | link “(computed label)” | `dock/Answer.tsx:61` | new | press “(computed label)” |
@@ -582,7 +591,19 @@ pass again, $0.11):
 | Agent dock | button “(computed label)” | `dock/Dock.tsx:699` | no | press “(computed label)” |
 | Agent dock | link “Decide them in Review” | `dock/ProposalsPanel.tsx:38` | new | decide_proposal; or press “Decide them in Review” |
 | Agent dock | option “/” | `dock/SlashMenu.tsx:49` | new | fill_form (pick “/”) |
-| App | button “(computed label)” | `main.tsx:76` | partly: only after fill_form typed a field | press “(computed label)” |
+| App | button “(computed label)” | `main.tsx:77` | partly: only after fill_form typed a field | press “(computed label)” |
+| Bell | button “(computed label)” | `pages/admin/Bell.tsx:47` | new | press “(computed label)” |
+| Bell | button “Approve” | `pages/admin/Bell.tsx:63` | new | press “Approve” |
+| Bell | button “Open” | `pages/admin/Bell.tsx:64` | new | press “Open” |
+| Bell | button “All requests” | `pages/admin/Bell.tsx:69` | new | press “All requests” |
+| Bell | button “(computed label)” | `pages/admin/Bell.tsx:71` | new | press “(computed label)” |
+| Button | button “Feedback” | `feedback/Button.tsx:19` | new | press “Feedback” |
+| Button | button “About what’s on screen. Use the app as usual; say or type wh…” | `feedback/Button.tsx:26` | new | press “About what’s on screen. Use the app as usual; say or type wh…” |
+| Button | button “Interview mode About your work, not one screen. The agent as…” | `feedback/Button.tsx:30` | new | press “Interview mode About your work, not one screen. The agent as…” |
+| Button | button “My feedback” | `feedback/Button.tsx:39` | new | press “My feedback” |
+| Button | button “Feedback inbox” | `feedback/Button.tsx:44` | new | press “Feedback inbox” |
+| Button | button “Finish” | `feedback/Button.tsx:71` | new | press “Finish” |
+| Button | link “Feedback” | `feedback/Button.tsx:80` | new | press “Feedback” |
 | Changes | button “Revision” | `pages/project/Changes.tsx:117` | partly: only after fill_form typed a field | press “Revision” |
 | Changes | choice “Step” | `pages/project/Changes.tsx:158` | no | fill_form “Step” (pick) |
 | Changes | upload “file picker” | `pages/project/Changes.tsx:164` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
@@ -702,6 +723,27 @@ pass again, $0.11):
 | Equipment library | button “Previous” | `pages/shared/EquipmentLibrary.tsx:180` | new | press “Previous” |
 | Equipment library | button “Next” | `pages/shared/EquipmentLibrary.tsx:181` | new | press “Next” |
 | Equipment library | choice “(computed label)” | `pages/shared/EquipmentLibrary.tsx:201` | new | fill_form “(computed label)” (pick) |
+| Feedback | button “(computed label)” | `pages/feedback/Feedback.tsx:28` | new | press “(computed label)” |
+| Feedback | button “Start an interview” | `pages/feedback/Feedback.tsx:34` | new | press “Start an interview” |
+| Feedback | button “fmtWhen(s.sent_” | `pages/feedback/Feedback.tsx:49` | new | press “fmtWhen(s.sent_” |
+| Feedback | choice “(computed label)” | `pages/feedback/Feedback.tsx:61` | new | fill_form “(computed label)” (pick) |
+| Feedback | button “Open, change and send” | `pages/feedback/Feedback.tsx:105` | new | press “Open, change and send” |
+| Feedback | button “(computed label)” | `pages/feedback/Feedback.tsx:106` | new | press “(computed label)” |
+| Feedback | field “(computed label)” | `pages/feedback/Feedback.tsx:160` | new | fill_form “(computed label)” |
+| Feedback | button “(computed label)” | `pages/feedback/Feedback.tsx:163` | new | press “(computed label)” |
+| Feedback | toggle “All” | `pages/feedback/Feedback.tsx:207` | new | press “All” (toggle) |
+| Feedback | toggle “(computed label)” | `pages/feedback/Feedback.tsx:209` | new | press “(computed label)” (toggle) |
+| Feedback | link “(computed label)” | `pages/feedback/Feedback.tsx:233` | new | press “(computed label)” |
+| Feedback Dock | button “(computed label)” | `feedback/FeedbackDock.tsx:29` | new | press “(computed label)” |
+| Feedback Dock | button “Open your feedback notes” | `feedback/FeedbackDock.tsx:160` | new | press “Open your feedback notes” |
+| Feedback Dock | button “Finish” | `feedback/FeedbackDock.tsx:173` | new | press “Finish” |
+| Feedback Dock | button “Hide (⌘J)” | `feedback/FeedbackDock.tsx:174` | new | press “Hide (⌘J)” |
+| Feedback Dock | button “Unpin” | `feedback/FeedbackDock.tsx:198` | new | press “Unpin” |
+| Feedback Dock | button “Skip, this is a new note” | `feedback/FeedbackDock.tsx:205` | new | press “Skip, this is a new note” |
+| Feedback Dock | field “(computed label)” | `feedback/FeedbackDock.tsx:209` | new | fill_form “(computed label)” |
+| Feedback Dock | button “(computed label)” | `feedback/FeedbackDock.tsx:214` | new | press “(computed label)” |
+| Feedback Dock | button “Keep this note” | `feedback/FeedbackDock.tsx:216` | new | press “Keep this note” |
+| Feedback Dock | button “Stop talking” | `feedback/FeedbackDock.tsx:223` | new | press “Stop talking” |
 | Graph3D | button “in the tree” | `pages/project/Graph3D.tsx:23` | yes: set_view | set_view / focus; or press “in the tree” |
 | Graphics | button “(computed label)” | `pages/project/Graphics.tsx:61` | partly: only after fill_form typed a field | press “(computed label)” |
 | Graphics | row “ty.has_graphic ? yes : ty.needs_graphic ? no : not n” | `pages/project/Graphics.tsx:127` | no | grid open / select rows |
@@ -712,6 +754,26 @@ pass again, $0.11):
 | Graphics | other “press: each unit in the drawing by its tag (the scan lists t…” | `pages/project/Graphics.tsx:209` | no | press: each unit in the drawing by its tag (the scan lists them) |
 | Graphics | button “Open in the tree” | `pages/project/Graphics.tsx:219` | partly: only after fill_form typed a field | press “Open in the tree” |
 | Graphics | button “Feeds links on this drawing , each with its provenance” | `pages/project/Graphics.tsx:237` | partly: only after fill_form typed a field | press “Feeds links on this drawing , each with its provenance” |
+| Interview | button “End and write it up” | `feedback/Interview.tsx:187` | new | press “End and write it up” |
+| Interview | button “Leave the interview” | `feedback/Interview.tsx:188` | new | press “Leave the interview” |
+| Interview | button “Start talking” | `feedback/Interview.tsx:200` | new | press “Start talking” |
+| Interview | button “I’d rather type” | `feedback/Interview.tsx:201` | new | press “I’d rather type” |
+| Interview | button “Type instead” | `feedback/Interview.tsx:233` | new | press “Type instead” |
+| Interview | button “Talk again” | `feedback/Interview.tsx:234` | new | press “Talk again” |
+| Interview | field “Your answer” | `feedback/Interview.tsx:238` | new | fill_form “Your answer” |
+| Interview | button “Talk instead of typing” | `feedback/Interview.tsx:241` | new | press “Talk instead of typing” |
+| Interview | button “Send your answer” | `feedback/Interview.tsx:242` | new | press “Send your answer” |
+| Join | button “Sign in” | `auth/Join.tsx:213` | new | press “Sign in” |
+| Join | field “Your answer to the admin” | `auth/Join.tsx:249` | new | fill_form “Your answer to the admin” |
+| Join | button “Reply” | `auth/Join.tsx:251` | new | press “Reply” |
+| Join | button “Change my request” | `auth/Join.tsx:260` | new | press “Change my request” |
+| Join | button “Go to sign in” | `auth/Join.tsx:262` | new | press “Go to sign in” |
+| Join | button “Ask again” | `auth/Join.tsx:263` | new | press “Ask again” |
+| Join | field “name@honeywell.com” | `auth/Join.tsx:277` | new | fill_form “name@honeywell.com” |
+| Join | field “Last, First” | `auth/Join.tsx:284` | new | fill_form “Last, First” |
+| Join | field “We have two hospital jobs starting in January…” | `auth/Join.tsx:289` | new | fill_form “We have two hospital jobs starting in January…” |
+| Join | button “(computed label)” | `auth/Join.tsx:293` | new | press “(computed label)” |
+| Join | button “Keep it as it was” | `auth/Join.tsx:296` | new | press “Keep it as it was” |
 | Knowledge model | choice “The project the model is measured against” | `pages/shared/KnowledgeModel.tsx:47` | no | fill_form “The project the model is measured against” (pick) |
 | Knowledge model | field “Low confidence &lt;” | `pages/shared/KnowledgeModel.tsx:53` | yes: fill_form | fill_form “Low confidence &lt;” |
 | Knowledge model | field “Find a class” | `pages/shared/KnowledgeModel.tsx:140` | yes: fill_form | fill_form “Find a class” |
@@ -720,14 +782,18 @@ pass again, $0.11):
 | Knowledge model | toggle “Only weak classes (under 80%)” | `pages/shared/KnowledgeModel.tsx:146` | no | press “Only weak classes (under 80%)” (toggle) |
 | Knowledge model | toggle “(computed label)” | `pages/shared/KnowledgeModel.tsx:252` | no | press “(computed label)” (toggle) |
 | Later | link “Open in the current app” | `pages/Later.tsx:27` | no | press “Open in the current app” |
+| Link Note | field “Set-password link” | `pages/admin/LinkNote.tsx:21` | new | fill_form “Set-password link” |
+| Link Note | button “Copy link” | `pages/admin/LinkNote.tsx:22` | new | press “Copy link” |
+| Link Note | button “Copy a message to send” | `pages/admin/LinkNote.tsx:25` | new | press “Copy a message to send” |
 | Location | field “Building name or address” | `pages/project/Location.tsx:89` | yes: fill_form | fill_form “Building name or address” |
 | Location | button “Search” | `pages/project/Location.tsx:91` | partly: only after fill_form typed a field | press “Search” |
 | Location | field “Your name (recorded with the location; your sign-in name if …” | `pages/project/Location.tsx:93` | yes: fill_form | fill_form “Your name (recorded with the location; your sign-in name if …” |
 | Location | toggle “place” | `pages/project/Location.tsx:102` | no | press “place” (toggle) |
 | Location | button “Use this location” | `pages/project/Location.tsx:107` | partly: only after fill_form typed a field | press “Use this location” |
-| Login | field “name@honeywell.com” | `auth/Login.tsx:54` | new | fill_form “name@honeywell.com” |
-| Login | field “Password” | `auth/Login.tsx:59` | new | fill_form “Password” |
-| Login | button “Sign in” | `auth/Login.tsx:63` | new | press “Sign in” |
+| Login | field “name@honeywell.com” | `auth/Login.tsx:55` | new | fill_form “name@honeywell.com” |
+| Login | field “Password” | `auth/Login.tsx:60` | new | fill_form “Password” |
+| Login | button “Sign in” | `auth/Login.tsx:64` | new | press “Sign in” |
+| Login | button “Ask for early access” | `auth/Login.tsx:70` | new | press “Ask for early access” |
 | Memory and skills | other “What “the selection” is on each page” | `memory/Commands.tsx:48` | new | press “What “the selection” is on each page” |
 | Memory and skills | button “/ — c.builtin ? Built in · not editable : <> Runs on c.con” | `memory/Commands.tsx:62` | new | press “/ — c.builtin ? Built in · not editable : <> Runs on c.con” |
 | Memory and skills | button “Edit” | `memory/Commands.tsx:107` | new | press “Edit” |
@@ -897,6 +963,24 @@ pass again, $0.11):
 | Projects | link “equipment n.points.toLoc” | `pages/Projects.tsx:19` | no | press “equipment n.points.toLoc” |
 | Projects | button “Add a building” | `pages/Projects.tsx:66` | partly: only after fill_form typed a field | press “Add a building” |
 | Projects | link “fmtW” | `pages/Projects.tsx:81` | new | press “fmtW” |
+| Report | field “(computed label)” | `feedback/Report.tsx:18` | new | fill_form “(computed label)” |
+| Report | button “Done” | `feedback/Report.tsx:69` | new | press “Done” |
+| Report | button “Open it in My feedback” | `feedback/Report.tsx:70` | new | press “Open it in My feedback” |
+| Report | button “Discard” | `feedback/Report.tsx:83` | new | press “Discard” |
+| Report | button “Keep as a draft” | `feedback/Report.tsx:84` | new | press “Keep as a draft” |
+| Report | button “(computed label)” | `feedback/Report.tsx:85` | new | press “(computed label)” |
+| Report | button “Close and keep as a draft” | `feedback/Report.tsx:86` | new | press “Close and keep as a draft” |
+| Report | button “(computed label)” | `feedback/Report.tsx:105` | new | press “(computed label)” |
+| Report | button “Add a point” | `feedback/Report.tsx:112` | new | press “Add a point” |
+| Report | button “(computed label)” | `feedback/Report.tsx:121` | new | press “(computed label)” |
+| Requests | field “Your question” | `pages/admin/Requests.tsx:52` | new | fill_form “Your question” |
+| Requests | button “Send the question” | `pages/admin/Requests.tsx:54` | new | press “Send the question” |
+| Requests | button “Approve A” | `pages/admin/Requests.tsx:60` | new | press “Approve A” |
+| Requests | button “Ask a question” | `pages/admin/Requests.tsx:61` | new | press “Ask a question” |
+| Requests | button “Decline D” | `pages/admin/Requests.tsx:63` | new | press “Decline D” |
+| Requests | button “(computed label)” | `pages/admin/Requests.tsx:68` | new | press “(computed label)” |
+| Requests | button “Approve all” | `pages/admin/Requests.tsx:153` | new | press “Approve all” |
+| Requests | option “(computed label)” | `pages/admin/Requests.tsx:157` | new | fill_form (pick “(computed label)”) |
 | Review | button “(computed label)” | `pages/project/Review.tsx:151` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “(computed label)” |
 | Review | button “vs” | `pages/project/Review.tsx:154` | partly: only after fill_form typed a field | review (accept, reject, fix class) / set_class; or press “vs” |
 | Review | button “Show everything” | `pages/project/Review.tsx:181` | new | review (accept, reject, fix class) / set_class; or press “Show everything” |
@@ -932,23 +1016,24 @@ pass again, $0.11):
 | Shell Parts | button “Sign out” | `auth/ShellParts.tsx:32` | new | press “Sign out” |
 | Tables (every table page) | row “(computed label)” | `pages/shared/Table.tsx:38` | no | grid; or grid open / select rows |
 | Tables (every table page) | button “(computed label)” | `pages/shared/Table.tsx:64` | partly: only after fill_form typed a field | grid; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:65` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:79` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:71` | yes: navigate | navigate; or press “(computed label)” |
 | Top bar and rail | link “(computed label)” | `shell/Shell.tsx:85` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | button “Theme” | `shell/Shell.tsx:106` | no | navigate; or press “Theme” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:111` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:127` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | link “Settings” | `shell/Shell.tsx:132` | new | navigate; or press “Settings” |
-| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:136` | new | navigate; or press “(computed label)” (toggle) |
-| Top bar and rail | link “User guide” | `shell/Shell.tsx:141` | new | navigate; or press “User guide” |
-| Top bar and rail | link “How it works” | `shell/Shell.tsx:142` | new | navigate; or press “How it works” |
-| Top bar and rail | link “Agent tour” | `shell/Shell.tsx:143` | new | navigate; or press “Agent tour” |
-| Top bar and rail | button “What’s new” | `shell/Shell.tsx:144` | new | navigate; or press “What’s new” |
-| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:215` | new | navigate; or press “Skip to the page” |
-| Top bar and rail | button “Menu” | `shell/Shell.tsx:217` | no | navigate; or press “Menu” |
-| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:221` | yes: navigate | navigate; or press “Graph Builder” |
-| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:224` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
-| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:230` | no | navigate; or press “Agent ⌘J” (toggle) |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:91` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | button “Theme” | `shell/Shell.tsx:112` | no | navigate; or press “Theme” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:117` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:133` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | link “Settings” | `shell/Shell.tsx:138` | new | navigate; or press “Settings” |
+| Top bar and rail | link “My feedback” | `shell/Shell.tsx:139` | new | navigate; or press “My feedback” |
+| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:143` | new | navigate; or press “(computed label)” (toggle) |
+| Top bar and rail | link “User guide” | `shell/Shell.tsx:148` | new | navigate; or press “User guide” |
+| Top bar and rail | link “How it works” | `shell/Shell.tsx:149` | new | navigate; or press “How it works” |
+| Top bar and rail | link “Agent tour” | `shell/Shell.tsx:150` | new | navigate; or press “Agent tour” |
+| Top bar and rail | button “What’s new” | `shell/Shell.tsx:151` | new | navigate; or press “What’s new” |
+| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:229` | new | navigate; or press “Skip to the page” |
+| Top bar and rail | button “Menu” | `shell/Shell.tsx:231` | no | navigate; or press “Menu” |
+| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:235` | yes: navigate | navigate; or press “Graph Builder” |
+| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:239` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
+| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:248` | no | navigate; or press “Agent ⌘J” (toggle) |
 | Top bar: cost | button “(computed label)” | `costs/Cost.tsx:65` | partly: only after fill_form typed a field | press “(computed label)” |
 | Top bar: cost | other “not a control: keeps a click inside the cost popover” | `costs/Cost.tsx:72` | no | not a control (keeps a click inside the cost popover) |
 | Top bar: cost | link “Open the Cost tab: every call, against the other buildings” | `costs/Cost.tsx:73` | no | press “Open the Cost tab: every call, against the other buildings” |
@@ -978,5 +1063,11 @@ pass again, $0.11):
 | Welcome Tour | button “Back” | `welcome/WelcomeTour.tsx:125` | new | press “Back” |
 | Welcome Tour | button “Get started” | `welcome/WelcomeTour.tsx:127` | new | press “Get started” |
 | Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:128` | new | press “(computed label)” |
+| parts | choice “What kind of point this is” | `feedback/parts.tsx:24` | new | fill_form “What kind of point this is” (pick) |
+| parts | button “(computed label)” | `feedback/parts.tsx:37` | new | press “(computed label)” |
+| parts | link “(computed label)” | `feedback/parts.tsx:57` | new | press “(computed label)” |
+| parts | button “(computed label)” | `feedback/parts.tsx:58` | new | press “(computed label)” |
+| parts | upload “file picker” | `feedback/parts.tsx:68` | new | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
+| parts | button “(computed label)” | `feedback/parts.tsx:69` | new | press “(computed label)” |
 
 <!-- voice-coverage:end -->

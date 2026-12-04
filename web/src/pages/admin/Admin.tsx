@@ -1,13 +1,16 @@
 // The admin page (PM_AUTH=firebase, the admin only): who can sign in, and the access log. The server decides who is
 // admin and refuses everyone else (src/projectmodel/api/admin.py); this page only shows what it allows.
 import { useMemo, useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Search, UserPlus } from "lucide-react";
+import { Search, UserPlus } from "lucide-react";
 import { get, send } from "../../api/client";
 import { useApp, usePublishScreen } from "../../state";
 import { ErrorNote, Loading, Spinner, fmtWhen, plural } from "../../ui";
 import { Page } from "../../shell/PageLayout";
 import { useMe } from "../../auth/ShellParts";
+import { LinkNote, type Sent } from "./LinkNote";
+import { Requests, useRequests } from "./Requests";
 
 type Person = {
   uid: string; email: string; name: string; role: "admin" | "user"; status: "active" | "invited" | "disabled";
@@ -17,12 +20,12 @@ type LogRow = {
   id: string; uid: string; email: string; username: string; action: string; pagePath: string | null;
   targetEmail: string | null; userAgent: string; timestamp: string;
 };
-type Sent = { link: string; code: string; expiresAt: string };
 
 const ACTION_WORDS: Record<string, string> = {
   login: "Signed in", page_view: "Opened a page", user_invited: "Invited", user_disabled: "Disabled",
   user_enabled: "Enabled", user_removed: "Removed", password_link_created: "Made a password link",
-  password_set: "Set their password",
+  password_set: "Set their password", access_requested: "Asked for access", access_question: "Asked them a question",
+  access_declined: "Declined a request", access_reopened: "Reopened a request",
 };
 const STATUS_BADGE: Record<Person["status"], string> = { active: "good", invited: "warn", disabled: "bad" };
 
@@ -37,26 +40,6 @@ function when(iso: string | null) {
   if (!iso) return "";
   const d = new Date(iso);
   return `${d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })} ${d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`;
-}
-
-/** The set-password link. Nothing is emailed, by the app or by Firebase: the admin copies it and sends it by hand. */
-function LinkNote({ email, sent }: { email: string; sent: Sent }) {
-  const { toast } = useApp();
-  return (
-    <div className="note accent" role="status" style={{ display: "grid", gap: 8 }}>
-      <span>
-        Send this link to {email} yourself (no email goes out). On it they choose their password and land in the app.
-        It works once, until {new Date(sent.expiresAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })};
-        New password link makes a fresh one at any time (and the older one stops working).
-      </span>
-      <div className="row" style={{ gap: 8 }}>
-        <input className="input grow" readOnly value={sent.link} aria-label="Set-password link" onFocus={(e) => e.currentTarget.select()} />
-        <button className="btn sm" type="button" onClick={() => navigator.clipboard.writeText(sent.link).then(() => toast("Link copied"))}>
-          <Copy size={14} /> Copy link
-        </button>
-      </div>
-    </div>
-  );
 }
 
 function Invite({ onSent }: { onSent: (email: string, s: Sent) => void }) {
@@ -248,11 +231,16 @@ function AccessLog({ people }: { people: Person[] }) {
   );
 }
 
+type Tab = "people" | "requests" | "log";
+
 export function Admin() {
-  const [tab, setTab] = useState<"people" | "log">("people");
+  const [params, setParams] = useSearchParams();
+  const tab: Tab = params.get("tab") === "requests" ? "requests" : params.get("tab") === "log" ? "log" : "people";
+  const setTab = (t: Tab) => setParams(t === "people" ? {} : { tab: t }, { replace: true });
   const me = useMe();
+  const asked = useRequests(!!me.data?.admin);
   const people = useQuery({ queryKey: ["admin", "users"], queryFn: () => get<{ users: Person[] }>("/api/admin/users"), enabled: !!me.data?.admin });
-  usePublishScreen({ page: "admin", title: "Admin", view: { tab, people: people.data?.users.length ?? 0 } });
+  usePublishScreen({ page: "admin", title: "Admin", view: { tab, people: people.data?.users.length ?? 0, waiting: asked.data?.waiting ?? 0 } });
 
   if (me.data && !me.data.admin) {
     return <Page><div className="note">This page is for the admin only.</div></Page>;
@@ -260,12 +248,15 @@ export function Admin() {
   const list = people.data?.users ?? [];
   return (
     <Page
-      intro="Who can sign in to Graph Builder, and what they opened."
+      intro="Who can sign in to Graph Builder, who is asking to, and what they opened."
       subtabs={
         <div className="pl-subrow">
           <div className="seg" role="tablist" aria-label="Admin sections">
             <button role="tab" aria-selected={tab === "people"} className={tab === "people" ? "on" : ""} onClick={() => setTab("people")}>
               People {people.data && <span className="count">{list.length}</span>}
+            </button>
+            <button role="tab" aria-selected={tab === "requests"} className={tab === "requests" ? "on" : ""} onClick={() => setTab("requests")}>
+              Requests {!!asked.data?.waiting && <span className="count">{asked.data.waiting}</span>}
             </button>
             <button role="tab" aria-selected={tab === "log"} className={tab === "log" ? "on" : ""} onClick={() => setTab("log")}>Access log</button>
           </div>
@@ -275,7 +266,8 @@ export function Admin() {
     >
       {people.error ? <ErrorNote error={people.error} />
         : people.isLoading || !me.data ? <Loading what="Reading who can sign in" shape="table" />
-        : tab === "people" ? <People people={list} me={me.data.email} /> : <AccessLog people={list} />}
+        : tab === "people" ? <People people={list} me={me.data.email} />
+        : tab === "requests" ? <Requests /> : <AccessLog people={list} />}
     </Page>
   );
 }
