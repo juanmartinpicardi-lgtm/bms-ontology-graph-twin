@@ -17,6 +17,7 @@ Each store path gets its own schema (backend.py), so two databases never mix, as
 """
 from __future__ import annotations
 
+import os
 import threading
 from functools import lru_cache
 
@@ -40,6 +41,50 @@ EXCEPTION WHEN duplicate_function OR unique_violation THEN NULL;
 END $$;
 """
 _HELPED: set[str] = set()
+
+# Connections kept open between stores. The API opens a store per request and closes it after; a new connection to
+# Cloud SQL costs a login (and, through the proxy, a TLS handshake) every time, on each of the ten requests a page
+# makes. A closed store hands its connection back here and the next one takes it. `PM_DB_POOL=0` turns it off; the
+# number is how many idle connections are kept per database (default 8).
+_idle: dict[str, list] = {}
+_idle_lock = threading.Lock()
+
+
+def _pool_size() -> int:
+    try:
+        return max(0, int(os.environ.get("PM_DB_POOL", "8")))
+    except ValueError:
+        return 8
+
+
+def _take(url: str):
+    with _idle_lock:
+        conns = _idle.get(url) or []
+        while conns:
+            c = conns.pop()
+            if not c.closed and not c.broken:
+                return c
+    return None
+
+
+def _give_back(url: str, conn) -> bool:
+    """Keep the connection for the next store when it is healthy, idle and there is room."""
+    if conn.closed or conn.broken or conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+        return False
+    with _idle_lock:
+        conns = _idle.setdefault(url, [])
+        if len(conns) >= _pool_size():
+            return False
+        conns.append(conn)
+        return True
+
+
+class _Released:
+    """What a closed PgConnection holds in place of its connection: closed, and unusable."""
+    closed = True
+
+    def __getattr__(self, name):
+        raise psycopg.InterfaceError("the connection is closed")
 
 
 class _Untyped(adapt.Dumper):
@@ -136,15 +181,32 @@ class PgConnection:
         self._cols: dict[str, list[str]] = {}
         self._identity: set[str] | None = None
         self._in_tx = False
+        # What the store remembers as "tables checked" (store.py). A throwaway schema is new every time: never.
+        self.ready_key = None if drop_on_close else (url, schema)
+        self._conn = _take(url)
+        if self._conn is not None:
+            try:  # a kept connection the server has since dropped (a restart, an idle limit) fails here: open a new one
+                self._enter_schema()
+                return
+            except psycopg.OperationalError:
+                try:
+                    self._conn.close()
+                except Exception:  # noqa: BLE001
+                    pass
         self._conn = psycopg.connect(url, autocommit=True)
         self._conn.adapters.register_dumper(int, _Untyped)
         self._conn.adapters.register_dumper(float, _Untyped)
         self._conn.adapters.register_dumper(bool, _Untyped)
         self._conn.adapters.register_loader("numeric", _Number)
         self._conn.row_factory = _rows
+        self._enter_schema()
+
+    def _enter_schema(self) -> None:
+        schema = self.schema
         with self._conn.cursor() as c:
-            c.execute(pgsql.SQL("CREATE SCHEMA IF NOT EXISTS {}").format(pgsql.Identifier(schema)))
-            c.execute(pgsql.SQL("SET search_path TO {}").format(pgsql.Identifier(schema)))
+            # one trip to the server for both
+            c.execute(pgsql.SQL("CREATE SCHEMA IF NOT EXISTS {0}; SET search_path TO {0}")
+                      .format(pgsql.Identifier(schema)))
             if schema not in _HELPED:
                 c.execute(HELPERS)
                 _HELPED.add(schema)
@@ -282,12 +344,17 @@ class PgConnection:
     def close(self) -> None:
         if self._conn.closed:
             return
+        conn, kept = self._conn, False
         try:
             self.rollback()
             if self._drop:
-                self._conn.execute(pgsql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(pgsql.Identifier(self.schema)))
+                conn.execute(pgsql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(pgsql.Identifier(self.schema)))
+                _HELPED.discard(self.schema)
+            kept = bool(_pool_size()) and _give_back(self.url, conn)
         finally:
-            self._conn.close()
+            self._conn = _Released()  # this object can no longer use the connection, kept (see _idle) or not
+            if not kept:
+                conn.close()
 
     def __del__(self):
         try:

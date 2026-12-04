@@ -37,3 +37,12 @@ def _library_in_tmp(tmp_path_factory):
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(library, "LIBRARY", tmp_path_factory.mktemp("document_library"))
         yield
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _derived_in_tmp(tmp_path_factory):
+    """What is kept from a PDF (intake/derived.py: page words, plan line work) goes to a temporary folder: a test
+    reads its files itself and never leaves a copy in data/derived."""
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("PM_DERIVED_DIR", str(tmp_path_factory.mktemp("derived")))
+        yield

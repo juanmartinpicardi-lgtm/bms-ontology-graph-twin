@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pdfplumber
 
-from . import pdfdoc
+from . import derived, pdfdoc
 
 MIN_VECTORS = 400  # fewer segments than this: the page is a scan, use the picture
 
@@ -28,6 +28,13 @@ def _weight(lw: float) -> int:
 
 
 def plan(path: Path, page: int, crop: list[float]) -> dict:
+    """The plan area's line work and words (see the module docstring). Kept with the file's content as its key
+    (derived.py), so a page is taken apart once, not after every restart. Do not change what comes back: copy it."""
+    return derived.cached("plan", path, (page, [round(float(v), 2) for v in crop]),
+                          lambda: _plan(Path(path), page, list(crop)))
+
+
+def _plan(path: Path, page: int, crop: list[float]) -> dict:
     x0, y0, x1, y1 = crop
     w, h = x1 - x0, y1 - y0
     seg, wt = array("h"), array("B")

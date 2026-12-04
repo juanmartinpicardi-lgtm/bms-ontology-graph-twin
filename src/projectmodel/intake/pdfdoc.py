@@ -15,6 +15,8 @@ import pdfplumber
 import pypdfium2 as pdfium
 from PIL import Image, ImageDraw
 
+from . import derived
+
 # PDFium is not thread-safe: two pages opened at once from the API's worker threads fail with "Data format error".
 # Every page the API draws or measures takes this lock (pypdfium2's own advice).
 PDFIUM = threading.RLock()
@@ -74,13 +76,19 @@ def page_size(path: Path, page: int) -> tuple[float, float]:
     return w, h
 
 
-@lru_cache(maxsize=64)
-def words(path: Path, page: int) -> tuple[Word, ...]:
+def _read_words(path: Path, page: int) -> list[list]:
     with pdfplumber.open(path) as pdf:
         p = pdf.pages[page]
         raw = p.extract_words(extra_attrs=["fontname", "size"], use_text_flow=False)
-    return tuple(Word(w["text"], w["x0"], w["top"], w["x1"], w["bottom"], w["fontname"].split("+")[-1],
-                      round(w["size"], 1)) for w in raw)
+    return [[w["text"], float(w["x0"]), float(w["top"]), float(w["x1"]), float(w["bottom"]),
+             w["fontname"].split("+")[-1], round(float(w["size"]), 1)] for w in raw]
+
+
+@lru_cache(maxsize=256)
+def words(path: Path, page: int) -> tuple[Word, ...]:
+    """The page's words. Reading them takes a second or more on a drawing, so the answer is kept with the file's
+    content as its key (derived.py): on disk, and in the bucket, so a restart or a deploy does not read it again."""
+    return tuple(Word(*w) for w in derived.cached("words", path, (page,), lambda: _read_words(path, page)))
 
 
 def lines(ws: tuple[Word, ...] | list[Word], tol: float = 2.5, gap: float = 40) -> list[Line]:
