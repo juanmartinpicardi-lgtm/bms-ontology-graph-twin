@@ -152,7 +152,10 @@ All of these are classes in `components.css`. Use them as they are, and don't re
   and from the account menu. A veil (`--veil`) blurs the app, and an outlined panel (`--veil-panel`, `--shadow-lg`
   as a floating layer) holds a title, one chip per feature, a stage and the steps under it. The assistant's four
   colours appear only as the waves low in the panel (`--veil-wave` sets their strength) and as the AI edge of the
-  stage while the agent drives it. The stage shows the app's real views of a real project, never a drawing of them.
+  stage while the agent drives it. The stage shows the app's real views of a real project, never a drawing of them. Two stages are
+  the exception, because they explain a button and not a project: feedback mode (the stage carries the green edge,
+  `.fb-edge`) and build with us (the AI edge, with the join screen's turning graph). Their notes are labelled as an
+  example.
   On a sheet, what rules read is outlined in `--good`, what the model proposed in `--violet`, what waits for a
   person in `--warn`. Each card of the side ledger fills a 2px bar while its step runs. The tour writes nothing: a
   review answer it shows is not sent, and the one question it asks the agent leaves no conversation behind. The three veil tokens exist in React only: Streamlit has no such layer. One soft chord plays on

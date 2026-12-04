@@ -256,8 +256,12 @@ function Frame() {
             <span className="kbd">⌘K</span>
           </button>
         )}
-        {/* left to right: (the admin's bell,) Feedback mode, Agent, the theme, the account */}
+        {/* left to right: (the admin's bell,) Build with us, Feedback mode, Agent, the theme, the account */}
         <Bell />
+        <NavLink to="/join" className={({ isActive }) => `btn ${isActive ? "" : "ghost"} sm build-btn ai-edge${isActive ? " live" : ""}`}
+          title="We’re still early. Tell the product team how you’d like to help build it." aria-label="Build with us">
+          <Handshake size={16} /> <span>Build with us</span>
+        </NavLink>
         <FeedbackButton />
         <button className={`btn ${dockOpen ? "" : "ghost"} sm agent-btn ai-edge`} onClick={() => setDockOpen((o) => !o)} title={dockOpen ? "Hide the agent (⌘J)" : "Show the agent (⌘J)"} aria-pressed={dockOpen}>
           <Sparkle size={16} gradient /> Agent <span className="kbd">⌘J</span>

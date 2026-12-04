@@ -342,7 +342,7 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-675 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 191 more only partly (a button only as the last step of typing a form). By voice now: 665; 8 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+676 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 191 more only partly (a button only as the last step of typing a form). By voice now: 666; 8 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -400,7 +400,7 @@ pass again, $0.11):
 | Settings | 7 | 0 | 0 | 0 |
 | Shell Parts | 2 | 0 | 0 | 0 |
 | Tables (every table page) | 2 | 0 | 1 | 0 |
-| Top bar and rail | 19 | 4 | 3 | 0 |
+| Top bar and rail | 20 | 4 | 3 | 0 |
 | Top bar: cost | 3 | 0 | 1 | 0 |
 | Tree | 9 | 1 | 3 | 0 |
 | Tribal knowledge | 7 | 1 | 4 | 0 |
@@ -1049,7 +1049,8 @@ pass again, $0.11):
 | Top bar and rail | button “Menu” | `shell/Shell.tsx:245` | no | navigate; or press “Menu” |
 | Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:249` | yes: navigate | navigate; or press “Graph Builder” |
 | Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:253` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
-| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:262` | no | navigate; or press “Agent ⌘J” (toggle) |
+| Top bar and rail | link “Build with us” | `shell/Shell.tsx:261` | new | navigate; or press “Build with us” |
+| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:266` | no | navigate; or press “Agent ⌘J” (toggle) |
 | Top bar: cost | button “(computed label)” | `costs/Cost.tsx:65` | partly: only after fill_form typed a field | press “(computed label)” |
 | Top bar: cost | other “not a control: keeps a click inside the cost popover” | `costs/Cost.tsx:72` | no | not a control (keeps a click inside the cost popover) |
 | Top bar: cost | link “Open the Cost tab: every call, against the other buildings” | `costs/Cost.tsx:73` | no | press “Open the Cost tab: every call, against the other buildings” |
@@ -1070,15 +1071,15 @@ pass again, $0.11):
 | Tribal knowledge | button “Reject” | `pages/shared/Tribal.tsx:164` | partly: only after fill_form typed a field | press “Reject” |
 | Tribal knowledge | field “Why not? (kept with the rejection)” | `pages/shared/Tribal.tsx:165` | yes: fill_form | fill_form “Why not? (kept with the rejection)” |
 | Twin | button “Tree” | `pages/project/Twin.tsx:82` | yes: set_view | set_view / show_floor; or press “Tree” |
-| Welcome Tour | toggle “(computed label)” | `welcome/WelcomeTour.tsx:78` | new | press “(computed label)” (toggle) |
-| Welcome Tour | button “Skip the tour” | `welcome/WelcomeTour.tsx:81` | new | press “Skip the tour” |
-| Welcome Tour | tab “(computed label)” | `welcome/WelcomeTour.tsx:89` | new | press “(computed label)” |
-| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:108` | new | press “(computed label)” |
-| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:118` | new | press “(computed label)” |
-| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:124` | new | press “(computed label)” |
-| Welcome Tour | button “Back” | `welcome/WelcomeTour.tsx:125` | new | press “Back” |
-| Welcome Tour | button “Get started” | `welcome/WelcomeTour.tsx:127` | new | press “Get started” |
-| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:128` | new | press “(computed label)” |
+| Welcome Tour | toggle “(computed label)” | `welcome/WelcomeTour.tsx:80` | new | press “(computed label)” (toggle) |
+| Welcome Tour | button “Skip the tour” | `welcome/WelcomeTour.tsx:83` | new | press “Skip the tour” |
+| Welcome Tour | tab “(computed label)” | `welcome/WelcomeTour.tsx:91` | new | press “(computed label)” |
+| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:110` | new | press “(computed label)” |
+| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:120` | new | press “(computed label)” |
+| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:126` | new | press “(computed label)” |
+| Welcome Tour | button “Back” | `welcome/WelcomeTour.tsx:127` | new | press “Back” |
+| Welcome Tour | button “Get started” | `welcome/WelcomeTour.tsx:129` | new | press “Get started” |
+| Welcome Tour | button “(computed label)” | `welcome/WelcomeTour.tsx:130` | new | press “(computed label)” |
 | parts | choice “What kind of point this is” | `feedback/parts.tsx:24` | new | fill_form “What kind of point this is” (pick) |
 | parts | button “(computed label)” | `feedback/parts.tsx:37` | new | press “(computed label)” |
 | parts | link “(computed label)” | `feedback/parts.tsx:57` | new | press “(computed label)” |
