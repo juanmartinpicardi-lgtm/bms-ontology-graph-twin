@@ -51,6 +51,7 @@ from . import graphics, location, notes, sequences, tables  # F1: pages moved fr
 from . import accuracy, km, library, overview, tribal  # F1 part 2: Overview, shared knowledge, accuracy (Q1)
 from . import commands  # slash commands' Commands tab (backlog item 17)
 from . import feedback  # testers' feedback: feedback mode, the interview, files, the inbox
+from . import collab  # "Come build with us": a signed-in person offers to help
 from .auth import User, current_user, mode, page_user
 from .auth_firebase import install as install_login  # PM_AUTH=firebase: sign-in, admin, access log
 from .deps import DB
@@ -158,7 +159,7 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
               sketches.router, costs.router,
               graphics.router, sequences.router, sources.router, tables.router, location.router, notes.router,
               accuracy.router, km.router, library.router, overview.router, tribal.router, commands.router,
-              feedback.router):
+              feedback.router, collab.router):
         app.include_router(r, dependencies=[Depends(current_user)])
     install_login(app)
 

@@ -8,7 +8,7 @@ import { Suspense, lazy } from "react";
 // ⌘K search loads on first use (ux-review S3)
 const Palette = lazy(() => import("./Palette").then((m) => ({ default: m.Palette })));
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Bot, ExternalLink, Inbox, LifeBuoy, Menu, Monitor, Moon, Search, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
+import { BookOpen, Bot, ExternalLink, Handshake, Inbox, LifeBuoy, Menu, Monitor, Moon, Search, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
 import { AREAS, areaOf, areaOwns, itemPath, type Area, type AreaKey } from "../nav";
@@ -137,6 +137,7 @@ function Me() {
           <div style={{ padding: "8px 10px" }}><b>{data.name}</b><div className="xs mute">{data.email}{data.via === "dev" ? " · local run, no login" : ""}</div></div>
           <NavLink className="pop-item" to="/settings" onClick={close}><SettingsIcon size={15} /> Settings</NavLink>
           <NavLink className="pop-item" to="/feedback?tab=mine" onClick={close}><Inbox size={15} /> My feedback</NavLink>
+          <NavLink className="pop-item" to="/join" onClick={close}><Handshake size={15} /> Come build with us</NavLink>
           <div className="pop-sep" />
           <div className="xs mute" style={{ padding: "4px 10px" }}>Theme</div>
           {THEMES.map(([k, label, Icon]) => (
@@ -189,7 +190,7 @@ function Frame() {
   const areaKey = areaOf(loc.pathname);
   const area = AREAS.find((a) => a.key === areaKey)!;
   const inProject = loc.pathname.startsWith("/p/");
-  const alone = ["/settings", "/admin", "/feedback"].includes(loc.pathname);  // pages outside the four areas
+  const alone = ["/settings", "/admin", "/feedback", "/join"].includes(loc.pathname);  // pages outside the four areas
 
   useKeys({
     "mod+k": () => setPaletteOpen(true),
@@ -210,6 +211,19 @@ function Frame() {
     },
   }, [project]);
 
+  // The header row's height, for the agent's panel: it starts under the row, level with the page's boxes (dock.css).
+  const shell = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = shell.current;
+    const bar = root?.querySelector<HTMLElement>(".main .proj-bar");
+    const set = () => root?.style.setProperty("--head-h", `${bar?.offsetHeight ?? 0}px`);
+    set();
+    if (!bar) return;
+    const ro = new ResizeObserver(set);
+    ro.observe(bar);
+    return () => ro.disconnect();
+  });
+
   // an area was picked: the names fold away
   useEffect(() => { clearTimeout(menuTimer.current); setMenuOpen(false); }, [loc.pathname]);
 
@@ -225,7 +239,7 @@ function Frame() {
   };
 
   return (
-    <div className={`shell menu-min${menuOpen ? " menu-open" : ""}`}>
+    <div ref={shell} className={`shell menu-min${menuOpen ? " menu-open" : ""}`}>
       <a className="skip-link" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }}>Skip to the page</a>
       <header className="topbar">
         <button className="btn ghost icon" onMouseEnter={openMenu} onMouseLeave={closeMenu} onFocus={openMenu} onBlur={closeMenu}
@@ -242,12 +256,13 @@ function Frame() {
             <span className="kbd">⌘K</span>
           </button>
         )}
-        <FeedbackButton />
+        {/* left to right: (the admin's bell,) Feedback mode, Agent, the theme, the account */}
         <Bell />
-        <ThemeMenu />
+        <FeedbackButton />
         <button className={`btn ${dockOpen ? "" : "ghost"} sm agent-btn ai-edge`} onClick={() => setDockOpen((o) => !o)} title={dockOpen ? "Hide the agent (⌘J)" : "Show the agent (⌘J)"} aria-pressed={dockOpen}>
           <Sparkle size={16} gradient /> Agent <span className="kbd">⌘J</span>
         </button>
+        <ThemeMenu />
         <Me />
       </header>
 
@@ -263,6 +278,7 @@ function Frame() {
         {loc.pathname === "/settings"
           ? <PageFrame title="Settings" sub="Your theme, your journal, and where the rest lives" label="Settings" tabs={null} />
           : loc.pathname === "/feedback" ? <PageFrame title="Feedback" sub="What works, what doesn’t, what’s missing: told to the product team" label="Feedback" tabs={null} />
+          : loc.pathname === "/join" ? <PageFrame title="Come build with us" sub="We’re still early. Tell the product team how you’d like to help" label="Come build with us" tabs={null} />
           : loc.pathname === "/admin" ? <PageFrame title="Admin" sub="People who can sign in, and the access log" label="Admin" tabs={null} />
           : !inProject && <AreaHeader area={area} project={project} projectName={card?.name} />}
         {/* a page's code loads when it is opened (main.tsx): the frame stays while it comes */}

@@ -102,6 +102,27 @@
   padding-top: 14px;
 }
 
+/* Build with us (Offers.tsx): how people would help, one bar per way */
+.offer-ways {
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 24px;
+}
+.offer-ways > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 20px;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-sm);
+}
+.offer-ways b {
+  font-weight: var(--w);
+  text-align: right;
+}
+.offer-ways .meter i {
+  background: var(--accent);
+}
 /* the bell: who asks for access and what feedback is new, for the admin */
 .bell {
   position: relative;

@@ -188,6 +188,17 @@ CREATE TABLE IF NOT EXISTS feedback (          -- what testers tell the product 
     updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
     sent_at     TEXT
 );
+CREATE TABLE IF NOT EXISTS collab (            -- "Come build with us": a signed-in person offers to help (api/collab.py)
+    id          TEXT PRIMARY KEY,
+    person      TEXT NOT NULL UNIQUE,         -- the signed-in person's email: one offer each
+    name        TEXT NOT NULL DEFAULT '',
+    note        TEXT NOT NULL,                -- their own lines
+    ways        TEXT NOT NULL DEFAULT '[]',   -- JSON list: the ways to help they ticked
+    status      TEXT NOT NULL DEFAULT 'New' CHECK (status IN ('New', 'Seen', 'In touch', 'Not now')),
+    reply       TEXT NOT NULL DEFAULT '',     -- the admin's answer, shown on the person's page
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 NEW_ROW_COLUMNS = {"source": "TEXT NOT NULL DEFAULT ''",
                    "confirmed_by": f"TEXT CHECK (confirmed_by IS NULL OR confirmed_by IN {CONFIRMED_BY})"}
