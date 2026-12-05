@@ -226,6 +226,15 @@ not messy drawings. Its room numbers are the model's own (1C18, 2D05); nothing w
 | Troop F HQ | Level 1 only | 64 | 1 | Basement and garage sheet titles are not recognised as floors |
 | Troop G | Level 1 | 4 | 0 | Small sheet with few labels |
 
+**After the fix (5 Dec).** `ROOM_NO` now also takes floor + department + number (`1C18`, `2D05`, `1AC1`), and
+`floor_of` reads a floor named after the dash ("PLAN - FIRST FLOOR", "PLAN - BASEMENT - OVERALL", "PLAN -
+HEADQUARTERS ROOF"). Rooms found on Troop D, MSU, ITD and the other Missouri sets did not change.
+
+| Example | Floors | Rooms | VAVs in the right room | Still open |
+|---|---|---|---|---|
+| Clinic | 3 of 3 | 227 of 263, none wrong | 49 of 115 (109 found) | 36 rooms missed; the nearest room label is often the room next door |
+| Troop F HQ | Basement, Level 1, roof | 54 | n/a | The radio shop sheet is a second building: skipped, where before its 10 rooms were counted in Level 1 |
+
 Downloaded and kept out of the picker: C2520-01 (risers and mechanical rooms, no floor plans), M2430-01 (only the
 chiller room is planned), R2511-01 (text drawn as outlines), W2401-01 (scanned: kept for the scanned-plan path).
 Not usable: FloorPlanCAD and CubiCasa5K (non-commercial licences), ResPlan (homes, licence unclear), plan-room

@@ -24,11 +24,15 @@ LEVEL = [  # LEVEL, FLOOR and FLR: the words title blocks use for a numbered lev
     (re.compile(r"PLAN\s*-\s*(?:LEVEL|FLOOR|FLR\.?)\s*(\d+)|(?:LEVEL|FLOOR|FLR\.?)\s*(\d+)\s*[-–&]?\s*"
                 r"(?:[\w&]+[\s-]+){0,3}?PLANS?\b"), None),
     (re.compile(r"(FIRST|SECOND|THIRD|FOURTH|FIFTH)\s+FLOOR\s+(?:\w+\s+)?PLAN"), None),
-    (re.compile(r"\bROOF\s+PLAN\b"), "RF"),
-    (re.compile(r"\bBASEMENT\b.*\bPLAN\b"), "B1"),
+    # the floor after the dash: "MECHANICAL AND ELECTRICAL PLAN - FIRST FLOOR", "... PLAN - HEADQUARTERS ROOF"
+    (re.compile(r"\bPLAN\s*-\s*(FIRST|SECOND|THIRD|FOURTH|FIFTH)\s+FLOOR\b"), None),
+    (re.compile(r"\bROOF\s+PLAN\b|\bPLAN\s*-\s*(?:\w+\s+)?ROOF\b"), "RF"),
+    (re.compile(r"\bBASEMENT\b.*\bPLAN\b|\bPLAN\s*-\s*(?:\w+\s+)?BASEMENT\b"), "B1"),
 ]
 ORDINAL = {"FIRST": 1, "SECOND": 2, "THIRD": 3, "FOURTH": 4, "FIFTH": 5}
-ROOM_NO = re.compile(r"^[A-Z]?\d{3,4}[A-Z]?$")  # 109, 109A, 1109 (larger buildings), A109 (a wing letter)
+# 109, 109A, 1109 (larger buildings), A109 (a wing letter); and floor + department + number, as large clinics and
+# hospitals number rooms: 1C18, 2D05, 1AC1 (a corridor), 1ES1. X is left out of the department letters: 2X4 is a size.
+ROOM_NO = re.compile(r"^(?:[A-Z]?\d{3,4}[A-Z]?|\d[A-WYZ]{1,2}\d{1,2}[A-Z]?)$")
 NAME_WORD = re.compile(r"^[A-Z0-9][A-Z0-9'/&.\-]*$")
 NAME_ANY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9'/&.\-]*[A-Za-z0-9.]$")  # a regular-weight name word, any case
 AIR_DEVICE = re.compile(r"^[A-Z]{1,2}-\d{1,2}$")  # S-1, R-2, E-1, D-4: diffuser and grille types
