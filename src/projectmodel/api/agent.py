@@ -28,6 +28,7 @@ rules (agent/context.py). Every model call is logged with its cost (ai/calls.py)
 """
 from __future__ import annotations
 
+import logging
 import re
 import time
 import uuid
@@ -48,6 +49,8 @@ from .deps import graph_tools, knowledge_model, store
 from .stream import sse
 
 router = APIRouter(prefix="/api/agent", tags=["agent"])
+slow = logging.getLogger("projectmodel.api.agent")
+SLOW_READY_S = 2.0  # getting ready for a question (store, tools, memory) longer than this is logged
 
 # Each tool step in plain words, while it runs and once done (as app/agent_ui.py's STEP_WORDS).
 STEP_WORDS = {"find_nodes": ("Searching the graph", "Searched the graph"), "describe": ("Reading", "Read"),
@@ -307,6 +310,7 @@ def ask(a: Ask, request: Request, user: User = Depends(current_user)):
     agent_router = getattr(request.app.state, "agent_router", None) or get_router(db)  # tests hand in a scripted one
 
     def work(emit):
+        t0 = time.perf_counter()
         tn = Turn(request, a.screen, a.chat_id, emit)
         s, project, tools, chips, packet, chat_id = tn.s, tn.project, tn.tools, tn.chips, tn.packet, tn.chat_id
         log, api = tn.log, tn.api
@@ -316,6 +320,10 @@ def ask(a: Ask, request: Request, user: User = Depends(current_user)):
 
         model = None if a.model in (None, "", "auto") or a.model not in PICKS else a.model
         agent = make_agent(s, tools, project, user, agent_router)
+        if (ready_s := time.perf_counter() - t0) > SLOW_READY_S:
+            # Before the model is called nothing should take time (main._warm loads it all at start). When it
+            # does, the person waits in silence: say so in the server's log, where it can be found.
+            slow.warning("agent: %.1f s to get ready before the model was called (project %s)", ready_s, project)
         agent.source, agent.source_ref = ("voice" if a.via == "voice" else "agent"), chat_id
         if not agent.router.ready:
             res_turn = {"role": "assistant", "text": "", "error": agent.router.why_not_ready(), "steps": []}

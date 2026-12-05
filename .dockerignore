@@ -13,6 +13,7 @@ web/tsconfig.tsbuildinfo
 .streamlit/secrets.toml
 Roobert.zip
 data/intake
+data/derived
 data/library
 data/eval
 data/export

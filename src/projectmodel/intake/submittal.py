@@ -38,9 +38,9 @@ REF_LIKE = re.compile(r"(?:\S+/\S+\.\S+\.\S+|/\S+/points/\S+)$")  # Metasys-like
 
 @lru_cache
 def _matcher():
-    from projectmodel.knowledge_model import load_knowledge_model
+    from projectmodel.knowledge_model import shared_knowledge_model
     from projectmodel.mapper.classify import ClassMatcher
-    return ClassMatcher(load_knowledge_model(), "point")
+    return ClassMatcher(shared_knowledge_model(), "point")  # read only: the copy the API already holds
 
 
 _terms: list[tuple[str, str]] = []  # (phrase, class) a person added for the building being read

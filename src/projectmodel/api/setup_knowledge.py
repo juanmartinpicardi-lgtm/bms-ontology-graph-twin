@@ -35,7 +35,7 @@ from ..intake import knowledge, spotcheck, twin
 from ..intake.model import building
 from ..intake.publish import project_id as intake_project
 from ..intake.steps import STEPS
-from ..knowledge_model import load_knowledge_model
+from ..knowledge_model import shared_knowledge_model
 from ..notes import TOPICS
 from .auth import User, current_user
 from .deps import store
@@ -89,7 +89,7 @@ def _late(it) -> list[str]:
 
 
 def _classes() -> dict[str, list[str]]:
-    km = load_knowledge_model()
+    km = shared_knowledge_model()
     return {"equipment": km.by_kind("equipment"), "point": km.by_kind("point")}
 
 

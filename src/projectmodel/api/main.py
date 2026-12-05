@@ -60,6 +60,12 @@ ROOT = Path(__file__).resolve().parents[3]
 WEB = ROOT / "web/dist"
 FONTS = ROOT / "src/projectmodel/app/static/fonts"
 log = logging.getLogger("projectmodel.api")
+if not log.handlers:  # uvicorn sets up only its own loggers: without this, our INFO lines (warm-up, slow steps) are lost
+    _h = logging.StreamHandler()
+    _h.setFormatter(logging.Formatter("%(levelname)s:     %(name)s: %(message)s"))
+    log.addHandler(_h)
+    log.setLevel(logging.INFO)
+    log.propagate = False
 
 # How long a browser keeps a file without asking again (ux-review S2). The app's scripts and styles carry a hash in
 # their name, so a new build has new names: keep them a year. The fonts keep their name: a month. "private": the app
@@ -100,16 +106,63 @@ def _seed(app: FastAPI) -> None:
         app.state.version += 1
 
 
-def _warm() -> None:
-    """Load what the first visit to a tab used to wait for (ux-review S5): the knowledge model (Brick parsed once,
-    about 3 s) and the I/O plan's rules. In the background, so the server answers at once."""
-    try:
+def _warm(app: FastAPI) -> None:
+    """Do at start what the first visit used to wait for, in the background, so the server answers at once.
+
+    A fresh instance (every deploy) holds nothing in memory, and Cloud Run's CPU is several times slower than a
+    laptop's. Measured on 4 Dec 2026: the first question to the agent after a deploy waited 40 to 50 s before the
+    model was even called (the model SDKs' 3,500 modules, the knowledge model, memory), and the first look at a plan
+    PDF 41 s (every page read again). Each part is tried on its own: a part that fails is loaded, and reported, by the
+    request that needs it."""
+    def part(what: str, fn) -> None:
+        t = time.perf_counter()
+        try:
+            fn()
+            log.info("warm: %s in %.1f s", what, time.perf_counter() - t)
+        except Exception:  # noqa: BLE001 - only a warm-up
+            log.exception("warm: %s failed", what)
+
+    def knowledge_model() -> None:  # Brick parsed once (ux-review S5), and the I/O plan's rules
         from ..iolist.kb import default_kb
         from ..knowledge_model import shared_knowledge_model
         shared_knowledge_model()
         default_kb()
-    except Exception:  # noqa: BLE001 - only a warm-up: the request that needs it loads it and reports the error
-        log.exception("warming the knowledge model failed")
+
+    def the_agent() -> None:  # everything /api/agent/ask does before it calls the model
+        from ..agent.chat import pick_model
+        from ..ai.models import get_model
+        r = agent.get_router(app.state.db)
+        if r.ready:
+            r.provider(get_model(pick_model(r, "agent_chat")).family)  # imports the SDK and builds its client
+        agent._knowledge(int(time.time() // 60))
+        s = Store(app.state.db)
+        try:
+            agent._app_context(s)
+            agent._command_index(s)
+        finally:
+            s.conn.close()
+
+    def the_setup() -> None:  # the guided setup's class matcher and score
+        from ..intake import score, submittal
+        score._km()
+        submittal._matcher()
+
+    def documents() -> None:
+        """Each building's PDFs: their pages and the 3D building's plans. From the kept copies (intake/derived.py)
+        this takes moments; a file never opened before is read here once, and never again."""
+        from ..intake.state import Intake, list_intakes
+        for b in list_intakes():
+            it = Intake(b["slug"])
+            names = [f["name"] for fs in (it.s or {}).get("files", {}).values() for f in fs]
+            for name in names:
+                if name.lower().endswith(".pdf"):
+                    part(f"{b['slug']}: {name}", lambda name=name: setup_views.document(b["slug"], name))
+            part(f"{b['slug']}: plans", lambda: setup_views.view_data(b["slug"], "twin"))
+
+    part("knowledge model", knowledge_model)
+    part("agent", the_agent)
+    part("setup", the_setup)
+    part("documents", documents)
 
 
 def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -> FastAPI:
@@ -123,7 +176,7 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
             app.state.seed_error = f"Cloud Storage: {e}"
         if seed:
             threading.Thread(target=_seed, args=(app,), daemon=True).start()
-            threading.Thread(target=_warm, daemon=True).start()
+            threading.Thread(target=_warm, args=(app,), daemon=True).start()
         yield
 
     # The API's own reference lives under /api: /docs is the app's user guide (web/src/docs), and a shared link to
