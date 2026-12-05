@@ -6,6 +6,8 @@ import { soundOn } from "../welcome/sound";
 
 const NOTES = [659.25, 880, 1108.73];
 let ctx: AudioContext | null = null;
+/** How long the chime is heard, in ms: the spoken welcome waits for it. */
+export const CHIME_MS = 1300;
 
 export function feedbackSound() {
   if (!soundOn()) return;

@@ -17,13 +17,14 @@
 // answer shown here is not sent, and the chat the agent question opens is deleted when the answer is in.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, Brain, Check, CircleAlert, FileText, Handshake, Layers, MousePointer2, Share2, Upload, X } from "lucide-react";
+import { Activity, Brain, Check, CircleAlert, FileText, Handshake, Layers, Mic, MousePointer2, Share2, Upload, X } from "lucide-react";
 import { enc, get, pp, send, stream } from "../api/client";
 import { Spinner } from "../ui";
 import { VoiceBars } from "../shell/AiMark";
 import { unitViewerSrc, withShell } from "../viewer3d/pool";
 import { useViewerLink, type Receipt } from "./link";
-import { FocusIcon } from "../feedback/parts";
+import { FocusIcon, KindBadge, ScreenCard } from "../feedback/parts";
+import type { FbScreen, Kind } from "../feedback/state";
 import { JoinGraph } from "../auth/JoinGraph";
 import "../feedback/feedback.css";
 
@@ -686,52 +687,142 @@ function MemoryScene(p: SceneProps) {
   );
 }
 
-/* ---------- feedback mode: notes that keep their screen, and what happens to them ---------- */
-const NOTES = [
-  { where: "Alpha › Equipment › AHU-2", text: "The supply fan status says Off while the fan speed reads 62%.", pin: "Supply Fan Status", stands: "Planned" },
-  { where: "Alpha › Point schedule", text: "I expected this list to sort by controller, like our submittals do.", pin: "", stands: "Seen" },
+/* ---------- feedback mode: the real note-taking panel beside a real unit of Alpha ---------- */
+// The stage is the app in feedback mode in small: one of Alpha's air handlers in its own 3D view with the green edge
+// on, and the note-taker's panel as the person sees it (the dock's own markup and the same note cards). The unit, its
+// name and the point the note is pinned to are Alpha's; the remarks are an example and nothing is saved.
+const FB_SAID = [
+  { text: "With the points on, the labels sit on top of each other. I can’t read them.", kind: "Problem" as Kind, ask: "Noted. What were you trying to read?",
+    answer: "The supply air temperature, next to its setpoint.", why: "Wanted to read the supply air temperature next to its setpoint.", stands: "Planned" },
+  { text: "I’d expect this one to open with its trend, not only its value.", kind: "Idea" as Kind, stands: "Seen" },
 ];
+const FB_AT = [0, 0, 5, 7, 7]; // how much of the conversation is already there when a step starts
 
 function FeedbackScene(p: SceneProps) {
+  const { data, isLoading } = useQuery({ queryKey: ["equipment3d", P], staleTime: 60_000, queryFn: () => get<{ equipment: Eq[] }>(`${pp(P)}/equipment3d`) });
+  const unit = useMemo(() => data?.equipment.find((e) => e.type === "ahu") ?? data?.equipment[0], [data]);
+  const src = unit ? withShell(unitViewerSrc(P, p.theme, unit.id)) : "";
+  const v = useViewerLink(src);
+  const [n, setN] = useState(0);                 // lines of the conversation shown so far
+  const [voice, setVoice] = useState<"speaking" | "listening" | "noting">("speaking");
+  const [aim, setAim] = useState<"" | "go" | "hit">("");
+  const [point, setPoint] = useState<{ id: string; label: string } | null>(null);
+  const body = useRef<HTMLDivElement>(null);
   const k = p.step;
-  useStep(p, async () => { await wait(quick ? 0 : 900); });
-  return (
-    <div className="wn-split">
-      <div className="wn-mem">
-        <div className="wn-flow">
-          <div className="wn-card on">
-            <div className="wn-caps">1 · Turn it on, in the top bar</div>
-            <p><span className="wn-btn fb"><FocusIcon size={15} /> Feedback mode</span> A green edge goes around the screen, and the agent’s panel takes notes instead of answering.</p>
-            <small>Or pick Interview mode: the agent asks about your work, by voice or typed.</small>
-          </div>
-          <div className={`wn-card${k >= 1 ? " on" : ""}`}>
-            <div className="wn-caps">2 · Use the app, and say what you see</div>
-            <p>Type it or say it. Each note keeps its screen: the page, what was selected, what it showed. Alt + click pins a note to one thing, and a file dropped anywhere is attached.</p>
-          </div>
-          <div className={`wn-card${k >= 3 ? " on" : ""}`}>
-            <div className="wn-caps">3 · You send it, then you can follow it</div>
-            <p>Your notes become a report you can change before it goes. Under My feedback, each point shows where it stands, and the product team answers there.</p>
-          </div>
+  useEffect(() => { body.current?.scrollTo({ top: k >= 3 ? 0 : body.current.scrollHeight, behavior: quick || k >= 3 ? "auto" : "smooth" }); }, [n, k]);
+  useStep({ ...p, run: p.run + (unit ? 1e6 : 0) }, async (step, live) => {
+    if (isLoading) return new Promise(() => undefined);
+    if (!unit) return;
+    const hold = (ms: number) => wait(quick ? 0 : ms);
+    const show = async (to: number, ms: number, now: typeof voice = "listening") => { if (!live()) return; setVoice(now); setN(to); await hold(ms); };
+    setN(FB_AT[step]); setAim(""); setVoice(step === 0 ? "speaking" : "listening");
+    let pt = point;
+    if (!pt) {
+      const r = await v.cmd("points");
+      const all: { id: string; label: string }[] = (Array.isArray(r.result) ? r.result : r.result?.points ?? []).filter((x: any) => x?.id && x?.label);
+      pt = all.find((x) => /supply air temp/i.test(x.label)) ?? all.find((x) => /temp/i.test(x.label)) ?? all[0] ?? null;
+      if (live() && pt) setPoint(pt);
+    }
+    if (step === 0) {
+      await v.cmd("pause"); await v.cmd("highlight", { clear: true }); await v.cmd("focus", {}); await v.cmd("cutaway", { on: true });
+      await v.cmd("set_view", { view: "hero", labels: false });
+      await hold(2600);
+      setVoice("listening");
+    } else if (step === 1) {
+      await v.cmd("highlight", { clear: true }); await v.cmd("focus", {});
+      await v.cmd("set_view", { view: "hero", labels: true });
+      await hold(900);
+      await show(1, 1500, "noting");   // the person speaks
+      await show(2, 1300, "speaking"); // the note, with its screen
+      await show(3, 1700);             // the follow-up
+      await show(4, 1300, "noting");   // the answer
+      await show(5, 400);              // kept as the note's reason
+    } else if (step === 2) {
+      await v.cmd("set_view", { labels: true });
+      setAim("go");
+      await hold(800);
+      if (pt) { await v.cmd("highlight", { point: pt.id }); await v.cmd("focus", { point: pt.id }); }
+      if (!live()) return;
+      setAim("hit");
+      await hold(1100);
+      await show(6, 1300, "noting");
+      await show(7, 400, "speaking");
+    } else {
+      await v.cmd("highlight", { clear: true }); await v.cmd("focus", {}); await v.cmd("set_view", { view: "hero", labels: false });
+      await hold(600);
+    }
+  });
+  if (isLoading) return <div className="wn-empty"><Spinner /> Opening a unit to give feedback on…</div>;
+  if (!unit) return <Note>This project has no equipment with a 3D model yet.</Note>;
+  const pinLabel = point?.label ?? "a point";
+  const screen = { path: `/p/${P}/equipment?equip=${enc(unit.id)}`, page: "equipment", title: "Equipment", project: P, project_name: "Alpha",
+    focus: { kind: "equipment", id: unit.id, label: unit.label }, floor: null, document: null, setup_step: null, selection: [], seen: "", size: null, theme: p.theme } as FbScreen;
+  const place = `Alpha › Equipment › ${unit.label}`;
+  const card = (i: number, o: { why?: boolean; pin?: boolean; stands?: boolean } = {}) => (
+    <div className="fb-note">
+      <ScreenCard screen={screen} pin={o.pin ? { label: pinLabel, role: "", x: 0.58, y: 0.56 } : null} n={i + 1} />
+      <div className="col" style={{ gap: 4, minWidth: 0 }}>
+        <div className="row" style={{ gap: 6 }}>
+          <KindBadge kind={FB_SAID[i].kind} />
+          <span className="xs mute ellipsis grow">{place}{o.pin ? ` · ${pinLabel}` : ""}</span>
+          {o.stands && <span className={`badge ${FB_SAID[i].stands === "Planned" ? "warn" : ""}`}>{FB_SAID[i].stands}</span>}
         </div>
-        <div className={`wn-items wn-notes${k >= 1 ? " on" : ""}`}>
-          <section>
-            <div className="wn-caps">Your notes · an example</div>
-            {NOTES.map((n, i) => (
-              <p key={i} className={k >= 1 ? "cur" : ""}>
-                <em>{i + 1}</em>{n.text}
-                <small>{n.where}{n.pin && k >= 2 && <> · <MousePointer2 size={11} /> pinned to {n.pin}</>}</small>
-                {k >= 3 && <span className={`badge ${n.stands === "Planned" ? "good" : ""}`}>{n.stands}</span>}
-              </p>
-            ))}
-          </section>
-        </div>
+        <div>{FB_SAID[i].text}</div>
+        {o.why && FB_SAID[i].why && <div className="small mute">Why: {FB_SAID[i].why}</div>}
       </div>
-      <aside className="wn-side wn-ledger">
-        <div className="panel-title">Feedback</div>
-        <Row at={0} k={k} title="Feedback mode" count="top bar"><p>About what is on screen. You keep working; the app keeps the context, so you don’t describe where you were.</p></Row>
-        <Row at={1} k={k} title="Notes" count={<><Num to={NOTES.length} run={k === 1} /> notes · each with its screen</>}><p>Short is fine. Say what you expected and what you got.</p></Row>
-        <Row at={2} k={k} tone="ask" title="Pinned" count="Alt + click"><p>Point at the value, the row or the part you mean. The note stays attached to it.</p></Row>
-        <Row at={3} k={k} tone="llm" title="Where it stands" count="seen · planned · shipped"><p>Nothing is sent until you have read the report. After that, every point has a status you can see.</p></Row>
+    </div>
+  );
+  const you = (text: string) => <div className="turn user"><div className="bubble"><Mic size={12} style={{ marginRight: 5, verticalAlign: -1 }} />{text}</div></div>;
+  const agent = (text: string) => <div className="turn agent"><div className="md">{text}</div></div>;
+  const sent = k >= 3;
+  return (
+    <div className="wn-split wn-fb">
+      <div className="wn-stack">
+        <Frame link={v} src={src} title="Equipment 3D" />
+        {!sent && <div className="wn-fbedge" aria-hidden="true" />}
+        {!sent && <div className="wn-doing fb"><FocusIcon size={14} /> Feedback mode is on</div>}
+        {k === 2 && aim && <i className={`wn-fbptr ${aim}`} aria-hidden="true"><MousePointer2 size={18} /><kbd className="kbd">Alt</kbd></i>}
+      </div>
+      {/* the panel is shown, not used: nothing in it takes a click or the keyboard */}
+      <aside className="wn-side wn-fbdock fb-dock" inert aria-label="Feedback mode’s panel, an example">
+        <div className="dock-head">
+          <span className="wn-fbav"><FocusIcon size={16} /></span>
+          <div className="grow">
+            <div className="dock-title">{sent ? "Your feedback · sent" : "Agent · taking feedback"}</div>
+            <div className="dock-sub ellipsis">{sent ? "My feedback shows where each point stands" : "Each note is kept with its screen"}</div>
+          </div>
+          {!sent && <span className="btn sm">Finish</span>}
+        </div>
+        {sent ? (
+          <div className="dock-body" ref={body}>
+            <div className="fb-hello"><b>A report you read first</b><span>Your notes became a report. You changed what you wanted, then sent it. The product team sets where each point stands and answers here.</span></div>
+            {card(0, { why: true, stands: true })}
+            {card(1, { pin: true, stands: true })}
+            <span className="xs mute">An example. Nothing here was saved or sent.</span>
+          </div>
+        ) : (
+          <>
+            <div className="dock-body" ref={body}>
+              <div className="fb-hello"><b>Hey, welcome to feedback mode.</b><span>Navigate the app and let’s just talk. I’ll capture the context, ask a few clarifying questions and write the feedback report for you.</span></div>
+              {n >= 1 && you(FB_SAID[0].text)}
+              {n >= 2 && card(0, { why: n >= 5 })}
+              {n >= 3 && agent(FB_SAID[0].ask!)}
+              {n >= 4 && you(FB_SAID[0].answer!)}
+              {n >= 5 && agent("Got it.")}
+              {n >= 6 && you(FB_SAID[1].text)}
+              {n >= 7 && card(1, { pin: true })}
+              {n >= 7 && agent("Noted.")}
+            </div>
+            <div className="dock-compose">
+              <div className="dock-chips">
+                <span className="dchip">Alpha</span><span className="dchip">Equipment</span><span className="dchip">{unit.label}</span>
+                {k === 2 && aim === "hit" && n < 7 && <span className="dchip fb">Pinned to {pinLabel}</span>}
+              </div>
+              <div className={`voice-bar ${voice === "noting" ? "thinking" : voice}`}><i className="dot" />Talking · {voice}<span className="grow" /><VoiceBars size={16} live /></div>
+              <div className="row xs mute"><span>{n >= 7 ? 2 : n >= 2 ? 1 : 0} {n >= 2 && n < 7 ? "note" : "notes"}</span><span className="grow" /><span>an example · nothing is saved</span></div>
+            </div>
+          </>
+        )}
       </aside>
     </div>
   );
@@ -845,13 +936,13 @@ export const FEATURES: Feature[] = [
       { label: "The next project", say: "A new building by the same designer starts with what the last one taught.", ms: 6000 },
     ] },
   { id: "feedback", chip: "Feedback mode", icon: <FocusIcon size={15} />, title: "Tell us what works and what doesn’t, without leaving your work",
-    lead: "Turn feedback mode on and keep using the app. What you type or say is noted with the screen it was about, so nobody has to ask where you were. You read the report before it is sent, and you can follow every point after.",
+    lead: "Turn feedback mode on and keep using the app. The agent greets you and listens. What you say or type is noted with the screen it was about, so nobody has to ask where you were. You read the report before it is sent, and you can follow every point after.",
     cta: "Open my feedback", to: () => "/feedback?tab=mine", Scene: FeedbackScene,
     steps: [
-      { label: "Turn it on", say: "Feedback mode is in the top bar, on every page. A green edge shows it is on.", ms: 4200 },
-      { label: "Say what you see", say: "Type or say what you notice as you work. Each note keeps the screen it was about.", ms: 4800 },
-      { label: "Point at it", say: "Hold Alt and click the thing you mean. The note stays pinned to it.", ms: 4200 },
-      { label: "Send, and follow it", say: "You change the report before it goes. Then each point shows where it stands.", ms: 5200 },
+      { label: "Turn it on", say: "Press Feedback mode in the top bar. A chime, a green edge, and the agent welcomes you aloud: the call has started.", ms: 1200 },
+      { label: "Say what you see", say: "Keep working and talk. Each remark becomes a note with its screen, and the agent asks one short why.", ms: 3000 },
+      { label: "Point at it", say: "Hold Alt and click the thing you mean. The next note stays pinned to it.", ms: 3800 },
+      { label: "Send, and follow it", say: "You read and change the report before it goes. Then each point shows where it stands.", ms: 5200 },
     ] },
   { id: "build", chip: "Build with us", icon: <Handshake size={15} />, title: "We’re still early. Come build with us",
     lead: "If you’d like to do more than use it, say so. Build with us, in the top bar, opens one page where you tell the product team in a couple of lines how you’d like to help. They answer in the app.",
