@@ -149,7 +149,42 @@ def _check_plan_meaning(out: Any, values: dict) -> str | None:
     return None
 
 
+PLAN_ROOMS_SCHEMA = _obj({
+    "numbers": {"type": "array", "items": _obj({
+        "id": {"type": "string", "description": "A room number id (N…)."},
+        "kind": {"type": "string", "enum": ["room", "open_area", "not_a_room"]},
+        "space": {"type": ["string", "null"], "description": "An unnumbered room id (U…) listed for this N, or null."},
+        "confidence": {"type": "number"},
+        "why": {"type": "string"},
+    })},
+})
+
+
+def _check_plan_rooms(out: Any, values: dict) -> str | None:
+    """Ids in, ids out: every number answered once, a room only from the ones listed for it, no room twice."""
+    ids, near = list(values.get("number_ids", ())), values.get("near", {})
+    got = [a["id"] for a in out["numbers"]]
+    if sorted(got) != sorted(ids):
+        return f"every number must be answered once (asked {len(ids)}, answered {len(got)})"
+    given = [a["space"] for a in out["numbers"] if a["kind"] == "room"]
+    if any(a["kind"] == "room" and a["space"] not in near.get(a["id"], ()) for a in out["numbers"]):
+        return "a room that was not listed for its number"
+    if len(given) != len(set(given)):
+        return "one unnumbered room given to two numbers"
+    if any(not 0 <= a["confidence"] <= 1 for a in out["numbers"]):
+        return "confidence must be between 0 and 1"
+    return None
+
+
 JOBS: dict[str, Job] = {j.id: j for j in [
+    # Check and revisit for the floor model (intake/plan_rooms.py): which unnumbered room a number drawn outside its
+    # room names. Bake-off on the dev sets' floors against a key drawn up by eye: see docs/accuracy.md.
+    # Two runs on the draft key of 21 numbers (4 Dec 2026, scripts/eval_plan_rooms.py): Opus 21 and 21, Hydrogen 21
+    # and 19 (it mixed up the two rooms beside a stair), Argon 11 and 18 (right where it answered, but it named rooms
+    # that were not listed and failed the check). Opus, about 3 cents a floor; Hydrogen stands in where Opus is off.
+    Job("plan_rooms", "Floor plans: room outlines check", "opus", ("hydrogen",), (), prompt="plan_rooms",
+        schema=PLAN_ROOMS_SCHEMA, check=_check_plan_rooms, max_tokens=6000, effort="low", status="built",
+        people="Answer asks"),
     # Opus 5.5 is the only Claude model we use (ai/models.py): each Fable or Sonnet slot is Opus; a job that ran on
     # Haiku (cheap, many calls) runs on its Gemini contender and escalates to Opus.
     # Gemini reads the page image with our candidates (intake/plan_ai.py). Argon is the default since 2026-11-29: it

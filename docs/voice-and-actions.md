@@ -342,7 +342,7 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-676 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 191 more only partly (a button only as the last step of typing a form). By voice now: 666; 8 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+677 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 191 more only partly (a button only as the last step of typing a form). By voice now: 667; 8 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -351,7 +351,7 @@ pass again, $0.11):
 | Add a building | 8 | 2 | 2 | 0 |
 | Add a building: finish | 4 | 0 | 3 | 0 |
 | Add a building: knowledge | 29 | 4 | 12 | 1 |
-| Add a building: steps | 63 | 4 | 48 | 1 |
+| Add a building: steps | 64 | 4 | 48 | 1 |
 | Admin | 20 | 0 | 0 | 0 |
 | Agent dock | 31 | 1 | 0 | 0 |
 | App | 1 | 0 | 1 | 0 |
@@ -491,58 +491,59 @@ pass again, $0.11):
 | Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:169` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
 | Add a building: steps | button “Built so far” | `pages/setup/SetupBuilding.tsx:178` | partly: only after fill_form typed a field | setup_step / use_document; or press “Built so far” |
 | Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:217` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “Exit full screen” | `pages/setup/SetupBuilding.tsx:221` | partly: only after fill_form typed a field | setup_step / use_document; or press “Exit full screen” |
-| Add a building: steps | button “Open full screen” | `pages/setup/SetupBuilding.tsx:223` | no | setup_step / use_document; or press “Open full screen” |
-| Add a building: steps | button “Hide what is built” | `pages/setup/SetupBuilding.tsx:224` | no | setup_step / use_document; or press “Hide what is built” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:274` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “Answer” | `pages/setup/SetupBuilding.tsx:278` | partly: only after fill_form typed a field | setup_step / use_document; or press “Answer” |
-| Add a building: steps | button “Clear the selection” | `pages/setup/SetupBuilding.tsx:280` | no | setup_step / use_document; or press “Clear the selection” |
-| Add a building: steps | field “Address or building name” | `pages/setup/SetupBuilding.tsx:354` | yes: fill_form | setup_step / use_document; or fill_form “Address or building name” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:355` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:363` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:370` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | upload “file picker” | `pages/setup/SetupBuilding.tsx:446` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
-| Add a building: steps | button “choose the files” | `pages/setup/SetupBuilding.tsx:468` | partly: only after fill_form typed a field | setup_step / use_document; or press “choose the files” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:479` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “Use this document” | `pages/setup/SetupBuilding.tsx:482` | partly: only after fill_form typed a field | setup_step / use_document; or press “Use this document” |
-| Add a building: steps | button “Document” | `pages/setup/SetupBuilding.tsx:498` | partly: only after fill_form typed a field | setup_step / use_document; or press “Document” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:499` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:500` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | choice “File” | `pages/setup/SetupBuilding.tsx:504` | no | setup_step / use_document; or fill_form “File” (pick) |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:509` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | link “Open the file” | `pages/setup/SetupBuilding.tsx:515` | no | setup_step / use_document; or press “Open the file” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:516` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “Add a file” | `pages/setup/SetupBuilding.tsx:520` | partly: only after fill_form typed a field | setup_step / use_document; or press “Add a file” |
-| Add a building: steps | button “Read again” | `pages/setup/SetupBuilding.tsx:521` | partly: only after fill_form typed a field | setup_step / use_document; or press “Read again” |
-| Add a building: steps | button “Read again” | `pages/setup/SetupBuilding.tsx:530` | partly: only after fill_form typed a field | setup_step / use_document; or press “Read again” |
-| Add a building: steps | button “question from this document wait for you in Review” | `pages/setup/SetupBuilding.tsx:532` | partly: only after fill_form typed a field | setup_step / use_document; or press “question from this document wait for you in Review” |
-| Add a building: steps | button “Accept” | `pages/setup/SetupBuilding.tsx:630` | new | setup_step / use_document; or press “Accept” |
-| Add a building: steps | button “Dismiss” | `pages/setup/SetupBuilding.tsx:636` | no | setup_step / use_document; or press “Dismiss” |
-| Add a building: steps | button “Previous” | `pages/setup/SetupBuilding.tsx:645` | partly: only after fill_form typed a field | setup_step / use_document; or press “Previous” |
-| Add a building: steps | button “Next” | `pages/setup/SetupBuilding.tsx:647` | partly: only after fill_form typed a field | setup_step / use_document; or press “Next” |
-| Add a building: steps | other “Your answers” | `pages/setup/SetupBuilding.tsx:652` | no | setup_step / use_document; or press “Your answers” |
-| Add a building: steps | button “Undo” | `pages/setup/SetupBuilding.tsx:658` | partly: only after fill_form typed a field | setup_step / use_document; or press “Undo” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:671` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | field “Name on the plan” | `pages/setup/SetupBuilding.tsx:688` | yes: fill_form | setup_step / use_document; or fill_form “Name on the plan” |
-| Add a building: steps | button “Save” | `pages/setup/SetupBuilding.tsx:689` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save” |
-| Add a building: steps | choice “Answer” | `pages/setup/SetupBuilding.tsx:693` | no | setup_step / use_document; or fill_form “Answer” (pick) |
-| Add a building: steps | button “Save” | `pages/setup/SetupBuilding.tsx:697` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:699` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “Can't tell” | `pages/setup/SetupBuilding.tsx:700` | partly: only after fill_form typed a field | setup_step / use_document; or press “Can't tell” |
-| Add a building: steps | button “Reject” | `pages/setup/SetupBuilding.tsx:701` | partly: only after fill_form typed a field | setup_step / use_document; or press “Reject” |
-| Add a building: steps | field “Name from the plan” | `pages/setup/SetupBuilding.tsx:716` | yes: fill_form | setup_step / use_document; or fill_form “Name from the plan” |
-| Add a building: steps | button “Save name” | `pages/setup/SetupBuilding.tsx:718` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save name” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:722` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “Noted” | `pages/setup/SetupBuilding.tsx:726` | partly: only after fill_form typed a field | setup_step / use_document; or press “Noted” |
-| Add a building: steps | button “Not an issue” | `pages/setup/SetupBuilding.tsx:727` | partly: only after fill_form typed a field | setup_step / use_document; or press “Not an issue” |
-| Add a building: steps | button “Yes, keep it” | `pages/setup/SetupBuilding.tsx:731` | partly: only after fill_form typed a field | setup_step / use_document; or press “Yes, keep it” |
-| Add a building: steps | button “Reject” | `pages/setup/SetupBuilding.tsx:732` | partly: only after fill_form typed a field | setup_step / use_document; or press “Reject” |
-| Add a building: steps | button “All” | `pages/setup/SetupBuilding.tsx:752` | partly: only after fill_form typed a field | setup_step / use_document; or press “All” |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:753` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | field “Find a fact” | `pages/setup/SetupBuilding.tsx:755` | yes: fill_form | setup_step / use_document; or fill_form “Find a fact” |
-| Add a building: steps | row “(computed label)” | `pages/setup/SetupBuilding.tsx:763` | no | setup_step / use_document; or grid open / select rows |
-| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:848` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
-| Add a building: steps | button “Open the project” | `pages/setup/SetupBuilding.tsx:851` | partly: only after fill_form typed a field | setup_step / use_document; or press “Open the project” |
+| Add a building: steps | link “Download as IFC” | `pages/setup/SetupBuilding.tsx:221` | new | setup_step / use_document; or press “Download as IFC” |
+| Add a building: steps | button “Exit full screen” | `pages/setup/SetupBuilding.tsx:223` | partly: only after fill_form typed a field | setup_step / use_document; or press “Exit full screen” |
+| Add a building: steps | button “Open full screen” | `pages/setup/SetupBuilding.tsx:225` | no | setup_step / use_document; or press “Open full screen” |
+| Add a building: steps | button “Hide what is built” | `pages/setup/SetupBuilding.tsx:226` | no | setup_step / use_document; or press “Hide what is built” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:276` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Answer” | `pages/setup/SetupBuilding.tsx:280` | partly: only after fill_form typed a field | setup_step / use_document; or press “Answer” |
+| Add a building: steps | button “Clear the selection” | `pages/setup/SetupBuilding.tsx:282` | no | setup_step / use_document; or press “Clear the selection” |
+| Add a building: steps | field “Address or building name” | `pages/setup/SetupBuilding.tsx:356` | yes: fill_form | setup_step / use_document; or fill_form “Address or building name” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:357` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:365` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:372` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | upload “file picker” | `pages/setup/SetupBuilding.tsx:448` | no | exception: choosing a file on the computer needs the person's own click (a browser opens its file picker only from a real click); say “use the example's …” (use_document) for a file the app already has |
+| Add a building: steps | button “choose the files” | `pages/setup/SetupBuilding.tsx:470` | partly: only after fill_form typed a field | setup_step / use_document; or press “choose the files” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:481` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Use this document” | `pages/setup/SetupBuilding.tsx:484` | partly: only after fill_form typed a field | setup_step / use_document; or press “Use this document” |
+| Add a building: steps | button “Document” | `pages/setup/SetupBuilding.tsx:500` | partly: only after fill_form typed a field | setup_step / use_document; or press “Document” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:501` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:502` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | choice “File” | `pages/setup/SetupBuilding.tsx:506` | no | setup_step / use_document; or fill_form “File” (pick) |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:511` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | link “Open the file” | `pages/setup/SetupBuilding.tsx:517` | no | setup_step / use_document; or press “Open the file” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:518` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Add a file” | `pages/setup/SetupBuilding.tsx:522` | partly: only after fill_form typed a field | setup_step / use_document; or press “Add a file” |
+| Add a building: steps | button “Read again” | `pages/setup/SetupBuilding.tsx:523` | partly: only after fill_form typed a field | setup_step / use_document; or press “Read again” |
+| Add a building: steps | button “Read again” | `pages/setup/SetupBuilding.tsx:532` | partly: only after fill_form typed a field | setup_step / use_document; or press “Read again” |
+| Add a building: steps | button “question from this document wait for you in Review” | `pages/setup/SetupBuilding.tsx:534` | partly: only after fill_form typed a field | setup_step / use_document; or press “question from this document wait for you in Review” |
+| Add a building: steps | button “Accept” | `pages/setup/SetupBuilding.tsx:632` | new | setup_step / use_document; or press “Accept” |
+| Add a building: steps | button “Dismiss” | `pages/setup/SetupBuilding.tsx:638` | no | setup_step / use_document; or press “Dismiss” |
+| Add a building: steps | button “Previous” | `pages/setup/SetupBuilding.tsx:647` | partly: only after fill_form typed a field | setup_step / use_document; or press “Previous” |
+| Add a building: steps | button “Next” | `pages/setup/SetupBuilding.tsx:649` | partly: only after fill_form typed a field | setup_step / use_document; or press “Next” |
+| Add a building: steps | other “Your answers” | `pages/setup/SetupBuilding.tsx:654` | no | setup_step / use_document; or press “Your answers” |
+| Add a building: steps | button “Undo” | `pages/setup/SetupBuilding.tsx:660` | partly: only after fill_form typed a field | setup_step / use_document; or press “Undo” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:673` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | field “Name on the plan” | `pages/setup/SetupBuilding.tsx:690` | yes: fill_form | setup_step / use_document; or fill_form “Name on the plan” |
+| Add a building: steps | button “Save” | `pages/setup/SetupBuilding.tsx:691` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save” |
+| Add a building: steps | choice “Answer” | `pages/setup/SetupBuilding.tsx:695` | no | setup_step / use_document; or fill_form “Answer” (pick) |
+| Add a building: steps | button “Save” | `pages/setup/SetupBuilding.tsx:699` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:701` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Can't tell” | `pages/setup/SetupBuilding.tsx:702` | partly: only after fill_form typed a field | setup_step / use_document; or press “Can't tell” |
+| Add a building: steps | button “Reject” | `pages/setup/SetupBuilding.tsx:703` | partly: only after fill_form typed a field | setup_step / use_document; or press “Reject” |
+| Add a building: steps | field “Name from the plan” | `pages/setup/SetupBuilding.tsx:718` | yes: fill_form | setup_step / use_document; or fill_form “Name from the plan” |
+| Add a building: steps | button “Save name” | `pages/setup/SetupBuilding.tsx:720` | partly: only after fill_form typed a field | setup_step / use_document; or press “Save name” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:724` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Noted” | `pages/setup/SetupBuilding.tsx:728` | partly: only after fill_form typed a field | setup_step / use_document; or press “Noted” |
+| Add a building: steps | button “Not an issue” | `pages/setup/SetupBuilding.tsx:729` | partly: only after fill_form typed a field | setup_step / use_document; or press “Not an issue” |
+| Add a building: steps | button “Yes, keep it” | `pages/setup/SetupBuilding.tsx:733` | partly: only after fill_form typed a field | setup_step / use_document; or press “Yes, keep it” |
+| Add a building: steps | button “Reject” | `pages/setup/SetupBuilding.tsx:734` | partly: only after fill_form typed a field | setup_step / use_document; or press “Reject” |
+| Add a building: steps | button “All” | `pages/setup/SetupBuilding.tsx:754` | partly: only after fill_form typed a field | setup_step / use_document; or press “All” |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:755` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | field “Find a fact” | `pages/setup/SetupBuilding.tsx:757` | yes: fill_form | setup_step / use_document; or fill_form “Find a fact” |
+| Add a building: steps | row “(computed label)” | `pages/setup/SetupBuilding.tsx:765` | no | setup_step / use_document; or grid open / select rows |
+| Add a building: steps | button “(computed label)” | `pages/setup/SetupBuilding.tsx:850` | partly: only after fill_form typed a field | setup_step / use_document; or press “(computed label)” |
+| Add a building: steps | button “Open the project” | `pages/setup/SetupBuilding.tsx:853` | partly: only after fill_form typed a field | setup_step / use_document; or press “Open the project” |
 | Admin | field “name@honeywell.com” | `pages/admin/Admin.tsx:66` | new | fill_form “name@honeywell.com” |
 | Admin | field “Last, First (optional)” | `pages/admin/Admin.tsx:70` | new | fill_form “Last, First (optional)” |
 | Admin | button “Invite” | `pages/admin/Admin.tsx:72` | new | press “Invite” |
@@ -749,12 +750,12 @@ pass again, $0.11):
 | Feedback Dock | button “Open your feedback notes” | `feedback/FeedbackDock.tsx:160` | new | press “Open your feedback notes” |
 | Feedback Dock | button “Finish” | `feedback/FeedbackDock.tsx:173` | new | press “Finish” |
 | Feedback Dock | button “Hide (⌘J)” | `feedback/FeedbackDock.tsx:174` | new | press “Hide (⌘J)” |
-| Feedback Dock | button “Unpin” | `feedback/FeedbackDock.tsx:198` | new | press “Unpin” |
-| Feedback Dock | button “Skip, this is a new note” | `feedback/FeedbackDock.tsx:205` | new | press “Skip, this is a new note” |
-| Feedback Dock | field “(computed label)” | `feedback/FeedbackDock.tsx:209` | new | fill_form “(computed label)” |
-| Feedback Dock | button “(computed label)” | `feedback/FeedbackDock.tsx:214` | new | press “(computed label)” |
-| Feedback Dock | button “Keep this note” | `feedback/FeedbackDock.tsx:216` | new | press “Keep this note” |
-| Feedback Dock | button “Stop talking” | `feedback/FeedbackDock.tsx:223` | new | press “Stop talking” |
+| Feedback Dock | button “Unpin” | `feedback/FeedbackDock.tsx:199` | new | press “Unpin” |
+| Feedback Dock | button “Skip, this is a new note” | `feedback/FeedbackDock.tsx:206` | new | press “Skip, this is a new note” |
+| Feedback Dock | field “(computed label)” | `feedback/FeedbackDock.tsx:210` | new | fill_form “(computed label)” |
+| Feedback Dock | button “(computed label)” | `feedback/FeedbackDock.tsx:215` | new | press “(computed label)” |
+| Feedback Dock | button “Keep this note” | `feedback/FeedbackDock.tsx:217` | new | press “Keep this note” |
+| Feedback Dock | button “Stop talking” | `feedback/FeedbackDock.tsx:224` | new | press “Stop talking” |
 | Graph3D | button “in the tree” | `pages/project/Graph3D.tsx:23` | yes: set_view | set_view / focus; or press “in the tree” |
 | Graphics | button “(computed label)” | `pages/project/Graphics.tsx:61` | partly: only after fill_form typed a field | press “(computed label)” |
 | Graphics | row “ty.has_graphic ? yes : ty.needs_graphic ? no : not n” | `pages/project/Graphics.tsx:127` | no | grid open / select rows |

@@ -35,6 +35,31 @@ def _question(f: dict) -> dict:
             "issue": f["kind"] == "issue", "spot": spot}
 
 
+STOREY_FT = 10.0   # a wall's height in the 3D view when no section gives it: drawn, never stated as a fact
+OUTLINE_WORD = {"closed": "closed by its walls", "bridged": "closed across an opening",
+                "shared": "shares its area with another room number", "open": "walls do not close",
+                "leader": "its number is drawn outside the room"}
+
+
+def _outline(o: dict | None, norm) -> dict:
+    """A room's outline for the viewer: its corners as fractions of the plan, its area, and how it closed."""
+    if not o or len(o.get("polygon") or []) < 3 or o["status"] == "open":
+        return {"poly": None, "os": (o or {}).get("status")}
+    return {"poly": [norm(p) for p in o["polygon"]], "area": o["area_sqft"], "os": o["status"],
+            "ow": OUTLINE_WORD.get(o["status"], ""), "on": round(o.get("on_lines") or 0, 2)}
+
+
+def _walls(geo: dict | None, width_pt: float) -> dict:
+    """A floor's walls for the viewer (the packing of vectors.py), and how tall to draw them as a fraction of the
+    plan's width."""
+    if not geo or not geo.get("n_walls"):
+        return {"walls": None}
+    ft = width_pt / geo["scale"]["pt_per_ft"]  # the plan area's width in feet
+    return {"walls": {"seg": geo["walls"], "n": geo["n_walls"], "height": round(STOREY_FT / ft, 5),
+                      "scale": geo["scale"].get("text") or "", "width_ft": round(ft, 1),
+                      "assumed": bool(geo["scale"].get("assumed")), "rooms": geo.get("rooms")}}
+
+
 def payload(b: dict, plans: dict[str, dict], selected: str | None, needs_you: dict[str, dict], theme: str = "dark",
             notes: dict[str, list[dict]] | None = None) -> dict:
     """What the viewer draws. `plans` is vectors.plan() per floor id, each with a `key` that changes with the file.
@@ -50,7 +75,7 @@ def payload(b: dict, plans: dict[str, dict], selected: str | None, needs_you: di
             continue
         w, h = crop[2] - crop[0], crop[3] - crop[1]
         norm = lambda xy: [round((xy[0] - crop[0]) / w, 4), round((xy[1] - crop[1]) / h, 4)]  # noqa: E731
-        rooms = [{"n": r["number"], "name": r["name"], "xy": norm(r["anchor"]),
+        rooms = [{"n": r["number"], "name": r["name"], "xy": norm(r["anchor"]), **_outline(r.get("outline"), norm),
                   "s": "ask" if r["fact"] in needs_you else r["status"], "units": r["units"], "id": r["fact"],
                   "q": [_question(needs_you[r["fact"]])] if r["fact"] in needs_you else [],
                   "notes": said(f"room:{r['number']}")}
@@ -73,7 +98,7 @@ def payload(b: dict, plans: dict[str, dict], selected: str | None, needs_you: di
                           "q": [_question(needs_you[i]) for i in dict.fromkeys(ask)],
                           "notes": said(f"unit:{e['normal']}")})
         floors.append({"id": f["id"], "name": f["name"], "sheet": f["sheet"], "geo": plans[f["id"]],
-                       "aspect": round(h / w, 4), "rooms": rooms, "units": units})
+                       "aspect": round(h / w, 4), "rooms": rooms, "units": units, **_walls(f.get("geo"), w)})
     legend = sorted({u["fam"] for f in floors for u in f["units"] if u["fam"]})  # a unit of no known family: no key
     return {"floors": floors, "selected": selected, "theme": theme, "unplaced": len(b["equip"]) - len(placed),
             "legend": [{"fam": k, "name": FAMILY_NAME.get(k, k), "color": FAMILY_COLOR.get(k, "#888")} for k in legend],

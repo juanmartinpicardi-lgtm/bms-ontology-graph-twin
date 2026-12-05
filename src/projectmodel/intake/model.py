@@ -12,6 +12,25 @@ from .state import Intake
 from .steps import STEPS
 
 
+def _outline(room: dict, floors: list[dict]) -> dict | None:
+    """A room's outline. Where a person answered which unnumbered room the number names (the plan_rooms question,
+    field `outline_space`), that room's outline is the answer: taken from the floor's unnumbered rooms as drawn."""
+    d = room["data"]
+    out = d.get("outline")
+    picked = d.get("outline_space")
+    if not picked or (out or {}).get("space") == picked:
+        return out
+    for f in floors:
+        if f["data"]["floor"] != d.get("floor"):
+            continue
+        for s in (f["data"].get("geo") or {}).get("spaces", []):
+            if s["id"] == picked:
+                return {"polygon": s["polygon"], "area_sqft": s["area_sqft"], "status": "leader", "on_lines": 1.0,
+                        "bridge_ft": 0.0, "shares_with": [], "conf": 1.0, "method": "human", "space": picked,
+                        "why": "a person matched the number to this unnumbered room"}
+    return out
+
+
 def building(it: Intake) -> dict:
     live = lambda kind: it.facts(kind=kind, live=True)  # noqa: E731
     floors = sorted(live("floor"), key=lambda f: _floor_order(f["data"]["floor"]))
@@ -91,11 +110,12 @@ def building(it: Intake) -> dict:
     for num, r in rooms.items():
         room_list.append({"number": num, "name": r["data"]["name"], "floor": r["data"]["floor"],
                           "anchor": r["data"]["anchor"], "status": r["status"], "fact": r["id"],
+                          "outline": _outline(r, floors),
                           "units": [e["tag"] for e in equip.values() if e["room"] == num]})
     rels = live("relation")
     return {"floors": [{"id": f["data"]["floor"], "name": f["data"]["name"], "crop": f["data"]["crop"],
                         "file": f["src"]["file"], "page": f["src"]["page"], "sheet": f["src"].get("sheet"),
-                        "status": f["status"]} for f in floors],
+                        "status": f["status"], "geo": f["data"].get("geo")} for f in floors],
             "rooms": sorted(room_list, key=lambda r: r["number"]), "equip": equip, "relations": rels,
             "sequences": seqs, "points": points, "served": served,
             "issues": [i for i in live("issue")]}

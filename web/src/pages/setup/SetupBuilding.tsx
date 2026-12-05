@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, ArrowRight, Boxes, Building2, Check, CheckCheck, CircleCheck, CircleDot, ExternalLink, Eye, FileText, FileUp, FolderOpen, ListChecks, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Play, RotateCcw, Search, Settings, Target, Trash2, Undo2, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Boxes, Building2, Check, CheckCheck, CircleCheck, CircleDot, Download, ExternalLink, Eye, FileText, FileUp, FolderOpen, ListChecks, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Play, RotateCcw, Search, Settings, Target, Trash2, Undo2, X } from "lucide-react";
 import { ApiError, enc, get, send, stream, upload } from "../../api/client";
 import type { Building, Fact, SetupStep } from "../../api/types";
 import { prefs, useApp, usePublishScreen } from "../../state";
@@ -217,6 +217,8 @@ function Built({ b, slug, base, step, view, setView, sel, selFact, facts, setSel
           {tabs.map(([k, label, n]) => <button key={k} className={v === k ? "on" : ""} onClick={() => setView(k)}>{label}{n ? <span className="count">{n}</span> : null}</button>)}
         </nav>
         <span className="grow" />
+        {v === "twin" && (twinData as { floors?: { walls?: unknown }[] } | undefined)?.floors?.some((f) => f.walls)
+          && <a className="btn ghost icon sm" href={`${base}/building.ifc`} download title="Download the floors, rooms and wall lines as an IFC file, for a BIM tool" aria-label="Download as IFC"><Download size={15} /></a>}
         {mode === "full"
           ? <button className="btn ghost sm" onClick={() => setMode("side")} title="Back beside the step"><Minimize2 size={14} /> Exit full screen</button>
           : <>

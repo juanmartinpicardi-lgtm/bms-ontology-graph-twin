@@ -97,7 +97,7 @@
   <div class="grow"></div>
   <div class="card" id="ask" title="Step through what needs your answer"></div>
   <div class="card seg" id="show">
-    <button data-s="labels" title="Room numbers and unit tags">Labels</button><button data-s="text" title="The text of the drawing (2D, zoomed in)">Plan text</button>
+    <button data-s="walls" title="Walls and room outlines read from the drawing's lines">Walls</button><button data-s="labels" title="Room numbers and unit tags">Labels</button><button data-s="text" title="The text of the drawing (2D, zoomed in)">Plan text</button>
   </div>
 </div>
 <div id="legend" class="card"></div>
@@ -115,11 +115,11 @@ const stage = document.getElementById("stage"), labels = document.getElementById
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const emit = value => parent.postMessage({ pm: "event", value }, "*");
 
-let D = null, mode = "3d", focus = null, onlyAsk = false, wantOnly = false, show = { labels: true, text: true };
+let D = null, mode = "3d", focus = null, onlyAsk = false, wantOnly = false, show = { labels: true, text: true, walls: true };
 const P = {};
 function readTheme() {
   const s = getComputedStyle(document.documentElement), v = n => s.getPropertyValue(n).trim();
-  for (const k of ["bg", "plate", "edge", "ink", "s-confirmed", "s-proposed", "s-ask", "sel"]) P[k] = v("--" + k);
+  for (const k of ["bg", "plate", "edge", "ink", "room", "s-confirmed", "s-proposed", "s-ask", "sel"]) P[k] = v("--" + k);
 }
 
 // --- scene ---------------------------------------------------------------------------------------
@@ -170,8 +170,8 @@ const b64 = (s, T) => { const bin = atob(s), u = new Uint8Array(bin.length); for
 const world = (F, xy) => new THREE.Vector3((xy[0] - .5) * S, 0, (xy[1] - .5) * F.depth);
 
 function drawPlan(F) {
-  for (const o of [F.plate, F.lines, F.outline, F.picture]) if (o) { F.group.remove(o); o.geometry.dispose(); o.material.dispose(); }
-  F.picture = null;
+  for (const o of [F.plate, F.lines, F.outline, F.picture, F.walls, F.wallTops, F.roomFill, F.roomEdge]) if (o) { F.group.remove(o); o.geometry.dispose(); o.material.dispose(); }
+  F.picture = F.walls = F.wallTops = F.roomFill = F.roomEdge = null;
   const box = new THREE.BoxGeometry(S * 1.03, .6, F.depth * 1.03);
   F.plate = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: P.plate }));
   F.plate.position.y = -.32;
@@ -200,6 +200,52 @@ function drawPlan(F) {
     F.picture.position.y = .02;
     F.group.add(F.picture);
   }
+  drawWalls(F);
+}
+
+// Walls and room outlines read from the drawing's own lines (floor_model.py). A wall line stands up as a thin sheet,
+// its height from the printed scale; a room's outline is a tinted floor. Amber: the outline needed an opening closed
+// or shares its area with another room number, so a person should look.
+function drawWalls(F) {
+  const w = F.data.walls;
+  if (w && w.n) {
+    const q = b64(w.seg, Int16Array), n = q.length / 4, h = Math.min(GAP * .42, Math.max(1.2, w.height * S));
+    const pos = new Float32Array(n * 18), top = new Float32Array(n * 6);
+    for (let i = 0; i < n; i++) {
+      const x0 = (q[i * 4] / 32767 - .5) * S, z0 = (q[i * 4 + 1] / 32767 - .5) * F.depth;
+      const x1 = (q[i * 4 + 2] / 32767 - .5) * S, z1 = (q[i * 4 + 3] / 32767 - .5) * F.depth;
+      pos.set([x0, .05, z0, x1, .05, z1, x1, h, z1, x0, .05, z0, x1, h, z1, x0, h, z0], i * 18);
+      top.set([x0, h, z0, x1, h, z1], i * 6);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    F.walls = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: P.edge, side: THREE.DoubleSide, transparent: true, opacity: .34, depthWrite: false }));
+    const t = new THREE.BufferGeometry(); t.setAttribute("position", new THREE.BufferAttribute(top, 3));
+    F.wallTops = new THREE.LineSegments(t, new THREE.LineBasicMaterial({ color: P.ink }));
+    F.group.add(F.walls, F.wallTops);
+  }
+  const fills = [], edges = [], cols = [];
+  const ok = new THREE.Color(P.room), look = new THREE.Color(P["s-ask"]);
+  for (const r of F.data.rooms) {
+    if (!r.poly || r.poly.length < 3) continue;
+    const pts = r.poly.map(p => new THREE.Vector2((p[0] - .5) * S, (p[1] - .5) * F.depth));
+    const c = r.os === "closed" ? ok : look;
+    for (const tri of THREE.ShapeUtils.triangulateShape(pts, [])) for (const k of tri) { fills.push(pts[k].x, .03, pts[k].y); cols.push(c.r, c.g, c.b); }
+    pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length]; edges.push(a.x, .06, a.y, b.x, .06, b.y); });
+  }
+  if (fills.length) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(fills), 3));
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(cols), 3));
+    F.roomFill = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: .16, depthWrite: false }));
+    const e = new THREE.BufferGeometry(); e.setAttribute("position", new THREE.BufferAttribute(new Float32Array(edges), 3));
+    F.roomEdge = new THREE.LineSegments(e, new THREE.LineBasicMaterial({ color: P.room, transparent: true, opacity: .8 }));
+    F.group.add(F.roomFill, F.roomEdge);
+  }
+  showWalls(F);
+}
+function showWalls(F) {
+  for (const o of [F.walls, F.wallTops, F.roomFill, F.roomEdge]) if (o) o.visible = show.walls;
+  if (F.walls) F.walls.visible = show.walls && mode !== "2d";   // from above a standing sheet is its own top line
 }
 
 const statusColor = s => P[s === "ask" ? "s-ask" : s === "confirmed" ? "s-confirmed" : "s-proposed"];
@@ -421,7 +467,7 @@ const unitTip = u => `<b>${esc(u.tag)}</b> <span class="m">${esc(u.cls)}</span>`
   + (u.ctrl ? `<div>Controller ${esc(u.ctrl)} · ${u.pts} points</div>` : "") + (u.bms ? `<div>BMS: ${esc(u.bms)}</div>` : "")
   + (u.seq ? `<div class="m">Sequence: ${esc(u.seq)}</div>` : "") + notesTip(u) + `<div class="m">${statusText(u.s)}</div><div class="m">Click: open it in the document</div>`;
 const notesTip = o => (o.notes || []).map(n => `<div>📝 ${esc(n)}</div>`).join("");
-const roomTip = r => `<b>Room ${esc(r.n)}</b> ${esc(r.name)}<div class="m">${r.units.length ? "Units: " + esc(r.units.join(", ")) : "No unit placed here"}</div>${notesTip(r)}<div class="m">${statusText(r.s)}</div>`;
+const roomTip = r => `<b>Room ${esc(r.n)}</b> ${esc(r.name)}${r.poly ? `<div class="m">${Math.round(r.area).toLocaleString()} sq ft · outline ${esc(r.ow)}${r.os === "closed" ? `, ${Math.round(r.on * 100)}% on drawn lines` : ""}</div>` : r.os ? `<div class="m">No outline: its ${esc(r.os === "open" ? "walls do not close" : r.os)}</div>` : ""}<div class="m">${r.units.length ? "Units: " + esc(r.units.join(", ")) : "No unit placed here"}</div>${notesTip(r)}<div class="m">${statusText(r.s)}</div>`;
 function showTip(ev, html) { tip.innerHTML = html; tip.style.display = "block"; moveTip(ev); }
 function moveTip(ev) { tip.style.left = Math.min(ev.clientX + 14, W - 280) + "px"; tip.style.top = Math.min(ev.clientY + 14, H - 130) + "px"; }
 function hideTip() { tip.style.display = "none"; }
@@ -553,6 +599,9 @@ const asks = () => [...floors.values()].flatMap(F => [...F.data.units.filter(u =
 function hud() {
   document.querySelectorAll("#mode button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === mode));
   document.querySelectorAll("#show button").forEach(b => b.setAttribute("aria-pressed", show[b.dataset.s]));
+  for (const F of floors.values()) showWalls(F);
+  const anyWalls = [...floors.values()].some(F => F.data.walls || F.data.rooms.some(r => r.poly));
+  document.querySelector('#show button[data-s="walls"]').style.display = anyWalls ? "" : "none";
   const list = [...floors.values()].sort((a, b) => b.index - a.index);
   document.getElementById("floors").innerHTML = (list.length > 1 ? `<button data-f="" aria-pressed="${!focus}">All floors</button>` : "")
     + list.map(F => `<button data-f="${esc(F.data.id)}" aria-pressed="${focus === F.data.id}">${esc(F.data.name)}</button>`).join("");
@@ -605,7 +654,7 @@ function setData(d) {
     let F = floors.get(f.id);
     if (!F) { F = { group: new THREE.Group(), markers: new THREE.Group() }; F.group.add(F.markers); scene.add(F.group); floors.set(f.id, F); }
     Object.assign(F, { data: f, index: i, depth: S * f.aspect });
-    const key = f.geo.key + "|" + d.theme;
+    const key = f.geo.key + "|" + d.theme + "|" + (f.walls ? f.walls.n : 0) + "|" + f.rooms.filter(r => r.poly).length;
     if (F.key !== key) { drawPlan(F); F.key = key; }
     drawMarkers(F);
   });
