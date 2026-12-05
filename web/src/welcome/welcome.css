@@ -239,3 +239,27 @@
 .wn-build h2 { margin: 6px 0 0; font-size: 22px; line-height: 28px; font-weight: 400; }
 .wn-build h2 em { font-style: normal; color: var(--accent); }
 @media (max-width: 900px) { .wn-build { display: none; } }
+
+/* feedback mode's stage: the green edge on a real view, and the note-taker's panel as the dock shows it */
+.wn-split.wn-fb { grid-template-columns: minmax(0, 1fr) clamp(300px, 34%, 400px); }
+.wn-fbedge { pointer-events: none; z-index: 1; animation: fb-in 600ms var(--ease) both;
+  background:
+    linear-gradient(to bottom, var(--fb-soft), transparent 26px), linear-gradient(to top, var(--fb-soft), transparent 26px),
+    linear-gradient(to right, var(--fb-soft), transparent 26px), linear-gradient(to left, var(--fb-soft), transparent 26px);
+  border: 1px solid var(--fb-line); }
+.wn-doing.fb { display: inline-flex; align-items: center; gap: 6px; border-color: var(--fb-line); }
+.wn-doing.fb svg { color: var(--fb-1); }
+.wn-stack > .wn-fbptr { grid-area: auto; position: absolute; left: 58%; top: 56%; z-index: 2; pointer-events: none; display: flex; align-items: flex-start; gap: 6px; color: var(--text); animation: wn-aim 760ms var(--ease) both; }
+.wn-fbptr svg { fill: var(--surface); display: block; }
+.wn-fbptr.hit { animation: wn-hit 320ms ease-out both; }
+.wn-fbptr.hit::after { content: ""; position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; border: 2px solid var(--fb-1); border-radius: 50%; background: var(--fb-soft); }
+.wn-fbdock .dock-head { flex: none; }
+.wn-fbdock .dock-body { flex: 1; min-height: 0; overflow: hidden; }
+.wn-fbdock .dock-compose { flex: none; }
+.wn-fbdock .fb-note { grid-template-columns: 72px minmax(0, 1fr); gap: 10px; font-size: var(--fs-sm); animation: fb-hello 500ms var(--ease) both; }
+.wn-fbdock .fb-note .fb-shot { width: 72px; height: 48px; }
+.wn-fbdock .turn { animation: fb-hello 400ms var(--ease) both; }
+.wn-fbdock .btn { pointer-events: none; }
+.wn-fbav { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border: 1px solid var(--fb-line); border-radius: 50%; color: var(--fb-1); background: var(--fb-soft); }
+@media (prefers-reduced-motion: reduce) { .wn-fbdock .fb-note, .wn-fbdock .turn, .wn-fbedge { animation: none; } }
+@media (max-width: 900px) { .wn-split.wn-fb { grid-template-columns: 1fr; } }
