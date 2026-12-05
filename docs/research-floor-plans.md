@@ -202,6 +202,35 @@ fewer rooms close (MSU M201: 7 of 13; ITD: 11 of 27).
 4. Grid bubbles for lining floors up when sheets differ; door swings and windows as objects.
 5. Scanned plans, when Astra can be called or a real job needs it.
 
+## 11. More buildings to test on (5 Dec 2026)
+
+Four more buildings are in **Add a building › Try it with an example project**, each marked **Floor plans only · not a
+complete package**: they offer the floor plans step and nothing else. Sources and checksums: `data/raw/SOURCES.md`.
+
+| Example | What it is | Why it is useful |
+|---|---|---|
+| Medical-Dental Clinic (sample model) | buildingSMART's sample IFC models of a real two-storey clinic (CC BY 4.0), printed as three HVAC plans by `scripts/print_clinic_plans.py` | **An exact answer key** (`data/ground_truth/clinic/`): 263 rooms with their outline in metres and in page points, 126 units (2 AHUs, a chiller, 8 fans, 115 VAVs) with the room each is in, 117 feeds. Next step 1 of §10 asked for this |
+| Professional Registration Building (Missouri O2449-01) | Office floor, about 150 rooms, Timberlake Engineering | Large, dense, grey architectural background |
+| Troop F Headquarters (Missouri R2507-01) | Basement, main level and a garage, mechanical and electrical on the same sheets | Two buildings in one set; ME sheet numbers |
+| Troop G Crime Lab (Missouri R2417-01) | One small floor and the roof, McClure Engineering | Another engineer's style, M3.0 sheet numbers |
+
+The clinic is printed from a model, so its sheets are cleaner than a real bid set: it tests geometry and scoring,
+not messy drawings. Its room numbers are the model's own (1C18, 2D05); nothing was changed to suit the reader.
+
+**First read, rules only (5 Dec).**
+
+| Example | Floors | Rooms | Units placed | What it shows |
+|---|---|---|---|---|
+| Clinic | 3 of 3 | 1 of 263 | 120 of 126, class right for all 120 | Room numbers like `1C18` are not taken as room numbers (`ROOM_NO`), so units can't be placed in rooms: 1 of 115 VAVs in the right room |
+| Professional Registration | Level 1 and roof | 185 | 13 | Few tags drawn as text |
+| Troop F HQ | Level 1 only | 64 | 1 | Basement and garage sheet titles are not recognised as floors |
+| Troop G | Level 1 | 4 | 0 | Small sheet with few labels |
+
+Downloaded and kept out of the picker: C2520-01 (risers and mechanical rooms, no floor plans), M2430-01 (only the
+chiller room is planned), R2511-01 (text drawn as outlines), W2401-01 (scanned: kept for the scanned-plan path).
+Not usable: FloorPlanCAD and CubiCasa5K (non-commercial licences), ResPlan (homes, licence unclear), plan-room
+sites that need registration.
+
 ## Sources
 
 - [When Should a Network Emit Geometry, and When Should It Detect It?](https://arxiv.org/abs/2608.25608)
@@ -218,3 +247,5 @@ fewer rooms close (MSU M201: 7 of 13; ITD: 11 of 27).
 - [GPT-6 Astra announcement](https://openai.com/index/gpt-6-astra/),
   [GPT-6 Astra's impact on CAD](https://zerowithdot.com/blog/gpt-6-astra-impact-on-cad/),
   [OpenAI models in Google Cloud's Model Garden (preview)](https://www.digitalapplied.com/blog/openai-models-google-cloud-model-garden-preview)
+- [buildingSMART community sample files](https://github.com/buildingsmart-community/Community-Sample-Test-Files),
+  [Missouri OA bid listing](https://oa.mo.gov/facilities/bid-opportunities/bid-listing-electronic-plans)

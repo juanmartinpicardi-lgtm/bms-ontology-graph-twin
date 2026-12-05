@@ -1,4 +1,4 @@
-"""Example projects for the guided setup: three public bid sets a person can start a new building from.
+"""Example projects for the guided setup: public bid sets and one sample model a person can start a new building from.
 
 A building started from an example offers that project's documents, and only that project's, at every step: a new
 building never mixes documents from two projects (Intake.example). A building started from the person's own documents
@@ -8,6 +8,15 @@ offers no example at all.
                 per step. Steps 4 and 5 are synthetic, written from its answer key.
     msu_mbb     Montana State University, Molecular Bioscience Building renovation (dev set, docs/real-document-sets.md)
     itd_d1_lab  Idaho Transportation Department, District 1 Testing Laboratory (dev set, same doc)
+
+Floor plans only (`plans_only`), to test the floor plan reader on more buildings: they offer the floor plans step and
+nothing else, and say so on screen (they are not complete packages). Sources: data/raw/SOURCES.md.
+
+    mo_o2449    Missouri Professional Registration Building: HVAC and interior renovation, one large floor
+    mo_r2507    Missouri State Highway Patrol Troop F Headquarters and garage: basement, main level, roof, garage
+    mo_r2417    Missouri State Highway Patrol Troop G Crime Lab: one small floor and the roof
+    clinic      Medical-Dental Clinic, printed from buildingSMART's sample IFC models (scripts/print_clinic_plans.py),
+                with an answer key from the model itself (data/ground_truth/clinic)
 
 The held-out set (liberty_boe) is never an example: showing it in the app would expose its documents and results, and
 it would stop counting as held out (CLAUDE.md §5).
@@ -37,7 +46,7 @@ class Doc:
     """One step's example document: a file of the test package, or pages of a project's drawing PDF."""
     name: str                      # the file name the step receives
     what: str                      # what it is, in a few words
-    file: str = ""                 # a test-package file (troop_d)
+    file: str = ""                 # a file of the project's test package, test_packages/<slug>/
     pages: tuple[int, ...] = ()    # 1-based pages of the project's drawing PDF
     stand_in: str = ""             # set when the document is not the real thing the step asks for: why
 
@@ -55,11 +64,15 @@ class Example:
     drawings: str = ""             # the project's drawing PDF in data/raw/<slug>/
     url: str = ""                  # where that PDF is downloaded from when missing
     notes: tuple[str, ...] = field(default=())
+    plans_only: bool = False       # floor plans only, not a complete package: every other step has no document
 
 
 MSU_URL = "https://www.montana.edu/pdc/projects/22-0045%20Plans.pdf"
 ITD_URL = ("https://apps.itd.idaho.gov/Apps/NonHwyConstructionProjects/PDFS/"
            "ITD%20D1%20Laboratory%20Building%20-%20%20Mechanical%20Bid%20Set%2005-14-24.pdf")
+
+MO_BIDS = "https://oa.mo.gov/sites/default/files/bid-opportunities/"
+PLANS_ONLY = "Floor plans only, not a complete package."
 
 EXAMPLES: dict[str, Example] = {e.slug: e for e in [
     Example(
@@ -104,6 +117,41 @@ EXAMPLES: dict[str, Example] = {e.slug: e for e in [
                           stand_in="No controls submittal was published. These are the design points list sheets "
                                    "from the drawings, the closest thing available.")},
         drawings="ITD D1 Laboratory Building - Mechanical Bid Set 05-14-24.pdf", url=ITD_URL),
+    Example(
+        "mo_o2449", "Professional Registration Building", "Jefferson City, MO",
+        "3605 Missouri Boulevard, Jefferson City, MO 65109, USA",
+        "State office building, one large floor", "State of Missouri, Office of Administration",
+        f"{PLANS_ONLY} An occupied office floor with about 150 rooms, new ductwork and VAV boxes, drawn over a grey "
+        "architectural background. Overall plan, roof and two enlarged halves.",
+        {"plans": Doc("O2449_floor_plans_M100-M103.pdf", "Mechanical plans M100 to M103 (overall, roof, northwest, "
+                      "southeast)", pages=(11, 12, 13, 14))},
+        drawings="O2449-01 - Final Plans.pdf", url=MO_BIDS + "_O2449-01%20-%20Final%20Plans.pdf", plans_only=True),
+    Example(
+        "mo_r2507", "Troop F Headquarters", "Jefferson City, MO", "2920 N. Shamrock Rd, Jefferson City, MO 65101, USA",
+        "Police headquarters and garage, basement + main level", "State of Missouri, Office of Administration",
+        f"{PLANS_ONLY} Two buildings in one set: a headquarters with a basement and a main level, and a garage. "
+        "Mechanical and electrical work on the same sheets, ME-style sheet numbers.",
+        {"plans": Doc("R2507_floor_plans_ME100-ME201.pdf", "Mechanical and electrical plans ME100 to ME201 (basement, "
+                      "main level, roof, garage)", pages=(10, 11, 12, 13))},
+        drawings="R2507-01 Final Bid Plans.pdf", url=MO_BIDS + "_R2507-01%20Final%20Bid%20Plans.pdf", plans_only=True),
+    Example(
+        "mo_r2417", "Troop G Crime Lab", "Willow Springs, MO", "1226 W. Business US-60/63, Willow Springs, MO 65793, USA",
+        "Small crime lab, one floor + roof", "State of Missouri, Office of Administration",
+        f"{PLANS_ONLY} A small one-storey building: first floor new work plan and the roof. Another engineer's "
+        "drafting style, with decimal sheet numbers (M3.0).",
+        {"plans": Doc("R2417_floor_plans_M3.0-M3.1.pdf", "Mechanical new work plans M3.0 and M3.1 (first floor, roof)",
+                      pages=(5, 6))},
+        drawings="R2417-01 - Final Plans.pdf", url=MO_BIDS + "_R2417-01%20-%20Final%20Plans.pdf", plans_only=True),
+    Example(
+        "clinic", "Medical-Dental Clinic (sample model)", "Location withheld", "",
+        "Two-storey clinic, about 260 rooms", "buildingSMART International sample model (CC BY 4.0)",
+        f"{PLANS_ONLY} Printed from a real clinic's BIM model, so the answer key is exact: every room's outline and "
+        "the room each of its 126 units is in. Rooms are numbered by wing (1C18, 2D05).",
+        {"plans": Doc("Clinic_floor_plans.pdf", "HVAC plans M-101 to M-103 (first floor, second floor, roof), "
+                      "printed from the model", file="Clinic_floor_plans.pdf")},
+        notes=("Has an answer key: the Review step scores the floor plan reader against it.",
+               "Credit: BSI (2020) Medical-Dental Test Files, buildingSMART International."),
+        plans_only=True),
 ]}
 
 NO_DOC = ("None of the public bid sets has one: a {what} is written by the controls contractor after the bid, and it "
@@ -123,9 +171,18 @@ def doc(slug: str | None, step_id: str) -> Doc | None:
     return ex.docs.get(step_id) if ex else None
 
 
-def missing_note(step_id: str) -> str:
+def missing_note(step_id: str, slug: str | None = None) -> str:
     t = BY_ID[step_id].title
-    return NO_DOC.format(what=t if t[:3].isupper() else t.lower())  # "BMS export" keeps its capitals
+    what = t if t[:3].isupper() else t.lower()  # "BMS export" keeps its capitals
+    if (ex := get(slug)) and ex.plans_only:
+        return (f"{PLANS_ONLY} This example only has the floor plans step: there is no {what} for it here. Skip "
+                "this step, or start from Troop D for a full package.")
+    return NO_DOC.format(what=what)
+
+
+def package(slug: str) -> Path:
+    """The project's own test-package folder (test_packages/<slug>/), for documents kept in git."""
+    return TEST_PACKAGE.parent / slug
 
 
 def _sha256(p: Path) -> str:
@@ -175,7 +232,7 @@ def available(slug: str, step_id: str) -> bool:
     if not ex or not d:
         return False
     if d.file:
-        return (TEST_PACKAGE / d.file).exists()
+        return (package(slug) / d.file).exists()
     return (CACHE / slug / d.name).exists() or (RAW / slug / ex.drawings).exists()
 
 
@@ -186,7 +243,7 @@ def file_for(slug: str, step_id: str) -> Path | None:
     if not ex or not d:
         return None
     if d.file:
-        p = TEST_PACKAGE / d.file
+        p = package(slug) / d.file
         if not p.exists():
             raise ExampleError(f"{p.relative_to(ROOT)} is missing.")
         return p

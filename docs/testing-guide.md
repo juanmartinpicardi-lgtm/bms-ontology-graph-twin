@@ -37,7 +37,7 @@ Then open http://localhost:8521.
 | **Agent dock** | Ask "Does AHU-1 run as designed?" on Troop D. The answer goes step by step, and every claim is a citation you can open as a page crop or a graph link (W11). |
 | **Overview → Architecture** | The app's parts on one screen: six steps in a line, the knowledge model, tribal knowledge and AI layer underneath. |
 | **Agent on the Overview** | Open the round button on any Overview page and ask "Which projects do I have?" or "What is the Documentation tab for?": it answers from the app's foundations and the project list. |
-| **Add a building → Or start from an example project** | Pick MSU or ITD: each step then offers only that project's document (submittal is a stand-in, no BMS export). |
+| **Add a building → Or start from an example project** | Pick MSU or ITD: each step then offers only that project's document (submittal is a stand-in, no BMS export). The four marked "Floor plans only" offer step 1 only; the clinic is scored against its model-made answer key. |
 | **Top bar → Feedback → Enter feedback mode** | A green frame around the screen and a pill in the top bar. Open any page, type "the floor picker is hard to find" in the panel on the right: a note appears with its screen and a kind, and a follow-up question. Alt + click something to pin the next note to it. **Finish** opens the report: change it, then Send. |
 | **Top bar → Feedback → Interview mode** | "Start talking" (microphone) or "I'd rather type". One question at a time, the topic list on the left follows. "End and write it up" gives a report to change before sending. |
 | **Feedback (rail)** | "My feedback": what you sent and where each point stands. As admin, "Inbox": set a point to Planned or Shipped and reply; the tester sees both. |

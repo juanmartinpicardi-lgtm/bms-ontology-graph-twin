@@ -157,7 +157,7 @@ export function SetupBuilding() {
           {(close) => (
             <div style={{ padding: 8 }} className="col">
               <b>{b.name}</b>
-              {b.example && <span className="xs mute">Example project · {b.example.owner}</span>}
+              {b.example && <span className="xs mute">Example project · {b.example.owner}{b.example.plans_only && " · floor plans only, not a complete package"}</span>}
               <button className="pop-item" onClick={() => { close(); nav("/setup"); }}><Building2 size={14} /> Other buildings</button>
               <div className="xs mute" style={{ padding: "4px 2px" }}>Start over keeps the name and the location and removes every document, answer and fact. Remove takes the building out of the setup{b.published ? "; its project stays" : ""}.</div>
               <button className="pop-item" onClick={() => { close(); confirm("Start over? Uploads, facts and answers go.") && reset.mutate(); }}><RotateCcw size={14} /> Start over</button>

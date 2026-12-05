@@ -37,6 +37,7 @@ The example sets are real public bid documents, ready to read.
 2. Under **Try it with an example project**, pick one and press **Start with this one** (or **Continue where you left off** if you started it before):
    - **Troop D Crime Lab** is the worked example. It has a document for every step and an answer key, so the last step scores the reading.
    - **MSU Molecular Bioscience Building** and **ITD District 1 Testing Laboratory** are real bid sets with no controls submittal or BMS export; the submittal step uses the design points list instead.
+   - **Professional Registration Building**, **Troop F Headquarters**, **Troop G Crime Lab** and **Medical-Dental Clinic (sample model)** are **floor plans only, not a complete package**: use them to try the floor plan reader on more buildings. The clinic has an answer key, so the last step scores the floor plans.
 3. **Step 0 · Locate.** The address is filled in and already looked up. Check the map on the right and press **This is the place**.
 4. **Step 1 · Floor plans.** Press **Use this document**. The plan pages are read together; the log shows each stage as it runs, with any model calls, their cost and the time left.
 5. When reading ends, press **See the questions** and answer what it asks under **Needs you**: a click per question, or **Accept all … suggestions** when they all look right. Each answer leaves the list at once, and **Undo** takes it back.

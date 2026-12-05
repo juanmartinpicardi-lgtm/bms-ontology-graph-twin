@@ -13,8 +13,9 @@ viewers on the right (zoom, fit, full screen, pages). A click on a unit, a room 
 document. What the reader is not sure about is asked, in a list or on the building itself. Answers are kept
 (method = human) and survive a re-read.
 
-The readers are rules (src/projectmodel/intake), no LLM. Three example projects can start a building: Troop D (the
-test package in test_packages/troop_d/, one file per step) and two public bid sets (docs/real-document-sets.md).
+The readers are rules (src/projectmodel/intake), no LLM. Example projects can start a building: Troop D (the test
+package in test_packages/troop_d/, one file per step), two public bid sets (docs/real-document-sets.md), and four that
+are floor plans only (intake/examples.py).
 """
 
 import base64
@@ -131,7 +132,7 @@ def start_form(key: str) -> None:
             else:
                 begin(name.strip(), address.strip())
                 st.rerun()
-    st.caption(":material/arrow_downward: No documents at hand? Start from one of the three example projects below.")
+    st.caption(":material/arrow_downward: No documents at hand? Start from one of the example projects below.")
 
 
 def begin(name: str, address: str = "", example: str | None = None) -> None:
@@ -162,24 +163,31 @@ def doc_line(ex, s) -> str:
 
 
 def example_projects() -> None:
-    """Three public bid sets to start from, always shown under the start form. The building started from one gets
-    that project's documents, and only that project's, at every step."""
+    """Example projects to start from, always shown under the start form: complete packages first, then
+    floor-plans-only ones. The building started from one gets that project's documents, and only that project's, at
+    every step."""
     with box("examples", "Or start from an example project", "folder_special"):
-        st.caption("Three public bid sets. A building started from one gets its documents at every step, and "
+        st.caption("Public bid sets and one sample model. A building started from one gets its documents at every "
+                   "step, and "
                    "**that project's documents only**, so one building never mixes two projects. "
                    ":green[:material/check_circle:] the document the step asks for · :orange[:material/change_circle:] "
                    "the closest thing published · :grey[:material/remove_circle_outline:] nothing published.")
-        for col, ex in zip(st.columns(len(examples.EXAMPLES), gap="medium"), examples.EXAMPLES.values()):
-            with col, box(f"ex_{ex.slug}", height="stretch"):
-                st.markdown(f"#### {ex.name}")
-                st.caption(f":material/location_on: {ex.place} · {ex.kind}  \n:material/account_balance: {ex.owner}")
-                st.write(ex.blurb)
-                st.markdown("  \n".join(doc_line(ex, s) for s in STEPS[:-1]))
-                for n in ex.notes:
-                    st.caption(f":material/info: {n}")
-                st.space("stretch")
-                st.button("Start with this project", key=f"ex_go_{ex.slug}", type="primary",
-                          icon=":material/arrow_forward:", on_click=start_example, args=(ex.slug,), width="stretch")
+        exs = list(examples.EXAMPLES.values())
+        for row in range(0, len(exs), 3):  # three to a row
+            for col, ex in zip(st.columns(3, gap="medium"), exs[row:row + 3]):
+                with col, box(f"ex_{ex.slug}", height="stretch"):
+                    st.markdown(f"#### {ex.name}")
+                    if ex.plans_only:
+                        st.badge("Floor plans only · not a complete package", icon=":material/map:", color="orange")
+                    st.caption(f":material/location_on: {ex.place} · {ex.kind}  \n:material/account_balance: {ex.owner}")
+                    st.write(ex.blurb)
+                    st.markdown("  \n".join(doc_line(ex, s) for s in STEPS[:-1]))
+                    for n in ex.notes:
+                        st.caption(f":material/info: {n}")
+                    st.space("stretch")
+                    st.button("Start with this project", key=f"ex_go_{ex.slug}", type="primary",
+                              icon=":material/arrow_forward:", on_click=start_example, args=(ex.slug,),
+                              width="stretch")
 
 
 existing = list_intakes()
@@ -1344,7 +1352,7 @@ def example_file() -> list[tuple[str, bytes]] | None:
     d = ex.docs.get(step_id)
     with box("example", f"Example project · {ex.name}", "folder_special"):
         if d is None:
-            st.caption(f":material/info: {examples.missing_note(step_id)}")
+            st.caption(f":material/info: {examples.missing_note(step_id, ex.slug)}")
             return None
         if d.stand_in:
             st.caption(f":orange[:material/change_circle:] {d.stand_in}")

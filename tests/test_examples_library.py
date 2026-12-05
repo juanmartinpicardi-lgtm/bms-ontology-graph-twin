@@ -9,9 +9,28 @@ from projectmodel.intake import examples, steps
 from projectmodel.intake.state import Intake
 
 
-def test_three_examples_and_never_the_held_out_set():
-    assert set(examples.EXAMPLES) == {"troop_d", "msu_mbb", "itd_d1_lab"}
+def test_the_examples_and_never_the_held_out_set():
+    assert set(examples.EXAMPLES) == {"troop_d", "msu_mbb", "itd_d1_lab", "mo_o2449", "mo_r2507", "mo_r2417", "clinic"}
     assert "liberty_boe" not in examples.EXAMPLES  # held out: never shown in the app (CLAUDE.md §5)
+
+
+def test_floor_plan_only_examples_offer_the_plans_step_and_say_so():
+    only = {s for s, ex in examples.EXAMPLES.items() if ex.plans_only}
+    assert only == {"mo_o2449", "mo_r2507", "mo_r2417", "clinic"}
+    for slug in only:
+        ex = examples.get(slug)
+        assert set(ex.docs) == {"plans"}
+        assert "not a complete package" in ex.blurb
+        assert "not a complete package" in examples.missing_note("schedules", slug)
+        assert ex.drawings or (examples.package(slug) / ex.docs["plans"].file).exists()
+    assert "not a complete package" not in examples.missing_note("bms", "msu_mbb")
+
+
+def test_missouri_sets_are_recorded_in_sources():
+    for slug in ("mo_o2449", "mo_r2507", "mo_r2417"):
+        ex = examples.get(slug)
+        assert len(examples._known_sha(slug, ex.drawings)) == 64
+        assert ex.url.startswith("https://oa.mo.gov/")
 
 
 def test_every_example_document_belongs_to_a_step():
