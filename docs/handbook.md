@@ -122,6 +122,7 @@ Rules come before models. People decide what a model only proposes.
 - **Models.**
   - Claude means Opus 5.5 only, on Vertex AI in our GCP project. Never a personal Anthropic key.
   - Gemini stays for Live voice (`gemini-3.8-live`) and as the second family in votes.
+  - Floor plans, walls and room outlines (4 Dec 2026, `docs/research-floor-plans.md` §9–10): the plans step copies each floor's walls and each room's outline from the PDF's own lines (`intake/floor_model.py`, `floor_geometry.py`), reads the scale, lines the floors up, places a unit in the room its thermostat is inside, and has a model match room numbers drawn outside their room (job `plan_rooms`, Opus). The setup twin draws the walls standing. `GET /api/setup/{slug}/building.ifc` gives the building as IFC4. Dev-set numbers: 83 of 148 room numbers closed by their own walls with rules alone; Troop D all 80 rooms outlined with the model check; units in the right room from the plan alone 28 → 32 of 56. Not built: scanned plans, a model that names drawing styles, door and window objects. The outline key is a draft made by the coding assistant.
   - GPT-6 Astra is a third family for scanned floor plans only (4 Dec 2026), on Vertex's Model Garden. It is in the model list (`astra`) but in no job yet, and the project has no access to the preview yet.
   - No cost limit while calls are billed to GCP, but cost is always logged and shown.
 - **Data rules.**

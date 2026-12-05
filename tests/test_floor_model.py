@@ -198,3 +198,56 @@ def test_the_model_check_answers_by_id_and_cannot_invent_a_room():
     spaces, notes = plan_rooms.settle(plan_rooms.checked(no, items))
     assert spaces == {"104": None} and notes["104"]["ask"]           # rule and model disagree: a person decides
     assert max(n["conf"] for n in (notes["104"], agree["104"])) <= plan_rooms.CAP
+
+
+def test_floors_on_sheets_of_one_size_and_scale_share_one_frame(monkeypatch, tmp_path):
+    from projectmodel.intake import pdfdoc
+
+    monkeypatch.setattr(pdfdoc, "page_size", lambda path, page: (3024.0, 2160.0))
+    monkeypatch.setattr(pdfdoc, "text", lambda path, page: '1/4" = 1\'-0"' if page == 9 else '1/8" = 1\'-0"')
+
+    def floor(fl, page, crop):
+        return {"kind": "floor", "src": {"file": "plans.pdf", "page": page}, "data": {"floor": fl, "name": fl, "crop": crop}}
+
+    facts = [floor("L1", 0, [400, 300, 2000, 1500]), floor("L2", 1, [450, 320, 1900, 1480]),
+             floor("RF", 2, [700, 500, 1500, 1200]), floor("L9", 9, [400, 300, 2000, 1500])]   # L9: another scale
+    said = []
+    assert floor_geometry.register(tmp_path / "plans.pdf", "plans.pdf", facts, said.append) == 3
+    assert facts[0]["data"]["crop"] == facts[1]["data"]["crop"] == facts[2]["data"]["crop"] == [400, 300, 2000, 1500]
+    assert facts[1]["data"]["registration"]["own_crop"] == [450, 320, 1900, 1480]
+    assert facts[1]["data"]["registration"]["method"] == "rule" and "lined up" in said[0]
+    assert "registration" not in facts[3]["data"]                    # a sheet at another scale keeps its own frame
+
+
+# ---------------------------------------------------------------- IFC export
+
+def test_the_building_exports_as_ifc_with_true_areas_and_its_sources():
+    import re
+
+    from projectmodel.intake import ifc
+
+    lw, labels = plan(noise=False)
+    m = floor_model.build_from(lw, labels, '1/8" = 1\'-0"')
+    crop = [40.0, 40.0, 520.0, 520.0]
+    geo = {"scale": m["scale"], "walls": floor_geometry.pack(m["walls"], crop), "groups": m["groups"]}
+    rooms = [{"number": r["number"], "name": f"Room {r['number']}", "floor": "L1", "units": ["VAV-1"], "status": "proposed",
+              "outline": {"polygon": r["polygon"], "status": r["status"], "area_sqft": r["area_sqft"], "method": "rule",
+                          "conf": r["conf"], "on_lines": r["on_lines"], "why": r["why"], "shares_with": []}}
+             for r in m["rooms"]]
+    b = {"floors": [{"id": "L1", "name": "Level 1", "crop": crop, "file": "plans.pdf", "page": 0, "sheet": "M-101",
+                     "geo": geo},
+                    {"id": "RF", "name": "Roof", "crop": crop, "file": "plans.pdf", "page": 1, "sheet": "M-102", "geo": None}],
+         "rooms": rooms}
+    text, counts = ifc.export(b, "Test's building")
+    assert counts == {"storeys": 1, "spaces": 4, "wall_lines": len(m["walls"]), "skipped_floors": ["Roof"]}
+    assert text.startswith("ISO-10303-21;") and "FILE_SCHEMA(('IFC4'))" in text and text.rstrip().endswith("END-ISO-10303-21;")
+    assert "Test''s building" in text and "assumed 10 ft" in text          # quoted, and the assumption is stated
+    assert text.count("IFCSPACE(") == 4 and text.count("IFCEXTRUDEDAREASOLID(") == 4
+    ids = re.findall(r"^#(\d+)=", text, re.M)
+    assert ids == [str(i) for i in range(1, len(ids) + 1)]                 # every line numbered once, in order
+    assert set(re.findall(r"#(\d+)", text)) <= set(ids)                    # and every reference points at a line
+    guids = re.findall(r"\('([0-9A-Za-z_$]{22})'", text)
+    assert len(guids) == len(set(guids)) and all(g[0] in "0123" for g in guids)
+    assert ifc.export(b, "Test's building")[0].split("DATA;")[1] == text.split("DATA;")[1]   # the same ids every time
+    back = ifc.unpack(geo["walls"], crop)
+    assert len(back) == len(m["walls"]) and abs(back[0][0] - m["walls"][0][0]) < 0.05

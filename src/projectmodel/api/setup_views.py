@@ -9,6 +9,8 @@ links back to its fact, and each fact to its page and place).
                                                             the facts read on each page (box, status, label)
     GET /api/setup/{slug}/doc/page.jpg?file=&page=&width=   one page as an image (page from 0)
     GET /api/setup/{slug}/file?file=                        the file itself (a PDF opens in the browser's viewer)
+    GET /api/setup/{slug}/building.ifc                      the floors, rooms and wall lines read from the plans, as
+                                                            an IFC4 file for a BIM tool (intake/ifc.py)
     GET /api/setup/examples/{example}/{step}/doc            an example project's document for a step, before it is
     GET /api/setup/examples/{example}/{step}/page.jpg       added: its pages, to look through before using it
 
@@ -183,6 +185,19 @@ def raw_file(slug: str, file: str, download: bool = False):
     path = _file(_open(slug), file)
     return FileResponse(path, media_type=mimetypes.guess_type(path.name)[0] or "application/octet-stream",
                         filename=path.name, content_disposition_type="attachment" if download else "inline")
+
+
+@router.get("/{slug}/building.ifc")
+def building_ifc(slug: str) -> Response:
+    """The building as read so far, for a BIM tool: an output file (CLAUDE.md §8), generated on request."""
+    from ..intake import ifc
+    it = _open(slug)
+    knowledge.apply(it)
+    text, counts = ifc.export(building(it), it.s.get("name") or slug)
+    if not counts["spaces"] and not counts["wall_lines"]:
+        raise HTTPException(404, "No walls or room outlines have been read from this building's plans yet.")
+    return Response(text, media_type="application/x-step",
+                    headers={"Content-Disposition": f'attachment; filename="{slug}.ifc"', "Cache-Control": "no-store"})
 
 
 def _csv(path: Path, limit: int = 2000) -> dict:

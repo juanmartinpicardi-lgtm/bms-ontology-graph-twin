@@ -32,6 +32,7 @@ STYLES = ROOT / "knowledge_model" / "drawing_styles.yaml"
 MARGIN = 150.0          # points around the room numbers: the outer walls are beyond the outermost number
 OUTLINE_CAP = 0.88      # under AUTO_ACCEPT: a plan alone does not confirm a room
 LEADER_SURE = 0.8       # plan_rooms.AGREE_CONF: the rule and a model name the same room for the number
+SCAN_MAX_LINES = 300    # a plan drawn in CAD has thousands of lines in its crop; a scan has next to none
 NEAR_FT = 2.0           # a thermostat drawn on the wall belongs to the room whose outline is this close
 
 
@@ -61,6 +62,52 @@ def pack(segs, crop) -> str:
             continue
         out.extend(max(0, min(32767, round(v * 32767))) for v in p)
     return base64.b64encode(out.tobytes()).decode()
+
+
+def register(path: Path, file_name: str, facts: list[dict], log) -> int:
+    """Line the floors of one file up, so the storeys stack true in 3D. A drawing set puts every level's plan at the
+    same place on its sheet (the plans share one background drawing), so where the sheets have the same size and
+    the same printed scale and the plans cover much the same area, every floor is given one common frame: the union
+    of their crops. Then a point above another on the sheets is above it in the building. Returns the floors lined
+    up; each says how in `data.registration` (a rule's assumption, shown as such)."""
+    floors = [f for f in facts if f["kind"] == "floor" and f["src"].get("file") == file_name and f["data"].get("crop")]
+    by: dict[tuple, list[dict]] = {}
+    for f in floors:
+        page = f["src"]["page"]
+        w, h = pdfdoc.page_size(path, page)
+        sc = floor_model.scale_of(pdfdoc.text(path, page))
+        by.setdefault((round(w), round(h), sc["pt_per_ft"] if sc else None), []).append(f)
+    n = 0
+    for (_, _, ppf), group in by.items():
+        if len(group) < 2 or ppf is None:
+            continue
+        levels = [f for f in group if f["data"]["floor"] != "RF"] or group
+        # the levels must cover much the same area: a part plan or an enlarged plan is not lined up with the rest
+        ref = max(levels, key=lambda f: _box_area(f["data"]["crop"]))["data"]["crop"]
+        same = [f for f in group if _overlap(f["data"]["crop"], ref) >= (0.2 if f["data"]["floor"] == "RF" else 0.55)]
+        if len(same) < 2:
+            continue
+        crops = [f["data"]["crop"] for f in same if f["data"]["floor"] != "RF"] or [f["data"]["crop"] for f in same]
+        frame = [round(min(c[0] for c in crops), 1), round(min(c[1] for c in crops), 1),
+                 round(max(c[2] for c in crops), 1), round(max(c[3] for c in crops), 1)]
+        for f in same:
+            f["data"]["registration"] = {"method": "rule", "conf": 0.8, "own_crop": f["data"]["crop"],
+                                         "why": "the plans sit at the same place on sheets of the same size and scale"}
+            f["data"]["crop"] = list(frame)
+            n += 1
+        log(f"{plural(len(same), 'floor')} of {file_name} lined up for the 3D stack: same sheet size, same scale, "
+            f"same place on the sheet ({', '.join(f['data']['name'] for f in same)}).")
+    return n
+
+
+def _box_area(c) -> float:
+    return max(0.0, c[2] - c[0]) * max(0.0, c[3] - c[1])
+
+
+def _overlap(a, b) -> float:
+    """How much of the smaller box lies in the other."""
+    inter = _box_area([max(a[0], b[0]), max(a[1], b[1]), min(a[2], b[2]), min(a[3], b[3])])
+    return inter / max(1.0, min(_box_area(a), _box_area(b)))
 
 
 def _dist_to(poly, x: float, y: float) -> float:
@@ -165,6 +212,10 @@ def add(path: Path, file_name: str, facts: list[dict], log, styles: dict[str, st
         return learned  # the plans step as it was: room numbers as points, units by the nearest number
     known = known_styles() | (styles or {})
     router, store = _router(project)
+    try:
+        register(path, file_name, facts, log)
+    except Exception as e:  # noqa: BLE001 - lining up is an addition: without it each floor keeps its own frame
+        log(f"{file_name}: the floors were not lined up ({type(e).__name__}: {e})")
     floors = [f for f in facts if f["kind"] == "floor" and f["src"].get("file") == file_name
               and f["data"].get("crop") and f["data"]["floor"] != "RF"]
     for f in floors:
@@ -174,7 +225,8 @@ def add(path: Path, file_name: str, facts: list[dict], log, styles: dict[str, st
                  and r["data"].get("anchor")]
         if not rooms:
             continue
-        crop = geometry_crop(f["data"]["crop"], pdfdoc.page_size(path, page))
+        own = (f["data"].get("registration") or {}).get("own_crop") or f["data"]["crop"]
+        crop = geometry_crop(own, pdfdoc.page_size(path, page))
         labels = [(r["data"]["number"], r["data"]["anchor"][0], r["data"]["anchor"][1] + 6) for r in rooms]
         sheet = f["src"].get("sheet") or f"page {page + 1}"
         notes, ai = {}, {}
@@ -211,6 +263,15 @@ def add(path: Path, file_name: str, facts: list[dict], log, styles: dict[str, st
         }
         if ai:
             f["data"]["geo"]["ai"] = ai
+        drawn = sum(g["n"] for g in m["groups"])
+        if not m["walls"] and drawn < SCAN_MAX_LINES:
+            # a scanned sheet is a picture: there are no lines to copy. Reading walls off a picture needs the scanned
+            # plan reader (GPT-6 Astra, ai/models.py), which this project cannot call yet; nothing is guessed here
+            f["data"]["geo"]["scan"] = True
+            f["data"]["geo"]["note"] = ("this sheet looks like a scan (a picture, with no drawn lines to copy): its "
+                                        "walls and room outlines were not read")
+            log(f"{f['data']['name']}: {f['data']['geo']['note']}.")
+            continue
         if m["scale"].get("assumed"):
             f["data"]["geo"]["note"] = "no scale is printed on the sheet: 1/4 inch to the foot is assumed"
         by_number = {r["number"]: r for r in m["rooms"]}

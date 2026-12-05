@@ -37,7 +37,8 @@ def _question(f: dict) -> dict:
 
 STOREY_FT = 10.0   # a wall's height in the 3D view when no section gives it: drawn, never stated as a fact
 OUTLINE_WORD = {"closed": "closed by its walls", "bridged": "closed across an opening",
-                "shared": "shares its area with another room number", "open": "walls do not close"}
+                "shared": "shares its area with another room number", "open": "walls do not close",
+                "leader": "its number is drawn outside the room"}
 
 
 def _outline(o: dict | None, norm) -> dict:
