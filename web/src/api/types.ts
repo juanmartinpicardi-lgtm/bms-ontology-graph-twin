@@ -159,6 +159,8 @@ export interface Example {
   owner: string;
   blurb: string;
   notes: string[];
+  /** floor plans only, not a complete package: every other step has no document */
+  plans_only?: boolean;
   docs: Record<string, { name: string; what: string; stand_in: string }>;
 }
 

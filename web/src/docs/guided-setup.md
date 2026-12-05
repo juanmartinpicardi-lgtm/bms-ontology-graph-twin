@@ -9,6 +9,7 @@ Open it from **Projects › Add a building**.
 You have two ways in:
 
 - **An example project.** Under **Try it with an example project**, press **Start with this one**. Each step then offers that project's own document.
+  Examples marked **Floor plans only · not a complete package** (three more Missouri bid sets and a clinic printed from a sample BIM model) have a document for the floor plans step and nothing else: skip the other steps.
 - **Your own building.** Under **Or your own building**, type its name and address and press **Start**.
 
 Buildings you have started and not finished are listed under **In progress**, each with how far it got ("3 of 5 documents read · on the map"). Press **Continue** to pick one up where you left it.

@@ -14,6 +14,9 @@ data/raw/troop_d/*.pdf
 data/raw/msu_mbb/
 data/raw/itd_d1_lab/
 data/raw/liberty_boe/
+# floor-plan-only examples (5 Dec 2026): Missouri bid sets and the buildingSMART clinic models
+data/raw/mo_*/
+data/raw/clinic/
 # guided setup: uploaded documents and answers, per building
 data/intake/
 data/derived/

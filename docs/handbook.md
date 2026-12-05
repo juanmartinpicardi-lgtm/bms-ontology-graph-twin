@@ -166,6 +166,9 @@ The items are in rough order of value. None is started.
      had nothing for that model), and wiring diagrams, which almost no entry has.
 5. **Known gaps** (`testing-guide.md` §4):
    - W6 plans: room outlines, scanned sheets, zones, and schedules with an unknown layout.
+   - W6 plans on the four floor-plan-only examples (5 Dec, `research-floor-plans.md` §11): room numbers like
+     `1C18` are not read as rooms (clinic: 1 of 263), and basement and garage sheet titles are not read as
+     floors (Troop F). The clinic's model-made key (`data/ground_truth/clinic/`) scores both.
    - W8: the rules find no sequence headings on the real dev sets.
    - W7: 2 wrong auto-binds when the BMS drops objects.
    - W9: 153 Troop D points have no graphic anchor.

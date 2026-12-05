@@ -74,7 +74,7 @@ def _step_json(s) -> dict:
 
 def _example_json(ex) -> dict:
     return {"slug": ex.slug, "name": ex.name, "place": ex.place, "address": ex.address, "kind": ex.kind,
-            "owner": ex.owner, "blurb": ex.blurb, "notes": list(ex.notes),
+            "owner": ex.owner, "blurb": ex.blurb, "notes": list(ex.notes), "plans_only": ex.plans_only,
             "docs": {k: {"name": d.name, "what": d.what, "stand_in": d.stand_in} for k, d in ex.docs.items()}}
 
 
@@ -97,7 +97,7 @@ def building(it: Intake) -> dict:
             "log": it.log(s.id), **_counts(facts),
             "example": None if not ex else (
                 {"name": d.name, "what": d.what, "stand_in": d.stand_in,
-                 "ready": examples.available(ex.slug, s.id)} if d else {"missing": examples.missing_note(s.id)})})
+                 "ready": examples.available(ex.slug, s.id)} if d else {"missing": examples.missing_note(s.id, ex.slug)})})
     allf = it.facts()
     published = it.s.get("published")
     return {"slug": it.slug, "name": it.name, "address": it.s.get("address", ""), "location": it.location,
@@ -243,7 +243,7 @@ def use_example(slug: str, step: str, user: User = Depends(current_user)) -> dic
     except examples.ExampleError as e:
         raise HTTPException(502, str(e)) from e
     if path is None:
-        raise HTTPException(404, examples.missing_note(step))
+        raise HTTPException(404, examples.missing_note(step, it.example))
     with _lock(slug):
         it = Intake(slug)
         it.add_file(step, path.name, path.read_bytes())
