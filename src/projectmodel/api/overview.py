@@ -2,7 +2,7 @@
 and served here as standalone documents the React page shows in a frame (like the viewers). Nothing here writes.
 
     GET  /api/overview                               the pages: key, title, kind (story, html, frame) and their sources
-    GET  /api/overview/{key}/page?theme=             one page as a document: idea, why, how, ontology.
+    GET  /api/overview/{key}/page?theme=             one page as a document: flow, idea, why, how, ontology.
                                                      A link inside posts {pm: "event", value: {name: "go", to}}
     GET  /api/overview/tour                          the agent tours: which project they run on, and the use cases
     GET  /api/overview/tour/page?case=&theme=        one tour as a document (agent_tour.html, use_cases.html)
@@ -30,6 +30,7 @@ router = APIRouter(prefix="/api/overview", tags=["overview"])
 
 STORIES = ("why", "how", "ontology")
 PAGES = {  # key -> (title, kind)
+    "flow": ("The workflow", "frame"),
     "idea": ("The idea", "frame"), "why": ("Why it matters", "story"), "how": ("How it works", "story"),
     "ontology": ("Ontology", "story"),
     "tour": ("Agent tour", "frame"),
@@ -111,6 +112,9 @@ def tour_page(request: Request, case: str = "root", theme: str = "dark", s: Stor
 
 @router.get("/{key}/page", response_class=HTMLResponse)
 def page(key: str, request: Request, theme: str = "dark", s: Store = Depends(store)) -> HTMLResponse:
+    if key == "flow":
+        from ..overview.workflow import render as flow
+        return _html(flow(_theme(theme)))
     if key == "idea":
         from ..overview.pitch import render
         return _html(render(_theme(theme)))

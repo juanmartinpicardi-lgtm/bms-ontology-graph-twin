@@ -95,6 +95,7 @@ const router = createBrowserRouter([
       { path: "memory", element: <MemoryPage /> },
       { path: "memory/journal/:eid", element: <MemoryPage /> },
       // F1 part 2: the Overview pages, shared knowledge and the accuracy page (Q1)
+      { path: "flow", element: <OverviewPage which="flow" /> },
       { path: "idea", element: <OverviewPage which="idea" /> },
       { path: "why", element: <OverviewPage which="why" /> },
       { path: "how", element: <OverviewPage which="how" /> },

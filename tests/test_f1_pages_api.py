@@ -70,7 +70,8 @@ def journal(c, **params) -> list[dict]:
 # Overview ------------------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("key,title", [("why", "Buildings can"), ("how", "Exports go in"),
-                                       ("ontology", "Brick at the core"), ("idea", "")])
+                                       ("ontology", "Brick at the core"), ("idea", ""),
+                                       ("flow", "start building the graph on day one")])
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_overview_pages_are_documents_in_both_themes(client, key, title, theme):
     r = client.get(f"/api/overview/{key}/page", params={"theme": theme})
@@ -84,7 +85,7 @@ def test_overview_pages_are_documents_in_both_themes(client, key, title, theme):
 
 def test_overview_page_list_and_unknown_page(client):
     keys = {p["key"] for p in client.get("/api/overview").json()["pages"]}
-    assert keys == {"idea", "why", "how", "ontology", "tour"}
+    assert keys == {"flow", "idea", "why", "how", "ontology", "tour"}
     for gone in ("architecture", "roadmap"):
         assert client.get(f"/api/overview/{gone}/page").status_code == 404
     assert client.get("/api/overview/nope/page").status_code == 404
@@ -324,7 +325,7 @@ def test_accuracy_model_cost_and_floor_note(client, monkeypatch, tmp_path):
 
 # The Streamlit pages still draw the same pages ------------------------------------------------------------------------
 
-@pytest.mark.parametrize("view", ["why", "how", "ontology", "pitch"])
+@pytest.mark.parametrize("view", ["why", "how", "ontology", "pitch", "workflow"])
 def test_streamlit_overview_views_run(view):
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(ROOT / f"src/projectmodel/app/views/{view}.py"), default_timeout=120).run()

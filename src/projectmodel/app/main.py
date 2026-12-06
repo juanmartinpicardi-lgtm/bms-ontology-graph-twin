@@ -64,7 +64,8 @@ from projectmodel.projects import list_projects  # noqa: E402
 st.set_page_config(page_title="Graph Builder", page_icon=":material/hub:", layout="wide")
 
 overview = [
-    st.Page(APP / "views/pitch.py", title="The idea", icon=":material/auto_awesome:", default=True),
+    st.Page(APP / "views/workflow.py", title="The workflow", icon=":material/route:", default=True),
+    st.Page(APP / "views/pitch.py", title="The idea", icon=":material/auto_awesome:", url_path="the-idea"),
     st.Page(APP / "views/why.py", title="Why it matters", icon=":material/bolt:", url_path="why-it-matters"),
     st.Page(APP / "views/how.py", title="How it works", icon=":material/schema:", url_path="how-it-works"),
     st.Page(APP / "views/ontology.py", title="Ontology", icon=":material/category:", url_path="ontology"),

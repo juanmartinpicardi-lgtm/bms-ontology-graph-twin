@@ -80,7 +80,7 @@ def test_writes_wait_for_a_clear_yes():
 # --- live pages -------------------------------------------------------------------------------------------------
 
 ROUTES = [
-    "/projects", "/setup", "/memory", "/accuracy", "/km", "/tribal", "/equipment-library", "/tour", "/idea",
+    "/projects", "/setup", "/memory", "/accuracy", "/km", "/tribal", "/equipment-library", "/tour", "/flow", "/idea",
     "/docs/commands",
     *[f"/p/alpha/names_paths/{p}" for p in (
         "twin", "tree", "graph", "equipment", "plant", "review", "points", "documents", "cost", "outputs",
