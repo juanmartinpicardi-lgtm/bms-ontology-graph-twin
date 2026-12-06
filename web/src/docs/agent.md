@@ -28,6 +28,8 @@ Which projects do I have, and how far along is each one?
 
 The chips above the box show what the agent is told about your screen: the building (by its name), the page, and what you selected (a unit in the twin, a node in the graph, rows in Review). On a building's pages the box says **Ask about** and the building's name. You don't need to name it: "is this complete?" means the thing in the chips.
 
+The agent also reads the page itself: what the page is for, and its words as you see them (title, intro, headings, labels). So "what is this?" with nothing selected is answered about the page on screen, on any page. On a page outside a building (Overview, Feedback, Come build with us) the agent still knows the last building you opened, but it doesn't take that building as what you are looking at.
+
 The agent reads one building at a time: the one on your screen. It never answers about one building with another building's data. When it finds nothing, it says which building it searched.
 
 ## While you set up a building

@@ -741,6 +741,24 @@ function viewerNow(): Record<string, unknown> | undefined {
   return v ? { viewer: v.viewer.replace(/_/g, " ") } : undefined;
 }
 
+/** The page's own words as the person reads them, top to bottom: its title, intro, headings, labels and text, the
+ * dock, menu and top bar left out. Sent with every typed question so the agent can always say what a page is, even
+ * one nobody described for it (agent/foundations.py SCREENS). Cut to `max` characters. */
+export function pageReads(max = 2400): string {
+  const main = document.getElementById("main");
+  if (!main) return "";
+  const lines = (main.innerText || "").split("\n").map((l) => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const out: string[] = [];
+  let n = 0;
+  for (const l of lines) {
+    if (out[out.length - 1] === l) continue;
+    if (n + l.length > max) { out.push("…"); break; }
+    out.push(l);
+    n += l.length + 1;
+  }
+  return out.join("\n");
+}
+
 export type Snapshot = Record<string, unknown>;
 
 /** What the person sees, small enough to send before every voice turn (about 1-3 KB). */
@@ -785,6 +803,8 @@ export function snapshot(screen: { title?: string; project?: string | null; focu
   const v = viewerNow();
   if (v) out.view = v;
   if (pending) out.waiting_for_yes = pending.label;
+  const reads = pageReads(800);
+  if (reads) out.reads = reads;  // the page's own words, so "what is this page" needs no read_screen
   return out;
 }
 

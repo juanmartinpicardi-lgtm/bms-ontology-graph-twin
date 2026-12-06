@@ -23,6 +23,7 @@ KIND_LEVEL = {"project": "project", "review": "review", "setup": "setup", "docum
 KIND_ICON = {"project": "apartment", "floor": "layers", "room": "meeting_room", "location": "meeting_room",
              "zone": "meeting_room", "equipment": "hvac", "point": "sensors", "document": "description",
              "setup": "add_business", "review": "fact_check", "scenario": "science"}
+READS_MAX = 2400  # characters of the page's own words in one packet (about 600 tokens)
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,8 @@ class ScreenState:
     document: Ref | None = None
     setup_step: Ref | None = None
     view: dict = field(default_factory=dict)
+    reads: str = ""                   # the page's own words as the person reads them (headings, intro, fields)
+    project_on_screen: bool = True    # False: a page outside any project; `project` is only the last one opened
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -97,10 +100,22 @@ def level_of(chips: list[Chip]) -> str:
 def context_packet(chips: list[Chip], state: ScreenState, tools: Any = None, summary: dict | None = None) -> dict:
     """The agent's context for one turn: small (ids, labels, short summaries; a few hundred tokens). `tools` is the
     project's GraphTools when there is one, used to add each node's class, trust and links; `summary` the project's
-    sizes. Anything more the agent fetches with tools."""
+    sizes. Anything more the agent fetches with tools.
+
+    The page always comes with what it is for (`page_about`, foundations.SCREENS) and its own words (`page_reads`),
+    so "what is this" is answered about the page on screen. On a page outside any project the last opened project
+    is `last_opened_project`, never `project`: it is background, not what the person is looking at."""
+    from .foundations import page_about
     packet: dict[str, Any] = {"page": state.title or state.page, "level": level_of(chips)}
+    if about := page_about(state.page):
+        packet["page_about"] = about
+    if state.reads:
+        packet["page_reads"] = state.reads[:READS_MAX]
     project = next((c for c in chips if c.kind == "project"), None)
-    if project:
+    if project and not state.project_on_screen:
+        packet["last_opened_project"] = {"id": project.id, "name": project.label, **(summary or {}),
+                                         "note": "not on screen: the person is on a page outside any project"}
+    elif project:
         packet["project"] = {"id": project.id, "name": project.label, **(summary or {})}
     things = []
     for c in chips:
