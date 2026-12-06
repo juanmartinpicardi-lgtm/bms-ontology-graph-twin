@@ -59,14 +59,12 @@ STACK = ["Python 3.11", "SQLite", "rdflib + brickschema (Brick, SHACL)", "Stream
 
 # (area, page, what it is for)
 PAGES = [
-    ("Overview", "The workflow", "Documents, ontology, knowledge graph, agentic use cases as four boxes played in "
+    ("Overview", "Workflow", "Documents, ontology, knowledge graph, agentic use cases as four boxes played in "
                                  "turn: why the graph comes first, and an agent running a functional test from it."),
     ("Overview", "The idea", "The pitch: exports in, a knowledge graph of the building out."),
-    ("Overview", "Why it matters", "The problem it solves for controls contractors and owners."),
-    ("Overview", "How it works", "The pipeline step by step, the two layers, what every fact carries, the words used."),
     ("Overview", "Ontology", "The Brick classes and relations used, and our extension."),
     ("Overview", "Accuracy", "Per AI job: what the machine gets right on its own, the auto-accept band, model and cost."),
-    ("Overview", "Agent tour", "What voice commands can do, with worked examples; recorded agent walks on Alpha: root "
+    ("Overview", "Use cases", "What voice commands can do, with worked examples; recorded agent walks on Alpha: root "
                                "cause, functional test, impact, tribal knowledge."),
     ("Projects", "All projects", "Every building with its counts; open one."),
     ("Projects", "Add a building", "The guided setup: start from your own documents or one of three example "
@@ -131,8 +129,8 @@ PAGES = [
 # The `page` id each React page publishes for the agent (web/src: usePublishScreen) -> its (area, page) in PAGES.
 # tests/test_foundations.py fails when a page publishes an id that is not here, so a new page is never undescribed.
 SCREENS = {
-    "idea": ("Overview", "The idea"), "why": ("Overview", "Why it matters"), "how": ("Overview", "How it works"),
-    "ontology": ("Overview", "Ontology"), "accuracy": ("Overview", "Accuracy"), "tour": ("Overview", "Agent tour"),
+    "flow": ("Overview", "Workflow"), "idea": ("Overview", "The idea"),
+    "ontology": ("Overview", "Ontology"), "accuracy": ("Overview", "Accuracy"), "tour": ("Overview", "Use cases"),
     "projects": ("Projects", "All projects"), "Add_building": ("Projects", "Add a building"),
     "digital-twin": ("Project", "Digital twin"), "location": ("Project", "Location"), "tree": ("Project", "Tree"),
     "Graph_3D": ("Project", "Graph 3D"), "Equipment_3D": ("Project", "Equipment"),

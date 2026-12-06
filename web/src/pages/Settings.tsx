@@ -79,8 +79,8 @@ export function Settings() {
       <Section title="Help">
         <div className="row small" style={{ gap: 16, flexWrap: "wrap" }}>
           <Link to="/docs">User guide</Link>
-          <Link to="/how">How it works</Link>
-          <Link to="/tour">Agent tour</Link>
+          <Link to="/flow">Workflow</Link>
+          <Link to="/tour">Use cases</Link>
           <span className="mute">Press <kbd>⌘K</kbd> to find a page or an action, <kbd>⌘J</kbd> to open the agent.</span>
         </div>
       </Section>

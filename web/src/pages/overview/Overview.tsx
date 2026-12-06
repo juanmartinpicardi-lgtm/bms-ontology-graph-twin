@@ -1,6 +1,6 @@
 // The Overview pages (F1): the same pages as the Streamlit app, built once on the server (projectmodel/overview/,
 // api/overview.py) and shown here in a frame, in the app's theme, like the viewers. A link inside a page posts
-// {name: "go", to} and opens that page here. The workflow, idea, why, how and ontology pages are this
+// {name: "go", to} and opens that page here. The workflow, idea and ontology pages are this
 // one component; the agent tours add their own controls (Tour.tsx).
 import { useNavigate } from "react-router";
 import { OVERVIEW, PROJECT_PAGES, SHARED } from "../../nav";
@@ -38,7 +38,7 @@ export function useGo() {
   };
 }
 
-export function OverviewPage({ which }: { which: "flow" | "idea" | "why" | "how" | "ontology" }) {
+export function OverviewPage({ which }: { which: "flow" | "idea" | "ontology" }) {
   const { theme } = useApp();
   const go = useGo();
   const title = TITLES[which] ?? which;

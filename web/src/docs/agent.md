@@ -187,7 +187,7 @@ How it works:
 - A long call keeps going: if the connection drops or reaches Gemini Live's time limit, the call picks up the same conversation where it left off.
 - Each session is logged like any model call. The transcript, never the audio, goes to your journal once you have agreed to be recorded.
 
-> Try **Overview › Agent tour** for worked examples of voice commands, played on the real viewers.
+> Try **Overview › Use cases** for worked examples of voice commands, played on the real viewers.
 
 ## What it won't do
 

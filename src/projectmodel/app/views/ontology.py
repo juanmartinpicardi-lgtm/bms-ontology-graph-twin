@@ -2,7 +2,7 @@
 each input of the app (floor plans, equipment schedules, sequences, controls submittal and riser, BMS points, tribal
 knowledge) lands in that framework. Ends with what a complete graph still needs.
 
-A scroll-synced story (app/story.py), like How it works. Counts are read from the knowledge model, the tag rules
+A scroll-synced story (app/story.py). Counts are read from the knowledge model, the tag rules
 and the code's own relation lists, so the page follows the model when it changes."""
 
 import sys

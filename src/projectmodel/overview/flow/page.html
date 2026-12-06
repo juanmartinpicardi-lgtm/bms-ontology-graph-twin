@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-theme="__THEME__"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The workflow · Graph Builder</title>
+<title>Workflow · Graph Builder</title>
 <!--__FONTS__-->
 <style>
 /* The app's tokens (web/src/styles/tokens.css, docs/design-language.md): dark first, flat outlined panels, one
@@ -15,21 +15,40 @@
  --text:#303030;--text-2:#505050;--mute:#707070;--faint:#a0a0a0;--accent:#1792e5;--accent-soft:rgba(23,146,229,.08);
  --on-accent:#ffffff;--good:#007000;--good-soft:rgba(0,112,0,.09);--violet:#6f4cb8;--violet-soft:rgba(111,76,184,.09)}
 *{box-sizing:border-box}
-html,body{min-height:100%}
+html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:400 14px/20px Roobert,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1600px;margin:0 auto;padding:18px 24px 24px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .eyebrow{font-size:12px;letter-spacing:var(--caps);text-transform:uppercase;color:var(--faint);font-weight:500}
-.hero{margin:0 0 14px}
-h1{font-size:28px;line-height:36px;font-weight:400;margin:0 0 8px;text-wrap:balance}
-.lead{color:var(--mute);font-size:16px;line-height:24px;margin:0;max-width:980px}
-.lead b{font-weight:500;color:var(--text)}
-.legend{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12px;line-height:17px;color:var(--faint)}
-.legend i{flex:none;width:30px;height:16px;border:1px solid var(--line-strong);border-radius:var(--r)}
 
-/* The four boxes, played one after the other. A click on a box jumps to it. */
-.flow{display:grid;grid-template-columns:1fr 32px 1fr 32px 1.25fr 32px 1fr;align-items:stretch}
-.box{position:relative;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);padding:16px;min-width:0;min-height:600px;display:flex;flex-direction:column;transition:border-color .2s,opacity .3s;cursor:pointer}
+/* The Overview's layout (story_html.LAY, pitch.py): a left column that stays, with the title, the lead and the
+   page's sections as numbered tabs; the content on the right. */
+.page{display:grid;grid-template-columns:clamp(380px,35vw,500px) minmax(0,1fr);gap:36px;align-items:start;padding:0 28px 0 40px}
+.lead-col{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;min-height:0;padding:36px 0 28px}
+h1{font-weight:400;font-size:clamp(30px,2.9vw,42px);line-height:1.06;letter-spacing:-.03em;margin:0;text-wrap:balance}
+.lead{color:var(--mute);font-size:15px;line-height:1.45;margin:16px 0 0;max-width:430px}
+.lead b{font-weight:500;color:var(--text)}
+.side{margin-top:26px;max-width:430px;display:flex;flex-direction:column;gap:12px}
+.side ol{list-style:none;margin:0;padding:0;position:relative;counter-reset:tab}
+.side li{counter-increment:tab}
+.side button{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 12px;font-size:15px;color:var(--mute);border-radius:var(--r);position:relative;z-index:1;transition:color .25s}
+.side button::before{content:counter(tab,decimal-leading-zero);font:400 12px ui-monospace,"SF Mono",Menlo,monospace;color:var(--faint)}
+.side button:hover{color:var(--text)}
+.side button[aria-current="true"]{color:var(--text);font-weight:500}
+.side button[aria-current="true"]::before{color:var(--accent)}
+.side button small{margin-left:auto;font-size:12px;color:var(--faint);font-weight:400}
+.glider{position:absolute;left:0;top:0;width:100%;height:40px;border-radius:var(--r);background:var(--surface-3);transition:transform .45s cubic-bezier(.19,1,.22,1)}
+.meter{height:2px;margin:0 12px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent)}
+.meter i.run{animation:prog var(--dur,6s) linear forwards}
+.legend{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:18px;max-width:430px;font-size:12px;line-height:17px;color:var(--faint)}
+.legend i{flex:none;width:30px;height:16px;border:1px solid var(--line-strong);border-radius:var(--r)}
+.src{font-size:12px;line-height:18px;color:var(--faint);margin-top:10px;max-width:430px}
+
+/* The four boxes, played one after the other. A click on a box, or on its tab, jumps to it. */
+.flow{display:grid;grid-template-columns:1fr 16px 1fr 16px 1.15fr 16px 1.25fr;align-items:stretch;padding:36px 0 28px;min-height:100vh}
+.box{position:relative;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);padding:14px;min-width:0;display:flex;flex-direction:column;transition:border-color .2s,opacity .3s;cursor:pointer}
 .box.on{border-color:var(--accent)}
 .box.wait{opacity:.5}
 .box .bar{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--accent);border-radius:0 0 0 var(--r)}
@@ -39,7 +58,7 @@ h1{font-size:28px;line-height:36px;font-weight:400;margin:0 0 8px;text-wrap:bala
 .tagline{font-size:16px;line-height:22px;color:var(--text);font-weight:500;margin:0 0 4px}
 .sub{color:var(--mute);margin:0 0 14px;font-size:13px;line-height:19px}
 .arr{display:grid;place-items:center;color:var(--line-strong);transition:color .3s}
-.arr svg{width:24px;height:12px;fill:none;stroke:currentColor;stroke-width:1.4}
+.arr svg{width:18px;height:10px;fill:none;stroke:currentColor;stroke-width:1.4}
 .arr.lit{color:var(--accent)}
 .foot{margin-top:auto;padding-top:12px;font-size:12px;line-height:17px;color:var(--faint)}
 
@@ -95,7 +114,7 @@ h1{font-size:28px;line-height:36px;font-weight:400;margin:0 0 8px;text-wrap:bala
 .m.on{opacity:1;transform:none}
 
 /* The graph */
-.gbox{flex:1;position:relative;min-height:380px;margin:0 -8px}
+.gbox{flex:1;position:relative;min-height:300px;margin:0 -8px}
 .gbox canvas{position:absolute;inset:0;width:100%;height:100%}
 .stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}
 .stats b{font-weight:500;color:var(--text)}
@@ -120,15 +139,23 @@ h1{font-size:28px;line-height:36px;font-weight:400;margin:0 0 8px;text-wrap:bala
 .others{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .others span{border:1px solid var(--line-strong);border-radius:var(--r);padding:0 7px;color:var(--mute)}
 
-.src{font-size:12px;line-height:18px;color:var(--faint);margin-top:14px}
-@media(max-width:1100px){.flow{grid-template-columns:1fr}.box{min-height:0}.arr{height:28px;transform:rotate(90deg)}}
+@media(max-width:900px){.page{grid-template-columns:minmax(0,1fr);padding:0 24px}
+ .lead-col{position:static;height:auto;padding-bottom:8px}.legend{margin-top:18px}.flow{grid-template-columns:1fr;padding-top:12px;min-height:0}.box{min-height:420px}
+ .arr{height:28px;transform:rotate(90deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div class="wrap">
+</style></head><body><main class="page">
 
-<div class="hero">
+<div class="lead-col">
  <h1>The highest-leverage thing you can do is start building the graph on day one.</h1>
  <p class="lead">Building documents are made by people, for people. <b>Agents need the building as a graph.</b> Read every document once, write it down with a shared rulebook, keep it current, and make it the one source of truth every agent works from.</p>
+ <nav class="side" aria-label="Steps"><ol><li class="glider" aria-hidden="true"></li>
+  <li><button data-k="0">Documents<small>made by people</small></button></li>
+  <li><button data-k="1">Ontology<small>the rulebook</small></button></li>
+  <li><button data-k="2">Knowledge graph<small>one source of truth</small></button></li>
+  <li><button data-k="3">Agentic use cases<small>agents at work</small></button></li>
+ </ol><div class="meter" aria-hidden="true"><i></i></div></nav>
  <div class="legend"><i class="ai-edge"></i>A model does this step: reading the documents, and the agents’ work. The rulebook and the graph are checked facts.</div>
+ <p class="src">The building, documents, page numbers and readings are examples. Ontology classes follow <a href="https://brickschema.org" target="_blank" rel="noopener">Brick</a>.</p>
 </div>
 
 <div class="flow">
@@ -160,22 +187,30 @@ h1{font-size:28px;line-height:36px;font-weight:400;margin:0 0 8px;text-wrap:bala
   <div class="bar"></div></div>
 </div>
 
-<p class="src">The building, documents, page numbers and readings are examples. Ontology classes follow <a href="https://brickschema.org" target="_blank" rel="noopener">Brick</a>.</p>
-</div>
+</main>
 <script>/*__GRAPH__*/</script>
 <script>/*__STORY__*/</script>
 <script>
 const g = Graph3D(document.getElementById('g'), { labels: 'key' });
 const d = Story.docs(document.getElementById('docs')), o = Story.onto(document.getElementById('onto')), a = Story.agent(document.getElementById('agent'), g);
 const docsBox = document.getElementById('b-docs'), agentBox = document.getElementById('b-agent');
-// the edge turns fast only while its model is working: the reading in phase 1, the agent in phase 4
-const live = (k) => { docsBox.classList.toggle('live', k === 0); agentBox.classList.toggle('live', k === 3); };
+const tabs = [...document.querySelectorAll('.side button')], glider = document.querySelector('.glider'), meter = document.querySelector('.meter i');
+const MS = [6200, 5800, 6000, 12500];
+// one phase is on: its tab is current, the meter runs for its length, and an AI edge turns fast only while its
+// model is working (the reading in phase 1, the agent in phase 4)
+const live = (k) => {
+  docsBox.classList.toggle('live', k === 0); agentBox.classList.toggle('live', k === 3);
+  tabs.forEach((t, j) => j === k ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'));
+  glider.style.transform = `translateY(${tabs[k].parentElement.offsetTop}px)`;
+  meter.classList.remove('run'); void meter.offsetWidth; meter.style.setProperty('--dur', MS[k] + 'ms'); meter.classList.add('run');
+};
 g.hideAll();
-Story.stepper([
-  { box: 0, ms: 6200, run() { live(0); d.play(); o.reset(); g.hideAll(); a.reset(); } },
-  { box: 1, ms: 5800, run() { live(1); d.end(); o.play(); g.hideAll(); a.reset(); } },
-  { box: 2, ms: 6000, run() { live(2); d.end(); o.end(); a.reset(); g.build(4200); } },
-  { box: 3, boxes: [2, 3], ms: 12500, run() { live(3); d.end(); o.end(); g.showAll(); a.play(); } },
+const steps = Story.stepper([
+  { box: 0, ms: MS[0], run() { live(0); d.play(); o.reset(); g.hideAll(); a.reset(); } },
+  { box: 1, ms: MS[1], run() { live(1); d.end(); o.play(); g.hideAll(); a.reset(); } },
+  { box: 2, ms: MS[2], run() { live(2); d.end(); o.end(); a.reset(); g.build(4200); } },
+  { box: 3, boxes: [2, 3], ms: MS[3], run() { live(3); d.end(); o.end(); g.showAll(); a.play(); } },
 ]);
+tabs.forEach((t, k) => t.addEventListener('click', () => steps.show(k)));
 </script>
 </body></html>

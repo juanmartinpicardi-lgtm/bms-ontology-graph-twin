@@ -1,4 +1,4 @@
-// Agent tours. First, Voice commands (VoiceTour.tsx): what you can say to the agent today, played as worked examples
+// Use cases (the agent tours). First, Voice commands (VoiceTour.tsx): what you can say to the agent today, played as worked examples
 // on the real viewers. Then an agent answering a real question by walking Alpha's knowledge graph: the chips switch the
 // use case (root cause, functional test, impact, tribal knowledge); each of those is its own page (agent_tour.html,
 // use_cases.html), served by api/overview.py in the app's theme. The tours always run on Alpha (names + folders).
@@ -24,7 +24,7 @@ export function Tour() {
   const key = sp.get("case") ?? "voice";
   const cases = data ? [VOICE, ...data.cases] : [];
   const c = cases.find((x) => x.key === key) ?? cases[0];
-  usePublishScreen({ page: "tour", title: `Agent tour${c ? ` · ${c.label}` : ""}` });
+  usePublishScreen({ page: "tour", title: `Use cases${c ? ` · ${c.label}` : ""}` });
   if (error) return <Page><ErrorNote error={error} /></Page>;
   if (isLoading || !data || !c) return <Loading what="Reading the tours" />;
   if (!data.mapped)
