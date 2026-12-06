@@ -18,7 +18,7 @@ An example you already started offers **Continue where you left off**. **Start a
 
 ## The steps
 
-The steps run along the top of the page. A tick means the step is done; a dot means it is read and still has questions for you. You can move between steps at any time with the tabs or the **Next** button.
+Once the building has a name, the header row is the building's own, as an opened project's: its name on the left (click it to switch to another building, All projects or Add a building), then the steps where a project has its page groups, then how far the build got and **Missing**. The steps run along that row. A tick means the step is done; a dot means it is read and still has questions for you. You can move between steps at any time with the tabs or the **Next** button.
 
 | Step | Give it | What it builds |
 |---|---|---|

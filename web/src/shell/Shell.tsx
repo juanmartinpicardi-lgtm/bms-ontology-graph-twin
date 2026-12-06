@@ -190,6 +190,9 @@ function Frame() {
   const areaKey = areaOf(loc.pathname);
   const area = AREAS.find((a) => a.key === areaKey)!;
   const inProject = loc.pathname.startsWith("/p/");
+  // a building in the guided setup has its own header row, as an opened project has (SetupBuilding, backlog item 26);
+  // Add a building's start screen, before a building has a name, keeps the Projects header
+  const inSetupBuilding = /^\/setup\/[^/]+/.test(loc.pathname);
   const alone = ["/settings", "/admin", "/feedback", "/join"].includes(loc.pathname);  // pages outside the four areas
 
   useKeys({
@@ -212,17 +215,30 @@ function Frame() {
   }, [project]);
 
   // The header row's height, for the agent's panel: it starts under the row, level with the page's boxes (dock.css).
+  // The row is the area's (here), a project's (ProjectLayout) or a building's in the setup (SetupBuilding, a page that
+  // loads later): the main column is watched, so a row that comes or goes after the frame is measured too.
   const shell = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = shell.current;
-    const bar = root?.querySelector<HTMLElement>(".main .proj-bar");
-    const set = () => root?.style.setProperty("--head-h", `${bar?.offsetHeight ?? 0}px`);
-    set();
-    if (!bar) return;
+    const main = root?.querySelector<HTMLElement>(".main");
+    if (!root || !main) return;
+    let bar: HTMLElement | null = null;
+    const set = () => root.style.setProperty("--head-h", `${bar?.offsetHeight ?? 0}px`);
     const ro = new ResizeObserver(set);
-    ro.observe(bar);
-    return () => ro.disconnect();
-  });
+    const find = () => {
+      const now = main.querySelector<HTMLElement>(".proj-bar");
+      if (now !== bar) {
+        if (bar) ro.unobserve(bar);
+        bar = now;
+        if (bar) ro.observe(bar);
+      }
+      set();
+    };
+    find();
+    const mo = new MutationObserver(find);
+    mo.observe(main, { childList: true });
+    return () => { mo.disconnect(); ro.disconnect(); };
+  }, []);
 
   // an area was picked: the names fold away
   useEffect(() => { clearTimeout(menuTimer.current); setMenuOpen(false); }, [loc.pathname]);
@@ -284,7 +300,7 @@ function Frame() {
           : loc.pathname === "/feedback" ? <PageFrame title="Feedback" sub="What works, what doesn’t, what’s missing: told to the product team" label="Feedback" tabs={null} />
           : loc.pathname === "/join" ? <PageFrame title="Come build with us" sub="We’re still early. Tell the product team how you’d like to help" label="Come build with us" tabs={null} />
           : loc.pathname === "/admin" ? <PageFrame title="Admin" sub="People who can sign in, and the access log" label="Admin" tabs={null} />
-          : !inProject && <AreaHeader area={area} project={project} projectName={card?.name} />}
+          : !inProject && !inSetupBuilding && <AreaHeader area={area} project={project} projectName={card?.name} />}
         {/* a page's code loads when it is opened (main.tsx): the frame stays while it comes */}
         <Suspense fallback={<Loading what="Opening the page" />}><Outlet /></Suspense>
       </main>

@@ -225,7 +225,7 @@ The items are in rough order of value. None is started.
 9. **Review made easier** (`backlog.md` items 24–25, captured 6 Dec, not ranked or specced yet):
    - "Needs your attention" grouped by floor and category, with filters, to shorten the long review cycle;
    - click and drag to move the page in the PDF window, which is not possible today.
-10. **Other building systems in the graph** (`backlog.md` item 26, captured 6 Dec, major, not specced yet). Fire and
+10. **Other building systems in the graph** (`backlog.md` item 27, captured 6 Dec, major, not specced yet). Fire and
     security first; potentially power, energy, water and others later, so the graph represents the whole building.
 
 ## 5. Decisions worth remembering
@@ -263,6 +263,7 @@ The items are in rough order of value. None is started.
 | 6 Dec | The agent reads one building a turn, chosen by the screen: a building in the guided setup wins over any project (the server decides, whatever the dock sends). In a setup it gets read tools only: no graph tools, no edit proposals, since there is no graph yet. What the context packet carries about that building is built by rules from the same facts the tools return, so the answer may cite it without a tool call. |
 | 6 Dec | The agent's context leads with the page on screen. Every question carries what the page is for (`page_about`, from `SCREENS` in `agent/foundations.py`, keyed by the id the page publishes) and the page's own words as the person reads them (`page_reads`, up to 2,400 characters, from `#main`; voice gets 800 in its `[screen]` note). Outside a project the last opened project still gives the agent its tools but comes as `last_opened_project`, marked not on screen, never as `project`. A page that did not publish itself sends only its address and words, never the previous page's title. |
 | 6 Dec | A file attached to the chat is conversation material, not a project document: it is stored with the chat and nothing from it enters the graph. To make it part of a building the person adds it in the setup step or Project › Documents, where it is read and waits in Review. The stored conversation keeps a small placeholder per file; the content is put back for each model call, so the chat row stays small and the call log names the files without their bytes. |
+| 6 Dec | A building in the guided setup has its own header row, the one an opened project has (backlog item 26): its name with the same switcher (`shell/BuildingSwitcher.tsx`, which now also lists the buildings still in the setup), the steps where a project has its groups, then "% built", "Missing" and its settings. Only Add a building's start screen keeps the Projects header. |
 
 ## 6. Lessons learned
 

@@ -8,9 +8,8 @@ import { ChevronDown, Hammer } from "lucide-react";
 import { ApiError, get, pp } from "../../api/client";
 import { NotFound } from "../NotFound";
 import type { Project } from "../../api/types";
-import { AREAS, PROJECT_GROUPS, PROJECT_PAGES, groupOf } from "../../nav";
-import { itemPath } from "../../nav";
-import { useProjects } from "../../shell/Shell";
+import { PROJECT_GROUPS, PROJECT_PAGES, groupOf } from "../../nav";
+import { BuildingSwitcher } from "../../shell/BuildingSwitcher";
 import { Page, SubTabs } from "../../shell/PageLayout";
 import { ErrorNote, Loading, Popover } from "../../ui";
 import { CostButton, useBuildingCost } from "../../costs/Cost";
@@ -35,7 +34,6 @@ export function useProject() {
 export function ProjectLayout() {
   const id = useProjectId();
   const { data: p, error } = useProject();
-  const { data: list } = useProjects();
   const { data: cost } = useBuildingCost(id.split("/")[0]); // D1: what the models cost for this building
   const nav = useNavigate();
   const src = useSource();
@@ -45,37 +43,11 @@ export function ProjectLayout() {
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, [src.ref]); // eslint-disable-line react-hooks/exhaustive-deps
-  const projects = AREAS.find((a) => a.key === "projects")!;
   // One line about the building (what it is, where, how big): the hint of its name and the head of its menu.
   const meta = p && [p.kind, p.location, `${p.numbers.equipment.toLocaleString()} equipment`,
     `${p.numbers.points.toLocaleString()} points`].filter(Boolean).join(" · ");
   // The building's name opens the Projects area: the other buildings, the list of all and the guided setup.
-  const switcher = (
-    <Popover width={320} trigger={(_, toggle) => (
-      <button className="proj-switch" onClick={toggle} title={meta ? `${meta}. Switch building` : "Switch building"}>
-        <span className="ellipsis">{p?.name ?? id.split("/")[0]}</span>
-        <ChevronDown size={14} className="mute" />
-      </button>
-    )}>
-      {(close) => (
-        <>
-          {meta && <div className="xs mute" style={{ padding: "6px 10px 8px" }}>{meta}</div>}
-          {projects.items.map((it) => (
-            <NavLink key={it.key} className="pop-item" to={itemPath("projects", it)} onClick={close}><it.icon size={15} /> {it.title}</NavLink>
-          ))}
-          <div className="pop-sep" />
-          {(list?.projects ?? []).map((x) => (
-            <button key={x.id} className={`pop-item${x.id === id ? " on" : ""}`} onClick={() => { close(); nav(`/p/${x.id}/twin`); }}>
-              <div>
-                {x.name}
-                <small>{x.kind || x.input_label}</small>
-              </div>
-            </button>
-          ))}
-        </>
-      )}
-    </Popover>
-  );
+  const switcher = <BuildingSwitcher name={p?.name ?? id.split("/")[0]} meta={meta} here={{ project: id }} />;
   const aside = (
     <>
       <Scores cards={p?.completeness} />
