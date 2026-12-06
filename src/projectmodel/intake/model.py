@@ -18,6 +18,10 @@ def _outline(room: dict, floors: list[dict]) -> dict | None:
     d = room["data"]
     out = d.get("outline")
     picked = d.get("outline_space")
+    if picked == "__none__":   # a person said a wall is missing: no outline until the walls close
+        return None
+    if picked == "__shared__" and out:   # a person said the area is one open room: the shared outline is theirs
+        return out | {"method": "human", "conf": 1.0, "why": "a person said the numbers share one open area"}
     if not picked or (out or {}).get("space") == picked:
         return out
     for f in floors:
@@ -129,7 +133,8 @@ def building(it: Intake) -> dict:
                              "step": n["step"], "ask": None})
     return {"floors": [{"id": f["data"]["floor"], "name": f["data"]["name"], "crop": f["data"]["crop"],
                         "file": f["src"]["file"], "page": f["src"]["page"], "sheet": f["src"].get("sheet"),
-                        "status": f["status"], "geo": f["data"].get("geo")} for f in floors],
+                        "status": f["status"], "geo": f["data"].get("geo"),
+                        "registration": f["data"].get("registration")} for f in floors],
             "rooms": sorted(room_list, key=lambda r: r["number"]), "equip": equip, "relations": rels,
             "sequences": seqs, "points": points, "served": served,
             "issues": [i for i in live("issue")]}

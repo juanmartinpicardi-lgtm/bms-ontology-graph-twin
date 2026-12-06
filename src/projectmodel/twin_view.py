@@ -7,8 +7,9 @@
 
 Two kinds of project, one page:
 - with floors and rooms in the graph (a building added from its documents): the levels, rooms, room names and the
-  room of every unit are real; where each room sits follows its number on the plan; room sizes, walls and geometry
-  are generated.
+  room of every unit are real. Where a floor carries its plan (walls copied from the drawing's lines, in metres, at
+  the printed scale; floors lined up on their sheets) and its rooms their outlines, the page draws those walls and
+  outlines and stands each unit where it is drawn. A floor without them gets generated rooms in the plan's order.
 - without (Haystack sites like Alpha): floors are inferred from the airside (zones sit on their AHU's floor), and
   rooms, geometry and every value are generated in the browser.
 """
@@ -74,6 +75,7 @@ def twin_payload(store: Store, project: str, site: str) -> dict:
     points: dict[str, list] = {}
     parent: dict[str, str] = {}
     where: dict[str, tuple[str, str]] = {}  # unit -> (rel, location node)
+    drawn: dict[str, list[float]] = {}  # unit -> where the plan draws it, in its floor's metres
     for e in live:
         if e["rel"] == "hasPoint":
             p = nodes[e["dst"]]
@@ -87,6 +89,8 @@ def twin_payload(store: Store, project: str, site: str) -> dict:
         elif e["rel"] in ("serves", "hasLocation") and nodes[e["dst"]]["kind"] == "location":
             if e["src"] not in where or nodes[e["dst"]]["class"] == "Room":  # a room says more than a floor
                 where[e["src"]] = (e["rel"], e["dst"])
+            if at := json.loads(e["attrs"] or "{}").get("at_m"):
+                drawn[e["src"]] = at
     levels, rooms, aspect = spaces(nodes)
 
     equip = []
@@ -100,7 +104,8 @@ def twin_payload(store: Store, project: str, site: str) -> dict:
              "method": n["method"], "conf": round(n["confidence"], 2), "parent": parent.get(i),
              "sys": system_of(kind, n["class"]), "type": kind, "file": Path(n["source_file"]).name,
              "row": n["source_ref"], "points": points.get(i, []),
-             **({"floor_hint": attrs["floor"]} if attrs.get("floor") else {})}
+             **({"floor_hint": attrs["floor"]} if attrs.get("floor") else {}),
+             **({"at": drawn[i]} if i in drawn else {})}
         rel, loc = where.get(i, (None, None))
         if loc and nodes[loc]["class"] == "Room":
             room = json.loads(nodes[loc]["attrs"])
@@ -139,19 +144,31 @@ def spaces(nodes: dict) -> tuple[list[dict], dict[str, list[dict]], float | None
         fid = a.get("level") or n["id"].split(":", 1)[-1]
         roof = fid == "RF" or "roof" in n["label"].lower()
         levels.append({"id": fid, "name": n["label"], "long": n["label"], "kind": "roof" if roof else "zones",
-                       "sheet": a.get("sheet") or n["source_ref"], "aspect": a.get("aspect")})
+                       "sheet": a.get("sheet") or n["source_ref"], "aspect": a.get("aspect"),
+                       **({"plan": _plan(a["plan"])} if a.get("plan") else {})})
     levels.sort(key=lambda lv: (lv["kind"] == "roof", not lv["id"].startswith("B")))  # basements, levels, roof
     rooms: dict[str, list[dict]] = {}
     for n in nodes.values():
         if n["kind"] == "location" and n["class"] == "Room":
             a = json.loads(n["attrs"])
+            o = a.get("outline") or {}
             rooms.setdefault(a.get("floor"), []).append(
                 {"id": n["id"], "num": a.get("number", ""), "name": a.get("name", ""), "label": n["label"],
-                 "xy": a.get("xy"), "status": n["status"], "file": Path(n["source_file"]).name, "ref": n["source_ref"]})
+                 "xy": a.get("xy"), "status": n["status"], "file": Path(n["source_file"]).name, "ref": n["source_ref"],
+                 **({"poly": o["polygon_m"], "area": o.get("area_m2"), "os": o.get("status"), "how": o.get("why", ""),
+                     "om": o.get("method")} if o.get("polygon_m") else {}),
+                 **({"at": a["number_m"]} if a.get("number_m") else {})})
     for rs in rooms.values():
         rs.sort(key=lambda r: natural(r["num"] or r["id"]))
     shapes = [lv["aspect"] for lv in levels if lv["kind"] != "roof" and lv.get("aspect")]
     return levels, rooms, (round(statistics.median(shapes), 4) if shapes else None)
+
+
+def _plan(p: dict) -> dict:
+    """A floor's drawing for the page: its frame and walls in metres, and what the scale and the lining up rest on."""
+    return {"frame": p["frame_m"], "walls": p["walls"], "doors": p.get("doors", []), "scale": p["scale"]["text"],
+            "assumed": p["scale"]["assumed"], "lined": bool(p.get("lined_up")), "file": Path(p["source"]["file"]).name
+            if p.get("source") else "", "ref": (p.get("source") or {}).get("ref", "")}
 
 
 def place(equip: list[dict], levels: list[dict]) -> list[dict]:

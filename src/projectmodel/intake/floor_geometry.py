@@ -25,7 +25,7 @@ from pathlib import Path
 import yaml
 
 from ..wording import plural
-from . import ducts, floor_model, pdfdoc, plan_rooms
+from . import ducts, floor_model, ifc, pdfdoc, plan_rooms
 
 ROOT = Path(__file__).resolve().parents[3]
 STYLES = ROOT / "knowledge_model" / "drawing_styles.yaml"
@@ -62,6 +62,70 @@ def pack(segs, crop) -> str:
             continue
         out.extend(max(0, min(32767, round(v * 32767))) for v in p)
     return base64.b64encode(out.tobytes()).decode()
+
+
+def merge(segs, tol: float) -> list[tuple[float, float, float, float]]:
+    """Wall lines as few segments as they are drawn: CAD draws a wall as many short pieces (between doors, at every
+    hatch). Level or plumb pieces on one line (within `tol`) that touch or overlap become one; slanted pieces are
+    kept as they are. Nothing is moved by more than `tol`."""
+    lines: dict[tuple[str, int], list[list[float]]] = {}
+    out = []
+    for a, b, c, d in segs:
+        if abs(b - d) <= tol and abs(c - a) > tol:
+            lines.setdefault(("h", round((b + d) / 2 / tol)), []).append([min(a, c), max(a, c), (b + d) / 2])
+        elif abs(a - c) <= tol and abs(d - b) > tol:
+            lines.setdefault(("v", round((a + c) / 2 / tol)), []).append([min(b, d), max(b, d), (a + c) / 2])
+        elif math.hypot(c - a, d - b) > tol:
+            out.append((a, b, c, d))
+    for (axis, _), runs in lines.items():
+        runs.sort()
+        cur = runs[0][:]
+        for lo, hi, at in runs[1:] + [[math.inf, math.inf, 0.0]]:
+            if lo <= cur[1] + tol:
+                cur[1] = max(cur[1], hi)
+                continue
+            out.append((cur[0], cur[2], cur[1], cur[2]) if axis == "h" else (cur[2], cur[0], cur[2], cur[1]))
+            cur = [lo, hi, at]
+    return out
+
+
+def in_metres(floor: dict) -> dict | None:
+    """One floor's drawing in the knowledge graph's terms: metres east and south of the floor's frame corner (the
+    top left of its plan area; floors lined up on their sheets share it, so a point above another on two floors is
+    the same x, y), the walls copied from the drawn lines, the printed scale that turns points into metres, and how
+    the floor was lined up. `floor` is a floor of model.building(). None without walls (a scan, a roof plan)."""
+    geo, crop = floor.get("geo") or {}, floor.get("crop")
+    if not geo.get("n_walls") or not crop:
+        return None
+    sc = geo["scale"]
+    ppm = sc["pt_per_ft"] / 0.3048
+    m = lambda x, y: (round((x - crop[0]) / ppm, 2), round((y - crop[1]) / ppm, 2))  # noqa: E731  centimetres
+    walls = [m(a, b) + m(c, d) for a, b, c, d in merge(ifc.unpack(geo["walls"], crop), 0.02 * ppm)]
+    doors = [m(a, b) + m(c, d) for a, b, c, d in merge(ifc.unpack(geo.get("doors", ""), crop), 0.02 * ppm)]
+    if not walls:
+        return None
+    reg = floor.get("registration") or None
+    return {"frame_m": [round((crop[2] - crop[0]) / ppm, 2), round((crop[3] - crop[1]) / ppm, 2)],
+            "origin_pt": [round(crop[0], 1), round(crop[1], 1)], "pt_per_m": round(ppm, 4),
+            "scale": {"text": sc.get("text") or "", "assumed": bool(sc.get("assumed")), "method": sc.get("method", "rule"),
+                      "conf": sc.get("conf")},
+            "lined_up": {"method": reg["method"], "conf": reg["conf"], "why": reg["why"]} if reg else None,
+            "walls": walls, "doors": doors, "layered": bool(geo.get("layered")),
+            "wall_styles": [{"id": g["id"], "style": g.get("style"), "role": g["role"], "method": g.get("method"),
+                             "why": g.get("why", "")} for g in geo.get("groups", []) if g["role"] in floor_model.BARRIER]}
+
+
+def outline_in_metres(outline: dict | None, floor: dict) -> dict | None:
+    """A room's outline for the knowledge graph: its corners in metres in the floor's frame (in_metres), with how it
+    was found: closed by its walls, across an opening, a number drawn outside, shared, or a person's pick."""
+    geo, crop = floor.get("geo") or {}, floor.get("crop")
+    if not outline or len(outline.get("polygon") or []) < 3 or not geo.get("scale") or not crop:
+        return None
+    ppm = geo["scale"]["pt_per_ft"] / 0.3048
+    poly = [[round((x - crop[0]) / ppm, 3), round((y - crop[1]) / ppm, 3)] for x, y in outline["polygon"]]
+    return {"polygon_m": poly, "area_m2": round((outline.get("area_sqft") or 0) * 0.092903, 2),
+            "status": outline["status"], "on_lines": outline.get("on_lines"), "shares_with": outline.get("shares_with") or [],
+            "method": outline.get("method", "rule"), "conf": outline.get("conf"), "why": outline.get("why", "")}
 
 
 def register(path: Path, file_name: str, facts: list[dict], log) -> int:
@@ -170,6 +234,54 @@ def _by_outline(p: dict, number: str, how: str, names: dict[str, str], sheet: st
                      f"{number}'s walls, but it was read as room {was}.", "field": "room", "options": options}
 
 
+def unshare(rooms: list[dict], names: dict[str, str]) -> int:
+    """An area two numbers share, where only one of them has a room name: the other number is an airflow or a note
+    printed in the room (BALANCE TO 180 CFM, (E)E 300), so the area is the named room's. Returns the rooms settled."""
+    n = 0
+    for r in rooms:
+        others = r.get("shares_with") or []
+        if r["status"] != "shared" or not names.get(r["number"]) or not others or any(names.get(o) for o in others):
+            continue
+        r["status"], r["shares_with"] = "closed", []
+        r["why"] = (f"closed by its walls; the other number{'s' if len(others) > 1 else ''} in it "
+                    f"({', '.join(others)}) {'have' if len(others) > 1 else 'has'} no room name")
+        n += 1
+        for o in rooms:
+            if o["number"] in others:
+                o.update(status="open", polygon=[], area_sqft=None, on_lines=0.0, shares_with=[], conf=0.0,
+                         why=f"inside room {r['number']}'s outline, with no room name of its own")
+    return n
+
+
+def open_question(room: dict, o: dict, m: dict, sheet: str) -> dict:
+    """The question for a room number whose walls do not close: which drawn area it is, from the unnumbered areas
+    near it, or none (the room stays a point on the plan and in 3D)."""
+    d = room["data"]
+    area = {s["id"]: s["area_sqft"] for s in m["spaces"]}
+    near = [c for c in m["candidates"].get(d["number"], []) if c[0] in area]
+    q = (f"The walls around room {d['number']} {d.get('name', '')}".rstrip() + f" on {sheet} do not close, so it has "
+         "no outline. " + ("Is it one of these drawn areas?" if near else "Leave it as a point on the plan?"))
+    return {"q": q, "field": "outline_space",
+            "options": [{"value": u, "label": f"{u}, {area[u]:g} sq ft, {ft:g} ft away"} for u, ft in near[:4]]
+                       + [{"value": None, "label": "None of these: keep it as a point" if near else
+                           "Yes, keep it as a point"}]}
+
+
+KEEP_SHARED, NO_OUTLINE = "__shared__", "__none__"   # answers to shared_question (model._outline reads them)
+
+
+def shared_question(room: dict, o: dict, names: dict[str, str], sheet: str) -> dict:
+    """The question for a number whose outline holds another room number too: one open area, or a wall the
+    drawing's lines do not close (then the room keeps no outline until it is drawn)."""
+    d, others = room["data"], o.get("shares_with") or []
+    them = ", ".join(f"{n} {names.get(n, '')}".strip() for n in others)
+    return {"q": f"Room {d['number']} {d.get('name', '')}".rstrip() + f" on {sheet} came out as one area with {them}"
+                 f" ({o.get('area_sqft') or 0:g} sq ft): no wall between them closes. Is it one open area?",
+            "field": "outline_space",
+            "options": [{"value": KEEP_SHARED, "label": "Yes, one open area: keep this outline"},
+                        {"value": NO_OUTLINE, "label": "No, a wall is missing: keep the room as a point"}]}
+
+
 def _router(project: str | None):
     """The model router and call log when the app's AI is on, else (None, None): the rules alone."""
     if not project:
@@ -245,6 +357,8 @@ def add(path: Path, file_name: str, facts: list[dict], log, styles: dict[str, st
         for r in m["rooms"]:
             if r["number"] in notes and r["status"] == "leader":
                 r["conf"] = notes[r["number"]]["conf"]
+        names = {r["data"]["number"]: r["data"].get("name", "") for r in rooms}
+        unshare(m["rooms"], names)
         count = {s: sum(r["status"] == s for r in m["rooms"])
                  for s in ("closed", "bridged", "shared", "leader", "open")}
         named = [g for g in m["groups"] if g["role"] in floor_model.BARRIER | {"door"}]
@@ -275,11 +389,14 @@ def add(path: Path, file_name: str, facts: list[dict], log, styles: dict[str, st
         if m["scale"].get("assumed"):
             f["data"]["geo"]["note"] = "no scale is printed on the sheet: 1/4 inch to the foot is assumed"
         by_number = {r["number"]: r for r in m["rooms"]}
-        names = {r["data"]["number"]: r["data"].get("name", "") for r in rooms}
         for r in rooms:
             o = by_number.get(r["data"]["number"])
             if not o:
                 continue
+            if o["status"] == "open" and not r.get("ask"):
+                r["ask"] = open_question(r, o, m, sheet)
+            elif o["status"] == "shared" and not r.get("ask"):
+                r["ask"] = shared_question(r, o, names, sheet)
             r["data"]["outline"] = {"polygon": o["polygon"], "area_sqft": o["area_sqft"], "status": o["status"],
                                     "on_lines": o["on_lines"], "bridge_ft": o["bridge_ft"],
                                     "shares_with": o["shares_with"], "conf": o["conf"], "why": o["why"],
