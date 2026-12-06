@@ -833,3 +833,76 @@
     animation: none;
   }
 }
+
+/* Files attached to a message: chips above the composer, and on the sent message. For the conversation only. */
+.dock-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dock-files.sent {
+  justify-content: flex-end;
+}
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+  font-size: var(--fs-xs);
+  padding: 3px 4px 3px 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.fchip > .ellipsis {
+  max-width: 190px;
+  color: var(--text);
+}
+.fchip small {
+  color: var(--faint);
+  white-space: nowrap;
+}
+.fchip > button {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  color: var(--text-2);
+}
+.fchip > button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+.fchip.bad {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+button.fchip {
+  cursor: pointer;
+  padding-right: 7px;
+  font-family: inherit;
+}
+button.fchip:hover {
+  border-color: var(--accent);
+}
+.dock.dropping {
+  outline: 1px dashed var(--accent);
+  outline-offset: -3px;
+}
+.dock-drop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  color: var(--accent);
+  pointer-events: none;
+}

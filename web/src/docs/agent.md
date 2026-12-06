@@ -28,6 +28,51 @@ Which projects do I have, and how far along is each one?
 
 The chips above the box show what the agent is told about your screen: the building (by its name), the page, and what you selected (a unit in the twin, a node in the graph, rows in Review). On a building's pages the box says **Ask about** and the building's name. You don't need to name it: "is this complete?" means the thing in the chips.
 
+The agent reads one building at a time: the one on your screen. It never answers about one building with another building's data. When it finds nothing, it says which building it searched.
+
+## While you set up a building
+
+In **Projects › Add a building**, the agent reads that building's setup, even before it is a project. It knows what the building is, which steps are read, what each step found, and what waits for you.
+
+```text
+Where does this setup stand?
+What is this EF-6?
+Which questions should I answer first?
+```
+
+- **The selected item is "this".** Click a unit in **Built so far**, or an outline in the document, and ask "what is this device". You can also type the tag any way: `ef6`, `EF-6` and `EF 6` are the same unit.
+- **It says where each thing was read**: the file, the sheet and the page. Click a citation to select that item in the setup.
+- **It says what is only proposed.** A unit seen on a floor plan is *likely* until a schedule or your answer confirms it.
+- **It says what is not known yet.** With only the floor plans read, a unit has a tag, a type and a place. Its make, model, capacity and connections come with the schedules, so the agent tells you which step would add them and does not guess.
+
+Edit proposals and the graph's commands need a project: they start once you finish the setup.
+
+## Attach files
+
+Attach files to a message to ask about them: a drawing sheet, a scan, a photo of a nameplate, a point list, a note.
+
+1. Click the paperclip in the box, drop files on the agent panel, or paste them.
+2. Each file shows as a chip while it uploads. Click the cross to take it off.
+3. Type your question and send. The files show on your message.
+
+```text
+Which exhaust fans are on this roof plan?
+Does this photo match the schedule on page 2?
+Which rows in this list have no room?
+```
+
+| File | How it is read |
+|---|---|
+| PDF, scans included | The pages themselves: drawings, tables, notes and text. The first 40 pages of a long file; the agent reads the text of later pages when you ask about them. |
+| Images (PNG, JPG, WebP, GIF, BMP, TIFF) | The image itself. Very large images are made smaller first. |
+| Tables (CSV, TSV, XLSX) | Each sheet's size and header, and its first 200 rows. The agent reads further rows, or searches them, when the question needs it. |
+| Text (TXT, Markdown, JSON, Word, PowerPoint, email) | The text. |
+
+- **The answer cites the file and the page**, or the row of a table. Click the citation to open the file there.
+- **Files stay with the conversation.** A later question in the same conversation still sees them. Deleting the conversation deletes its files.
+- **Files are for the conversation only.** They are not added to the building's documents or its graph. To make a file part of the building, add it in the matching setup step or in **Project › Documents**; what is read from it there waits in Review.
+- **Limits.** 20 MB a file and 8 files a message. CAD and BIM files (DWG, RVT, IFC) and Niagara stations can't be read: attach a PDF print instead. A file that is too big or of another type is refused with the reason.
+
 ## Trust words
 
 After each cited fact the agent says how far to trust it:
@@ -145,5 +190,6 @@ How it works:
 ## What it won't do
 
 - Change the graph on its own. A change it suggests waits for a person.
+- Answer about one building from another building's data, or add an attached file to a project.
 - Write back to a source tool (a Niagara station) unless you ask, see the change and confirm it.
 - Answer from live BMS values: the app has none yet, so "is it running as designed right now?" is always "unknown".

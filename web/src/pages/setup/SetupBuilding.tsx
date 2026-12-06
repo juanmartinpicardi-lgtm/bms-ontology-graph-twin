@@ -60,9 +60,18 @@ export function SetupBuilding() {
   const current = step ?? (b ? (!b.location ? "locate" : b.steps.find((s) => !s.done)?.id ?? "review") : "locate");
   useEffect(() => setView(null), [current]); // a new step: the side shows what that step builds (F11)
   const stepTitle = current === "locate" ? "Where it is" : current === "knowledge" ? "What people know" : current === "review" ? "Review and finish" : b?.steps.find((s) => s.id === current)?.title ?? current;
-  usePublishScreen({ page: "Add_building", title: b ? `Add a building · ${b.name}` : "Add a building", setup_step: { kind: "setup_step", id: current, label: stepTitle } });
   const { data: all } = useQuery({ queryKey: ["facts", slug, "all", b?.updated], enabled: !!b, queryFn: () => get<{ facts: Fact[] }>(`${base}/facts`) });
   const selFact = useMemo(() => all?.facts.find((f) => f.id === sel) ?? null, [all, sel]);
+  // What the agent is told: this building (so it reads this setup, not the project opened before), the step, the
+  // selected item ("this device") and the document it was read on, else the step's own document.
+  const stepFile = b?.steps.find((s) => s.id === current)?.files[0]?.name;
+  usePublishScreen({
+    page: "Add_building", title: b ? `Add a building · ${b.name}` : "Add a building", building: b ? slug : null,
+    setup_step: { kind: "setup_step", id: current, label: stepTitle },
+    selection: selFact ? [{ kind: selFact.kind, id: selFact.id, label: (selFact.data?.tag as string | undefined) ?? (selFact.data?.unit as string | undefined) ?? selFact.label }] : [],
+    document: selFact?.src?.file ? { kind: "document", id: selFact.src.file, label: where(selFact) || selFact.src.file } : stepFile ? { kind: "document", id: stepFile, label: stepFile } : null,
+    view: { built_so_far: view ?? "follows the step" },
+  });
 
   const reset = useMutation({
     mutationFn: () => send<Building>("POST", `${base}/reset`),

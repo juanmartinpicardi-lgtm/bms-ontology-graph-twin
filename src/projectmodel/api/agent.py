@@ -4,7 +4,12 @@
     GET    /api/agent/chats              earlier conversations, newest first
     GET    /api/agent/chats/{id}         one conversation (what the dock shows)
     DELETE /api/agent/chats/{id}
-    POST   /api/agent/ask                {question, chat_id?, project?, screen, model?, route?} -> server-sent events
+    POST   /api/agent/ask                {question, chat_id?, project?, screen, model?, route?, files?} -> server-sent
+                                         events. `files`: ids of files attached to this message
+    POST   /api/agent/files              attach files to a conversation (multipart: files, chat_id?) -> {chat_id,
+                                         files: [{id, name, kind, size, pages…}], refused: [{name, error}]}
+    GET    /api/agent/files/{chat}/{id}  one attached file, to look at it again
+    DELETE /api/agent/files/{chat}/{id}  take an attachment off before sending
     GET    /api/agent/commands           the slash commands for the / list: name, description, usage (help first)
     POST   /api/agent/command            {command, args?, chat_id?, screen, model?, route?, via?} -> the same events:
                                          one slash command run on the selection or its argument (agent/commands.py)
@@ -22,9 +27,13 @@ The events, as Agent.run emits them (the AG-UI pattern of spec-agent §7):
     command     {name, version, target, choices, ask}   a slash command: what it runs on, or the question it asks
     done        {turn}                         the finished turn, as stored in the conversation
 
-`screen` is what the person is looking at: {page, title, project, project_label, focus: {kind, id, label},
+`screen` is what the person is looking at: {page, title, project, building, focus: {kind, id, label},
 selection: [...], floor, scenario, setup_step, document, view}. The agent gets a small context packet built from it by
 rules (agent/context.py). Every model call is logged with its cost (ai/calls.py).
+
+Scope follows the screen. `screen.building` is the slug of a building in the guided setup: the agent then reads that
+building's setup (agent/setup_tools.py) and no project, even when one was open before. Otherwise `screen.project`
+is the opened project, as before.
 """
 from __future__ import annotations
 
@@ -34,9 +43,11 @@ import time
 import uuid
 from functools import lru_cache
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from ..agent import attachments
 from ..agent.actions import SCREEN_NAMES
 from ..agent.chat import Agent, Event, model_label, pick_model
 from ..agent.context import Ref, ScreenState, chips_for, context_packet
@@ -63,6 +74,11 @@ STEP_WORDS = {"find_nodes": ("Searching the graph", "Searched the graph"), "desc
               "show_graphic": ("Opening the graphic of", "Opened the graphic of"),
               "diagnose": ("Checking the design of", "Checked the design of"),
               "skill_view": ("Reading the skill", "Read the skill"),
+              "setup_overview": ("Reading the building's setup", "Read the building's setup"),
+              "setup_find": ("Searching what the setup read", "Searched what the setup read"),
+              "setup_item": ("Reading", "Read"),
+              "setup_questions": ("Reading the questions in Review", "Read the questions in Review"),
+              "read_attachment": ("Reading the attached file", "Read the attached file"),
               "navigate": ("Opening", "Opened"), "show_floor": ("Showing the floor", "Showed the floor"),
               "select": ("Selecting", "Selected"), "highlight": ("Highlighting", "Highlighted"),
               "focus": ("Focusing on", "Focused on"), "set_view": ("Changing the view", "Changed the view"),
@@ -108,10 +124,14 @@ def step_text(name: str, args: dict, tools, done: bool = False) -> str:
     if node := args.get("node_id"):
         n = tools.tree.by_id.get(str(node)) if tools is not None else None
         return f"{verb} {n.label if n else node}"
+    if name == "setup_item" and args.get("id"):
+        return f"{verb} {str(args['id']).split(':', 1)[-1]}"
+    if name == "read_attachment":
+        return verb
     if what := (args.get("query") or args.get("cls") or args.get("name") or args.get("page") or args.get("floor")
                 or args.get("target") or args.get("what") or args.get("equipment") or args.get("point")
                 or args.get("file")):
-        return f"{verb} for “{what}”" if name == "find_nodes" else f"{verb} {what}"
+        return f"{verb} for “{what}”" if name in ("find_nodes", "setup_find") else f"{verb} {what}"
     return verb
 
 
@@ -137,8 +157,15 @@ def cite_label(tools, cite: str) -> str | None:
     return r.get("label") or None
 
 
-def cite_labels(tools, cited: list[str]) -> dict[str, str]:
-    return {c: lab for c in dict.fromkeys(cited or []) if (lab := cite_label(tools, c))}
+def cite_labels(tools, cited: list[str], chat_id: str | None = None) -> dict[str, str]:
+    """Each citation's words for its chip. `tools`: the project's GraphTools or the setup's SetupTools; an attached
+    file's citation ([[file:id#p3]]) reads "M-103.pdf, page 3"."""
+    out = {}
+    for c in dict.fromkeys(cited or []):
+        lab = attachments.cite_label(chat_id, c) if c.startswith("file:") and chat_id else cite_label(tools, c)
+        if lab:
+            out[c] = lab
+    return out
 
 
 @lru_cache(maxsize=2)
@@ -192,7 +219,67 @@ def chat(chat_id: str, s: Store = Depends(store)) -> dict:
 @router.delete("/chats/{chat_id}")
 def delete_chat(chat_id: str, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
     s.delete_chat(chat_id)
+    attachments.remove(chat_id)  # its attached files go with it
     return {"removed": chat_id}
+
+
+# attached files (agent/attachments.py) -----------------------------------------------------------------------------
+
+CHAT_ID = re.compile(r"[0-9a-zA-Z_-]{4,64}")
+
+
+@router.post("/files")
+async def attach(files: list[UploadFile] = File(...), chat_id: str = Form(""),
+                 user: User = Depends(current_user)) -> dict:
+    """Attach files to a conversation (a new one when `chat_id` is empty). Each file is checked (type, size), kept
+    with the chat and described; a file that cannot be taken is in `refused` with the reason. Nothing is added to a
+    project. When every file is refused the answer is the first one's error (413 too big, 415 not a readable type)."""
+    chat_id = chat_id.strip() or uuid.uuid4().hex[:12]
+    if not CHAT_ID.fullmatch(chat_id):
+        raise HTTPException(422, "Not a conversation id.")
+    if len(files) > attachments.MAX_FILES:
+        raise HTTPException(422, f"Attach at most {attachments.MAX_FILES} files to one message.")
+    taken, refused = [], []
+    for f in files:
+        name = f.filename or "file"
+        try:
+            attachments.check(name, f.size if f.size is not None else 1)  # by its name and size, before reading it
+            taken.append(attachments.accept(chat_id, name, await f.read()))
+        except attachments.AttachmentError as e:
+            refused.append({"name": name, "error": str(e), "status": e.status})
+    if refused and not taken:
+        raise HTTPException(refused[0]["status"], " ".join(r["error"] for r in refused))
+    return {"chat_id": chat_id, "files": taken, "refused": refused,
+            "limits": {"max_mb": attachments.MAX_BYTES // 1024 // 1024, "max_files": attachments.MAX_FILES,
+                       "types": attachments.SUPPORTED}}
+
+
+MEDIA = {"pdf": "application/pdf", "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg",
+         "webp": "image/webp", "gif": "image/gif", "csv": "text/csv"}
+
+
+@router.get("/files/{chat_id}/{file_id}")
+def attached_file(chat_id: str, file_id: str, user: User = Depends(current_user)) -> Response:
+    meta = attachments.get_meta(chat_id, file_id)
+    data = attachments.data_of(chat_id, meta) if meta else None
+    if data is None:
+        raise HTTPException(404, "No such attached file")
+    ext = meta["name"].rsplit(".", 1)[-1].lower()
+    media = MEDIA.get(ext, "text/plain; charset=utf-8" if meta["kind"] in ("text", "table") and ext not in (
+        "html", "htm", "xml", "docx", "pptx", "xlsx", "odt") else "application/octet-stream")
+    inline = media != "application/octet-stream"
+    return Response(data, media_type=media, headers={
+        "Content-Disposition": f"{'inline' if inline else 'attachment'}; filename=\"{meta['name']}\"",
+        "X-Content-Type-Options": "nosniff",
+        **({} if meta["kind"] in ("pdf", "image") else {"Content-Security-Policy": "sandbox"})})
+
+
+@router.delete("/files/{chat_id}/{file_id}")
+def detach(chat_id: str, file_id: str, user: User = Depends(current_user)) -> dict:
+    if attachments.get_meta(chat_id, file_id) is None:
+        raise HTTPException(404, "No such attached file")
+    attachments.remove(chat_id, file_id)
+    return {"removed": file_id}
 
 
 class RefIn(BaseModel):
@@ -208,6 +295,7 @@ class Screen(BaseModel):
     page: str = ""
     title: str = ""
     project: str | None = None
+    building: str | None = None   # a building in the guided setup (its slug): the agent reads its setup, no project
     focus: RefIn | None = None
     selection: list[RefIn] = Field(default_factory=list)
     floor: RefIn | None = None
@@ -224,6 +312,7 @@ class Ask(BaseModel):
     model: str | None = None   # a key of PICKS; auto or None lets the job decide
     route: str = "auto"        # auto | quick | thorough
     via: str = "text"          # text | voice (ask_expert from a voice session: proposals say they came by voice)
+    files: list[str] = Field(default_factory=list)  # ids of files attached to this message (POST /api/agent/files)
 
 
 def screen_state(sc: Screen, projects: list[str]) -> ScreenState:
@@ -237,9 +326,19 @@ def screen_state(sc: Screen, projects: list[str]) -> ScreenState:
                        setup_step=sc.setup_step.ref() if sc.setup_step else None, view=sc.view)
 
 
-def make_agent(s: Store, tools, project: str | None, user: User, r) -> Agent:
+def make_agent(s: Store, tools, project: str | None, user: User, r, setup=None) -> Agent:
     return Agent(r, tools=tools, knowledge=_knowledge(int(time.time() // 60)), project=project,
-                 person=user.email, store=s, app_context=_app_context(s), commands=_command_index(s))
+                 person=user.email, store=s, app_context=_app_context(s), commands=_command_index(s), setup=setup)
+
+
+def setup_tools(slug: str | None):
+    """The setup tools of the building on screen (agent/setup_tools.py), or None when the slug names none."""
+    if not slug or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,80}", slug):
+        return None
+    from ..agent.setup_tools import SetupTools
+    from ..intake.state import Intake
+    it = Intake(slug)
+    return SetupTools(it) if it.s else None
 
 
 def _command_index(s: Store) -> list[dict]:
@@ -259,6 +358,11 @@ class Turn:
     def __init__(self, request: Request, screen: Screen, chat_id: str | None, emit):
         self.s = Store(request.app.state.db)
         self.state = screen_state(screen, list_projects(self.s))
+        # Scope follows the screen: inside a building's guided setup the agent reads that setup, never the project
+        # that was open before (the dock used to fall back to the last opened one, and answered from it).
+        self.setup = setup_tools(screen.building)
+        if self.setup is not None:
+            self.state.project, self.state.project_label = None, ""
         self.project = self.state.project
         self.tools = None
         if self.project:
@@ -273,6 +377,10 @@ class Turn:
             summary = {"points": n.get("point", 0), "equipment": n.get("equipment", 0),
                        "kind": site_of(self.project).kind}
         self.packet = context_packet(self.chips, self.state, self.tools, summary)
+        if self.setup is not None:
+            self.packet.pop("looking_at", None)
+        elif self.project:
+            self.packet["scope"] = {"kind": "project", "building": project_label(self.project)}
         self.chat_id = chat_id or uuid.uuid4().hex[:12]
         prior = self.s.chat(self.chat_id) or {"log": [], "api": []}
         self.log, self.api = prior["log"], prior["api"]
@@ -295,9 +403,28 @@ class Turn:
     def steps(self, steps: list[dict]) -> list[dict]:
         return [dict(st, text=step_text(st["name"], st["input"], self.tools, done=True)) for st in steps]
 
+    def scope_packet(self, question: str) -> dict:
+        """The turn's context: in a setup, the building, its steps, the selected item and the items the question
+        names (setup_tools.screen_packet), with what the page said it shows."""
+        if self.setup is None:
+            return self.packet
+        picked = [r.id for r in (self.state.focus, *self.state.selection) if r is not None]
+        on_screen = {k: v for k, v in (("page", self.packet.get("page")),
+                                       ("step", self.state.setup_step.label if self.state.setup_step else None),
+                                       ("document", self.state.document.label if self.state.document else None),
+                                       ("floor", self.state.floor.label if self.state.floor else None),
+                                       ("view", self.state.view or None)) if v}
+        return {**self.setup.screen_packet(picked, question), "on_screen": on_screen}
+
+    @property
+    def checker(self):
+        """What names a cited id: the project's graph tools, or the setup's facts."""
+        return self.tools if self.tools is not None else self.setup
+
     def save(self, user: User) -> None:
         first = next((t["text"] for t in self.log if t["role"] == "user" and t.get("text")), "Conversation")
-        self.s.save_chat(self.chat_id, first[:90], self.log, self.api, self.project or "", user.email)
+        where = self.project or (f"setup:{self.setup.slug}" if self.setup is not None else "")
+        self.s.save_chat(self.chat_id, first[:90], self.log, self.api, where, user.email)
 
 
 @router.post("/ask")
@@ -312,14 +439,20 @@ def ask(a: Ask, request: Request, user: User = Depends(current_user)):
     def work(emit):
         t0 = time.perf_counter()
         tn = Turn(request, a.screen, a.chat_id, emit)
-        s, project, tools, chips, packet, chat_id = tn.s, tn.project, tn.tools, tn.chips, tn.packet, tn.chat_id
+        s, project, tools, chips, chat_id = tn.s, tn.project, tn.tools, tn.chips, tn.chat_id
+        packet = tn.scope_packet(question)
         log, api = tn.log, tn.api
-        user_turn = {"role": "user", "text": question, "context": [c.label for c in chips], "at": time.time()}
+        files = [m for i in dict.fromkeys(a.files) if (m := attachments.get_meta(chat_id, i))] if a.chat_id else []
+        context = ([tn.setup.name] if tn.setup is not None else []) + [c.label for c in chips]
+        user_turn = {"role": "user", "text": question, "context": context, "at": time.time(),
+                     **({"files": [{k: m[k] for k in ("id", "name", "kind", "size", "pages", "rows") if k in m}
+                                   for m in files]} if files else {})}
         log.append(user_turn)
         on = tn.on
 
         model = None if a.model in (None, "", "auto") or a.model not in PICKS else a.model
-        agent = make_agent(s, tools, project, user, agent_router)
+        agent = make_agent(s, tools, project, user, agent_router, setup=tn.setup)
+        agent.chat_id = chat_id
         if (ready_s := time.perf_counter() - t0) > SLOW_READY_S:
             # Before the model is called nothing should take time (main._warm loads it all at start). When it
             # does, the person waits in silence: say so in the server's log, where it can be found.
@@ -328,10 +461,14 @@ def ask(a: Ask, request: Request, user: User = Depends(current_user)):
         if not agent.router.ready:
             res_turn = {"role": "assistant", "text": "", "error": agent.router.why_not_ready(), "steps": []}
         else:
-            res = agent.run(api, question, packet, emit=on, model=model, effort=ROUTE_EFFORT.get(a.route))
+            res = agent.run(api, question, packet, emit=on, model=model, effort=ROUTE_EFFORT.get(a.route),
+                            files=files)
             res_turn = {"role": "assistant", "text": res.text, "model": res.model, "model_label": label_of(res.model),
                         "cost": res.cost_usd, "seconds": res.seconds, "error": res.error, "cited": res.cited,
-                        "cite_labels": cite_labels(tools, res.cited),
+                        "cite_labels": cite_labels(tn.checker, res.cited, chat_id),
+                        "scope": ({"kind": "setup", "building": tn.setup.slug, "name": tn.setup.name}
+                                  if tn.setup is not None else {"kind": "project", "project": project} if project
+                                  else None),
                         "bad_cites": res.bad_cites, "note": res.note, "via": a.via,
                         "actions": [st["input"] | {"tool": st["name"]} for st in res.steps
                                     if st["name"] in SCREEN_NAMES],
@@ -386,10 +523,12 @@ def command(a: CommandIn, request: Request, user: User = Depends(current_user)):
         typed = f"/{name or 'help'}{(' ' + a.args.strip()) if a.args.strip() else ''}"
         tn.log.append({"role": "user", "text": typed, "command": name or "help", "via": a.via,
                        "context": [c.label for c in tn.chips], "at": time.time()})
-        agent = make_agent(tn.s, tn.tools, tn.project, user, agent_router)
+        agent = make_agent(tn.s, tn.tools, tn.project, user, agent_router, setup=tn.setup)
+        agent.chat_id = tn.chat_id
         agent.source, agent.source_ref = ("voice" if a.via == "voice" else "agent"), tn.chat_id
+        packet = tn.scope_packet(f"{name} {a.args}")
         ctx = cm.CommandContext(store=tn.s, project=tn.project, tools=tn.tools, agent=agent, screen=tn.state,
-                                packet=tn.packet, person=user.email, via=a.via, chat_id=tn.chat_id,
+                                packet=packet, person=user.email, via=a.via, chat_id=tn.chat_id,
                                 skills=_knowledge(int(time.time() // 60)))
         model = None if a.model in (None, "", "auto") or a.model not in PICKS else a.model
         res = cm.run_command(name, a.args, ctx, emit=tn.on, history=tn.api, model=model,
@@ -401,7 +540,7 @@ def command(a: CommandIn, request: Request, user: User = Depends(current_user)):
         turn = {"role": "assistant", "text": res.text, "model": res.model,
                 "model_label": label_of(res.model) if res.model else "Rules", "cost": res.cost_usd,
                 "seconds": res.seconds, "error": res.error, "cited": res.cited, "bad_cites": res.bad_cites,
-                "cite_labels": cite_labels(tn.tools, res.cited),
+                "cite_labels": cite_labels(tn.checker, res.cited, tn.chat_id),
                 "note": res.note, "via": a.via, "steps": tn.steps(res.steps),
                 "command": {"name": res.command, "version": res.version, "target": res.target.get("label", ""),
                             "via": res.target.get("via", ""), "outcome": res.outcome, "link": res.link},
