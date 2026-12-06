@@ -12,9 +12,14 @@ import { LiveSession, type LiveState } from "../dock/live";
 import { snapshot } from "../dock/screen";
 import { FileRow, KindBadge, PickFiles, ScreenCard } from "./parts";
 import { useFeedback, type FbNote } from "./state";
+import { CHIME_MS } from "./sound";
 
 type Line = { t: "hello" } | { t: "agent" | "user"; text: string; voice?: boolean } | { t: "note"; id: string };
 const HELLO = "Navigate the app and let’s just talk. I’ll capture the context automatically, ask a few clarifying questions and write a feedback report for you, so we make the most of your time.";
+// What the agent is asked to say aloud as the call opens (the same words as the card, said to a person).
+const WELCOME = "[start] The person has just turned feedback mode on. Welcome them aloud now, warmly, in these words or very close to them, with their first name after “Hey”: "
+  + "“Hey, welcome to feedback mode. Navigate the app and let’s just talk. I’ll capture the context, ask a few clarifying questions and write the feedback report for you. Go ahead whenever you’re ready.” "
+  + "Say only that, then wait for them to speak.";
 const VOICE_WORDS: Record<LiveState, string> = { connecting: "connecting", listening: "listening", thinking: "noting", speaking: "speaking", closed: "ended", error: "stopped" };
 
 function NoteCard({ note, n }: { note: FbNote; n: number }) {
@@ -50,6 +55,7 @@ export function FeedbackDock() {
   const [now, setNow] = useState({ heard: "", said: "" });
   const live = useRef<LiveSession | null>(null);
   const said = useRef(false);  // this voice turn's words are already in the list (a note was kept mid-turn)
+  const greeting = useRef(false); // the agent is saying the welcome: its words are the hello card's, so no second line
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const docRef = useRef(fb.doc);
@@ -97,8 +103,9 @@ export function FeedbackDock() {
     setNow({ heard: "", said: "" });
     fb.setLevel(0);
   };
-  const startVoice = async () => {
+  const startVoice = async (welcome = false) => {
     if (live.current) return;
+    const t0 = performance.now();
     const s = new LiveSession("call", null, () => ({ feedback_mode: true, ...fb.capture() }), {
       state: (st, why) => {
         if (live.current !== s) return;
@@ -107,11 +114,13 @@ export function FeedbackDock() {
         if (st === "closed" || st === "error") { live.current = null; fb.setLevel(0); }
       },
       heard: (t) => { setNow((n) => ({ ...n, heard: t })); fb.setLevel(1); },
-      said: (t) => setNow((n) => ({ ...n, said: t })),
+      said: (t) => { if (!greeting.current) setNow((n) => ({ ...n, said: t })); },
       turn: (t) => {
         const l: Line[] = [];
+        const hi = greeting.current && !t.heard && !t.tools.length;
+        greeting.current = false;
         if (t.heard && !said.current) l.push({ t: "user", text: t.heard, voice: true });
-        if (t.said) l.push({ t: "agent", text: t.said });
+        if (t.said && !hi) l.push({ t: "agent", text: t.said });
         said.current = false;
         put(...l);
         setNow({ heard: "", said: "" });
@@ -143,6 +152,12 @@ export function FeedbackDock() {
     setAwaiting(null);
     try {
       await s.start();
+      if (welcome) { // after the chime, never over it
+        await new Promise((r) => setTimeout(r, Math.max(0, CHIME_MS - (performance.now() - t0))));
+        if (live.current !== s) return;
+        greeting.current = true;
+        s.cue(WELCOME);
+      }
     } catch (e) {
       live.current = null;
       setVoice(null);
@@ -150,6 +165,12 @@ export function FeedbackDock() {
       toast(`Voice isn’t available right now (${(e as Error).message}). Type your notes instead.`);
     }
   };
+  // the mode was just turned on: the call starts by itself and the agent says the welcome
+  useEffect(() => {
+    if (!fb.hello) return;
+    const t = setTimeout(() => { fb.helloDone(); void startVoice(true); }, 0); // once, also when React mounts twice in dev
+    return () => clearTimeout(t);
+  }, [fb.hello]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const items = fb.doc?.items ?? [];
   const byId = new Map(items.map((i, k) => [i.id, { note: i, n: k + 1 }]));
@@ -176,7 +197,7 @@ export function FeedbackDock() {
 
       <div className="dock-body" ref={scroller}>
         {lines.map((l, i) => l.t === "note" ? (byId.has(l.id) ? <NoteCard key={l.id} {...byId.get(l.id)!} /> : null)
-          : l.t === "hello" ? <div key={i} className="fb-hello"><b>Hey, we’re in feedback mode.</b><span>{HELLO}</span></div>
+          : l.t === "hello" ? <div key={i} className="fb-hello"><b>Hey, welcome to feedback mode.</b><span>{HELLO}</span></div>
           : l.t === "user" ? <div key={i} className="turn user"><div className="bubble">{l.voice && <Mic size={12} style={{ marginRight: 5, verticalAlign: -1 }} />}{l.text}</div></div>
           : <div key={i} className="turn agent"><div className="md">{l.text}</div></div>)}
         {now.heard && !said.current && <div className="turn user"><div className="bubble"><Mic size={12} style={{ marginRight: 5, verticalAlign: -1 }} />{now.heard}</div></div>}

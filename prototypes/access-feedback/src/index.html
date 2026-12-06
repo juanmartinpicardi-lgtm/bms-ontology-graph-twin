@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-up and feedback · six prototypes</title>
+<link rel="stylesheet" href="core.css">
+<style>
+body { overflow: auto; }
+main { max-width: 1040px; margin: 0 auto; padding: 56px 24px 80px; }
+h1 { font-size: 28px; line-height: 34px; }
+h2 { font-size: 20px; line-height: 26px; margin: 40px 0 4px; }
+main p { color: var(--mute); margin: 8px 0 20px; max-width: 720px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+a.card { display: flex; flex-direction: column; gap: 8px; padding: 18px; }
+a.card small { font: 400 12px var(--mono); color: var(--accent); }
+a.card b { font-weight: 500; font-size: 16px; color: var(--text); }
+a.card span { color: var(--mute); }
+a.card em { font-style: normal; color: var(--text-2); margin-top: auto; padding-top: 8px; }
+</style></head>
+<body><main>
+  <div class="caps">Graph Builder · prototypes</div>
+  <h1>Signing up to test, and giving feedback</h1>
+  <p>Three takes on each. Everything is scripted in the page: no server, no microphone (the microphone button plays a sample sentence; typing is real), and files you drop stay in your browser. Add <span class="mono">?theme=light</span> for light. The small bar at the bottom switches prototype, theme and side.</p>
+
+  <h2>Round 2 · the picked directions</h2>
+  <p>After the first review: sign-up B with three fields, a graph behind it and a call to builders; feedback from one green button in the top bar, with a Feedback page per person and an inbox for the admin.</p>
+  <div class="grid">
+    <a class="card" href="signup.html"><small>Sign-up</small><b>Come build with us</b><span>Email, name, one free field. A knowledge graph moves behind the story. The admin keeps the inbox, and can approve from the bell.</span><em>Use “Person asking” and “Admin” in the bottom bar.</em></a>
+    <a class="card" href="feedback.html"><small>Feedback</small><b>One button, one page, one inbox</b><span>The Feedback button opens feedback mode or interview mode. The Feedback page holds your history. The admin gets an inbox to answer and set where each point stands.</span><em>Use “Tester” and “Admin” in the bottom bar.</em></a>
+  </div>
+
+  <h2>Round 1 · Sign up for testing</h2>
+  <p>A person asks; the admin is told in the app, sees who asked on the Admin page, and approves. Approving is today’s Invite: the admin gets a set-password link to send by hand. Use “Person asking” and “Admin” in the bottom bar to see both sides.</p>
+  <div class="grid">
+    <a class="card" href="signup-a.html"><small>A</small><b>On the sign-in card</b><span>A second tab on the card you have. The admin gets a bell and a Requests tab with Approve and Decline.</span><em>The smallest change. Nearest to today.</em></a>
+    <a class="card" href="signup-b.html"><small>B</small><b>The invitation</b><span>A page that says what testing means and asks three short things. The admin gets an inbox: one request at a time, keys to go fast, a question back to the person.</span><em>Best when many people will ask.</em></a>
+    <a class="card" href="signup-c.html"><small>C</small><b>The agent asks</b><span>A short conversation, typed or spoken, fills a card the person can correct. The admin answers from the bell or the People table, with no new page.</span><em>Best first impression of the product.</em></a>
+  </div>
+
+  <h2>Round 1 · Give feedback</h2>
+  <p>Each has the three ways in: a voice interview that ends in a report you edit, feedback mode across the app (the agent panel on the right takes the notes and keeps each screen), and files of any kind. They differ in where feedback starts, how the screen shows you’re in the mode, and how the report is laid out.</p>
+  <div class="grid">
+    <a class="card" href="feedback-a.html"><small>A</small><b>Three doors</b><span>A Feedback page with the three ways side by side. The interview takes the screen. Feedback mode wraps the screen in a soft green glow.</span><em>The clearest to discover.</em></a>
+    <a class="card" href="feedback-b.html"><small>B</small><b>Always there</b><span>A Feedback button in the top bar of every page. Everything happens in the agent panel, with the report as a second tab. Click anything to pin a note to it. One thin green line travels the frame.</span><em>The least to build and to learn.</em></a>
+    <a class="card" href="feedback-c.html"><small>C</small><b>Session and storyboard</b><span>A session with a start and an end. Green waves run around the screen and rise when you speak; a strip keeps each screen. Two closing questions, then a storyboard to edit.</span><em>The richest report.</em></a>
+  </div>
+</main>
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") === "light" ? "light" : "dark";</script>
+</body></html>

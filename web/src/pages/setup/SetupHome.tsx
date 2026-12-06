@@ -45,9 +45,11 @@ export function SetupHome() {
         {data.examples.map((ex) => (
           <div key={ex.slug} className="card pcard" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
             <div className="row"><Building2 size={18} className="mute" /><b className="grow">{ex.name}</b></div>
+            {ex.plans_only && <div><span className="badge warn" title="This example only has documents for the floor plans step">Floor plans only · not a complete package</span></div>}
             <div className="small mute row" style={{ gap: 4 }}><MapPin size={13} /> {ex.place} · {ex.kind}</div>
             <div className="small">{ex.blurb}</div>
-            <div className="xs mute">{Object.keys(ex.docs).length} documents ready · {ex.owner}</div>
+            <div className="xs mute">{ex.plans_only ? "Floor plans" : `${Object.keys(ex.docs).length} documents`} ready · {ex.owner}</div>
+            {ex.notes.map((n) => <div key={n} className="xs mute">{n}</div>)}
             <span className="grow" />
             {(() => {
               // started before: continue it (the list is newest first); a new copy only when asked (ux-review F4)

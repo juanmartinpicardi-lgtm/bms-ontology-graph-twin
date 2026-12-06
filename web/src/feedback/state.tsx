@@ -52,6 +52,9 @@ type Ctx = {
   /** feedback mode */
   on: boolean; doc: FbDoc | null; since: number;
   enter: () => Promise<void>;
+  /** the mode was just turned on by the person (not brought back by a reload): the dock starts the call and the agent
+   *  welcomes them aloud, once */
+  hello: boolean; helloDone: () => void;
   finish: () => void;                    // leave the mode and open the report
   leave: () => void;                     // leave the mode; the notes stay as a draft in My feedback
   addNote: (text: string, o?: { via?: "text" | "voice"; kind?: string; why?: string }) => Promise<{ note: FbNote; n: number }>;
@@ -90,6 +93,8 @@ export function Feedback({ children }: { children: ReactNode }) {
   const [doc, setDoc] = useState<FbDoc | null>(null);
   const [on, setOn] = useState(false);
   const [since, setSince] = useState(0);
+  const [hello, setHello] = useState(false);
+  const helloDone = useCallback(() => setHello(false), []);
   const [pin, setPin] = useState<Pin | null>(null);
   const [level, setLevel] = useState(0);
   const [interview, setInterview] = useState(false);
@@ -129,7 +134,7 @@ export function Feedback({ children }: { children: ReactNode }) {
     return () => document.body.classList.remove("fb-on");
   }, [on]);
 
-  const stop = () => { setOn(false); setPin(null); setLevel(0); try { sessionStorage.removeItem(KEY); } catch { /* */ } };
+  const stop = () => { setOn(false); setHello(false); setPin(null); setLevel(0); try { sessionStorage.removeItem(KEY); } catch { /* */ } };
   const enter = useCallback(async () => {
     if (on) { setDockOpen(true); return; }
     setInterview(false);
@@ -137,6 +142,7 @@ export function Feedback({ children }: { children: ReactNode }) {
       const d = await send<FbDoc>("POST", "/api/feedback", { how: "mode" });
       setDoc(d); setOn(true); setSince(Date.now()); setDockOpen(true);
       feedbackSound();
+      setHello(true);
       try { sessionStorage.setItem(KEY, d.id); } catch { /* */ }
     } catch (e) {
       toast(`Feedback mode could not start: ${(e as Error).message}`);
@@ -227,9 +233,9 @@ export function Feedback({ children }: { children: ReactNode }) {
   }, [again, toast]);
 
   const value = useMemo<Ctx>(() => ({
-    on, doc, since, enter, finish, leave, addNote, setWhy, setKind, dropNote, addFiles, pin, setPin, level, setLevel,
+    on, doc, since, enter, hello, helloDone, finish, leave, addNote, setWhy, setKind, dropNote, addFiles, pin, setPin, level, setLevel,
     interview, startInterview: () => { if (docRef.current) leave(); setInterview(true); }, endInterview: () => setInterview(false),
     report, openReport, closeReport: () => { setReport(null); void again(); }, sendFiles, capture,
-  }), [on, doc, since, enter, finish, leave, addNote, setWhy, setKind, dropNote, addFiles, pin, level, interview, report, openReport, sendFiles, capture, again]);
+  }), [on, doc, since, enter, hello, helloDone, finish, leave, addNote, setWhy, setKind, dropNote, addFiles, pin, level, interview, report, openReport, sendFiles, capture, again]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }

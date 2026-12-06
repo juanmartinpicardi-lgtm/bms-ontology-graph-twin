@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-up A · On the sign-in card</title>
+<link rel="stylesheet" href="core.css">
+<style>
+/* A · On the sign-in card. The smallest change: the card you have gets a second tab, the admin page gets a
+   Requests tab and the top bar gets a bell. Approving is today's Invite, started by the person instead of the admin. */
+.auth-card .seg { border-bottom: 1px solid var(--line); margin: 0 -28px; padding: 0 28px; }
+.pane { display: grid; gap: 16px; }
+.pane p { color: var(--mute); }
+.nrow { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: var(--r); width: 100%; text-align: left; }
+.nrow:hover { background: var(--surface-3); }
+</style></head>
+<body>
+<main class="auth-screen" id="tester">
+  <div class="card auth-card">
+    <div class="auth-brand" id="brand"></div>
+    <div class="seg" role="tablist"><button role="tab" data-p="in" class="on">Sign in</button><button role="tab" data-p="ask">Ask for access</button></div>
+    <form class="pane" data-pane="in">
+      <h1>Sign in</h1>
+      <label class="field">Email<input class="input" type="email" placeholder="name@honeywell.com"></label>
+      <label class="field">Password<input class="input" type="password"></label>
+      <button class="btn primary" style="justify-content:center" type="button" id="signin">Sign in</button>
+      <div class="auth-foot"><span class="xs mute">Forgot your password? Ask the admin for a new link.</span><span class="xs mute">No account? <a href="#" data-p="ask">Ask for access.</a></span></div>
+    </form>
+    <form class="pane" data-pane="ask" hidden novalidate>
+      <h1>Ask for access</h1>
+      <p>Graph Builder is in early testing with Honeywell colleagues. Say who you are and the admin sends you a link.</p>
+      <label class="field">Work email<input class="input" id="email" type="email" placeholder="name@honeywell.com"><small id="email-err" hidden style="color:var(--bad)">Use your @honeywell.com or @buildings.honeywell.com address.</small></label>
+      <label class="field">Your name<input class="input" id="name" placeholder="Last, First"></label>
+      <label class="field">What do you do?<select class="input" id="job"><option>Controls engineer</option><option>Commissioning</option><option>Project manager</option><option>Service technician</option><option>Sales or estimating</option><option>Something else</option></select></label>
+      <label class="field">What would you like to try? <small>Optional. It helps the admin say yes.</small><textarea class="input" id="note" rows="2" placeholder="A project you have in mind, a part of the app…"></textarea></label>
+      <button class="btn primary" style="justify-content:center">Ask for access</button>
+      <div class="auth-foot"><span class="xs mute">The app sends no email. The admin sends your link directly, usually within a working day.</span></div>
+    </form>
+    <div class="pane" data-pane="status" hidden>
+      <h1 id="st-title">Request sent</h1>
+      <div id="st-steps"></div>
+      <div class="note" id="st-note"></div>
+      <div class="row"><button class="btn ghost sm" id="change">Change my request</button><button class="btn ghost sm" id="withdraw">Withdraw it</button></div>
+    </div>
+  </div>
+</main>
+<script src="core.js"></script>
+<script>
+const btns = [{ label: "Person asking" }, { label: "Admin" }];
+P.boot("signup", "a", btns);
+const { $, I, esc, toast, REQUESTS, PEOPLE } = P, q = (s) => document.querySelector(s);
+q("#brand").innerHTML = `${I.mark}<span class="wm">Graph <i>Builder</i></span>`;
+let mine = null, unseen = 0, tab = 1, lastLink = null;
+
+/* ── the person asking ── */
+const pane = (p) => { document.querySelectorAll("[data-pane]").forEach((n) => (n.hidden = n.dataset.pane !== p)); document.querySelectorAll(".seg [data-p]").forEach((b) => b.classList.toggle("on", b.dataset.p === (p === "status" ? "ask" : p))); };
+q("#tester").addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) { e.preventDefault(); pane(b.dataset.p === "ask" && mine ? "status" : b.dataset.p); } });
+q("#signin").onclick = () => toast("Prototype: signing in is unchanged.");
+function showStatus() {
+  q("#st-title").textContent = mine.status === "approved" ? "You’re approved" : mine.status === "declined" ? "Request closed" : "Request sent";
+  q("#st-steps").innerHTML = P.statusSteps(mine);
+  q("#st-note").textContent = mine.status === "approved" ? "Look out for a message from the admin with your link. It opens the Set your password page." : "This page remembers your request on this browser. Come back to see where it stands.";
+  q("#change").hidden = q("#withdraw").hidden = mine.status !== "waiting";
+}
+q('[data-pane="ask"]').onsubmit = (e) => {
+  e.preventDefault();
+  const email = q("#email").value, bad = !P.okEmail(email);
+  q("#email").classList.toggle("bad", bad); q("#email-err").hidden = !bad; if (bad) return q("#email").focus();
+  if (mine) REQUESTS.splice(REQUESTS.indexOf(mine), 1);
+  mine = { id: 142, name: q("#name").value || email.split("@")[0], email: email.trim().toLowerCase(), job: q("#job").value, team: "", want: [], time: "", note: q("#note").value, at: "just now", status: "waiting" };
+  REQUESTS.unshift(mine); unseen = 1; showStatus(); pane("status");
+  btns[1].el.textContent = "Admin · 1 new";
+};
+q("#change").onclick = () => pane("ask");
+q("#withdraw").onclick = () => { REQUESTS.splice(REQUESTS.indexOf(mine), 1); mine = null; pane("ask"); toast("Your request is withdrawn."); draw(); };
+
+/* ── the admin ── */
+const sh = P.shell({ feedback: false });
+const waiting = () => REQUESTS.filter((r) => r.status === "waiting");
+const bell = P.bell(sh, (pop, close) => {
+  const w = waiting();
+  pop.innerHTML = `<div class="row" style="padding:6px 8px"><span class="panel-title grow">Notifications</span><span class="xs faint">${w.length ? `${w.length} waiting` : ""}</span></div>` + (w.length ? w.map((r) => `<button class="nrow" data-id="${r.id}"><span class="avatar">${P.initials(r.name)}</span><span class="grow"><span>${esc(r.name)} asked for access</span><div class="xs mute">${esc(r.job)} · ${r.at}</div></span>${I.right}</button>`).join("") : '<div class="pop-item mute">Nothing new.</div>');
+  pop.onclick = (e) => { if (e.target.closest(".nrow")) { tab = 1; draw(); close(); } };
+});
+function draw() {
+  const w = waiting(); bell.set(w.length); sh.active("admin");
+  const wrap = sh.area("Admin", [`People <span class="count">${PEOPLE.length}</span>`, `Requests ${w.length ? `<span class="count">${w.length}</span>` : ""}`, "Access log"], "Who can sign in to Graph Builder, and what they opened.", tab);
+  if (tab === 0) wrap.innerHTML = P.inviteCard() + P.peopleTable();
+  else if (tab === 2) wrap.innerHTML = `<section class="card"><div class="card-head"><h3>Access log</h3></div><table class="plain"><thead><tr><th>When</th><th>Person</th><th>Action</th><th>Page or person</th></tr></thead><tbody>
+    ${REQUESTS.map((r) => `<tr><td class="small">${r.at}</td><td>${esc(r.name)}<div class="xs mute">${esc(r.email)}</div></td><td>Asked for access</td><td class="small"></td></tr>`).join("")}<tr><td class="small">today, 09:12</td><td>Okafor, Ada</td><td>Signed in</td><td class="small"></td></tr></tbody></table></section>`;
+  else {
+    wrap.innerHTML = `<div class="req-link"></div><section class="card"><div class="card-head"><h3 class="grow">People asking for access</h3><span class="xs mute">Approve does what Invite does: you get a link to send them.</span></div>
+      ${REQUESTS.length ? `<div style="overflow-x:auto"><table class="plain"><thead><tr><th>Name</th><th>What they do</th><th>What they’d like to try</th><th>Asked</th><th></th></tr></thead><tbody>
+      ${REQUESTS.map((r) => `<tr class="${r === mine && r.status === "waiting" ? "on" : ""}"><td>${esc(r.name)}<div class="xs mute">${esc(r.email)}</div></td><td>${esc(r.job)}</td><td class="small mute" style="max-width:340px">${esc(r.note || "Didn’t say")}</td><td class="small mute" style="white-space:nowrap">${r.at}</td>
+        <td style="text-align:right;white-space:nowrap">${r.status === "waiting" ? `<button class="btn primary sm" data-ok="${r.id}">${I.check} Approve</button> <button class="btn ghost sm" data-no="${r.id}">Decline</button>` : `<span class="badge ${r.status === "approved" ? "warn" : ""}">${r.status === "approved" ? "Invited, no password yet" : "Declined"}</span>`}</td></tr>`).join("")}</tbody></table></div>` : '<div class="pad mute" style="padding:16px">No one is waiting.</div>'}</section>`;
+    if (lastLink) wrap.querySelector(".req-link").append(P.linkNote(lastLink));
+  }
+}
+sh.main.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-t]"); if (t) { tab = +t.dataset.t; return draw(); }
+  const ok = e.target.closest("[data-ok]"), no = e.target.closest("[data-no]"), r = REQUESTS.find((x) => x.id == (ok ?? no)?.dataset[ok ? "ok" : "no"]);
+  if (!r) return;
+  if (ok) { P.approve(r); lastLink = r.email; toast(`${esc(r.name)} is invited. Send them the link above.`, "Undo", () => { r.status = "waiting"; PEOPLE.pop(); lastLink = null; draw(); if (mine) showStatus(); }); }
+  else { r.status = "declined"; toast(`${esc(r.name)}’s request is declined. They see “not this time”.`, "Undo", () => { r.status = "waiting"; draw(); if (mine) showStatus(); }); }
+  draw(); if (mine) showStatus();
+});
+sh.onRail = (k) => { if (k === "admin") draw(); else toast("Prototype: only Admin is drawn here."); };
+draw();
+const set = P.sides(q("#tester"), btns, () => { if (unseen) { unseen = 0; btns[1].el.textContent = "Admin"; tab = 1; draw(); toast(`${I.bell} New access request from ${esc(mine.name)}`, "Review", () => { tab = 1; draw(); }); } });
+set("tester");
+</script>
+</body></html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo ideas · Graph Builder</title>
+<style>
+@font-face { font-family:"Roobert"; font-weight:300 900; src:url("../src/projectmodel/app/static/fonts/RoobertVF.woff2") format("woff2"); }
+* { box-sizing:border-box; margin:0; }
+body { background:#202020; color:#f0f0f0; font:400 14px/1.5 "Roobert",system-ui,sans-serif; padding:40px; }
+h1 { font-weight:400; font-size:28px; letter-spacing:-.02em; }
+p.lead { color:#b0b0b0; max-width:720px; margin:6px 0 32px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:16px; }
+.card { border:1px solid #585858; border-radius:4px; overflow:hidden; background:#252525; }
+.card.pick { border-color:#7cc1fa; }
+.hero { background:#000; height:220px; display:grid; place-items:center; position:relative; }
+.hero svg { width:112px; height:112px; color:#fff; }
+.hero .tag { position:absolute; top:12px; left:14px; font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color:#8a8a8a; }
+.hero .rec { position:absolute; top:12px; right:14px; font-size:12px; color:#7cc1fa; border:1px solid rgba(124,193,250,.5); border-radius:4px; padding:1px 8px; }
+.bar { background:#000; height:50px; display:flex; align-items:center; gap:14px; padding:0 18px; border-top:1px solid #2a2a2a; }
+.bar svg { width:24px; height:24px; color:#fff; flex:none; }
+.wm { font-size:13px; letter-spacing:.32em; text-transform:uppercase; color:#fff; font-weight:500; white-space:nowrap; }
+.wm i { font-style:normal; color:#8a8a8a; }
+.bar .sizes { margin-left:auto; display:flex; align-items:center; gap:12px; }
+.bar .sizes svg:nth-child(1) { width:16px; height:16px; }
+.bar .sizes .lt { background:#fff; width:28px; height:28px; border-radius:4px; display:grid; place-items:center; }
+.bar .sizes .lt svg { width:18px; height:18px; color:#202020; }
+.txt { padding:14px 18px 16px; }
+.txt b { font-weight:500; font-size:16px; }
+.txt p { color:#b0b0b0; margin-top:2px; }
+.wide { grid-column:1 / -1; }
+.wide .hero { height:200px; }
+.wide .hero svg { width:min(640px,80%); height:auto; }
+</style></head><body>
+<h1>Logo ideas</h1>
+<p class="lead">Five directions, all one colour, straight lines and square nodes. Each is shown large, in the top bar at real size with a
+tracked wordmark, as a 16px favicon and on white.</p>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- 1. G path: the letter G as one route through the graph, ending on a node -->
+    <symbol id="m-g" viewBox="0 0 32 32"><path d="M26.5 9.5 21 4H10.5L4 10.5v11L10.5 28H21l6-6v-6H17" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="miter" stroke-miterlimit="6"/><rect x="13" y="12.5" width="7" height="7" fill="currentColor"/></symbol>
+    <!-- 2. Edge: the smallest graph there is, two nodes and a link -->
+    <symbol id="m-edge" viewBox="0 0 32 32"><path d="M9 23 23 9" stroke="currentColor" stroke-width="3"/><rect x="2" y="19" width="11" height="11" fill="currentColor"/><rect x="19" y="2" width="11" height="11" fill="currentColor"/></symbol>
+    <!-- 3. Cube: a building drawn as a graph, three edges meeting on one node -->
+    <symbol id="m-cube" viewBox="0 0 32 32"><path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25ZM16 16v13.5M16 16 4.3 9.25M16 16l11.7-6.75" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"/><rect x="12.5" y="12.5" width="7" height="7" fill="currentColor"/></symbol>
+    <!-- 4. Grid G: a route across a 3 by 3 lattice that spells G -->
+    <symbol id="m-grid" viewBox="0 0 32 32"><path d="M26 6H6v20h20V16H16" fill="none" stroke="currentColor" stroke-width="2.2"/><g fill="currentColor"><rect x="23" y="3" width="6" height="6"/><rect x="3" y="3" width="6" height="6"/><rect x="3" y="23" width="6" height="6"/><rect x="23" y="23" width="6" height="6"/><rect x="23" y="13" width="6" height="6"/><rect x="13" y="13" width="6" height="6"/></g></symbol>
+    <!-- 5. Trajectory, small form: the arc and its node -->
+    <symbol id="m-arc" viewBox="0 0 32 32"><path d="M2 27C14 27 23 20 27 8" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="22.5" y="2" width="8" height="8" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div class="grid">
+  <div class="card pick">
+    <div class="hero"><span class="tag">01 · G path</span><span class="rec">Recommended</span><svg><use href="#m-g"/></svg></div>
+    <div class="bar"><svg><use href="#m-g"/></svg><span class="wm">Graph <i>Builder</i></span><span class="sizes"><svg><use href="#m-g"/></svg><span class="lt"><svg><use href="#m-g"/></svg></span></span></div>
+    <div class="txt"><b>G path</b><p>The letter G drawn as one route with cut corners, ending on a node. Reads as a letter first and as a path through a graph second.</p></div>
+  </div>
+  <div class="card">
+    <div class="hero"><span class="tag">02 · Edge</span><svg><use href="#m-edge"/></svg></div>
+    <div class="bar"><svg><use href="#m-edge"/></svg><span class="wm">Graph <i>Builder</i></span><span class="sizes"><svg><use href="#m-edge"/></svg><span class="lt"><svg><use href="#m-edge"/></svg></span></span></div>
+    <div class="txt"><b>Edge</b><p>Two nodes and one link: the smallest graph there is. The boldest at 16px, and the simplest to animate.</p></div>
+  </div>
+  <div class="card">
+    <div class="hero"><span class="tag">03 · Cube</span><svg><use href="#m-cube"/></svg></div>
+    <div class="bar"><svg><use href="#m-cube"/></svg><span class="wm">Graph <i>Builder</i></span><span class="sizes"><svg><use href="#m-cube"/></svg><span class="lt"><svg><use href="#m-cube"/></svg></span></span></div>
+    <div class="txt"><b>Cube</b><p>A building as a graph: three edges meet on one node. Says "building" best, but hexagon cubes are a common logo shape.</p></div>
+  </div>
+  <div class="card">
+    <div class="hero"><span class="tag">04 · Grid G</span><svg><use href="#m-grid"/></svg></div>
+    <div class="bar"><svg><use href="#m-grid"/></svg><span class="wm">Graph <i>Builder</i></span><span class="sizes"><svg><use href="#m-grid"/></svg><span class="lt"><svg><use href="#m-grid"/></svg></span></span></div>
+    <div class="txt"><b>Grid G</b><p>A route across a lattice of nodes that spells G. The most literal graph, a little busy at favicon size.</p></div>
+  </div>
+  <div class="card wide">
+    <div class="hero"><span class="tag">05 · Trajectory (wordmark)</span>
+      <svg viewBox="0 0 640 110" style="color:#fff">
+        <path d="M6 96C210 96 420 70 596 20" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        <rect x="592" y="10" width="14" height="14" fill="currentColor"/>
+        <text x="20" y="74" font-family="Roobert,system-ui,sans-serif" font-size="40" font-weight="500" letter-spacing="15" fill="currentColor">GRAPH BUILDER</text>
+      </svg>
+    </div>
+    <div class="bar"><svg><use href="#m-arc"/></svg><span class="wm">Graph <i>Builder</i></span><span class="sizes"><svg><use href="#m-arc"/></svg><span class="lt"><svg><use href="#m-arc"/></svg></span></span></div>
+    <div class="txt"><b>Trajectory</b><p>A wide wordmark with one arc that lands on a node. The closest to the SpaceX feel; it needs width, so the small form is the arc alone.</p></div>
+  </div>
+</div>
+</body></html>

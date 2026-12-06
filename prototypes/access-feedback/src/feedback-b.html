@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback B · Always there</title>
+<link rel="stylesheet" href="core.css">
+<style>
+/* B · Always there. No page to go to: a Feedback button sits in the top bar of every page, and everything happens
+   in the agent panel you already know: the walk, the interview, the files, and the report as a second tab that
+   fills while you talk. In feedback mode you can click anything on the screen to pin your note to it. The frame is
+   one thin green line that travels around the screen. */
+.dock-tabs { padding: 0 14px; border-bottom: 1px solid var(--line); flex: none; }
+.dock-report { flex: 1; overflow: auto; padding: 18px 16px; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.fb-pop { width: 340px; right: 96px; top: calc(var(--top-h) - 4px); padding: 6px; }
+.fb-pop .pop-item { align-items: flex-start; } .fb-pop .pop-item svg { margin-top: 2px; color: var(--accent); }
+.fb-pop .pop-item span span { display: block; color: var(--mute); font-size: 13px; }
+.dropall { position: fixed; inset: 10px; z-index: 80; border: 1px dashed var(--fb-1); border-radius: var(--r); background: color-mix(in srgb, var(--fb-1) 8%, var(--veil)); display: grid; place-items: center; font-size: 20px; pointer-events: none; animation: fade 150ms ease both; }
+.hint { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 20; padding: 6px 12px; font-size: 13px; color: var(--text-2); display: none; align-items: center; gap: 8px; white-space: nowrap; }
+body.fb-on .hint { display: flex; }
+</style></head>
+<body>
+<input type="file" id="pick" multiple hidden>
+<script src="core.js"></script>
+<script>
+P.boot("feedback", "b");
+const { $, I, esc, toast, sleep } = P, q = (s) => document.querySelector(s);
+const sh = P.shell(), dk = P.dock(sh), fr = P.frame("line");
+const SENT = [["Interview", "28 Nov", "4 points", "1 planned · 3 seen"], ["Notes on Alpha", "21 Nov", "6 notes · 1 file", "2 shipped · 4 seen"]];
+const R = { title: "My feedback", summary: "", items: [], files: null, quotes: [] };
+const mode = P.feedbackMode({ sh, dk, fr, pick: true, onNote: (n) => { R.items.push(n); count(); }, onFinish: () => { mode.exit(); sh.main.querySelectorAll(".pin").forEach((x) => x.remove()); showReport(); } });
+R.files = mode.st.files;
+dk.onClip = () => q("#pick").click(); q("#pick").onchange = (e) => { mode.addFiles(e.target.files); count(); };
+
+/* the dock gets a second tab: the report, filling as you go */
+dk.el.querySelector(".dock-head").after($(`<div class="dock-tabs"><div class="seg" role="tablist"><button role="tab" data-v="talk" class="on">Conversation</button><button role="tab" data-v="rep">Report <span class="count" id="rc">0</span></button></div></div>`));
+const rep = $('<div class="dock-report" hidden></div>'); dk.body.after(rep);
+const count = () => (q("#rc").textContent = R.items.length + R.files.length);
+function tab(v) {
+  dk.el.querySelectorAll(".dock-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v));
+  rep.hidden = v !== "rep"; dk.body.hidden = dk.el.querySelector(".dock-compose").hidden = v === "rep";
+  sh.dockEl.style.width = v === "rep" ? "min(600px, 50vw)" : "";
+  if (v !== "rep") return;
+  if (!R.summary && R.items.length) R.summary = mode.report().summary;
+  rep.innerHTML = `<div id="r"></div><div class="col"><span class="panel-title">Files</span><div id="f"></div></div><div class="row" style="position:sticky;bottom:-18px;background:var(--surface);padding:12px 0;border-top:1px solid var(--line)"><button class="btn primary" id="send" ${R.items.length || R.files.length ? "" : "disabled"}>Send to the product team</button><button class="btn ghost" id="more">Keep adding</button></div>`;
+  P.report(rep.querySelector("#r"), R, { group: "kind", thumbs: true });
+  rep.querySelector("#f").append(P.files(R.files, { compact: true, onChange: count }));
+  rep.querySelector("#more").onclick = () => tab("talk");
+  rep.querySelector("#send").onclick = () => { SENT.unshift([R.title, "today", `${R.items.length} points${R.files.length ? ` · ${R.files.length} files` : ""}`, "sent"]);
+    rep.innerHTML = P.sent(R) + '<button class="btn" id="done" style="align-self:center">Done</button>'; rep.querySelector("#done").onclick = () => { R.items.length = R.files.length = 0; R.summary = ""; R.quotes = []; count(); dk.clear(); tab("talk"); dk.close(); }; };
+}
+const showReport = () => { dk.open(); dk.head("Agent · your feedback", "Change anything before you send it"); tab("rep"); };
+dk.el.querySelector(".dock-tabs").onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) tab(b.dataset.v); };
+
+/* ── the Feedback button, on every page ── */
+const fb = $(`<button class="tb" aria-haspopup="menu">${I.message}<span>Feedback</span></button>`); sh.tools.append(fb);
+let pop = null; const shut = () => { pop?.remove(); pop = null; };
+fb.onclick = (e) => { e.stopPropagation(); if (pop) return shut();
+  pop = $(`<div class="pop fb-pop" role="menu"><button class="pop-item" data-a="walk">${I.cursor}<span>Point and tell<span>Feedback mode, right here. Click what you mean, then say or type it.</span></span></button>
+    <button class="pop-item" data-a="talk">${I.mic}<span>Talk it through<span>A short interview in the agent panel. It asks, you answer.</span></span></button>
+    <button class="pop-item" data-a="file">${I.clip}<span>Attach a file<span>Any file. You can also drop it anywhere on the window.</span></span></button>
+    <div style="height:1px;background:var(--line);margin:4px 0"></div><button class="pop-item" data-a="list">${I.inbox}<span>What I’ve sent<span>${SENT.length} sent${R.items.length ? ` · a draft with ${R.items.length} points` : ""}</span></span></button></div>`);
+  sh.app.append(pop);
+  pop.onclick = (ev) => { const a = ev.target.closest("[data-a]")?.dataset.a; shut();
+    if (a === "walk") { if (!sh.screen) sh.project("review"); tab("talk"); mode.enter("Feedback mode is on. Click anything on the screen to pin a note to it, or just say what you see. I keep each note with its screen."); }
+    else if (a === "talk") talk(); else if (a === "file") q("#pick").click(); else if (a === "list") page(); };
+};
+document.addEventListener("click", (e) => { if (pop && !pop.contains(e.target)) shut(); });
+sh.app.append($(`<div class="hint pop">${I.cursor} Click anything to pin your next note to it</div>`));
+
+/* the interview, in the same panel */
+async function talk() {
+  if (mode.st.on) mode.exit();
+  dk.open(); tab("talk"); dk.clear(); dk.live = true; dk.head("Agent · interview", "One short question at a time"); dk.hint("Type your answer, or press the microphone");
+  const out = await P.interview({ ask: (t) => dk.agent(t), answer: (s) => P.dockAnswer(dk, fr, s) });
+  await dk.agent(P.IV_END); dk.live = false; dk.state(null); dk.onSend = dk.onMic = null; dk.hint("Ask about this building");
+  const r = P.interviewReport(out); r.items.forEach((it) => { it.n = R.items.length + 1; R.items.push(it); }); R.quotes.push(...r.quotes); R.summary = R.summary || r.summary; R.title = R.title === "My feedback" ? r.title : R.title;
+  count(); showReport();
+}
+
+/* drop a file anywhere */
+let over = null, depth = 0;
+addEventListener("dragenter", (e) => { if (![...(e.dataTransfer?.types ?? [])].includes("Files")) return; depth++; if (!over) document.body.append((over = $('<div class="dropall">Drop to attach it to your feedback</div>'))); });
+addEventListener("dragover", (e) => e.preventDefault());
+addEventListener("dragleave", () => { if (--depth <= 0) { over?.remove(); over = null; depth = 0; } });
+addEventListener("drop", (e) => { e.preventDefault(); over?.remove(); over = null; depth = 0; if (e.dataTransfer.files.length) { dk.open(); mode.addFiles(e.dataTransfer.files); count(); } });
+
+/* the rail's Feedback: only the list */
+function page() {
+  sh.active("feedback");
+  const wrap = sh.area("Feedback", [`Sent <span class="count">${SENT.length}</span>`], "What you’ve told the product team, and where each one stands.");
+  wrap.innerHTML = `<div class="note accent" style="align-items:center">${I.message}<span class="grow">Feedback starts from the top bar, on any page, so it’s about what you’re looking at.</span><button class="btn sm" id="here">Give feedback</button></div>
+    <section class="card"><table class="plain"><thead><tr><th>Feedback</th><th>Sent</th><th>What’s in it</th><th>Where it stands</th></tr></thead><tbody>${SENT.map((r) => `<tr><td>${esc(r[0])}</td><td class="mute">${r[1]}</td><td class="mute">${r[2]}</td><td><span class="badge">${r[3]}</span></td></tr>`).join("")}</tbody></table></section>`;
+  q("#here").onclick = (e) => { e.stopPropagation(); fb.click(); };
+}
+sh.onRail = (k) => (k === "feedback" ? page() : toast("Prototype: Projects and Feedback are drawn here."));
+sh.project("review");
+toast(`${I.message} Prototype: start from the Feedback button in the top bar.`);
+</script>
+</body></html>

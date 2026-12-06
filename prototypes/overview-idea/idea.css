@@ -1,0 +1,50 @@
+/* Shared by the three "The idea" one-pager prototypes (a-pipeline, b-one-fact, c-argument).
+   Values are the app's tokens (web/src/styles/tokens.css, docs/design-language.md): dark first, flat outlined
+   panels, one light-blue accent, 4px corners, no shadows, Roobert at 400 and 500. */
+@font-face{font-family:Roobert;src:url(../../src/projectmodel/app/static/fonts/RoobertVF.woff2) format("woff2");font-weight:300 900}
+:root{--bg:#202020;--surface:#252525;--surface-2:#2a2a2a;--surface-3:#303030;--sunken:#101010;--line:#454545;--line-strong:#585858;
+ --text:#f0f0f0;--text-2:#d0d0d0;--mute:#b0b0b0;--faint:#8a8a8a;--accent:#7cc1fa;--accent-soft:rgba(124,193,250,.12);--on-accent:#202020;
+ --good:#89b445;--good-soft:rgba(137,180,69,.16);--warn:#da8a39;--warn-soft:rgba(218,138,57,.16);--violet:#b79cf0;--violet-soft:rgba(183,156,240,.14);
+ --r:4px;--caps:1.2px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/20px Roobert,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 24px 40px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.eyebrow,.h3{font-size:12px;letter-spacing:var(--caps);text-transform:uppercase;color:var(--faint);font-weight:500}
+.h3{color:var(--text-2);margin:28px 0 10px}
+.sw{display:flex;gap:4px;font-size:12px}
+.sw a{padding:2px 10px;border:1px solid var(--line-strong);border-radius:var(--r);color:var(--mute)}
+.sw a.on{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+h1{font-size:28px;line-height:36px;font-weight:400;margin:10px 0 6px;max-width:900px;text-wrap:balance}
+.lead{color:var(--mute);font-size:16px;line-height:24px;max-width:860px;margin:0}
+.quote{border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:14px 0 0;color:var(--text-2);max-width:860px}
+.quote cite{display:block;font-style:normal;color:var(--faint);font-size:12px}
+
+/* The four states, left to right, with an arrow between each pair */
+.flow{display:grid;grid-template-columns:1fr 32px 1fr 32px 1fr 32px 1fr;margin-top:22px;align-items:stretch}
+.box{position:relative;overflow:hidden;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);padding:14px;min-width:0}
+.box h2{font-size:20px;line-height:26px;font-weight:500;margin:2px 0 4px}
+.box p{margin:0;color:var(--mute);font-size:13px;line-height:19px}
+.arr{display:grid;place-items:center;color:var(--line-strong)}
+.arr svg{width:24px;height:12px;fill:none;stroke:currentColor;stroke-width:1.4}
+.arr.lit{color:var(--accent)}
+
+.cols{display:grid;gap:16px}
+.cols.c3{grid-template-columns:repeat(3,1fr)}.cols.c2{grid-template-columns:repeat(2,1fr)}
+.card{border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);padding:14px}
+.card h3{margin:0 0 4px;font-size:16px;font-weight:500}
+.card p{margin:0 0 6px;color:var(--mute)}.card p:last-child{margin:0}
+.card .eg{color:var(--text-2)}
+.src{font-size:12px;line-height:18px;color:var(--faint);margin-top:14px}
+
+/* A kind (ontology) is dashed; a thing in this building (graph) is solid; the link between them is plain text */
+.kd,.nd{display:inline-block;border-radius:var(--r);padding:0 7px;font-size:12px;line-height:20px;white-space:nowrap}
+.kd{border:1px dashed var(--faint);color:var(--text-2)}
+.nd{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent)}
+.ed{color:var(--mute);font-size:12px;white-space:nowrap}.ed::after{content:" →"}
+
+svg text{font-family:inherit;fill:var(--text-2)}
+@media(max-width:900px){.flow{grid-template-columns:1fr}.arr{height:28px;transform:rotate(90deg)}.cols.c3,.cols.c2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

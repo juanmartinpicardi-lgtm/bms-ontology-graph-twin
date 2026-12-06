@@ -61,6 +61,7 @@ def score(it: Intake, site: str) -> list[dict]:
         out.append({"measure": measure, "what": what, "machine": m[0], "with you": y[0], "out of": m[1]})
 
     gt_rooms = {r["number"]: r for r in spaces}
+    room_no = {r["space_id"]: r["number"] for r in spaces}  # the key's space id -> the room number on the plans
     row("Rooms found", "room numbers on the plans", lambda b: (len(gt_rooms.keys() & {r["number"] for r in b["rooms"]}), len(gt_rooms)))
     row("Room names right", "same name as the answer key",
         lambda b: (sum(1 for r in b["rooms"] if r["number"] in gt_rooms and r["name"].upper() == gt_rooms[r["number"]]["name"].upper()), len(gt_rooms)))
@@ -72,9 +73,10 @@ def score(it: Intake, site: str) -> list[dict]:
     terminals = {n: r for n, r in eq_gt.items() if r["kind"] in ("vav", "vave", "fvav")}
     row("Box serves the right room", "terminal units, room from the answer key",
         lambda b: (sum(1 for n, r in terminals.items()
-                       if n in b["equip"] and f"td-room-{b['equip'][n]['room']}" == r["space_id"]), len(terminals)))
+                       if n in b["equip"] and b["equip"][n]["room"] == room_no.get(r["space_id"])), len(terminals)))
     plan_rooms = {p["data"]["normal"]: p["data"].get("room") for p in it.facts(kind="placement")}
-    plan_ok = sum(1 for n, r in terminals.items() if f"td-room-{plan_rooms.get(n)}" == r["space_id"])
+    plan_ok = sum(1 for n, r in terminals.items()
+                  if (no := room_no.get(r["space_id"])) is not None and plan_rooms.get(n) == no)
     out.append({"measure": "Box room from the floor plan alone", "what": "before the submittal's room schedule",
                 "machine": plan_ok, "with you": plan_ok, "out of": len(terminals)})
     row("Feeds found", "AHU → box, pump → chiller, chiller → AHU",

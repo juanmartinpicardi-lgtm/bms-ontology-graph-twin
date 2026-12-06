@@ -234,7 +234,7 @@ def test_mapper_keeps_units_when_the_export_has_them(tmp_path, km):
 def test_a_database_from_before_controllers_migrates(tmp_path):
     db = tmp_path / "kg.sqlite"
     c = sqlite3.connect(db)
-    c.executescript(SCHEMA.replace(", 'controller', 'network')", ")"))
+    c.executescript(SCHEMA.replace(", 'controller', 'network', 'sequence')", ")"))
     c.close()
     assert "'controller'" not in sqlite3.connect(db).execute(
         "SELECT sql FROM sqlite_master WHERE name = 'nodes'").fetchone()[0]

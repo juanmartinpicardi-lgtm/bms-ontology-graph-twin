@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The idea · C, the argument</title>
+<link rel="stylesheet" href="idea.css">
+<style>
+/* Prototype C: the case for doing it first. The four states stay still; the links between them flow, and one
+   looping comparison shows an agent with and without the graph. */
+.arr svg{width:32px;height:12px}
+.arr path{stroke:var(--accent);stroke-dasharray:3 4;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-7}}
+.box dl{margin:10px 0 0;font-size:12px;line-height:18px}
+.box dt{color:var(--faint);margin-top:8px}.box dd{margin:0;color:var(--text-2)}
+.box dd.w{color:var(--warn)}
+.cmp svg{display:block;width:100%;height:auto;margin-top:8px}
+.cmp text{font-size:10px}
+.pg{fill:var(--surface-2);stroke:var(--line-strong)}
+.node{fill:var(--surface-3);stroke:var(--line-strong)}
+.e{fill:none;stroke:var(--faint);stroke-width:1.2}
+.lbl{fill:var(--mute);font-size:9px}
+.q{fill:var(--surface-3);stroke:var(--line-strong)}
+/* One 9 second loop. Left: the pages are read one after the other, then a guess. Right: three hops, then an answer. */
+.rd{animation:rd 9s infinite}
+@keyframes rd{0%,4%{fill:var(--surface-2)}8%,12%{fill:var(--violet-soft);stroke:var(--violet)}16%,100%{fill:var(--surface-2)}}
+.hp{animation:hp 9s infinite}
+@keyframes hp{0%,4%{fill:var(--surface-3);stroke:var(--line-strong)}8%,92%{fill:var(--accent);stroke:var(--accent)}100%{fill:var(--surface-3)}}
+.late{animation:late 9s infinite}@keyframes late{0%,74%{opacity:0}78%,96%{opacity:1}100%{opacity:0}}
+.soon{animation:soon 9s infinite}@keyframes soon{0%,26%{opacity:0}30%,96%{opacity:1}100%{opacity:0}}
+.guess{fill:var(--warn-soft)}.guesst{fill:var(--warn)}.right{fill:var(--good-soft)}.rightt{fill:var(--good)}
+.why h3{font-size:16px}.why q{display:block;color:var(--text-2);border-left:2px solid var(--accent);padding-left:10px;margin:8px 0 4px;quotes:"“" "”"}
+.why cite{font-style:normal;font-size:12px;color:var(--faint)}
+</style></head><body><div class="wrap">
+
+<div class="top"><span class="eyebrow">Overview · The idea</span>
+<nav class="sw"><a href="a-pipeline.html">A · Pipeline</a><a href="b-one-fact.html">B · One fact</a><a class="on" href="c-argument.html">C · Argument</a></nav></div>
+
+<h1>An agent is only as good as the building it can look up.</h1>
+<p class="lead">A model knows how buildings work in general. It does not know that AHU-2 feeds the box that serves Room 204. That lives in the documents, and it has to be written down once, in a form agents can follow, before any of them can be trusted with work.</p>
+
+<div class="flow">
+ <div class="box"><span class="eyebrow">1 · Sources</span><h2>Documents</h2><p>What the project already has.</p>
+  <dl><dt>In a building</dt><dd>Drawings, equipment schedules, sequences of operation, point lists, controller exports</dd><dt>On their own</dt><dd class="w">Hundreds of pages nobody connects, read again for every question</dd></dl></div>
+ <div class="arr"><svg viewBox="0 0 32 12" fill="none"><path d="M0 6h30M25 1l5 5-5 5"/></svg></div>
+ <div class="box"><span class="eyebrow">2 · Rules</span><h2>Ontology</h2><p>What kinds exist and how they may connect.</p>
+  <dl><dt>In a building</dt><dd><span class="kd">AHU</span> <span class="ed">feeds</span> <span class="kd">VAV box</span> <span class="ed">serves</span> <span class="kd">Room</span></dd><dt>Without it</dt><dd class="w">“AHU-2”, “AH2” and “Air Handler 2” are three unrelated strings</dd></dl></div>
+ <div class="arr"><svg viewBox="0 0 32 12" fill="none"><path d="M0 6h30M25 1l5 5-5 5"/></svg></div>
+ <div class="box"><span class="eyebrow">3 · Facts</span><h2>Knowledge graph</h2><p>This building, written down with the rulebook.</p>
+  <dl><dt>In a building</dt><dd><span class="nd">AHU-2</span> <span class="ed">feeds</span> <span class="nd">VAV-2-14</span> <span class="ed">serves</span> <span class="nd">Room 204</span></dd><dt>Without it</dt><dd class="w">Every tool and every agent keeps its own partial copy of the building</dd></dl></div>
+ <div class="arr"><svg viewBox="0 0 32 12" fill="none"><path d="M0 6h30M25 1l5 5-5 5"/></svg></div>
+ <div class="box"><span class="eyebrow">4 · Work</span><h2>Agentic use cases</h2><p>Agents follow the links to do real work.</p>
+  <dl><dt>In a building</dt><dd>Check a sequence against the points, build the point list, plan commissioning, trace a fault, answer with a page number</dd><dt>Without the graph</dt><dd class="w">Answers that sound right and cannot be checked</dd></dl></div>
+</div>
+
+<div class="h3">The same question, twice</div>
+<div class="cols c2 cmp">
+ <div class="card"><h3>An agent on the documents alone</h3><p>It reads the set again, every time, and has nothing to check its answer against.</p>
+  <svg viewBox="0 0 520 110">
+   <rect class="q" x="4" y="6" width="150" height="24" rx="3"/><text x="14" y="22">Why is Room 204 warm?</text>
+   <g><rect class="pg rd" x="8" y="46" width="34" height="46" rx="2"/><rect class="pg rd" style="animation-delay:.9s" x="50" y="46" width="34" height="46" rx="2"/><rect class="pg rd" style="animation-delay:1.8s" x="92" y="46" width="34" height="46" rx="2"/><rect class="pg rd" style="animation-delay:2.7s" x="134" y="46" width="34" height="46" rx="2"/><rect class="pg rd" style="animation-delay:3.6s" x="176" y="46" width="34" height="46" rx="2"/><rect class="pg rd" style="animation-delay:4.5s" x="218" y="46" width="34" height="46" rx="2"/><rect class="pg rd" style="animation-delay:5.4s" x="260" y="46" width="34" height="46" rx="2"/></g>
+   <text class="lbl" x="8" y="106">…and the rest of the set, again on the next question</text>
+   <g class="late"><rect class="guess" x="318" y="50" width="196" height="38" rx="3"/><text class="guesst" x="328" y="66">“Probably the air handler on that floor.”</text><text class="guesst" x="328" y="80">No source. Slow. Different next time.</text></g>
+  </svg></div>
+ <div class="card"><h3>An agent on the graph</h3><p>It follows two links that were read, checked and stored once.</p>
+  <svg viewBox="0 0 520 110">
+   <rect class="q" x="4" y="6" width="150" height="24" rx="3"/><text x="14" y="22">Why is Room 204 warm?</text>
+   <path class="e" d="M40 62H130M150 62H240"/><text class="lbl" x="85" y="54" text-anchor="middle">served by</text><text class="lbl" x="195" y="54" text-anchor="middle">fed by</text>
+   <circle class="node hp" cx="30" cy="62" r="10"/><text x="30" y="88" text-anchor="middle">Room 204</text>
+   <circle class="node hp" style="animation-delay:.8s" cx="140" cy="62" r="10"/><text x="140" y="88" text-anchor="middle">VAV-2-14</text>
+   <circle class="node hp" style="animation-delay:1.6s" cx="250" cy="62" r="10"/><text x="250" y="88" text-anchor="middle">AHU-2</text>
+   <g class="soon"><rect class="right" x="318" y="50" width="196" height="38" rx="3"/><text class="rightt" x="328" y="66">“Start at AHU-2.”</text><text class="rightt" x="328" y="80">Source: M-401, page 12. Same every time.</text></g>
+  </svg></div>
+</div>
+
+<div class="h3">Why from day one</div>
+<div class="cols c3 why">
+ <div class="card"><h3>Read once, keep it</h3><p>Without a graph, every question starts from the raw pages again.</p>
+  <q>The knowledge is compiled once and then kept current, not re-derived on every query.</q>
+  <cite>Andrej Karpathy, <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">LLM Wiki</a>, 2026 (on wikis, not buildings)</cite></div>
+ <div class="card"><h3>Without meaning, agents guess</h3><p>The ontology is what tells an agent what a name refers to.</p>
+  <q>Without explicit context, they guess.</q>
+  <cite>Forrester, <a href="https://www.forrester.com/blogs/build-meaning-before-machines-why-semantics-ontologies-and-knowledge-graphs-matter-for-agentic-ai/">Build meaning before machines</a>, June 2026</cite></div>
+ <div class="card"><h3>It adds up, and it carries over</h3><p>Today a controls vendor maps points by hand in each building, and</p>
+  <q>the mapping is unlikely to port over to another building</q>
+  <cite>Roa, Raftery, Prakash, Peffer, <a href="https://www.osti.gov/biblio/1996791">Field demonstration of the Brick ontology</a>, 2023. A shared rulebook is what makes it carry over.</cite></div>
+</div>
+
+<p class="src">One measurement, for scale: on 43 business questions over one insurance database, GPT-4 went from 16.7% to 54.2% correct when it was given a knowledge graph (<a href="https://arxiv.org/abs/2311.07509">Sequeda, Allemang, Jacob, 2023</a>; the authors work for a knowledge graph vendor, and it is not a buildings study). The equipment and page numbers on this page are examples.</p>
+</div></body></html>

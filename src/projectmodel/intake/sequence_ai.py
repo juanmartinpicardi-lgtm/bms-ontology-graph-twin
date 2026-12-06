@@ -21,7 +21,8 @@ rules' own (lettering skips, reheat with no heater). A relation that names a tem
 only some of the units have, is a gap the rules add themselves.
 
 Published by `statements` (hooked into intake/publish.py) as the setup's own source `setup:sequence_logic`: ba:
-relations between the building's points, on every unit of the type (sequence_links.edges). With PM_AI=off, or no
+relations between the building's points, on every unit of the type (sequence_links.edges), and each sequence as a
+ba:Sequence node that appliesTo its units and usesPoint the points it names (sequence_links.sequence_rows). With PM_AI=off, or no
 credentials, nothing is asked and nothing is written: the rules-only setup is exactly as before.
 """
 from __future__ import annotations
@@ -438,4 +439,5 @@ def statements(it, out: dict, log=lambda m: None, *, router=None, store=None) ->
     edges, skipped = sequence_links.edges(saved["candidates"], logic, present)
     if skipped:
         log(f"Sequence logic: {len(skipped)} relations not stored (an end is not in the graph).")
-    return {SOURCE: {"nodes": [], "edges": edges, "claims": []}}
+    nodes, seq_edges = sequence_links.sequence_rows(saved["candidates"], logic, present)
+    return {SOURCE: {"nodes": nodes, "edges": edges + seq_edges, "claims": []}}

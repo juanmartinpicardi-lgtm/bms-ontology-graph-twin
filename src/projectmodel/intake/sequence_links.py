@@ -18,6 +18,8 @@ Control logic (W8, below `payload`): the same links, one step further, as relati
                          interlock, "if <device> trips, <fans> shall be shut down" a safety
     edges(b, logic)      the relations as graph edges between the building's points (each relation applied to every
                          unit of its type), for the setup's own source `setup:sequence_logic`
+    sequence_rows(...)   each sequence as a node of its own (ba:Sequence) that appliesTo its units and usesPoint the
+                         points its relations name, for the same source
 The model's reading of the same sections is intake/sequence_ai.py (job `sequence_read`).
 """
 from __future__ import annotations
@@ -437,3 +439,42 @@ def edges(cands: dict[str, dict], logic: dict[str, list[dict]], present: set[str
                                   f"{ref} · {c['title']} {r.get('section') or ''}.".strip(), r.get("method", "llm"),
                                   float(r["confidence"]), attrs)
     return list(found.values()), skipped
+
+
+def sequence_rows(cands: dict[str, dict], logic: dict[str, list[dict]], present: set[str]) -> tuple[list, list]:
+    """Each sequence with a reading as a node (kind sequence, class Sequence, id sequence:<id>): appliesTo every unit it
+    is the sequence of (the candidates' own units, not the related ones), usesPoint every point of those relations'
+    ends that the graph has. The sequence and its units come from the rules (sequence_text.py): method rule, 0.85,
+    below auto-accept like every relation of this source, so a person confirms them. A point's usesPoint takes the
+    method and the highest confidence of the relations that name it."""
+    from ..db.store import Edge, Node
+
+    nodes, out = [], []
+    for sid, rels in logic.items():
+        c = cands[sid]
+        src = c["src"]
+        file = src.get("file") or "sequences"
+        ref = " ".join(x for x in (src.get("sheet") or "",
+                                   f"page {src['page'] + 1}" if src.get("page") is not None else "") if x)
+        where = f"{ref} · {c['title']}".strip(" ·")
+        nid = f"sequence:{sid.removeprefix('seq:')}"
+        attrs = {"intent": True, "sequence": sid, "family": c.get("family"), "applies_to": c.get("applies_to", [])}
+        nodes.append(Node(nid, "sequence", c["title"], "Sequence", file, where, "rule", 0.85, attrs))
+        for u in c["units"].values():
+            if u.get("own"):
+                out += [Edge(nid, "appliesTo", n, file, where, "rule", 0.85, {"intent": True, "sequence": sid})
+                        for n in u["refs"].values() if n in present]
+        used: dict[str, dict] = {}
+        for r in rels:
+            for cid in (r["from"], r["to"]):
+                if cid not in c["points"]:
+                    continue
+                for n in c["points"][cid]["refs"].values():
+                    if n not in present:
+                        continue
+                    best = used.get(n)
+                    if best is None or float(r["confidence"]) > best["confidence"]:
+                        used[n] = {"confidence": float(r["confidence"]), "method": r.get("method", "llm"), "id": cid}
+        out += [Edge(nid, "usesPoint", n, file, where, u["method"], u["confidence"],
+                     {"intent": True, "sequence": sid, "ids": [u["id"]]}) for n, u in used.items()]
+    return nodes, out

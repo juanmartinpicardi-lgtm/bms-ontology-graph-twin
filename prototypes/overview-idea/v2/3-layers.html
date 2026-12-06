@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The idea · 3, layers line up</title>
+<link rel="stylesheet" href="idea2.css">
+<style>
+/* Prototype 3: the same five layers run straight across all four boxes, from the building down to single points.
+   Each row shows the document it comes from, the rulebook's kinds, the graph's layer and what the agent takes
+   from it. A scan goes down the rows; the graph builds layer by layer as it passes. */
+.mx{display:grid;grid-template-columns:112px 1fr 28px 1fr 28px 1.3fr 28px 1.1fr;grid-template-rows:auto repeat(5,96px) auto;position:relative}
+.pane{grid-row:1/-1;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface)}
+.pane.p1{grid-column:2}.pane.p2{grid-column:4}.pane.p3{grid-column:6}.pane.p4{grid-column:8}
+.c{position:relative;z-index:1;padding:0 14px;min-width:0;display:flex;flex-direction:column;justify-content:center;transition:background .3s}
+.hd{padding:16px 14px 12px;justify-content:flex-start}
+.ft{padding:10px 14px 14px;justify-content:flex-start;font-size:12px;line-height:17px;color:var(--faint)}
+.tn{grid-column:1;text-align:right;padding-right:14px;font-size:11px;letter-spacing:var(--caps);text-transform:uppercase;color:var(--faint);font-weight:500;cursor:pointer;transition:color .3s}
+.tn small{display:block;letter-spacing:0;text-transform:none;font-weight:400;font-size:11px;color:var(--faint)}
+.line{grid-column:1/-1;border-top:1px dashed var(--line);z-index:2;pointer-events:none;align-self:start}
+.c.on{background:var(--accent-soft)}
+.tn.on{color:var(--accent)}
+.c .doc{padding:6px 8px}
+.c .doc.rd{border-color:var(--violet)}
+.c .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.c .why{font-size:11px;letter-spacing:var(--caps);text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.c .rl{font-size:12px;color:var(--mute);margin-top:4px}
+.gcell{grid-column:6;grid-row:2/7;position:relative;z-index:1}
+.gcell canvas{position:absolute;inset:0;width:100%;height:100%}
+.arr{grid-row:1}
+.arr.a1{grid-column:3}.arr.a2{grid-column:5}.arr.a3{grid-column:7}
+.c.dim{opacity:.35}
+.result{margin:0}
+</style></head><body><div class="wrap">
+
+<div class="top"><span class="eyebrow">Overview · The idea</span>
+<nav class="sw"><a href="1-four-boxes.html">1 · Four boxes</a><a href="2-graph-center.html">2 · Graph at the centre</a><a class="on" href="3-layers.html">3 · Layers line up</a><a class="old" href="../a-pipeline.html">Round 1</a></nav></div>
+
+<div class="hero">
+ <div><h1>The highest-leverage thing you can do is start building the graph on day one.</h1>
+ <p class="lead">Documents are made by people, for people. <b>Agents need the building as a graph</b>, from the whole site down to each point, so they can follow it from one layer to the next. That graph is the single source of truth every agent works from.</p></div>
+ <blockquote class="quote">“…designed for humans to read, not for computer programs to manipulate meaningfully.”
+ <cite>Tim Berners-Lee, inventor of the Web, with James Hendler and Ora Lassila: <a href="https://www.cs.cmu.edu/~fgandon/lecture/licence_travaux_etude2002/TheSemanticWeb/">The Semantic Web</a>, Scientific American, 2001. Written about web pages; it describes a building's documents just as well.</cite></blockquote>
+</div>
+
+<div class="mx" id="mx">
+ <div class="pane p1"></div><div class="pane p2"></div><div class="pane p3"></div><div class="pane p4"></div>
+
+ <!-- heads -->
+ <div class="c hd" style="grid-column:2;grid-row:1"><span class="eyebrow">1 · Sources</span><h2 style="font-size:24px;font-weight:400;margin:4px 0 2px">Documents</h2><p class="tagline">Made by people, for people.</p><p class="sub" style="margin:0">Each layer of the building lives in a different document, in a different format, with no links between them.</p></div>
+ <div class="arr a1"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+ <div class="c hd" style="grid-column:4;grid-row:1"><span class="eyebrow">2 · Rules</span><h2 style="font-size:24px;font-weight:400;margin:4px 0 2px">Ontology</h2><p class="tagline">The rulebook.</p><p class="sub" style="margin:0">The kinds of thing on each layer, and how they may connect up and down. The same for every project.</p></div>
+ <div class="arr a2"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+ <div class="c hd" style="grid-column:6;grid-row:1"><span class="eyebrow">3 · Facts</span><h2 style="font-size:24px;font-weight:400;margin:4px 0 2px">Knowledge graph</h2><p class="tagline">The single source of truth.</p><p class="sub" style="margin:0">This building, layer by layer, linked by the rulebook. Every fact keeps its page and is kept current.</p></div>
+ <div class="arr a3"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+ <div class="c hd" style="grid-column:8;grid-row:1"><span class="eyebrow">4 · Work</span><h2 style="font-size:24px;font-weight:400;margin:4px 0 2px">Agentic use cases</h2><p class="tagline">Agents work from the graph.</p><p class="sub" style="margin:0">A functional test of AHU-2’s economizer, built by walking down the graph, layer by layer.</p></div>
+
+ <div class="gcell"><canvas id="g"></canvas></div>
+ <div class="c ft" style="grid-column:2;grid-row:7">Five formats, no links. To answer one question, an agent has to read them all again.</div>
+ <div class="c ft" style="grid-column:4;grid-row:7">Classes follow <a href="https://brickschema.org">Brick</a>. A new project starts with the rulebook already written.</div>
+ <div class="c ft" style="grid-column:6;grid-row:7"><div class="stats"><span><b>2</b> floors</span><span><b>5</b> rooms</span><span><b>6</b> units</span><span><b>4</b> sequences</span><span><b>9</b> points</span><span>Drag to turn</span></div></div>
+ <div class="c ft" style="grid-column:8;grid-row:7"><div class="result" id="res"><b>Pass.</b> OA damper 0 → 72 %, supply air 55.4 °F against 55 °F. Every step traced to its page.</div></div>
+</div>
+
+<p class="src">The building, documents, page numbers and readings are examples. Click a layer name to jump to it.</p>
+</div>
+<script src="graph3d.js"></script><script src="story.js"></script>
+<script>
+const I = {
+  drawing: '<svg viewBox="0 0 22 26"><rect x="1" y="1" width="20" height="24" rx="1"/><path d="M4 6h14v10H4zM4 11h7M11 6v10M4 20h8"/></svg>',
+  table: '<svg viewBox="0 0 22 26"><rect x="1" y="1" width="20" height="24" rx="1"/><path d="M4 6h14M4 10h14M4 14h14M4 18h14M9 6v12"/></svg>',
+  text: '<svg viewBox="0 0 22 26"><rect x="1" y="1" width="20" height="24" rx="1"/><path d="M4 6h14M4 9h12M4 12h14M4 15h10M4 18h13"/></svg>',
+  file: '<svg viewBox="0 0 22 26"><path d="M1 1h13l7 7v17H1z"/><path d="M14 1v7h7M5 14h12M5 18h8"/></svg>',
+};
+const kd = s => `<span class="kd">${s}</span>`, nd = s => `<span class="nd">${s}</span>`, ed = s => `<span class="ed">${s}</span>`;
+// name, hint, document [icon, title, who it is for], ontology, the agent's use [why, chips], graph ids
+const TIERS = [
+  ['Building', 'the site', ['drawing', 'G-001 · Cover sheet', 'Project data for the owner'], kd('Building') + `<div class="rl">contains ↓ floors</div>`,
+    ['Scope', nd('Lab building')], ['bld']],
+  ['Floors & spaces', 'where people are', ['drawing', 'M-401 · Floor 2 HVAC plan', 'Drawn for an engineer to look at'], `<div class="row">${kd('Floor') + ed('has') + kd('Space')}</div><div class="rl">served by ↓ equipment</div>`,
+    ['Who feels it', nd('Floor 2') + nd('Room 204') + nd('Room 205')], ['f2', 'r204', 'r205']],
+  ['Equipment', 'what moves air and water', ['table', 'M-601 · Equipment schedule', 'A table for a contractor to order from'], `<div class="row">${kd('Chiller') + ed('feeds') + kd('AHU') + ed('feeds') + kd('VAV box')}</div><div class="rl">controlled by ↓ sequences</div>`,
+    ['Under test', nd('AHU-2') + ed('feeds') + nd('VAV-2-14') + nd('VAV-2-15')], ['ahu2', 'v214', 'v215']],
+  ['Sequences', 'how it should behave', ['text', 'Sequence of operation', 'Prose for a programmer to read'], `<div class="row">${kd('Sequence')}</div><div class="rl">reads and writes ↓ points</div>`,
+    ['Expected', nd('Economizer') + ed('§3.2 · changeover 65 °F')], ['s_eco']],
+  ['Points', 'what you can measure and command', ['table', 'Points list · controller export', 'A spreadsheet for the integrator'], `<div class="row">${kd('Temperature sensor') + kd('Damper command') + kd('Setpoint')}</div>`,
+    ['Command and read', nd('Outside air temp') + nd('OA damper') + nd('Supply air temp') + nd('SAT setpoint')], ['p_oat', 'p_mat', 'p_oad', 'p_sat', 'p_sasp']],
+];
+const mx = document.getElementById('mx'), cells = [];
+TIERS.forEach((t, i) => {
+  const r = i + 2, row = [];
+  const add = (col, html, cls = '') => { const e = document.createElement('div'); e.className = 'c ' + cls; e.style.gridColumn = col; e.style.gridRow = r; e.innerHTML = html; mx.appendChild(e); row.push(e); return e; };
+  add(1, `${t[0]}<small>${t[1]}</small>`, 'tn').onclick = () => jump(i);
+  add(2, `<div class="doc">${I[t[2][0]]}<div><b>${t[2][1]}</b><span>${t[2][2]}</span></div></div>`);
+  add(4, t[3]);
+  add(8, `<div class="why">${t[4][0]}</div><div class="row">${t[4][1]}</div>`);
+  if (i) { const l = document.createElement('div'); l.className = 'line'; l.style.gridRow = r; mx.appendChild(l); }
+  cells.push(row);
+});
+const canvas = document.getElementById('g');
+let rows = [];
+function measure() { const top = canvas.getBoundingClientRect().top; rows = cells.map(r => { const b = r[0].getBoundingClientRect(); return b.top + b.height / 2 - top; }); }
+new ResizeObserver(measure).observe(mx); measure();
+const g = Graph3D(canvas, { ortho: true, rows: () => rows, layerNames: false, pitch: 0.36, spin: 0.08, labels: 'key' });
+const res = document.getElementById('res'), arrs = [...document.querySelectorAll('.arr')];
+
+function paint(k) { // k: the open layer; layers above it are done, below it wait
+  cells.forEach((row, i) => row.forEach((c, j) => {
+    c.classList.toggle('on', i === k);
+    c.classList.toggle('dim', k >= 0 && k < 5 && i > k && j > 0);
+    const d = c.querySelector('.doc'); if (d) d.classList.toggle('rd', i <= k);
+  }));
+  g.layer(k < 5 ? k : -1);
+  g.highlight(TIERS.slice(0, Math.min(k, 4) + 1).flatMap(t => t[5]));
+  g.labels(k >= 0 && k < 5 ? TIERS[k][5] : ['ahu2', 's_eco', 'r204', 'p_oad']);
+  res.classList.toggle('on', k >= 5);
+  arrs.forEach(a => a.classList.toggle('lit', k >= 0));
+}
+let t = [];
+function run(from) {
+  t.forEach(clearTimeout); t = [];
+  g.hideAll(); g.nodes.forEach(n => { if (n.li < from) n.t0 = 0; });
+  for (let i = from; i < 5; i++) t.push(setTimeout(() => { g.buildLayer(i, 900); paint(i); }, (i - from) * 2600 + 300));
+  t.push(setTimeout(() => paint(5), (5 - from) * 2600 + 300));
+  t.push(setTimeout(() => run(0), (5 - from) * 2600 + 6500));
+}
+function jump(i) { run(i); }
+paint(-1); run(0);
+</script>
+</body></html>

@@ -1,0 +1,21 @@
+{
+  "site": "Medical-Dental Clinic (buildingSMART sample model)",
+  "generated_by": "scripts/print_clinic_plans.py",
+  "equipment": 126,
+  "equipment_on_bas": 0,
+  "points": 0,
+  "spaces": 263,
+  "rooms_per_floor": {
+    "L1": 153,
+    "L2": 104,
+    "RF": 6
+  },
+  "by_kind": {
+    "ahu": 2,
+    "chiller": 1,
+    "ef": 8,
+    "vav": 115
+  },
+  "locations_medium_confidence": 0,
+  "licence": "CC BY 4.0, BSI (2020) Medical-Dental Test Files, buildingSMART International"
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The idea · B, one fact</title>
+<link rel="stylesheet" href="idea.css">
+<style>
+/* Prototype B: one sentence from one document is followed through the four states, a step at a time. */
+.box{transition:opacity .25s,border-color .18s;opacity:.45;cursor:pointer;display:flex;flex-direction:column}
+.box.on,.box.done{opacity:1}.box.on{border-color:var(--accent)}
+.rv{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);opacity:0;transform:translateY(4px);transition:opacity .4s .1s,transform .4s .1s;flex:1}
+.on .rv,.done .rv{opacity:1;transform:none}
+.rv .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.rv .note{font-size:12px;line-height:17px;color:var(--faint);margin:0}
+.sent{font-size:14px;line-height:26px;color:var(--text)}
+.sent u{text-decoration:underline dotted var(--violet);text-underline-offset:4px;color:var(--violet)}
+.off{opacity:.4}
+.ok{color:var(--good);font-size:12px}
+.prov{display:grid;grid-template-columns:auto 1fr;gap:0 10px;font-size:12px;line-height:18px;color:var(--mute);margin:4px 0 0}
+.prov b{font-weight:400;color:var(--faint)}.prov .g{color:var(--good)}
+.ask{border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface-2);padding:6px 8px;margin-bottom:8px}
+.ans{border-radius:var(--r);background:var(--good-soft);color:var(--good);padding:6px 8px;font-size:13px;line-height:19px;margin-top:8px}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:14px}
+.btn{padding:5px 12px;border:1px solid var(--accent);border-radius:var(--r);background:var(--accent-soft);color:var(--accent);font-weight:500;font-size:13px;letter-spacing:.2px}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn:disabled{border-color:var(--line);background:none;color:var(--faint);cursor:default}
+#say{color:var(--mute);flex:1}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;letter-spacing:var(--caps);text-transform:uppercase;font-weight:500;color:var(--mute);padding:6px 10px;border-bottom:1px solid var(--line-strong)}
+td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--mute)}
+td:first-child{color:var(--text);font-weight:500;white-space:nowrap}td:last-child{color:var(--text-2)}
+</style></head><body><div class="wrap">
+
+<div class="top"><span class="eyebrow">Overview · The idea</span>
+<nav class="sw"><a href="a-pipeline.html">A · Pipeline</a><a class="on" href="b-one-fact.html">B · One fact</a><a href="c-argument.html">C · Argument</a></nav></div>
+
+<h1>Read the building once. Every agent after that starts from what is already known.</h1>
+<p class="lead">Follow one sentence from one document. It is read once, checked against the rulebook, stored as a fact, and then used by any agent that needs it.</p>
+
+<div class="flow">
+ <div class="box"><span class="eyebrow">1 · Sources</span><h2>Documents</h2><p>Drawings, schedules, sequences, point lists.</p>
+  <div class="rv"><p class="sent">“<span class="nd">AHU-2</span> shall <u>supply air to</u> <span class="nd">VAV-2-14</span>, which <u>serves</u> <span class="nd">Room 204</span>.”</p>
+  <p class="note">Sequence of operation, page 12. An agent reads the page and marks the things and the words that connect them.</p></div></div>
+ <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+
+ <div class="box"><span class="eyebrow">2 · Rules</span><h2>Ontology</h2><p>What kinds exist and how they may connect.</p>
+  <div class="rv">
+   <div class="row"><span class="kd">AHU</span><span class="ed">feeds</span><span class="kd">VAV box</span><span class="ok">fits</span></div>
+   <div class="row"><span class="kd">VAV box</span><span class="ed">serves</span><span class="kd">Room</span><span class="ok">fits</span></div>
+   <div class="row off"><span class="kd">Chiller</span><span class="ed">feeds</span><span class="kd">AHU</span></div>
+   <p class="note">“Supply air to” is a <i>feeds</i> link. The rulebook names no real equipment; it is the same for every project.</p></div></div>
+ <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+
+ <div class="box"><span class="eyebrow">3 · Facts</span><h2>Knowledge graph</h2><p>This building, written down with the rulebook.</p>
+  <div class="rv">
+   <div class="row"><span class="nd">AHU-2</span><span class="ed">feeds</span><span class="nd">VAV-2-14</span></div>
+   <div class="row"><span class="nd">VAV-2-14</span><span class="ed">serves</span><span class="nd">Room 204</span></div>
+   <div class="prov"><b>Source</b><span>Sequence of operation, page 12</span><b>Found by</b><span>rule</span><b>Confidence</b><span>0.94</span><b>Status</b><span class="g">confirmed by a person</span></div></div></div>
+ <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+
+ <div class="box"><span class="eyebrow">4 · Work</span><h2>Agentic use cases</h2><p>Agents follow the links to do real work.</p>
+  <div class="rv"><div class="ask">Room 204 is warm. Where do I start?</div>
+   <div class="row"><span class="nd">Room 204</span><span class="ed">served by</span><span class="nd">VAV-2-14</span><span class="ed">fed by</span><span class="nd">AHU-2</span></div>
+   <div class="ans">Start at AHU-2. Source: sequence of operation, page 12.</div>
+   <p class="note" style="margin-top:8px">No document says “Room 204 depends on AHU-2”. The agent got there by following two links.</p></div></div>
+</div>
+
+<div class="ctl"><button class="btn" id="back">Back</button><button class="btn primary" id="next">Next</button><span id="say"></span></div>
+
+<div class="h3">The vocabulary, in building words</div>
+<div class="card" style="padding:4px 4px 0"><table>
+<tr><th>Word</th><th>What it means</th><th>In a building</th></tr>
+<tr><td>Node</td><td>One thing</td><td>AHU-2, VAV-2-14, Room 204, a supply air temperature sensor</td></tr>
+<tr><td>Label</td><td>What kind of thing it is</td><td>AHU-2 is an Air Handling Unit</td></tr>
+<tr><td>Property</td><td>A fact about one thing</td><td>AHU-2: 12,000 cfm, on the roof, schedule M-601</td></tr>
+<tr><td>Edge</td><td>A link between two things, with a type and a direction</td><td>AHU-2 feeds VAV-2-14 (air flows that way, not back)</td></tr>
+<tr><td>Ontology</td><td>The rulebook for labels and edges</td><td>An AHU can feed a VAV box. A VAV box can serve a room. A supply air temperature sensor is a kind of temperature sensor</td></tr>
+<tr><td>Knowledge graph</td><td>Nodes and edges that follow the rulebook, for one project</td><td>This building: every unit, room and point, and what feeds, serves or measures what</td></tr>
+<tr><td>Inference</td><td>A fact nobody wrote down, reached by following links</td><td>Room 204 depends on AHU-2, because AHU-2 feeds the box that serves it</td></tr>
+<tr><td>Agent</td><td>A model with tools and a job</td><td>Checks a sequence against the points, builds the point list, plans commissioning, answers with a page number</td></tr>
+</table></div>
+
+<p class="src">Why read once: “The knowledge is compiled once and then kept current, not re-derived on every query.” Andrej Karpathy, <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f">LLM Wiki</a> (2026), writing about wikis. ·
+Definitions follow Neo4j, <a href="https://neo4j.com/blog/knowledge-graph/taxonomy-vs-ontology-vs-knowledge-graph/">Taxonomy vs. ontology vs. knowledge graph</a>, and <a href="https://brickschema.org">Brick</a> for the building terms. The sentence, equipment and numbers are examples.</p>
+</div>
+<script>
+const SAY=["An agent reads the page and marks what it names.","The rulebook says which kinds of link this sentence can be.","Two facts are stored, each with its source. A person confirms them.","Any agent can now use them, today or in three years, without reading the page again."];
+const boxes=[...document.querySelectorAll('.box')],arrs=[...document.querySelectorAll('.arr')],say=document.getElementById('say'),back=document.getElementById('back'),next=document.getElementById('next');
+let i=0,t;
+function show(k){i=k;boxes.forEach((b,j)=>{b.classList.toggle('on',j===k);b.classList.toggle('done',j<k)});
+ arrs.forEach((a,j)=>a.classList.toggle('lit',j<k));say.textContent=(k+1)+' of 4 · '+SAY[k];back.disabled=k===0;next.textContent=k===3?'Start again':'Next';}
+function stop(){clearInterval(t)}
+back.onclick=()=>{stop();show(i-1)};next.onclick=()=>{stop();show((i+1)%4)};
+boxes.forEach((b,j)=>b.onclick=()=>{stop();show(j)});
+show(0);t=setInterval(()=>{if(i===3)stop();else show(i+1)},3600);
+</script>
+</body></html>

@@ -9,6 +9,8 @@ Loops, links and values are the behaviour facts the document adds on top of the 
 resets, requests, modes, intended values). store_behaviour() writes the loops and links into the graph as edges
 between existing nodes (method document, the document as source, attrs.intent = true): a loop becomes
 setpoint -drives-> output and measured -feedback-> output. A link with a gap end is not stored, only counted.
+Each sequence is also a node of its own (kind sequence, class ba:Sequence) that appliesTo the equipment it binds and
+usesPoint every point it names, so an agent can go from a unit to its sequences and from a sequence to its points.
 Intended values stay in the document. Nothing is ever written back to the document.
 
 Read by the Sequences page (app/sequences.html) and by the Complete graph page's behaviour facts.
@@ -23,7 +25,7 @@ from pathlib import Path
 
 import yaml
 
-from .db.store import Edge, Store
+from .db.store import Edge, Node, Store
 from .fonts import with_fonts
 from .equipment_view import DATA_SLOT, equipment_payload, load_anchors, render_template
 from .knowledge_model import CONTROL_RELATIONS as CONTROL, KnowledgeModel
@@ -248,9 +250,42 @@ def behaviour_edges(payload: dict) -> tuple[list[Edge], list[dict]]:
     return list(found.values()), skipped
 
 
+def sequence_id(seq_id: str) -> str:
+    return f"sequence:{seq_id}"
+
+
+def sequence_rows(payload: dict) -> tuple[list[Node], list[Edge]]:
+    """Each sequence as a node (kind sequence, class Sequence), with appliesTo to the equipment it binds and usesPoint
+    to every point it names that the graph has. Confidence as behaviour_edges: 0.8 for a point found through a
+    template slot role, else 1.0."""
+    nodes, edges = [], []
+    known = payload["nodes"]
+    for seq in payload["sequences"]:
+        sid, where = sequence_id(seq["id"]), f"sequence {seq['id']}"
+        nodes.append(Node(sid, "sequence", seq["title"], "Sequence", payload["source_file"], where, "document", 1.0,
+                          {"intent": True, "sequence": seq["id"], "scope": seq.get("scope", "")}))
+        for eid in dict.fromkeys(seq["bind"].values()):
+            if known.get(eid, {}).get("kind") == "equipment":
+                edges.append(Edge(sid, "appliesTo", eid, payload["source_file"], where, "document", 1.0,
+                                  {"intent": True, "sequence": seq["id"]}))
+        used: dict[str, tuple[float, list[str]]] = {}
+        for ref, x in seq["refs"].items():
+            if x["status"] == "gap" or known.get(x.get("node"), {}).get("kind") != "point":
+                continue
+            conf = 0.8 if "." in ref.split(":")[0] else 1.0
+            best, refs = used.get(x["node"], (0.0, []))
+            used[x["node"]] = (max(best, conf), refs + [ref])
+        for pid, (conf, refs) in used.items():
+            attrs = {"intent": True, "sequence": seq["id"], "refs": refs}
+            if conflicts := [r for r in refs if seq["refs"][r]["status"] == "conflict"]:
+                attrs["conflict"] = conflicts
+            edges.append(Edge(sid, "usesPoint", pid, payload["source_file"], where, "document", conf, attrs))
+    return nodes, edges
+
+
 def store_behaviour(store: Store, km: KnowledgeModel, project: str, doc: dict | None = None) -> dict | None:
-    """Write the project's sequences' loops and links into the graph as document edges, replacing the ones the
-    same document wrote before. Runs after the mapper, on the latest revision. None when there is no document."""
+    """Write the project's sequences into the graph: their loops and links as document edges, and each sequence as a
+    node with its appliesTo and usesPoint edges, replacing what the same document wrote before. Runs after the mapper, on the latest revision. None when there is no document."""
     try:
         payload = sequences_payload(store, km, project, doc)  # 3D anchors give the template slot roles
     except KeyError as e:  # the document binds equipment this graph does not have (e.g. a names-only export)
@@ -258,11 +293,13 @@ def store_behaviour(store: Store, km: KnowledgeModel, project: str, doc: dict | 
     if payload is None:
         return None
     edges, skipped = behaviour_edges(payload)
+    seq_nodes, seq_edges = sequence_rows(payload)
+    edges += seq_edges
     revision = store.conn.execute("SELECT COALESCE(MAX(revision), 0) FROM runs WHERE project = ?",
                                   (project,)).fetchone()[0]
-    store.replace_document_edges(project, payload["source_file"], revision, edges)
-    return {"stored": dict(Counter(e.rel for e in edges)), "edges": len(edges), "skipped": skipped,
-            "source_file": payload["source_file"]}
+    store.replace_document_edges(project, payload["source_file"], revision, edges, seq_nodes)
+    return {"stored": dict(Counter(e.rel for e in edges)), "edges": len(edges), "sequences": len(seq_nodes),
+            "skipped": skipped, "source_file": payload["source_file"]}
 
 
 def render_html(payload: dict, theme: str | None = None) -> str:

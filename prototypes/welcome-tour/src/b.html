@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Welcome tour B · Full-screen story</title>
+<link rel="stylesheet" href="core.css">
+<style>
+/* B · Full-screen story. No box: the whole app goes soft and the tour takes the screen. Left, the Overview's own
+   column (title, lead, then the workflow as a list that lights as it plays); right, the chips over a large stage.
+   Ribbons flow across the bottom of the screen. The most room for the demo. */
+.wn.b { place-items: stretch; --veil: color-mix(in srgb, var(--bg) 78%, transparent); }
+.b-grid { display: grid; grid-template-columns: clamp(330px, 29vw, 430px) 1fr; gap: 40px; padding: 34px 40px 34px 44px; min-height: 0; height: 100vh; }
+.b-left { display: flex; flex-direction: column; min-height: 0; animation: rise 800ms var(--ease) 100ms both; }
+.b-left .mark { width: 22px; height: 22px; }
+.b-left h1 { font-weight: 400; font-size: clamp(34px, 3.3vw, 50px); line-height: 1.04; letter-spacing: -0.03em; margin-top: 26px; }
+.b-left h1 span { display: block; animation: rise 900ms var(--ease) 250ms both; }
+.b-left h1 span + span { color: var(--accent); animation-delay: 450ms; }
+.b-feat { margin-top: 26px; }
+.b-feat h2 { font-weight: 500; font-size: 20px; line-height: 26px; }
+.b-feat p { color: var(--mute); margin-top: 6px; min-height: 80px; }
+.b-trace { list-style: none; padding: 0; margin-top: 14px; }
+.b-trace button { display: grid; grid-template-columns: 22px 1fr; width: 100%; text-align: left; padding: 8px 0 8px 12px; color: var(--faint); position: relative; transition: color 180ms; }
+.b-trace button::before, .b-trace button i { content: ""; position: absolute; left: 0; top: 0; width: 2px; }
+.b-trace button::before { bottom: 0; background: var(--line); }
+.b-trace button i { background: var(--accent); height: 0; }
+.b-trace small { font: 400 11px/20px var(--mono); }
+.b-trace b { font-weight: 400; }
+.b-trace p { grid-column: 2; color: var(--mute); font-size: 13px; line-height: 18px; max-height: 0; opacity: 0; overflow: hidden; transition: max-height 400ms var(--ease), opacity 300ms; }
+.b-trace li.done button { color: var(--text-2); } .b-trace li.done i { height: 100%; opacity: 0.55; }
+.b-trace li.on button, .b-trace button:hover { color: var(--text); }
+.b-trace li.on b { font-weight: 500; }
+.b-trace li.on i { height: calc(var(--p, 0) * 100%); }
+.b-trace li.on p { max-height: 60px; opacity: 1; margin-top: 2px; }
+.b-foot { margin-top: auto; display: flex; gap: 8px; align-items: center; padding-top: 16px; }
+.b-right { display: grid; grid-template-rows: auto 1fr auto; gap: 14px; min-width: 0; min-height: 0; animation: rise 900ms var(--ease) 300ms both; }
+.b-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.b-ctl { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 13px; height: 32px; }
+@media (max-height: 700px) { .b-left h1 { font-size: 32px; margin-top: 16px; } .b-feat p { min-height: 0; } }
+</style></head>
+<body>
+<div class="wn b" id="wn" role="dialog" aria-modal="true" aria-labelledby="title">
+  <canvas class="ribbons soft" id="rib"></canvas>
+  <div class="b-grid">
+    <aside class="b-left">
+      <div class="row" id="brand"><span class="caps">What’s new · December 2026</span></div>
+      <h1><span>Four new ways</span><span>to build the graph.</span></h1>
+      <div class="b-feat"><h2 id="title"></h2><p id="lead"></p></div>
+      <ol class="b-trace" id="trace"></ol>
+      <div class="b-foot"><button class="btn primary" id="next"></button><button class="btn ghost" id="skip">Skip the tour</button></div>
+    </aside>
+    <main class="b-right">
+      <div class="row"><div class="b-chips" id="chips"></div><span class="sp"></span><button class="btn ghost sm" id="x" aria-label="Close">Close <kbd>esc</kbd></button></div>
+      <div class="stage" id="stage"></div>
+      <div class="b-ctl"><button class="btn ghost sq" id="play"></button><span id="count"></span><span class="sp"></span><kbd>←</kbd><kbd>→</kbd><span>step</span><span style="width:12px"></span><button class="btn" id="cta"></button></div>
+    </main>
+  </div>
+</div>
+<script src="core.js"></script>
+<script>
+WN.boot("b");
+const el = (id) => document.getElementById(id), root = el("wn"), F = WN.FEATURES;
+el("brand").insertAdjacentHTML("afterbegin", WN.I.mark);
+WN.ribbons(el("rib"), { height: 0.62, level: 0.7 });
+const tour = WN.create({ stage: el("stage") });
+WN.chips(el("chips"), tour);
+const done = (msg) => WN.close(root, tour, msg);
+const fade = (n, text) => { if (n.textContent !== text) { n.textContent = text; n.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "ease-out" }); } };
+let shown = -1, rows = [];
+const trace = el("trace");
+trace.onclick = (e) => { const b = e.target.closest("[data-s]"); if (b) tour.go(tour.state.f, +b.dataset.s); };
+tour.on((st) => {
+  const f = F[st.f], nxt = F[st.f + 1];
+  fade(el("title"), f.title); fade(el("lead"), f.lead);
+  if (shown !== st.f) { shown = st.f; trace.innerHTML = f.steps.map((s, i) => `<li><button data-s="${i}"><i></i><small>${i + 1}</small><b>${s.label}</b><p>${s.say}</p></button></li>`).join(""); rows = [...trace.children]; }
+  rows.forEach((li, i) => { li.className = i === st.s ? "on" : i < st.s ? "done" : ""; });
+  el("next").innerHTML = nxt ? `Next: ${nxt.chip} ${WN.I.right}` : "Get started";
+  el("count").textContent = `${f.chip} · step ${st.s + 1} of ${f.steps.length}`;
+  el("cta").innerHTML = `${f.cta} ${WN.I.right}`;
+  el("play").innerHTML = st.playing ? WN.I.pause : WN.I.play; el("play").setAttribute("aria-label", st.playing ? "Pause" : "Play");
+});
+tour.tick((p, st) => rows[st.s]?.style.setProperty("--p", p));
+el("next").onclick = () => (tour.state.f === F.length - 1 ? done() : tour.nextFeature());
+el("play").onclick = () => tour.toggle();
+el("skip").onclick = el("x").onclick = () => done();
+el("cta").onclick = () => done(`This would open ${F[tour.state.f].where}.`);
+WN.keys(root, tour, done);
+tour.start();
+</script>
+</body></html>

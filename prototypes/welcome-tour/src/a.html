@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Welcome tour A · Centre stage</title>
+<link rel="stylesheet" href="core.css">
+<style>
+/* A · Centre stage. One floating panel over the blurred app: the feature's name, the chips, one stage with the waves
+   rising behind it, the workflow under it. Nearest to the reference; the least to learn. */
+.a-box { width: min(1180px, 100vw - 48px); height: min(800px, 100vh - 40px); background: var(--panel); border: 1px solid var(--line-strong);
+  border-radius: var(--r); box-shadow: var(--shadow-lg); display: grid; grid-template-rows: auto auto auto 1fr auto auto; overflow: hidden;
+  animation: rise 700ms var(--ease) 120ms both; }
+.a-box > * { position: relative; }
+.a-box > .blobs { position: absolute; height: 70%; }
+.a-top { display: flex; align-items: center; height: 44px; padding: 0 10px 0 20px; }
+.a-head { text-align: center; padding: 0 32px; }
+.a-head h1 { font-weight: 400; font-size: 28px; line-height: 34px; letter-spacing: -0.01em; }
+.a-head p { color: var(--mute); max-width: 760px; margin: 6px auto 0; min-height: 40px; }
+.a-chips { display: flex; justify-content: center; gap: 8px; padding: 14px 20px 16px; flex-wrap: wrap; }
+.a-stage { padding: 0 36px; min-height: 0; display: grid; }
+.a-under { padding: 14px 36px 0; }
+.a-say { color: var(--text-2); text-align: center; margin-top: 10px; min-height: 20px; }
+.a-foot { display: flex; align-items: center; gap: 8px; padding: 12px 20px 16px 14px; }
+.a-foot .n { color: var(--faint); font-size: 13px; margin-left: 4px; }
+@media (max-height: 720px) { .a-head p { display: none; } }
+</style></head>
+<body>
+<div class="wn" id="wn" role="dialog" aria-modal="true" aria-labelledby="title">
+  <section class="a-box">
+    <div class="blobs"><i></i><i></i><i></i><i></i></div>
+    <div class="a-top"><span class="caps">What’s new · December 2026</span><span class="sp"></span><button class="btn ghost sm" id="skip">Skip <kbd>esc</kbd></button></div>
+    <div class="a-head"><h1 id="title"></h1><p id="lead"></p></div>
+    <div class="a-chips" id="chips"></div>
+    <div class="a-stage"><div class="stage" id="stage"></div></div>
+    <div class="a-under"><div class="wn-steps" id="steps"></div><p class="a-say" id="say" aria-live="polite"></p></div>
+    <div class="a-foot">
+      <button class="btn ghost sq" id="play" aria-label="Pause"></button><span class="n" id="count"></span><span class="sp"></span>
+      <button class="btn" id="cta"></button><button class="btn ghost" id="back">Back</button><button class="btn primary" id="next"></button>
+    </div>
+  </section>
+</div>
+<script src="core.js"></script>
+<script>
+WN.boot("a");
+const el = (id) => document.getElementById(id), root = el("wn"), F = WN.FEATURES;
+const tour = WN.create({ stage: el("stage") });
+WN.chips(el("chips"), tour); WN.steps(el("steps"), tour);
+const done = (msg) => WN.close(root, tour, msg);
+const fade = (n, text) => { if (n.textContent !== text) { n.textContent = text; n.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "ease-out" }); } };
+tour.on((st) => {
+  const f = F[st.f], last = st.f === F.length - 1;
+  fade(el("title"), f.title); fade(el("lead"), f.lead); fade(el("say"), f.steps[st.s].say);
+  el("count").textContent = `${st.f + 1} of ${F.length}`;
+  el("cta").innerHTML = `${f.cta} ${WN.I.right}`;
+  el("back").hidden = st.f === 0;
+  el("next").textContent = last ? "Get started" : "Next";
+  el("play").innerHTML = st.playing ? WN.I.pause : WN.I.play; el("play").setAttribute("aria-label", st.playing ? "Pause" : "Play");
+});
+el("next").onclick = () => (tour.state.f === F.length - 1 ? done() : tour.nextFeature());
+el("back").onclick = () => tour.go(tour.state.f - 1, 0);
+el("play").onclick = () => tour.toggle();
+el("skip").onclick = () => done();
+el("cta").onclick = () => done(`This would open ${F[tour.state.f].where}.`);
+WN.keys(root, tour, done);
+tour.start();
+</script>
+</body></html>

@@ -1,0 +1,268 @@
+space_id,kind,rec_class,number,name,floor,parent,sheet
+cl-site,site,rec:Building,,Medical-Dental Clinic,,,
+cl-L1,floor,rec:Level,L1,Level 1,L1,cl-site,M-101
+cl-L2,floor,rec:Level,L2,Level 2,L2,cl-site,M-102
+cl-RF,floor,rec:Roof,RF,Roof,RF,cl-site,M-103
+cl-room-1A01,room,rec:Room,1A01,PATIENT ADMIN. RECEPT.,L1,cl-L1,M-101
+cl-room-1A02,room,rec:Room,1A02,RMO ANALYST,L1,cl-L1,M-101
+cl-room-1A03,room,rec:Room,1A03,TRICARE OFFICE,L1,cl-L1,M-101
+cl-room-1A04,room,rec:Room,1A04,TRICARE OFFICE,L1,cl-L1,M-101
+cl-room-1A05,room,rec:Room,1A05,TRICARE OFFICE,L1,cl-L1,M-101
+cl-room-1A06,room,rec:Room,1A06,TRCARE OFFICE,L1,cl-L1,M-101
+cl-room-1A07,room,rec:Room,1A07,TRICARE OFFICE,L1,cl-L1,M-101
+cl-room-1A08,room,rec:Room,1A08,PHARM. OFFICE,L1,cl-L1,M-101
+cl-room-1A09,room,rec:Room,1A09,W. TOILET,L1,cl-L1,M-101
+cl-room-1A10,room,rec:Room,1A10,LOUNGE,L1,cl-L1,M-101
+cl-room-1A11,room,rec:Room,1A11,JAN.,L1,cl-L1,M-101
+cl-room-1A12,room,rec:Room,1A12,M. TOILET,L1,cl-L1,M-101
+cl-room-1A13,room,rec:Room,1A13,STAFF TOILET,L1,cl-L1,M-101
+cl-room-1A14,room,rec:Room,1A14,SUPER / NCOIC,L1,cl-L1,M-101
+cl-room-1A15,room,rec:Room,1A15,COUNSELING,L1,cl-L1,M-101
+cl-room-1A16,room,rec:Room,1A16,PHARM. DISP.,L1,cl-L1,M-101
+cl-room-1AC1,room,rec:Room,1AC1,CENTRAL WAITING,L1,cl-L1,M-101
+cl-room-1AC2,room,rec:Room,1AC2,CORRIDOR,L1,cl-L1,M-101
+cl-room-1AC3,room,rec:Room,1AC3,CORRIDOR,L1,cl-L1,M-101
+cl-room-1AC4,room,rec:Room,1AC4,CORRIDOR,L1,cl-L1,M-101
+cl-room-1AC5,room,rec:Room,1AC5,CORRIDOR,L1,cl-L1,M-101
+cl-room-1AS1,room,rec:Room,1AS1,STAIR,L1,cl-L1,M-101
+cl-room-1B01,room,rec:Room,1B01,RECEPTION,L1,cl-L1,M-101
+cl-room-1B02,room,rec:Room,1B02,SPECIMEN TOILET,L1,cl-L1,M-101
+cl-room-1B03,room,rec:Room,1B03,BLOOD DRAW,L1,cl-L1,M-101
+cl-room-1B04,room,rec:Room,1B04,LAB,L1,cl-L1,M-101
+cl-room-1B05,room,rec:Room,1B05,PAT./STAFF TOILET,L1,cl-L1,M-101
+cl-room-1B06,room,rec:Room,1B06,LAB OFFICE,L1,cl-L1,M-101
+cl-room-1B07,room,rec:Room,1B07,DRESS,L1,cl-L1,M-101
+cl-room-1B08,room,rec:Room,1B08,CENT. STO.,L1,cl-L1,M-101
+cl-room-1B09,room,rec:Room,1B09,DRESS,L1,cl-L1,M-101
+cl-room-1B10,room,rec:Room,1B10,STAFF LOUNGE,L1,cl-L1,M-101
+cl-room-1B11,room,rec:Room,1B11,STAFF TOILET,L1,cl-L1,M-101
+cl-room-1B12,room,rec:Room,1B12,CLEAN SUP. & EQUIP,L1,cl-L1,M-101
+cl-room-1B13,room,rec:Room,1B13,RECEPTION,L1,cl-L1,M-101
+cl-room-1B14,room,rec:Room,1B14,SOIL UTL.,L1,cl-L1,M-101
+cl-room-1B15,room,rec:Room,1B15,FILM VIEW,L1,cl-L1,M-101
+cl-room-1B16,room,rec:Room,1B16,JAN.CL.,L1,cl-L1,M-101
+cl-room-1B17,room,rec:Room,1B17,TECH. WORK ROOM,L1,cl-L1,M-101
+cl-room-1B19,room,rec:Room,1B19,RADIOGRAPHIC ROOM,L1,cl-L1,M-101
+cl-room-1B21,room,rec:Room,1B21,COMM. ROOM,L1,cl-L1,M-101
+cl-room-1B23,room,rec:Room,1B23,ELEC. ROOM,L1,cl-L1,M-101
+cl-room-1BC1,room,rec:Room,1BC1,CORRIDOR,L1,cl-L1,M-101
+cl-room-1BC2,room,rec:Room,1BC2,CORRIDOR,L1,cl-L1,M-101
+cl-room-1BC3,room,rec:Room,1BC3,CORRIDOR,L1,cl-L1,M-101
+cl-room-1BC4,room,rec:Room,1BC4,CORRIDOR,L1,cl-L1,M-101
+cl-room-1C01,room,rec:Room,1C01,WAITING,L1,cl-L1,M-101
+cl-room-1C02,room,rec:Room,1C02,RECEPTION,L1,cl-L1,M-101
+cl-room-1C03,room,rec:Room,1C03,JAN.CL.,L1,cl-L1,M-101
+cl-room-1C04,room,rec:Room,1C04,FITTING / DISP.,L1,cl-L1,M-101
+cl-room-1C05,room,rec:Room,1C05,VISUAL FIELD,L1,cl-L1,M-101
+cl-room-1C06,room,rec:Room,1C06,SOIL. UTL./ TRASH,L1,cl-L1,M-101
+cl-room-1C07,room,rec:Room,1C07,EXAM/OFF.,L1,cl-L1,M-101
+cl-room-1C08,room,rec:Room,1C08,SCREEN EYE TEST,L1,cl-L1,M-101
+cl-room-1C09,room,rec:Room,1C09,FUNDUS CAMERA ROOM,L1,cl-L1,M-101
+cl-room-1C10,room,rec:Room,1C10,OPT. EXAM. OFF.OPT.,L1,cl-L1,M-101
+cl-room-1C12,room,rec:Room,1C12,TOILET,L1,cl-L1,M-101
+cl-room-1C13,room,rec:Room,1C13,COMM. ROOM,L1,cl-L1,M-101
+cl-room-1C14,room,rec:Room,1C14,HIST./INTV,L1,cl-L1,M-101
+cl-room-1C15,room,rec:Room,1C15,PES ADMIN. OFFICE,L1,cl-L1,M-101
+cl-room-1C16,room,rec:Room,1C16,ECG TEST,L1,cl-L1,M-101
+cl-room-1C17,room,rec:Room,1C17,CHIEF AERO MED.,L1,cl-L1,M-101
+cl-room-1C18,room,rec:Room,1C18,PHYSICAL EXAM,L1,cl-L1,M-101
+cl-room-1C19,room,rec:Room,1C19,AUDIO,L1,cl-L1,M-101
+cl-room-1CC1,room,rec:Room,1CC1,CORRIDOR,L1,cl-L1,M-101
+cl-room-1CC2,room,rec:Room,1CC2,CORRIDOR,L1,cl-L1,M-101
+cl-room-1CC3,room,rec:Room,1CC3,CORRIDOR,L1,cl-L1,M-101
+cl-room-1CS3,room,rec:Room,1CS3,STAIR,L1,cl-L1,M-101
+cl-room-1D01,room,rec:Room,1D01,SL. LIN./TRASH,L1,cl-L1,M-101
+cl-room-1D02,room,rec:Room,1D02,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D03,room,rec:Room,1D03,"CLEAN U,",L1,cl-L1,M-101
+cl-room-1D04,room,rec:Room,1D04,TOILET,L1,cl-L1,M-101
+cl-room-1D05,room,rec:Room,1D05,TRMT RM. DIRTY PROC.,L1,cl-L1,M-101
+cl-room-1D06,room,rec:Room,1D06,SCOPE WASH DECON.,L1,cl-L1,M-101
+cl-room-1D07,room,rec:Room,1D07,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D08,room,rec:Room,1D08,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D09,room,rec:Room,1D09,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D10,room,rec:Room,1D10,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D11,room,rec:Room,1D11,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D12,room,rec:Room,1D12,SPECIMEN COLL LAB,L1,cl-L1,M-101
+cl-room-1D13,room,rec:Room,1D13,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D14,room,rec:Room,1D14,SPECIMEN TOILET,L1,cl-L1,M-101
+cl-room-1D15,room,rec:Room,1D15,WTS & MEAS ROOM,L1,cl-L1,M-101
+cl-room-1D16,room,rec:Room,1D16,PROVIDER CUBICLES,L1,cl-L1,M-101
+cl-room-1D17,room,rec:Room,1D17,JAN.CL.,L1,cl-L1,M-101
+cl-room-1D18,room,rec:Room,1D18,TOILET,L1,cl-L1,M-101
+cl-room-1D19,room,rec:Room,1D19,MDIS VIEW,L1,cl-L1,M-101
+cl-room-1D20,room,rec:Room,1D20,APPMTS,L1,cl-L1,M-101
+cl-room-1D21,room,rec:Room,1D21,GROUP IS,L1,cl-L1,M-101
+cl-room-1D22,room,rec:Room,1D22,TEAM INTERACTION,L1,cl-L1,M-101
+cl-room-1D23,room,rec:Room,1D23,GROUP IS,L1,cl-L1,M-101
+cl-room-1D24,room,rec:Room,1D24,RECORDS,L1,cl-L1,M-101
+cl-room-1D25,room,rec:Room,1D25,PROVIDER CUBICLES,L1,cl-L1,M-101
+cl-room-1D26,room,rec:Room,1D26,TOILET,L1,cl-L1,M-101
+cl-room-1D27,room,rec:Room,1D27,ADMIN WORK STATN.,L1,cl-L1,M-101
+cl-room-1D28,room,rec:Room,1D28,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D30,room,rec:Room,1D30,WTS & MEAS. ROOM,L1,cl-L1,M-101
+cl-room-1D31,room,rec:Room,1D31,PEDIATRIC WAITING & MSRS,L1,cl-L1,M-101
+cl-room-1D32,room,rec:Room,1D32,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D33,room,rec:Room,1D33,PEDIATRIC WAITING,L1,cl-L1,M-101
+cl-room-1D34,room,rec:Room,1D34,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D35,room,rec:Room,1D35,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D36,room,rec:Room,1D36,INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1D37,room,rec:Room,1D37,CLEAN U.,L1,cl-L1,M-101
+cl-room-1D38,room,rec:Room,1D38,TRMT ROOM,L1,cl-L1,M-101
+cl-room-1D39,room,rec:Room,1D39,JAN. CL.,L1,cl-L1,M-101
+cl-room-1D40,room,rec:Room,1D40,IMMUNIZ'N ROOM,L1,cl-L1,M-101
+cl-room-1DC1,room,rec:Room,1DC1,WAITING / ACTIVITY AREA,L1,cl-L1,M-101
+cl-room-1DC2,room,rec:Room,1DC2,CORRIDOR,L1,cl-L1,M-101
+cl-room-1DC3,room,rec:Room,1DC3,CORRIDOR,L1,cl-L1,M-101
+cl-room-1DC4,room,rec:Room,1DC4,CORRIDOR,L1,cl-L1,M-101
+cl-room-1DC5,room,rec:Room,1DC5,CORRIDOR,L1,cl-L1,M-101
+cl-room-1DC6,room,rec:Room,1DC6,CORRIDOR,L1,cl-L1,M-101
+cl-room-1DC7,room,rec:Room,1DC7,CORRIDOR,L1,cl-L1,M-101
+cl-room-1DC8,room,rec:Room,1DC8,CORRIDOR,L1,cl-L1,M-101
+cl-room-1E01,room,rec:Room,1E01,HK EQUIP. STORAGE,L1,cl-L1,M-101
+cl-room-1E02,room,rec:Room,1E02,ELEV. EQUIP,L1,cl-L1,M-101
+cl-room-1E03,room,rec:Room,1E03,JAN. CL.,L1,cl-L1,M-101
+cl-room-1E04,room,rec:Room,1E04,HK BREAK ROOM,L1,cl-L1,M-101
+cl-room-1E05,room,rec:Room,1E05,CHIEF LOG OFFICE,L1,cl-L1,M-101
+cl-room-1E06,room,rec:Room,1E06,TECH. WORK STATION,L1,cl-L1,M-101
+cl-room-1E07,room,rec:Room,1E07,CONF. LIBRARY,L1,cl-L1,M-101
+cl-room-1E08,room,rec:Room,1E08,SUPER,L1,cl-L1,M-101
+cl-room-1E09,room,rec:Room,1E09,W.TOILET,L1,cl-L1,M-101
+cl-room-1E10,room,rec:Room,1E10,M.TOILET,L1,cl-L1,M-101
+cl-room-1E11,room,rec:Room,1E11,STAFF LOUNGE,L1,cl-L1,M-101
+cl-room-1E12,room,rec:Room,1E12,ISOLATION TOILET,L1,cl-L1,M-101
+cl-room-1E14,room,rec:Room,1E14,DISASTER STORAGE,L1,cl-L1,M-101
+cl-room-1E15,room,rec:Room,1E15,CENTRAL MECH. RM.,L1,cl-L1,M-101
+cl-room-1E15gs,room,rec:Room,1E15gs,GAS STORAGE,L1,cl-L1,M-101
+cl-room-1E16,room,rec:Room,1E16,BMET WORK STATION,L1,cl-L1,M-101
+cl-room-1E17,room,rec:Room,1E17,HAZ. STOR.,L1,cl-L1,M-101
+cl-room-1E18,room,rec:Room,1E18,BIOMED MAINT. ADMIN.,L1,cl-L1,M-101
+cl-room-1E19,room,rec:Room,1E19,ELEC. ROOM,L1,cl-L1,M-101
+cl-room-1E20,room,rec:Room,1E20,TRASH,L1,cl-L1,M-101
+cl-room-1E21,room,rec:Room,1E21,FLAMMABLE STORAGE,L1,cl-L1,M-101
+cl-room-1E22,room,rec:Room,1E22,SEC. STORAGE,L1,cl-L1,M-101
+cl-room-1E23,room,rec:Room,1E23,BEE EQUIP. STORAGE,L1,cl-L1,M-101
+cl-room-1E24,room,rec:Room,1E24,RECEIVING/STORAGE,L1,cl-L1,M-101
+cl-room-1E25,room,rec:Room,1E25,ADP EQUIP SPACE,L1,cl-L1,M-101
+cl-room-1E26,room,rec:Room,1E26,WORK ROOM,L1,cl-L1,M-101
+cl-room-1E27,room,rec:Room,1E27,BENCHSTOCK STORAGE,L1,cl-L1,M-101
+cl-room-1E28,room,rec:Room,1E28,FAC. MGR. OFFICE,L1,cl-L1,M-101
+cl-room-1E29,room,rec:Room,1E29,HK. SUPV. OFFICE,L1,cl-L1,M-101
+cl-room-1E30,room,rec:Room,1E30,SOIL.LIN.,L1,cl-L1,M-101
+cl-room-1E33,room,rec:Room,1E33,ISOLATION INTERACTION STATION,L1,cl-L1,M-101
+cl-room-1EC1,room,rec:Room,1EC1,CORRIDOR,L1,cl-L1,M-101
+cl-room-1EC2,room,rec:Room,1EC2,CORRIDOR,L1,cl-L1,M-101
+cl-room-1EC3,room,rec:Room,1EC3,CORRIDOR,L1,cl-L1,M-101
+cl-room-1EC4,room,rec:Room,1EC4,CORRIDOR,L1,cl-L1,M-101
+cl-room-1ES2,room,rec:Room,1ES2,STAIR,L1,cl-L1,M-101
+cl-room-2A01,room,rec:Room,2A01,LIBRARY / CONF. ROOM,L2,cl-L2,M-102
+cl-room-2A02,room,rec:Room,2A02,SUPER OFFICE,L2,cl-L2,M-102
+cl-room-2A03,room,rec:Room,2A03,SEC. OFFICE,L2,cl-L2,M-102
+cl-room-2A04,room,rec:Room,2A04,DENTAL SURGEON OFFICE,L2,cl-L2,M-102
+cl-room-2A05,room,rec:Room,2A05,OH DTR #1,L2,cl-L2,M-102
+cl-room-2A06,room,rec:Room,2A06,OH DTR #2,L2,cl-L2,M-102
+cl-room-2A07,room,rec:Room,2A07,OH DTR #3,L2,cl-L2,M-102
+cl-room-2A08,room,rec:Room,2A08,GEN. DENT. DTR #4,L2,cl-L2,M-102
+cl-room-2A09,room,rec:Room,2A09,GEN. DENT. DTR #5,L2,cl-L2,M-102
+cl-room-2A10,room,rec:Room,2A10,DENTAL WAITING,L2,cl-L2,M-102
+cl-room-2A11,room,rec:Room,2A11,DENTAL WAITING,L2,cl-L2,M-102
+cl-room-2A12,room,rec:Room,2A12,X-RAY,L2,cl-L2,M-102
+cl-room-2A12A,room,rec:Room,2A12A,X-RAY ALCOVE,L2,cl-L2,M-102
+cl-room-2A13,room,rec:Room,2A13,DEVELOPING,L2,cl-L2,M-102
+cl-room-2A14,room,rec:Room,2A14,ADMIN,L2,cl-L2,M-102
+cl-room-2AC1,room,rec:Room,2AC1,OPEN TO BELOW,L2,cl-L2,M-102
+cl-room-2AC1A,room,rec:Room,2AC1A,CORRIDOR,L2,cl-L2,M-102
+cl-room-2AC1B,room,rec:Room,2AC1B,OPEN TO BELOW,L2,cl-L2,M-102
+cl-room-2AC2,room,rec:Room,2AC2,CORRIDOR,L2,cl-L2,M-102
+cl-room-2AC3,room,rec:Room,2AC3,CORRIDOR,L2,cl-L2,M-102
+cl-room-2AC4,room,rec:Room,2AC4,CORRIDOR,L2,cl-L2,M-102
+cl-room-2AC5,room,rec:Room,2AC5,CORRIDOR,L2,cl-L2,M-102
+cl-room-2B01,room,rec:Room,2B01,OFFICE,L2,cl-L2,M-102
+cl-room-2B10,room,rec:Room,2B10,RECEPTION,L2,cl-L2,M-102
+cl-room-2B11,room,rec:Room,2B11,WAITING,L2,cl-L2,M-102
+cl-room-2B12,room,rec:Room,2B12,COMM. ROOM,L2,cl-L2,M-102
+cl-room-2B13,room,rec:Room,2B13,ELECTRICAL,L2,cl-L2,M-102
+cl-room-2B14,room,rec:Room,2B14,RECS/ FORMS STORAGE,L2,cl-L2,M-102
+cl-room-2B15,room,rec:Room,2B15,WAIT / ERGOM,L2,cl-L2,M-102
+cl-room-2B16,room,rec:Room,2B16,PH TECH,L2,cl-L2,M-102
+cl-room-2B17,room,rec:Room,2B17,CL. UTL / KITCHENET,L2,cl-L2,M-102
+cl-room-2B18,room,rec:Room,2B18,PH TECH,L2,cl-L2,M-102
+cl-room-2B19,room,rec:Room,2B19,OFFICE,L2,cl-L2,M-102
+cl-room-2B2,room,rec:Room,2B2,JAN. CL.,L2,cl-L2,M-102
+cl-room-2B20,room,rec:Room,2B20,JAN. CL.,L2,cl-L2,M-102
+cl-room-2B21,room,rec:Room,2B21,PH SUPER,L2,cl-L2,M-102
+cl-room-2B22,room,rec:Room,2B22,M. TOILET,L2,cl-L2,M-102
+cl-room-2B23,room,rec:Room,2B23,BEE TECH,L2,cl-L2,M-102
+cl-room-2B24,room,rec:Room,2B24,BEE TECH,L2,cl-L2,M-102
+cl-room-2B25,room,rec:Room,2B25,SOIL. UTL. / TRASH,L2,cl-L2,M-102
+cl-room-2B3,room,rec:Room,2B3,CONF. / GROUP THERAPY,L2,cl-L2,M-102
+cl-room-2B4,room,rec:Room,2B4,PSYCH TEST,L2,cl-L2,M-102
+cl-room-2B5,room,rec:Room,2B5,W. TOILET,L2,cl-L2,M-102
+cl-room-2B6,room,rec:Room,2B6,STAFF TOILET,L2,cl-L2,M-102
+cl-room-2B7,room,rec:Room,2B7,TECH OFFICE,L2,cl-L2,M-102
+cl-room-2B8,room,rec:Room,2B8,OFFICE / EXAM,L2,cl-L2,M-102
+cl-room-2B9,room,rec:Room,2B9,TECH OFFICE,L2,cl-L2,M-102
+cl-room-2BC1,room,rec:Room,2BC1,CORRIDOR,L2,cl-L2,M-102
+cl-room-2BC2,room,rec:Room,2BC2,CORRIDOR,L2,cl-L2,M-102
+cl-room-2BC3,room,rec:Room,2BC3,CORRIDOR,L2,cl-L2,M-102
+cl-room-2BC4,room,rec:Room,2BC4,CORRIDOR,L2,cl-L2,M-102
+cl-room-2BC5,room,rec:Room,2BC5,CORRIDOR,L2,cl-L2,M-102
+cl-room-2BC6,room,rec:Room,2BC6,CORRIDOR,L2,cl-L2,M-102
+cl-room-2C02,room,rec:Room,2C02,GEN. DENT. DTR #6,L2,cl-L2,M-102
+cl-room-2C03,room,rec:Room,2C03,CONSULT.,L2,cl-L2,M-102
+cl-room-2C04,room,rec:Room,2C04,GEN. DENT. DTR #7,L2,cl-L2,M-102
+cl-room-2C06,room,rec:Room,2C06,GEN. DENT. DTR #8,L2,cl-L2,M-102
+cl-room-2C07,room,rec:Room,2C07,M. STAFF TOILET,L2,cl-L2,M-102
+cl-room-2C08,room,rec:Room,2C08,W. STAFF TOILET,L2,cl-L2,M-102
+cl-room-2C09,room,rec:Room,2C09,GEN. DENT. DTR #9,L2,cl-L2,M-102
+cl-room-2C10,room,rec:Room,2C10,DIPC DECON,L2,cl-L2,M-102
+cl-room-2C11,room,rec:Room,2C11,HK,L2,cl-L2,M-102
+cl-room-2C12,room,rec:Room,2C12,DIPC CLEAN,L2,cl-L2,M-102
+cl-room-2C13,room,rec:Room,2C13,TRASH,L2,cl-L2,M-102
+cl-room-2C14,room,rec:Room,2C14,GEN. DENT. DTR #10,L2,cl-L2,M-102
+cl-room-2C15,room,rec:Room,2C15,COMM. ROOM,L2,cl-L2,M-102
+cl-room-2C16,room,rec:Room,2C16,CERAMIC LAB,L2,cl-L2,M-102
+cl-room-2C17,room,rec:Room,2C17,PROSTH. LAB,L2,cl-L2,M-102
+cl-room-2C18,room,rec:Room,2C18,ELECTRICAL,L2,cl-L2,M-102
+cl-room-2C19,room,rec:Room,2C19,CENTRAL ISSUE,L2,cl-L2,M-102
+cl-room-2C22,room,rec:Room,2C22,LOUNGE,L2,cl-L2,M-102
+cl-room-2C23,room,rec:Room,2C23,M. TOILET,L2,cl-L2,M-102
+cl-room-2C24,room,rec:Room,2C24,W. TOILET,L2,cl-L2,M-102
+cl-room-2CC1,room,rec:Room,2CC1,CORRIDOR,L2,cl-L2,M-102
+cl-room-2CC2,room,rec:Room,2CC2,CORRIDOR,L2,cl-L2,M-102
+cl-room-2CC4,room,rec:Room,2CC4,CORRIDOR,L2,cl-L2,M-102
+cl-room-2CC5,room,rec:Room,2CC5,CORRIDOR,L2,cl-L2,M-102
+cl-room-2D01,room,rec:Room,2D01,PARTS STORAGE,L2,cl-L2,M-102
+cl-room-2D02,room,rec:Room,2D02,DATA / ARCHIVE STORAGE,L2,cl-L2,M-102
+cl-room-2D03,room,rec:Room,2D03,DIR. INFOR MGR,L2,cl-L2,M-102
+cl-room-2D04,room,rec:Room,2D04,SYS. ANALYST,L2,cl-L2,M-102
+cl-room-2D04A,room,rec:Room,2D04A,COMPUTER ROOM,L2,cl-L2,M-102
+cl-room-2D05,room,rec:Room,2D05,MAIN MECHANICAL ROOM,L2,cl-L2,M-102
+cl-room-2D06,room,rec:Room,2D06,COPY / FILE,L2,cl-L2,M-102
+cl-room-2D07,room,rec:Room,2D07,SUPER,L2,cl-L2,M-102
+cl-room-2D08,room,rec:Room,2D08,QA / HRD DIRECTOR,L2,cl-L2,M-102
+cl-room-2D09,room,rec:Room,2D09,ADMIN OFFICE,L2,cl-L2,M-102
+cl-room-2D10,room,rec:Room,2D10,SEC. WAIT,L2,cl-L2,M-102
+cl-room-2D11,room,rec:Room,2D11,CMDR OFFICE,L2,cl-L2,M-102
+cl-room-2D12,room,rec:Room,2D12,VEST.,L2,cl-L2,M-102
+cl-room-2D13,room,rec:Room,2D13,TOILET,L2,cl-L2,M-102
+cl-room-2D14,room,rec:Room,2D14,OPS SQUAD CMDR,L2,cl-L2,M-102
+cl-room-2D15,room,rec:Room,2D15,1ST SGT,L2,cl-L2,M-102
+cl-room-2D16,room,rec:Room,2D16,RMO DIR,L2,cl-L2,M-102
+cl-room-2D17,room,rec:Room,2D17,CREDENTIALS MGR,L2,cl-L2,M-102
+cl-room-2D18,room,rec:Room,2D18,TECH. OFFICE,L2,cl-L2,M-102
+cl-room-2D19,room,rec:Room,2D19,READINESS NCOIC OFFICE,L2,cl-L2,M-102
+cl-room-2D20,room,rec:Room,2D20,CONF. ROOM,L2,cl-L2,M-102
+cl-room-2D21,room,rec:Room,2D21,LIBRARY / CLASSROOM,L2,cl-L2,M-102
+cl-room-2DC1,room,rec:Room,2DC1,CORRIDOR,L2,cl-L2,M-102
+cl-room-2DC2,room,rec:Room,2DC2,CORRIDOR,L2,cl-L2,M-102
+cl-room-3R01,room,rec:Room,3R01,R-Roof,RF,cl-RF,M-103
+cl-room-3R02,room,rec:Room,3R02,R-AT1 Roof,RF,cl-RF,M-103
+cl-room-3R03,room,rec:Room,3R03,R-AT2 Roof,RF,cl-RF,M-103
+cl-room-3R04,room,rec:Room,3R04,R-AT3 Roof,RF,cl-RF,M-103
+cl-room-3R05,room,rec:Room,3R05,R-AT4 Roof,RF,cl-RF,M-103
+cl-room-3R06,room,rec:Room,3R06,R-AT5 Roof,RF,cl-RF,M-103
+cl-room-E1R,room,rec:Room,E1R,ELEVATOR,L1,cl-L1,M-101
+cl-room-S100,room,rec:Room,S100,Chiller Pad,L1,cl-L1,M-101
+cl-room-SC01,room,rec:Room,SC01,DTR SUPPORT,L2,cl-L2,M-102
+cl-room-SC05,room,rec:Room,SC05,JAN. CL.,L2,cl-L2,M-102
+cl-room-SCC3,room,rec:Room,SCC3,CORRIDOR,L2,cl-L2,M-102

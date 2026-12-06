@@ -121,3 +121,44 @@ come from Niagara's public documentation and open station tools; `knowledge_mode
 
 Note for Task 2: the original BMS point name lives in `custom.description` (e.g. `Clg_Valve_Cmd`).
 `dis` is a composed label that includes the equipment name, so it leaks the answer.
+
+## Floor-plan-only examples (added 5 Dec 2026)
+
+More buildings to test the floor plan reader on, offered under **Add a building → Try it with an example project** as
+floor plans only: not a complete package (no schedules, sequences, submittal or BMS export are offered for them).
+Research and choice: `docs/research-floor-plans.md` §7b. Not in git (see `.gitignore`); `intake/examples.py` downloads
+a Missouri set from its URL the first time it is used and checks it against the sha256 here.
+
+### Missouri Office of Administration bid sets (same portal and basis as Troop D)
+
+Source page: https://oa.mo.gov/facilities/bid-opportunities/bid-listing-electronic-plans (public, no login). Each file
+is at `https://oa.mo.gov/sites/default/files/bid-opportunities/<name>` with an underscore before the name and spaces
+as `%20` (for example `_R2417-01%20-%20Final%20Plans.pdf`). Internal testing only; do not republish.
+
+| File | Contents | sha256 |
+|---|---|---|
+| mo_o2449/O2449-01 - Final Plans.pdf | 19 sheets. HVAC and interior renovation, Professional Registration Building, Jefferson City (Timberlake Engineering). Plans M100–M103 on pages 11–14. **In the picker** | d37efd210893b929d5140ad006c95693271f3e4d96d3cb020baf18130107e164 |
+| mo_r2507/R2507-01 Final Bid Plans.pdf | 18 sheets. Chiller and HVAC, Troop F Headquarters and garage, Jefferson City (Timberlake). Plans ME100–ME201 on pages 10–13. **In the picker** | 5bcf553a42bb184374d9b8f738a50569597b62cf5078f80fc80e25013fc46991 |
+| mo_r2417/R2417-01 - Final Plans.pdf | 14 sheets. HVAC replacement, Troop G Crime Lab, Willow Springs (McClure Engineering). Plans M3.0–M3.1 on pages 5–6. **In the picker** | 61bd6a483519458ee5ac4d503e5b4721a92efd9dd543f96fb13ee558ac46de2e |
+| mo_c2520/C2520-01 - Final Plans.pdf | 21 sheets. HVAC-BAS and air handlers, Western R&D Correctional Center (IMEG). Risers and mechanical-room enlargements only, no floor plans: not in the picker | 09b2c6eddded72935bdff7a26589cdd15650dcf21df0aa826c35e8eecddf24a9 |
+| mo_m2430/M2430-01 Final Bid Plans.pdf | 29 sheets. Chiller system upgrade, Center for Behavioral Medicine, Kansas City. Only the chiller room is planned: not in the picker | 5adfa4c90ddeb4fa69774db42143d80e21815480b1c99d011a76ec2d753de858 |
+| mo_r2511/R2511-01 Final Bid Plans.pdf | 41 sheets. HVAC, boilers, pumps and controls, Troop B HQ, Macon. Text is drawn as outlines (about 120 words a page): not in the picker | 3a5a01cdd8fab1036459492ff7b3efb725bf2c00ae3545bb763fb4c869b5e28e |
+| mo_w2401/W2401-01 Final Bid Plans.pdf | 16 sheets. Geological Survey, Rolla. Scanned pages, no text or line work: kept for the scanned-plan path, not in the picker | e97d5ac10f397a9b780fef341280be548feb5660ed3ab656b6a74bc5447ef3b6 |
+
+### clinic: buildingSMART Medical-Dental Clinic sample model (CC BY 4.0)
+
+Source: https://github.com/buildingsmart-community/Community-Sample-Test-Files, folder
+`IFC 2.3.0.1 (IFC 2x3)/Medical-Dental Clinic` (the IFC files are Git LFS: download from
+`https://media.githubusercontent.com/media/buildingsmart-community/Community-Sample-Test-Files/main/<path>`).
+A real two-storey clinic whose information was redacted, first published by NIBS for the COBie Challenge.
+Licence: CC BY 4.0. Credit: "BSI (2020) Medical-Dental Test Files, buildingSMART International", with the URL above.
+
+| File | Contents | sha256 |
+|---|---|---|
+| clinic/Clinic_Architectural.ifc | Architectural model (IFC2X3, Revit 2013): walls, doors, 269 spaces | 2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880 |
+| clinic/Clinic_HVAC.ifc | HVAC model: 2 AHUs, 1 chiller, 8 exhaust fans, 115 VAVs, ducts, 440 air terminals, each in its space | 39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b |
+| clinic/2013-10-09-Clinic-Handover-v14.xlsx | COBie handover spreadsheet (rooms, equipment) | cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a |
+| clinic/README.md | The dataset's own description and licence | f261ece6505a4ad26b0bc1562f0195ee4c77cbf0c188b8bcf8bb6e9f244536f6 |
+
+What is built from them: `scripts/print_clinic_plans.py` prints `test_packages/clinic/Clinic_floor_plans.pdf` (in git,
+0.6 MB) and the answer key `data/ground_truth/clinic/`.

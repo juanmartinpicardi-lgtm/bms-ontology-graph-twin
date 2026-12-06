@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Welcome tour C · The agent presents</title>
+<link rel="stylesheet" href="core.css">
+<style>
+/* C · The agent presents. The tour is the agent talking: it greets you, then walks each feature in its own words
+   from a voice bar under the stage, and the waves rise while it speaks. It can read aloud. The stage carries the
+   AI edge because the agent is driving it. The most alive; it sells the voice agent while it shows the rest. */
+.wn.c { place-items: stretch; --veil: color-mix(in srgb, var(--bg) 74%, transparent); }
+.wn.c canvas.ribbons { z-index: 0; }
+.c-col { z-index: 1; width: min(1160px, 100vw - 64px); margin: 0 auto; height: 100vh; padding: 14px 0 26px; display: grid; grid-template-rows: auto auto 1fr auto auto; gap: 14px; min-height: 0; }
+.c-top { display: flex; align-items: center; gap: 10px; height: 32px; }
+.c-chips { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; animation: rise 700ms var(--ease) 500ms both; }
+.c-stage { border: 1px solid transparent; border-radius: var(--r); min-height: 0; display: grid; animation: rise 900ms var(--ease) 250ms both; transition: opacity 600ms, filter 600ms; }
+.c-stage .win { border-color: transparent; }
+.c-col.intro .c-stage { opacity: 0.35; filter: saturate(0.4); }
+.c-voice { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 12px 10px 16px; background: var(--panel); border: 1px solid var(--line-strong);
+  border-radius: var(--r); box-shadow: var(--shadow-lg); animation: rise 900ms var(--ease) 400ms both; }
+.c-av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); position: relative; flex: none; }
+.c-av::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; padding: 2px; background: conic-gradient(from var(--ai-turn), var(--accent), var(--ai-violet), var(--ai-pink), var(--ai-amber), var(--accent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: ai-turn 6s linear infinite; }
+.c-say { flex: 1; min-width: 0; font-size: 16px; line-height: 23px; color: var(--text); }
+.c-say em { font-style: normal; color: var(--faint); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; display: block; line-height: 16px; }
+@media (max-width: 1000px) { .c-say { font-size: 14px; line-height: 20px; } }
+</style></head>
+<body>
+<div class="wn c" id="wn" role="dialog" aria-modal="true" aria-label="What’s new">
+  <canvas class="ribbons soft" id="rib"></canvas><canvas class="ribbons" id="lines"></canvas>
+  <div class="c-col intro" id="col">
+    <div class="c-top"><span class="caps">What’s new · December 2026</span><span class="sp"></span><button class="btn ghost sm" id="skip">Skip <kbd>esc</kbd></button></div>
+    <div class="c-chips" id="chips"></div>
+    <div class="c-stage ai-edge" id="edge"><div class="stage" id="stage"></div></div>
+    <div class="wn-steps" id="steps"></div>
+    <div class="c-voice">
+      <span class="c-av" id="av"></span>
+      <p class="c-say" aria-live="polite"><em id="who">The agent</em><span id="say"></span></p>
+      <button class="btn ghost sq" id="aloud" aria-label="Read aloud" title="Read aloud"></button>
+      <button class="btn ghost sq" id="play"></button>
+      <button class="btn" id="cta" hidden></button>
+      <button class="btn primary" id="next">Show me</button>
+    </div>
+  </div>
+</div>
+<script src="core.js"></script>
+<script>
+WN.boot("c");
+const el = (id) => document.getElementById(id), root = el("wn"), F = WN.FEATURES;
+el("av").innerHTML = WN.I.sparkle;
+const soft = WN.ribbons(el("rib"), { height: 0.6, level: 0.6 }), lines = WN.ribbons(el("lines"), { mode: "line", height: 0.3, level: 0.3 });
+const tour = WN.create({ stage: el("stage") });
+WN.chips(el("chips"), tour); WN.steps(el("steps"), tour);
+const done = (msg) => WN.close(root, tour, msg);
+
+// the agent's line: typed as it is said; the waves rise while it speaks, and it can be read aloud
+let saying = 0, aloud = false, line = "";
+async function speak(text) {
+  if (text === line) return; line = text;
+  const my = ++saying, ctx = { sleep: (ms) => new Promise((r) => setTimeout(() => r(saying === my), WN.reduced ? 0 : ms)) };
+  soft.set(1.15); lines.set(1); el("edge").classList.add("live");
+  if (aloud && "speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; speechSynthesis.speak(u); }
+  if (!(await WN.type(el("say"), text, 55, ctx))) return;
+  soft.set(0.6); lines.set(0.3); el("edge").classList.remove("live");
+}
+tour.on((st) => {
+  const f = F[st.f], last = st.f === F.length - 1;
+  el("col").classList.remove("intro");
+  el("who").textContent = `${f.chip} · ${st.s + 1} of ${f.steps.length}`;
+  speak(st.ended ? "That’s the four. Open any of them from here, or get started. I’m in the corner whenever you want me." : f.steps[st.s].say);
+  el("cta").hidden = false; el("cta").innerHTML = `${f.cta} ${WN.I.right}`;
+  el("next").textContent = last ? "Get started" : "Next";
+  el("play").innerHTML = st.playing ? WN.I.pause : WN.I.play; el("play").setAttribute("aria-label", st.playing ? "Pause" : "Play");
+});
+const begin = () => tour.start();
+el("next").onclick = () => (el("col").classList.contains("intro") ? begin() : tour.state.f === F.length - 1 ? done() : tour.nextFeature());
+el("play").onclick = () => (el("col").classList.contains("intro") ? begin() : tour.toggle());
+el("play").innerHTML = WN.I.pause;
+const setAloud = (on) => { aloud = on; el("aloud").innerHTML = on ? WN.I.sound : WN.I.mute; el("aloud").setAttribute("aria-pressed", on); if (!on) speechSynthesis?.cancel?.(); };
+el("aloud").onclick = () => setAloud(!aloud); setAloud(false);
+el("skip").onclick = () => done();
+el("cta").onclick = () => done(`This would open ${F[tour.state.f].where}.`);
+WN.keys(root, tour, done);
+speak("Welcome back. Four things are new since your last visit. I’ll walk you through them, or pick one above.");
+setTimeout(begin, WN.reduced ? 0 : 4600);
+</script>
+</body></html>

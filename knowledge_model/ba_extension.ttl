@@ -89,6 +89,16 @@ ba:Alarm_Definition a owl:Class ;
     rdfs:label "Alarm definition" ;
     skos:definition "Alarm limits and routing configured on a point (e.g. Niagara alarm extension), as opposed to an alarm point." .
 
+# --- Control intent ---------------------------------------------------------------------------
+# Brick 1.4 has no class for control logic. A sequence is one section of a sequence of operation (economizer, static
+# pressure reset, occupied mode), read from the document: what the equipment should do, not the as-built program.
+# Under brick:Entity like the attached objects above, so it is never a point or equipment candidate.
+
+ba:Sequence a owl:Class ;
+    rdfs:subClassOf brick:Entity ;
+    rdfs:label "Sequence" ;
+    skos:definition "One sequence of operation for a piece of equipment or a system, as written in the design documents (e.g. economizer, supply air static pressure reset). It holds the intent: modes, setpoints and the points it reads and commands." .
+
 # --- Relations ------------------------------------------------------------------------------
 # Brick has no relation for control logic, so the control relations below are ours. They are written by the
 # sequences loader (src/projectmodel/sequences.py, CONTROL); the loader checks that each one is declared.
@@ -109,6 +119,22 @@ ba:controls a owl:ObjectProperty ;
     skos:definition "Controller runs the control logic for this equipment." ;
     rdfs:domain brick:Controller ;
     rdfs:range brick:Equipment .
+
+# --- Sequence relations -----------------------------------------------------------------------
+# Tie a ba:Sequence to what it governs and the points it uses. The control relations below say how two points
+# interact inside a loop; these say which sequence the loop belongs to.
+
+ba:appliesTo a owl:ObjectProperty ;
+    rdfs:label "applies to" ;
+    rdfs:comment "The sequence sets how this equipment or system operates (the economizer sequence applies to AHU-2)." ;
+    rdfs:domain ba:Sequence ;
+    rdfs:range brick:Equipment .
+
+ba:usesPoint a owl:ObjectProperty ;
+    rdfs:label "uses point" ;
+    rdfs:comment "The sequence reads or commands this point (the economizer sequence uses the outside air damper command)." ;
+    rdfs:domain ba:Sequence ;
+    rdfs:range brick:Point .
 
 # --- Control relations (from sequences of operation) -----------------------------------------
 # Brick has no relation for control logic. All six run between points (ba:requests ends on equipment).

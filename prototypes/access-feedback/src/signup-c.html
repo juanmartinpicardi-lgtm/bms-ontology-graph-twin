@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-up C · The agent asks</title>
+<link rel="stylesheet" href="core.css">
+<style>
+/* C · The agent asks. The first thing a person meets is the product's own way of working: a short conversation,
+   typed or spoken, that fills a card they can correct. The questions are asked by rules (no model call before
+   sign-in). The admin never opens a new page: the bell and the People table are where a request is answered. */
+.talk { width: min(920px, 100%); display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: stretch; }
+.talk-chat { display: flex; flex-direction: column; height: min(600px, calc(100vh - 80px)); overflow: hidden; }
+.talk-chat .dock-body { padding: 20px; }
+.talk-chat .turn.agent { font-size: 16px; line-height: 24px; color: var(--text); max-width: 92%; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px; }
+.talk-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.rq { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.rq .v { min-height: 20px; } .rq .v:empty::before { content: "—"; color: var(--faint); }
+.rq.new .v { animation: flash 1200ms ease both; }
+@keyframes flash { from { background: var(--accent-soft); } }
+.ncard { padding: 10px; border-radius: var(--r); display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
+@media (max-width: 800px) { .talk { grid-template-columns: 1fr; } }
+</style></head>
+<body>
+<main class="auth-screen" id="tester">
+  <div class="talk">
+    <section class="card talk-chat">
+      <div class="dock-head"><span id="brand" class="auth-brand grow"></span><span class="xs mute">Early testing · Honeywell colleagues</span></div>
+      <div class="dock-body" id="chat"></div>
+      <div class="quick" id="quick"></div>
+      <div class="dock-compose" style="border-top:0"><div class="composer ai-edge"><textarea rows="1" id="ta" placeholder="Type your answer" aria-label="Your answer"></textarea><button class="voice-btn" id="mic" title="Talk (prototype: plays a sample answer)" aria-label="Talk"></button><button class="send" id="send" aria-label="Send"></button></div>
+        <div class="row xs faint"><span>Type or talk. Three short questions.</span><span class="sp"></span><a href="#" id="signin">I have an account</a></div></div>
+    </section>
+    <aside class="card talk-card">
+      <span class="panel-title">Your request</span>
+      <div class="rq" data-k="email"><span class="xs mute">Work email</span><div class="v ed" contenteditable spellcheck="false"></div></div>
+      <div class="rq" data-k="name"><span class="xs mute">Name</span><div class="v ed" contenteditable spellcheck="false"></div></div>
+      <div class="rq" data-k="job"><span class="xs mute">What you do</span><div class="v ed" contenteditable></div></div>
+      <div class="rq" data-k="wants"><span class="xs mute">Would like to try</span><div class="v ed" contenteditable></div></div>
+      <div class="rq" data-k="note"><span class="xs mute">For the admin</span><div class="v ed" contenteditable></div></div>
+      <span class="sp"></span>
+      <div id="after"></div>
+      <button class="btn primary" id="go" disabled style="justify-content:center">Send my request</button>
+      <span class="xs mute" id="foot">Click any line to correct it. The app sends no email: the admin sends your link directly.</span>
+    </aside>
+  </div>
+</main>
+<script src="core.js"></script>
+<script>
+const btns = [{ label: "Person asking" }, { label: "Admin" }];
+P.boot("signup", "c", btns);
+const { $, I, esc, toast, REQUESTS, PEOPLE, sleep } = P, q = (s) => document.querySelector(s);
+q("#brand").innerHTML = `${I.mark}<span class="wm">Graph <i>Builder</i></span>`; q("#mic").innerHTML = I.mic; q("#send").innerHTML = I.up;
+q("#signin").onclick = (e) => { e.preventDefault(); toast("Prototype: this goes to today’s sign-in card."); };
+
+/* ── the person asking ── */
+const F = { email: "", name: "", job: "", wants: "", note: "" };
+let mine = null, unseen = 0, wait = null;
+const chat = q("#chat"), put = (n) => { chat.append(n); chat.scrollTop = 1e6; return n; };
+const agent = async (t) => { const n = put($('<div class="turn agent fade-in"></div>')); await P.type(n, t, 38); };
+const said = (t) => (put($('<div class="turn user"><div class="bubble"></div></div>')).firstChild.textContent = t);
+const fill = (k, v) => { F[k] = v; const r = q(`.rq[data-k="${k}"]`); r.querySelector(".v").textContent = v; r.classList.remove("new"); void r.offsetWidth; r.classList.add("new"); q("#go").disabled = !(P.okEmail(F.email) && F.job) || !!mine; };
+/** wait for an answer: typed, a quick chip, or the microphone playing the sample */
+const answer = (quick, sample) => new Promise((res) => {
+  q("#quick").innerHTML = quick.map((c) => `<button class="chip">${c}</button>`).join("");
+  wait = { res: (t) => { wait = null; q("#quick").innerHTML = ""; res(t); }, sample };
+});
+q("#quick").onclick = (e) => { const c = e.target.closest(".chip"); if (c && wait) { said(c.textContent); wait.res(c.textContent); } };
+const send = () => { const t = q("#ta").value.trim(); if (!t || !wait) return; q("#ta").value = ""; said(t); wait.res(t); };
+q("#send").onclick = send; q("#ta").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+q("#mic").onclick = async () => { if (!wait) return; const w = wait; q("#mic").classList.add("on"); const b = put($('<div class="turn user"><div class="bubble"></div></div>')).firstChild; await P.type(b, w.sample, 90); q("#mic").classList.remove("on"); w.res(w.sample); };
+const nameOf = (e) => { const [a, b] = e.split("@")[0].split("."); const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : ""); return b ? `${cap(b)}, ${cap(a)}` : cap(a); };
+(async function run() {
+  await agent("Hi. Graph Builder is in early testing with Honeywell colleagues. Three short questions and I’ll pass your request to the admin. What’s your work email?");
+  for (;;) { const t = await answer([], "It’s dana.kim@honeywell.com"); const m = t.match(/[^\s@]+@[^\s@]+\.[a-z]+/i)?.[0] ?? ""; if (P.okEmail(m)) { fill("email", m.toLowerCase()); fill("name", nameOf(m)); break; } await agent("That needs to be an @honeywell.com or @buildings.honeywell.com address. What’s yours?"); }
+  await agent(`Thanks, ${F.name.split(", ")[1] ?? F.name}. What do you do?`);
+  fill("job", (await answer(["Controls engineer", "Commissioning", "Project manager", "Service technician", "Sales or estimating"], "I’m a controls engineer")).replace(/^i.m an? /i, "").replace(/^./, (c) => c.toUpperCase()));
+  await agent("And what would you like to try first?");
+  fill("wants", await answer(["Floor plans to twin", "Point schedule", "Sequences", "Simulated testing", "Voice agent"], "The point schedule, on a hospital job starting in January"));
+  await agent("Last one: anything the admin should know? You can skip it.");
+  const n = await answer(["Skip"], "I can give it a few hours a week"); if (n !== "Skip") fill("note", n);
+  await agent("That’s everything. Check the card on the right, change what you like, then send it.");
+})();
+document.querySelectorAll(".rq .v").forEach((v) => v.addEventListener("input", () => { F[v.parentElement.dataset.k] = v.textContent.trim(); q("#go").disabled = !(P.okEmail(F.email) && F.job) || !!mine; }));
+function showStatus() {
+  q("#after").innerHTML = P.statusSteps(mine); q("#go").hidden = true; document.querySelectorAll(".rq .v").forEach((v) => (v.contentEditable = mine.status === "waiting"));
+  q("#foot").textContent = mine.status === "approved" ? "Look out for a message from the admin with your link." : "This page remembers your request on this browser.";
+}
+q("#go").onclick = async () => {
+  mine = { id: 142, name: F.name, email: F.email, job: F.job, team: "", want: F.wants ? [F.wants] : [], time: "", note: F.note, at: "just now", status: "waiting" };
+  REQUESTS.unshift(mine); unseen = 1; showStatus(); btns[1].el.textContent = "Admin · 1 new"; wait = null; q("#quick").innerHTML = "";
+  await agent("Sent. The admin usually answers within a working day, and sends you a link to set your password. See you inside.");
+};
+
+/* ── the admin: answered from the bell or the People table ── */
+const sh = P.shell({ feedback: false });
+let link = null;
+const waiting = () => REQUESTS.filter((r) => r.status === "waiting");
+const line = (r) => `${esc(r.job)}${r.team ? ", " + esc(r.team) : ""}${r.want.length ? ". Wants to try " + esc(r.want.join(" and ").toLowerCase()) : ""}.`;
+const bell = P.bell(sh, (pop) => { const w = waiting();
+  pop.innerHTML = `<div class="row" style="padding:6px 8px"><span class="panel-title grow">Asking for access</span><span class="count">${w.length}</span></div>` + (w.length ? w.map((r) => `<div class="ncard"><div class="row"><span class="avatar">${P.initials(r.name)}</span><div class="grow"><div>${esc(r.name)}</div><div class="xs mute">${esc(r.email)} · ${r.at}</div></div></div>
+      <div class="small" style="color:var(--text-2)">${line(r)}</div><div class="row"><button class="btn primary sm" data-ok="${r.id}">${I.check} Approve</button><button class="btn ghost sm" data-no="${r.id}">Decline</button></div></div>`).join("") : '<div class="pop-item mute">No one is waiting.</div>');
+});
+function decide(id, ok) {
+  const r = REQUESTS.find((x) => x.id == id); if (!r) return;
+  const after = () => { draw(); bell.redraw(); if (mine) showStatus(); };
+  if (ok) { P.approve(r); link = r.email; toast(`${esc(r.name)} is invited. Their link is above the table.`, "Undo", () => { r.status = "waiting"; PEOPLE.splice(PEOPLE.findIndex((p) => p.email === r.email), 1); link = null; after(); }); }
+  else { r.status = "declined"; toast(`${esc(r.name)}’s request is declined.`, "Undo", () => { r.status = "waiting"; after(); }); }
+  after();
+}
+function draw() {
+  const w = waiting(); bell.set(w.length); sh.active("admin");
+  const wrap = sh.area("Admin", [`People <span class="count">${PEOPLE.length + w.length}</span>`, "Access log"], "Who can sign in to Graph Builder, and what they opened.", 0);
+  const top = w.map((r) => `<tr class="on"><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td><span class="badge">User</span></td><td><span class="badge accent">Asked for access</span></td><td class="small mute" colspan="2">${line(r)} <span class="faint">${r.at}</span></td>
+    <td style="text-align:right;white-space:nowrap"><button class="btn primary sm" data-ok="${r.id}">${I.check} Approve</button> <button class="btn ghost sm" data-no="${r.id}">Decline</button></td></tr>`).join("");
+  wrap.innerHTML = `${P.inviteCard()}<div class="lk"></div>${P.peopleTable(top)}`;
+  if (link) wrap.querySelector(".lk").append(P.linkNote(link));
+}
+sh.app.addEventListener("click", (e) => { const ok = e.target.closest("[data-ok]"), no = e.target.closest("[data-no]"); if (ok || no) { e.stopPropagation(); decide((ok ?? no).dataset[ok ? "ok" : "no"], !!ok); } });
+sh.onRail = (k) => { if (k === "admin") draw(); else toast("Prototype: only Admin is drawn here."); };
+draw();
+const set = P.sides(q("#tester"), btns, () => { if (unseen) { unseen = 0; btns[1].el.textContent = "Admin"; draw(); const id = mine.id; toast(`${I.bell} ${esc(mine.name)} is asking for access. ${line(mine)}`, "Approve", () => decide(id, true), 12000); } });
+set("tester");
+</script>
+</body></html>

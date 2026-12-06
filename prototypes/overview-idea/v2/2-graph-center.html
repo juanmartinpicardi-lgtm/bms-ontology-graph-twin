@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The idea · 2, graph at the centre</title>
+<link rel="stylesheet" href="idea2.css">
+<style>
+/* Prototype 2: the graph is the hero, twice as wide, with the ontology drawn as its top layer (the rulebook over
+   the facts). A fifth step shows why it is the single source of truth: a revised sequence arrives, the graph
+   changes once, and the agent's test changes with it. */
+.flow{grid-template-columns:1fr 28px 1fr 28px 1.9fr 28px 1.1fr}
+.box{min-height:600px}
+.gbox{min-height:460px}
+.upd{margin-top:8px;font-size:12px;line-height:17px;border-left:2px solid var(--accent);padding:2px 0 2px 10px;color:var(--text-2);opacity:0;transition:opacity .4s}
+.upd.on{opacity:1}
+</style></head><body><div class="wrap">
+
+<div class="top"><span class="eyebrow">Overview · The idea</span>
+<nav class="sw"><a href="1-four-boxes.html">1 · Four boxes</a><a class="on" href="2-graph-center.html">2 · Graph at the centre</a><a href="3-layers.html">3 · Layers line up</a><a class="old" href="../a-pipeline.html">Round 1</a></nav></div>
+
+<div class="hero">
+ <div><h1>The highest-leverage thing you can do is start building the graph on day one.</h1>
+ <p class="lead">Documents are made by people, for people. Agents need something else: <b>one graph of the building that every agent reads from</b>, written with a shared rulebook and kept current as documents change.</p></div>
+ <blockquote class="quote">“…designed for humans to read, not for computer programs to manipulate meaningfully.”
+ <cite>Tim Berners-Lee, inventor of the Web, with James Hendler and Ora Lassila: <a href="https://www.cs.cmu.edu/~fgandon/lecture/licence_travaux_etude2002/TheSemanticWeb/">The Semantic Web</a>, Scientific American, 2001. Written about web pages; it describes a building's documents just as well.</cite></blockquote>
+</div>
+
+<div class="flow">
+ <div class="box"><span class="eyebrow">1 · Sources</span><h2>Documents</h2>
+  <p class="tagline">Made by people, for people.</p>
+  <p class="sub">An agent can read them, but they hold no links: every question means reading the whole set again.</p>
+  <div id="docs" class="compact"></div><div class="bar"></div></div>
+ <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+
+ <div class="box"><span class="eyebrow">2 · Rules</span><h2>Ontology</h2>
+  <p class="tagline">The rulebook.</p>
+  <p class="sub">What kinds of things a building has and how they may connect. The same for every project.</p>
+  <div id="onto"></div><div class="bar"></div></div>
+ <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+
+ <div class="box"><span class="eyebrow">3 · Facts</span><h2>Knowledge graph</h2>
+  <p class="tagline">The single source of truth for every agent.</p>
+  <p class="sub">The rulebook on top; under it, this building from the site down to each point. Every fact keeps its page. When a document changes, the graph changes, once.</p>
+  <div class="gbox"><canvas id="g"></canvas></div>
+  <div class="stats"><span><b>2</b> floors</span><span><b>5</b> rooms</span><span><b>6</b> units</span><span><b>4</b> sequences</span><span><b>9</b> points</span><span>Dashed: the rulebook’s kinds</span><span>Drag to turn</span></div>
+  <div class="upd" id="upd">Rev B of the sequence of operation moved the economizer changeover to 60 °F. One fact changed in the graph; every agent sees it.</div>
+  <div class="bar"></div></div>
+ <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+
+ <div class="box"><span class="eyebrow">4 · Work</span><h2>Agentic use cases</h2>
+  <p class="tagline">Agents work from the graph.</p>
+  <p class="sub">Here, a functional test: written from the sequence, checked against the points, all found by following links.</p>
+  <div id="agent"></div>
+  <div class="foot others">Same graph, other agents: <span>Point list</span><span>Commissioning plan</span><span>Fault tracing</span></div>
+  <div class="bar"></div></div>
+</div>
+
+<p class="src">The building, documents, page numbers and readings are examples. Ontology classes follow <a href="https://brickschema.org">Brick</a>.</p>
+</div>
+<script src="graph3d.js"></script><script src="story.js"></script>
+<script>
+const g = Graph3D(document.getElementById('g'), { ontology: true, labels: 'key', gap: 0.7 });
+const d = Story.docs(document.getElementById('docs')), o = Story.onto(document.getElementById('onto')), a = Story.agent(document.getElementById('agent'), g);
+const upd = document.getElementById('upd');
+function fresh() { d.revise(false); a.revise(false); upd.classList.remove('on'); }
+g.hideAll();
+Story.stepper([
+  { box: 0, ms: 6200, run() { fresh(); d.play(); o.reset(); g.hideAll(); a.reset(); } },
+  { box: 1, ms: 5800, run() { fresh(); d.end(); o.play(); g.hideAll(); a.reset(); } },
+  { box: 2, ms: 6000, run() { fresh(); d.end(); o.end(); a.reset(); g.build(4200); } },
+  { box: 3, boxes: [2, 3], ms: 12500, run() { fresh(); d.end(); o.end(); g.showAll(); a.play(); } },
+  { box: 3, boxes: [0, 2, 3], ms: 7000, run() {
+      d.end(); o.end(); g.showAll(); a.end(); g.highlight([]);
+      d.revise(true);
+      Story.at(900, () => { g.flash('s_eco'); g.highlight(['s_eco', 'p_oat', 'p_oad', 'p_sat']); upd.classList.add('on'); });
+      Story.at(2200, () => a.revise(true));
+  } },
+]);
+</script>
+</body></html>
