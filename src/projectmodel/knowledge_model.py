@@ -35,7 +35,9 @@ REC = rdflib.Namespace("https://w3id.org/rec#")  # RealEstateCore, which replace
 # ba_extension.ttl or listed in the Brick subset.
 CONTROL_RELATIONS = ("drives", "feedback", "requires", "resets", "requests", "switches")
 HARDWARE_RELATIONS = ("isHostedBy", "isOnNetwork", "controls")
-WRITTEN_RELATIONS = (*CONTROL_RELATIONS, "serves", *HARDWARE_RELATIONS)
+# A ba:Sequence node to the equipment it governs and the points it reads or commands (sequences.py, intake).
+SEQUENCE_RELATIONS = ("appliesTo", "usesPoint")
+WRITTEN_RELATIONS = (*CONTROL_RELATIONS, *SEQUENCE_RELATIONS, "serves", *HARDWARE_RELATIONS)
 
 
 class KnowledgeModelError(ValueError):

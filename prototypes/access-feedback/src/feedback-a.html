@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback A · Three doors</title>
+<link rel="stylesheet" href="core.css">
+<style>
+/* A · Three doors. Feedback is a section in the rail. Its page offers the three ways side by side: talk it through,
+   show it in the app, send a file. The interview takes the screen, calm, one question at a time. Feedback mode
+   wraps the screen in a soft green glow. Both end on the same report, which the person edits before sending. */
+.doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+.door { padding: 20px; display: flex; flex-direction: column; gap: 10px; min-height: 280px; }
+.door h3 { font-size: 20px; line-height: 26px; } .door p { color: var(--mute); }
+.door .ico { width: 40px; height: 40px; border-radius: var(--r); background: var(--surface-3); display: grid; place-items: center; margin-bottom: 6px; }
+.door .ico svg { width: 20px; height: 20px; }
+.mini { height: 54px; border: 1px solid var(--fb-line); border-radius: var(--r); position: relative; overflow: hidden; background: var(--bg); }
+.mini::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--fb-1), var(--fb-2), var(--fb-3), var(--fb-1)); background-size: 220% 100%; animation: fb-drift 9s linear infinite; opacity: 0.4;
+  -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 130%); mask: radial-gradient(closest-side, transparent 62%, #000 130%); }
+.mini span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; color: var(--mute); }
+/* the interview */
+.iv .blobs { position: absolute; height: 58%; }
+.iv-box { width: min(980px, 100vw - 48px); height: min(640px, 100vh - 48px); display: grid; grid-template: auto 1fr auto / 220px 1fr; gap: 0 40px; padding: 8px 8px 20px; }
+.iv-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; height: 44px; }
+.iv-topics { display: flex; flex-direction: column; gap: 2px; padding-top: 30px; }
+.iv-topics div { display: flex; gap: 10px; align-items: center; padding: 8px 0; color: var(--faint); transition: color 300ms; }
+.iv-topics i { width: 18px; height: 18px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; flex: none; } .iv-topics i svg { width: 11px; height: 11px; }
+.iv-topics .on { color: var(--text); } .iv-topics .on i { color: var(--accent); } .iv-topics .done { color: var(--text-2); } .iv-topics .done i { color: var(--good); }
+.iv-mid { display: flex; flex-direction: column; justify-content: center; gap: 22px; min-height: 0; }
+.iv-q { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; min-height: 108px; }
+.iv-a { font-size: 16px; line-height: 24px; color: var(--text-2); min-height: 72px; border-left: 2px solid var(--line-strong); padding-left: 14px; }
+.iv-a:empty::before { content: "Take your time. Say as much or as little as you like."; color: var(--faint); font-style: italic; }
+.iv-bar { grid-column: 2; display: flex; align-items: center; gap: 10px; }
+.iv-bar .composer { flex: 1; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.iv-state { display: flex; align-items: center; gap: 8px; color: var(--text-2); width: 110px; }
+/* the report layer */
+.rep-box { width: min(1120px, 100vw - 48px); height: min(760px, 100vh - 48px); display: grid; grid-template-columns: 1fr 320px; overflow: hidden; box-shadow: var(--shadow-lg); animation: rise 500ms var(--ease) both; }
+.rep-main { overflow: auto; padding: 28px 32px; }
+.rep-side { border-left: 1px solid var(--line); padding: 20px; display: flex; flex-direction: column; gap: 14px; background: var(--bg); overflow: auto; }
+@media (max-width: 1000px) { .doors { grid-template-columns: 1fr; } }
+</style></head>
+<body>
+<input type="file" id="pick" multiple hidden>
+<script src="core.js"></script>
+<script>
+P.boot("feedback", "a");
+const { $, I, esc, toast, sleep } = P, q = (s) => document.querySelector(s);
+const sh = P.shell(), dk = P.dock(sh), fr = P.frame("glow");
+const SENT = [["Interview", "28 Nov", "4 points", "1 planned · 3 seen"], ["Walk through Alpha", "21 Nov", "6 notes · 1 file", "2 shipped · 4 seen"]];
+const loose = [];
+const mode = P.feedbackMode({ sh, dk, fr, onFinish: () => { const R = mode.report(); mode.exit(); dk.close(); openReport(R, { group: "screen", thumbs: true }); } });
+dk.onClip = () => q("#pick").click(); q("#pick").onchange = (e) => mode.addFiles(e.target.files);
+
+/* ── the Feedback page ── */
+function hub(tab = 0) {
+  sh.active("feedback");
+  const wrap = sh.area("Feedback", ["New", `Sent <span class="count">${SENT.length}</span>`], "Tell the product team what works and what doesn’t. Talk, show, or send a file.", tab);
+  if (tab === 1) return void (wrap.innerHTML = `<section class="card"><table class="plain"><thead><tr><th>Feedback</th><th>Sent</th><th>What’s in it</th><th>Where it stands</th></tr></thead><tbody>${SENT.map((r) => `<tr><td>${r[0]}</td><td class="mute">${r[1]}</td><td class="mute">${r[2]}</td><td><span class="badge">${r[3]}</span></td></tr>`).join("")}</tbody></table></section>`);
+  wrap.innerHTML = `<div class="doors">
+    <section class="card door ai-edge"><span class="ico">${I.voice.replace("vbars", "vbars live")}</span><h3>Talk it through</h3><p>A short interview. The agent asks one question at a time, listens, and writes it up. You change the report before anything is sent.</p><span class="sp"></span><span class="xs faint">About 5 minutes · voice or typing · audio is never kept</span><button class="btn primary" id="go-iv" style="align-self:flex-start">${I.mic} Start the interview</button></section>
+    <section class="card door"><span class="ico">${I.cursor}</span><h3>Show it in the app</h3><p>Turn on feedback mode and use the app as usual. Say or type what you see; every note keeps the exact screen it was made on.</p><div class="mini"><span>the screen is framed in green while it’s on</span></div><span class="sp"></span><span class="xs faint">As long as you like · leave it at any time</span><button class="btn" id="go-fb" style="align-self:flex-start">${I.right} Enter feedback mode</button></section>
+    <section class="card door"><span class="ico">${I.upload}</span><h3>Send a file or a note</h3><div id="files"></div><textarea class="input" id="loose-note" rows="2" placeholder="What should we know about it?"></textarea><span class="sp"></span><button class="btn" id="go-send" style="align-self:flex-start">Send</button></section>
+  </div><div class="note">${I.shield}<span>What you send goes to the product team’s Feedback inbox with your name. A screen capture shows only what was on your screen in Graph Builder.</span></div>`;
+  wrap.querySelector("#files").append(P.files(loose, { compact: true }));
+  q("#go-iv").onclick = startInterview;
+  q("#go-fb").onclick = () => { sh.project("review"); mode.enter(); };
+  q("#go-send").onclick = () => { if (!loose.length && !q("#loose-note").value.trim()) return toast("Add a file or a note first."); SENT.unshift(["Files and a note", "today", `${loose.length} ${loose.length === 1 ? "file" : "files"}`, "sent"]); loose.length = 0; toast("Sent. Thank you."); hub(1); };
+}
+sh.main.addEventListener("click", (e) => { const t = e.target.closest("[data-t]"); if (t && !sh.screen) hub(+t.dataset.t); });
+sh.onRail = (k) => (k === "feedback" ? hub() : toast("Prototype: Projects and Feedback are drawn here."));
+
+/* ── the interview: full screen, one question at a time ── */
+async function startInterview() {
+  const topics = [...new Set(P.IV.map((x) => x.topic))];
+  const L = $(`<div class="layer iv" role="dialog" aria-label="Feedback interview">${P.BLOBS()}<div class="iv-box">
+    <div class="iv-top"><span class="caps">Feedback interview</span><span class="mono faint" id="iv-t">00:00</span><span class="sp"></span><span class="xs faint">prototype: the microphone plays a sample answer</span><button class="btn ghost sm" id="iv-end">End and write it up</button></div>
+    <div class="iv-topics">${topics.map((t) => `<div><i></i>${t}</div>`).join("")}</div>
+    <div class="iv-mid"><div class="iv-q" aria-live="polite"></div><div class="iv-a"></div></div>
+    <div class="iv-bar"><span class="iv-state">${I.voice}<span id="iv-s">Speaking</span></span><div class="composer ai-edge live"><textarea rows="1" placeholder="Or type your answer" aria-label="Your answer"></textarea><button class="voice-btn" id="iv-mic" aria-label="Answer by voice">${I.mic}</button><button class="send" aria-label="Send">${I.up}</button></div></div></div></div>`);
+  document.body.append(L);
+  const t0 = Date.now(), tick = setInterval(() => (L.querySelector("#iv-t").textContent = P.fmtT((Date.now() - t0) / 1000)), 1000);
+  const blobs = L.querySelector(".blobs"), qEl = L.querySelector(".iv-q"), aEl = L.querySelector(".iv-a"), ta = L.querySelector("textarea"), rows = [...L.querySelectorAll(".iv-topics div")];
+  const state = (s, w) => { blobs.className = `blobs ${s}`; L.querySelector("#iv-s").textContent = w; L.querySelector(".vbars").classList.toggle("live", s !== "thinking"); L.querySelector("#iv-mic").classList.toggle("on", s === "hearing"); };
+  let done = null, ended = false;
+  L.querySelector("#iv-end").onclick = () => { ended = true; done?.(null); };
+  const out = await P.interview({
+    async ask(text, i, e) { if (ended) return; const ti = topics.indexOf(e.topic); rows.forEach((r, k) => { r.className = k < ti ? "done" : k === ti ? "on" : ""; r.firstChild.innerHTML = k < ti ? I.check : ""; }); aEl.textContent = ""; state("speaking", "Speaking"); await P.type(qEl, text, 60); },
+    answer(sample) { if (ended) return Promise.resolve(null); state("", "Listening"); return new Promise((res) => {
+      done = res; const fin = async (t) => { state("thinking", "Thinking"); await sleep(600); res(t); };
+      L.querySelector("#iv-mic").onclick = async () => { L.querySelector("#iv-mic").onclick = null; state("hearing", "Listening"); await P.type(aEl, sample, 95); fin(sample); };
+      const send = () => { const t = ta.value.trim(); if (!t) return; ta.value = ""; aEl.textContent = t; fin(t); };
+      L.querySelector(".send").onclick = send; ta.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }; }); },
+  });
+  clearInterval(tick);
+  if (!ended) { rows.forEach((r) => { r.className = "done"; r.firstChild.innerHTML = I.check; }); aEl.textContent = ""; state("speaking", "Speaking"); await P.type(qEl, P.IV_END, 60); await sleep(900); }
+  L.classList.add("out"); setTimeout(() => L.remove(), 320);
+  if (out.length) openReport(P.interviewReport(out), { group: "kind" }); else toast("Nothing was said, so nothing was written.");
+}
+
+/* ── the report: edit, attach, send ── */
+function openReport(R, opts) {
+  const L = $(`<div class="layer" role="dialog" aria-label="Your feedback report"><section class="card rep-box"><div class="rep-main"><div id="rep"></div></div>
+    <aside class="rep-side"><span class="panel-title">Before you send</span><p class="small mute">This is what the agent understood. Change a word, drop a point, add one. The product team sees only what’s here.</p>
+      <span class="panel-title" style="margin-top:6px">Files</span><div id="rep-files"></div><span class="sp"></span>
+      <button class="btn primary lg" id="rep-send" style="justify-content:center">Send to the product team</button><div class="row"><button class="btn ghost sm grow" id="rep-draft" style="justify-content:center">Keep as a draft</button><button class="btn ghost sm grow" id="rep-drop" style="justify-content:center">Discard</button></div></aside></section></div>`);
+  document.body.append(L);
+  P.report(L.querySelector("#rep"), R, opts);
+  L.querySelector("#rep-files").append(P.files(R.files, { compact: true }));
+  const close = () => { L.classList.add("out"); setTimeout(() => L.remove(), 320); };
+  L.querySelector("#rep-send").onclick = () => { SENT.unshift([R.title, "today", `${R.items.length} points${R.files.length ? ` · ${R.files.length} files` : ""}`, "sent"]); L.querySelector(".rep-box").style.gridTemplateColumns = "1fr"; L.querySelector(".rep-box").innerHTML = `<div style="display:grid;place-items:center">${P.sent(R)}<button class="btn" id="rep-done">Done</button></div>`; L.querySelector("#rep-done").onclick = () => { close(); hub(1); }; };
+  L.querySelector("#rep-draft").onclick = () => { close(); toast("Kept as a draft under Feedback."); hub(); };
+  L.querySelector("#rep-drop").onclick = () => { close(); hub(); };
+}
+hub();
+</script>
+</body></html>

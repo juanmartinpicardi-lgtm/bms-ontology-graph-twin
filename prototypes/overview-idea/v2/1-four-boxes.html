@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The idea · 1, four boxes</title>
+<link rel="stylesheet" href="idea2.css">
+<style>
+/* Prototype 1: four equal, tall boxes, played one after the other. While the agent works, the graph box lights
+   the nodes it is using, so the last two boxes visibly work together. */
+.flow{grid-template-columns:1fr 32px 1fr 32px 1.25fr 32px 1fr}
+.box{min-height:600px}
+</style></head><body><div class="wrap">
+
+<div class="top"><span class="eyebrow">Overview · The idea</span>
+<nav class="sw"><a class="on" href="1-four-boxes.html">1 · Four boxes</a><a href="2-graph-center.html">2 · Graph at the centre</a><a href="3-layers.html">3 · Layers line up</a><a class="old" href="../a-pipeline.html">Round 1</a></nav></div>
+
+<div class="hero">
+ <div><h1>The highest-leverage thing you can do is start building the graph on day one.</h1>
+ <p class="lead">Building documents are made by people, for people. <b>Agents need the building as a graph.</b> Read every document once, write it down with a shared rulebook, keep it current, and make it the one source of truth every agent works from.</p></div>
+ <blockquote class="quote">“…designed for humans to read, not for computer programs to manipulate meaningfully.”
+ <cite>Tim Berners-Lee, inventor of the Web, with James Hendler and Ora Lassila: <a href="https://www.cs.cmu.edu/~fgandon/lecture/licence_travaux_etude2002/TheSemanticWeb/">The Semantic Web</a>, Scientific American, 2001. Written about web pages; it describes a building's documents just as well.</cite></blockquote>
+</div>
+
+<div class="flow">
+ <div class="box"><span class="eyebrow">1 · Sources</span><h2>Documents</h2>
+  <p class="tagline">Made by people, for people.</p>
+  <p class="sub">An agent can read them, but they hold no links: every question means reading the whole set again.</p>
+  <div id="docs" class="compact"></div><div class="bar"></div></div>
+ <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+
+ <div class="box"><span class="eyebrow">2 · Rules</span><h2>Ontology</h2>
+  <p class="tagline">The rulebook.</p>
+  <p class="sub">What kinds of things a building has and how they may connect. The same for every project.</p>
+  <div id="onto"></div><div class="bar"></div></div>
+ <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+
+ <div class="box"><span class="eyebrow">3 · Facts</span><h2>Knowledge graph</h2>
+  <p class="tagline">The single source of truth.</p>
+  <p class="sub">This building, from the site down to each point, linked by the rulebook. Every fact keeps its page, and it is kept current.</p>
+  <div class="gbox"><canvas id="g"></canvas></div>
+  <div class="stats"><span><b>2</b> floors</span><span><b>5</b> rooms</span><span><b>6</b> units</span><span><b>4</b> sequences</span><span><b>9</b> points</span><span>Drag to turn</span></div>
+  <div class="bar"></div></div>
+ <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+
+ <div class="box"><span class="eyebrow">4 · Work</span><h2>Agentic use cases</h2>
+  <p class="tagline">Agents work from the graph.</p>
+  <p class="sub">Here, a functional test: written from the sequence, checked against the points, all found by following links.</p>
+  <div id="agent"></div>
+  <div class="foot others">Same graph, other agents: <span>Point list</span><span>Commissioning plan</span><span>Fault tracing</span></div>
+  <div class="bar"></div></div>
+</div>
+
+<p class="src">The building, documents, page numbers and readings are examples. Ontology classes follow <a href="https://brickschema.org">Brick</a>.</p>
+</div>
+<script src="graph3d.js"></script><script src="story.js"></script>
+<script>
+const g = Graph3D(document.getElementById('g'), { labels: 'key' });
+const d = Story.docs(document.getElementById('docs')), o = Story.onto(document.getElementById('onto')), a = Story.agent(document.getElementById('agent'), g);
+g.hideAll();
+Story.stepper([
+  { box: 0, ms: 6200, run() { d.play(); o.reset(); g.hideAll(); a.reset(); } },
+  { box: 1, ms: 5800, run() { d.end(); o.play(); g.hideAll(); a.reset(); } },
+  { box: 2, ms: 6000, run() { d.end(); o.end(); a.reset(); g.build(4200); } },
+  { box: 3, boxes: [2, 3], ms: 12500, run() { d.end(); o.end(); g.showAll(); a.play(); } },
+]);
+</script>
+</body></html>

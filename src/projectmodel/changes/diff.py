@@ -239,7 +239,7 @@ def graph_items(old: dict, new: dict, prefer: str | None = None) -> list[dict]:
             items.append(_item([k], "edge", k[2], r["op"], label, b, a,
                                fields(b, a) if r["op"] == "changed" else [], prov=r["prov"]))
     order = {"added": 0, "changed": 1, "renamed": 1, "removed": 2}
-    kinds = ["equipment", "point", "controller", "network", "location"]
+    kinds = ["equipment", "point", "controller", "network", "location", "sequence"]
     items.sort(key=lambda i: (i["area"] != "graph", i["element"] != "node",
                               kinds.index(i["kind"]) if i["kind"] in kinds else 9, order[i["op"]], i["label"]))
     return items

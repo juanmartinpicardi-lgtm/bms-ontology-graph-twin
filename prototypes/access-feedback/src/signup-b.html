@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-up B · The invitation</title>
+<link rel="stylesheet" href="core.css">
+<style>
+/* B · The invitation. The person gets a page that says what testing means and asks three short things; the admin
+   gets an inbox to triage: one request at a time, with what it takes to decide, and keys to go fast. */
+.inv { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; grid-template-columns: minmax(360px, 44%) 1fr; overflow: auto; }
+.inv-story { background: var(--band); border-right: 1px solid var(--line); padding: 44px 48px; display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden; min-height: 620px; }
+.inv-story h1 { font-size: 28px; line-height: 34px; margin-top: 28px; }
+.inv-story p.lead { color: var(--mute); max-width: 460px; }
+.inv-story .pt { display: flex; gap: 12px; max-width: 440px; } .inv-story .pt svg { margin-top: 2px; color: var(--accent); } .inv-story .pt span { color: var(--mute); display: block; font-size: 13px; }
+.inv-story svg.iso { position: absolute; right: -60px; bottom: -40px; width: 420px; opacity: 0.5; pointer-events: none; }
+.inv-form { display: grid; place-items: center; padding: 32px 24px; }
+.inv-card { width: min(520px, 100%); padding: 24px 28px; display: grid; gap: 18px; }
+.inv-card h2 { font-size: 20px; line-height: 26px; }
+.stp { display: flex; gap: 12px; }
+.stp div { flex: 1; padding-top: 8px; font-size: 13px; color: var(--faint); position: relative; display: flex; gap: 8px; }
+.stp div::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--line); }
+.stp div::after { content: ""; position: absolute; left: 0; top: 0; height: 2px; width: 0; background: var(--accent); transition: width 500ms var(--ease); }
+.stp div.done::after, .stp div.on::after { width: 100%; } .stp div.done::after { opacity: 0.55; }
+.stp div.on { color: var(--text); } .stp div.done { color: var(--text-2); } .stp small { font: 400 11px/20px var(--mono); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.kv2 { display: grid; grid-template-columns: 140px 1fr; gap: 10px 16px; font-size: 13px; } .kv2 > span:nth-child(odd) { color: var(--mute); }
+/* the inbox */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.stat { padding: 12px 16px; } .stat b { font-weight: 400; font-size: 24px; line-height: 30px; display: block; }
+.inbox { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+.irow { display: flex; gap: 10px; align-items: center; padding: 10px 12px; width: 100%; text-align: left; border-bottom: 1px solid var(--line); position: relative; }
+.irow:hover { background: var(--surface-2); } .irow.on { background: var(--surface-3); } .irow.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.irow.gone { opacity: 0.5; }
+@media (max-width: 900px) { .inv { grid-template-columns: 1fr; } .inv-story { min-height: 0; } .inbox { grid-template-columns: 1fr; } }
+</style></head>
+<body>
+<main class="inv" id="tester">
+  <section class="inv-story">
+    <div class="auth-brand" id="brand"></div>
+    <div><div class="caps" style="margin-top:20px">Early testing · December 2026</div>
+    <h1>Help shape Graph Builder</h1></div>
+    <p class="lead">It turns a building project’s documents into a reviewed knowledge graph, and from the graph the point schedule, the tests and the graphics. We’re opening it to a small group of Honeywell colleagues first.</p>
+    <div class="pt" id="pt1"></div><div class="pt" id="pt2"></div><div class="pt" id="pt3"></div>
+    <span class="sp"></span>
+    <span class="xs mute" style="position:relative">Already have an account? <a href="#" id="signin">Sign in</a></span>
+  </section>
+  <section class="inv-form"><div class="card inv-card" id="card"></div></section>
+</main>
+<script src="core.js"></script>
+<script>
+const btns = [{ label: "Person asking" }, { label: "Admin" }];
+P.boot("signup", "b", btns);
+const { $, I, esc, toast, REQUESTS, PEOPLE } = P, q = (s) => document.querySelector(s);
+q("#brand").innerHTML = `${I.mark}<span class="wm">Graph <i>Builder</i></span>`;
+[["pt1", I.building, "Try it on a project of yours", "Drop the drawings, schedules and sequences. See what it reads and what it gets wrong."], ["pt2", I.message, "Say what you think, your way", "Talk to the agent, point at a screen, or send a file. It takes notes so you don’t have to."], ["pt3", I.check, "See it change", "Every note has a status: seen, planned, shipped."]]
+  .forEach(([id, ic, t, d]) => (q("#" + id).innerHTML = `${ic}<div>${t}<span>${d}</span></div>`));
+q(".inv-story").insertAdjacentHTML("beforeend", P.iso({ S: 26, H: 34 }));
+q("#signin").onclick = (e) => { e.preventDefault(); toast("Prototype: this goes to today’s sign-in card."); };
+
+/* ── the person asking: three short steps, then a ticket ── */
+const JOBS = ["Controls engineer", "Commissioning", "Project manager", "Service technician", "Sales or estimating", "Other"];
+const WANT = ["Floor plans to twin", "Point schedule", "Sequences", "Simulated testing", "Voice agent", "Niagara output"];
+const TIME = ["Once, 30 minutes", "A few hours a week", "On a live project"];
+const F = { email: "", name: "", job: "", team: "", want: [], time: TIME[0], note: "", interview: true };
+let step = 0, mine = null, unseen = 0;
+const chips = (arr, key, multi) => `<div class="chips" data-key="${key}" data-multi="${multi ? 1 : ""}">${arr.map((c) => `<button type="button" class="chip ${(multi ? F[key].includes(c) : F[key] === c) ? "on" : ""}" aria-pressed="${multi ? F[key].includes(c) : F[key] === c}">${c}</button>`).join("")}</div>`;
+function form() {
+  const card = q("#card");
+  if (mine) return ticket();
+  const head = `<div class="stp">${["You", "Your work", "What you’d test"].map((t, i) => `<div class="${i < step ? "done" : i === step ? "on" : ""}"><small>${i + 1}</small>${t}</div>`).join("")}</div>`;
+  const body = [
+    `<h2>Who’s asking?</h2><label class="field">Work email<input class="input" id="email" type="email" value="${esc(F.email)}" placeholder="name@honeywell.com"><small id="err" hidden style="color:var(--bad)">Use your @honeywell.com or @buildings.honeywell.com address.</small></label>
+     <label class="field">Your name<input class="input" id="name" value="${esc(F.name)}" placeholder="Last, First"></label>`,
+    `<h2>What do you do?</h2>${chips(JOBS, "job")}<label class="field">Team or region <small>Optional</small><input class="input" id="team" value="${esc(F.team)}" placeholder="Buildings, Nordics"></label>`,
+    `<h2>What would you like to try?</h2>${chips(WANT, "want", true)}<div class="col" style="gap:6px"><span class="mute small">How much time can you give?</span>${chips(TIME, "time")}</div>
+     <label class="field">Anything the admin should know? <small>Optional</small><textarea class="input" id="note" rows="2" placeholder="A project you have in mind…">${esc(F.note)}</textarea></label>
+     <label class="row small" style="gap:8px;color:var(--text-2)"><input type="checkbox" id="iv" ${F.interview ? "checked" : ""}> The team may ask me for a 15-minute feedback interview</label>`,
+  ][step];
+  card.innerHTML = `${head}<form class="col fade-in" style="gap:16px" novalidate>${body}<div class="row"><button type="button" class="btn ghost" id="back" ${step ? "" : "hidden"}>Back</button><span class="sp"></span><button class="btn primary">${step === 2 ? "Send my request" : "Continue"} ${step === 2 ? "" : I.right}</button></div></form>
+    <div class="xs mute" style="border-top:1px solid var(--line);padding-top:12px">The app sends no email. The admin sends your link directly, usually within a working day.</div>`;
+  card.querySelector("input, textarea")?.focus();
+  card.querySelector("#back").onclick = () => { read(); step--; form(); };
+  card.querySelector("form").onsubmit = (e) => {
+    e.preventDefault(); read();
+    if (step === 0 && !P.okEmail(F.email)) { q("#email").classList.add("bad"); q("#err").hidden = false; return q("#email").focus(); }
+    if (step === 1 && !F.job) return toast("Pick the one nearest to what you do.");
+    if (step < 2) { step++; return form(); }
+    mine = { id: 142, name: F.name || F.email.split("@")[0], email: F.email.trim().toLowerCase(), job: F.job, team: F.team, want: [...F.want], time: F.time, note: F.note, interview: F.interview, at: "just now", status: "waiting" };
+    REQUESTS.unshift(mine); unseen = 1; sel = mine; btns[1].el.textContent = "Admin · 1 new"; form();
+  };
+  card.onclick = (e) => { const c = e.target.closest(".chip"); if (!c) return; const box = c.parentElement, k = box.dataset.key, v = c.textContent;
+    if (box.dataset.multi) F[k] = F[k].includes(v) ? F[k].filter((x) => x !== v) : [...F[k], v]; else F[k] = v;
+    [...box.children].forEach((b) => { const on = box.dataset.multi ? F[k].includes(b.textContent) : F[k] === b.textContent; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); };
+}
+const read = () => ["email", "name", "team", "note"].forEach((k) => { const n = q("#" + k); if (n) F[k] = n.value; }) || (q("#iv") && (F.interview = q("#iv").checked));
+function ticket() {
+  const ok = mine.status === "approved";
+  q("#card").innerHTML = `<div class="col fade-in" style="gap:16px"><div class="row"><span class="caps grow">Request GB-0${mine.id}</span><span class="badge ${ok ? "good" : mine.status === "declined" ? "" : "accent"}">${ok ? "Approved" : mine.status === "declined" ? "Closed" : "Waiting for the admin"}</span></div>
+    <h2>${ok ? "You’re in. Look out for your link." : mine.status === "declined" ? "Not this time" : "You’re on the list"}</h2>
+    <div class="kv2"><span>Who</span><span>${esc(mine.name)} · ${esc(mine.email)}</span><span>What you do</span><span>${esc(mine.job)}${mine.team ? " · " + esc(mine.team) : ""}</span><span>You’d like to try</span><span class="chips">${mine.want.length ? mine.want.map((w) => `<span class="badge">${w}</span>`).join("") : '<span class="mute">Didn’t say</span>'}</span></div>
+    ${mine.question ? `<div class="note accent col"><span><b style="font-weight:500">The admin asks:</b> ${esc(mine.question)}</span>${mine.answer ? `<span class="mute">You said: ${esc(mine.answer)}</span>` : `<div class="row" style="width:100%"><input class="input grow" id="ans" placeholder="Your answer"><button class="btn sm" id="ans-go">Reply</button></div>`}</div>` : ""}
+    ${P.statusSteps(mine)}
+    <div class="row" ${mine.status === "waiting" ? "" : "hidden"}><button class="btn sm" id="edit">${I.pencil} Add to my request</button><span class="xs mute">This page remembers your request on this browser.</span></div></div>`;
+  q("#edit").onclick = () => { REQUESTS.splice(REQUESTS.indexOf(mine), 1); mine = null; step = 2; form(); };
+  if (q("#ans-go")) q("#ans-go").onclick = () => { mine.answer = q("#ans").value; ticket(); draw(); toast("Sent to the admin."); };
+}
+form();
+
+/* ── the admin: an inbox ── */
+const sh = P.shell({ feedback: false });
+let sel = REQUESTS[0], tab = 1, link = null;
+const waiting = () => REQUESTS.filter((r) => r.status === "waiting");
+const bell = P.bell(sh, (pop, close) => { const w = waiting();
+  pop.innerHTML = `<div class="row" style="padding:6px 8px"><span class="panel-title grow">Notifications</span></div>` + (w.length ? w.map((r) => `<button class="pop-item" data-id="${r.id}"><span class="avatar">${P.initials(r.name)}</span><span class="grow">${esc(r.name)} asked for access<div class="xs mute">${esc(r.job)} · ${r.at}</div></span></button>`).join("") : '<div class="pop-item mute">Nothing new.</div>');
+  pop.onclick = (e) => { const b = e.target.closest("[data-id]"); if (b) { sel = REQUESTS.find((r) => r.id == b.dataset.id); tab = 1; draw(); close(); } }; });
+function detail(r) {
+  if (!r) return '<div class="card pad mute">No one is waiting. New requests show up here and on the bell.</div>';
+  const team = PEOPLE.filter((p) => p.email.split("@")[1] === r.email.split("@")[1]).length;
+  return `<section class="card fade-in"><div class="card-head" style="padding:14px 16px"><span class="avatar" style="width:36px;height:36px">${P.initials(r.name)}</span><div class="grow"><div style="font-size:16px;font-weight:500">${esc(r.name)}</div><div class="small mute">${esc(r.email)}</div></div>
+      <span class="badge good">${I.check.replace('class="ic"', 'class="ic" style="width:12px;height:12px"')} Honeywell address</span><span class="xs faint">asked ${r.at}</span></div>
+    <div class="col" style="padding:16px;gap:16px"><div class="kv2"><span>What they do</span><span>${esc(r.job)}</span><span>Team or region</span><span>${esc(r.team || "Didn’t say")}</span><span>Would like to try</span><span class="chips">${r.want.length ? r.want.map((w) => `<span class="badge">${w}</span>`).join("") : '<span class="mute">Didn’t say</span>'}</span>
+      <span>Time they can give</span><span>${esc(r.time || "Didn’t say")}</span><span>Feedback interview</span><span>${r.interview === false ? "Rather not" : "Happy to be asked"}</span><span>Already in</span><span>${team} from ${esc(r.email.split("@")[1])}</span></div>
+      ${r.note ? `<blockquote style="border-left:2px solid var(--line-strong);padding-left:10px;color:var(--text-2)">${esc(r.note)}</blockquote>` : ""}
+      ${r.question ? `<div class="note col"><span>You asked: ${esc(r.question)}</span><span class="${r.answer ? "" : "mute"}">${r.answer ? "They said: " + esc(r.answer) : "No answer yet. They see your question on their request page."}</span></div>` : ""}
+      ${r.status === "approved" ? '<div class="lk"></div>' : r.status === "declined" ? '<div class="note">Declined. They see “not this time” on their request page.</div>' : `<div class="row" id="ask-row" hidden><input class="input grow" id="ask" placeholder="A question they see on their request page"><button class="btn sm" data-a="askgo">Ask</button></div>
+      <div class="row" style="border-top:1px solid var(--line);padding-top:14px"><button class="btn primary" data-a="ok">${I.check} Approve <kbd style="color:inherit;border-color:currentColor;opacity:.6">A</kbd></button><button class="btn" data-a="ask">Ask a question</button><span class="sp"></span><button class="btn ghost" data-a="no">Decline <kbd>D</kbd></button></div>`}
+    </div></section>`;
+}
+function draw() {
+  const w = waiting(); bell.set(w.length); sh.active("admin"); if (!REQUESTS.includes(sel)) sel = REQUESTS[0];
+  const wrap = sh.area("Admin", [`People <span class="count">${PEOPLE.length}</span>`, `Requests ${w.length ? `<span class="count">${w.length}</span>` : ""}`, "Access log"], "Who can sign in to Graph Builder, and what they opened.", tab);
+  if (tab !== 1) return void (wrap.innerHTML = tab === 0 ? P.inviteCard() + P.peopleTable() : '<div class="card pad mute">The access log, as today, with one new action: “Asked for access”.</div>');
+  wrap.innerHTML = `<div class="stats"><div class="card stat"><span class="caps">Waiting</span><b>${w.length}</b></div><div class="card stat"><span class="caps">Approved this week</span><b>${5 + REQUESTS.filter((r) => r.status === "approved").length}</b></div><div class="card stat"><span class="caps">Usual wait</span><b>4 h</b></div></div>
+    <div class="inbox"><section class="card"><div class="card-head"><h3 class="grow">Requests</h3><button class="btn sm ghost" data-a="all" ${w.length > 1 ? "" : "disabled"}>Approve all ${w.length}</button></div>
+      ${REQUESTS.map((r) => `<button class="irow ${r === sel ? "on" : ""} ${r.status === "waiting" ? "" : "gone"}" data-id="${r.id}"><span class="avatar">${P.initials(r.name)}</span><span class="grow" style="min-width:0"><div class="ellipsis">${esc(r.name)}</div><div class="xs mute ellipsis">${esc(r.job)}${r.team ? " · " + esc(r.team) : ""}</div></span>
+        ${r.status === "waiting" ? `<span class="xs faint">${r.at}</span>` : `<span class="badge ${r.status === "approved" ? "warn" : ""}">${r.status === "approved" ? "Invited" : "Declined"}</span>`}</button>`).join("")}
+      <div class="row xs faint" style="padding:8px 12px;gap:6px"><kbd>J</kbd><kbd>K</kbd> move <kbd>A</kbd> approve <kbd>D</kbd> decline</div></section>
+      <div class="det">${detail(sel)}</div></div>`;
+  if (sel?.status === "approved") wrap.querySelector(".lk").append(P.linkNote(sel.email, true));
+}
+function act(a) {
+  const r = sel; if (!r) return;
+  const after = () => { draw(); if (mine) ticket(); };
+  if (a === "ok" && r.status === "waiting") { P.approve(r); toast(`${esc(r.name)} is invited. Their link is ready to send.`, "Undo", () => { r.status = "waiting"; PEOPLE.splice(PEOPLE.findIndex((p) => p.email === r.email), 1); after(); }); }
+  else if (a === "no" && r.status === "waiting") { r.status = "declined"; toast(`${esc(r.name)}’s request is declined.`, "Undo", () => { r.status = "waiting"; after(); }); }
+  else if (a === "all") { waiting().forEach(P.approve); toast("Everyone waiting is invited. Open each one to copy their link."); }
+  else if (a === "ask") { q("#ask-row").hidden = false; return q("#ask").focus(); }
+  else if (a === "askgo") { r.question = q("#ask").value; toast("They’ll see it on their request page."); }
+  after();
+}
+sh.main.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-t]"); if (t) { tab = +t.dataset.t; return draw(); }
+  const row = e.target.closest(".irow"); if (row) { sel = REQUESTS.find((r) => r.id == row.dataset.id); return draw(); }
+  const a = e.target.closest("[data-a]"); if (a) act(a.dataset.a);
+});
+addEventListener("keydown", (e) => {
+  if (!q("#tester").hidden || tab !== 1 || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const i = REQUESTS.indexOf(sel), k = e.key.toLowerCase();
+  if (k === "j" || k === "k") { sel = REQUESTS[Math.max(0, Math.min(REQUESTS.length - 1, i + (k === "j" ? 1 : -1)))]; draw(); }
+  else if (k === "a") act("ok"); else if (k === "d") act("no");
+});
+sh.onRail = (k) => { if (k === "admin") draw(); else toast("Prototype: only Admin is drawn here."); };
+draw();
+const set = P.sides(q("#tester"), btns, () => { if (unseen) { unseen = 0; btns[1].el.textContent = "Admin"; tab = 1; sel = mine; draw(); toast(`${I.bell} New access request from ${esc(mine.name)}`); } });
+set("tester");
+</script>
+</body></html>

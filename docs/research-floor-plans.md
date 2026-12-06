@@ -125,6 +125,38 @@ A hand-checked key for the dev sets (MSU, ITD, Troop D), scored like the other j
 
 Liberty stays held out: headline counts only.
 
+## 7b. More test sets (found 5 Dec 2026)
+
+The candidates as found. Which ones became examples, and why the others did not, is in §11 and `data/raw/SOURCES.md`.
+
+**With an exact answer key: BIM models we can print plans from**
+
+| Set | What it is | Why it helps | Licence |
+|---|---|---|---|
+| Medical-Dental Clinic ([buildingSMART community samples](https://github.com/buildingsmart-community/Community-Sample-Test-Files/tree/main/IFC%202.3.0.1%20(IFC%202x3)/Medical-Dental%20Clinic)) | Real 2-storey clinic (redacted). Architectural, HVAC (27 MB), plumbing, electrical, structural IFC, plus COBie spreadsheets of every room and piece of equipment | Print each floor to PDF with IfcOpenShell and the key comes for free: room outlines, areas, and which room each unit is in. The only commercial building with HVAC found under an open licence | CC BY 4.0, credit "BSI (2020) Medical-Dental Test Files, buildingSMART International" |
+| Duplex Apartment (same repo) | 2-storey duplex, architectural + MEP + rooms-and-spaces IFC, COBie | Small and quick for a first end-to-end run. Residential, so not a main set | CC BY 4.0 |
+
+The two printed sets would be cleaner than real bid sets (every sheet keeps its layers), so they test geometry and
+scoring, not messy drawings.
+
+**Real bid sets: same portal as Troop D** ([Missouri OA bid listing](https://oa.mo.gov/facilities/bid-opportunities/bid-listing-electronic-plans), public, no registration)
+
+| Project | Why | PDF size |
+|---|---|---|
+| C2520-01 Replace HVAC-BAS & air handlers, Park Bldg, Western R&D Correctional Center | BAS and AHUs; small | 1.9 MB |
+| O2449-01 HVAC and interior renovation, Professional Registration Bldg | Interior renovation, so architectural plans likely | 19 MB |
+| R2511-01 Replace HVAC, boilers, pumps, controls, Troop B HQ & Crime Lab | Hydronic plant + controls; sister of Troop D (same owner, possibly same engineer) | 20 MB |
+| R2507-01 Replace chiller & HVAC, Troop F HQ & garage | Two buildings in one set | 8.5 MB |
+| M2430-01 Chiller system upgrade, Center for Behavioral Medicine | Central plant | 23 MB |
+| W2401-01 HVAC replacement + lighting, Geological Survey Buehler & Annex | Two buildings, other engineer | 18 MB |
+| R2417-01 Replace HVAC, Troop G HQ & Crime Lab | Small | 3.6 MB |
+
+Troop D sister sets share a drafting style, so use only one or two of them for tuning and keep the others
+from different engineers, to avoid tuning to one office's habits.
+
+**Not usable:** FloorPlanCAD and CubiCasa5K (non-commercial licences); ResPlan (homes, licence unclear);
+plan-room sites like Duncan Parnell (registration and terms).
+
 ## 8. Phases
 
 | Phase | Outcome | Rough size |

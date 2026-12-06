@@ -94,3 +94,51 @@ Raw thoughts, not yet specified. Each has an architect's note: what it touches, 
         - *Who answers:* `/help` and `/review` by rules; the other three gather facts by rules and the model explains. During a command the agent cannot confirm proposals or save memory; a change becomes a proposal in Review.
         - *Storage:* files in git are the defaults; approved edits live in the database (Cloud Run's disk resets on deploy). Revert is immediate and recorded.
         - *`/compare`:* not built; it stays the next candidate.
+
+## Captured 2026-12-05
+
+Items 18–23 are one workflow: from the design on paper, through the field, to closeout. They are captured only; none is specced or started. They all rest on item 18 and on the twin-state layer (`CLAUDE.md` §7).
+
+18. **The project twin is the source of truth, not the PDF.** Once a project is in the platform, its graph and twin are what people trust and keep current. PDFs and tool exports become two things: inputs that were read once, and outputs the app prints on demand. A tech or engineer can update the project from the field at any time, and every later document comes from that updated state.
+    - *What it needs:* field edits saved like any other fact (`method=human`, who, when, a note or photo as the source), revisions with a diff, and a "designed" value kept beside the "as found" value so nothing is overwritten silently.
+    - *Rules it must keep:* every fact stays traceable (`CLAUDE.md` §8). An edit to the twin is not a write-back to a source tool; pushing it into a station still needs the user's yes.
+    - *Questions for the spec:* Who may edit in the field, and does an edit need a second person to confirm? How does it work on a phone, and offline in a mechanical room? When a new drawing revision arrives after field edits, which side wins on a conflict?
+
+19. **Network accuracy: the riser drawn against the network as installed.** The problem, from a controls contractor's LinkedIn post (4 Dec 2026): the network riser is clean on paper (two floors, an MS/TP trunk for the fan coils, an IP T1L trunk daisy-chaining a leak controller in every suite, each device with an instance, an address and a suite). Then a controller moves to save a cable run, two devices end up on the same address, a suite is added and the chain order changes. Nobody updates the drawing, and closeout becomes a day of hunting devices.
+    - *What we would build:* the network as part of the graph (trunks, devices, device instance, MAC or IP address, position in the chain, the room each device sits in); an import of a network scan (BACnet discovery, a station's device list); a comparison of the scan with the design that lists duplicate addresses and instances, devices missing or extra, devices on the wrong trunk and a changed chain order; and a riser redrawn from the graph, so the drawing is always the current one.
+    - *Overlaps:* the W7 auto-bind (design points to BMS objects), the Niagara adapter and "merge on device ID" (`CLAUDE.md` §7), `/check` and its skill `commissioning-checks`.
+    - *Questions for the spec:* Which scan formats first (Niagara device export, a BACnet discovery tool's CSV)? A scan gives addresses but not the physical chain order: does the tech confirm the order by hand? Do the design sets we have even contain a riser to read (check `msu_mbb` and `itd_d1_lab`)?
+
+20. **Generate test plans.** From the graph, the templates and the sequences of operations, print the checkout the tech runs: point-to-point checks per controller, then functional tests per sequence (the steps, the expected result, a pass or fail box).
+    - *How it fits:* results are entered back into the twin, so checkout status lives on each point and unit (the "seeded checkout status" of the twin-state layer). A failed step becomes an item in Review or an issue on the unit.
+    - *Overlaps:* Sequences › Simulate already walks a sequence through the graph; `/check` already lists what is missing.
+
+21. **Generate install and commissioning guides.** A step-by-step guide for the tech or engineer on this project: what to mount and where, how to wire and address each controller, the order of the trunk, then start-up and commissioning steps per unit. Built from the graph plus the manufacturer documents in the equipment library, each step citing its source page.
+    - *Overlaps:* the equipment library's document slots and its planned Logic and Fixes tabs (handbook §4, item 4); grounded Q&A with page citations.
+
+22. **Paper against reality, for everything else.** Item 19 is the network case. The same loop applies to any difference found on site: a sensor that was not installed, a valve of a different type, a unit serving a different room, a point renamed in the station. The person on site records it, the twin changes, and the difference stays visible as "designed X, found Y" until someone accepts it.
+    - *How it fits:* this is the field side of item 18 and the input to item 23. `/compare` (item 17, not built) is the reading side of it.
+
+23. **Generate the as-built documents.** At closeout, print the as-built set from the twin instead of redrawing by hand: points list, network riser, equipment schedules, sequences as commissioned, the list of changes from the design with who made each and why, and the test results from item 20.
+    - *Rules it must keep:* files the app generates are outputs, not write-back (`CLAUDE.md` §8). Each sheet says which revision of the twin it was printed from.
+    - *Questions for the spec:* Which formats does a closeout package need (PDF, CSV, DWG)? Does the app mark up the original drawings, or print its own sheets? This also answers handbook §4 item 6: projects closed in the platform become their own as-built answer keys.
+
+## Captured 2026-12-06
+
+24. **"Needs your attention": organise it and make the long review easier.** The list of items waiting for a person is long and flat, so a review cycle is slow. Group it by floor, by category and by other useful cuts, and let the user filter it.
+    - *Captured only; not specced or started.*
+    - *Questions for the spec:* Which groupings matter most after floor and category (system, equipment, document, confidence, kind of question)? Should filters be remembered between visits? What else shortens the cycle: bulk accept for a whole group, keyboard shortcuts, a progress count per group, "next item" that stays in the current group?
+    - *Overlaps:* item 2 (Needs you as a tab in the right panel); `/review` (item 17), which lists what is waiting on a selection.
+
+25. **PDF window: click and drag to move the page.** In the PDF window the user cannot click and move the page up, down, left or right today. Add panning by click and drag (a zoomed page should move in all four directions).
+    - *Captured only.* Check at the same time: zoom with the wheel or pinch, and arrow keys.
+
+26. **Guided setup: show the building's own header, not the Projects one.** While a building is being built (Projects › Add a building, steps 0 Locate to 7 Review), the sub-bar still reads "Projects · All projects · Add a building · Troop D Crime Lab" with the Projects tagline. The user is already inside a building with its own name, so the bar should look like an opened project's: the building's name on the left (with the same switcher), then the setup steps where an opened project shows Building, Review, Engineering, Deliver, Knowledge.
+    - *Captured only; not specced or started.*
+    - *Questions for the spec:* Does the "% built" bar and "Missing" button move up into that bar, where an opened project shows "Graph trusted" and "Build"? How does the user get back to All projects (the name's switcher, or the rail)? Does the start screen of Add a building, before a building has a name, keep the Projects header?
+    - *Overlaps:* the agent's context for a building in setup (in progress, 6 Dec 2026): both treat a building in setup as the current project.
+
+26. **Bring the other building systems into the graph.** Today the journey covers HVAC and its controls. Add fire and security first, and potentially later power, energy, water and others, so the graph is a complete representation of the building's systems. A major item; captured only, to tackle later.
+    - *What it likely touches:* the knowledge model (classes, relations, equipment templates, name-parsing and validation rules per system); the document reading in the guided setup (fire alarm and security drawings, riser diagrams, device schedules, cause-and-effect matrices); the views (tree, graphics, 3D); the scoring, which needs an answer key per system.
+    - *Why it matters beyond coverage:* the links between systems are where the value is, for example a fire alarm that shuts down an air handler and closes smoke dampers, a door that reports to both security and HVAC occupancy, a meter that feeds an energy view of the plant.
+    - *Questions for the spec:* Which system first, fire or security? Does Brick cover enough of each, or do we extend our own classes (the BA extension) or borrow from another ontology? Which source tools and file types do these trades export? Do we have a real document set with fire and security sheets to develop on (check the dev sets; never tune on `liberty_boe`)?

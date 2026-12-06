@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-up · Come build with us</title>
+<link rel="stylesheet" href="core.css">
+<style>
+/* Round 2 of sign-up B. One short form (email, name, one free field). The story speaks to BMS engineers and
+   developers, and what moves behind it is the product itself: a knowledge graph, with facts travelling along it.
+   The admin keeps the inbox. */
+.inv { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: grid; grid-template-columns: minmax(380px, 48%) 1fr; overflow: auto; }
+.inv-story { background: var(--band); border-right: 1px solid var(--line); padding: 36px 52px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; min-height: 860px; }
+.inv-story > * { position: relative; }
+.inv-story canvas { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 37%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }
+.inv-story h1 { font-size: 40px; line-height: 46px; letter-spacing: -0.015em; margin-top: 8px; max-width: 520px; }
+.inv-story h1 em { font-style: normal; color: var(--accent); }
+.inv-story p.lead { color: var(--mute); max-width: 500px; font-size: 16px; line-height: 24px; }
+.pts { display: grid; gap: 12px; max-width: 480px; margin-top: 6px; }
+.pt { display: flex; gap: 12px; } .pt small { font: 400 11px/20px var(--mono); color: var(--accent); width: 18px; flex: none; } .pt span { color: var(--mute); display: block; font-size: 13px; }
+.triple { font: 400 12px/20px var(--mono); color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .triple b { font-weight: 400; color: var(--text-2); } .triple i { font-style: normal; color: var(--accent); }
+.inv-form { display: grid; place-items: center; padding: 32px 24px; }
+.inv-card { width: min(460px, 100%); padding: 28px; display: grid; gap: 18px; }
+.inv-card h2 { font-size: 24px; line-height: 30px; }
+.kv2 { display: grid; grid-template-columns: 130px 1fr; gap: 10px 16px; font-size: 13px; } .kv2 > span:nth-child(odd) { color: var(--mute); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.stat { padding: 12px 16px; } .stat b { font-weight: 400; font-size: 24px; line-height: 30px; display: block; }
+.inbox { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+.irow { display: flex; gap: 10px; align-items: center; padding: 10px 12px; width: 100%; text-align: left; border-bottom: 1px solid var(--line); position: relative; }
+.irow:hover { background: var(--surface-2); } .irow.on { background: var(--surface-3); } .irow.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.irow.gone { opacity: 0.5; }
+@media (max-width: 900px) { .inv { grid-template-columns: 1fr; } .inv-story { min-height: 520px; } .inbox { grid-template-columns: 1fr; } }
+</style></head>
+<body>
+<main class="inv" id="tester">
+  <section class="inv-story">
+    <canvas id="graph" aria-hidden="true"></canvas>
+    <div class="row"><div class="auth-brand grow" id="brand"></div><span class="xs mute">Have an account? <a href="#" id="signin">Sign in</a></span></div>
+    <div class="caps" style="margin-top:28px">Early access · for BMS engineers and developers</div>
+    <h1>We’re still early.<br><em>Come build with us.</em></h1>
+    <p class="lead">Graph Builder reads a project’s drawings, schedules, sequences and point lists into one reviewed knowledge graph, then writes the point schedule, the tests and the Niagara station from it. It still gets things wrong. We want the people who know buildings to find where.</p>
+    <div class="pts">
+      <div class="pt"><small>01</small><div>Bring a real job<span>Your drawings, your naming, your controllers. See what it reads, and what it misses.</span></div></div>
+      <div class="pt"><small>02</small><div>Break it, then tell us<span>Talk to the agent or point at the screen. Every note lands with the people who build it.</span></div></div>
+      <div class="pt"><small>03</small><div>Leave your mark on the model<span>Your naming rules and equipment templates become part of what every project starts from.</span></div></div>
+    </div>
+    <div class="triple"><b>AHU-2</b> <i>feeds</i> <b>VAV 1-2-81</b> <i>hasPoint</i> <b>Zone Air Temperature Sensor</b> · rule · 0.97</div>
+  </section>
+  <section class="inv-form"><div class="card inv-card" id="card"></div></section>
+</main>
+<script src="core.js"></script>
+<script>
+const btns = [{ label: "Person asking" }, { label: "Admin" }];
+P.boot("signup", "", btns);
+const { $, I, esc, toast, REQUESTS, PEOPLE } = P, q = (s) => document.querySelector(s);
+q("#brand").innerHTML = `${I.mark}<span class="wm">Graph <i>Builder</i></span>`;
+q("#signin").onclick = (e) => { e.preventDefault(); toast("Prototype: this goes to today’s sign-in card."); };
+
+/* ── the background: a knowledge graph. A building, its units, their zones, their points; facts travel outward. ── */
+(function graph(cv) {
+  const g = cv.getContext("2d"), N = [], E = [], pulses = [];
+  const add = (label, lvl, parent, a) => { const n = { label, lvl, a, parent, ph: Math.random() * 6.3, hot: 0 }; N.push(n); if (parent) E.push([parent, n]); return n; };
+  const root = add("Alpha", 0, null, 0), sub = [["VAV 1-1", "VAV 1-2", "VAV 1-3", "VAV 1-4"], ["VAV 2-1", "VAV 2-2", "VAV 2-3", "VAV 2-4"], ["VAV 3-1", "VAV 3-2", "VAV 3-3", "VAV 3-4"], ["P-1", "P-2", "CT-1", "HX-1"]];
+  ["AHU-1", "AHU-2", "AHU-3", "CH-1"].forEach((t, i) => { const a0 = -2.72 + i * 0.77, e = add(t, 1, root, a0);
+    sub[i].forEach((u, j) => { const a1 = a0 + (j - 1.5) * 0.18, n = add(u, 2, e, a1); [0, 1].forEach((k) => add("", 3, n, a1 + (k - 0.5) * 0.085)); }); });
+  const RAD = [0, 0.3, 0.62, 0.86]; let W, H, t = 0, last = performance.now(), next = 0, C = {};
+  const size = () => { const d = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0);
+    const s = getComputedStyle(document.documentElement); ["--line-strong", "--line", "--accent", "--text-2", "--faint", "--surface", "--band"].forEach((k) => (C[k] = s.getPropertyValue(k).trim())); };
+  size(); addEventListener("resize", size);
+  const pos = (n) => { const R = Math.min(W * 0.5, H * 1.02) * RAD[n.lvl]; return [W * 0.5 + Math.cos(n.a) * R * 1.5 + Math.sin(t * 0.35 + n.ph) * 3 * n.lvl, H * 0.97 + Math.sin(n.a) * R + Math.cos(t * 0.3 + n.ph) * 3 * n.lvl]; };
+  (function draw(now) {
+    const dt = Math.min(50, now - last) / 1000; last = now; t += dt; g.clearRect(0, 0, W, H);
+    N.forEach((n) => { n.p = pos(n); n.hot = Math.max(0, n.hot - dt * 0.7); });
+    g.lineWidth = 1; E.forEach(([a, b]) => { g.strokeStyle = b.lvl === 3 ? C["--line"] : C["--line-strong"]; g.beginPath(); g.moveTo(...a.p); g.lineTo(...b.p); g.stroke(); });
+    if (t > next) { next = t + 0.5 + Math.random() * 0.6; const leaves = N.filter((n) => n.lvl === 3), l = leaves[(Math.random() * leaves.length) | 0]; pulses.push({ path: [root, l.parent.parent, l.parent, l], k: 0 }); }
+    for (let i = pulses.length - 1; i >= 0; i--) { const p = pulses[i]; p.k += dt * 1.1; const s = Math.floor(p.k); if (s >= 3) { p.path[3].hot = p.path[2].hot = 1; pulses.splice(i, 1); continue; }
+      const a = p.path[s].p, b = p.path[s + 1].p, f = p.k - s, x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
+      g.strokeStyle = C["--accent"]; g.globalAlpha = 0.55; g.beginPath(); g.moveTo(a[0] + (b[0] - a[0]) * Math.max(0, f - 0.25), a[1] + (b[1] - a[1]) * Math.max(0, f - 0.25)); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1;
+      g.fillStyle = C["--accent"]; g.beginPath(); g.arc(x, y, 2.2, 0, 6.3); g.fill(); }
+    N.forEach((n) => { const [x, y] = n.p;
+      if (n.lvl === 3) { g.fillStyle = n.hot ? C["--accent"] : C["--faint"]; g.globalAlpha = 0.5 + n.hot * 0.5; g.beginPath(); g.arc(x, y, 2.5 + n.hot * 1.5, 0, 6.3); g.fill(); g.globalAlpha = 1; return; }
+      g.font = `${n.lvl < 2 ? 500 : 400} ${n.lvl < 2 ? 12 : 10.5}px Roobert, system-ui, sans-serif`; const w = g.measureText(n.label).width + (n.lvl < 2 ? 18 : 12), h = n.lvl < 2 ? 24 : 18;
+      g.fillStyle = C["--surface"]; g.strokeStyle = n.hot > 0.05 || n.lvl === 0 ? C["--accent"] : C["--line-strong"]; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 4); g.fill(); g.stroke();
+      g.fillStyle = C["--text-2"]; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n.label, x, y + 0.5); });
+    if (!P.reduced) requestAnimationFrame(draw);
+  })(last);
+  new MutationObserver(size).observe(document.documentElement, { attributes: true });
+})(q("#graph"));
+
+/* ── the person asking: one short form, then a ticket ── */
+const F = { email: "", name: "", note: "" };
+let mine = null, unseen = 0;
+function form() {
+  const card = q("#card");
+  if (mine) return ticket();
+  card.innerHTML = `<div class="col" style="gap:6px"><h2>Ask for early access</h2><span class="mute">Three fields. The admin answers, usually within a working day.</span></div>
+    <form class="col" style="gap:16px" novalidate>
+      <label class="field">Work email<input class="input" id="email" type="email" value="${esc(F.email)}" placeholder="name@honeywell.com"><small id="err" hidden style="color:var(--bad)">Use your @honeywell.com or @buildings.honeywell.com address.</small></label>
+      <label class="field">Your name<input class="input" id="name" value="${esc(F.name)}" placeholder="Last, First"></label>
+      <label class="field">What would you test? <small>Optional. A job you have in mind, a part of the workflow, a tool you’d connect.</small><textarea class="input" id="note" rows="3" placeholder="We have two hospital jobs starting in January…">${esc(F.note)}</textarea></label>
+      <button class="btn primary lg" style="justify-content:center">Ask to join ${I.right}</button></form>
+    <div class="xs mute" style="border-top:1px solid var(--line);padding-top:12px">The app sends no email. The admin sends your link directly; with it you set your password.</div>`;
+  card.querySelector("form").onsubmit = (e) => {
+    e.preventDefault(); ["email", "name", "note"].forEach((k) => (F[k] = q("#" + k).value));
+    if (!P.okEmail(F.email)) { q("#email").classList.add("bad"); q("#err").hidden = false; return q("#email").focus(); }
+    mine = { id: 142, name: F.name || F.email.split("@")[0], email: F.email.trim().toLowerCase(), note: F.note, at: "just now", status: "waiting" };
+    REQUESTS.unshift(mine); unseen = 1; sel = mine; btns[1].el.textContent = "Admin · 1 new"; form();
+  };
+}
+function ticket() {
+  const ok = mine.status === "approved";
+  q("#card").innerHTML = `<div class="col fade-in" style="gap:16px"><div class="row"><span class="caps grow">Request GB-0${mine.id}</span><span class="badge ${ok ? "good" : mine.status === "declined" ? "" : "accent"}">${ok ? "Approved" : mine.status === "declined" ? "Closed" : "Waiting for the admin"}</span></div>
+    <h2>${ok ? "You’re in. Look out for your link." : mine.status === "declined" ? "Not this time" : "You’re on the list"}</h2>
+    <div class="kv2"><span>Who</span><span>${esc(mine.name)} · ${esc(mine.email)}</span><span>You’d test</span><span>${mine.note ? esc(mine.note) : '<span class="mute">Didn’t say</span>'}</span></div>
+    ${mine.question ? `<div class="note accent col"><span><b style="font-weight:500">The admin asks:</b> ${esc(mine.question)}</span>${mine.answer ? `<span class="mute">You said: ${esc(mine.answer)}</span>` : `<div class="row" style="width:100%"><input class="input grow" id="ans" placeholder="Your answer"><button class="btn sm" id="ans-go">Reply</button></div>`}</div>` : ""}
+    ${P.statusSteps(mine)}
+    <div class="row" ${mine.status === "waiting" ? "" : "hidden"}><button class="btn sm" id="edit">${I.pencil} Change my request</button><span class="xs mute">This page remembers your request on this browser.</span></div></div>`;
+  q("#edit").onclick = () => { REQUESTS.splice(REQUESTS.indexOf(mine), 1); mine = null; form(); };
+  if (q("#ans-go")) q("#ans-go").onclick = () => { mine.answer = q("#ans").value; ticket(); draw(); toast("Sent to the admin."); };
+}
+form();
+
+/* ── the admin: the inbox ── */
+const sh = P.shell({ feedback: false });
+let sel = REQUESTS[0], tab = 1;
+const waiting = () => REQUESTS.filter((r) => r.status === "waiting");
+const bell = P.bell(sh, (pop, close) => { const w = waiting();
+  pop.innerHTML = `<div class="row" style="padding:6px 8px"><span class="panel-title grow">Asking for access</span><span class="count">${w.length}</span></div>` + (w.length ? w.map((r) => `<div style="padding:10px;border-bottom:1px solid var(--line);display:grid;gap:8px"><div class="row"><span class="avatar">${P.initials(r.name)}</span><div class="grow"><div>${esc(r.name)}</div><div class="xs mute">${esc(r.email)} · ${r.at}</div></div></div>
+      ${r.note ? `<div class="small" style="color:var(--text-2)">${esc(r.note)}</div>` : ""}<div class="row"><button class="btn primary sm" data-id="${r.id}" data-a="ok">${I.check} Approve</button><button class="btn ghost sm" data-id="${r.id}" data-a="open">Open</button></div></div>`).join("") : '<div class="pop-item mute">No one is waiting.</div>');
+  pop.onclick = (e) => { const b = e.target.closest("[data-a]"); if (!b) return; e.stopPropagation(); sel = REQUESTS.find((r) => r.id == b.dataset.id); tab = 1; if (b.dataset.a === "ok") act("ok"); else draw(); close(); }; });
+function detail(r) {
+  if (!r) return '<div class="card pad mute">No one is waiting. New requests show up here and on the bell.</div>';
+  const dom = r.email.split("@")[1], team = PEOPLE.filter((p) => p.email.split("@")[1] === dom && p.email !== r.email).length;
+  return `<section class="card fade-in"><div class="card-head" style="padding:14px 16px"><span class="avatar" style="width:36px;height:36px">${P.initials(r.name)}</span><div class="grow"><div style="font-size:16px;font-weight:500">${esc(r.name)}</div><div class="small mute">${esc(r.email)}</div></div>
+      <span class="badge good">${I.check.replace('class="ic"', 'class="ic" style="width:12px;height:12px"')} Honeywell address</span><span class="xs faint">asked ${r.at}</span></div>
+    <div class="col" style="padding:16px;gap:16px"><div class="col" style="gap:6px"><span class="panel-title">What they’d test</span>${r.note ? `<blockquote style="border-left:2px solid var(--line-strong);padding-left:10px;color:var(--text)">${esc(r.note)}</blockquote>` : '<span class="mute">Didn’t say. You can ask.</span>'}</div>
+      <div class="kv2"><span>Already in</span><span>${team} from ${esc(dom)}</span></div>
+      ${r.question ? `<div class="note col"><span>You asked: ${esc(r.question)}</span><span class="${r.answer ? "" : "mute"}">${r.answer ? "They said: " + esc(r.answer) : "No answer yet. They see your question on their request page."}</span></div>` : ""}
+      ${r.status === "approved" ? '<div class="lk"></div>' : r.status === "declined" ? '<div class="note">Declined. They see “not this time” on their request page.</div>' : `<div class="row" id="ask-row" hidden><input class="input grow" id="ask" placeholder="A question they see on their request page"><button class="btn sm" data-a="askgo">Ask</button></div>
+      <div class="row" style="border-top:1px solid var(--line);padding-top:14px"><button class="btn primary" data-a="ok">${I.check} Approve <kbd style="color:inherit;border-color:currentColor;opacity:.6">A</kbd></button><button class="btn" data-a="ask">Ask a question</button><span class="sp"></span><button class="btn ghost" data-a="no">Decline <kbd>D</kbd></button></div>`}
+    </div></section>`;
+}
+function draw() {
+  const w = waiting(); bell.set(w.length); sh.active("admin"); if (!REQUESTS.includes(sel)) sel = REQUESTS[0];
+  const wrap = sh.area("Admin", [`People <span class="count">${PEOPLE.length}</span>`, `Requests ${w.length ? `<span class="count">${w.length}</span>` : ""}`, "Access log"], "Who can sign in to Graph Builder, and what they opened.", tab);
+  if (tab !== 1) return void (wrap.innerHTML = tab === 0 ? P.inviteCard() + P.peopleTable() : '<div class="card pad mute">The access log, as today, with one new action: “Asked for access”.</div>');
+  wrap.innerHTML = `<div class="stats"><div class="card stat"><span class="caps">Waiting</span><b>${w.length}</b></div><div class="card stat"><span class="caps">Approved this week</span><b>${5 + REQUESTS.filter((r) => r.status === "approved").length}</b></div><div class="card stat"><span class="caps">Usual wait</span><b>4 h</b></div></div>
+    <div class="inbox"><section class="card"><div class="card-head"><h3 class="grow">Requests</h3><button class="btn sm ghost" data-a="all" ${w.length > 1 ? "" : "disabled"}>Approve all ${w.length}</button></div>
+      ${REQUESTS.map((r) => `<button class="irow ${r === sel ? "on" : ""} ${r.status === "waiting" ? "" : "gone"}" data-id="${r.id}"><span class="avatar">${P.initials(r.name)}</span><span class="grow" style="min-width:0"><div class="ellipsis">${esc(r.name)}</div><div class="xs mute ellipsis">${esc(r.note || r.email)}</div></span>
+        ${r.status === "waiting" ? `<span class="xs faint">${r.at}</span>` : `<span class="badge ${r.status === "approved" ? "warn" : ""}">${r.status === "approved" ? "Invited" : "Declined"}</span>`}</button>`).join("")}
+      <div class="row xs faint" style="padding:8px 12px;gap:6px"><kbd>J</kbd><kbd>K</kbd> move <kbd>A</kbd> approve <kbd>D</kbd> decline</div></section>
+      <div class="det">${detail(sel)}</div></div>`;
+  if (sel?.status === "approved") wrap.querySelector(".lk").append(P.linkNote(sel.email, true));
+}
+function act(a) {
+  const r = sel; if (!r) return;
+  const after = () => { draw(); bell.redraw(); if (mine) ticket(); };
+  if (a === "ok" && r.status === "waiting") { P.approve(r); toast(`${esc(r.name)} is invited. Their link is ready to send.`, "Undo", () => { r.status = "waiting"; PEOPLE.splice(PEOPLE.findIndex((p) => p.email === r.email), 1); after(); }); }
+  else if (a === "no" && r.status === "waiting") { r.status = "declined"; toast(`${esc(r.name)}’s request is declined.`, "Undo", () => { r.status = "waiting"; after(); }); }
+  else if (a === "all") { waiting().forEach(P.approve); toast("Everyone waiting is invited. Open each one to copy their link."); }
+  else if (a === "ask") { q("#ask-row").hidden = false; return q("#ask").focus(); }
+  else if (a === "askgo") { r.question = q("#ask").value; toast("They’ll see it on their request page."); }
+  after();
+}
+sh.main.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-t]"); if (t) { tab = +t.dataset.t; return draw(); }
+  const row = e.target.closest(".irow"); if (row) { sel = REQUESTS.find((r) => r.id == row.dataset.id); return draw(); }
+  const a = e.target.closest("[data-a]"); if (a) act(a.dataset.a);
+});
+addEventListener("keydown", (e) => {
+  if (!q("#tester").hidden || tab !== 1 || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const i = REQUESTS.indexOf(sel), k = e.key.toLowerCase();
+  if (k === "j" || k === "k") { sel = REQUESTS[Math.max(0, Math.min(REQUESTS.length - 1, i + (k === "j" ? 1 : -1)))]; draw(); }
+  else if (k === "a") act("ok"); else if (k === "d") act("no");
+});
+sh.onRail = (k) => { if (k === "admin") draw(); else toast("Prototype: only Admin is drawn here."); };
+draw();
+const set = P.sides(q("#tester"), btns, () => { if (unseen) { unseen = 0; btns[1].el.textContent = "Admin"; tab = 1; sel = mine; draw(); const id = mine.id; toast(`${I.bell} ${esc(mine.name)} is asking for access`, "Approve", () => { sel = REQUESTS.find((r) => r.id === id); act("ok"); }, 10000); } });
+set("tester");
+</script>
+</body></html>

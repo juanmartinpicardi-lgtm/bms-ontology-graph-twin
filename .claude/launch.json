@@ -162,6 +162,19 @@
       "autoPort": false
     },
     {
+      "name": "idea-prototypes",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8841",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 8841,
+      "autoPort": true
+    },
+    {
       "name": "auth-emulator",
       "runtimeExecutable": "sh",
       "runtimeArgs": [

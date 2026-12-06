@@ -123,6 +123,12 @@ def test_locations_are_kept_on_purpose(km):
     assert km.is_a("RVAV", "VAV")
 
 
+def test_sequence_is_a_class_with_its_relations(km):
+    assert km.classes["Sequence"].source == "ba" and km.is_a("Sequence", "Entity")
+    assert km.classes["Sequence"].kind == "other"  # never offered as a point or equipment class
+    assert {"appliesTo", "usesPoint"} <= set(km.ba_relations)
+
+
 def test_attached_objects_have_a_brick_parent(km):
     for c in ("Schedule", "Trend_Log", "Alarm_Definition"):
         assert km.is_a(c, "Entity") and km.classes[c].kind == "other"  # not points: they stay out of point candidates

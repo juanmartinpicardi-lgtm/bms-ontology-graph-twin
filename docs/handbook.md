@@ -213,6 +213,20 @@ The items are in rough order of value. None is started.
    - Niagara and CPO Studio adapters with merge on device ID;
    - the twin-state layer, then D11;
    - a live Niagara connector.
+8. **Field to closeout** (`backlog.md` items 18–23, captured 5 Dec, not ranked or specced yet). The twin, not the
+   PDF, is the source of truth, and the tech or engineer keeps it current from the field:
+   - network accuracy: the riser drawn against a network scan (duplicate addresses, moved devices, chain order);
+   - generated test plans;
+   - generated install and commissioning guides;
+   - any other difference between paper and site, kept as "designed X, found Y";
+   - as-built documents printed from the twin.
+
+   All of it needs the twin-state layer from item 7.
+9. **Review made easier** (`backlog.md` items 24–25, captured 6 Dec, not ranked or specced yet):
+   - "Needs your attention" grouped by floor and category, with filters, to shorten the long review cycle;
+   - click and drag to move the page in the PDF window, which is not possible today.
+10. **Other building systems in the graph** (`backlog.md` item 26, captured 6 Dec, major, not specced yet). Fire and
+    security first; potentially power, energy, water and others later, so the graph represents the whole building.
 
 ## 5. Decisions worth remembering
 
@@ -245,6 +259,7 @@ The items are in rough order of value. None is started.
 | 4 Dec | Feedback's model calls (`feedback_note`, `feedback_interview`, `feedback_report`) are logged with their cost like every call but are not in `JOBS`: they write a draft a person edits, there is no answer key to score them against. Each has a rules fallback, so feedback works with the models off. |
 | 4 Dec | A feedback note's "screen" is what the page reports about itself (address, title, selection, visible text), drawn as a small schematic card with a link back, not a pixel screenshot. Nothing leaves the browser until the person presses Send on the report. |
 | 4 Dec | While feedback mode is on, the agent dock is replaced by the note-taker, so the agent does not answer or listen in; leaving the mode brings it back. The greens (`--fb-*`) mean "this is being noted as feedback" and appear nowhere else. |
+| 6 Dec | The BA extension has a `ba:Sequence` class (under `brick:Entity`, so never a point or equipment candidate) and two relations, `ba:appliesTo` (sequence → equipment) and `ba:usesPoint` (sequence → point). Brick 1.4 has no class for control logic. Both loaders now write one `sequence` node per sequence (a new node kind) with `appliesTo` to its equipment and `usesPoint` to its points, next to the control relations between points: the Alpha loader as `document` rows, the guided setup as proposals at 0.85 so a person confirms them. Opening an older database widens the kind check (SQLite rebuild, Postgres constraint swap). |
 | 6 Dec | The agent reads one building a turn, chosen by the screen: a building in the guided setup wins over any project (the server decides, whatever the dock sends). In a setup it gets read tools only: no graph tools, no edit proposals, since there is no graph yet. What the context packet carries about that building is built by rules from the same facts the tools return, so the answer may cite it without a tool call. |
 | 6 Dec | A file attached to the chat is conversation material, not a project document: it is stored with the chat and nothing from it enters the graph. To make it part of a building the person adds it in the setup step or Project › Documents, where it is read and waits in Review. The stored conversation keeps a small placeholder per file; the content is put back for each model call, so the chat row stays small and the call log names the files without their bytes. |
 

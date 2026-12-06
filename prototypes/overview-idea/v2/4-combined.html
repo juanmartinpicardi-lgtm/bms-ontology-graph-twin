@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The idea · 4, graph at the centre, layers lined up</title>
+<link rel="stylesheet" href="idea2.css">
+<style>
+/* Prototype 4: prototype 2's layout (the graph is the wide hero, a revised document updates it) with prototype 3's
+   layers: Building, Floors & spaces, Equipment, Sequences and Points run straight across all four boxes as rows.
+   A scan goes down the rows: the model reads that layer's document (a simulated page), the rulebook says what kind of
+   thing it found, the graph's layer is built, and the agent takes what it needs for a functional test. Then a revised
+   sequence arrives, one fact in the graph changes, and the test changes with it.
+   As in the app, a step a model does carries the AI edge (components.css .ai-edge): the reading and the agent. */
+:root{--ai-violet:#C77DFF;--ai-pink:#FF7EB6;--ai-amber:#FFB86B}
+@property --ai-turn{syntax:"<angle>";inherits:false;initial-value:0deg}
+.ai-edge{position:relative;border-color:transparent!important}
+.ai-edge::before{content:"";position:absolute;inset:-1px;z-index:3;padding:1px;border-radius:inherit;pointer-events:none;
+ background:conic-gradient(from var(--ai-turn),transparent 0%,var(--accent) 9%,var(--ai-violet) 17%,transparent 30%,transparent 50%,var(--ai-amber) 59%,var(--ai-pink) 67%,transparent 80%,transparent 100%),var(--line-strong);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.8;animation:ai-turn 9s linear infinite}
+.ai-edge.live::before{opacity:1;animation-duration:3s}
+@keyframes ai-turn{to{--ai-turn:360deg}}
+
+.mx{display:grid;grid-template-columns:112px 1.25fr 28px 1.05fr 28px 1.6fr 28px 1.1fr;grid-template-rows:auto repeat(5,118px) auto;position:relative}
+.pane{grid-row:1/-1;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);transition:border-color .3s}
+.pane.p1{grid-column:2}.pane.p2{grid-column:4}.pane.p3{grid-column:6}.pane.p4{grid-column:8}
+.pane.hot{border-color:var(--accent)}
+.c{position:relative;z-index:1;padding:0 14px;min-width:0;display:flex;flex-direction:column;justify-content:center;transition:background .3s,opacity .3s}
+.hd{padding:16px 14px 12px;justify-content:flex-start}
+.hd h2{font-size:24px;line-height:30px;font-weight:400;margin:4px 0 2px}
+.hd .sub{margin:0}
+.ft{padding:10px 14px 14px;justify-content:flex-start;font-size:12px;line-height:17px;color:var(--faint)}
+.tn{grid-column:1;text-align:right;padding-right:14px;font-size:11px;letter-spacing:var(--caps);text-transform:uppercase;color:var(--faint);font-weight:500;cursor:pointer;transition:color .3s}
+.tn small{display:block;letter-spacing:0;text-transform:none;font-weight:400;font-size:11px;color:var(--faint)}
+.line{grid-column:1/-1;border-top:1px dashed var(--line);z-index:2;pointer-events:none;align-self:start}
+.c.on{background:var(--accent-soft)}
+.tn.on{color:var(--accent)}
+.c.dim{opacity:.35}
+.c .row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.c .why{font-size:11px;letter-spacing:var(--caps);text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.c .rl{font-size:12px;color:var(--mute);margin-top:4px}
+.gcell{grid-column:6;grid-row:2/7;position:relative;z-index:1}
+.gcell canvas{position:absolute;inset:0;width:100%;height:100%}
+.arr{grid-row:1}
+.arr.a1{grid-column:3}.arr.a2{grid-column:5}.arr.a3{grid-column:7}
+.result{margin:0}
+.chg{color:var(--accent);font-weight:500}
+.upd{margin-top:8px;font-size:12px;line-height:17px;border-left:2px solid var(--accent);padding:2px 0 2px 10px;color:var(--text-2);display:none}
+.upd.on{display:block}
+
+/* A document: a simulated page on white paper, as the app's document viewer shows one */
+.dt{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:6px;background:var(--surface-2)}
+.dt.rd{border-color:var(--violet)}
+.thumb{position:relative;flex:none;width:126px;height:92px;border-radius:2px;overflow:hidden;background:#fff}
+.thumb svg{display:block;width:100%;height:100%}
+.thumb svg text{font-family:Roobert,system-ui,sans-serif;fill:#303030}
+.thumb .ink{fill:none;stroke:#505050;stroke-width:.8}
+.thumb .bar{fill:#c8c8c8}
+.thumb .hl{fill:rgba(111,76,184,.22);stroke:#6f4cb8;stroke-width:.8;opacity:0;transition:opacity .4s}
+.dt.rd .hl{opacity:1}
+.thumb .scan{position:absolute;left:0;right:0;top:0;height:2px;background:#6f4cb8;opacity:0}
+.c.on .thumb .scan{animation:scan 1.8s ease-in-out .1s 1 both}
+@keyframes scan{0%{top:0;opacity:.9}100%{top:100%;opacity:.9}}
+.dt b{display:block;font-weight:500;font-size:13px;line-height:17px}
+.dt span{display:block;color:var(--faint);font-size:12px;line-height:16px;margin-top:2px}
+.dt .badge{display:inline-block;margin-top:6px;font-size:11px;border-radius:var(--r);padding:0 6px;background:var(--accent-soft);color:var(--accent);opacity:0;transition:opacity .3s}
+.dt.new{border-color:var(--accent)}.dt.new .badge{opacity:1}
+
+/* The standards the rulebook is built on */
+.stds{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}
+.std{font-size:10px;line-height:16px;letter-spacing:.6px;text-transform:uppercase;font-weight:500;border:1px solid var(--line-strong);background:var(--surface-3);color:var(--text-2);border-radius:var(--r);padding:0 5px;white-space:nowrap}
+.std.ours{border-style:dashed;background:none}
+.stds code{font:11px/16px ui-monospace,"SF Mono",Menlo,monospace;color:var(--faint);white-space:nowrap}
+.legend{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:28px;height:14px;border:1px solid var(--line-strong);border-radius:var(--r);flex:none}
+</style></head><body><div class="wrap">
+
+<div class="top"><span class="eyebrow">Overview · The idea</span>
+<nav class="sw"><a href="1-four-boxes.html">1 · Four boxes</a><a href="2-graph-center.html">2 · Graph at the centre</a><a href="3-layers.html">3 · Layers line up</a><a class="on" href="4-combined.html">4 · 2 + 3</a><a class="old" href="../a-pipeline.html">Round 1</a></nav></div>
+
+<div class="hero">
+ <div><h1>The highest-leverage thing you can do is start building the graph on day one.</h1>
+ <p class="lead">Documents are made by people, for people. Agents need something else: <b>one graph of the building that every agent reads from</b>, from the whole site down to each point, written with a shared rulebook and kept current as documents change.</p>
+ <div class="legend"><i class="ai-edge"></i>A model does this step: reading the documents, and the agents’ work. The rulebook and the graph are checked facts.</div></div>
+ <blockquote class="quote">“…designed for humans to read, not for computer programs to manipulate meaningfully.”
+ <cite>Tim Berners-Lee, inventor of the Web, with James Hendler and Ora Lassila: <a href="https://www.cs.cmu.edu/~fgandon/lecture/licence_travaux_etude2002/TheSemanticWeb/">The Semantic Web</a>, Scientific American, 2001. Written about web pages; it describes a building's documents just as well.</cite></blockquote>
+</div>
+
+<div class="mx" id="mx">
+ <div class="pane p1"></div><div class="pane p2"></div><div class="pane p3"></div><div class="pane p4 ai-edge" id="agentPane"></div>
+
+ <div class="c hd" style="grid-column:2;grid-row:1"><span class="eyebrow">1 · Sources</span><h2>Documents</h2><p class="tagline">Made by people, for people.</p><p class="sub">Each layer of the building lives in a different document, in a different format, with no links between them. A model reads each one.</p></div>
+ <div class="arr a1"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+ <div class="c hd" style="grid-column:4;grid-row:1"><span class="eyebrow">2 · Rules</span><h2>Ontology</h2><p class="tagline">The rulebook.</p><p class="sub">The kinds of thing on each layer and how they connect, taken from open standards. The same for every project.</p>
+  <div class="stds"><span class="std">Brick</span><span class="std">RealEstateCore</span><span class="std">QUDT</span><span class="std">Haystack</span><span class="std ours">BA extension</span></div></div>
+ <div class="arr a2"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+ <div class="c hd" style="grid-column:6;grid-row:1"><span class="eyebrow">3 · Facts</span><h2>Knowledge graph</h2><p class="tagline">The single source of truth for every agent.</p><p class="sub">This building, layer by layer, linked by the rulebook. Every fact keeps its page. When a document changes, the graph changes, once.</p></div>
+ <div class="arr a3"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
+ <div class="c hd" style="grid-column:8;grid-row:1"><span class="eyebrow">4 · Work</span><h2>Agentic use cases</h2><p class="tagline">Agents work from the graph.</p><p class="sub">A functional test of AHU-2’s economizer, built by walking down the graph, layer by layer.</p></div>
+
+ <div class="gcell"><canvas id="g"></canvas></div>
+ <div class="c ft" style="grid-column:2;grid-row:7">Five formats, no links. To answer one question, an agent has to read them all again.</div>
+ <div class="c ft" style="grid-column:4;grid-row:7">Open standards, plus our BA extension for what they don’t cover. A new project starts with the rulebook already written.</div>
+ <div class="c ft" style="grid-column:6;grid-row:7"><div class="stats"><span><b>2</b> floors</span><span><b>5</b> rooms</span><span><b>6</b> units</span><span><b>4</b> sequences</span><span><b>9</b> points</span><span>Drag to turn</span></div>
+  <div class="upd" id="upd">The sequence of operation was revised: the changeover moved from 65 °F to 60 °F. One fact changed in the graph, and every agent sees it.</div></div>
+ <div class="c ft" style="grid-column:8;grid-row:7"><div class="result" id="res"></div></div>
+</div>
+
+<p class="src">The building, documents, page numbers and readings are examples; the pages are simplified drawings, not real sheets. Click a layer name to jump to it.</p>
+</div>
+<script src="graph3d.js"></script>
+<script>
+/* Simulated pages, 126 × 92. Ink is grey; what the model picks out is drawn in .hl and shows once the page is read. */
+const PAGE = {
+  cover: `<svg viewBox="0 0 126 92">
+    <text x="8" y="16" font-size="9" font-weight="500">LAB BUILDING</text><rect class="hl" x="5" y="7" width="64" height="12" rx="1"/>
+    <text x="8" y="25" font-size="5">MECHANICAL · HVAC · ISSUED FOR CONSTRUCTION</text>
+    <path class="ink" d="M10 64V38h44v26M10 46h44M10 55h44M18 38v26M27 38v26M36 38v26M45 38v26M6 64h52"/>
+    <text x="72" y="36" font-size="4.6">SHEET INDEX</text>
+    <rect class="bar" x="72" y="40" width="40" height="2"/><rect class="bar" x="72" y="45" width="34" height="2"/><rect class="bar" x="72" y="50" width="42" height="2"/><rect class="bar" x="72" y="55" width="30" height="2"/><rect class="bar" x="72" y="60" width="38" height="2"/>
+    <path class="ink" d="M4 74h118M84 74v14"/><text x="8" y="83" font-size="5">Project 2026-014 · 2 floors · 48,000 sq ft</text><text x="88" y="84" font-size="7" font-weight="500">G-001</text></svg>`,
+  plan: `<svg viewBox="0 0 126 92">
+    <text x="6" y="9" font-size="5" font-weight="500">FLOOR 2 · HVAC PLAN</text>
+    <rect class="hl" x="62" y="14" width="26" height="28"/><rect class="hl" x="88" y="14" width="26" height="28"/>
+    <path class="ink" d="M8 14h106v66H8zM8 42h106M8 52h106M36 14v28M62 14v28M88 14v28M40 52v28M78 52v28"/>
+    <path d="M14 47h96" stroke="#9a9a9a" stroke-width="2.4" fill="none"/>
+    <rect x="70" y="35" width="6" height="5" fill="#fff" stroke="#505050" stroke-width=".7"/><rect x="96" y="35" width="6" height="5" fill="#fff" stroke="#505050" stroke-width=".7"/>
+    <path d="M73 40v5M99 40v5" stroke="#505050" stroke-width=".7"/>
+    <text x="18" y="30" font-size="6">201</text><text x="43" y="30" font-size="6">202</text><text x="68" y="30" font-size="6" font-weight="500">204</text><text x="94" y="30" font-size="6" font-weight="500">205</text>
+    <text x="18" y="68" font-size="6">210 LAB</text><text x="52" y="68" font-size="6">211</text><text x="90" y="68" font-size="6">212</text>
+    <text x="66" y="89" font-size="4.6">VAV-2-14</text><text x="94" y="89" font-size="4.6">VAV-2-15</text><text x="6" y="89" font-size="4.6">M-401</text></svg>`,
+  schedule: `<svg viewBox="0 0 126 92">
+    <text x="6" y="10" font-size="5" font-weight="500">AIR HANDLING UNIT SCHEDULE</text>
+    <rect x="6" y="14" width="114" height="9" fill="#e8e8e8"/>
+    <g font-size="4.8"><text x="9" y="20.5" font-weight="500">TAG</text><text x="34" y="20.5" font-weight="500">CFM</text><text x="56" y="20.5" font-weight="500">MIN OA</text><text x="82" y="20.5" font-weight="500">SAT</text><text x="102" y="20.5" font-weight="500">SERVES</text>
+    <text x="9" y="31">AHU-1</text><text x="34" y="31">9,500</text><text x="56" y="31">2,400</text><text x="82" y="31">55 °F</text><text x="102" y="31">FL 1</text>
+    <rect class="hl" x="6" y="34" width="114" height="10"/>
+    <text x="9" y="41" font-weight="500">AHU-2</text><text x="34" y="41">12,000</text><text x="56" y="41">3,000</text><text x="82" y="41">55 °F</text><text x="102" y="41">FL 2</text>
+    <text x="9" y="51">AHU-3</text><text x="34" y="51">6,000</text><text x="56" y="51">1,800</text><text x="82" y="51">55 °F</text><text x="102" y="51">LABS</text></g>
+    <path class="ink" d="M6 14h114v40H6zM6 24h114M6 34h114M6 44h114M31 14v40M53 14v40M79 14v40M99 14v40"/>
+    <text x="6" y="66" font-size="5" font-weight="500">VAV BOX SCHEDULE</text>
+    <rect class="bar" x="6" y="70" width="114" height="3"/><rect class="bar" x="6" y="76" width="96" height="3"/><rect class="bar" x="6" y="82" width="104" height="3"/></svg>`,
+  sequence: `<svg viewBox="0 0 126 92">
+    <text x="6" y="10" font-size="5.4" font-weight="500">3.2  ECONOMIZER, AHU-2</text>
+    <g font-size="4.6"><text x="6" y="20">When outside air temperature is below</text>
+    <text x="6" y="27"><tspan id="coT" font-weight="500">65 °F</tspan>, the economizer shall modulate the</text>
+    <text x="6" y="34">outside air damper to hold supply air</text><text x="6" y="41">temperature at setpoint (55 °F).</text></g>
+    <rect class="hl" x="5" y="15" width="88" height="7" rx="1"/><rect class="hl" x="5" y="22" width="20" height="7" rx="1"/><rect class="hl" x="5" y="29" width="94" height="14" rx="1"/>
+    <rect class="bar" x="6" y="50" width="112" height="2.4"/><rect class="bar" x="6" y="55" width="104" height="2.4"/><rect class="bar" x="6" y="60" width="110" height="2.4"/><rect class="bar" x="6" y="65" width="70" height="2.4"/>
+    <text x="6" y="76" font-size="5" font-weight="500">3.3  STATIC PRESSURE RESET</text>
+    <rect class="bar" x="6" y="80" width="108" height="2.4"/><rect class="bar" x="6" y="85" width="96" height="2.4"/></svg>`,
+  points: `<svg viewBox="0 0 126 92">
+    <text x="6" y="9" font-size="5" font-weight="500">POINTS LIST · AHU-2</text>
+    <rect x="6" y="12" width="114" height="8" fill="#e8e8e8"/>
+    <g font-size="4.4"><text x="8" y="18" font-weight="500">NAME</text><text x="52" y="18" font-weight="500">TYPE</text><text x="72" y="18" font-weight="500">UNIT</text><text x="92" y="18" font-weight="500">DEVICE</text>
+    <text x="8" y="27">AHU2-OAT</text><text x="52" y="27">AI</text><text x="72" y="27">°F</text><text x="92" y="27">2001</text>
+    <text x="8" y="35">AHU2-MAT</text><text x="52" y="35">AI</text><text x="72" y="35">°F</text><text x="92" y="35">2001</text>
+    <text x="8" y="43">AHU2-OAD</text><text x="52" y="43">AO</text><text x="72" y="43">%</text><text x="92" y="43">2001</text>
+    <text x="8" y="51">AHU2-SAT</text><text x="52" y="51">AI</text><text x="72" y="51">°F</text><text x="92" y="51">2001</text>
+    <text x="8" y="59">AHU2-SATSP</text><text x="52" y="59">AV</text><text x="72" y="59">°F</text><text x="92" y="59">2001</text>
+    <text x="8" y="67">AHU2-DSP</text><text x="52" y="67">AI</text><text x="72" y="67">in.wc</text><text x="92" y="67">2001</text>
+    <text x="8" y="75">AHU2-SF-SPD</text><text x="52" y="75">AO</text><text x="72" y="75">%</text><text x="92" y="75">2001</text></g>
+    <rect class="hl" x="6" y="21" width="114" height="40"/>
+    <path class="ink" d="M6 12h114v68H6zM6 20h114M6 29h114M6 37h114M6 45h114M6 53h114M6 61h114M6 69h114M50 12v68M70 12v68M90 12v68"/></svg>`,
+};
+const kd = s => `<span class="kd">${s}</span>`, nd = s => `<span class="nd">${s}</span>`, ed = s => `<span class="ed">${s}</span>`;
+const std = (names, ids) => `<div class="stds">${names.map(n => `<span class="std${n === 'BA extension' ? ' ours' : ''}">${n}</span>`).join('')}<code>${ids}</code></div>`;
+// name, hint, document [page, title, who it is for], ontology, the agent's use [why, chips], graph ids
+const TIERS = [
+  ['Building', 'the site', ['cover', 'G-001 · Cover sheet', 'For the owner'],
+    kd('Building') + `<div class="rl">contains ↓ floors</div>` + std(['Brick'], 'brick:Building'),
+    ['Scope', nd('Lab building')], ['bld']],
+  ['Floors & spaces', 'where people are', ['plan', 'M-401 · HVAC plan', 'For an engineer to look at'],
+    `<div class="row">${kd('Floor') + ed('has') + kd('Space')}</div><div class="rl">served by ↓ equipment</div>` + std(['RealEstateCore'], 'rec:Level · rec:Room'),
+    ['Who feels it', nd('Floor 2') + nd('Room 204') + nd('Room 205')], ['f2', 'r204', 'r205']],
+  ['Equipment', 'what moves air and water', ['schedule', 'M-601 · Schedule', 'For a contractor to order from'],
+    `<div class="row">${kd('Chiller') + ed('feeds') + kd('AHU') + ed('feeds') + kd('VAV box')}</div><div class="rl">controlled by ↓ sequences</div>` + std(['Brick'], 'brick:AHU · brick:VAV'),
+    ['Under test', nd('AHU-2') + ed('feeds') + nd('VAV-2-14') + nd('VAV-2-15')], ['ahu2', 'v214', 'v215']],
+  ['Sequences', 'how it should behave', ['sequence', 'Sequence of operation', 'For a programmer to read'],
+    `<div class="row">${kd('Sequence')}</div><div class="rl">reads and writes ↓ points</div>` + std(['BA extension'], 'ba:Sequence · ba:usesPoint'),
+    ['Expected', nd('Economizer') + `<span class="ed" id="co">§3.2 · changeover 65 °F</span>`], ['s_eco']],
+  ['Points', 'what you can measure and command', ['points', 'Points list', 'For the integrator'],
+    `<div class="row">${kd('Temperature sensor') + kd('Damper command') + kd('Setpoint')}</div>` + std(['Brick', 'Haystack', 'QUDT'], 'unit:DEG_F'),
+    ['Command and read', nd('Outside air temp') + nd('OA damper') + nd('Supply air temp') + nd('SAT setpoint')], ['p_oat', 'p_mat', 'p_oad', 'p_sat', 'p_sasp']],
+];
+const PASS = '<b>Pass.</b> Outside air set to 58 °F: OA damper 0 → 72 %, supply air 55.4 °F against 55 °F. Every step traced to its page.';
+const UPDATED = '<b>Test updated from the graph.</b> Outside air now set to 55 °F, under the new 60 °F changeover. Nobody re-read the PDFs.';
+
+const mx = document.getElementById('mx'), cells = [];
+TIERS.forEach((t, i) => {
+  const r = i + 2, row = [];
+  const add = (col, html, cls = '') => { const e = document.createElement('div'); e.className = 'c ' + cls; e.style.gridColumn = col; e.style.gridRow = r; e.innerHTML = html; mx.appendChild(e); row.push(e); return e; };
+  add(1, `${t[0]}<small>${t[1]}</small>`, 'tn').onclick = () => run(i);
+  add(2, `<div class="dt"><div class="thumb">${PAGE[t[2][0]]}<div class="scan"></div></div><div><b>${t[2][1]}</b><span>${t[2][2]}</span><em class="badge">Revised</em></div></div>`);
+  add(4, t[3]);
+  add(8, `<div class="why">${t[4][0]}</div><div class="row">${t[4][1]}</div>`);
+  if (i) { const l = document.createElement('div'); l.className = 'line'; l.style.gridRow = r; mx.appendChild(l); }
+  cells.push(row);
+});
+const canvas = document.getElementById('g');
+let rows = [];
+function measure() { const top = canvas.getBoundingClientRect().top; rows = cells.map(r => { const b = r[0].getBoundingClientRect(); return b.top + b.height / 2 - top; }); }
+new ResizeObserver(measure).observe(mx); measure();
+const g = Graph3D(canvas, { ortho: true, rows: () => rows, layerNames: false, pitch: 0.42, spin: 0.08, labels: 'key', depthMax: 150 });
+const res = document.getElementById('res'), upd = document.getElementById('upd'), co = document.getElementById('co'), coT = document.getElementById('coT');
+const agentPane = document.getElementById('agentPane');
+const arrs = [...document.querySelectorAll('.arr')], panes = [...document.querySelectorAll('.pane')];
+const tiles = cells.map(r => r[1].querySelector('.dt'));
+
+function revise(on) {
+  tiles[3].classList.toggle('new', on);
+  co.innerHTML = on ? '§3.2 · changeover <span class="chg">60 °F</span>' : '§3.2 · changeover 65 °F';
+  coT.textContent = on ? '60 °F' : '65 °F';
+  upd.classList.toggle('on', on);
+  res.innerHTML = on ? UPDATED : PASS;
+  panes.forEach((p, j) => p.classList.toggle('hot', on && j !== 1));
+}
+function paint(k) { // k: the open layer (0–4); 5 = test passed; 6 = a revised document arrived
+  cells.forEach((row, i) => row.forEach((c, j) => {
+    c.classList.toggle('on', i === k || (k === 6 && i === 3));
+    c.classList.toggle('dim', k < 5 && i > k && j > 0);
+  }));
+  // the model reads: the open layer's page carries the live AI edge, a page already read shows what was picked out
+  tiles.forEach((d, i) => {
+    d.classList.toggle('rd', i <= k);
+    d.classList.toggle('ai-edge', i === k || (k === 6 && i === 3));
+    d.classList.toggle('live', i === k || (k === 6 && i === 3));
+  });
+  agentPane.classList.toggle('live', k < 5 || k === 6);
+  g.layer(k < 5 ? k : k === 6 ? 3 : -1);
+  g.highlight(k === 6 ? ['s_eco', 'p_oat', 'p_oad', 'p_sat'] : TIERS.slice(0, Math.min(k, 4) + 1).flatMap(t => t[5]));
+  g.labels(k < 5 ? TIERS[k][5] : k === 6 ? ['s_eco', 'p_oat', 'p_oad'] : ['ahu2', 's_eco', 'r204', 'p_oad']);
+  res.classList.toggle('on', k >= 5);
+  arrs.forEach(a => a.classList.add('lit'));
+}
+let t = [];
+const later = (ms, fn) => t.push(setTimeout(fn, ms));
+function run(from) {
+  t.forEach(clearTimeout); t = [];
+  revise(false);
+  g.hideAll(); g.nodes.forEach(n => { if (n.li < from) n.t0 = 0; });
+  let at = 300;
+  for (let i = from; i < 5; i++) { const k = i; later(at, () => { g.buildLayer(k, 900); paint(k); }); at += 2800; }
+  later(at, () => paint(5)); at += 4000;
+  later(at, () => { paint(6); revise(true); g.flash('s_eco'); }); at += 7000;
+  later(at, () => run(0));
+}
+paint(0); run(0);
+</script>
+</body></html>

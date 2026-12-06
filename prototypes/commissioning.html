@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Commissioning prototype: three options</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* Prototype only (docs/spec-commissioning.md). Tokens copied from web/src/styles/tokens.css, dark theme. */
+@font-face{font-family:"Roobert";font-weight:300 900;src:url("../src/projectmodel/app/static/fonts/RoobertVF.woff2") format("woff2")}
+:root{--font:"Roobert",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--bg:#202020;--surface:#252525;--surface-2:#2a2a2a;--surface-3:#303030;--sunken:#101010;--line:#454545;--line-strong:#585858;--text:#f0f0f0;--text-2:#d0d0d0;--mute:#b0b0b0;--faint:#8a8a8a;--accent:#7cc1fa;--accent-soft:rgba(124,193,250,.12);--accent-line:rgba(124,193,250,.5);--on-accent:#202020;--good:#89b445;--good-soft:rgba(137,180,69,.16);--warn:#da8a39;--warn-soft:rgba(218,138,57,.16);--bad:#ff644c;--bad-soft:rgba(255,100,76,.16);--violet:#b79cf0;--violet-soft:rgba(183,156,240,.14)}
+*{box-sizing:border-box}
+html{height:100%;margin:0;overflow:hidden}body{height:100%;margin:0;min-width:1280px}.opt>*,.top>*,.btn,.guide button,.sub button{white-space:nowrap}
+body{font:400 14px/1.45 var(--font);background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.opt{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--sunken);border-bottom:1px solid var(--line)}
+.opt b{font-weight:500}
+.opt .o{background:none;border:1px solid var(--line-strong);border-radius:4px;padding:5px 12px;color:var(--text-2)}
+.opt .o.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.opt .d{color:var(--mute);font-size:13px}
+.top{display:flex;align-items:center;gap:22px;height:44px;padding:0 14px;background:#000;font-size:14px;color:var(--mute);flex:none}
+.top .name{color:#fff;font-weight:500;font-size:15px}
+.top .t.on{color:#fff;box-shadow:inset 0 -2px 0 #60a5e5;line-height:44px}
+.top .grow,.grow{flex:1}
+.chip{border:1px solid var(--line-strong);border-radius:4px;padding:3px 9px;font-size:12px;color:var(--text-2);white-space:nowrap}
+.sub{display:flex;align-items:center;gap:4px;padding:0 14px;border-bottom:1px solid var(--line);flex:none;height:40px}
+.sub button{background:none;border:0;padding:10px 10px;color:var(--mute);position:relative}
+.sub button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:5px;vertical-align:1px}
+#body{flex:1;min-height:0;display:flex;flex-direction:column}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 372px}
+.split.rev{grid-template-columns:372px minmax(0,1fr)}
+.tri{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr) 372px}
+.left,.colL,.colC{min-height:0;overflow:auto;padding:14px}
+.colL{border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.phonecol{border-left:1px solid var(--line);background:var(--sunken);display:flex;flex-direction:column;align-items:center;padding:10px 0;min-height:0;overflow:auto}
+.split.rev .phonecol{border-left:0;border-right:1px solid var(--line)}
+.panel{border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);padding:12px}
+.panel h4,.h{margin:0 0 8px;font-weight:500;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute)}
+.btn{background:none;border:1px solid var(--line-strong);border-radius:4px;padding:6px 12px;color:var(--text)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:hover{border-color:var(--text-2)}
+.next{outline:2px solid var(--accent);outline-offset:2px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{outline-color:transparent}}
+.mute{color:var(--mute)}.faint{color:var(--faint)}.xs{font-size:12px}.sm{font-size:13px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.acc{color:var(--accent)}.vio{color:var(--violet)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--line-strong)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.sel td{background:var(--accent-soft)}
+tr[data-sel]{cursor:pointer}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:12px;background:var(--surface-3);color:var(--text-2);white-space:nowrap}
+.tag.good{background:var(--good-soft);color:var(--good)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.acc{background:var(--accent-soft);color:var(--accent)}.tag.vio{background:var(--violet-soft);color:var(--violet)}
+.ltabs{display:flex;gap:2px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.ltabs button{background:var(--surface-3);border:0;border-radius:4px 4px 0 0;padding:6px 11px;color:var(--mute);font-size:13px}
+.ltabs button.on{background:var(--accent-soft);color:var(--accent)}
+.ltabs label{font-size:12px;color:var(--mute);display:flex;gap:5px;align-items:center;cursor:pointer}
+.layer{border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);padding:12px;min-height:300px}
+.needs{border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:4px;padding:9px 12px;display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.meter{height:6px;background:var(--sunken);border-radius:4px;overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%}
+.feed div{padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.iso{transform:perspective(1100px) rotateX(52deg) rotateZ(-28deg) scale(.86);transform-origin:50% 42%}
+svg text{font-family:var(--font);fill:var(--text-2);font-size:12px}
+svg .u{cursor:pointer}
+.term{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0}
+.term div{border:1px solid var(--line-strong);border-radius:4px;padding:8px 6px;font-size:12px;min-height:74px}
+.term b{display:block;font-weight:500;font-size:13px}
+.term .ok{border-color:var(--good);background:var(--good-soft)}.term .no{border-color:var(--bad);background:var(--bad-soft)}.term .lit{border-color:var(--accent);background:var(--accent-soft)}
+/* the phone */
+.ph{width:340px;height:660px;flex:none;border:1px solid var(--line-strong);border-radius:30px;background:#000;padding:10px;display:flex;flex-direction:column}
+.ph .scr{flex:1;min-height:0;background:var(--bg);border-radius:22px;display:flex;flex-direction:column;overflow:hidden}
+.ph .bar{display:flex;justify-content:space-between;padding:8px 16px 4px;font-size:12px;color:var(--mute)}
+.ph .in{flex:1;min-height:0;overflow:auto;padding:8px 14px 12px}
+.ph h3{margin:2px 0 0;font-weight:500;font-size:18px}
+.ph .card{border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);padding:12px;margin:10px 0}
+.ph .big{font-size:17px;line-height:1.35;margin:4px 0 8px}
+.ph .row{display:flex;gap:10px;align-items:center;padding:11px 10px;border:1px solid var(--line);border-radius:4px;margin-bottom:7px;background:var(--surface)}
+.ph .row.go{cursor:pointer;border-color:var(--line-strong)}
+.ph .pb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}
+.ph .pb button{height:52px;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface-2);font-size:15px}
+.ph .pb button.p{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ph .nav{display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--line);padding:8px 0 10px;font-size:11px;color:var(--mute);background:#000}
+.ph .nav span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.ph .nav .on{color:var(--accent)}
+.ph .nav .scan{width:44px;height:44px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);justify-content:center}
+.ph .cam{height:250px;border-radius:4px;background:#0b0b0b;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:10px 0}
+.ph .qr{width:120px;height:120px;border:2px solid var(--accent);border-radius:4px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:8px}
+.ph .qr i{background:var(--text-2);border-radius:1px}
+.ph .info{border-left:2px solid var(--accent);padding:6px 10px;margin:8px 0;background:var(--surface-2);font-size:13px}
+.ph .info.bad{border-color:var(--bad)}.ph .info.good{border-color:var(--good)}.ph .info.vio{border-color:var(--violet)}
+.bub{max-width:88%;padding:8px 11px;border-radius:4px;margin:7px 0;font-size:14px;background:var(--surface-2)}
+.bub.me{margin-left:auto;background:var(--accent-soft);color:var(--text)}
+.pm{font-size:12px;color:var(--mute);display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.sd{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.guide{flex:none;display:flex;align-items:center;gap:12px;padding:9px 14px;border-top:1px solid var(--line-strong);background:#000}
+.guide .who{border:1px solid var(--accent-line);color:var(--accent);border-radius:4px;padding:2px 8px;font-size:12px}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:5}
+.modal .panel{width:560px;max-width:92vw}
+</style>
+</head>
+<body>
+<div class="opt"><b>Commissioning prototype</b>
+  <button class="o" data-opt="A">A · Side by side</button>
+  <button class="o" data-opt="B">B · Mission control</button>
+  <button class="o" data-opt="C">C · Follow the work</button>
+  <span class="d" id="optd"></span><span class="grow"></span><span class="d">Simulated building. Same scenario in all three; switch at any time.</span>
+</div>
+<div class="top"><span class="name">G · Graph Builder</span><span class="name" style="font-weight:400">Troop D ▾</span>
+  <span class="t">Building</span><span class="t">Review</span><span class="t">Engineering</span><span class="t on">Commissioning</span><span class="t">Deliver</span><span class="t">Knowledge</span>
+  <span class="grow"></span><span id="chips" style="display:flex;gap:8px"></span></div>
+<div id="body"></div>
+<div class="guide" id="guide"></div>
+<div id="modal"></div>
+<script>
+const U={ahu:{n:'AHU-2',kind:'Air handler',room:'201',lane:'exception',why:'First of its kind'},
+ v11:{n:'VAV 2-11',kind:'VAV box',room:'211',lane:'proven',why:'Answers on the network, values in range'},
+ v12:{n:'VAV 2-12',kind:'VAV box',room:'212',lane:'proven',why:'Answers on the network, values in range'},
+ v13:{n:'VAV 2-13',kind:'VAV box',room:'213',lane:'sampled',why:'Repeat of a typical: short check'},
+ v14:{n:'VAV 2-14',kind:'VAV box',room:'214',lane:'exception',why:'First box of its kind: full procedure'},
+ v15:{n:'VAV 2-15',kind:'VAV box',room:'215',lane:'sampled',why:'Repeat of a typical: short check'}};
+const ORDER=['ahu','v14','v13','v15','v11','v12'];
+const ROOMS={'201':[10,10,120,120,'Mech 201'],'211':[136,10,105,120,'211'],'212':[247,10,105,120,'212'],'213':[358,10,95,120,'213'],'213A':[459,10,131,120,'Storage 213A'],'214':[10,210,150,120,'214'],'215':[166,210,150,120,'215'],'216':[322,210,268,120,'Open office 216']};
+const STEPS={
+ ahu:[{t:'Photograph the nameplate',e:'Trane, model CSAA012, 460 V',src:'Schedule M-501',layer:'docs',b:[['Take photo','photo_np_ahu',1]]},
+  {t:'Photograph the controller terminals',e:'Mixed air temperature on terminal UI4',src:'I/O plan, row 41',layer:'wiring',b:[['Take photo','photo_term',1]]},
+  {t:'Start the supply fan',e:'Fan status proves within 30 seconds',src:'Sequence 2.1, sheet M-601',layer:'sequence',b:[['Pass','pass_fan',1],['Fail']]},
+  {t:'Read the supply air temperature',e:'Between 53 and 57°F',src:'Sequence 2.3, sheet M-601',layer:'sequence',b:[['Hold to talk','say_sat',1]]}],
+ v14:[{t:'Photograph the nameplate',e:'Titus DESV, size 8',src:'Schedule M-502',layer:'docs',b:[['Take photo','photo_np_v14',1]]},
+  {t:'Warm the room sensor with your hand',e:'Zone temperature rises 2°F or more',src:'Sequence 3.1, sheet M-601',layer:'sequence',b:[['Pass','pass_warm',1],['Fail']]},
+  {t:'Command the damper to 100%',e:'Airflow rises above 800 cfm',src:'Sequence 3.2, sheet M-601',layer:'sequence',obs:'The controller shows 310 cfm.',b:[['Pass'],['Fail','fail_damper',1]]},
+  {t:'Raise the zone setpoint by 4°F',e:'Reheat valve opens within 2 minutes',src:'Sequence 3.4, sheet M-601',layer:'sequence',b:[['Pass','pass_reheat',1],['Fail']]}],
+ v13:[{t:'Short check: stroke the damper',e:'Airflow follows the damper',src:'Typical VAV, passed in full on VAV 2-14',layer:'plan',b:[['Pass','pass_v13',1],['Fail']]}],
+ v15:[{t:'Short check: stroke the damper',e:'Airflow follows the damper',src:'Typical VAV, passed in full on VAV 2-14',layer:'sequence',b:[['Pass','pass_v15',1],['Fail']]}],
+ v11:[{t:'Proven by the system',e:'Device answers as planned, live values in range',src:'Network discovery',layer:'points',b:[]}],
+ v12:[{t:'Proven by the system',e:'Device answers as planned, live values in range',src:'Network discovery',layer:'points',b:[]}]};
+const LAYERS=[['plan','Floor plan'],['twin','Twin'],['graph','Graph'],['wiring','Wiring'],['sequence','Sequence'],['docs','Documents'],['points','Points'],['timeline','Timeline']];
+const OPTD={A:'The spec’s baseline: seven pages on the left, the phone docked on the right.',B:'One screen, no pages: what needs you on the left, the layers in the middle, the phone on the right.',C:'The phone leads on the left; two layers follow each step on the right.'};
+let S,timer=null;
+function reset(){S={opt:(S&&S.opt)||'A',i:0,page:'plan',layer:'plan',layer2:'timeline',follow:true,sel:'ahu',sent:0,at:null,
+ stage:{ahu:'ready',v11:'wait',v12:'wait',v13:'wait',v14:'wait',v15:'blocked'},seen:{},place:{ahu:'201',v11:'211',v12:'212',v13:'213',v14:'214',v15:'215'},
+ res:{ahu:[],v11:[],v12:[],v13:[],v14:[],v15:[]},ph:{scr:'empty'},punch:[],ev:[],cap:[],clock:450,wire:'plan',rev:7,stale:0,placeOk:0,rcpt:0,sign:{},done:0,note:''};
+ ev('System','Package built by rules from the graph: 6 units, 14 steps, each with its source');}
+const nk=()=>S.i<SC.length?SC[S.i].k:null;
+const tm=()=>{const h=Math.floor(S.clock/60),m=S.clock%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+function ev(who,text,unit){S.clock+=6;S.ev.unshift({t:tm(),who,text,unit});}
+function cap(unit,fact,val){S.cap.push({unit,fact,val});}
+function st(u,s){S.stage[u]=s;}
+function lay(l){if(S.follow)S.layer=l;}
+function ph(o){S.ph=o;if(o.unit)S.sel=o.unit;}
+function stepTo(u,i,extra){const d=STEPS[u][i];ph(Object.assign({scr:'unit',unit:u,step:i,btns:d.b,info:d.obs?`<div class="info">${d.obs}</div>`:''},extra||{}));lay(d.layer);}
+function res(u,i,r,v,proof){S.res[u][i]={r,v,proof};}
+function punch(o){S.punch.push(Object.assign({id:'P-'+(S.punch.length+1),state:'open'},o));}
+const allV=()=>ORDER.every(u=>S.stage[u]==='verified');
+
+const SC=[
+{k:'send',who:'Engineer',page:'plan',hint:'Send the Level 2 package to Ana’s phone',run(){S.sent=1;ph({scr:'today'});S.note='New package: Level 2. Start with AHU-2: everything else waits for it.';ev('Juan','Sent the Level 2 package to Ana');}},
+{k:'open_ahu',who:'Ana',hint:'On the phone, open AHU-2: the first stop',run(){ph({scr:'scan',unit:'ahu'});lay('plan');}},
+{k:'scan_ahu',who:'Ana',hint:'Scan the label on AHU-2',run(){S.at='201';S.seen.ahu=1;st('ahu','checking');cap('ahu','Real place','Mech 201 (label scan)');ev('Ana','Scanned AHU-2 in Mech 201','ahu');stepTo('ahu',0);}},
+{k:'photo_np_ahu',who:'Ana',hint:'Take the nameplate photo',run(){S.ph.info='<div class="info vio"><b>Read from the photo</b><br>Trane · CSAA012 · serial T24K08817<br>460 V · built Mar 2026</div><div class="info good">Matches the schedule.</div>';S.ph.btns=[['Confirm','ok_np_ahu',1],['Retake']];}},
+{k:'ok_np_ahu',who:'Ana',hint:'Confirm what the app read',run(){res('ahu',0,'pass','CSAA012, serial T24K08817','Photo');cap('ahu','Model','Trane CSAA012 (nameplate photo)');cap('ahu','Serial','T24K08817 (nameplate photo)');cap('ahu','Built','Mar 2026 (nameplate photo)');ev('Ana','Nameplate matches the schedule. Model, serial and date captured','ahu');stepTo('ahu',1);}},
+{k:'photo_term',who:'Ana',hint:'Take the terminals photo',run(){S.wire='found';S.ph.info='<div class="info bad"><b>Does not match the I/O plan</b><br>The mixed air temperature wire is on <b>UI5</b>. The plan says <b>UI4</b>.</div>';S.ph.btns=[['Report it','report_mis',1],['Retake']];cap('ahu','Controller','AHU01-C, 6 inputs, 5 used (terminal photo)');}},
+{k:'report_mis',who:'Ana',hint:'Report the wiring mismatch',run(){punch({unit:'ahu',title:'Mixed air temperature wired to UI5, plan says UI4',kind:'Wiring',owner:'Engineer',blocks:'AHU-2 test and 5 boxes'});st('ahu','issue');res('ahu',1,'wait','Wire on UI5','Photo');S.ph.info='<div class="info">Sent to the engineer with the photo. This step waits for an answer.</div>';S.ph.btns=[];ev('Automation','Step failed: punch item P-1 opened and routed to the engineer','ahu');}},
+{k:'accept_change',who:'Engineer',page:'live',layer:'wiring',hint:'Accept the field change: UI5 is fine, make the plan match the building',run(){S.wire='asbuilt';S.rev=8;S.stale=1;S.punch[0].state='closed';S.punch[0].fix='Accepted as built';res('ahu',1,'pass','Wire on UI5, plan changed','Photo');st('ahu','checking');ev('Juan','Accepted the field change. I/O plan row 41: UI4 → UI5','ahu');ev('Automation','As-built revision 8 cut. Outputs to rebuild: I/O plan, wiring list, Niagara package','ahu');stepTo('ahu',2,{});S.ph.info='<div class="info good">Changed by Juan: terminal UI4 → UI5. The wiring step passed.</div>';}},
+{k:'pass_fan',who:'Ana',hint:'The fan proved: tap Pass',run(){res('ahu',2,'pass','Proved in 12 s','Tick');ev('Ana','Supply fan proves in 12 s','ahu');stepTo('ahu',3);}},
+{k:'say_sat',who:'Ana',hint:'Hold Talk and say the reading',run(){S.ph.info='<div class="info"><span class="mute">Heard:</span> “Supply air reads fifty-five point two.”</div><div class="info good"><b>55.2°F</b> on supply air. In range. Pass?</div>';S.ph.btns=[['Yes','yes_sat',1],['No']];}},
+{k:'yes_sat',who:'Ana',hint:'Say or tap Yes: nothing is written without it',run(){res('ahu',3,'pass','55.2°F','Spoken, read back');cap('ahu','Supply air as left','55.2°F (spoken, read back)');st('ahu','verified');ev('Ana','AHU-2 verified','ahu');
+ ['v11','v12'].forEach(u=>{st(u,'verified');S.seen[u]=1;res(u,0,'pass','Answered as planned','System');cap(u,'Device id and firmware','Read from the network');});st('v13','ready');st('v14','ready');
+ ev('Automation','AHU-2 passed: 4 boxes are no longer blocked');ev('System','VAV 2-11 and 2-12 proven by the system: no visit needed');
+ S.note='AHU-2 is verified. 2 boxes were proven by the system. 2 are ready for you.';ph({scr:'today'});S.sel='v14';lay('graph');}},
+{k:'open_v14',who:'Ana',hint:'Open VAV 2-14: the first box gets the full procedure',run(){ph({scr:'scan',unit:'v14'});lay('plan');}},
+{k:'scan_v14',who:'Ana',hint:'Scan the label on VAV 2-14',run(){S.at='214';S.seen.v14=1;st('v14','checking');cap('v14','Real place','Room 214 (label scan)');ev('Ana','Scanned VAV 2-14 in Room 214','v14');stepTo('v14',0);}},
+{k:'photo_np_v14',who:'Ana',hint:'Take the nameplate photo',run(){S.ph.info='<div class="info vio"><b>Read from the photo</b><br>Titus · DESV size 8 · serial 88-41207</div><div class="info good">Matches the schedule.</div>';S.ph.btns=[['Confirm','ok_np_v14',1],['Retake']];}},
+{k:'ok_np_v14',who:'Ana',hint:'Confirm what the app read',run(){res('v14',0,'pass','DESV size 8, serial 88-41207','Photo');cap('v14','Model','Titus DESV 8 (nameplate photo)');cap('v14','Serial','88-41207 (nameplate photo)');stepTo('v14',1);}},
+{k:'pass_warm',who:'Ana',hint:'The zone temperature rose: tap Pass',run(){res('v14',1,'pass','+2.6°F in 40 s','Tick');ev('Ana','Room sensor responds: it is the right sensor on the right point','v14');stepTo('v14',2);}},
+{k:'fail_damper',who:'Ana',hint:'Airflow stays at 310 cfm: tap Fail',run(){res('v14',2,'fail','310 cfm','Reading');S.ph.info='<div class="info bad">Failed: 310 cfm, expected above 800.</div>';S.ph.btns=[['Call the agent','call_agent',1],['Open a punch item']];ev('Ana','Damper test failed: 310 cfm','v14');}},
+{k:'call_agent',who:'Ana',hint:'Call the agent, hands-free',run(){ph({scr:'call',unit:'v14',call:[['a','I can see the box. AHU-2 is running and the duct static is at setpoint, so air is available here. Point the camera at the damper actuator. Is its arrow at “open”?']],btns:[['“It’s mounted reversed”','ans_rev',1]]});lay('graph');}},
+{k:'ans_rev',who:'Ana',hint:'Answer the agent',run(){S.ph.call.push(['m','It’s mounted reversed. The arrow points to closed.'],['a','That explains 310 cfm: the command is closing the damper. This is for the mechanical contractor. Shall I open a punch item with this picture?']);S.ph.btns=[['“Yes, open it”','ok_punch',1],['“No”']];}},
+{k:'ok_punch',who:'Ana',hint:'Say yes: the agent writes the punch item',run(){punch({unit:'v14',title:'Damper actuator mounted reversed',kind:'Mounting',owner:'Mechanical',blocks:'VAV 2-14 test'});st('v14','issue');ev('Agent','Punch item P-2 written from the call, with the picture Ana kept. Cause suggested: actuator reversed','v14');S.note='VAV 2-14 waits for the mechanical contractor. Next: VAV 2-13, short check.';ph({scr:'today'});S.sel='v13';lay('plan');}},
+{k:'open_v13',who:'Ana',hint:'Open VAV 2-13: a repeat, so a short check',run(){ph({scr:'scan',unit:'v13'});}},
+{k:'scan_v13',who:'Ana',hint:'Scan the label on VAV 2-13',run(){S.at='213A';S.seen.v13=1;st('v13','checking');ev('Ana','Scanned VAV 2-13 in Storage 213A. The plan drew it in 213','v13');stepTo('v13',0,{});S.ph.info='<div class="info bad">You are in <b>Storage 213A</b>. The plan shows this box in <b>213</b>.</div>';S.ph.btns=[['Report the real place','report_place',1]];}},
+{k:'report_place',who:'Ana',hint:'Report where the box really is',run(){S.placeProp=1;S.ph.info='<div class="info">Reported. It does not block the check: carry on.</div>';S.ph.btns=STEPS.v13[0].b;}},
+{k:'pass_v13',who:'Ana',hint:'Airflow follows the damper: tap Pass',run(){res('v13',0,'pass','Follows','Tick');st('v13','verified');ev('Ana','VAV 2-13 verified by short check','v13');S.note='VAV 2-13 is verified.';ph({scr:'today'});}},
+{k:'accept_place',who:'Engineer',page:'live',layer:'plan',hint:'Accept the real place of VAV 2-13: the twin moves the box',run(){S.place.v13='213A';S.placeOk=1;S.placeProp=0;cap('v13','Real place','Storage 213A (label scan, accepted)');ev('Juan','Accepted: VAV 2-13 is in Storage 213A','v13');S.sel='v13';}},
+{k:'fix_p2',who:'Mechanical contractor',page:'punch',hint:'Play the mechanical contractor: mark P-2 as fixed, with a photo',run(){S.punch[1].state='fixed';ev('Mechanical','P-2 marked fixed, photo attached','v14');ev('Automation','Re-test of the failed step put back on Ana’s list','v14');S.note='Re-test: VAV 2-14, damper. The actuator was remounted.';ph({scr:'today'});S.sel='v14';}},
+{k:'open_rt',who:'Ana',hint:'Open the re-test of VAV 2-14',run(){S.at='214';st('v14','checking');stepTo('v14',2,{info:'<div class="info">Re-test after P-2. The controller shows 940 cfm.</div>',btns:[['Pass','pass_rt',1],['Fail']]});}},
+{k:'pass_rt',who:'Ana',hint:'940 cfm: tap Pass. Only a passed re-test closes the item',run(){res('v14',2,'pass','940 cfm','Reading');S.punch[1].state='closed';S.punch[1].fix='Actuator remounted, re-test passed';cap('v14','Usual fault of this model','Actuator can be mounted reversed');ev('Automation','P-2 closed by a passed re-test. Cause and fix kept for this model','v14');stepTo('v14',3);}},
+{k:'pass_reheat',who:'Ana',hint:'The reheat valve opened: tap Pass',run(){res('v14',3,'pass','Opened in 55 s','Tick');cap('v14','Settings as left','Setpoint 72°F, min airflow 240 cfm');st('v14','verified');ev('Ana','VAV 2-14 verified','v14');S.note='VAV 2-14 is verified. VAV 2-15 still has no power.';ph({scr:'today'});}},
+{k:'power_v15',who:'Electrician',page:'plan',hint:'Play the electrician: VAV 2-15 now has power',run(){st('v15','ready');ev('Electrician','VAV 2-15 powered','v15');ev('Automation','VAV 2-15 is ready on Ana’s phone','v15');S.note='VAV 2-15 has power and is ready.';S.sel='v15';}},
+{k:'open_v15',who:'Ana',hint:'Open VAV 2-15',run(){ph({scr:'scan',unit:'v15'});lay('plan');}},
+{k:'scan_v15',who:'Ana',hint:'Scan the label on VAV 2-15',run(){S.at='215';S.seen.v15=1;st('v15','checking');cap('v15','Real place','Room 215 (label scan)');stepTo('v15',0);}},
+{k:'pass_v15',who:'Ana',hint:'Airflow follows the damper: tap Pass',run(){res('v15',0,'pass','Follows','Tick');st('v15','verified');ev('Ana','VAV 2-15 verified. Every unit on Level 2 is verified','v15');S.note='Everything on Level 2 is verified.';ph({scr:'today'});}},
+{k:'set_rcpt',who:'Engineer',page:'quality',hint:'One alarm reaches nobody: route the freeze alarm to the facilities desk',run(){S.rcpt=1;ev('Juan','Freeze alarm of AHU-2 routed to the facilities desk','ahu');}},
+{k:'rebuild',who:'Engineer',page:'handover',hint:'Rebuild the outputs that the as-built revision made stale',run(){S.stale=0;ev('Juan','Rebuilt from revision 8: I/O plan, wiring list, Niagara package');}},
+{k:'sign_eng',who:'Engineer',page:'handover',hint:'Sign Level 2 as the engineer',run(){S.sign.eng=1;ev('Juan','Signed Level 2, revision 8');ph({scr:'sign'});}},
+{k:'sign_wit',who:'Owner’s witness',hint:'On the phone, sign as the owner’s witness',run(){S.sign.wit=1;ev('Witness','Signed Level 2, revision 8');ph({scr:'done'});}},
+{k:'build_file',who:'Engineer',page:'handover',hint:'Build the commissioning file',run(){S.done=1;ev('System','Commissioning file built');}}];
+
+function act(k){if(k!==nk())return;const s=SC[S.i];s.run();S.i++;const n=SC[S.i];
+ if(n&&S.follow){if(n.page)S.page=n.page;else if(S.page!=='live')S.page='live';if(n.layer)S.layer=n.layer;}render();}
+
+/* ---------- shared pieces ---------- */
+const COL={wait:'var(--faint)',blocked:'var(--faint)',ready:'var(--accent)',checking:'var(--warn)',verified:'var(--good)',issue:'var(--bad)'};
+const SOFT={ready:'var(--accent-soft)',checking:'var(--warn-soft)',verified:'var(--good-soft)',issue:'var(--bad-soft)'};
+const SN={wait:'Waiting for AHU-2',blocked:'Blocked: no power',ready:'Ready',checking:'Being checked',verified:'Verified',issue:'Open issue'};
+const SC2={wait:'',blocked:'',ready:'acc',checking:'warn',verified:'good',issue:'bad'};
+const stag=u=>`<span class="tag ${SC2[S.stage[u]]}">${SN[S.stage[u]]}</span>`;
+const LN={proven:'Proven by the system',sampled:'Sampled',exception:'Exception'};
+const ltag=u=>`<span class="tag ${U[u].lane==='exception'?'warn':U[u].lane==='proven'?'good':''}">${LN[U[u].lane]}</span>`;
+const B=(k,label,c='pri')=>nk()===k?`<button class="btn ${c}" data-act="${k}">${label}</button>`:'';
+const center=r=>{const a=ROOMS[r];return[a[0]+a[2]/2,a[1]+a[3]/2+12]};
+
+function plan(){let h='<svg viewBox="0 0 600 340" width="100%">';
+ h+='<rect x="2" y="2" width="596" height="336" fill="none" stroke="var(--line-strong)" rx="4"/><text x="16" y="174" style="fill:var(--faint)">Corridor</text>';
+ for(const r in ROOMS){const a=ROOMS[r];const u=ORDER.find(x=>S.place[x]===r);const f=u&&SOFT[S.stage[u]]||'transparent';
+  h+=`<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" fill="${f}" stroke="var(--line-strong)" rx="4"/><text x="${a[0]+8}" y="${a[1]+18}" style="fill:var(--mute)">${a[4]}</text>`;}
+ if(S.placeProp){const c=center('213A');h+=`<circle cx="${c[0]}" cy="${c[1]}" r="12" fill="none" stroke="var(--violet)" stroke-dasharray="3 3"/><text x="${c[0]-30}" y="${c[1]-20}" style="fill:var(--violet)">found here?</text>`;}
+ ORDER.forEach(u=>{const c=center(S.place[u]);const sel=S.sel===u;
+  h+=`<g class="u" data-sel="${u}"><circle cx="${c[0]}" cy="${c[1]}" r="${sel?13:10}" fill="${COL[S.stage[u]]}" stroke="${sel?'var(--text)':'var(--bg)'}" stroke-width="2" ${S.stage[u]==='blocked'?'fill-opacity=".35"':''}/><text x="${c[0]}" y="${c[1]+30}" text-anchor="middle">${U[u].n}</text>`;
+  if(S.punch.some(p=>p.unit===u&&p.state!=='closed'))h+=`<path d="M${c[0]+12} ${c[1]-22} l8 14 h-16z" fill="var(--bad)"/>`;h+='</g>';});
+ if(S.at){const a=ROOMS[S.at];h+=`<circle cx="${a[0]+a[2]-22}" cy="${a[1]+a[3]-22}" r="7" fill="var(--accent)" stroke="var(--text)" stroke-width="2"/><text x="${a[0]+a[2]-62}" y="${a[1]+a[3]-18}" style="fill:var(--accent)">Ana</text>`;}
+ return h+'</svg>'+legend();}
+const legend=()=>`<div class="xs mute" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">${[['faint','Waiting or blocked'],['accent','Ready'],['warn','Being checked'],['good','Verified'],['bad','Open issue']].map(x=>`<span><i class="sd" style="background:var(--${x[0]})"></i> ${x[1]}</span>`).join('')}</div>`;
+function graph(){let h='<svg viewBox="0 0 600 330" width="100%">';const N=(x,y,t,c,u,sub)=>`<g ${u?`class="u" data-sel="${u}"`:''}><rect x="${x}" y="${y}" width="130" height="38" rx="4" fill="var(--surface-2)" stroke="${c}" stroke-width="${u&&S.sel===u?2.5:1.2}"/><circle cx="${x+14}" cy="${y+19}" r="5" fill="${c}"/><text x="${x+26}" y="${y+(sub?16:23)}">${t}</text>${sub?`<text x="${x+26}" y="${y+31}" style="fill:var(--faint);font-size:11px">${sub}</text>`:''}</g>`;
+ const L=(x1,y1,x2,y2,c)=>`<path d="M${x1} ${y1} C${(x1+x2)/2} ${y1} ${(x1+x2)/2} ${y2} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.3"/>`;
+ h+=L(140,59,170,165,'var(--good)')+N(10,40,'CH-1','var(--good)',null,'chilled water')+`<text x="20" y="100" style="fill:var(--faint);font-size:11px">feeds</text>`;
+ ['v11','v12','v13','v14','v15'].forEach((u,i)=>{const y=20+i*60;h+=L(300,165,340,y+19,S.stage.ahu==='verified'?'var(--good)':'var(--line-strong)');h+=N(340,y,U[u].n,COL[S.stage[u]],u,SN[S.stage[u]]);h+=`<text x="486" y="${y+23}" style="fill:var(--faint)">→ ${ROOMS[S.place[u]][4].replace('Storage ','')}</text>`;});
+ h+=N(170,146,'AHU-2',COL[S.stage.ahu],'ahu',SN[S.stage.ahu]);
+ return h+'</svg><div class="xs mute">What feeds what, coloured by stage. A box cannot be tested before the unit that feeds it runs, so the graph orders the work.</div>';}
+function wiring(){const T=[['UI1','Supply air temp'],['UI2','Return air temp'],['UI3','Outside air temp'],['UI4','Mixed air temp'],['UI5','Spare'],['UI6','Filter status']];
+ if(S.sel!=='ahu')return `<div class="h">Controller ${U[S.sel].n.replace('VAV ','VAV-')}-C</div><div class="term">${[['UI1','Zone temp'],['UI2','Discharge temp'],['AI1','Airflow'],['AO1','Damper'],['AO2','Reheat valve'],['BI1','Occupancy']].map(t=>`<div class="${S.stage[S.sel]==='verified'?'ok':''}"><b>${t[0]}</b>${t[1]}</div>`).join('')}</div><div class="xs mute">From the I/O plan. Built in on this controller: no field wiring to check.</div>`;
+ const cell=(t,i)=>{let c='',x=t[1],n='';if(i===3){if(S.wire==='plan'){c='lit';n='planned'}if(S.wire==='found'){c='no';n='planned, no wire found'}if(S.wire==='asbuilt'){x='Spare';n='was planned here'}}
+  if(i===4){if(S.wire==='found'){c='no';x='Mixed air temp';n='wire found here (photo)'}if(S.wire==='asbuilt'){c='ok';x='Mixed air temp';n='as built, revision 8'}}
+  return `<div class="${c}"><b>${t[0]}</b>${x}<div class="xs mute">${n}</div></div>`};
+ return `<div class="h">Controller AHU01-C · I/O plan revision ${S.rev}</div><div class="term">${T.map(cell).join('')}</div>`+
+ (S.wire==='found'?`<div class="needs"><span>Ana’s photo shows the wire on UI5. Nothing is wrong with UI5: the plan can follow the building.</span><span class="grow"></span>${B('accept_change','Accept as built')}</div>`:'')+
+ (S.wire==='asbuilt'?'<div class="sm good">The I/O plan now matches the building. Outputs that depend on it were marked to rebuild.</div>':'<div class="xs mute">The terminal the current step checks is lit.</div>');}
+function seqTable(us){return `<table><tr><th>Unit</th><th>Step</th><th>Expected</th><th>Observed on site</th><th>Proof</th><th>Source</th></tr>${us.map(u=>STEPS[u].map((d,i)=>{const r=S.res[u][i];const on=S.ph.scr==='unit'&&S.ph.unit===u&&S.ph.step===i;
+ return `<tr class="${on?'sel':''}" data-sel="${u}"><td>${i?'':U[u].n}</td><td>${d.t}</td><td>${d.e}</td><td>${r?`<span class="${r.r==='pass'?'good':r.r==='fail'?'bad':'warn'}">${r.r==='pass'?'Pass':r.r==='fail'?'Fail':'Waiting'}</span> · ${r.v}`:'<span class="faint">not yet</span>'}</td><td>${r?r.proof:''}</td><td class="acc">${d.src}</td></tr>`}).join('')).join('')}</table>`;}
+function docs(){const u=S.sel,c=S.cap.filter(x=>x.unit===u);
+ return `<div class="two"><div><div class="h">Mechanical schedule · sheet M-50${u==='ahu'?1:2}</div><div style="background:#fff;color:#222;border-radius:4px;padding:12px;font-size:12px"><b>${u==='ahu'?'AIR HANDLING UNIT SCHEDULE':'VAV TERMINAL UNIT SCHEDULE'}</b><table style="color:#222;margin-top:6px"><tr><td>TAG</td><td>MAKE</td><td>MODEL</td><td>${u==='ahu'?'CFM':'INLET'}</td></tr>${(u==='ahu'?[['AHU-1','Trane','CSAA010','8,000'],['AHU-2','Trane','CSAA012','10,500']]:[['VAV 2-11','Titus','DESV','8'],['VAV 2-12','Titus','DESV','8'],['VAV 2-13','Titus','DESV','8'],['VAV 2-14','Titus','DESV','8'],['VAV 2-15','Titus','DESV','8']]).map(r=>`<tr style="${r[0]===U[u].n?'background:#cfe8ff':''}">${r.map(x=>`<td style="border-color:#ccc">${x}</td>`).join('')}</tr>`).join('')}</table></div><div class="xs mute" style="margin-top:6px">The cited row of the current step is lit.</div></div>
+ <div><div class="h">${U[u].n}: captured without asking</div>${c.length?`<table>${c.map(x=>`<tr><td class="mute">${x.fact}</td><td>${x.val}</td></tr>`).join('')}</table>`:'<div class="mute sm">Nothing yet. Facts land here as the work is done: nobody fills them in.</div>'}</div></div>`;}
+function points(){return `<table><tr><th>Unit</th><th>Lane</th><th>Installed</th><th>Wired</th><th>Checked</th><th>Tested</th><th>State</th></tr>${ORDER.map(u=>{const v=S.stage[u]==='verified',s=S.seen[u];const y=x=>x?'<span class="good">Yes</span>':'<span class="faint">·</span>';
+ return `<tr class="${S.sel===u?'sel':''}" data-sel="${u}"><td>${U[u].n}</td><td>${ltag(u)}</td><td>${y(s)}</td><td>${y(u==='ahu'?S.wire==='asbuilt':s)}</td><td>${y(v||S.res[u].filter(r=>r&&r.r==='pass').length>1)}</td><td>${y(v)}</td><td>${stag(u)}</td></tr>`}).join('')}</table>`;}
+const timeline=(n)=>`<div class="feed">${S.ev.slice(0,n||99).map(e=>`<div><span class="faint">${e.t}</span> <span class="${e.who==='Automation'?'vio':e.who==='System'||e.who==='Agent'?'acc':''}">${e.who}</span> · ${e.text}</div>`).join('')}</div>`;
+function layerHTML(l){return l==='plan'?plan():l==='twin'?`<div style="overflow:hidden"><div class="iso">${plan()}</div></div>`:l==='graph'?graph():l==='wiring'?wiring():l==='sequence'?seqTable([S.sel]):l==='docs'?docs():l==='points'?points():timeline();}
+function layers(cur,attr,withFollow){return `<div class="ltabs">${LAYERS.map(l=>`<button class="${cur===l[0]?'on':''}" data-${attr}="${l[0]}">${l[1]}</button>`).join('')}<span class="grow"></span>${withFollow?`<label><input type="checkbox" data-g="follow" ${S.follow?'checked':''}> Follow the step</label>`:''}</div><div class="layer">${layerHTML(cur)}</div>`;}
+function needs(){const n=SC[S.i];if(!n)return'';if(n.who==='Ana')return S.sent?`<div class="pm" style="margin-bottom:12px"><i class="sd" style="background:var(--good)"></i> Ana is working${S.at?' in '+ROOMS[S.at][4]:''}. Her next move is on the phone.</div>`:'';
+ if(n.who==='Owner’s witness')return `<div class="pm" style="margin-bottom:12px">The owner’s witness signs on the phone.</div>`;
+ return `<div class="needs"><span class="tag acc">${n.who}</span><span>${n.hint}</span><span class="grow"></span>${B(n.k,'Do it')}</div>`;}
+function quality(){const all=allV();const q={Physical:[...ORDER.map(u=>[U[u].n+' exists and matches',!!S.seen[u]]),['AHU-2 wired as planned',S.wire==='asbuilt']],
+ Spatial:ORDER.map(u=>[U[u].n+' is in a real, confirmed space',!!S.seen[u]&&(u!=='v13'||!!S.placeOk)]),
+ Behavioural:[['AHU-2 sequence resolves on verified points',S.stage.ahu==='verified'],['VAV sequence resolves on verified points',S.stage.v14==='verified'],['Chain AHU-2 → 5 boxes verified',all],['Freeze alarm of AHU-2 reaches someone',!!S.rcpt]]};
+ const sc={};for(const k in q)sc[k]=Math.round(100*q[k].filter(x=>x[1]).length/q[k].length);return{q,sc};}
+const QD={Physical:'Does every planned device exist, and does it match?',Spatial:'Does every asset map to a real space?',Behavioural:'Do the sequences and alarm paths resolve in the live graph?'};
+function qualityHTML(compact){const {q,sc}=quality();return `<div class="${compact?'':'cols3'}">${Object.keys(q).map(k=>{const f=q[k].filter(x=>!x[1]);return `<div class="${compact?'':'panel'}" style="${compact?'margin-bottom:8px':''}"><div style="display:flex;justify-content:space-between"><span>${k}</span><span class="${sc[k]===100?'good':sc[k]>60?'warn':'bad'}">${sc[k]}%</span></div><div class="meter"><i style="width:${sc[k]}%;background:var(--${sc[k]===100?'good':'warn'})"></i></div>${compact?'':`<div class="xs mute" style="margin-bottom:8px">${QD[k]}</div>${f.length?f.map(x=>`<div class="sm" style="padding:4px 0;border-top:1px solid var(--line)"><span class="bad">Open</span> · ${x[0]}${x[0].startsWith('Freeze')&&all6()?' '+B('set_rcpt','Route to facilities desk','pri'):''}</div>`).join(''):'<div class="sm good">Nothing open.</div>'}`}</div>`}).join('')}</div>`+(compact?'':'<div class="xs mute" style="margin-top:10px">Run by rules every night and on demand. Each failure becomes a punch item or a proposal. A simulated result never counts as passed on the building.</div>');}
+const all6=()=>allV();
+function punchHTML(compact){if(!S.punch.length)return '<div class="mute sm">No punch items yet. A failed step opens one, already filled in.</div>';
+ return `<table><tr><th>Id</th><th>Item</th>${compact?'':'<th>Kind</th><th>Blocks</th>'}<th>Owner</th><th>State</th>${compact?'':'<th></th>'}</tr>${S.punch.map(p=>`<tr data-sel="${p.unit}"><td>${p.id}</td><td>${U[p.unit].n}: ${p.title}${p.fix?`<div class="xs mute">${p.fix}</div>`:''}</td>${compact?'':`<td>${p.kind}</td><td>${p.blocks}</td>`}<td>${p.owner}</td><td><span class="tag ${p.state==='closed'?'good':p.state==='fixed'?'acc':'bad'}">${p.state==='closed'?'Closed':p.state==='fixed'?'Fixed, re-test due':'Open'}</span></td>${compact?'':`<td>${p.id==='P-2'?B('fix_p2','Mark fixed, add photo'):''}${p.id==='P-1'?B('accept_change','Accept as built'):''}</td>`}</tr>`).join('')}</table>`;}
+function handoverHTML(){const {sc}=quality();const rows=[['Every unit verified',allV()],['Punch list: no open item',S.punch.length>0&&S.punch.every(p=>p.state==='closed')],['Physical validation at 100%',sc.Physical===100],['Spatial validation at 100%',sc.Spatial===100],['Behavioural validation at 100%',sc.Behavioural===100],['Outputs rebuilt from as-built revision '+S.rev,S.rev===8&&!S.stale],['Signed by the engineer',!!S.sign.eng],['Signed by the owner’s witness',!!S.sign.wit]];
+ return `<div class="panel"><h4>Level 2 · AHU-2 system</h4><table>${rows.map(r=>`<tr><td style="width:28px" class="${r[1]?'good':'faint'}">${r[1]?'✓':'○'}</td><td>${r[0]}</td></tr>`).join('')}</table><div style="display:flex;gap:8px;margin-top:12px">${B('rebuild','Rebuild 3 outputs')}${B('sign_eng','Sign as engineer')}${B('build_file','Build the commissioning file')}</div></div>`;}
+function planHTML(){return `<div class="two"><div class="panel"><h4>Package · Level 2 · built by rules</h4><table><tr><th>Unit</th><th>Lane</th><th>Why</th><th>Readiness</th><th>Steps</th></tr>${ORDER.map(u=>`<tr class="${S.sel===u?'sel':''}" data-sel="${u}"><td>${U[u].n}</td><td>${ltag(u)}</td><td class="mute">${U[u].why}</td><td>${stag(u)} ${u==='v15'?B('power_v15','Electrician: power is on','pri'):''}</td><td>${STEPS[u].length}</td></tr>`).join('')}</table>
+ <div style="display:flex;gap:10px;align-items:center;margin-top:12px">${S.sent?'<span class="good sm">Sent to Ana’s phone.</span>':B('send','Send to Ana’s phone')}<button class="btn">Print 7 labels</button></div></div>
+ <div class="panel"><h4>Automations</h4>${['A step fails → a punch item is opened and routed','An upstream unit passes → what it blocked turns ready','A punch item is fixed → the failed step is re-tested','A field change is accepted → an as-built revision is cut','Every night → the three validations run'].map(a=>`<div class="sm" style="padding:6px 0;border-bottom:1px solid var(--line);display:flex;gap:8px"><span class="good">On</span><span>${a}</span></div>`).join('')}<div class="xs mute" style="margin-top:8px">They create work and proposals. They never change the graph or command equipment alone.</div></div></div>`;}
+function lanesHTML(){const c=l=>ORDER.filter(u=>U[u].lane===l).length;return `<div class="sm"><span class="good">${c('proven')} proven by the system</span> · ${c('sampled')} sampled · <span class="warn">${c('exception')} exceptions</span></div>`;}
+
+/* ---------- the phone ---------- */
+function phone(){const p=S.ph;let h='',tab='today';
+ if(p.scr==='empty')h=`<h3>Today</h3><div class="card mute">No work yet. Your engineer has not sent a package.</div>`;
+ if(p.scr==='today'){const ex=ORDER.filter(u=>U[u].lane!=='proven'),pr=ORDER.filter(u=>U[u].lane==='proven');
+  const row=u=>{const k=nk()===('open_'+u)?'open_'+u:(u==='v14'&&nk()==='open_rt'?'open_rt':'');return `<div class="row ${k?'go':''}" ${k?`data-act="${k}"`:''}><i class="sd" style="background:${COL[S.stage[u]]}"></i><div class="grow"><div>${U[u].n} <span class="faint xs">· ${ROOMS[S.place[u]][4]}</span></div><div class="xs mute">${u==='v14'&&k==='open_rt'?'Re-test: damper':S.stage[u]==='ready'||S.stage[u]==='checking'?(U[u].lane==='sampled'?'Short check · 1 step':STEPS[u].length+' steps · full procedure'):SN[S.stage[u]]}</div></div>${k?'<span class="acc">›</span>':''}</div>`};
+  h=`<h3>Today</h3><div class="xs mute">Level 2 · in walking order</div>${S.note?`<div class="info">${S.note}</div>`:''}<div class="h" style="margin-top:12px">Needs you</div>${ex.map(row).join('')}<div class="h" style="margin-top:12px">Proven by the system</div>${pr.map(row).join('')}`;}
+ if(p.scr==='scan'){tab='scan';h=`<h3>Scan</h3><div class="xs mute">Point at the label on ${U[p.unit].n}</div><div class="cam"><div class="qr">${Array.from({length:25},(_,i)=>`<i style="opacity:${[0,2,4,6,7,10,12,13,16,18,20,21,24].includes(i)?1:.15}"></i>`).join('')}</div></div><div class="pb"><button class="p" data-act="scan_${p.unit}">Scan label</button></div><div class="xs mute" style="margin-top:10px">The label was printed from the graph. It tells the phone what this is and where you are.</div>`;}
+ if(p.scr==='unit'){const u=p.unit,d=STEPS[u][p.step];
+  h=`<h3>${U[u].n}</h3><div class="xs mute">${u==='ahu'?'Air handler · Mech 201 · fed by chilled water from CH-1 · feeds 5 boxes':'VAV box · '+ROOMS[S.at||S.place[u]][4]+' · fed by AHU-2'}</div>
+  <div class="card"><div class="xs faint">Step ${p.step+1} of ${STEPS[u].length}</div><div class="big">${d.t}</div><div class="sm"><span class="mute">Expect:</span> ${d.e}</div><div class="xs acc" style="margin-top:4px">▸ ${d.src}</div>${p.info||''}
+  <div class="pb">${(p.btns||[]).map(b=>`<button class="${b[2]?'p':''}" ${b[1]?`data-act="${b[1]}"`:''}>${b[0]}</button>`).join('')}</div></div>
+  <div class="h">Steps</div>${STEPS[u].map((x,i)=>{const r=S.res[u][i];return `<div class="sm" style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)"><span class="${r?(r.r==='pass'?'good':r.r==='fail'?'bad':'warn'):'faint'}">${r?(r.r==='pass'?'✓':r.r==='fail'?'✕':'…'):'○'}</span><span class="${i===p.step?'':'mute'}">${x.t}</span></div>`}).join('')}`;}
+ if(p.scr==='call'){tab='talk';h=`<div class="pm"><i class="sd" style="background:var(--bad)"></i> Call with the agent · camera on · ${U[p.unit].n}</div><div class="cam" style="height:120px"><span class="faint sm">camera: the damper actuator</span></div>${p.call.map(c=>`<div class="bub ${c[0]==='m'?'me':''}">${c[1]}</div>`).join('')}<div class="pb">${p.btns.map(b=>`<button class="${b[2]?'p':''}" ${b[1]?`data-act="${b[1]}"`:''}>${b[0]}</button>`).join('')}</div><div class="xs mute" style="margin-top:8px">The agent answers from this project’s graph and sequences, and writes nothing without a yes.</div>`;}
+ if(p.scr==='sign')h=`<h3>Sign off</h3><div class="xs mute">Level 2 · AHU-2 system · revision 8</div><div class="card"><div class="sm">6 units verified. 2 punch items, both closed. Three validations at 100%.</div><div class="cam" style="height:110px"><span class="faint">signature</span></div><div class="pb"><button class="p" data-act="sign_wit">Sign as owner’s witness</button></div></div>`;
+ if(p.scr==='done')h=`<h3>Today</h3><div class="card"><div class="big good">Level 2 is handed over.</div><div class="sm mute">Every step, its result, its proof and its source are in the commissioning file.</div></div>`;
+ const nv=(k,l,g)=>`<span class="${tab===k?'on':''} ${k==='scan'?'scan':''}">${g}${k==='scan'?'':`<span>${l}</span>`}</span>`;
+ const mode=!S.sent?'Preview':'Following Ana R.';
+ return `<div class="pm"><span>Phone: ${mode}</span><span class="tag ${S.sent?'good':''}">${S.sent?'live':'not sent'}</span></div><div class="ph"><div class="scr"><div class="bar"><span>${tm()}</span><span>${S.sent?'offline-ready':''} ▂▄▆</span></div><div class="in">${h}</div><div class="nav">${nv('today','Today','☰')}${nv('map','Map','◫')}${nv('scan','Scan','⌗')}${nv('punch','Punch list','△')}${nv('talk','Talk','◉')}</div></div></div>`;}
+
+/* ---------- three layouts ---------- */
+const PAGES=[['plan','Plan'],['live','Live'],['checkout','Checkout'],['tests','Tests'],['punch','Punch list'],['quality','Quality'],['handover','Handover']];
+function pageHTML(p){return p==='plan'?planHTML():p==='checkout'?`<div class="panel"><h4>Checkout · every unit and its field columns</h4>${points()}</div>`:p==='tests'?`<div class="panel"><h4>Tests · expected beside what the building did</h4>${seqTable(ORDER)}</div>`:p==='punch'?`<div class="panel"><h4>Punch list</h4>${punchHTML()}</div>`:p==='quality'?qualityHTML():p==='handover'?handoverHTML():'';}
+function subtabs(list){const n=SC[S.i];const want=n&&n.who!=='Ana'&&n.page;return `<div class="sub">${list.map(p=>`<button class="${S.page===p[0]?'on':''}" data-page="${p[0]}">${p[1]}${want===p[0]&&S.page!==p[0]?'<i class="dot"></i>':''}</button>`).join('')}<span class="grow"></span>${lanesHTML()}</div>`;}
+function layoutA(){return subtabs(PAGES)+`<div class="split"><div class="left">${needs()}${S.page==='live'?layers(S.layer,'layer',true)+`<div class="panel" style="margin-top:12px"><h4>Latest</h4>${timeline(4)}</div>`:pageHTML(S.page)}</div><div class="phonecol">${phone()}</div></div>`;}
+function layoutB(){const n=SC[S.i];const mine=n&&n.who!=='Ana'&&n.who!=='Owner’s witness';
+ return `<div class="tri"><div class="colL">
+ <div class="panel" style="${mine?'border-color:var(--accent)':''}"><h4>Needs you</h4>${mine?`<div class="tag acc">${n.who}</div><div style="margin:8px 0">${n.hint}</div>${B(n.k,'Do it')}`:`<div class="mute sm">${n?(n.who==='Ana'?'Nothing. Ana’s next move is on the phone.':'The witness signs on the phone.'):'Nothing. Level 2 is handed over.'}</div>`}</div>
+ <div class="panel"><h4>By exception</h4>${lanesHTML()}<div style="margin-top:8px">${ORDER.map(u=>`<div class="sm" data-sel="${u}" style="display:flex;gap:8px;align-items:center;padding:4px 0;cursor:pointer"><i class="sd" style="background:${COL[S.stage[u]]}"></i><span class="${S.sel===u?'acc':''}">${U[u].n}</span><span class="grow"></span><span class="xs mute">${SN[S.stage[u]]}</span></div>`).join('')}</div></div>
+ <div class="panel"><h4>Quality</h4>${qualityHTML(true)}</div>
+ <div class="panel"><h4>Punch list</h4>${punchHTML(true)}</div>
+ <div class="panel"><h4>Latest</h4>${timeline(6)}</div></div>
+ <div class="colC">${layers(S.layer,'layer',true)}${S.i>=SC.length-5?`<div style="margin-top:12px">${handoverHTML()}</div>`:''}</div>
+ <div class="phonecol">${phone()}</div></div>`;}
+function layoutC(){const pages=[['live','Work'],['plan','Plan'],['punch','Punch list'],['quality','Quality'],['handover','Handover']];const pg=['checkout','tests'].includes(S.page)?'live':S.page;
+ const l2=S.layer2===S.layer?(S.layer==='plan'?'timeline':'plan'):S.layer2;
+ return subtabs(pages).replace(`data-page="${pg}"`,`data-page="${pg}" `)+`<div class="split rev"><div class="phonecol">${phone()}</div><div class="left">${needs()}
+ ${pg==='live'?`<div class="pm">${ORDER.map(u=>`<span class="tag" data-sel="${u}" style="cursor:pointer;border:1px solid ${S.sel===u?'var(--accent)':'transparent'}"><i class="sd" style="background:${COL[S.stage[u]]}"></i> ${U[u].n}</span>`).join('')}</div><div class="two"><div><div class="xs mute" style="margin-bottom:4px">Follows the step on the phone</div>${layers(S.layer,'layer',true)}</div><div><div class="xs mute" style="margin-bottom:4px">Your second layer</div>${layers(l2,'layer2',false)}</div></div>`:pageHTML(pg)}</div></div>`;}
+
+function render(){document.querySelectorAll('[data-opt]').forEach(b=>b.classList.toggle('on',b.dataset.opt===S.opt));document.getElementById('optd').textContent=OPTD[S.opt];
+ const {sc}=quality();const v=ORDER.filter(u=>S.stage[u]==='verified').length;
+ document.getElementById('chips').innerHTML=`<span class="chip">Verified <span class="${v===6?'good':'warn'}">${Math.round(v/6*100)}%</span></span><span class="chip">Physical ${sc.Physical}% · Spatial ${sc.Spatial}% · Behavioural ${sc.Behavioural}%</span><span class="chip">Revision ${S.rev}${S.stale?' · <span class="warn">3 outputs stale</span>':''}</span><span class="chip"><span class="vio">${S.cap.length}</span> facts captured, 0 typed</span>`;
+ document.getElementById('body').innerHTML=S.opt==='A'?layoutA():S.opt==='B'?layoutB():layoutC();
+ const n=SC[S.i];document.getElementById('guide').innerHTML=n?`<span class="mute sm">Step ${S.i+1} of ${SC.length}</span><span class="who">${n.who}</span><span>${n.hint}</span><span class="grow"></span><button class="btn" data-g="do">Do it for me</button><button class="btn" data-g="play">${timer?'Pause':'Play all'}</button><button class="btn" data-g="restart">Start again</button>`:`<span class="good">Done: Level 2 is handed over.</span><span class="grow"></span><button class="btn" data-g="restart">Start again</button>`;
+ const k=nk();if(k)document.querySelectorAll(`[data-act="${k}"]`).forEach(e=>e.classList.add('next'));
+ document.getElementById('modal').innerHTML=S.done===1?`<div class="modal"><div class="panel"><h4>Commissioning file · Level 2 · revision 8</h4><table><tr><td class="mute">Units verified</td><td>6 of 6: 2 proven by the system, 2 sampled, 2 in full</td></tr><tr><td class="mute">Steps</td><td>14, each with its result, its proof and its source</td></tr><tr><td class="mute">Punch items</td><td>2 opened, 2 closed (1 accepted as built, 1 fixed and re-tested)</td></tr><tr><td class="mute">Field changes</td><td>2 accepted: a terminal, a location</td></tr><tr><td class="mute">Facts captured</td><td>${S.cap.length}, none typed into a form</td></tr><tr><td class="mute">Validations</td><td>Physical 100% · Spatial 100% · Behavioural 100%</td></tr><tr><td class="mute">Signed</td><td>Engineer and owner’s witness</td></tr></table><div class="xs mute" style="margin:10px 0">Simulated: these results come from a scripted building, not a real one.</div><div style="display:flex;gap:8px"><button class="btn pri" data-g="close">Look around</button><button class="btn" data-g="restart">Start again</button></div></div></div>`:'';}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-opt],[data-page],[data-layer],[data-layer2],[data-sel],[data-g]');if(!t)return;const d=t.dataset;
+ if(d.act)return act(d.act);
+ if(d.opt)S.opt=d.opt;else if(d.page)S.page=d.page;else if(d.layer)S.layer=d.layer;else if(d.layer2)S.layer2=d.layer2;else if(d.sel)S.sel=d.sel;
+ else if(d.g==='do')return act(nk());else if(d.g==='follow')S.follow=t.checked;else if(d.g==='close')S.done=2;
+ else if(d.g==='restart'){clearInterval(timer);timer=null;reset();}
+ else if(d.g==='play'){if(timer){clearInterval(timer);timer=null;}else timer=setInterval(()=>{if(S.i>=SC.length){clearInterval(timer);timer=null;render();}else act(nk());},1100);}
+ render();});
+function fit(){const z=Math.min(1,innerWidth/1280);document.body.style.zoom=z;document.body.style.height=(innerHeight/z)+"px";}
+addEventListener("resize",fit);fit();reset();render();
+</script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Commissioning · mission control prototypes</title>
+<style>
+@font-face{font-family:Roobert;src:url(../src/projectmodel/app/static/fonts/RoobertVF.woff2) format("woff2");font-weight:300 700}
+:root{--bg:#0a0c0f;--pan:#11151a;--pan2:#171c23;--ln:#262c35;--tx:#e7eaee;--mu:#8a94a2;--ac:#7cc1fa;--ok:#6ccf8a;--wa:#f0b858;--bad:#f07b72}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:var(--tx);font:13px/1.42 Roobert,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--ln);border-radius:4px;padding:5px 10px;cursor:pointer}
+button:disabled{opacity:.38;cursor:default}
+#app{display:flex;flex-direction:column;background:var(--bg)}
+#sw{background:#000;border-bottom:1px solid var(--ln);padding:6px 14px;display:flex;gap:8px;align-items:center;color:var(--mu);font-size:12px}
+#sw button.on{border-color:var(--ac);color:var(--ac)}
+#top{background:#000;border-bottom:1px solid var(--ln);padding:0 14px;height:44px;display:flex;align-items:center;gap:18px;flex:none}
+#top .tabs{display:flex;gap:16px;color:var(--mu)}#top .tabs b{color:var(--tx);font-weight:400;border-bottom:2px solid var(--ac);padding:12px 0}
+#top .chips{margin-left:auto;display:flex;gap:6px}
+.chip{border:1px solid var(--ln);border-radius:4px;padding:2px 8px;font-size:12px;color:var(--mu);white-space:nowrap}.chip b{color:var(--tx);font-weight:400}
+.chip.ac{border-color:var(--ac)}.chip.ac b{color:var(--ac)}
+#main{flex:1;display:flex;min-height:0}
+#left{width:296px;flex:none;border-right:1px solid var(--ln);overflow:auto;padding:10px}
+#mid{flex:1;min-width:0;display:flex;flex-direction:column}
+#right{width:384px;flex:none;border-left:1px solid var(--ln);display:flex;flex-direction:column;align-items:center;padding:10px 0;background:#07090b}
+#guide{background:#000;border-top:1px solid var(--ln);padding:8px 14px;display:flex;gap:12px;align-items:center;flex:none}
+#guide .who{color:var(--ac);white-space:nowrap}#guide .hint{flex:1;color:var(--tx)}#guide .n{color:var(--mu);white-space:nowrap}
+h4{margin:0 0 6px;font-weight:400;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);display:flex;justify-content:space-between}
+.blk{border:1px solid var(--ln);border-radius:4px;background:var(--pan);padding:10px;margin-bottom:10px}
+.btn{display:block;width:100%;text-align:left;margin-top:5px}
+.pri{border-color:var(--ac);color:var(--ac)}
+.next{animation:pulse 1.2s infinite;outline:2px solid var(--ac);outline-offset:2px}
+@keyframes pulse{50%{outline-color:transparent}}
+.card{border:1px solid var(--wa);border-radius:4px;padding:8px;margin-bottom:8px;background:#1a1710}
+.card .t{color:var(--tx)}.card .s{color:var(--mu);font-size:12px;margin:3px 0}
+.mu{color:var(--mu)}.ok{color:var(--ok)}.bad{color:var(--bad)}.wa{color:var(--wa)}.ac{color:var(--ac)}.sm{font-size:12px}
+.urow{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:4px;cursor:pointer}.urow:hover,.urow.sel{background:var(--pan2)}
+.urow .nm{flex:1}tr.urow{display:table-row}.clog.wide{width:auto;column-count:2;column-gap:16px;margin-top:8px}.clog.wide div{break-inside:avoid}
+.d3{display:flex;gap:2px}.d3 i{font-style:normal;font-size:10px;width:15px;height:15px;border:1px solid var(--ln);border-radius:3px;text-align:center;line-height:13px;color:var(--mu)}
+.d3 i.on{border-color:var(--ok);color:var(--ok)}
+.lane{margin-top:7px}.lane>div:first-child{font-size:12px}
+.feed div{font-size:12px;color:var(--mu);padding:3px 0;border-top:1px solid var(--ln)}.feed div:first-child{color:var(--tx);border:0}
+.st{font-size:11px;border:1px solid currentColor;border-radius:3px;padding:0 5px}
+.ltabs{display:flex;gap:2px;padding:8px 12px 0;border-bottom:1px solid var(--ln);flex:none}
+.ltabs button{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mu);padding:6px 10px}.ltabs button.on{color:var(--tx);border-color:var(--ac)}
+.ltabs .fol{margin-left:auto;font-size:12px}
+.upick{display:flex;gap:6px;padding:8px 12px;flex:none;flex-wrap:wrap}
+.upick button{font-size:12px;padding:2px 8px;color:var(--mu)}.upick button.on{color:var(--tx);border-color:var(--ac)}
+.layer{flex:1;overflow:auto;padding:4px 12px 12px;min-height:0}
+.lh{display:flex;align-items:baseline;gap:10px;margin:4px 0 8px;flex-wrap:wrap}.lh b{font-weight:400;font-size:15px}
+a.src{color:var(--ac);cursor:pointer;font-size:12px;white-space:nowrap;text-decoration:none;border-bottom:1px dotted var(--ac)}
+table{border-collapse:collapse;width:100%;font-size:12px}th{font-weight:400;color:var(--mu);text-align:left;border-bottom:1px solid var(--ln);padding:4px 6px;white-space:nowrap}
+td{border-bottom:1px solid #1b2027;padding:4px 6px;vertical-align:top}
+.pt{display:inline-block;border:1px solid var(--ln);border-radius:3px;padding:0 4px;margin:0 2px 2px 0;font-size:11px;color:var(--mu)}
+.pt.ok{border-color:var(--ok);color:var(--ok)}.pt.bad{border-color:var(--bad);color:var(--bad)}.pt.wired{border-color:var(--ac);color:var(--ac)}
+.two{display:flex;gap:12px}.two>*{min-width:0}
+.dock{flex:none;height:46%;border-top:1px solid var(--ac);display:flex;flex-direction:column;background:#0c1014}
+.dock-h{padding:6px 12px;font-size:12px;color:var(--mu);display:flex;gap:10px}.dock-h b{color:var(--ac);font-weight:400}
+.dock-b{flex:1;min-height:0;display:flex;gap:8px;padding:0 12px 8px}.dock-b svg{flex:1;min-width:0;height:100%}
+.clog{width:210px;flex:none;overflow:auto;font-size:12px}.clog div{border-left:2px solid var(--ln);padding:2px 0 2px 8px;margin-bottom:6px;color:var(--mu)}
+.clog div.add{border-color:var(--ac)}.clog div.change{border-color:var(--wa)}.clog div.proof{border-color:var(--ok)}.clog div b{color:var(--tx);font-weight:400;display:block}
+.leg{display:flex;gap:12px;font-size:11px;color:var(--mu);flex-wrap:wrap;margin-top:4px}.leg i{display:inline-block;width:18px;border-top:2px solid;vertical-align:middle;margin-right:4px}
+/* svg */
+.rm{fill:#0f1318;stroke:var(--ln)}.rml{fill:var(--mu)}.duct{stroke:var(--ac);opacity:.3;fill:none}
+.um{cursor:pointer}.um circle{fill:#1a2028;stroke:var(--mu);stroke-width:2}.um text{fill:var(--tx)}
+.um.ok circle{stroke:var(--ok);fill:#12301d}.um.ac circle{stroke:var(--ac);fill:#10283a}.um.bad circle{stroke:var(--bad);fill:#3a1614}
+.um .selr{fill:none;stroke:var(--tx);stroke-width:1;stroke-dasharray:3 3}
+.gn rect{fill:#141920;stroke:#3a4350}.gn text{fill:var(--tx);font-size:10.5px}
+.gn.unit rect{fill:#10283a;stroke:var(--ac)}.gn.ok rect{stroke:var(--ok)}.gn.wired rect{stroke:var(--ac)}
+.gn.new rect{stroke:var(--ac);fill:#0f2a40;animation:nw 1.4s infinite}.gn.new text{fill:var(--ac)}
+.gn.prop rect{stroke:var(--wa);stroke-dasharray:4 3}.gn.prop text{fill:var(--wa)}
+.gn.old rect{stroke:var(--bad);stroke-dasharray:3 3;opacity:.7}.gn.old text{fill:var(--bad);text-decoration:line-through}
+.gn.plan rect{stroke-dasharray:3 3}.gn.plan text{fill:var(--mu)}.gn.bad rect{stroke:var(--bad)}.gn.doc rect{fill:none;stroke:#2c333d}.gn.doc text{fill:var(--mu)}
+.ge{stroke:#3a4350;stroke-width:1.2}.ge.plan{stroke-dasharray:3 3}.ge.ok{stroke:var(--ok)}.ge.wired{stroke:var(--ac);opacity:.55}
+.ge.new{stroke:var(--ac);stroke-width:2;animation:nw 1.4s infinite}.ge.prop{stroke:var(--wa);stroke-dasharray:4 3}.ge.old{stroke:var(--bad);stroke-dasharray:2 4;opacity:.6}.ge.bad{stroke:var(--bad)}.ge.doc{stroke:#2c333d;stroke-dasharray:1 3}
+.gl{fill:var(--mu);font-size:8.5px}
+@keyframes nw{50%{stroke-width:3.2}}
+.cb{fill:#0d1116;stroke:#4a5462}.ct rect{fill:#1b222b;stroke:#4a5462}.ct text{font-size:8.5px;fill:var(--mu)}
+.cw{stroke-width:2}.cl{font-size:10.5px}
+.s-unk{stroke:#4a5462;fill:var(--mu);stroke-dasharray:3 3}.s-ok{stroke:var(--ok);fill:var(--ok)}.s-miss{stroke:var(--bad);fill:var(--bad);stroke-dasharray:3 3}
+.s-found{stroke:var(--wa);fill:var(--wa)}.s-new{stroke:var(--ac);fill:var(--ac)}.s-spare{stroke:none;fill:#4a5462}
+.dg .sh{fill:none;stroke:#5a6573;stroke-width:1.5}.dg text{font-size:9.5px;fill:var(--tx)}.dg .v{fill:var(--mu)}
+.dg .b-ok{fill:var(--ok)}.dg .b-bad{fill:var(--bad)}.dg .b-wired{fill:var(--ac)}.dg .b-unk{fill:#4a5462}.dg .ld{stroke:#333b46}
+/* phone */
+.ph{width:340px;height:100%;max-height:724px;border:2px solid #333b46;border-radius:34px;background:#0b0e12;display:flex;flex-direction:column;overflow:hidden;padding:8px 10px 10px}
+.ph-st{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);padding:2px 10px 6px}.ph-st .live{color:var(--ok)}
+.ph-hd{padding:2px 4px 6px}.ph-hd b{font-weight:400;font-size:17px;display:block}.ph-hd small{color:var(--mu)}
+.ph-ctx{display:flex;gap:8px;align-items:center;border:1px solid var(--ln);border-radius:4px;padding:6px;margin-bottom:6px}
+.ph-ctx .th{width:84px;flex:none}.ph-ctx b{font-weight:400;display:block}.ph-ctx small{color:var(--mu);font-size:11px}
+.ph-bd{flex:1;overflow:auto;min-height:0;padding:0 2px}
+.say{display:flex;gap:8px;border:1px solid var(--ln);border-left:2px solid var(--ac);border-radius:4px;background:var(--pan);padding:8px;margin:6px 0;font-size:13px}
+.say .w{flex:none;display:flex;gap:2px;align-items:center;height:18px}.say .w i{width:2px;background:var(--ac);animation:wv 1s infinite}
+.say .w i:nth-child(1){height:6px}.say .w i:nth-child(2){height:14px;animation-delay:.2s}.say .w i:nth-child(3){height:9px;animation-delay:.4s}
+@keyframes wv{50%{transform:scaleY(.4)}}
+.hist{font-size:11px;color:var(--mu);padding:1px 4px}.hist:before{content:"✓ ";color:var(--ok)}
+.pbtn{width:100%;padding:12px;border-color:var(--ac);color:#04121d;background:var(--ac);font-size:14px;margin-top:8px;border-radius:4px}
+.pwait{margin-top:8px;padding:11px;text-align:center;color:var(--mu);border:1px dashed var(--ln);border-radius:4px;font-size:12px}
+.ph-nav{display:flex;justify-content:space-around;align-items:center;margin-top:8px;color:var(--mu);font-size:11px}
+.ph-nav span{cursor:pointer;padding:4px 6px}.ph-nav span.on{color:var(--ac)}.ph-nav .mic{width:40px;height:40px;border:1px solid var(--ac);border-radius:50%;display:grid;place-items:center;color:var(--ac);font-size:16px}
+.ph-talk{display:flex;gap:8px;align-items:center;margin-top:8px}.ph-talk .bar{flex:1;border:1px solid var(--ln);border-radius:20px;padding:8px 14px;color:var(--mu);font-size:12px}
+.ph-talk span{cursor:pointer;border:1px solid var(--ln);border-radius:4px;padding:6px 8px;font-size:11px;color:var(--mu)}.ph-talk span.on{color:var(--ac);border-color:var(--ac)}
+.pc{border:1px solid var(--ln);border-radius:4px;background:var(--pan);padding:8px;margin:6px 0}
+.pc h5{margin:0 0 4px;font-weight:400;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between}
+.rings{display:flex;gap:6px;margin:4px 0 6px}.rings div{flex:1;border:1px solid var(--ln);border-radius:4px;padding:5px 6px;font-size:11px;color:var(--mu)}
+.rings div.on{border-color:var(--ok);color:var(--ok)}
+.tile{display:flex;gap:8px;align-items:center;border:1px solid var(--ln);border-radius:4px;padding:8px;margin-top:6px;background:var(--pan)}
+.tile b{font-weight:400;display:block}.tile small{color:var(--mu)}.tile .ck{margin-left:auto}.tile[data-k]{cursor:pointer;border-color:var(--ac)}
+.cam{position:relative;border-radius:4px;background:radial-gradient(120% 90% at 30% 20%,#2a3038,#0d1013 70%);padding:8px;border:1px solid #333b46}
+.cam:before,.cam:after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--ac)}.cam:before{left:5px;top:5px;border-right:0;border-bottom:0}.cam:after{right:5px;bottom:5px;border-left:0;border-top:0}
+.cam .tag{position:absolute;right:10px;top:8px;font-size:10px;color:var(--ac);letter-spacing:.08em}
+.sq{display:flex;gap:8px;padding:6px 2px;border-bottom:1px solid #1b2027;font-size:12px}.sq .i{width:16px;flex:none;text-align:center}.sq small{display:block;color:var(--mu)}
+.chart polyline{fill:none;stroke-width:2}.chart text{font-size:9px}
+.callw{display:flex;gap:3px;justify-content:center;align-items:center;height:34px}.callw i{width:3px;background:var(--ac);height:26px;animation:wv .8s infinite}
+.callw i:nth-child(2n){animation-delay:.2s;height:14px}.callw i:nth-child(3n){animation-delay:.4s;height:20px}
+.bub{border:1px solid var(--ln);border-radius:4px;padding:6px 8px;margin:5px 0;font-size:12px}.bub.me{margin-left:40px;border-color:#3a4350;color:var(--mu)}.bub.ag{margin-right:20px;border-left:2px solid var(--ac)}
+.kv{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;border-bottom:1px solid #1b2027;gap:8px}.kv span:first-child{color:var(--mu)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;place-items:center;z-index:9}
+#modal.on{display:grid}.mbox{background:var(--pan);border:1px solid var(--ln);border-radius:4px;padding:18px;width:820px;max-width:92vw;max-height:86vh;overflow:auto}
+.paper{background:#e9e6de;color:#222;border-radius:2px;padding:16px;width:330px;flex:none;font-size:11px;height:400px;position:relative}
+.paper .ln{height:5px;background:#c9c5ba;margin:7px 0}.paper .hl{border:2px solid #d98a00;background:rgba(240,184,88,.25);padding:6px;margin:10px 0}
+.paper .tb{position:absolute;right:10px;bottom:10px;border:1px solid #555;padding:4px 8px;font-size:10px}
+</style></head><body>
+<div id="app">
+ <div id="sw"></div><div id="top"></div>
+ <div id="main"><div id="left"></div><div id="mid"></div><div id="right"></div></div>
+ <div id="guide"></div>
+</div><div id="modal"></div>
+<script>
+const $=s=>document.querySelector(s);
+const IO_AHU=[
+['UI1','SA-T','Supply air temperature','10k thermistor','55 °F ±1','55.2 °F'],
+['UI2','RA-T','Return air temperature','10k thermistor','68 to 76 °F','71.8 °F'],
+['UI3','MA-T','Mixed air temperature','10k averaging','55 to 68 °F','62.4 °F'],
+['UI4','OA-T','Outdoor air temperature','10k thermistor','weather ±2 °F','48.0 °F'],
+['UI5','SA-SP','Duct static pressure','0–5 V','1.5 in. wc','1.48 in. wc'],
+['UI6','FLT-DP','Filter pressure drop','0–5 V','below 1.0 in. wc','0.42 in. wc'],
+['UI7','','Spare','','',''],
+['DI1','SF-S','Supply fan status','dry contact','On when commanded','On'],
+['DI2','FRZ','Freeze stat','dry contact, NC','Normal','Normal'],
+['DI3','SMK','Duct smoke detector','dry contact, NC','Normal','Normal'],
+['AO1','SF-VFD','Supply fan speed','0–10 V','30 to 100 %','62 %'],
+['AO2','CHW-V','Chilled water valve','0–10 V','0 to 100 %','38 %'],
+['AO3','HW-V','Hot water valve','0–10 V','0 to 100 %','0 %'],
+['AO4','OA-D','Outdoor air damper','2–10 V','20 % minimum','20 %'],
+['DO1','SF-C','Supply fan start','24 V relay','On when occupied','On']];
+const IO_VAV=[
+['UI1','ZN-T','Zone temperature','10k thermistor','68 to 76 °F','72.6 °F'],
+['UI2','DA-T','Discharge air temperature','10k thermistor','55 to 95 °F','56.1 °F'],
+['UI3','FLOW','Airflow','onboard sensor','{min} to {max} cfm','{flow} cfm'],
+['DI1','OCC','Occupancy sensor','dry contact','follows the room','Occupied'],
+['AO1','DMP-C','Damper command','0–10 V','0 to 100 %','46 %'],
+['AO2','RH-V','Reheat valve','0–10 V','0 to 100 %','0 %']];
+const U={
+ ahu:{n:'AHU-2',kind:'ahu',room:'2-M1',x:607,y:290,lane:'visit',ctrl:'C-AHU-2',model:'16-point plant controller',mac:2,dev:20200},
+ v11:{n:'VAV-2-11',kind:'vav',room:'2-101',x:112,y:105,lane:'system',ctrl:'C-V11',mac:11,dev:20211,max:600,min:180,inlet:'8 in'},
+ v12:{n:'VAV-2-12',kind:'vav',room:'2-102',x:277,y:105,lane:'system',ctrl:'C-V12',mac:12,dev:20212,max:600,min:180,inlet:'8 in'},
+ v13:{n:'VAV-2-13',kind:'vav',room:'2-105',x:112,y:265,lane:'sample',ctrl:'C-V13',mac:13,dev:20213,max:450,min:135,inlet:'6 in'},
+ v14:{n:'VAV-2-14',kind:'vav',room:'2-103',x:442,y:105,lane:'visit',ctrl:'C-V14',mac:14,dev:20214,max:900,min:270,inlet:'10 in'},
+ v15:{n:'VAV-2-15',kind:'vav',room:'2-104',x:607,y:105,lane:'sample',ctrl:'C-V15',mac:15,dev:20215,max:600,min:180,inlet:'8 in'}};
+const IDS=Object.keys(U);
+const RM=[['2-101',30,20],['2-102',195,20],['2-103',360,20],['2-104',525,20],['2-105',30,210],['2-106',195,210],['2-107',360,210],['2-M1',525,210]];
+const SQ={ahu:[
+['s1','Start and stop','Schedule goes occupied','Fan starts and status proves within 30 s',['SF-C','SF-S']],
+['s2','Duct static pressure','Fan running','Fan speed holds 1.5 in. wc at the duct sensor',['SA-SP','SF-VFD']],
+['s3','Supply air temperature','Fan running','Valves hold 55 °F supply air',['SA-T','CHW-V','HW-V']],
+['s4','Economizer','Outdoor air cooler than return air','Outdoor damper opens beyond its minimum',['OA-T','RA-T','MA-T','OA-D']],
+['s5','Safeties','Freeze stat or smoke detector trips','Fan stops, outdoor damper shuts, hot water valve opens',['FRZ','SMK','SF-C','OA-D','HW-V']],
+['a1','Alarm: dirty filter','Filter drop above 1.0 in. wc','The alarm reaches a named person',['FLT-DP']],
+['a2','Alarm: fan failure','Fan commanded, no status for 30 s','The alarm reaches a named person',['SF-C','SF-S']]],
+vav:[
+['s1','Occupied cooling','Room above setpoint','Damper opens, airflow rises toward maximum',['ZN-T','DMP-C','FLOW']],
+['s2','Occupied heating','Room below setpoint','Airflow at minimum, reheat opens, discharge air warms',['ZN-T','RH-V','DA-T','FLOW']],
+['s3','Unoccupied','Room empty after hours','Damper closes, airflow goes to zero',['OCC','DMP-C','FLOW']],
+['a1','Alarm: low airflow','Airflow under 70 % of setpoint for 5 min','The alarm reaches a named person',['FLOW','DMP-C']]]};
+const OBS={ahu:{s1:'Status proved in 6 s',s2:'1.48 in. wc at 62 % speed',s3:'55.2 °F with chilled water valve at 38 %',s4:'Damper went from 20 % to 64 %',s5:'Fan stopped in 2 s, damper shut, hot water valve 100 %',a1:'Reached Facilities on call',a2:'Reached Controls on call in 31 s'},
+ vav:{s1:'Airflow rose to maximum',s2:'Discharge air 56 → 88 °F at minimum airflow',s3:'Airflow 0 cfm',a1:'Reached Controls on call'}};
+const LANE={system:['Proven by the system','No visit. The station answers and the sequences pass.'],sample:['Short check','Same type as a unit already proven.'],visit:['Full visit','First of its kind on this floor.']};
+const SRC={
+ 'M-201':{t:'M-201 · Level 2 mechanical plan',p:'Sheet 14 of 42',got:['8 rooms with their outlines','6 units placed in rooms','Duct route from AHU-2 to five boxes']},
+ 'M-601':{t:'M-601 · Mechanical schedules',p:'Sheet 31 of 42',got:['Air handling unit schedule: 1 row, 6 columns','VAV box schedule: 5 rows, 7 columns','Every value kept with its cell on the sheet']},
+ 'E-402':{t:'E-402 · Controller wiring details',p:'Sheet 38 of 42',got:['2 controller types','45 terminals with wire tag, signal and point','Network address of each controller']},
+ 'SPEC':{t:'Spec 23 09 93 · Sequences of operation',p:'Pages 11 to 16',got:['27 sequence steps and alarm paths','44 of 44 points mapped to a step','Setpoints and time limits as numbers']},
+ 'SUB':{t:'Submittal 23 09 23-04 · Controllers',p:'Pages 3 to 9',got:['Terminal layout of each controller model','Signal types each terminal accepts']},
+ 'STN':{t:'Station export · Level 2',p:'Live connection',got:['44 points with live values','6 controllers with device numbers']}};
+const NEED={
+ ui7:{t:'AHU-2 · filter sensor is on UI7, the drawing says UI6',s:'Proposed by Ana with a photo. Lens read 15 terminals, 14 match.',w:'Accepting changes 1 link in the graph, the I/O list, wiring sheet E-402 and the station point address. It cuts revision 8.',k:'accept_ui7',b:'Accept as built'},
+ alarm:{t:'AHU-2 · dirty filter alarm reaches nobody',s:'Found by the sequence test. The alarm is raised, but its class has no recipient.',w:'Adds 1 link in the graph. Every filter alarm on this project will use it.',k:'fix_alarm',b:'Route to Facilities on call'},
+ place:{t:'VAV-2-13 · found above 2-106, drawn above 2-105',s:'Proposed by Ana. Tag read on site, and the radio signal agrees.',w:'Moves the box on the plan and in the twin. It still serves 2-105 through 4 m of duct.',k:'accept_place',b:'Accept new position'}};
+
+let S,timer;
+function reset(){S={i:0,opt:S?S.opt:'1',layer:'building',alt:'building',sel:'ahu',follow:true,sent:0,rev:7,ui7:0,pos13:0,alarm:0,flip:0,power:0,dark:0,runAll:0,
+ lens:{},plate:{},P:{},Sp:{},seq:{},evd:{},needs:[],punch:[],feed:[],gch:[],stream:[],signs:{},tech:{x:40,y:180},ph:{scene:'idle'},peek:null,modal:null}}
+const nk=()=>SC[S.i]?SC[S.i].k:null;
+const ev=t=>S.feed.unshift(t);
+const g=(u,t,txt,by)=>S.gch.unshift({u,t,txt,by});
+const hist=t=>S.stream.push(t);
+const evd=(u,n=1)=>S.evd[u]=(S.evd[u]||0)+n;
+const beh=id=>SQ[U[id].kind].every(r=>(S.seq[id]||{})[r[0]]==='pass');
+const ver=id=>!!(S.P[id]&&S.Sp[id]&&beh(id));
+const isBad=id=>Object.values(S.seq[id]||{}).includes('fail')||(id==='v15'&&S.dark&&!S.power);
+const ust=id=>ver(id)?'ok':isBad(id)?'bad':(S.P[id]||S.Sp[id]||S.seq[id])?'ac':'mu';
+const cnt=f=>IDS.filter(f).length, pc=n=>Math.round(n/6*100);
+const passAll=id=>{S.seq[id]={};SQ[U[id].kind].forEach(r=>S.seq[id][r[0]]='pass')};
+function io(id){const u=U[id];let rows=(u.kind==='ahu'?IO_AHU:IO_VAV).map(r=>r.slice());
+ if(u.kind==='vav')rows.forEach(r=>{r[4]=r[4].replace('{min}',u.min).replace('{max}',u.max);r[5]=r[5].replace('{flow}',Math.round(u.max*.7))});
+ const seen=S.lens[id]||S.P[id];rows.forEach(r=>r[6]=r[1]?(seen?'ok':'unk'):'spare');
+ if(id==='ahu'&&S.ui7===1){rows[5][6]='miss';rows[5][5]='no signal';rows[6]=['UI7','FLT-DP','Filter pressure drop','0–5 V','below 1.0 in. wc','0.42 in. wc','found']}
+ if(id==='ahu'&&S.ui7===2){rows[5]=['UI6','','Spare','','','','spare'];rows[6]=['UI7','FLT-DP','Filter pressure drop','0–5 V','below 1.0 in. wc','0.42 in. wc','new']}
+ if(id==='v15'&&!S.power)rows.forEach(r=>r[5]='no answer');
+ if(id==='v14'&&(S.seq.v14||{}).s1==='fail')rows[2][5]='60 cfm';
+ return rows}
+function ptState(id,pt){const q=S.seq[id]||{},rows=SQ[U[id].kind].filter(r=>r[4].includes(pt));
+ if(rows.some(r=>q[r[0]]==='fail'))return'bad';if(rows.length&&rows.every(r=>q[r[0]]==='pass'))return'ok';return(S.lens[id]||S.P[id])?'wired':'unk'}
+function seqRows(id){const k=U[id].kind,q=S.seq[id]||{},held=Object.values(q).includes('fail');
+ return SQ[k].map(r=>{const res=q[r[0]];let o='Not run yet';
+  if(res==='pass')o=OBS[k][r[0]].replace('maximum',U[id].max+' cfm');
+  if(res==='fail')o='Airflow fell from 420 to 60 cfm as the damper opened';
+  if(res==='wait')o='Needs a hand on the freeze stat';if(res==='open')o='Alarm raised, nobody receives it';
+  if(!res&&held)o='Held until cooling passes';return{id:r[0],name:r[1],when:r[2],then:r[3],pts:r[4],res,obs:o}})}
+const totals=()=>{let p=0,t=0;IDS.forEach(id=>seqRows(id).forEach(r=>{t++;if(r.res==='pass')p++}));return[p,t]};
+const src=(id,l)=>`<a class="src" data-src="${id}">${l||SRC[id].t} ↗</a>`;
+function B(k,label,cls=''){const on=nk()===k;return`<button class="btn ${cls} ${on?'pri next':''}" ${on?`data-k="${k}"`:'disabled'}>${label}</button>`}
+const d3=id=>`<span class="d3" title="Physical, Spatial, Behavioural"><i class="${S.P[id]?'on':''}">P</i><i class="${S.Sp[id]?'on':''}">S</i><i class="${beh(id)?'on':''}">B</i></span>`;
+const upos=id=>(id==='v13'&&S.pos13)?{x:277,y:265}:U[id];
+
+/* ---------- drawings ---------- */
+function plan(big){const f=big?21:11,r=big?20:13,sw=big?5:3;let s=`<svg viewBox="0 0 720 362" class="plan" style="width:100%;display:block">`;
+ RM.forEach(([n,x,y])=>s+=`<rect class="rm" x="${x}" y="${y}" width="165" height="130"/><text class="rml" x="${x+8}" y="${y+f+3}" font-size="${f}">${n}</text>`);
+ s+=`<path class="duct" stroke-width="${sw}" d="M112 180H607V268"/>`;
+ IDS.filter(i=>i!=='ahu').forEach(i=>{const p=upos(i);s+=`<path class="duct" stroke-width="${sw}" d="M${p.x} 180V${p.y}"/>`});
+ if(S.pos13)s+=`<circle cx="112" cy="265" r="${r}" fill="none" stroke="${S.pos13===2?'#4a5462':'#f0b858'}" stroke-dasharray="4 4"/><text x="112" y="${265+r+f}" font-size="${f*.85}" text-anchor="middle" class="rml">drawn here</text>`;
+ if(S.ph.scene==='find')[30,50,72].forEach(q=>s+=`<circle cx="277" cy="265" r="${q}" fill="none" stroke="#f0b858" stroke-dasharray="3 5" opacity=".7"/>`);
+ if(S.ph.scene==='home'&&S.ph.u){const p=upos(S.ph.u);s+=`<path d="M${S.tech.x} ${S.tech.y}L${p.x-30} ${S.tech.y}L${p.x-30} ${p.y}" fill="none" stroke="#7cc1fa" stroke-width="${sw-1}" stroke-dasharray="6 6"/>`}
+ IDS.forEach(i=>{const p=upos(i);s+=`<g class="um ${ust(i)}" data-sel="${i}">${S.sel===i?`<circle class="selr" cx="${p.x}" cy="${p.y}" r="${r+6}"/>`:''}<circle cx="${p.x}" cy="${p.y}" r="${r}"/><text x="${p.x}" y="${p.y+r+f}" font-size="${f}" text-anchor="middle">${U[i].n}</text></g>`});
+ if(S.sent)s+=`<circle cx="${S.tech.x}" cy="${S.tech.y}" r="${big?10:6}" fill="#7cc1fa"/><circle cx="${S.tech.x}" cy="${S.tech.y}" r="${big?18:11}" fill="none" stroke="#7cc1fa" opacity=".5"/><text x="${S.tech.x}" y="${S.tech.y-(big?24:15)}" font-size="${f}" text-anchor="middle" fill="#7cc1fa">Ana</text>`;
+ return s+'</svg>'}
+function ctrlSVG(id){const rows=io(id),inn=rows.filter(r=>/^[UD]I/.test(r[0])),out=rows.filter(r=>/^[AD]O/.test(r[0])),H=44+Math.max(inn.length,out.length)*26;
+ let s=`<svg viewBox="0 0 340 ${H}" style="width:100%;display:block"><rect class="cb" x="120" y="8" width="100" height="${H-16}" rx="4"/><text x="170" y="24" text-anchor="middle" font-size="10" fill="#e7eaee">${U[id].ctrl}</text><circle cx="130" cy="20" r="3" fill="${id==='v15'&&!S.power?'#4a5462':'#6ccf8a'}"/>`;
+ const row=(r,i,left)=>{const y=40+i*26,c='s-'+r[6],lab=r[1]?(r[6]==='miss'?r[1]+' missing':r[6]==='found'?r[1]+' found here':r[6]==='new'?r[1]+' as built':r[1]+(r[6]==='ok'?' · '+r[5]:'')):'spare';
+  return left?`<g class="ct"><rect x="122" y="${y-9}" width="28" height="18" rx="2"/><text x="136" y="${y+3}" text-anchor="middle">${r[0]}</text></g>${r[1]?`<line class="cw ${c}" x1="120" y1="${y}" x2="104" y2="${y}"/>`:''}<text class="cl ${c}" stroke="none" x="100" y="${y+3.5}" text-anchor="end">${lab}</text>`
+   :`<g class="ct"><rect x="190" y="${y-9}" width="28" height="18" rx="2"/><text x="204" y="${y+3}" text-anchor="middle">${r[0]}</text></g><line class="cw ${c}" x1="220" y1="${y}" x2="236" y2="${y}"/><text class="cl ${c}" stroke="none" x="240" y="${y+3.5}">${lab}</text>`};
+ inn.forEach((r,i)=>s+=row(r,i,1));out.forEach((r,i)=>s+=row(r,i,0));return s+'</svg>'}
+function diagram(id){const k=U[id].kind,rows=io(id),val=p=>(rows.find(r=>r[1]===p)||[])[5]||'';
+ const bub=k==='ahu'?[['OA-D',40,128],['FLT-DP',88,26],['MA-T',112,128],['HW-V',146,26],['CHW-V',178,128],['SF-VFD',222,26],['SA-T',266,128],['SA-SP',300,26]]
+  :[['OCC',34,128],['FLOW',62,26],['DMP-C',124,128],['RH-V',204,26],['DA-T',262,128],['ZN-T',306,26]];
+ const sh=k==='ahu'?`<rect class="sh" x="20" y="55" width="296" height="44"/><path class="sh" d="M34 92L46 62M42 92L54 62M50 92L62 62"/><path class="sh" d="M84 58l8 9-8 9 8 9-8 9"/><rect class="sh" x="138" y="58" width="14" height="38"/><text x="141" y="81">H</text><rect class="sh" x="170" y="58" width="14" height="38"/><text x="173" y="81">C</text><circle class="sh" cx="225" cy="77" r="16"/><path class="sh" d="M218 68l16 9-16 9z"/><path class="sh" d="M286 77h24m-7-6l7 6-7 6"/>`
+  :`<path class="sh" d="M16 77h74M240 77h58"/><rect class="sh" x="90" y="55" width="150" height="44"/><path class="sh" d="M56 70l12 14M68 70L56 84"/><path class="sh" d="M112 94l24-34"/><rect class="sh" x="196" y="58" width="14" height="38"/><text x="199" y="81">H</text><rect class="sh" x="296" y="60" width="18" height="18"/><text x="301" y="73">T</text>`;
+ let s=`<svg viewBox="0 0 340 150" class="dg" style="width:100%;display:block">${sh}`;
+ bub.forEach(([p,x,y])=>{const top=y<70;s+=`<line class="ld" x1="${x}" y1="${top?y+6:y-16}" x2="${x}" y2="${top?55:99}"/><circle class="b-${ptState(id,p)}" cx="${x-22}" cy="${y-9}" r="3"/><text x="${x-16}" y="${y-6}">${p}</text><text class="v" x="${x-22}" y="${y+6}">${val(p)}</text>`});
+ return s+'</svg>'}
+function extras(id){const x=[];
+ if(id==='ahu'){if(S.plate.ahu)x.push(['model: 39M-12','new'],['serial: 2426F31807','new'],['motor: 7.5 hp, 460 V','new']);if(S.alarm)x.push(['alarm → Facilities','new'])}
+ if(id==='v14'&&S.flip)x.push(['actuator: CCW','new'],['P-1 closed by re-test','ok']);
+ if(id==='v15'){x.push(['fed by T-2B, LP-2/14','']);const p=S.punch.find(q=>q.id==='P-2');if(p)x.push(['P-2: '+p.state,p.state==='closed'?'ok':'prop'])}
+ if(S.evd[id])x.push(['evidence: '+S.evd[id]+(S.evd[id]>1?' items':' item'),'wired']);return x}
+function graph(id){const u=U[id],rows=io(id).filter(r=>r[1]),H=Math.max(300,rows.length*20+50),cy=H/2;let e='',n='',nn=0,ne=0;
+ const N=(x,y,t,c='')=>{const w=Math.max(46,t.length*5.5+14);n+=`<g class="gn ${c}"><rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="3"/><text x="${x}" y="${y+3.5}" text-anchor="middle">${t}</text></g>`;nn++};
+ const E=(x1,y1,x2,y2,c='',l)=>{e+=`<line class="ge ${c}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;if(l)e+=`<text class="gl" x="${(x1+x2)/2}" y="${(y1+y2)/2-3}" text-anchor="middle">${l}</text>`;ne++};
+ const sp=S.Sp[id]?'ok':'plan';
+ N(60,cy-104,'Level 2','doc');E(60,cy-104,60,cy-56,'doc');
+ if(id==='v13'&&S.pos13){N(60,cy-56,'Room 2-105',S.pos13===2?'':'plan');E(255,cy,60,cy-56,S.pos13===2?'ok':'old',S.pos13===2?'serves':'located in');
+  N(60,cy-12,'Room 2-106',S.pos13===2?'new':'prop');E(255,cy,60,cy-12,S.pos13===2?'new':'prop','located in')}
+ else{N(60,cy-56,'Room '+u.room,sp==='ok'?'ok':'plan');E(255,cy,60,cy-56,sp,'located in')}
+ if(u.kind==='vav'){N(60,cy+40,'AHU-2','');E(60,cy+40,255,cy,ver('ahu')?'ok':'','feeds')}else{N(60,cy+40,'5 VAV boxes','');E(255,cy,60,cy+40,'','feeds')}
+ N(60,cy+88,'Schedule M-601','doc');E(255,cy,60,cy+88,'doc');N(60,cy+120,'Sequence 23 09 93','doc');E(255,cy,60,cy+120,'doc');
+ const seen=S.lens[id]||S.P[id];N(400,cy,u.ctrl,seen?'ok':'plan');E(255,cy,400,cy,seen?'ok':'plan','controlled by');
+ let proven=0;rows.forEach((r,i)=>{const y=cy-(rows.length-1)*10+i*20,ps=ptState(id,r[1]);if(ps==='ok')proven++;
+  const c=r[6]==='new'?'new':r[6]==='found'?'prop':r[6]==='miss'?'old':ps==='ok'?'ok':ps==='bad'?'bad':ps==='wired'?'wired':'plan';
+  N(520,y,r[0]+' · '+r[1],c);E(400,cy,520,y,c)});
+ if(id==='ahu'&&S.ui7===2){const y=cy+(rows.length-1)*10+20;N(520,y,'UI6 · FLT-DP','old');E(400,cy,520,y,'old')}
+ extras(id).forEach(([t,c],i)=>{const x=i%2?325:185,y=cy+48+Math.floor(i/2)*26;N(x,y,t,c||'');E(255,cy,x,y,c)});
+ N(255,cy,u.n,'unit '+(ver(id)?'ok':''));
+ return{svg:`<svg viewBox="0 0 570 ${H}" style="width:100%;display:block" preserveAspectRatio="xMidYMid meet">${e}${n}</svg>`,nn,ne,proven,total:rows.length}}
+const gleg=`<div class="leg"><span><i style="border-color:#4a5462;border-top-style:dashed"></i>planned from documents</span><span><i style="border-color:var(--ok)"></i>proven on site</span><span><i style="border-color:var(--wa);border-top-style:dashed"></i>proposed from the phone</span><span><i style="border-color:var(--ac)"></i>added after acceptance</span><span><i style="border-color:var(--bad);border-top-style:dotted"></i>replaced</span></div>`;
+const clog=()=>`<div class="clog">${S.gch.length?S.gch.map(c=>`<div class="${c.t}"><b>${c.txt}</b>${U[c.u].n} · ${c.by}</div>`).join(''):'<span class="mu">Nothing from the field yet. Every accepted finding shows here and lights up in the graph.</span>'}</div>`;
+const fromField=()=>S.gch.filter(c=>c.t!=='proof').length;
+
+/* ---------- mission control ---------- */
+function left(){const sysv=cnt(i=>U[i].lane==='system');
+ let h=`<div class="blk"><h4>Level 2 <span>revision ${S.rev}</span></h4>`+(S.sent?`<div class="sm mu">Package on the phone: 6 units, 27 steps, ${sysv} without a visit.</div>`:B('send','Send work package to the phone'))
+  +B('run_all','Test the sequences')+B('sign_eng',S.signs.eng?'Signed by the engineer ✓':'Sign')+B('build_file','Build commissioning file')+`</div>`;
+ h+=`<div class="blk"><h4>Needs you <span>${S.needs.length}</span></h4>${S.needs.length?S.needs.map(id=>{const d=NEED[id];return`<div class="card"><div class="t">${d.t}</div><div class="s">${d.s}</div><div class="s">${d.w}</div>${B(d.k,d.b)}</div>`}).join(''):`<div class="sm mu">${S.sent?'Nothing. The field is working without you.':'Send the package to start.'}</div>`}</div>`;
+ h+=`<div class="blk"><h4>By exception <span>${cnt(ver)} of 6 verified</span></h4>`+Object.keys(LANE).map(l=>`<div class="lane"><div>${LANE[l][0]}</div><div class="sm mu">${LANE[l][1]}</div>${IDS.filter(i=>U[i].lane===l).map(i=>`<div class="urow ${S.sel===i?'sel':''}" data-sel="${i}"><span class="${ust(i)}">●</span><span class="nm">${U[i].n}</span>${d3(i)}</div>`).join('')}</div>`).join('')+`</div>`;
+ h+=`<div class="blk"><h4>Punch list <span>${S.punch.filter(p=>p.state!=='closed').length} open</span></h4>${S.punch.length?S.punch.map(p=>`<div style="margin-bottom:8px"><div>${p.id} · ${p.t} <span class="st ${p.state==='closed'?'ok':p.state==='fixed'?'ac':'wa'}">${p.state}</span></div><div class="sm mu">${p.d}</div>${p.id==='P-2'&&p.state==='open'?B('fix_p2','Mark fixed (electrician)'):''}</div>`).join(''):'<div class="sm mu">No items.</div>'}</div>`;
+ h+=`<div class="blk feed"><h4>Latest</h4>${S.feed.slice(0,6).map(f=>`<div>${f}</div>`).join('')||'<div class="mu">Nothing yet.</div>'}</div>`;return h}
+const TABS=[['building','Building'],['equip','Equipment'],['ctrl','Controller'],['seq','Sequences'],['graph','Graph'],['sched','Schedules'],['src','Sources']];
+function layerHTML(L){const id=S.sel,u=U[id];
+ if(L==='building')return`<div class="lh"><b>Level 2</b><span class="mu sm">Built from the plan. Positions are confirmed from the phone.</span>${src('M-201')}</div>${plan()}<div class="leg"><span class="mu">●</span> planned <span class="ac">●</span> in progress <span class="ok">●</span> verified <span class="bad">●</span> problem &nbsp; <span class="ac">● Ana</span> live position</div>
+  <div class="blk" style="margin-top:10px"><div class="two"><div style="flex:1"><b style="font-weight:400">${u.n}</b> <span class="mu">· room ${upos(id)===u?u.room:'2-106'} · ${LANE[u.lane][0].toLowerCase()}</span></div>${d3(id)}</div><div class="sm mu">Physical: ${S.P[id]?'exists and matches':'not checked'} · Spatial: ${S.Sp[id]?'position confirmed':'as drawn'} · Behavioural: ${beh(id)?'all sequences pass':'not proven'}</div></div>`;
+ if(L==='equip'){const sc=u.kind==='ahu'?[['Supply airflow','6,000 cfm',''],['Fan motor','7.5 hp',S.plate.ahu?'7.5 hp':''],['Power','460 V, 3 phase',S.plate.ahu?'460 V, 3 phase':''],['Cooling coil','180 MBH',''],['Heating coil','120 MBH',''],['Model','39M series',S.plate.ahu?'39M-12':''],['Serial','not in documents',S.plate.ahu?'2426F31807':'']]
+   :[['Inlet',u.inlet,S.P[id]?u.inlet:''],['Maximum airflow',u.max+' cfm',beh(id)?u.max+' cfm reached':''],['Minimum airflow',u.min+' cfm',beh(id)?u.min+' cfm held':''],['Reheat','2-row hot water',''],['Actuator direction','not in documents',id==='v14'&&S.flip?'CCW':''],['Device number',u.dev,S.P[id]?u.dev+' answers':'']];
+  return`<div class="lh"><b>${u.n}</b><span class="mu sm">Drawn from its template, with live points.</span>${src('M-601','Schedule row')} ${src('SPEC','Sequence')}</div><div class="two"><div style="flex:1.2" class="blk">${diagram(id)}<div class="leg"><span class="mu">●</span> unproven <span class="ac">●</span> wired right <span class="ok">●</span> proven by a test <span class="bad">●</span> failed</div></div>
+  <div style="flex:1"><table><tr><th>Property</th><th>Scheduled</th><th>Installed</th></tr>${sc.map(r=>`<tr><td class="mu">${r[0]}</td><td>${r[1]}</td><td class="${r[2]?'ok':'mu'}">${r[2]||'not captured'}</td></tr>`).join('')}</table></div></div>`}
+ if(L==='ctrl'){const rows=io(id),lab={ok:'matches',unk:'not checked',miss:'missing',found:'proposed',new:'as built, rev 8',spare:''},col={ok:'ok',unk:'mu',miss:'bad',found:'wa',new:'ac',spare:'mu'};
+  return`<div class="lh"><b>${u.ctrl}</b><span class="mu sm">${u.kind==='ahu'?u.model:'VAV controller, 6 points'} · MS/TP address ${u.mac} · device ${u.dev}</span>${src('E-402','Wiring sheet')} ${src('SUB','Submittal')}</div><div class="two"><div style="width:290px;flex:none" class="blk">${ctrlSVG(id)}</div>
+  <div style="flex:1"><table><tr><th>Term.</th><th>Point</th><th>Signal</th><th>Expected</th><th>Live</th><th>State</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]||'<span class="mu">spare</span>'}<div class="mu">${r[1]?r[2]:''}</div></td><td class="mu">${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td class="${col[r[6]]}">${lab[r[6]]}</td></tr>`).join('')}</table></div></div>`}
+ if(L==='seq'){const[p,t]=totals(),ic={pass:'<span class="ok">pass</span>',fail:'<span class="bad">fail</span>',wait:'<span class="wa">needs hands</span>',open:'<span class="wa">unresolved</span>'};
+  return`<div class="lh"><b>Sequences of operation</b><span class="mu sm">${p} of ${t} steps pass · 44 of 44 points mapped</span>${src('SPEC')} <a class="src" data-a="report">Open report</a></div>
+  <div class="blk"><table><tr><th>Unit</th><th>How it is proven</th><th>Steps</th><th>Result</th></tr>${IDS.map(i=>{const r=seqRows(i),pp=r.filter(x=>x.res==='pass').length;return`<tr class="urow" data-sel="${i}"><td>${U[i].n}</td><td class="mu">${LANE[U[i].lane][0]}</td><td>${r.map(x=>`<span class="${x.res==='pass'?'ok':x.res==='fail'?'bad':x.res?'wa':'mu'}">■</span>`).join(' ')}</td><td>${pp} of ${r.length}</td></tr>`}).join('')}</table>${nk()==='run_all'?B('run_all','Test the sequences on all 6 units'):''}</div>
+  <div class="lh"><b>${u.n}</b><span class="mu sm">Every step names the points it uses. A point lights up when a step that uses it passes.</span></div>
+  <table><tr><th>Step</th><th>When</th><th>Then</th><th>Points</th><th>Observed</th><th></th></tr>${seqRows(id).map(r=>`<tr><td>${r.name}</td><td class="mu">${r.when}</td><td>${r.then}</td><td>${r.pts.map(q=>`<span class="pt ${ptState(id,q)}">${q}</span>`).join('')}</td><td class="mu">${r.obs}</td><td>${ic[r.res]||''}</td></tr>`).join('')}</table>`}
+ if(L==='graph'){const G=graph(id);return`<div class="lh"><b>Graph · ${u.n}</b><span class="mu sm">${G.nn} nodes, ${G.ne} links · ${G.proven} of ${G.total} point links proven · ${fromField()} added or changed from the field</span></div><div class="blk">${G.svg}${gleg}</div>${clog().replace('class="clog"','class="clog wide"')}`}
+ if(L==='sched'){const inst=i=>S.P[i]?`<span class="ok">device ${U[i].dev} answers, tag ${S.lens[i]?'read on site':'read by network'}</span>`:'<span class="mu">not captured</span>';
+  return`<div class="lh"><b>Air handling unit schedule</b><span class="mu sm">Read from the sheet into a table. The last two columns fill from the field.</span>${src('M-601')}</div>
+  <table><tr><th>Tag</th><th>Supply</th><th>Fan motor</th><th>Power</th><th>Cooling</th><th>Heating</th><th>Installed</th><th>Match</th></tr><tr class="urow" data-sel="ahu"><td>AHU-2</td><td>6,000 cfm</td><td>7.5 hp</td><td>460 V, 3 ph</td><td>180 MBH</td><td>120 MBH</td><td>${S.plate.ahu?'<span class="ok">39M-12, serial 2426F31807, 7.5 hp, 460 V</span>':'<span class="mu">not captured</span>'}</td><td>${S.plate.ahu?'<span class="ok">yes</span>':''}</td></tr></table>
+  <div class="lh" style="margin-top:16px"><b>VAV box schedule</b>${src('M-601')}</div>
+  <table><tr><th>Tag</th><th>Serves</th><th>Located</th><th>Inlet</th><th>Max</th><th>Min</th><th>Reheat</th><th>Installed</th><th>Match</th></tr>${IDS.filter(i=>i!=='ahu').map(i=>{const v=U[i];return`<tr class="urow" data-sel="${i}"><td>${v.n}</td><td>${v.room}</td><td>${i==='v13'&&S.pos13===2?'<span class="ac">2-106 (as built)</span>':i==='v13'&&S.pos13===1?'<span class="wa">2-106 proposed</span>':v.room}</td><td>${v.inlet}</td><td>${v.max} cfm</td><td>${v.min} cfm</td><td>2-row HW</td><td>${inst(i)}</td><td>${S.P[i]?'<span class="ok">yes</span>':''}</td></tr>`}).join('')}</table>`}
+ return`<div class="lh"><b>Sources</b><span class="mu sm">Everything on these pages is already in the graph. The link opens the page it came from.</span></div>${Object.keys(SRC).map(k=>`<div class="blk"><div class="two"><div style="flex:1">${SRC[k].t} <span class="mu sm">· ${SRC[k].p}</span><div class="sm mu">${SRC[k].got.join(' · ')}</div></div>${src(k,'Open')}</div></div>`).join('')}`}
+function mid(){const two=S.opt==='2',L=(two&&S.layer==='graph')?S.alt:S.layer;
+ let h=`<div class="ltabs">${TABS.filter(t=>!(two&&t[0]==='graph')).map(t=>`<button data-layer="${t[0]}" class="${L===t[0]?'on':''}">${t[1]}</button>`).join('')}<button class="fol" data-a="follow">Follow the step: ${S.follow?'on':'off'}</button></div>
+ <div class="upick">${IDS.map(i=>`<button data-sel="${i}" class="${S.sel===i?'on':''}"><span class="${ust(i)}">●</span> ${U[i].n}</button>`).join('')}</div><div class="layer">${layerHTML(L)}</div>`;
+ if(two){const G=graph(S.sel);h+=`<div class="dock"><div class="dock-h"><b>Live graph · ${U[S.sel].n}</b><span>${G.proven} of ${G.total} point links proven</span><span>${fromField()} added or changed from the field</span>${S.gch[0]?`<span style="margin-left:auto;color:var(--tx)">Latest: ${S.gch[0].txt} · ${S.gch[0].by}</span>`:''}</div><div class="dock-b">${G.svg}</div></div>`}
+ return h}
+
+/* ---------- phone ---------- */
+const rings=id=>`<div class="rings"><div class="${S.P[id]?'on':''}">${S.P[id]?'✓':'○'} Physical</div><div class="${S.Sp[id]?'on':''}">${S.Sp[id]?'✓':'○'} Spatial</div><div class="${beh(id)?'on':''}">${beh(id)?'✓':'○'} Behavioural</div></div>`;
+const seqList=id=>seqRows(id).map(r=>`<div class="sq"><span class="i ${r.res==='pass'?'ok':r.res==='fail'?'bad':r.res?'wa':'mu'}">${r.res==='pass'?'✓':r.res==='fail'?'✕':r.res?'●':'○'}</span><span>${r.name}<small>${r.res?r.obs:r.then}</small></span></div>`).join('');
+const chart=`<svg viewBox="0 0 300 96" class="chart" style="width:100%"><line x1="30" y1="82" x2="292" y2="82" stroke="#333b46"/><polyline points="30,62 292,22" stroke="#4a5462" stroke-dasharray="4 4"/><polyline points="30,72 292,14" stroke="#7cc1fa"/><polyline points="30,34 110,42 200,66 292,76" stroke="#f07b72"/><text x="200" y="12" fill="#7cc1fa">damper 20 → 100 %</text><text x="196" y="92" fill="#f07b72">airflow 420 → 60 cfm</text><text x="34" y="54" fill="#8a94a2">expected</text></svg>`;
+const actuator=on=>`<svg viewBox="0 0 300 90" style="width:100%"><rect x="60" y="14" width="150" height="62" rx="5" fill="#141920" stroke="#5a6573"/><circle cx="100" cy="45" r="16" fill="none" stroke="#5a6573"/><rect x="150" y="34" width="44" height="22" rx="3" fill="#0d1116" stroke="${on?'#6ccf8a':'#f0b858'}" stroke-width="2"/><text x="156" y="49" font-size="10" fill="${on?'#4a5462':'#f0b858'}">CW</text><text x="174" y="49" font-size="10" fill="${on?'#6ccf8a':'#4a5462'}">CCW</text><text x="220" y="42" font-size="10" fill="#8a94a2">direction</text><text x="220" y="55" font-size="10" fill="#8a94a2">switch</text></svg>`;
+function vis(p){const id=p.u;
+ if(p.scene==='idle')return`<div class="pc" style="margin-top:60px;text-align:center"><div class="mu">No work package yet.</div><div class="sm mu">The engineer sends it from mission control.</div></div>`;
+ if(p.scene==='home')return`<div class="pc">${plan(1)}</div><div class="pc"><h5>Next best <span>34 m</span></h5><div>AHU-2 · Mech room 2-M1</div><div class="sm mu">14 of 14 points already answer from the station. You are needed for the terminals, the nameplate and one hand on the freeze stat.</div></div><div class="pc"><h5>Today</h5><div class="kv"><span>Visits</span><span>4 units</span></div><div class="kv"><span>Proven without you</span><span>2 units</span></div><div class="kv"><span>Walking</span><span>about 135 m</span></div></div>`;
+ if(p.scene==='unit'){const T=id==='ahu'?[['lens_ahu','Controller','Point the camera at the terminals',S.lens.ahu],['plate_ahu','Nameplate','One photo. I read it.',S.plate.ahu],['seq_ahu','Sequences','I run them. You watch.',beh(id)]]
+   :id==='v14'?[['lens_v14','Controller','Point the camera at the terminals',S.lens.v14],['seq_v14','Sequences','I run them. You watch.',beh(id)]]
+   :id==='v13'?[['','Tag','Read on site',1],['seq_v13','Sequences','Short check, same type as VAV-2-14',beh(id)]]:[['','Controller','Dark. It does not answer.',0]];
+  return rings(id)+(p.note?`<div class="pc" style="border-color:var(--wa)"><span class="wa">${p.note}</span></div>`:'')+`<div class="pc">${diagram(id)}</div>`+T.map(t=>`<div class="tile" ${t[0]&&t[0]===nk()?`data-k="${t[0]}"`:''}><div><b>${t[1]}</b><small>${t[2]}</small></div><span class="ck ${t[3]?'ok':'mu'}">${t[3]?'✓':'○'}</span></div>`).join('')}
+ if(p.scene==='lens')return`<div class="cam"><span class="tag">LENS</span>${ctrlSVG(id)}</div><div class="pc"><h5>What I see</h5>${p.find}</div>`;
+ if(p.scene==='plate')return`<div class="cam"><span class="tag">READ</span><svg viewBox="0 0 300 110" style="width:100%"><rect x="30" y="10" width="240" height="90" fill="#aeb4bb" rx="3"/><text x="44" y="30" font-size="11" fill="#222">AIR HANDLING UNIT</text><text x="44" y="50" font-size="10" fill="#222">MODEL 39M-12</text><text x="44" y="66" font-size="10" fill="#222">SERIAL 2426F31807</text><text x="44" y="82" font-size="10" fill="#222">MOTOR 7.5 HP  460 V  3 PH</text><rect x="40" y="39" width="110" height="46" fill="none" stroke="#7cc1fa" stroke-width="1.5"/></svg></div>
+  <div class="pc"><h5>Read from the photo <span class="ok">matches the schedule</span></h5><div class="kv"><span>Model</span><span>39M-12</span></div><div class="kv"><span>Serial</span><span>2426F31807 <span class="ac">new</span></span></div><div class="kv"><span>Motor</span><span>7.5 hp <span class="ok">= schedule</span></span></div><div class="kv"><span>Power</span><span>460 V, 3 phase <span class="ok">= schedule</span></span></div></div>`;
+ if(p.scene==='seq')return rings(id)+`<div class="pc"><h5>Sequences · ${U[id].n}</h5>${seqList(id)}</div>`+(p.chart?`<div class="pc"><h5>What happened</h5>${chart}</div>`:'')+(p.hands?`<div class="pc" style="border-color:var(--wa)"><span class="wa">I need your hand.</span> Press TEST on the freeze stat, the grey box on the coil. I am watching the fan.</div>`:'');
+ if(p.scene==='call')return`<div class="pc"><h5>Live with the agent <span class="ac">00:42</span></h5><div class="callw">${'<i></i>'.repeat(14)}</div></div><div class="bub me">Why did cooling fail? The damper is moving.</div><div class="bub ag">It is moving the wrong way. Airflow falls when I open it. The actuator is set clockwise, and this box closes clockwise. Flip the direction switch to CCW.</div><div class="pc">${actuator(0)}</div><div class="bub ag">Tell me when it is done. I will run cooling again.</div>`;
+ if(p.scene==='find')return`<div class="pc">${plan(1)}</div><div class="pc"><h5>Looking for VAV-2-13</h5>The drawing puts it above 2-105. Its radio signal is strongest next door, above 2-106.</div>`;
+ if(p.scene==='voice')return`<div class="pc"><div class="callw">${'<i></i>'.repeat(14)}</div><div class="bub me" style="margin:0">“No, it is dark. No power at two-fifteen.”</div></div><div class="pc" style="border-color:var(--ac)"><h5>Punch item, read back</h5><div class="kv"><span>What</span><span>No 24 V at the controller</span></div><div class="kv"><span>Where</span><span>VAV-2-15, above 2-104</span></div><div class="kv"><span>Fed from</span><span>T-2B, panel LP-2, circuit 14</span></div><div class="kv"><span>For</span><span>Electrician</span></div><div class="sm mu" style="margin-top:4px">The circuit comes from the graph. You did not have to look it up.</div></div>`;
+ if(p.scene==='end')return`<div class="pc">${plan(1)}</div><div class="pc"><h5>Level 2</h5>${IDS.map(i=>`<div class="kv"><span>${U[i].n}</span><span class="${ust(i)}">${ver(i)?'verified':i==='v15'?'waiting for power':'proving from the station'}</span></div>`).join('')}</div>`;
+ if(p.scene==='sign')return`<div class="pc"><h5>Witness sign-off</h5><div class="kv"><span>Units verified</span><span>${cnt(ver)} of 6</span></div><div class="kv"><span>Sequence steps</span><span>${totals().join(' of ')}</span></div><div class="kv"><span>Punch items open</span><span>${S.punch.filter(q=>q.state!=='closed').length}</span></div><div class="kv"><span>Engineer</span><span class="ok">signed</span></div><div style="height:70px;border-bottom:1px solid var(--mu);margin-top:8px;font-size:26px;color:var(--ac);padding:24px 8px 0;font-style:italic">${S.signs.wit?'R. Okafor':''}</div><div class="sm mu">Owner's witness</div></div>`;
+ return`<div class="pc" style="margin-top:60px;text-align:center"><div class="ok">Level 2 is handed over.</div><div class="sm mu">The commissioning file is built.</div></div>`}
+function peek(){const id=S.ph.u||S.sel,u=U[id];
+ if(S.peek==='map')return`<div class="pc"><h5>Level 2 ${src('M-201','source')}</h5>${plan(1)}</div>`;
+ if(S.peek==='punch')return`<div class="pc"><h5>Punch list</h5>${S.punch.map(p=>`<div class="kv"><span>${p.id} · ${p.t}</span><span class="${p.state==='closed'?'ok':'wa'}">${p.state}</span></div>`).join('')||'<span class="mu">No items.</span>'}</div>`;
+ return`<div class="pc"><h5>${u.n} · where ${src('M-201','source')}</h5>${plan(1)}</div><div class="pc"><h5>Controller ${src('E-402','source')}</h5>${ctrlSVG(id)}</div><div class="pc"><h5>How it should behave ${src('SPEC','source')}</h5>${SQ[u.kind].map(r=>`<div class="sq"><span>${r[1]}<small>${r[3]}</small></span></div>`).join('')}</div><div class="pc"><h5>Schedule ${src('M-601','source')}</h5>${u.kind==='ahu'?'<div class="kv"><span>Supply</span><span>6,000 cfm</span></div><div class="kv"><span>Fan motor</span><span>7.5 hp, 460 V</span></div>':`<div class="kv"><span>Inlet</span><span>${u.inlet}</span></div><div class="kv"><span>Airflow</span><span>${u.min} to ${u.max} cfm</span></div>`}</div>`}
+function phone(){const p=S.ph,n=SC[S.i],pn=n&&n.on==='ph'?n:null,id=p.u,u=id&&U[id];
+ const title=u&&p.scene!=='home'&&p.scene!=='end'?u.n:'Level 2',sub=u&&p.scene!=='home'&&p.scene!=='end'?`Room ${upos(id)===u?u.room:'2-106'} · ${LANE[u.lane][0].toLowerCase()}`:'6 units · 2 proven without a visit';
+ const say=p.say?`<div class="say"><span class="w"><i></i><i></i><i></i></span><span>${p.say}</span></div>`:'';
+ const body=S.peek?peek()+`<button class="pbtn" style="background:none;color:var(--ac)" data-peek="">Back to the job</button>`:null;
+ const act=pn?`<button class="pbtn next" data-k="${pn.k}">${pn.label}</button>`:`<div class="pwait">${!S.sent?'Waiting for the work package':S.i>=SC.length?'Done':'With the engineer. Nothing is blocked.'}</div>`;
+ const st=`<div class="ph-st"><span>09:41</span><span class="live">● station live</span><span>saved offline: 0</span></div>`;
+ const pk=(k,l)=>`<span data-peek="${k}" class="${S.peek===k?'on':''}">${l}</span>`;
+ if(S.opt==='1')return`<div class="ph">${st}<div class="ph-hd"><b>${title}</b><small>${sub}</small></div><div class="ph-bd">${body||vis(p)}</div>${S.peek?'':say+act}<div class="ph-nav">${pk('map','Map')}${pk('assets','Assets')}<span class="mic">●</span>${pk('punch','Punch')}<span>Lens</span></div></div>`;
+ return`<div class="ph">${st}<div class="ph-ctx"><div class="th">${plan(1)}</div><div><b>${title}</b><small>${sub}</small></div></div><div class="ph-bd">${body||(S.stream.length>2?`<div class="hist" style="color:#4a5462">${S.stream.length-2} earlier steps</div>`:'')+S.stream.slice(-2).map(t=>`<div class="hist">${t}</div>`).join('')+say+vis(p)}</div>${S.peek?'':act}<div class="ph-talk"><div class="bar">Hold to talk, or point the camera</div>${pk('assets','Assets')}${pk('punch','Punch')}</div></div>`}
+
+/* ---------- the day ---------- */
+const SC=[
+{k:'send',who:'Engineer',on:'mc',hint:'Left column: send the work package. The graph decides the order and which units need a visit.',layer:'building',sel:'ahu',run(){S.sent=1;ev('Work package sent: 6 units, 27 steps, revision 7');S.ph={scene:'home',u:'ahu',say:'Six units on this floor. I can prove two from the station without you. Start with AHU-2: everything else is fed from it.'}}},
+{k:'go_ahu',who:'Ana, technician',on:'ph',label:'Start AHU-2 · 34 m',hint:'On the phone: start the first unit. The map shows the way.',layer:'equip',sel:'ahu',run(){S.tech={x:560,y:300};hist('Walked to AHU-2');S.ph={scene:'unit',u:'ahu',say:'You are at AHU-2. All 14 points answer. I need three things from you: the terminals, the nameplate, and a hand on the freeze stat.'}}},
+{k:'lens_ahu',who:'Ana, technician',on:'ph',label:'Open Lens on the controller',hint:'On the phone: point the camera at the controller. It compares every terminal with the drawing.',layer:'ctrl',run(){S.lens.ahu=1;S.Sp.ahu=1;S.ui7=1;evd('ahu');g('ahu','proof','AHU-2 is in Mech 2-M1','tag read on site');hist('Lens read 15 terminals on C-AHU-2');S.ph={scene:'lens',u:'ahu',say:'Fourteen wires match the drawing. One does not.',find:'<span class="wa">Filter sensor is on UI7.</span> The drawing says UI6. Both terminals take 0–5 V, so nothing is wrong electrically. Propose it as built?'}}},
+{k:'propose_ui7',who:'Ana, technician',on:'ph',label:'Propose UI7 as built',hint:'On the phone: send the finding to the engineer. Ana does not wait for the answer.',layer:'graph',alt:'ctrl',run(){S.needs.push('ui7');ev('Ana proposes: FLT-DP on UI7, not UI6');hist('Proposed UI7 as built, with photo');S.ph={scene:'unit',u:'ahu',note:'Sent to the engineer with the photo.',say:'Sent. Carry on. I will tell you when the engineer answers.'}}},
+{k:'accept_ui7',who:'Engineer',on:'mc',hint:'Needs you: accept the wiring as built. Watch the link change in the graph.',layer:'graph',alt:'ctrl',run(){S.ui7=2;S.rev=8;S.needs=S.needs.filter(x=>x!=='ui7');g('ahu','change','FLT-DP moves from UI6 to UI7','proposed by Ana, accepted by you');ev('Accepted as built. Revision 8: I/O list, sheet E-402 and station address rebuilt');S.ph.note='';S.ph.say='Accepted. Revision 8. Your drawing and the I/O list now show UI7.'}},
+{k:'plate_ahu',who:'Ana, technician',on:'ph',label:'Photograph the nameplate',hint:'On the phone: one photo of the nameplate. The values are read and compared with the schedule.',layer:'sched',run(){S.plate.ahu=1;S.P.ahu=1;evd('ahu');['Model 39M-12','Serial 2426F31807','Motor 7.5 hp, 460 V'].forEach(t=>g('ahu','add',t,'read from Ana\'s photo'));ev('Nameplate read: 3 facts added, schedule matches');hist('Nameplate read. It matches the schedule');S.ph={scene:'plate',u:'ahu',say:'It matches the schedule. I added the serial number, which no document had.'}}},
+{k:'seq_ahu',who:'Ana, technician',on:'ph',label:'Test the sequences',hint:'On the phone: run the sequences. The agent drives the unit through the station and watches the points.',layer:'seq',run(){S.seq.ahu={s1:'pass',s2:'pass',s3:'pass',s4:'pass',s5:'wait'};S.ph={scene:'seq',u:'ahu',hands:1,say:'Four steps passed on their own. For the safeties I need you.'}}},
+{k:'trip_fz',who:'Ana, technician',on:'ph',label:'I pressed TEST',hint:'On the phone: press the freeze stat and say so. The system sees the fan stop.',layer:'seq',run(){Object.assign(S.seq.ahu,{s5:'pass',a2:'pass',a1:'open'});S.needs.push('alarm');evd('ahu');ev('AHU-2: 6 of 7 steps pass. Dirty filter alarm has no recipient');hist('AHU-2 sequences: 6 of 7 pass');S.ph={scene:'seq',u:'ahu',say:'Fan stopped in 2 seconds, damper shut, hot water valve open. One thing is left: the dirty filter alarm has nobody to receive it. I sent that to the engineer.'}}},
+{k:'fix_alarm',who:'Engineer',on:'mc',hint:'Needs you: give the dirty filter alarm a recipient. That closes the alarm path in the graph.',layer:'graph',alt:'seq',run(){S.alarm=1;S.seq.ahu.a1='pass';S.needs=S.needs.filter(x=>x!=='alarm');g('ahu','add','Dirty filter alarm goes to Facilities on call','found by the test, decided by you');ev('AHU-2 verified');S.ph.say='The alarm now reaches Facilities on call. AHU-2 is verified.'}},
+{k:'go_v14',who:'Ana, technician',on:'ph',label:'Next: VAV-2-14 · 22 m',hint:'On the phone: walk to the next unit. It is the first VAV box, so it gets the full check.',layer:'building',sel:'v14',run(){S.tech={x:478,y:125};hist('AHU-2 verified. Walked to VAV-2-14');S.ph={scene:'unit',u:'v14',say:'VAV-2-14 is above the ceiling tile by the door. It is the first of five boxes of this type, so it gets the full check.'}}},
+{k:'lens_v14',who:'Ana, technician',on:'ph',label:'Open Lens on the controller',hint:'On the phone: Lens on the VAV controller.',layer:'ctrl',run(){S.lens.v14=1;S.P.v14=1;S.Sp.v14=1;evd('v14');g('v14','proof','VAV-2-14 is above 2-103, 6 terminals match','tag and terminals read on site');hist('Lens: 6 of 6 terminals match');S.ph={scene:'lens',u:'v14',say:'All six terminals match. Device 20214 answers.',find:'<span class="ok">Everything matches the drawing.</span> Tag read, position confirmed.'}}},
+{k:'seq_v14',who:'Ana, technician',on:'ph',label:'Test the sequences',hint:'On the phone: run the sequences on VAV-2-14.',layer:'seq',run(){S.seq.v14={s1:'fail'};S.punch.push({id:'P-1',t:'VAV-2-14 damper works backwards',d:'Opened by the cooling test',state:'open'});ev('VAV-2-14: cooling failed. P-1 opened');S.ph={scene:'seq',u:'v14',chart:1,say:'Cooling failed. I opened the damper to 100 % and the airflow fell from 420 to 60 cfm.'}}},
+{k:'call',who:'Ana, technician',on:'ph',label:'Talk it through with the agent',hint:'On the phone: a live call with the agent. It already has the trend and the model of the actuator.',layer:'equip',run(){S.ph={scene:'call',u:'v14'}}},
+{k:'flip',who:'Ana, technician',on:'ph',label:'Done, the switch is on CCW',hint:'On the phone: confirm the fix. The agent re-tests, and only a passed re-test closes the punch item.',layer:'graph',alt:'seq',run(){S.flip=1;passAll('v14');S.punch[0].state='closed';S.punch[0].d='Closed by a passed re-test';evd('v14',2);g('v14','add','Actuator direction is CCW','found on the call, proven by the re-test');ev('VAV-2-14 verified. P-1 closed by re-test');hist('Fixed the actuator. Re-test passed');S.ph={scene:'seq',u:'v14',say:'Airflow now rises to 900 cfm. All four steps pass. P-1 is closed by the re-test.'}}},
+{k:'go_v13',who:'Ana, technician',on:'ph',label:'Next: VAV-2-13 · 41 m',hint:'On the phone: walk to VAV-2-13.',layer:'building',sel:'v13',run(){S.tech={x:150,y:245};hist('VAV-2-14 verified. Walked to 2-105');S.ph={scene:'find',u:'v13',say:'I do not think it is here. Look above the next room.'}}},
+{k:'found_106',who:'Ana, technician',on:'ph',label:'Found it, above 2-106',hint:'On the phone: mark where the box really is.',layer:'building',run(){S.pos13=1;S.lens.v13=1;S.P.v13=1;S.tech={x:313,y:245};S.needs.push('place');evd('v13');ev('Ana proposes: VAV-2-13 is above 2-106');hist('Found VAV-2-13 above 2-106. Tag read');S.ph={scene:'unit',u:'v13',note:'New position sent to the engineer.',say:'Tag read: this is VAV-2-13. I proposed the new position.'}}},
+{k:'accept_place',who:'Engineer',on:'mc',hint:'Needs you: accept the new position. The plan, the twin and the graph move together.',layer:'graph',alt:'building',run(){S.pos13=2;S.Sp.v13=1;S.needs=S.needs.filter(x=>x!=='place');g('v13','change','Located above 2-106, still serves 2-105','proposed by Ana, accepted by you');ev('VAV-2-13 moved to 2-106 on the plan and in the twin');S.ph.note='';S.ph.say='Accepted. The plan now shows it above 2-106.'}},
+{k:'seq_v13',who:'Ana, technician',on:'ph',label:'Test the sequences',hint:'On the phone: a short check, because the type was already proven on VAV-2-14.',layer:'seq',run(){passAll('v13');ev('VAV-2-13 verified');hist('VAV-2-13: 4 of 4 in 90 seconds');S.ph={scene:'seq',u:'v13',say:'Four of four in 90 seconds. Same type as VAV-2-14, so no full visit.'}}},
+{k:'go_v15',who:'Ana, technician',on:'ph',label:'Next: VAV-2-15 · 38 m',hint:'On the phone: walk to the last unit that needs a visit.',layer:'ctrl',sel:'v15',run(){S.tech={x:566,y:125};S.dark=1;hist('Walked to VAV-2-15');S.ph={scene:'unit',u:'v15',say:'VAV-2-15 does not answer on the network. Is the controller lit?'}}},
+{k:'say_power',who:'Ana, technician',on:'ph',label:'Hold to talk',hint:'On the phone: answer by voice. The agent reads back what it will write.',layer:'graph',alt:'ctrl',run(){S.ph={scene:'voice',u:'v15',say:'I will send this to the electrician. Correct?'}}},
+{k:'confirm_p2',who:'Ana, technician',on:'ph',label:'Yes, send it',hint:'On the phone: confirm the read-back.',layer:'building',run(){S.punch.push({id:'P-2',t:'VAV-2-15 has no power',d:'For the electrician · T-2B, LP-2, circuit 14',state:'open'});ev('P-2 opened for the electrician');hist('P-2 sent to the electrician');S.ph={scene:'end',u:'v15',say:'Sent. Nothing else on this floor needs you. I will prove the rest from the station.'}}},
+{k:'fix_p2',who:'Electrician',on:'mc',hint:'Punch list: the electrician marks P-2 fixed. Only a passed re-test closes it.',layer:'ctrl',sel:'v15',run(){S.power=1;S.punch[1].state='fixed';S.punch[1].d='Fixed by the electrician · waiting for a re-test';ev('P-2 fixed, waiting for a re-test')}},
+{k:'run_all',who:'Engineer',on:'mc',hint:'Left column or Sequences layer: test the sequences on all units. No one has to walk.',layer:'seq',run(){S.runAll=1;['v11','v12','v15'].forEach(i=>{passAll(i);S.P[i]=1;S.Sp[i]=1;g(i,'proof',U[i].n+': device answers, room responds, 4 steps pass','proven by the system')});S.punch[1].state='closed';S.punch[1].d='Closed by a passed re-test';ev('Sequence test: 27 of 27 pass. 3 units verified without a visit. P-2 closed');S.ph.say='All 27 steps pass. Six of six units are verified.'}},
+{k:'sign_eng',who:'Engineer',on:'mc',hint:'Left column: sign. The three validations are at 100 %.',layer:'graph',alt:'seq',sel:'ahu',run(){S.signs.eng=1;ev('Signed by the engineer');S.ph={scene:'sign',say:'The engineer has signed. The witness signs here.'}}},
+{k:'sign_wit',who:"Owner's witness, on the phone",on:'ph',label:'Sign as witness',hint:'On the phone: the witness signs.',run(){S.signs.wit=1;ev('Signed by the witness');S.ph={scene:'sign',say:'Signed.'}}},
+{k:'build_file',who:'Engineer',on:'mc',hint:'Left column: build the commissioning file.',run(){ev('Commissioning file built');S.ph={scene:'done'};S.modal='file'}}];
+
+function act(k){if(k!==nk())return;const s=SC[S.i];S.modal=null;S.peek=null;s.run();S.i++;if(S.follow){if(s.layer)S.layer=s.layer;if(s.alt)S.alt=s.alt;else if(s.layer&&s.layer!=='graph')S.alt=s.layer;if(s.sel)S.sel=s.sel}render()}
+function modalHTML(){const m=S.modal;if(!m)return'';
+ if(m==='file'){const[p,t]=totals();return`<div class="mbox"><div class="lh"><b>Commissioning file · Level 2 · revision ${S.rev}</b></div><div class="two"><div style="flex:1"><div class="kv"><span>Units verified</span><span>${cnt(ver)} of 6</span></div><div class="kv"><span>Physical, spatial, behavioural</span><span>100 %, 100 %, 100 %</span></div><div class="kv"><span>Sequence steps passed</span><span>${p} of ${t}</span></div><div class="kv"><span>Point links proven</span><span>44 of 44</span></div><div class="kv"><span>Punch items</span><span>2 opened, 2 closed by re-test</span></div><div class="kv"><span>Added or changed in the graph from the field</span><span>${fromField()}</span></div><div class="kv"><span>Values typed by hand</span><span>0</span></div><div class="kv"><span>Units proven without a visit</span><span>3</span></div></div>${clog()}</div><button data-a="close" style="margin-top:12px">Close</button></div>`}
+ if(m==='report'){const[p,t]=totals();return`<div class="mbox"><div class="lh"><b>Sequence test report</b><span class="mu sm">${p} of ${t} steps pass</span>${src('SPEC')}</div><table><tr><th>Unit</th><th>Step</th><th>Expected</th><th>Observed</th><th>Result</th></tr>${IDS.map(i=>seqRows(i).map(r=>`<tr><td>${U[i].n}</td><td>${r.name}</td><td class="mu">${r.then}</td><td>${r.obs}</td><td class="${r.res==='pass'?'ok':r.res==='fail'?'bad':'mu'}">${r.res||'not run'}</td></tr>`).join('')).join('')}</table><button data-a="close" style="margin-top:12px">Close</button></div>`}
+ const d=SRC[m];return`<div class="mbox"><div class="lh"><b>${d.t}</b><span class="mu sm">${d.p}</span></div><div class="two"><div class="paper"><b>${d.t}</b>${'<div class="ln"></div>'.repeat(5)}<div class="hl">The part that was read</div>${'<div class="ln"></div>'.repeat(9)}<div class="tb">${d.p}</div></div><div style="flex:1"><h4>Read from this source into the graph</h4>${d.got.map(x=>`<div class="kv"><span>${x}</span><span class="ok">in the graph</span></div>`).join('')}<p class="mu sm">In the app this opens the real file at this page, with the region highlighted. Here it is a stand-in.</p></div></div><button data-a="close" style="margin-top:12px">Close</button></div>`}
+function render(){const ls=$('#left').scrollTop,n=SC[S.i];
+ $('#sw').innerHTML=`Prototype <button data-opt="1" class="${S.opt==='1'?'on':''}">1 · Twin in hand</button><button data-opt="2" class="${S.opt==='2'?'on':''}">2 · Co-pilot, graph always open</button><span>Same day, same data. Switch at any step.</span>`;
+ $('#top').innerHTML=`<span>Graph Builder</span><span class="mu">Riverside Lab</span><div class="tabs"><span>Building</span><span>Review</span><span>Engineering</span><b>Commissioning</b><span>Deliver</span><span>Knowledge</span></div><div class="chips"><span class="chip">Verified <b>${cnt(ver)} of 6</b></span><span class="chip">Physical <b>${pc(cnt(i=>S.P[i]))} %</b></span><span class="chip">Spatial <b>${pc(cnt(i=>S.Sp[i]))} %</b></span><span class="chip">Behavioural <b>${pc(cnt(beh))} %</b></span><span class="chip">Revision <b>${S.rev}</b></span><span class="chip ac">Graph <b>+${fromField()} from the field</b></span></div>`;
+ $('#left').innerHTML=left();$('#mid').innerHTML=mid();$('#right').innerHTML=phone();$('#left').scrollTop=ls;
+ $('#guide').innerHTML=n?`<span class="n">Step ${S.i+1} of ${SC.length}</span><span class="who">${n.who}</span><span class="hint">${n.hint}</span><button data-a="auto">Do it for me</button><button data-a="play">${timer?'Pause':'Play all'}</button><button data-a="reset">Start again</button>`:`<span class="hint ok">Done. Level 2 is verified and handed over.</span><button data-a="reset">Start again</button>`;
+ $('#modal').className=S.modal?'on':'';$('#modal').innerHTML=modalHTML();
+ const nx=document.querySelector('#left .next');if(nx)nx.scrollIntoView({block:'nearest'})}
+function stop(){clearInterval(timer);timer=null}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-k],[data-opt],[data-layer],[data-sel],[data-src],[data-peek],[data-a]');if(!t){if(e.target.id==='modal'){S.modal=null;render()}return}const d=t.dataset;
+ if(d.k)return act(d.k);
+ if(d.src){S.modal=d.src;return render()}
+ if(d.opt)S.opt=d.opt;else if(d.layer){S.layer=d.layer;S.alt=d.layer}else if(d.sel)S.sel=d.sel;else if('peek'in d)S.peek=d.peek||null;
+ else if(d.a==='auto')return act(nk());else if(d.a==='play'){if(timer)stop();else timer=setInterval(()=>{if(S.i>=SC.length)stop();else act(nk())},1100)}
+ else if(d.a==='reset'){stop();reset()}else if(d.a==='follow')S.follow=!S.follow;else if(d.a==='close')S.modal=null;else if(d.a==='report')S.modal='report';
+ render()});
+function fit(){const z=Math.min(1,innerWidth/1360);document.body.style.zoom=z;const a=$('#app');a.style.width=(innerWidth/z)+'px';a.style.height=(innerHeight/z)+'px'}
+addEventListener('resize',fit);window.dbg=()=>S;reset();fit();render();
+</script></body></html>

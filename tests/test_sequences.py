@@ -9,7 +9,8 @@ from streamlit.testing.v1 import AppTest
 from projectmodel.db.store import SCHEMA, Edge, Node, Store
 from projectmodel.graph_standard import behaviour_facts
 from projectmodel.knowledge_model import load_knowledge_model
-from projectmodel.sequences import behaviour, behaviour_edges, parse_text, render_html, sequences_payload
+from projectmodel.sequences import (behaviour, behaviour_edges, parse_text, render_html, sequence_rows,
+                                   sequences_payload, store_behaviour)
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = ROOT / "data/kg.sqlite"
@@ -64,6 +65,50 @@ def test_behaviour_becomes_document_edges(payload):
     assert all(e.method == "document" and e.attrs["intent"] and e.src != e.dst for e in edges)
     assert len({(e.src, e.rel, e.dst) for e in edges}) == len(edges)  # a fact in two sequences is one edge
     assert {e.rel for e in edges} == {"drives", "feedback", "requires", "resets", "requests", "switches"}
+
+
+@needs_db
+def test_each_sequence_is_a_node_with_its_equipment_and_points(payload):
+    nodes, edges = sequence_rows(payload)
+    assert [n.id for n in nodes] == [f"sequence:{s['id']}" for s in payload["sequences"]]
+    assert all(n.kind == "sequence" and n.cls == "Sequence" for n in nodes)
+    kinds = {i: x["kind"] for i, x in payload["nodes"].items()}
+    for n in nodes:
+        mine = [e for e in edges if e.src == n.id]
+        assert any(e.rel == "appliesTo" for e in mine), f"{n.id} applies to no equipment"
+        assert any(e.rel == "usesPoint" for e in mine), f"{n.id} uses no point"
+        assert all(kinds[e.dst] == ("equipment" if e.rel == "appliesTo" else "point") for e in mine)
+    assert len({(e.src, e.rel, e.dst) for e in edges}) == len(edges)
+    # A gap is never a point the sequence uses: the VAV sequence names a reheat valve the graph lacks.
+    assert not [e for e in edges if e.src == "sequence:vav" and "vav.reheat_valve" in e.attrs.get("refs", [])]
+
+
+@needs_db
+def test_store_behaviour_writes_the_sequence_nodes(tmp_path):
+    import shutil
+    db = tmp_path / "kg.sqlite"
+    shutil.copy(DB, db)
+    s = Store(db)
+    out = store_behaviour(s, load_knowledge_model(), P)
+    assert out["sequences"] == 4 and out["stored"]["appliesTo"] >= 4 and out["stored"]["usesPoint"] > 4
+    rows = s.nodes(P, "sequence")
+    assert len(rows) == 4 and {r["method"] for r in rows} == {"document"}
+    assert {r["source"] for r in rows} == {"document:" + out["source_file"]}
+    store_behaviour(s, load_knowledge_model(), P)  # running it again replaces, never doubles
+    assert len(s.nodes(P, "sequence")) == 4
+
+
+def test_old_database_gains_the_sequence_kind(tmp_path):
+    import sqlite3
+    db = tmp_path / "old.sqlite"
+    old = sqlite3.connect(db)
+    old.executescript(SCHEMA.replace(", 'sequence'", ""))
+    old.commit()
+    old.close()
+    s = Store(db)
+    s.replace_document_edges("p", "doc.yaml", 1, [], [Node("sequence:x", "sequence", "X", "Sequence", "doc.yaml",
+                                                           "seq", "document", 1.0)])
+    assert [n["kind"] for n in s.nodes("p")] == ["sequence"]
 
 
 def test_document_edges_survive_a_mapper_run(tmp_path):

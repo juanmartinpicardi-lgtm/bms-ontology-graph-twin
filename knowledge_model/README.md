@@ -6,7 +6,7 @@ The definitions that are the same for every project. Loaded and validated by
 | File | What it holds |
 |---|---|
 | `brick_subset.yaml` | The Brick 1.4.4 classes and relations the mapper may assign, grouped. Parents come from Brick. |
-| `ba_extension.ttl` | Building-automation classes Brick lacks (controllers, field networks, unit heater, software/diagnostic/cost points, schedules, trend logs, alarm definitions) and 10 relations (3 hardware links, 6 control relations, `serves`). |
+| `ba_extension.ttl` | Building-automation classes Brick lacks (controllers, field networks, unit heater, software/diagnostic/cost points, schedules, trend logs, alarm definitions, sequences of operation) and 12 relations (3 hardware links, 2 sequence links `appliesTo` and `usesPoint`, 6 control relations, `serves`). |
 | `templates/*.yaml` | Equipment templates (AHU, VAV, FCU, chiller, boiler, pump): point slots, name patterns, expected feeds. See `templates/README.md`. |
 | `name_rules/abbreviations.yaml` | Tokenizer settings, phrase rules, controlled vocabulary, abbreviations (with alternatives for ambiguous ones), worked examples. |
 | `units.yaml` | Engineering units as sources spell them (°F, cfm, in.wc...) → QUDT unit ids (`unit:DEG_F`), the units Brick uses; what each measures, checked against the point's class. Read by `src/projectmodel/units.py`. |

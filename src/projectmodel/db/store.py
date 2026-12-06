@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -51,8 +52,9 @@ METHODS = ("parsed", "rule", "template", "llm", "human", "document")
 STATUSES = ("proposed", "confirmed", "rejected")
 CONFIRMED_BY = ("human", "agreement", "auto")
 # location: a site, building, floor, zone or room of a building added from its documents; controller and network: the
-# BACnet devices and trunks of a controls riser or a BMS export (ba:Field_Controller, ba:Field_Network)
-KINDS = ("point", "equipment", "location", "controller", "network")
+# BACnet devices and trunks of a controls riser or a BMS export (ba:Field_Controller, ba:Field_Network); sequence: one
+# sequence of operation read from the documents (ba:Sequence), tied to its equipment and points (sequences.py)
+KINDS = ("point", "equipment", "location", "controller", "network", "sequence")
 REVIEW = "review"  # the source of rows a person decided in the app (review.py): no source run replaces them
 ALIAS_SCHEMES = ("schedule_tag", "bms_name", "bms_path", "device_object", "bacnet_device", "submittal_ref",
                  "haystack_id", "export_id")
@@ -307,6 +309,7 @@ class Store:
         self._migrate_methods()
         self._migrate_row_columns()
         self.conn.executescript(SCHEMA)
+        self._migrate_checks_pg()
         self._migrate_llm_calls()
         if self.conn.execute("SELECT 1 FROM nodes WHERE source = '' UNION ALL SELECT 1 FROM edges WHERE source = ''"
                              " LIMIT 1").fetchone():
@@ -341,6 +344,29 @@ class Store:
                 self.conn.executescript(SCHEMA)
                 self.conn.execute(f"INSERT INTO {table} ({cols}) SELECT {cols} FROM {table}_old")
                 self.conn.execute(f"DROP TABLE {table}_old")
+
+    # Postgres keeps the checks a table was created with, and _migrate_methods (which reads sqlite_master) finds
+    # nothing to do there. When METHODS or KINDS grows, widen the check in place.
+    PG_CHECKS = (("nodes", "kind", KINDS), ("nodes", "method", METHODS), ("edges", "method", METHODS),
+                 ("claims", "method", METHODS), ("aliases", "method", METHODS))
+
+    def _migrate_checks_pg(self) -> None:
+        if type(self.conn).__name__ != "PgConnection":
+            return
+        for table, col, allowed in self.PG_CHECKS:
+            rows = self.conn.execute(
+                "SELECT c.conname AS name, pg_get_constraintdef(c.oid) AS def FROM pg_constraint c"
+                " JOIN pg_class t ON t.oid = c.conrelid JOIN pg_namespace s ON s.oid = t.relnamespace"
+                " WHERE c.contype = 'c' AND s.nspname = current_schema() AND t.relname = ?", (table,)).fetchall()
+            for r in rows:
+                d = r["def"]
+                if not re.search(rf"\(\(?{col}\b", d) or "ANY" not in d.upper():
+                    continue  # another column's check
+                if all(f"'{v}'" in d for v in allowed):
+                    continue
+                with self.conn:
+                    self.conn.execute(f'ALTER TABLE {table} DROP CONSTRAINT "{r["name"]}"')
+                    self.conn.execute(f"ALTER TABLE {table} ADD CONSTRAINT {table}_{col}_check CHECK ({col} IN {allowed})")
 
     def _migrate_row_columns(self) -> None:
         """Older nodes and edges have no source or confirmed_by: add them (empty, filled by _migrate_sources)."""
@@ -630,11 +656,15 @@ class Store:
         edges = [e for e in edges if not (e.rel == "hasPoint" and e.dst in placed)]
         return self.write_source(project, source, revision, nodes, edges)
 
-    def replace_document_edges(self, project: str, source_file: str, revision: int, edges: list[Edge]) -> dict:
-        """Every edge one document stated for this project (method document, source `document:<file>`)."""
+    def replace_document_edges(self, project: str, source_file: str, revision: int, edges: list[Edge],
+                               nodes: list[Node] = ()) -> dict:
+        """Every edge (and node, such as a sequence) one document stated for this project (method document, source
+        `document:<file>`)."""
         edges = [Edge(e.src, e.rel, e.dst, source_file, e.source_ref, "document", e.confidence, e.attrs, e.status)
                  for e in edges]
-        return self.write_source(project, f"document:{source_file}", revision, [], edges)
+        nodes = [Node(n.id, n.kind, n.label, n.cls, source_file, n.source_ref, "document", n.confidence, n.attrs,
+                      n.aliases, n.status) for n in nodes]
+        return self.write_source(project, f"document:{source_file}", revision, nodes, edges)
 
     def delete_project(self, project: str) -> None:
         """Remove a project's graph: rows, claims, aliases and runs (not its notes)."""

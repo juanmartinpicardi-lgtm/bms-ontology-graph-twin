@@ -175,18 +175,31 @@ def test_online_reading_publishes_proposed_ba_edges(intake, tmp_path, monkeypatc
     finally:
         set_default_router(None)
     assert "setup:sequence_logic" in store.sources(pid)
-    edges = [e for e in store.edges(pid) if e["source"] == "setup:sequence_logic"]
-    assert edges and {e["rel"] for e in edges} <= set(CONTROL_RELATIONS)
-    assert all(e["status"] == "proposed" and e["confidence"] <= 0.85 for e in edges)
-    assert {e["method"] for e in edges} == {"llm", "rule"}  # the rules' relations the model did not read otherwise
+    every = [e for e in store.edges(pid) if e["source"] == "setup:sequence_logic"]
+    assert all(e["status"] == "proposed" and e["confidence"] <= 0.85 for e in every)
     nodes = {n["id"] for n in store.nodes(pid)}
-    assert all(e["src"] in nodes and e["dst"] in nodes for e in edges)
+    assert all(e["src"] in nodes and e["dst"] in nodes for e in every)
+    edges = [e for e in every if e["rel"] in CONTROL_RELATIONS]
+    assert edges and {e["method"] for e in edges} == {"llm", "rule"}  # the rules' relations the model did not read
+    # Each sequence is a node of its own: it applies to its units and uses the points its relations name.
+    seqs = {n["id"]: n for n in store.nodes(pid, "sequence")}
+    assert len(seqs) == 5 and all(n["class"] == "Sequence" and n["status"] == "proposed" for n in seqs.values())
+    assert {e["rel"] for e in every} - set(CONTROL_RELATIONS) == {"appliesTo", "usesPoint"}
+    kinds = {n["id"]: n["kind"] for n in store.nodes(pid)}
+    for e in every:
+        if e["rel"] == "appliesTo":
+            assert e["src"] in seqs and kinds[e["dst"]] == "equipment"
+        elif e["rel"] == "usesPoint":
+            assert e["src"] in seqs and kinds[e["dst"]] == "point"
+    vav_units = [e for e in every if e["src"] == "sequence:vav-terminal-units" and e["rel"] == "appliesTo"]
+    assert len(vav_units) >= 19  # one sequence, every box it is written for
     vav = [e for e in edges if json.loads(e["attrs"])["sequence"] == "seq:vav-terminal-units"]
     assert len(vav) >= 19  # one relation of the typical, on every box that has both points
     # Re-publishing one step leaves the sequence logic as it is (W3: each source replaces only its own rows).
-    n = len(edges)
+    n = len(every)
     publish.publish(intake, store, steps=["bms"])
     assert len([e for e in store.edges(pid) if e["source"] == "setup:sequence_logic"]) == n
+    assert len(store.nodes(pid, "sequence")) == 5
 
 
 def test_logged_answer_is_reused_unless_fresh(qs, tmp_path):

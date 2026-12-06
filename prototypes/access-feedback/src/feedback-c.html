@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feedback C · Session and storyboard</title>
+<link rel="stylesheet" href="core.css">
+<style>
+/* C · Session and storyboard. Feedback is a session with a beginning and an end. While you walk, slow green waves
+   run around the whole screen and rise when you speak, and a strip keeps every screen you've been on. When you
+   finish, the agent asks two closing questions (how often, what matters most), then lays the session out screen by
+   screen for you to edit. */
+.work { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+.srow { display: flex; gap: 10px; align-items: center; padding: 10px 14px; width: 100%; text-align: left; border-top: 1px solid var(--line); position: relative; }
+.srow:hover { background: var(--surface-2); } .srow.on { background: var(--surface-3); } .srow.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.how div { display: grid; gap: 6px; align-content: start; } .how small { font: 400 11px var(--mono); color: var(--accent); } .how span { color: var(--mute); font-size: 13px; }
+.most { border-left: 3px solid var(--fb-1); padding: 12px 14px; display: grid; gap: 4px; background: var(--bg); }
+.strip { position: fixed; left: calc(var(--menu-w-min) + 14px); bottom: 34px; z-index: 40; display: flex; align-items: flex-end; gap: 10px; padding: 8px 10px; }
+.strip .lbl { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--faint); }
+.tile { display: grid; gap: 4px; text-align: left; font-size: 11px; color: var(--mute); width: 124px; }
+.tile.on { color: var(--text); } .tile.on .thumb { border-color: var(--fb-1); }
+.tile .thumb { transition: border-color 200ms; }
+body.fb-on .view { padding-bottom: 150px; }
+@media (max-width: 1000px) { .work { grid-template-columns: 1fr; } .how { grid-template-columns: 1fr; } }
+</style></head>
+<body>
+<input type="file" id="pick" multiple hidden>
+<script src="core.js"></script>
+<script>
+P.boot("feedback", "c");
+const { $, I, esc, toast, sleep } = P, q = (s) => document.querySelector(s);
+const sh = P.shell(), dk = P.dock(sh), fr = P.frame("wave");
+const SESS = [{ title: "Interview", when: "28 Nov", what: "4 points", state: "1 planned · 3 seen" }, { title: "Walk through Alpha", when: "21 Nov", what: "6 notes · 1 file", state: "2 shipped · 4 seen" }];
+let draft = null, most = null, visits = [];
+
+/* ── the strip: every screen of this session ── */
+const strip = $('<div class="strip pop" hidden aria-label="Screens in this session"></div>'); sh.app.append(strip);
+function visit() {
+  if (!mode.st.on || !sh.screen) return;
+  const w = sh.where(); let v = visits.find((x) => x.key === w.key); if (!v) visits.push((v = { key: w.key, title: w.title }));
+  v.shot = P.shot(sh); strip.hidden = false; strip.innerHTML = '<span class="lbl">This session</span>';
+  visits.forEach((x) => { const n = mode.st.notes.filter((k) => k.key === x.key).length, t = $(`<button class="tile ${x.key === w.key ? "on" : ""}" data-go="${x.key}" title="Go back to ${x.title}"></button>`); t.append(P.thumb(x.shot, n || 0), $(`<span class="ellipsis">${x.title}${n ? ` · ${n} ${n === 1 ? "note" : "notes"}` : ""}</span>`)); strip.append(t); });
+}
+strip.onclick = (e) => { const b = e.target.closest("[data-go]"); if (b) sh.project(b.dataset.go); };
+sh.onScreen = () => setTimeout(visit);
+const mode = P.feedbackMode({ sh, dk, fr, onNote: () => visit(), onFinish: closing });
+dk.onClip = () => q("#pick").click(); q("#pick").onchange = (e) => mode.addFiles(e.target.files);
+
+/* ── the end of a session: two closing questions, then the storyboard ── */
+async function closing() {
+  const ns = mode.st.notes, done = () => { mode.exit(); strip.hidden = true; visits = []; };
+  if (!ns.length) { done(); toast("No notes in this session, so nothing was written."); return hub(); }
+  mode.pill.querySelector("b").textContent = "Wrapping up"; dk.onSend = dk.onMic = null; mode.st.busy = true;
+  await dk.agent(`Thanks. ${ns.length} ${ns.length === 1 ? "note" : "notes"} on ${visits.length} ${visits.length === 1 ? "screen" : "screens"}. Before I write it up, ${ns.length > 1 ? "two short questions" : "one short question"}.`);
+  const p = ns.find((n) => n.kind === "Problem") ?? ns[0];
+  await dk.agent(`On ${p.path} you said: “${p.text}” How often does that come up, and what does it cost you when it does?`);
+  const cost = await P.dockAnswer(dk, fr, "Every order, so about once a week. It costs me an hour each time.");
+  p.why = [p.why, cost].filter(Boolean).join(" ");
+  most = p;
+  if (ns.length > 1) {
+    await dk.agent("And of everything you noted, which one matters most to you?");
+    const row = dk.add($(`<div class="row" style="flex-wrap:wrap">${ns.map((n) => `<button class="chip" data-n="${n.n}"><span class="num">${n.n}</span>${esc(n.text.slice(0, 26))}…</button>`).join("")}</div>`));
+    const said = await Promise.race([P.dockAnswer(dk, fr, `Note ${p.n}. The others are nice to have.`), new Promise((res) => (row.onclick = (e) => { const b = e.target.closest("[data-n]"); if (b) { dk.user(`Note ${b.dataset.n}`); res(b.dataset.n); } }))]);
+    row.remove(); most = ns.find((n) => n.n == String(said).match(/\d+/)?.[0]) ?? p;
+  }
+  fr.set(0); dk.state("thinking", "Writing it up"); await sleep(900);
+  await dk.agent(P.IV_END);
+  draft = mode.report(); draft.top = draft.items.find((i) => i.n === most.n); draft.group = "screen"; done(); mode.st.busy = false; hub();
+}
+async function justTalk() {
+  dk.open(); dk.clear(); dk.live = true; dk.head("Agent · interview", "One short question at a time"); dk.hint("Type your answer, or press the microphone");
+  const out = await P.interview({ ask: (t) => dk.agent(t), answer: (s) => P.dockAnswer(dk, fr, s) });
+  await dk.agent(P.IV_END); dk.live = false; dk.state(null); dk.onSend = dk.onMic = null; dk.head("Agent", "Opus 5.5 · Alpha"); dk.hint("Ask about this building");
+  draft = P.interviewReport(out); draft.group = "kind"; draft.top = draft.items.find((i) => i.kind === "Problem"); hub();
+}
+function start(how) {
+  if (how === "walk") { mode.pill.querySelector("b").textContent = "Feedback mode"; mode.st.notes.length = 0; mode.st.files.length = 0; mode.st.played = {}; sh.project("review"); mode.enter().then(() => 0); setTimeout(visit, 50); }
+  else if (how === "talk") justTalk();
+  else { draft = { title: "Files for the product team", summary: "", items: [], files: [], quotes: [], group: "kind" }; hub(); }
+}
+
+/* ── the Feedback page: sessions on the left, the open one on the right ── */
+function hub() {
+  sh.active("feedback");
+  const wrap = sh.area("Feedback", null, "Walk the app, talk, or send files. Every session ends in a report you edit before it’s sent.");
+  wrap.innerHTML = `<div class="work"><section class="card"><div class="col" style="padding:14px;gap:10px"><button class="btn primary lg" data-go="walk" style="justify-content:center">${I.cursor} Start a feedback session</button>
+      <div class="row"><button class="chip grow" data-go="talk" style="justify-content:center">${I.mic} Just talk</button><button class="chip grow" data-go="files" style="justify-content:center">${I.upload} Files only</button></div></div>
+      ${draft ? `<div class="srow on"><span class="grow"><div>${esc(draft.title)}</div><div class="xs mute">today · ${draft.items.length} points</div></span><span class="badge accent">Draft</span></div>` : ""}
+      ${SESS.map((s) => `<div class="srow"><span class="grow"><div>${esc(s.title)}</div><div class="xs mute">${s.when} · ${s.what}</div></span><span class="badge">${s.state}</span></div>`).join("")}</section>
+    <div class="col" style="gap:16px" id="right"></div></div>`;
+  const right = wrap.querySelector("#right");
+  if (!draft) { right.innerHTML = `<section class="card pad col" style="gap:18px;padding:24px"><h2 style="font-size:24px;line-height:30px">A feedback session, in three parts</h2>
+      <div class="how"><div><small>1</small><b style="font-weight:500">Walk and talk</b><span>Use the app as usual with feedback mode on. Say or type what you see. Green waves around the screen show it’s listening, and a strip keeps every screen you visit.</span></div>
+      <div><small>2</small><b style="font-weight:500">Two closing questions</b><span>The agent asks how often your biggest problem comes up, and which note matters most. That’s all.</span></div>
+      <div><small>3</small><b style="font-weight:500">Edit the storyboard</b><span>Your session laid out screen by screen: the capture, what you said, why. Change anything, attach files, send.</span></div></div>
+      <div class="note">${I.shield}<span>Audio is never kept. A capture shows only what was on your screen in Graph Builder.</span></div></section>`; return; }
+  right.innerHTML = `<section class="card"><div class="card-head"><span class="badge accent">Draft</span><span class="xs mute grow">Nothing is sent until you send it.</span><button class="btn ghost sm" id="drop">Discard</button><button class="btn primary" id="send">Send to the product team</button></div>
+    <div class="col" style="padding:24px;gap:20px">${draft.top ? `<div class="most"><span class="panel-title">Matters most to you</span><div>${esc(draft.top.text)}</div>${draft.top.why ? `<div class="small mute">${esc(draft.top.why)}</div>` : ""}</div>` : ""}<div id="rep"></div>
+    <div class="col"><span class="panel-title">Files</span><div id="files"></div></div></div></section>`;
+  P.report(right.querySelector("#rep"), draft, { group: draft.group, thumbs: true });
+  right.querySelector("#files").append(P.files(draft.files));
+  q("#drop").onclick = () => { draft = null; hub(); };
+  q("#send").onclick = () => { SESS.unshift({ title: draft.title, when: "today", what: `${draft.items.length} points${draft.files.length ? ` · ${draft.files.length} files` : ""}`, state: "sent" }); const R = draft; draft = null; hub(); q("#right").innerHTML = `<section class="card">${P.sent(R)}</section>`; };
+}
+sh.main.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && !sh.screen) start(b.dataset.go); });
+sh.onRail = (k) => (k === "feedback" ? hub() : toast("Prototype: Projects and Feedback are drawn here."));
+hub();
+</script>
+</body></html>
