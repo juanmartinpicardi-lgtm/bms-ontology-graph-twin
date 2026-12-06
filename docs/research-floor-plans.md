@@ -235,6 +235,24 @@ HEADQUARTERS ROOF"). Rooms found on Troop D, MSU, ITD and the other Missouri set
 | Clinic | 3 of 3 | 227 of 263, none wrong | 49 of 115 (109 found) | 36 rooms missed; the nearest room label is often the room next door |
 | Troop F HQ | Basement, Level 1, roof | 54 | n/a | The radio shop sheet is a second building: skipped, where before its 10 rooms were counted in Level 1 |
 
+**Unit symbols and ducts (6 Dec, `intake/ducts.py`).** Three rules, each copying the drawing:
+
+1. A bold tag is printed beside its unit. The unit is the closed shape next to the tag, in the drawing style that
+   puts about one shape beside each tag. The shape's centre, not the tag's, is tested against the room outlines.
+2. The duct style is the CAD layer named for ducts, else the style whose lines run into the most unit symbols.
+3. Duct lines that touch are one network. A network with exactly one air handler drawn on it is fed by it;
+   otherwise one question is asked for the whole network, and the answer gives every box on it its feed.
+
+| Clinic | Before | After |
+|---|---|---|
+| VAVs in the right room | 49 of 115 | 81 of 115 (108 with the key's own room outlines: the rest is rooms not closed) |
+| Units on their symbol | 0 | 112 of 118 |
+| Feeds | 0 of 117 | 0 until the two questions are answered, then 106 of 117, none wrong |
+
+Limits: supply and return cross on a plan, so each floor reads as one network and two air handlers on one sheet
+cannot be told apart by lines. On Troop D, MSU and ITD nothing is found (units are loose lines, no duct layer), so
+nothing changes there.
+
 Downloaded and kept out of the picker: C2520-01 (risers and mechanical rooms, no floor plans), M2430-01 (only the
 chiller room is planned), R2511-01 (text drawn as outlines), W2401-01 (scanned: kept for the scanned-plan path).
 Not usable: FloorPlanCAD and CubiCasa5K (non-commercial licences), ResPlan (homes, licence unclear), plan-room
