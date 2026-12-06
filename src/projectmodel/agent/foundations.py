@@ -59,6 +59,8 @@ STACK = ["Python 3.11", "SQLite", "rdflib + brickschema (Brick, SHACL)", "Stream
 
 # (area, page, what it is for)
 PAGES = [
+    ("Overview", "The workflow", "Documents, ontology, knowledge graph, agentic use cases as four boxes played in "
+                                 "turn: why the graph comes first, and an agent running a functional test from it."),
     ("Overview", "The idea", "The pitch: exports in, a knowledge graph of the building out."),
     ("Overview", "Why it matters", "The problem it solves for controls contractors and owners."),
     ("Overview", "How it works", "The pipeline step by step, the two layers, what every fact carries, the words used."),

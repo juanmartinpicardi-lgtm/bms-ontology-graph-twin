@@ -54,7 +54,8 @@ PAGES = {
             "with what it was asked and answered, and against the other buildings",
     "changes": "Changes: a revised document's diff of the graph and what it touches, to accept or reject",
     # the app
-    "projects": "All projects", "setup": "Add a building (guided setup)", "idea": "The idea", "why": "Why it matters",
+    "projects": "All projects", "setup": "Add a building (guided setup)",
+    "flow": "The workflow: documents, ontology, knowledge graph and agents, why the graph comes first", "idea": "The idea", "why": "Why it matters",
     "how": "How it works", "ontology": "Ontology",
     "tour": "Agent tour: worked examples of voice commands, and the agent answering real questions on Alpha", "km": "Knowledge model", "tribal": "Shared tribal knowledge",
     "equipment-library": "Equipment library: OEM equipment and their point lists; approve or reject a proposed entry",
@@ -425,6 +426,7 @@ COVERAGE = {
     "notes: open what a note is about": ("navigate", {"page": "tree", "node": "AHU-2"}),
     # F1 part 2: the Overview pages, shared knowledge and the accuracy page (each opens by name; their buttons that
     # change data, approve or reject, stay with the person: the agent never decides for them)
+    "flow: open the page": ("navigate", {"page": "flow"}),
     "idea: open the page": ("navigate", {"page": "idea"}),
     "why: open the page": ("navigate", {"page": "why"}),
     "how: open the page": ("navigate", {"page": "how"}),
