@@ -258,6 +258,47 @@ chiller room is planned), R2511-01 (text drawn as outlines), W2401-01 (scanned: 
 Not usable: FloorPlanCAD and CubiCasa5K (non-commercial licences), ResPlan (homes, licence unclear), plan-room
 sites that need registration.
 
+## 12. Floors as drawn in the graph and the published twin (6 Dec 2026)
+
+Next step 3 of §10 ("the same walls in the published twin") and the outline check of next step 1.
+
+**What is copied, what is assumed.**
+
+| | From the drawing | Assumed or generated |
+|---|---|---|
+| Wall lines | Place, length and angle of every wall line, at the printed scale; CAD's short pieces on one line joined | Height: 10 ft |
+| Room outlines | Corners, area, how the outline closed, on the drawn lines | A room that did not close: a dashed square at its number |
+| Floors stacked | Lined up by sheet position (§10) | Floor-to-floor height |
+| Units | Where the plan draws the symbol (else its tag) | Equipment models; mounting by kind |
+| Not drawn | | Core, corridors, furniture, facade (the generated building's) |
+
+**In the graph.** `Floor.attrs.plan` (frame, walls and doors in metres, scale with its method, lined-up rule, wall
+styles, source sheet), `Room.attrs.outline` (polygon in metres, area, status, method, confidence, why, source) and
+`number_m`, and `at_m` on each unit's location edge. Metres run east and south from the corner of the floor's plan
+frame; floors lined up on their sheets share it.
+
+**Questions.** A number whose walls do not close is asked: one of the unnumbered areas within 42 ft, or keep it a
+point. A number whose area holds another named number is asked: one open area, or a wall is missing. A number with no
+name in a named room's area (an airflow, a note) gives the area to the named room, by rule.
+
+**Fix.** A floor printed on several sheets kept the last sheet's room readings, while the walls were read on the first:
+ITD Level 1 (demolition, new work, piping) had no outline at all. The first reading is kept.
+
+**Scores, rules only** (`scripts/eval_room_outlines.py`).
+
+| Check | Rooms | Right | Wrong | No outline | Notes |
+|---|---|---|---|---|---|
+| MSU M201 + M202 + M203, by eye | 36 | 23 + 2 from a detail view | 6 | 4 | 1 unsure; 5 numbers that are not rooms, 1 of them given an outline (BALANCE TO 180 CFM) |
+| ITD Level 1, by eye | 27 | 16 | 9 | 2 | 7 of the 9 are two or three rooms as one area |
+| Clinic, exact key (IoU with the model's rooms) | 257 | 168 at IoU ≥ 0.8, 184 ≥ 0.5 | | 55 | median IoU 0.99 |
+
+The by-eye verdicts are the coding assistant's (6 Dec), over the outlines drawn on the page
+(`data/ground_truth/floor_outlines_check.csv`); a person should go over them. The script reports an outline whose
+area moved more than 3% since the check as "changed, look again" instead of scoring it. Liberty was not run.
+
+**Next.** A person's pass over the verdicts; the model check of §10 for shared areas (a missing wall by id); outlines
+from an enlarged detail view placed at the room's place in the plan; the four MSU rooms whose grey walls stay open.
+
 ## Sources
 
 - [When Should a Network Emit Geometry, and When Should It Detect It?](https://arxiv.org/abs/2608.25608)

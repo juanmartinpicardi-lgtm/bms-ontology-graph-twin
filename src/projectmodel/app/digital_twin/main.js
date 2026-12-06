@@ -1,5 +1,5 @@
 // The twin page: filters, floor nav, detail panel, and the wiring between the 3D viewer and the plan.
-import { D, REAL, FLOORS, FLOOR_IDX, equip, byId, up, down, parts, sim, isZone, servedBy, chainUp, colorOf, C, pointValue, drift, floorById, IMPACT, mountOf } from "./data.js";
+import { D, REAL, DRAWN, FLOORS, FLOOR_IDX, equip, byId, up, down, parts, sim, isZone, servedBy, chainUp, colorOf, C, pointValue, drift, floorById, IMPACT, mountOf } from "./data.js";
 import { createViewer } from "./viewer.js";
 import { createPlan } from "./plan.js";
 import { sunPosition, seasonState, weatherState, SEASON_WORDS } from "./env.js";
@@ -144,7 +144,15 @@ function levelsSummary() {
     .filter(Boolean).join(" + ") + (rooms ? ` · ${rooms} room${rooms === 1 ? "" : "s"}` : "");
 }
 // What the page says about where the building comes from: the graph's own floors and rooms, or inferred.
-if (REAL) {
+if (DRAWN) {
+  const b = document.querySelector(".real .badge.inf"), drawn = FLOORS.filter(f => f.plan);
+  const scales = [...new Set(drawn.map(f => f.plan.assumed ? "scale assumed" : f.plan.scale))].join(", ");
+  b.textContent = "◆ Walls and rooms as drawn on the plans";
+  b.title = `The walls and room outlines of ${drawn.map(f => f.name).join(", ")} are copied from the floor plans' own lines, at the printed scale (${scales})` + (drawn.some(f => f.plan.lined) ? ", with the floors lined up where they sit at the same place on their sheets" : "") + ". Wall height is not on a plan: 10 ft is assumed.";
+  document.querySelector("#notes li:nth-child(2)").innerHTML = "<b>From the documents</b>: the levels; every room with its number, name and outline as drawn; each floor's walls as drawn, at the printed scale; which floor each unit is on, which room it serves or stands in, and where the plan draws it.";
+  document.querySelector("#notes li:nth-child(3)").innerHTML = "<b>Assumed</b>: wall height (10 ft) and floor-to-floor height. A room whose walls do not close on the plan is a dashed square at its number. A floor without a plan keeps a generated layout. <b>Generated</b>: site and equipment models; no furniture, core or facade is drawn.";
+  document.querySelector("#notes li:nth-child(4)").innerHTML = "<b>Simulated</b>: temperatures, alarms, fan speeds, point values. Units are inferred from each point's class.";
+} else if (REAL) {
   const b = document.querySelector(".real .badge.inf");
   b.textContent = "◆ Floors & rooms from the plans · layout generated";
   b.title = "Levels, rooms and the room of every unit come from this project's knowledge graph (read from its floor plans and submittal). Room sizes, walls and geometry are generated; rooms keep the plan's arrangement.";

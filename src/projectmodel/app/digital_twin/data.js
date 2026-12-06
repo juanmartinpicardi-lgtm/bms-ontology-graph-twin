@@ -1,15 +1,22 @@
 // Model for the twin: the project's equipment, points and relations (the knowledge graph), its levels and rooms
-// (from the graph when the documents gave them, else inferred), the layout (generated) and values and alarms
-// (simulated). Plan coordinates are metres from the building's north-west corner.
+// (from the graph when the documents gave them, else inferred), the layout (the plans' own walls and room outlines
+// when the graph carries them, else generated) and values and alarms (simulated). Plan coordinates are metres from
+// the building's north-west corner (for a drawn floor: the corner of its plan's frame, shared by the floors that
+// were lined up on their sheets).
 
 export const D = window.TWIN;  // set by the page (twin_view.py)
 export const REAL = !!D.rooms;  // levels and rooms come from the graph (a building added from its documents)
+export const DRAWN = REAL && D.levels.some(l => l.plan);  // and at least one floor carries its plan's walls
 export const FH = 4.2, BH = 4.8;                        // floor-to-floor, basement height
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Footprint: Alpha's generated block, or for a real building the plans' proportions at a size that gives its
 // busiest floor about 50 m² a room (rooms are laid out on a grid, not traced from the drawings).
 function footprint() {
   if (!REAL) return [72, 40];
+  if (DRAWN) { // the largest plan frame: every drawn floor sits in it at its own coordinates
+    const fr = D.levels.filter(l => l.plan).map(l => l.plan.frame);
+    return [Math.max(...fr.map(f => f[0])), Math.max(...fr.map(f => f[1]))];
+  }
   const per = Object.values(D.rooms).map(r => r.length), n = Math.max(12, ...per, 0);
   const aspect = clamp(D.aspect || .6, .4, .85), area = n * 50 + 260;
   const w = clamp(Math.sqrt(area / aspect), 50, 120);
@@ -268,8 +275,61 @@ function fit(fid, room) {
   for (const [e, px, pz] of placed) pos.set(e.id, { floor: fid, x: room.x + offX + px * s, z: room.z + offZ + pz * s, w: SIZE[e.type][0] * s, d: SIZE[e.type][1] * s, s, room, mount: "floor" });
 }
 
+// ---------- a drawn floor: the plan's own room outlines, each unit where the plan draws it ----------
+const VSIZE = [1.2, .8];
+const area = poly => Math.abs(poly.reduce((a, p, i) => { const q = poly[(i + 1) % poly.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+export function inside(poly, x, z) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i], [xj, zj] = poly[j];
+    if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
+function centre(poly, at) {  // the polygon's centroid, else where its number is printed, else its box's middle
+  let a = 0, cx = 0, cz = 0;
+  poly.forEach((p, i) => { const q = poly[(i + 1) % poly.length], k = p[0] * q[1] - q[0] * p[1]; a += k; cx += (p[0] + q[0]) * k; cz += (p[1] + q[1]) * k; });
+  if (Math.abs(a) > 1e-6 && inside(poly, cx / (3 * a), cz / (3 * a))) return [cx / (3 * a), cz / (3 * a)];
+  if (at && inside(poly, at[0], at[1])) return at;
+  const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]);
+  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+}
+function drawnFloor(fid, spaces, list, plan) {
+  const out = [], byRoom = new Map(), loose = [];
+  for (const s of spaces) {
+    const poly = s.poly && s.poly.length >= 3 ? s.poly : s.at ? [[s.at[0] - 1.2, s.at[1] - 1.2], [s.at[0] + 1.2, s.at[1] - 1.2], [s.at[0] + 1.2, s.at[1] + 1.2], [s.at[0] - 1.2, s.at[1] + 1.2]] : null;
+    if (!poly) continue;  // a room with neither outline nor printed spot: listed, not drawn
+    const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]), [cx, cz] = centre(poly, s.at);
+    const room = { id: fid + ":" + s.id, space: s.id, name: s.label, num: s.num, poly, cx, cz, x: Math.min(...xs), z: Math.min(...zs),
+      w: Math.max(...xs) - Math.min(...xs), d: Math.max(...zs) - Math.min(...zs), assets: [], kind: "room", drawn: true,
+      point: !(s.poly && s.poly.length >= 3), os: s.os, how: s.how, area: s.area || (s.poly ? area(poly) : null), om: s.om,
+      file: s.file, ref: s.ref, status: s.status, corrSide: "s", facade: {}, use: "office" };
+    out.push(room); byRoom.set(s.id, room);
+  }
+  for (const e of list) { const r = byRoom.get(e.room); if (r) r.assets.push(e.id); else loose.push(e); }
+  if (loose.length) // units on this floor with no drawn room: where the plan draws them, else in a row along the south
+    out.push({ id: fid + ":unplaced", name: "Not in a drawn room", num: "", x: 0, z: 0, w: 0, d: 0, assets: loose.map(e => e.id), kind: "room",
+      drawn: true, ghost: true, corrSide: "s", facade: {}, use: "office" });
+  for (const r of out) {
+    const items = r.assets.map(id => byId.get(id));
+    r.use = useOf(r.name, items);
+    let k = 0;
+    items.forEach(e => {
+      const [l, dd] = SIZE[e.type] || VSIZE, m = mountOf(e);
+      let at = e.at;
+      if (!at && r.ghost) at = [2 + (k++ % 12) * 3, DEP - 2 - Math.floor(k / 12) * 3];
+      if (!at) { const n = items.length, a = 2 * Math.PI * items.indexOf(e) / Math.max(1, n); at = n > 1 ? [r.cx + Math.cos(a) * Math.min(1.5, r.w / 4), r.cz + Math.sin(a) * Math.min(1.5, r.d / 4)] : [r.cx, r.cz]; }
+      pos.set(e.id, { floor: fid, x: at[0], z: at[1], w: isZone(e) ? VSIZE[0] : l, d: isZone(e) ? VSIZE[1] : dd, room: r, mount: m, drawnAt: !!e.at,
+        primary: isZone(e) && items.find(isZone) === e, face: 0 });
+    });
+  }
+  corridors.set(fid, []);
+  return out;
+}
+
 for (const f of FLOORS) {
   const list = equip.filter(e => e.floor === f.id);
   rooms.set(f.id, f.kind === "roof" || (!REAL && f.kind === "plant") ? plantFloor(f.id, list, f.kind === "roof")
+    : REAL && f.plan ? drawnFloor(f.id, D.rooms[f.id] || [], list, f.plan)
     : REAL ? realFloor(f.id, D.rooms[f.id] || [], list) : zoneFloor(f.id, list));
 }

@@ -40,7 +40,7 @@ from collections import defaultdict
 from ..db.store import METHODS, Claim, Edge, Node, Store
 from ..locate import Location, save_location
 from ..units import point_unit
-from . import knowledge, sequence_ai
+from . import floor_geometry, knowledge, sequence_ai
 from .model import building
 from .state import Intake
 
@@ -273,7 +273,7 @@ def _spaces(b: dict, facts: dict, units: set[str], put) -> tuple[set[str], set[s
     its plan's proportions, each room where its number sits on that plan (0..1 of the plan area), so the digital
     twin can lay the building out the way the drawings do. Where the plan and the submittal's room schedule both
     place a unit, both say so: the same room agrees, another room is a conflict."""
-    crops, floors = {}, set()
+    crops, floors, by_id = {}, set(), {}
     for order, f in enumerate(b["floors"]):
         if f.get("status") == "rejected":
             continue
@@ -282,9 +282,12 @@ def _spaces(b: dict, facts: dict, units: set[str], put) -> tuple[set[str], set[s
         crop = f.get("crop")
         aspect = round((crop[3] - crop[1]) / (crop[2] - crop[0]), 4) if crop and crop[2] > crop[0] else None
         crops[f["id"]] = crop
+        by_id[f["id"]] = f
         floors.add(f"floor:{f['id']}")
-        put(fact, "nodes", Node(f"floor:{f['id']}", "location", f["name"], "Floor", src, ref, method, conf,
-                                {"level": f["id"], "order": order, "aspect": aspect, "sheet": f.get("sheet")},
+        attrs = {"level": f["id"], "order": order, "aspect": aspect, "sheet": f.get("sheet")}
+        if plan := floor_geometry.in_metres(f):  # the floor's walls as drawn, in metres (method: parsed lines)
+            attrs["plan"] = plan | {"source": {"file": src, "ref": ref, "method": "parsed"}}
+        put(fact, "nodes", Node(f"floor:{f['id']}", "location", f["name"], "Floor", src, ref, method, conf, attrs,
                                 status=status))
     rooms = set()
     for r in b["rooms"]:
@@ -297,9 +300,15 @@ def _spaces(b: dict, facts: dict, units: set[str], put) -> tuple[set[str], set[s
         rid = f"room:{r['number']}"
         rooms.add(rid)
         src, ref, method, conf, status = _prov(fact)
+        attrs = {"floor": r["floor"], "number": r["number"], "name": r["name"], "xy": at}
+        if outline := floor_geometry.outline_in_metres(r.get("outline"), by_id.get(r["floor"], {})):
+            # the room's own outline, copied from the drawn walls: its provenance is the sheet's, its method how it
+            # closed (rule, or llm / human when a model or a person matched a number drawn outside the room)
+            attrs["outline"] = outline | {"source": {"file": src, "ref": ref}}
+        if anchor := _metres(xy, by_id.get(r["floor"], {})):
+            attrs["number_m"] = anchor  # where the number is printed, in the floor's metres
         put(fact, "nodes", Node(rid, "location", f"{r['number']} {r['name']}".strip(), "Room", src, ref, method, conf,
-                                {"floor": r["floor"], "number": r["number"], "name": r["name"], "xy": at},
-                                status=status))
+                                attrs, status=status))
         put(fact, "edges", Edge(f"floor:{r['floor']}", "hasPart", rid, src, ref, method, conf, status=status))
     for n, e in b["equip"].items():
         uid = f"unit:{n}"
@@ -308,8 +317,10 @@ def _spaces(b: dict, facts: dict, units: set[str], put) -> tuple[set[str], set[s
         fact = facts.get(e.get("room_fact") or "")
         src, ref, method, conf, status = _prov(fact)
         rel = "serves" if e["terminal"] else "hasLocation"
+        # where the unit is drawn (its symbol, else its tag), in its floor's metres: the 3D view stands it there
+        at = {"at_m": m} if (m := _metres(e.get("xy"), by_id.get(e.get("floor") or "", {}))) else {}
         if f"room:{e['room']}" in rooms:
-            put(fact, "edges", Edge(uid, rel, f"room:{e['room']}", src, ref, method, conf, status=status))
+            put(fact, "edges", Edge(uid, rel, f"room:{e['room']}", src, ref, method, conf, at, status=status))
             for g in (facts.get(x) for x in e["facts"]):  # the other step's room for this unit
                 if not g or g["id"] == (fact or {}).get("id") or g["kind"] not in ("placement", "room_check"):
                     continue
@@ -317,8 +328,18 @@ def _spaces(b: dict, facts: dict, units: set[str], put) -> tuple[set[str], set[s
                     gsrc, gref, gmethod, gconf, gstatus = _prov(g)
                     put(g, "claims", Claim(uid, gsrc, gref, gmethod, gconf, rel=rel, dst=f"room:{other}"))
         elif f"floor:{e['floor']}" in floors:
-            put(fact, "edges", Edge(uid, "hasLocation", f"floor:{e['floor']}", src, ref, method, conf, status=status))
+            put(fact, "edges", Edge(uid, "hasLocation", f"floor:{e['floor']}", src, ref, method, conf, at,
+                                    status=status))
     return floors, rooms
+
+
+def _metres(xy, floor: dict) -> list[float] | None:
+    """A point of a plan page in its floor's metres (floor_geometry.in_metres), when the floor's scale is known."""
+    geo, crop = floor.get("geo") or {}, floor.get("crop")
+    if not xy or not crop or not geo.get("n_walls") or not geo.get("scale"):
+        return None
+    ppm = geo["scale"]["pt_per_ft"] / 0.3048
+    return [round((xy[0] - crop[0]) / ppm, 2), round((xy[1] - crop[1]) / ppm, 2)]
 
 
 # Site, building, zones ---------------------------------------------------------------------------------------------

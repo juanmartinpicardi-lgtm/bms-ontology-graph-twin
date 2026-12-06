@@ -1,0 +1,69 @@
+set,floor,number,verdict,area_sqft_at_check,note
+msu_mbb,L1,133,detail,165.6,right shape but read from the enlarged MDF room detail beside the plan: it does not sit at its place in the building
+msu_mbb,L1,152,missed,,walls do not close (grey existing walls with gaps)
+msu_mbb,L1,153,right,157.0,
+msu_mbb,L1,154,unsure,966.5,the lab plus a strip on its west side and the entry area south of it: may be the lab's own vestibule
+msu_mbb,L1,155,right,159.8,
+msu_mbb,L1,156,right,846.1,L-shaped lab; closed across one opening
+msu_mbb,L1,157,wrong,223.3,closed across the door into the small unnumbered room south of it (with E-1): takes that room too
+msu_mbb,L1,158,right,133.0,
+msu_mbb,L1,159,right,171.6,
+msu_mbb,L1,160,missed,,
+msu_mbb,L1,162,right,119.3,
+msu_mbb,L1,163,missed,,
+msu_mbb,L1,2021,not_a_room,,a number in a note
+msu_mbb,L2,100,not_a_room,,an airflow under an exhaust grille
+msu_mbb,L2,180,not_a_room,166.6,BALANCE TO 180 CFM: a note; given room 225's outline
+msu_mbb,L2,218,detail,55.6,right shape but read from the enlarged data room detail below the plan
+msu_mbb,L2,220,right,693.8,
+msu_mbb,L2,221,right,214.6,
+msu_mbb,L2,222,right,232.5,
+msu_mbb,L2,223,right,692.8,
+msu_mbb,L2,224,right,123.8,
+msu_mbb,L2,225,right,166.6,shared with the note number 180
+msu_mbb,L2,226,right,182.6,
+msu_mbb,L2,227,right,653.5,
+msu_mbb,L2,228,right,157.8,
+msu_mbb,L2,229,wrong,216.3,one area with 231: the wall between them is not found
+msu_mbb,L2,230,right,103.6,
+msu_mbb,L2,231,wrong,216.3,one area with 229
+msu_mbb,L2,232,right,159.3,
+msu_mbb,L2,233,right,124.0,
+msu_mbb,L2,234,right,917.9,
+msu_mbb,L2,235,wrong,1038.5,one area with 236 and the corridor
+msu_mbb,L2,236,wrong,1038.5,one area with 235 and the corridor
+msu_mbb,L2,237,right,40.4,
+msu_mbb,L2,238,right,52.5,
+msu_mbb,L2,239,right,178.7,
+msu_mbb,L2,240,right,101.0,
+msu_mbb,L2,241,wrong,21.9,a sliver along the south wall; the office is larger
+msu_mbb,L2,300,not_a_room,,an airflow ((E)E 300)
+msu_mbb,L2,425,not_a_room,,an airflow ((E)E 425)
+msu_mbb,L3,302,missed,,a part plan at 1/8 inch: its walls are not found
+itd_d1_lab,L1,101,right,82.4,
+itd_d1_lab,L1,102,right,35.2,
+itd_d1_lab,L1,103,right,16.3,
+itd_d1_lab,L1,104,right,73.3,
+itd_d1_lab,L1,105,wrong,746.5,one area with 110 and 113
+itd_d1_lab,L1,109,wrong,885.4,one area with 112
+itd_d1_lab,L1,110,wrong,746.5,one area with 105 and 113
+itd_d1_lab,L1,112,wrong,885.4,one area with 109
+itd_d1_lab,L1,113,wrong,746.5,one area with 105 and 110
+itd_d1_lab,L1,114,right,156.0,
+itd_d1_lab,L1,115,missed,,
+itd_d1_lab,L1,116,right,35.8,
+itd_d1_lab,L1,117,right,219.1,
+itd_d1_lab,L1,118,right,180.3,
+itd_d1_lab,L1,119,wrong,39.0,a corner of the room only
+itd_d1_lab,L1,120,right,150.5,
+itd_d1_lab,L1,121,right,59.1,
+itd_d1_lab,L1,123,wrong,646.5,one area with 125
+itd_d1_lab,L1,124,right,230.6,
+itd_d1_lab,L1,125,wrong,646.5,one area with 123
+itd_d1_lab,L1,126,right,195.8,
+itd_d1_lab,L1,127,right,317.2,
+itd_d1_lab,L1,128,right,71.0,
+itd_d1_lab,L1,129,missed,,a covered outdoor area: open on its sides
+itd_d1_lab,L1,130,wrong,36.4,number drawn outside; the strip given is not the noise room
+itd_d1_lab,L1,131,right,559.9,
+itd_d1_lab,L1,135,right,157.7,

@@ -103,8 +103,13 @@ def read(path: Path, file_name: str, log) -> list[dict]:
         if any(f["id"] == f"floor:{floor_id}" for f in facts[:-1]):  # a second sheet of the same floor
             facts.pop()
         log(f"Page {page + 1} · {sheet}: {floor_name} — {plural(len(rooms), 'room')}, {plural(len(seen), 'equipment tag')}")
+        have = {f["id"] for f in facts if f["kind"] == "room"}
         for r in rooms:
-            facts.append(_room_fact(r, floor_id, src))
+            # a room printed again on a later sheet of the same floor (a demolition plan, then the new work, then the
+            # piping) keeps its first reading: the floor's walls and outlines are read on that first sheet
+            fact = _room_fact(r, floor_id, src)
+            if fact["id"] not in have:
+                facts.append(fact)
         per_floor.append((floor_id, rooms, seen, src))
     facts += _placements(per_floor)
     floors = [f for f in facts if f["kind"] == "floor"]

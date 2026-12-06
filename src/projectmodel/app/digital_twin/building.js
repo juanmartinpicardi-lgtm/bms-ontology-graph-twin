@@ -2,7 +2,7 @@
 // slab, core, rooms, furniture, equipment, ducts/pipes and facade. Every object is tagged with a layer so the
 // viewer can switch between Analysis (schematic, data-coloured) and Realistic (facade, furniture, daylight).
 import * as THREE from "three";
-import { W, DEP, FH, BH, CORE, SHAFT, FLOORS, equip, byId, rooms, pos, corridors, isZone, rng, REAL, heightOf, isBasement, GROUND_ID } from "./data.js";
+import { W, DEP, FH, BH, CORE, SHAFT, FLOORS, equip, byId, rooms, pos, corridors, isZone, rng, REAL, DRAWN, heightOf, isBasement, GROUND_ID } from "./data.js";
 import { boxGeo, buildEquipment, vavBox } from "./models.js";
 import { matsFor } from "./materials.js";
 
@@ -204,6 +204,68 @@ function realRooms(group, M, I, FI, fl, out, f, h) {
     group.add(mesh(boxGeo(w, h, d, 3), M.concrete, x, h / 2 - .4, z, "realistic"));
 }
 
+// ---------------------------------------------------------------- a drawn floor: the plan's own walls and rooms
+// The walls are the plan's wall lines, each stood up as it is drawn (length, place and angle copied, at the printed
+// scale); their height is not on a plan, so they are drawn WALL_H high (shown as assumed). Each room's floor is its
+// outline from the plan; a room the walls did not close is a small square at its number. Units stand where the plan
+// draws them. Nothing here is generated: no furniture, no core, no facade.
+export const WALL_H = 3.05;  // 10 ft: a storey's wall height when no section gives it, as in the setup's 3D
+// A polygon of plan metres as a horizontal shape (face up) or a prism, around (cx, cz): the mesh is placed there, so
+// labels and beacons find the room at its mesh's position.
+const shapeOf = (poly, cx, cz) => new THREE.Shape(poly.map(([x, z]) => new THREE.Vector2(x - cx, -(z - cz))));
+const flat = (poly, cx, cz, y) => { const g = new THREE.ShapeGeometry(shapeOf(poly, cx, cz)); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g; };
+const prism = (poly, cx, cz, y, hgt) => {
+  const g = new THREE.ExtrudeGeometry(shapeOf(poly, cx, cz), { depth: hgt, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g;
+};
+function drawnRooms(group, M, I, fl, out, f, h) {
+  const wallH = Math.min(WALL_H, h - .1);
+  for (const [x1, z1, x2, z2] of f.plan.walls) {
+    const dx = x2 - x1, dz = z2 - z1, L = Math.hypot(dx, dz);
+    if (L < .04) continue;
+    I.add("wall", UNIT, M.partition, px((x1 + x2) / 2), 0, pz((z1 + z2) / 2), L + .1, wallH, .12, Math.atan2(-dz, dx));
+  }
+  const seen = new Map();  // two numbers in one drawn area share its floor
+  for (const room of rooms.get(f.id)) {
+    const items = room.assets.map(id => byId.get(id)), zones = items.filter(isZone), prim = zones[0];
+    let zf = null, vol = null, vm = null, zm = null;
+    if (!room.ghost) {
+      const key = JSON.stringify(room.poly), was = seen.get(key);
+      if (was) ({ zf, vol, vm, zm } = was);
+      else {
+        zm = (room.use === "plant" ? M.epoxy : M.carpet).clone(); zm.userData.zone = !!prim; fl.extraMats.push(zm);
+        zf = mesh(flat(room.poly, room.cx, room.cz, .035), zm, px(room.cx), 0, pz(room.cz), "zone", false);
+        zf.userData = { ...zf.userData, floor: f.id, roomName: room.name, ...(prim ? { id: prim.id } : {}) };
+        group.add(zf); out.hits.push(zf);
+        if (prim) {
+          vm = M.volume.clone(); fl.extraMats.push(vm);
+          vol = mesh(prism(room.poly, room.cx, room.cz, .1, 2.6), vm, px(room.cx), 0, pz(room.cz), "analysis", false);
+          vol.userData = { ...vol.userData, id: prim.id }; vol.renderOrder = 2; group.add(vol); out.hits.push(vol);
+        } else out.plain.push({ floor: f.id, mat: zm, plant: room.use === "plant" });
+        seen.set(key, { zf, vol, vm, zm });
+      }
+    }
+    for (const e of items) {
+      const p = pos.get(e.id);
+      if (isZone(e)) { // terminal in the ceiling where the plan draws it
+        const v = vavBox(M, e.type === "VAV (dual duct)", e.type); v.position.set(px(p.x), Math.min(h, wallH + .5) - .62, pz(p.z));
+        v.traverse(o => { o.userData.layer = "systems"; if (o.isMesh) o.userData.id = e.id; if (o.material && !fl.mats.includes(o.material)) fl.extraMats.push(o.material); });
+        group.add(v); out.hits.push(v.children[0]);
+        let mine = zf, mm = zm;
+        if (!mine) { // a terminal with no drawn room: a small patch of floor under it is its zone
+          mm = M.carpet.clone(); mm.userData.zone = true; fl.extraMats.push(mm);
+          mine = mesh(flat([[p.x - .9, p.z - .9], [p.x + .9, p.z - .9], [p.x + .9, p.z + .9], [p.x - .9, p.z + .9]], p.x, p.z, .035), mm, px(p.x), 0, pz(p.z), "zone", false);
+          mine.userData = { ...mine.userData, floor: f.id, id: e.id }; group.add(mine); out.hits.push(mine);
+        }
+        out.zones.set(e.id, { floor: f.id, floorMat: mm, volMat: zf ? vm : null, floorMesh: mine, vol: zf ? vol : null, vav: v, room, shared: zf ? e !== prim : false });
+      } else if (p.mount === "floor") {
+        group.add(mesh(boxGeo(p.w + .4, .12, p.d + .4, 2), M.concrete, px(p.x), .06, pz(p.z), "realistic"));
+        addEquip(group, M, fl, out, f.id, e, px(p.x), .12, pz(p.z), p.s || 1);
+      } else if (p.mount === "wall") addEquip(group, M, fl, out, f.id, e, px(p.x), 2.2, pz(p.z), 1, { ry: p.face });
+      else addEquip(group, M, fl, out, f.id, e, px(p.x), 0, pz(p.z), p.s || 1, { hang: Math.min(h, wallH + .5) - .3, indoor: true });
+    }
+  }
+}
+
 // ---------------------------------------------------------------- the whole building
 export function buildBuilding(base) {
   const out = { floors: new Map(), zones: new Map(), equip: new Map(), hits: [], plain: [] };
@@ -216,7 +278,8 @@ export function buildBuilding(base) {
     slab.userData.floor = f.id; group.add(slab); out.hits.push(slab);
     if (f.kind !== "roof") group.add(mesh(boxGeo(W, .02, DEP, 4), f.kind === "plant" ? M.plantFloor : M.carpet, 0, .01, 0, "realistic"));
 
-    if (f.kind === "zones" && REAL) realRooms(group, M, I, FI, fl, out, f, h);
+    if (f.kind === "zones" && REAL && f.plan) drawnRooms(group, M, I, fl, out, f, h);
+    else if (f.kind === "zones" && REAL) realRooms(group, M, I, FI, fl, out, f, h);
     if (f.kind === "zones" && !REAL) {
       const list = rooms.get(f.id), maxX = Math.max(...list.map(r => r.x + r.w));
       for (const room of list) {
@@ -278,13 +341,14 @@ export function buildBuilding(base) {
           group.add(mesh(boxGeo(w + .1, .08, d + .2, 2), M.mullion, x, 1.12, z, "realistic"));
         }
         const cw = CORE.x1 - CORE.x0;
-        group.add(mesh(boxGeo(cw, 3.4, CORE.z1 - CORE.z0, 2), M.spandrel, px(CORE.x0 + cw / 2), 1.7, pz((CORE.z0 + CORE.z1) / 2), "realistic"));
-        group.add(mesh(boxGeo(cw + .2, .15, CORE.z1 - CORE.z0 + .2, 2), M.mullion, px(CORE.x0 + cw / 2), 3.45, pz((CORE.z0 + CORE.z1) / 2), "realistic"));
+        if (!DRAWN) group.add(mesh(boxGeo(cw, 3.4, CORE.z1 - CORE.z0, 2), M.spandrel, px(CORE.x0 + cw / 2), 1.7, pz((CORE.z0 + CORE.z1) / 2), "realistic"));
+        if (!DRAWN) group.add(mesh(boxGeo(cw + .2, .15, CORE.z1 - CORE.z0 + .2, 2), M.mullion, px(CORE.x0 + cw / 2), 3.45, pz((CORE.z0 + CORE.z1) / 2), "realistic"));
         for (let i = 0; i < 5; i++) group.add(mesh(new THREE.CylinderGeometry(.04, .04, 1.4, 6), M.steel, -W / 2 + 6 + i * 14, .7, DEP / 2 - 1.5, "realistic"));
       }
     }
-    if (f.kind !== "roof") { core(group, M, h, f.id); risers(group, M, h, f.kind === "zones"); }
-    if (f.kind === "zones" && !(REAL && isBasement(f.id))) facade(group, M, I, h, f.id === GROUND_ID);
+    // a drawn building has no generated core, risers or curtain wall: its walls are the plans'
+    if (f.kind !== "roof" && !DRAWN) { core(group, M, h, f.id); risers(group, M, h, f.kind === "zones"); }
+    if (f.kind === "zones" && !DRAWN && !(REAL && isBasement(f.id))) facade(group, M, I, h, f.id === GROUND_ID);
 
     const built = { ...I.build(), ...FI.build() };
     for (const [k, im] of Object.entries(built)) {
