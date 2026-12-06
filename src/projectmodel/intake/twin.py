@@ -99,7 +99,7 @@ def payload(b: dict, plans: dict[str, dict], selected: str | None, needs_you: di
             ask = [i for i in e["facts"] if i in needs_you]
             # a tag no rule knows has family None: it is drawn, coloured and listed as "other"
             units.append({"tag": e["tag"], "fam": e["family"] or "other", "cls": e["class"], "xy": norm(xy),
-                          "up": bool(e["terminal"]),  # a terminal unit hangs above the ceiling, not on the floor
+                          "up": bool(e.get("terminal")),  # a terminal unit hangs above the ceiling, not on the floor
                           "s": "ask" if ask else e["status"] if e["room_status"] in (None, "confirmed") else "proposed",
                           "room": e["room"], "rs": e.get("room_source"), "rel": e["rel"], "pts": e["points"],
                           "ctrl": (e["controller"] or {}).get("device"), "seq": e["sequence"], "bms": e["bms"],
