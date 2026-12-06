@@ -1,6 +1,6 @@
 // One building in the guided setup: where it is, then one step per kind of document, then review and finish.
 // Each document step: add the files (or the example's), read them (the reader's log streams), answer what it asks.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, ArrowRight, Boxes, Building2, Check, CheckCheck, CircleCheck, CircleDot, Download, ExternalLink, Eye, FileText, FileUp, FolderOpen, ListChecks, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Play, RotateCcw, Search, Settings, Target, Trash2, Undo2, X } from "lucide-react";
@@ -8,6 +8,7 @@ import { ApiError, enc, get, send, stream, upload } from "../../api/client";
 import type { Building, Fact, SetupStep } from "../../api/types";
 import { prefs, useApp, usePublishScreen } from "../../state";
 import { SubTabs } from "../../shell/PageLayout";
+import { BuildingSwitcher } from "../../shell/BuildingSwitcher";
 import { KIND_NAME } from "./kinds";
 import { Confidence, ErrorNote, Loading, Method, Popover, Spinner, StatusBadge, ViewerFrame, fmtBytes, fmtWhen, inSentence } from "../../ui";
 import { StageList, useStages } from "./Stages";
@@ -87,8 +88,8 @@ export function SetupBuilding() {
     onError: (e) => toast((e as Error).message),
   });
 
-  if (error) return <Page><ErrorNote error={error} /></Page>;
-  if (isLoading || !b) return <Loading what="Opening the building" />;
+  if (error) return <><SetupBar name={slug} slug={slug} /><Page><ErrorNote error={error} /></Page></>;
+  if (isLoading || !b) return <><SetupBar name={slug} slug={slug} /><Loading what="Opening the building" /></>;
   const flow: { id: string; n: number; state: "done" | "open" | "todo"; open: number }[] = [
     { id: "locate", n: 0, state: b.location ? "done" : "todo", open: 0 },
     ...b.steps.map((s) => ({ id: s.id, n: s.n, state: (!s.done ? "todo" : s.questions ? "open" : "done") as "done" | "open" | "todo", open: s.done ? s.questions : 0 })),
@@ -106,6 +107,9 @@ export function SetupBuilding() {
     ...b.steps.filter((s) => s.stale.length).map((s) => [s.id, "gap", `${s.title}: read it again (${s.stale.join(", ")} changed)`] as [string, string, string]),
   ];
   const doc = b.steps.find((s) => s.id === current);
+  // one line about the building, the head of its switcher (as a project's kind, place and size)
+  const meta = ["In the guided setup", b.example ? "example project" : null, `${read} of ${b.steps.length} documents read`,
+    b.published ? `published as revision ${b.published.revision}` : null].filter(Boolean).join(" · ");
   const onEvent = (ev: { name?: string; id?: string; view?: string; status?: string; value?: unknown; doc?: boolean }) => {
     if (!ev?.id) return;
     if (ev.name === "view") setSel(ev.id, { view: (ev.view === "graph" ? "graph" : ev.view === "seq" || ev.view === "sequences" ? "seq" : "twin") });
@@ -148,7 +152,8 @@ export function SetupBuilding() {
   );
 
   return (
-    <Page full className="setup-page" subtabs={<SubTabs label="Setup steps" aside={<><div className="setup-prog" title={`${read} of ${b.steps.length} documents read · ${b.review.open_questions} questions open`}><div className="bar"><i style={{ width: `${share}%` }} /></div>{share}% built</div>
+    <>
+    <SetupBar name={b.name} slug={slug} meta={meta} aside={<><div className="setup-prog" title={`${read} of ${b.steps.length} documents read · ${b.review.open_questions} questions open`}><div className="bar"><i style={{ width: `${share}%` }} /></div>{share}% built</div>
         <Popover align="right" width={380} trigger={(_, toggle) => <button className="btn sm" onClick={toggle} title="What is missing"><ListChecks size={14} /> Missing · {gaps.length}</button>}>
           {(close) => (
             <div style={{ padding: 6 }}>
@@ -180,7 +185,8 @@ export function SetupBuilding() {
               {f.n} {SHORT[f.id]}{f.open ? <span className="count" aria-label={`${f.open} open questions`}>{f.open}</span> : null}
             </button>
           ))}
-        </SubTabs>}>
+    </SetupBar>
+    <Page full className="setup-page">
       <div className={`setup-split ${mode}`}>
         {mode !== "full" && left}
         {mode === "hidden" ? (
@@ -191,6 +197,24 @@ export function SetupBuilding() {
         )}
       </div>
     </Page>
+    </>
+  );
+}
+
+/** The building's own header row (backlog item 26), the one an opened project has (ProjectLayout): its name, which
+ * opens the other buildings and the Projects area, then the setup's steps where a project has its page groups, then how
+ * far the build got, what is missing and the building's settings where a project has "Graph trusted" and "Build".
+ * Only Add a building's start screen, before a building has a name, keeps the Projects header (Shell.tsx). */
+function SetupBar({ name, slug, meta, aside, children }: { name: string; slug: string; meta?: string; aside?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="proj-shell setup-shell">
+      <div className="proj-bar">
+        <BuildingSwitcher name={name} meta={meta ?? "In the guided setup"} here={{ setup: slug }} />
+        {children && <SubTabs className="proj-tabs" label={`${name}: setup steps`}>{children}</SubTabs>}
+        <span className="grow" />
+        {aside}
+      </div>
+    </div>
   );
 }
 
