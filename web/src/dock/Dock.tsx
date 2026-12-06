@@ -9,11 +9,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowUp, Check, ChevronRight, FileSpreadsheet, FileText, History, Image as ImageIcon, Mic, Paperclip, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
 import { get, send, stream, upload } from "../api/client";
 import type { ChatFile, CommandChoice, CommandRun, Project, ProposalCard, Turn } from "../api/types";
-import { prefs, useApp } from "../state";
+import { prefs, useApp, type Screen } from "../state";
 import { Popover, Spinner, fmtWhen } from "../ui";
 import { isNo, isYes, openCite, runAction, undoLast, type ActionReceipt, type Ctx } from "./actions";
 import { DocOverlay, HeldCard, ProposalView, ReceiptLine } from "./Cards";
-import { decidePending, onPending, pendingNow, scan as scanControls, snapshot, type Pending } from "./screen";
+import { decidePending, onPending, pageReads, pendingNow, scan as scanControls, snapshot, type Pending } from "./screen";
 import { LiveSession, type LiveMode, type LiveState } from "./live";
 import { AiAvatar, VoiceBars } from "../shell/AiMark";
 import { parseSlash, useSlashCommands, type SlashCommand } from "./commands";
@@ -136,6 +136,15 @@ export function Dock({ project }: { project: string | null }) {
   // The building the agent reads follows the screen: inside a building's guided setup it is that setup, and never
   // the project that was open before (the fallback used to answer about the last opened project from there).
   const scopeProject = () => (screenRef.current.building ? null : screenRef.current.project ?? project);
+  // What a question is sent with. A page that did not publish itself (or not yet) leaves the last page's screen
+  // behind: then only the address and the page's own words are sent, never another page's title. Outside a project
+  // the last opened one still gives the agent its tools, marked as not on screen, so "what is this" is about the page.
+  const screenNow = () => {
+    const sc = screenRef.current;
+    const here = !sc.path || sc.path === location.pathname;
+    const base: Screen = here ? sc : { page: "", title: document.querySelector("#main h1")?.textContent?.trim() || location.pathname };
+    return { ...base, project: scopeProject(), project_on_screen: here && !!sc.project, reads: pageReads() };
+  };
   const ctx = useRef<() => Ctx>(() => ({}) as Ctx);
   ctx.current = () => ({
     navigate: (to) => nav(to), path: () => location.pathname + location.search,
@@ -216,11 +225,13 @@ export function Dock({ project }: { project: string | null }) {
 
   const chips = useMemo(() => {
     const out: { kind: string; label: string }[] = [];
+    // a page that did not publish itself: never show the last page's chips as what the agent is told
+    if (screen.path && screen.path !== loc.pathname) return [{ kind: "page", label: "This page" }];
     if (screen.project) out.push({ kind: "project", label: nameOf(screen.project) });
     if (screen.title) out.push({ kind: "page", label: screen.title });
     for (const r of [screen.setup_step, screen.document, screen.floor, screen.focus, ...(screen.selection ?? [])]) if (r) out.push({ kind: r.kind, label: r.label });
     return out;
-  }, [screen, nameOf]);
+  }, [screen, nameOf, loc.pathname]);
 
   // a turn of the log, found by a marker we keep on it (the log grows while actions and voice run)
   const patchTurn = useCallback((mark: object, f: (t: Turn) => Turn) => setLog((l) => l.map((t) => (t as any)._m === mark ? f(t) : t)), []);
@@ -309,7 +320,7 @@ export function Dock({ project }: { project: string | null }) {
     const patch = (f: (t: Turn) => Turn) => patchTurn(mark, f);
     abort.current = new AbortController();
     try {
-      const common = { chat_id: chatRef.current, model: opts.model ?? model, route, via: opts.via ?? "text", screen: { ...screenRef.current, project: scopeProject() } };
+      const common = { chat_id: chatRef.current, model: opts.model ?? model, route, via: opts.via ?? "text", screen: screenNow() };
       const res = await stream<{ chat_id: string; turn: Turn }>(slash ? "/api/agent/command" : "/api/agent/ask",
         slash ? { command: slash.name, args: slash.args, ...common } : { question: q, files: files.map((f) => f.id), ...common }, (ev, d) => {
         if (ev === "ui") {
@@ -378,7 +389,7 @@ export function Dock({ project }: { project: string | null }) {
     if (liveRef.current && liveRef.current.mode === mode) return liveRef.current;
     await liveRef.current?.stop();
     const proj = scopeProject();
-    const s = new LiveSession(mode, proj, () => ({ ...screenRef.current, project: proj, now: snapshot(screenRef.current, 30) }), {
+    const s = new LiveSession(mode, proj, () => { const { reads: _, ...sc } = screenNow(); return { ...sc, project: proj, now: snapshot(sc, 30) }; }, {
       state: (st, why) => setVoice((v) => (liveRef.current === s ? { mode, state: st, why } : v)),
       heard: (t) => { const m = voiceTurn(); patchTurn(m.user, (x) => ({ ...x, text: t })); },
       said: (t) => { const m = voiceTurn(); patchTurn(m.agent, (x) => ({ ...x, text: t })); },

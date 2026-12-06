@@ -103,7 +103,55 @@ PAGES = [
     ("Shared knowledge", "Memory", "What the app learned from people's work and tribal knowledge, for every project "
                                    "(React app): Rules, Remembered, Skills, Pending (\"save as a rule?\"), Activity, and "
                                    "your own journal. Each entry can be edited, paused or forgotten."),
+    ("Project", "Review", "What waits for a person, in a table: conflicts between sources first, then the least sure. "
+                          "Select rows, then Accept, Reject or Fix the class; every decision is saved as a human one."),
+    ("Project", "Cost", "What the models cost for this building: per step, job and model, per 1,000 points, every "
+                        "call with what it was asked and answered, and against the other buildings."),
+    ("App", "Documentation", "How to use Graph Builder, as text: setup, review, the project views, deliverables, the "
+                             "agent, slash commands, shortcuts, glossary. Each section has its own address."),
+    ("App", "Come build with us", "For testers who already have access (top bar › Build with us): the product is "
+                                  "still early, and this page asks how they would like to help: test it on a real "
+                                  "job, share naming rules or templates, give an interview, help build it. A couple "
+                                  "of lines go to the product team with their name; no email is sent, and the team's "
+                                  "answer shows on this page. The admin also sees Who offered. The graph turning on "
+                                  "the left is a decoration: the Alpha example, not the open project."),
+    ("App", "Feedback", "Feedback to the product team: Give feedback (written, or by talking to the feedback "
+                        "interviewer), My feedback (what you sent and where each point stands) and, for the admin, "
+                        "the Inbox. Feedback mode in the top bar lets you point at anything on screen and say what is "
+                        "wrong; the note lands here."),
+    ("App", "Settings", "Your own settings: theme, whether your work is recorded in your journal, and the agent's "
+                        "model picker. A building's contractor format is set on that building, not here."),
+    ("App", "Admin", "The admin only: who can sign in, people asking for access, who offered to help, and the access "
+                     "log."),
+    ("App", "Not found", "The address leads nowhere: the page says so and offers the way back."),
 ]
+
+# The `page` id each React page publishes for the agent (web/src: usePublishScreen) -> its (area, page) in PAGES.
+# tests/test_foundations.py fails when a page publishes an id that is not here, so a new page is never undescribed.
+SCREENS = {
+    "idea": ("Overview", "The idea"), "why": ("Overview", "Why it matters"), "how": ("Overview", "How it works"),
+    "ontology": ("Overview", "Ontology"), "accuracy": ("Overview", "Accuracy"), "tour": ("Overview", "Agent tour"),
+    "projects": ("Projects", "All projects"), "Add_building": ("Projects", "Add a building"),
+    "digital-twin": ("Project", "Digital twin"), "location": ("Project", "Location"), "tree": ("Project", "Tree"),
+    "Graph_3D": ("Project", "Graph 3D"), "Equipment_3D": ("Project", "Equipment"),
+    "points": ("Project", "Point schedule"), "Plant_view": ("Project", "Plant view"),
+    "graphics": ("Project", "Graphics"), "sequences": ("Project", "Sequences"), "data": ("Project", "Data tables"),
+    "documents": ("Project", "Documents"), "changes": ("Project", "Changes"), "outputs": ("Project", "Deliverables"),
+    "niagara": ("Project", "Niagara"), "notes": ("Project", "Notes"), "project-tribal": ("Project", "Tribal knowledge"),
+    "project-memory": ("Project", "Memory"), "review": ("Project", "Review"), "cost": ("Project", "Cost"),
+    "km": ("Shared knowledge", "Knowledge model"), "tribal": ("Shared knowledge", "Tribal knowledge"),
+    "equipment-library": ("Shared knowledge", "Equipment library"), "memory": ("Shared knowledge", "Memory"),
+    "docs": ("App", "Documentation"), "join": ("App", "Come build with us"), "feedback": ("App", "Feedback"),
+    "settings": ("App", "Settings"), "admin": ("App", "Admin"), "not-found": ("App", "Not found"),
+}
+_ABOUT = {(a, p): t for a, p, t in PAGES}
+
+
+def page_about(page: str) -> str | None:
+    """What the page on screen is for, by the id it publishes ("join" -> "App › Come build with us: …"); None for an
+    id nobody described (the packet then carries only the page's own text)."""
+    key = SCREENS.get(page or "")
+    return f"{key[0]} › {key[1]}: {_ABOUT[key]}" if key else None
 
 VOCABULARY = [
     ("Graph", "Nodes and edges. No meaning on its own."),

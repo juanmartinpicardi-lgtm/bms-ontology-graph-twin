@@ -28,7 +28,8 @@ The events, as Agent.run emits them (the AG-UI pattern of spec-agent §7):
     done        {turn}                         the finished turn, as stored in the conversation
 
 `screen` is what the person is looking at: {page, title, project, building, focus: {kind, id, label},
-selection: [...], floor, scenario, setup_step, document, view}. The agent gets a small context packet built from it by
+selection: [...], floor, scenario, setup_step, document, view, reads, project_on_screen}. `reads` is the page's own
+words; `project_on_screen` is false on a page outside any project (the dock then sends the last opened one). The agent gets a small context packet built from it by
 rules (agent/context.py). Every model call is logged with its cost (ai/calls.py).
 
 Scope follows the screen. `screen.building` is the slug of a building in the guided setup: the agent then reads that
@@ -303,6 +304,8 @@ class Screen(BaseModel):
     document: RefIn | None = None
     setup_step: RefIn | None = None
     view: dict = Field(default_factory=dict)
+    reads: str = Field("", max_length=8000)  # the page's own words (dock/screen.ts pageReads), cut to READS_MAX
+    project_on_screen: bool = True           # False: a page outside any project sent the last opened one
 
 
 class Ask(BaseModel):
@@ -323,7 +326,8 @@ def screen_state(sc: Screen, projects: list[str]) -> ScreenState:
                        floor=sc.floor.ref() if sc.floor else None,
                        scenario=sc.scenario.ref() if sc.scenario else None,
                        document=sc.document.ref() if sc.document else None,
-                       setup_step=sc.setup_step.ref() if sc.setup_step else None, view=sc.view)
+                       setup_step=sc.setup_step.ref() if sc.setup_step else None, view=sc.view,
+                       reads=sc.reads, project_on_screen=sc.project_on_screen)
 
 
 def make_agent(s: Store, tools, project: str | None, user: User, r, setup=None) -> Agent:
@@ -381,6 +385,8 @@ class Turn:
             self.packet.pop("looking_at", None)
         elif self.project:
             self.packet["scope"] = {"kind": "project", "building": project_label(self.project)}
+            if not self.state.project_on_screen:  # the tools read it, but the person is not looking at it
+                self.packet["scope"]["on_screen"] = False
         self.chat_id = chat_id or uuid.uuid4().hex[:12]
         prior = self.s.chat(self.chat_id) or {"log": [], "api": []}
         self.log, self.api = prior["log"], prior["api"]
@@ -410,6 +416,7 @@ class Turn:
             return self.packet
         picked = [r.id for r in (self.state.focus, *self.state.selection) if r is not None]
         on_screen = {k: v for k, v in (("page", self.packet.get("page")),
+                                       ("page_reads", self.packet.get("page_reads")),
                                        ("step", self.state.setup_step.label if self.state.setup_step else None),
                                        ("document", self.state.document.label if self.state.document else None),
                                        ("floor", self.state.floor.label if self.state.floor else None),

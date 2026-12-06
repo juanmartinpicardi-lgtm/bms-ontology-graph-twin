@@ -6,7 +6,7 @@ import { NavLink, useSearchParams } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Inbox as InboxIcon, Paperclip, Trash2 } from "lucide-react";
 import { get, send } from "../../api/client";
-import { useApp } from "../../state";
+import { useApp, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading, fmtWhen } from "../../ui";
 import { Page, SubTabs } from "../../shell/PageLayout";
 import { VoiceBars } from "../../shell/AiMark";
@@ -223,6 +223,7 @@ export function FeedbackPage() {
   const admin = !!mine.data?.admin;
   const want = sp.get("tab") as Tab | null;
   const tab: Tab = want === "mine" || want === "new" || (want === "inbox" && admin) ? want : "new";
+  usePublishScreen({ page: "feedback", title: "Feedback", view: { tab } });
   const sel = sp.get("sel");
   const setSel = (id: string | null) => setSp((p) => { const n = new URLSearchParams(p); if (id) n.set("sel", id); else n.delete("sel"); return n; }, { replace: true });
   const tabs: [Tab, string, number | null][] = [["new", "Give feedback", null], ["mine", "My feedback", mine.data?.mine.length ?? null]];

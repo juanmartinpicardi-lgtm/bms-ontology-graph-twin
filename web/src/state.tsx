@@ -1,6 +1,7 @@
 // App-wide state that is not server data: the theme, what the person is looking at (the agent dock's context), the
 // dock itself, and toasts. Server data lives in TanStack Query (api hooks in each page).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLocation } from "react-router";
 
 export type ThemePref = "system" | "light" | "dark";
 export type Ref = { kind: string; id: string; label: string };
@@ -16,6 +17,8 @@ export type Screen = {
   setup_step?: Ref | null;
   document?: Ref | null;
   view?: Record<string, unknown>;
+  /** The address the page published from (set by usePublishScreen): the dock checks it is still the one on screen. */
+  path?: string;
 };
 
 const store = {
@@ -124,9 +127,10 @@ export function useApp() {
 /** A page says what it shows, for the agent's context: on mount and whenever the values change. */
 export function usePublishScreen(s: Screen) {
   const { setScreen } = useApp();
-  const key = JSON.stringify(s);
+  const { pathname } = useLocation();
+  const key = JSON.stringify(s) + pathname;
   useEffect(() => {
-    setScreen(s);
+    setScreen({ ...s, path: pathname });
     document.title = s.title ? `${s.title} · Graph Builder` : "Graph Builder";
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
