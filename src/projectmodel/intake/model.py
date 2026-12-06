@@ -113,6 +113,20 @@ def building(it: Intake) -> dict:
                           "outline": _outline(r, floors),
                           "units": [e["tag"] for e in equip.values() if e["room"] == num]})
     rels = live("relation")
+    fed = {r["data"]["dst"] for r in rels if r["data"]["rel"] == "feeds"}
+    for n in live("duct_network"):  # a duct network with its air handler known: that unit feeds every unit on it
+        d = n["data"]
+        if d.get("source") not in equip:
+            continue
+        for u in d["units"]:
+            if u in equip and u not in fed and u != d["source"]:
+                rels.append({"id": f"rel:{d['source']}:feeds:{u}", "kind": "relation",
+                             "label": f"{equip[d['source']]['tag']} feeds {equip[u]['tag']}",
+                             "data": {"src": d["source"], "rel": "feeds", "dst": u, "medium": d.get("medium", "air"),
+                                      "why": f"the ducts drawn on {d.get('sheet') or 'the plan'} connect them",
+                                      "from": n["id"]},
+                             "src": n["src"], "method": n["method"], "conf": n["conf"], "status": n["status"],
+                             "step": n["step"], "ask": None})
     return {"floors": [{"id": f["data"]["floor"], "name": f["data"]["name"], "crop": f["data"]["crop"],
                         "file": f["src"]["file"], "page": f["src"]["page"], "sheet": f["src"].get("sheet"),
                         "status": f["status"], "geo": f["data"].get("geo")} for f in floors],

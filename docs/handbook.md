@@ -171,8 +171,12 @@ The items are in rough order of value. None is started.
    - W6 plans: room outlines, scanned sheets, zones, and schedules with an unknown layout.
    - W6 plans on the four floor-plan-only examples (`research-floor-plans.md` §11). Fixed 5 Dec: room numbers
      like `1C18` are read (clinic: 227 of 263 rooms, was 1), and titles with the floor after the dash are read
-     (Troop F: basement, Level 1 and roof). Still open on the clinic: 36 rooms are missed, and a VAV is put in
-     the nearest room label, which is right for 49 of 115. Troop F's radio shop is a second building and is
+     (Troop F: basement, Level 1 and roof). Fixed 6 Dec (`intake/ducts.py`): a unit stands on its own
+     drawn symbol, not its tag (clinic VAVs in the right room: 81 of 115, was 49); the duct lines are read and
+     grouped into networks, with one question per network for the air handler that feeds it; in the 3D building
+     terminal units hang at the ceiling and the ducts run there. Still open: 36 clinic rooms are missed; on the
+     real dev sets (Troop D, MSU, ITD) no unit symbols or ducts are found, because their units are not drawn as
+     closed shapes and their PDFs keep no duct layer; supply and return cannot be told apart by lines. Troop F's radio shop is a second building and is
      skipped. The clinic's model-made key (`data/ground_truth/clinic/`) scores all of this.
    - W8: the rules find no sequence headings on the real dev sets.
    - W7: 2 wrong auto-binds when the BMS drops objects.
