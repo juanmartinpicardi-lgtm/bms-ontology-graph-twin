@@ -15,7 +15,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Model:
     key: str            # our short name, used in jobs and the UI
-    family: str         # claude | gemini
+    family: str         # claude | gemini | openai
     vertex_id: str      # the id Vertex AI expects
     label: str
     price_in: float     # USD per million input tokens
@@ -40,6 +40,13 @@ MODELS: dict[str, Model] = {m.key: m for m in [
     Model("opus", "claude", "claude-opus-5-5", "Claude Opus 5.5", 4.00, 20.00, 0.20),
     Model("hydrogen", "gemini", "gemini-4-hydrogen", "Gemini 4 Hydrogen", 1.50, 7.50),
     Model("argon", "gemini", "gemini-4-argon", "Gemini 4 Argon (price unconfirmed)", 2.50, 15.00),
+    # The third family (decided 2026-12-04), for reading scanned plans, where geometry has to be estimated from the
+    # picture (docs/research-floor-plans.md). On Vertex AI's Model Garden, so it is billed to GCP like the others. It
+    # is in private preview there: until the project is given access, a call answers "not enabled" and the job moves
+    # to its next model. The id and the Vertex price are not confirmed (OpenAI's own list price is used); it is in no
+    # job's list and in no picker yet.
+    Model("astra", "openai", "openai/gpt-6-astra", "GPT-6 Astra (Vertex preview; id and price unconfirmed)",
+          10.00, 50.00, 1.00),
 ]}
 RETIRED: dict[str, Model] = {m.key: m for m in [
     Model("fable", "claude", "claude-fable-5-2", "Claude Fable 5.2", 8.00, 40.00, 0.20),

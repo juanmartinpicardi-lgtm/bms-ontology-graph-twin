@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, ArrowRight, Boxes, Building2, Check, CheckCheck, CircleCheck, CircleDot, ExternalLink, Eye, FileText, FileUp, FolderOpen, ListChecks, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Play, RotateCcw, Search, Settings, Target, Trash2, Undo2, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, Boxes, Building2, Check, CheckCheck, CircleCheck, CircleDot, Download, ExternalLink, Eye, FileText, FileUp, FolderOpen, ListChecks, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Play, RotateCcw, Search, Settings, Target, Trash2, Undo2, X } from "lucide-react";
 import { ApiError, enc, get, send, stream, upload } from "../../api/client";
 import type { Building, Fact, SetupStep } from "../../api/types";
 import { prefs, useApp, usePublishScreen } from "../../state";
@@ -60,9 +60,18 @@ export function SetupBuilding() {
   const current = step ?? (b ? (!b.location ? "locate" : b.steps.find((s) => !s.done)?.id ?? "review") : "locate");
   useEffect(() => setView(null), [current]); // a new step: the side shows what that step builds (F11)
   const stepTitle = current === "locate" ? "Where it is" : current === "knowledge" ? "What people know" : current === "review" ? "Review and finish" : b?.steps.find((s) => s.id === current)?.title ?? current;
-  usePublishScreen({ page: "Add_building", title: b ? `Add a building · ${b.name}` : "Add a building", setup_step: { kind: "setup_step", id: current, label: stepTitle } });
   const { data: all } = useQuery({ queryKey: ["facts", slug, "all", b?.updated], enabled: !!b, queryFn: () => get<{ facts: Fact[] }>(`${base}/facts`) });
   const selFact = useMemo(() => all?.facts.find((f) => f.id === sel) ?? null, [all, sel]);
+  // What the agent is told: this building (so it reads this setup, not the project opened before), the step, the
+  // selected item ("this device") and the document it was read on, else the step's own document.
+  const stepFile = b?.steps.find((s) => s.id === current)?.files[0]?.name;
+  usePublishScreen({
+    page: "Add_building", title: b ? `Add a building · ${b.name}` : "Add a building", building: b ? slug : null,
+    setup_step: { kind: "setup_step", id: current, label: stepTitle },
+    selection: selFact ? [{ kind: selFact.kind, id: selFact.id, label: (selFact.data?.tag as string | undefined) ?? (selFact.data?.unit as string | undefined) ?? selFact.label }] : [],
+    document: selFact?.src?.file ? { kind: "document", id: selFact.src.file, label: where(selFact) || selFact.src.file } : stepFile ? { kind: "document", id: stepFile, label: stepFile } : null,
+    view: { built_so_far: view ?? "follows the step" },
+  });
 
   const reset = useMutation({
     mutationFn: () => send<Building>("POST", `${base}/reset`),
@@ -217,6 +226,8 @@ function Built({ b, slug, base, step, view, setView, sel, selFact, facts, setSel
           {tabs.map(([k, label, n]) => <button key={k} className={v === k ? "on" : ""} onClick={() => setView(k)}>{label}{n ? <span className="count">{n}</span> : null}</button>)}
         </nav>
         <span className="grow" />
+        {v === "twin" && (twinData as { floors?: { walls?: unknown }[] } | undefined)?.floors?.some((f) => f.walls)
+          && <a className="btn ghost icon sm" href={`${base}/building.ifc`} download title="Download the floors, rooms and wall lines as an IFC file, for a BIM tool" aria-label="Download as IFC"><Download size={15} /></a>}
         {mode === "full"
           ? <button className="btn ghost sm" onClick={() => setMode("side")} title="Back beside the step"><Minimize2 size={14} /> Exit full screen</button>
           : <>

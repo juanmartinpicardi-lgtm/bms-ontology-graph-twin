@@ -1,11 +1,11 @@
 {
- "date": "2026-11-30",
+ "date": "2026-12-04",
  "floor_pct": 85.0,
  "auto_target_pct": 98.0,
  "summary": {
-  "jobs": 23,
-  "meet_floor": 23,
-  "auto_meets_target": 23,
+  "jobs": 24,
+  "meet_floor": 24,
+  "auto_meets_target": 24,
   "below": []
  },
  "blockers": [],
@@ -427,6 +427,72 @@
      "opus": 87.7,
      "argon": 89.1,
      "hydrogen": 82.6
+    }
+   }
+  },
+  {
+   "job": "plan_rooms",
+   "title": "Room outlines check (floor plans)",
+   "metric": "room numbers drawn outside their room matched to the right room, or rightly left unmatched; 21 numbers, a draft key drawn up by eye, not yet checked by a person",
+   "sets": [
+    "itd_d1_lab",
+    "msu_mbb",
+    "troop_d"
+   ],
+   "best": "all dev sets \u00b7 opus",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": 28.6,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "capped below auto-accept: a person confirms every answer",
+    "top_band": {
+     "n": 17,
+     "right_pct": 100.0
+    }
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "argon": 85.7,
+    "hydrogen": 90.5,
+    "opus": 100.0
+   },
+   "geometry": {
+    "floors": 6,
+    "room_numbers": 148,
+    "by_rules": {
+     "closed": 83,
+     "open": 15,
+     "leader": 7,
+     "shared": 26,
+     "bridged": 17
+    },
+    "closed_outline_on_drawn_lines_pct": 92.8
+   },
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "hydrogen",
+    "gemini_pct": 90.5,
+    "switch": true,
+    "default_today": "opus",
+    "keep": "opus",
+    "says": "Switch to opus: 100.0 vs 90.5 for hydrogen (+9.5 points).",
+    "rows": {
+     "opus": 100.0,
+     "argon": 85.7,
+     "hydrogen": 90.5
     }
    }
   },
@@ -1878,6 +1944,7 @@
   "note": "Troop D's setup: point classes, sequences, and one building's floor plans. A vote costs both of its models; for the floor plans (no vote) it counts the dearer member."
  },
  "switch_to_opus": [
+  "plan_rooms",
   "library_seek"
  ],
  "baseline": "2026-11-28"

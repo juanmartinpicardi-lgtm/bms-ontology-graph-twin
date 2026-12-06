@@ -6,6 +6,7 @@ timeout and the agent dock can show text as it arrives (`on_text`).
 
   VertexClaude   Claude on Vertex AI through the Anthropic SDK's Vertex client
   VertexGemini   Gemini on Vertex AI through google-genai (vertexai=True)
+  VertexOpenAI   OpenAI models on Vertex AI's Model Garden, through its OpenAI-compatible Chat Completions endpoint
   NoModel        no call at all: raises ModelUnavailable with the reason (no project, PM_AI=off, ...)
   Scripted       canned answers, for tests
 
@@ -399,6 +400,123 @@ def _add_part(blocks: list[dict], p: Any, on_text: OnText) -> None:
         blocks[-1]["_gemini_sig"] = sig
     if p.text and on_text:
         on_text(p.text)
+
+
+# OpenAI on Vertex ------------------------------------------------------------------------------------------------
+
+def _openai_messages(system: str, messages: list[dict]) -> list[dict]:
+    """Anthropic-shape turns -> Chat Completions messages. A tool_result block becomes its own `tool` message."""
+    out: list[dict] = [{"role": "system", "content": system}] if system else []
+    for m in messages:
+        content = m["content"]
+        if isinstance(content, str):
+            out.append({"role": m["role"], "content": content})
+            continue
+        parts, calls, results = [], [], []
+        for b in content:
+            kind = b.get("type")
+            if kind == "text":
+                if b["text"]:
+                    parts.append({"type": "text", "text": b["text"]})
+            elif kind == "image" and b.get("source", {}).get("type") == "base64":
+                src = b["source"]
+                parts.append({"type": "image_url",
+                              "image_url": {"url": f"data:{src['media_type']};base64,{src['data']}"}})
+            elif kind == "tool_use":
+                calls.append({"id": b["id"], "type": "function",
+                              "function": {"name": b["name"], "arguments": json.dumps(b.get("input") or {})}})
+            elif kind == "tool_result":
+                text = _tool_output(b.get("content"))
+                results.append({"role": "tool", "tool_call_id": b.get("tool_use_id", ""),
+                                "content": text if isinstance(text, str) else json.dumps(text)})
+            elif kind in ("thinking", "redacted_thinking"):
+                continue  # another family's reasoning
+            else:
+                raise ModelError(f"OpenAI provider cannot send a {kind!r} block")
+        if m["role"] == "assistant":
+            msg: dict = {"role": "assistant", "content": "".join(p["text"] for p in parts if p["type"] == "text")}
+            if calls:
+                msg["tool_calls"] = calls
+            out.append(msg)
+        else:
+            out.extend(results)
+            if parts:
+                out.append({"role": "user", "content": parts})
+    return out
+
+
+class VertexOpenAI:
+    """OpenAI models sold through Vertex AI's Model Garden, called on Vertex's OpenAI-compatible Chat Completions
+    endpoint with the project's Google credentials: no OpenAI key, billed to GCP. The request shape is the documented
+    one for that endpoint; it has not been run against GPT-6 Astra, which our project cannot call yet (private
+    preview, 2026-12-04). One request, not a stream: `on_text` gets the whole answer at the end."""
+
+    name = "vertex-openai"
+
+    def __init__(self, config: AIConfig, session: Any = None):
+        self.config = config
+        self.session = session
+
+    def _url(self) -> str:
+        region = self.config.region_for("openai")
+        host = "aiplatform.googleapis.com" if region == "global" else f"{region}-aiplatform.googleapis.com"
+        return (f"https://{host}/v1/projects/{self.config.project}/locations/{region}/endpoints/openapi/"
+                "chat/completions")
+
+    def _session(self) -> Any:
+        if self.session is None:
+            import google.auth
+            from google.auth.transport.requests import AuthorizedSession
+
+            creds = self.config.credentials or google.auth.default(
+                scopes=["https://www.googleapis.com/auth/cloud-platform"])[0]
+            self.session = AuthorizedSession(creds)
+        return self.session
+
+    def complete(self, model: Model, req: ModelRequest, on_text: OnText = None) -> ModelResponse:
+        body: dict = {"model": model.id, "messages": _openai_messages(req.system, req.messages),
+                      "max_completion_tokens": req.max_tokens}
+        if req.json_schema:
+            body["response_format"] = {"type": "json_schema",
+                                       "json_schema": {"name": "answer", "schema": req.json_schema}}
+        if req.tools:
+            body["tools"] = [{"type": "function", "function": {
+                "name": t["name"], "description": t.get("description", ""),
+                "parameters": t.get("input_schema") or {"type": "object"}}} for t in req.tools]
+        try:
+            r = self._session().post(self._url(), json=body, timeout=max(request_timeout_s(), 600.0))
+        except Exception as e:
+            if _stalled(e):
+                raise ModelTimeout(f"{model.label}: no answer in time: {type(e).__name__}: {e}") from e
+            if type(e).__module__.startswith("google.auth"):
+                raise ModelUnavailable(f"Google credentials: {e}. Run `gcloud auth application-default login`.") from e
+            raise
+        if r.status_code != 200:
+            raise _status_error(model, r.status_code, r.text[:500])
+        data = r.json()
+        choice = (data.get("choices") or [{}])[0]
+        msg = choice.get("message") or {}
+        text = msg.get("content") or ""
+        blocks: list[dict] = [{"type": "text", "text": text}] if text or not msg.get("tool_calls") else []
+        calls = []
+        for c in msg.get("tool_calls") or []:
+            fn = c.get("function") or {}
+            try:
+                args = json.loads(fn.get("arguments") or "{}")
+            except json.JSONDecodeError as e:
+                raise ModelError(f"{model.label} sent a malformed function call") from e
+            blocks.append({"type": "tool_use", "id": c["id"], "name": fn.get("name", ""), "input": args})
+            calls.append(ToolCall(c["id"], fn.get("name", ""), args))
+        if on_text and text:
+            on_text(text)
+        finish = choice.get("finish_reason") or ""
+        stop = ("tool_use" if calls else "max_tokens" if finish == "length" else
+                "refusal" if finish == "content_filter" or msg.get("refusal") else "end_turn")
+        usage = data.get("usage") or {}
+        cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+        return ModelResponse(text=text, content=blocks, tool_calls=calls, stop_reason=stop,
+                             input_tokens=max(0, (usage.get("prompt_tokens") or 0) - cached),
+                             output_tokens=usage.get("completion_tokens") or 0, cache_read=cached, model=model.key)
 
 
 # No model and scripted -------------------------------------------------------------------------------------------

@@ -586,3 +586,61 @@ def test_vertex_gemini_request_shape_and_response():
     assert model == "gemini-4-hydrogen" and contents[0].role == "user" and len(contents[0].parts) == 2
     assert config.system_instruction == "sys" and config.response_mime_type == "application/json"
     assert resp.text == '{"a": 1}' and resp.input_tokens == 150 and resp.cache_read == 50 and resp.output_tokens == 40
+
+
+class _FakeResponse:
+    def __init__(self, status, data=None, text=""):
+        self.status_code, self._data, self.text = status, data, text
+
+    def json(self):
+        return self._data
+
+
+class _FakeSession:
+    def __init__(self, response):
+        self.response, self.calls = response, []
+
+    def post(self, url, json=None, timeout=None):
+        self.calls.append((url, json))
+        return self.response
+
+
+def test_vertex_openai_request_shape_and_response():
+    from projectmodel.ai.providers import VertexOpenAI
+    img = {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": "iVBORw=="}}
+    fake = _FakeSession(_FakeResponse(200, {
+        "choices": [{"message": {"content": '{"a": 1}'}, "finish_reason": "stop"}],
+        "usage": {"prompt_tokens": 200, "completion_tokens": 40, "prompt_tokens_details": {"cached_tokens": 50}}}))
+    resp = VertexOpenAI(READY, session=fake).complete(
+        get_model("astra"), ModelRequest("sys", [{"role": "user", "content": [img, {"type": "text", "text": "q"}]}],
+                                         json_schema={"type": "object"}))
+    url, body = fake.calls[0]
+    assert url.endswith("/endpoints/openapi/chat/completions") and f"/projects/{READY.project}/" in url
+    assert body["model"] == "openai/gpt-6-astra" and body["messages"][0] == {"role": "system", "content": "sys"}
+    assert body["messages"][1]["content"][0]["image_url"]["url"].startswith("data:image/png;base64,")
+    assert body["response_format"]["json_schema"]["schema"] == {"type": "object"}
+    assert resp.text == '{"a": 1}' and resp.input_tokens == 150 and resp.cache_read == 50 and resp.output_tokens == 40
+    assert resp.stop_reason == "end_turn" and get_model("astra").family == "openai"
+
+
+def test_vertex_openai_without_access_is_not_enabled():
+    from projectmodel.ai import ModelNotEnabled
+    from projectmodel.ai.providers import VertexOpenAI
+    fake = _FakeSession(_FakeResponse(404, text="Publisher model openai/gpt-6-astra was not found"))
+    with pytest.raises(ModelNotEnabled):
+        VertexOpenAI(READY, session=fake).complete(get_model("astra"), ModelRequest("s", [{"role": "user", "content": "q"}]))
+
+
+def test_vertex_openai_tool_round_trip():
+    from projectmodel.ai.providers import VertexOpenAI, _openai_messages
+    fake = _FakeSession(_FakeResponse(200, {"choices": [{"message": {"content": None, "tool_calls": [
+        {"id": "c1", "type": "function", "function": {"name": "find", "arguments": '{"q": "AHU-1"}'}}]},
+        "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 10, "completion_tokens": 5}}))
+    resp = VertexOpenAI(READY, session=fake).complete(
+        get_model("astra"), ModelRequest("s", [{"role": "user", "content": "q"}],
+                                         tools=[{"name": "find", "description": "d", "input_schema": {"type": "object"}}]))
+    assert resp.stop_reason == "tool_use" and resp.tool_calls[0].input == {"q": "AHU-1"}
+    back = _openai_messages("", [{"role": "assistant", "content": resp.content},
+                                 {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "c1",
+                                                               "content": "found"}]}])
+    assert back[0]["tool_calls"][0]["id"] == "c1" and back[1] == {"role": "tool", "tool_call_id": "c1", "content": "found"}

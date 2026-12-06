@@ -1,0 +1,66 @@
+{
+ "job": "plan_rooms",
+ "date": "2026-12-04",
+ "sets": [
+  "itd_d1_lab",
+  "msu_mbb",
+  "troop_d"
+ ],
+ "n": 21,
+ "rules_exact_pct": 28.6,
+ "key": "data/ground_truth/floor_rooms_draft.csv",
+ "rows": [
+  {
+   "model": "argon",
+   "label": "all dev sets \u00b7 argon",
+   "n": 21,
+   "answered": 18,
+   "exact_pct": 85.7,
+   "sure_n": 18,
+   "sure_pct": 100.0,
+   "cost_usd": 0.042,
+   "seconds": 73.1,
+   "wrong": []
+  },
+  {
+   "model": "hydrogen",
+   "label": "all dev sets \u00b7 hydrogen",
+   "n": 21,
+   "answered": 21,
+   "exact_pct": 90.5,
+   "sure_n": 21,
+   "sure_pct": 90.5,
+   "cost_usd": 0.0572,
+   "seconds": 45.2,
+   "wrong": [
+    "troop_d p1 130: want room got ('room', 'U7', 0.85)",
+    "troop_d p1 132: want open_area got ('room', 'U9', 0.85)"
+   ]
+  },
+  {
+   "model": "opus",
+   "label": "all dev sets \u00b7 opus",
+   "n": 21,
+   "answered": 21,
+   "exact_pct": 100.0,
+   "sure_n": 17,
+   "sure_pct": 100.0,
+   "cost_usd": 0.1841,
+   "seconds": 37.0,
+   "wrong": []
+  }
+ ],
+ "skipped": [],
+ "geometry": {
+  "floors": 6,
+  "room_numbers": 148,
+  "by_rules": {
+   "closed": 83,
+   "open": 15,
+   "leader": 7,
+   "shared": 26,
+   "bridged": 17
+  },
+  "closed_outline_on_drawn_lines_pct": 92.8
+ }
+}

@@ -105,7 +105,32 @@ Rules come before models. People decide what a model only proposes.
   - Feedback (4 Dec 2026, `web/src/feedback/`, `src/projectmodel/feedback.py`, `api/feedback.py`, table `feedback`): one Feedback button in the top bar with a green edge. **Feedback mode** puts a green wave frame around the screen (twice as deep since 4 Dec, with one swell as it comes on), plays a short rising chime, opens with a hello card ("Hey, welcome to feedback mode…"), starts the voice call by itself with the agent saying that welcome aloud after the chime (5 Dec; `hello` in `feedback/state.tsx`, the `[start]` cue in `FeedbackDock.tsx`, prompt `feedback_mode` v2; not after a reload, and with the microphone refused it falls back to typing) and turns the agent dock into a note-taker: the person uses the app and types or says what they see; each note keeps its screen (address, title, selection, what the page showed), Alt + click pins a note to a thing, a file dropped anywhere is attached. **Interview mode** is a full-screen conversation, by voice (Gemini Live) or typed, six topics, digging for the concrete case. Both end in a report the person edits before sending. `/feedback` holds the person's own feedback with where each point stands, and the admin's inbox (set New / Seen / Planned / Shipped / Won't do per point, reply in the app).
   - “Come build with us” for people who already have access (4 Dec 2026, `web/src/pages/Collaborate.tsx`, `api/collab.py`, table `collab`): `/join` once signed in, also in the account menu. The same screen as asking for access, with a note in place of the email: a couple of lines on how they would help and the ways they tick (a real job, naming rules or templates, an interview, helping build). One offer per person; they can change it or take it back, and they see the team's answer on the page. The admin sees every offer with where it stands (New / Seen / In touch / Not now) and answers in the app: Admin › Build with us, and the “Who offered” tab on the page itself (`web/src/pages/admin/Offers.tsx`). No email. Both screens share the story column and its background, a knowledge graph turning in 3D (`web/src/auth/JoinGraph.tsx`, a 2D canvas with its own projection, still with reduced motion).
   - shell (4 Dec 2026): the agent's panel is a box of its own, outlined with the panels' 4px corners, starting under the header row level with the page's boxes and ending with them (`--head-h`, measured in `Shell.tsx`; the header row's band goes on above it). The top bar's tools, left to right: the admin's bell, Build with us (a link to `/join` with the Agent button's edge, filled while that page is open), Feedback mode (the button's new name), Agent, the theme, the account. Under 1180px wide, Build with us keeps only its icon. A text box of several lines is as tall as its rows (`textarea.input`).
+  - floors as drawn, in the graph and the digital twin (6 Dec 2026, `docs/research-floor-plans.md` §12):
+    - **In the graph.** Publishing a setup building writes each floor's walls (`Floor.attrs.plan`: wall lines in
+      metres from the plan frame's corner, the printed scale, how the floors were lined up, the wall styles and their
+      source) and each room's outline (`Room.attrs.outline`: corners in metres, area, how it closed, method, confidence,
+      why, sheet and page) and where its number is printed; each unit's room edge says where the plan draws it
+      (`at_m`). Floors lined up on their sheets share one frame, so the storeys stack true. Code:
+      `floor_geometry.in_metres`, `outline_in_metres`, `merge` (CAD's short wall pieces joined, nothing moved).
+    - **On the twin page.** A floor with a plan is drawn from it: the walls stood up as drawn (10 ft, assumed), each
+      room's floor its outline, a room that did not close a dashed square at its number, units where the plan draws
+      them; no generated core, corridor, furniture or facade (`data.js` `drawnFloor`, `building.js` `drawnRooms`,
+      the 2D plan shows the wall lines). A floor without a plan, and Haystack sites like Alpha, keep the generated
+      layout. The badge says "Walls and rooms as drawn on the plans" and What is real says what is assumed.
+    - **Asked.** A room number whose walls do not close is asked (which nearby unnumbered area it is, or keep it a
+      point); so is one that shares its area with another named room (one open area, or a wall is missing). A number
+      with no room name inside a named room's area (an airflow, a note) gives the area back to the room.
+    - **Fixed.** A floor drawn on several sheets (ITD: demolition, new work, piping) kept the last sheet's rooms,
+      which had no outlines: ITD's 27 rooms had none. The first sheet's reading is kept now.
+    - **How right** (`scripts/eval_room_outlines.py`, `reports/eval/room_outlines.json`, rules only): on MSU M201,
+      M202 and ITD Level 1, 41 of 56 outlines drawn are right (73%), 41 of 62 rooms (66%); wrong ones are mostly two
+      rooms as one area, which are now asked. The verdicts (`data/ground_truth/floor_outlines_check.csv`) are by eye,
+      by the coding assistant, not yet by a person. On the clinic's exact key: 202 of 257 rooms outlined, 168 overlap
+      the model's room by 80% or more, median 0.99.
   - the Documentation area in the left rail (`/docs/<section>`, text in `web/src/docs/*.md`, commands listed live); the API reference moved to `/api/docs`.
+  - the agent reads the building on screen, and takes files (6 Dec 2026):
+    - **Scope follows the screen.** Inside a building's guided setup the agent reads that setup (`agent/setup_tools.py`: `setup_overview`, `setup_find`, `setup_item`, `setup_questions` over the intake's facts), not a project. The setup page publishes `building` (the slug), the selected fact and its document (`SetupBuilding.tsx`); `api/agent.py` `Turn` builds the context by rules: the building, its steps, what was found, the selected item and the items the question names by tag (`ef6` = `EF-6` = `EF 6`), each with file, sheet, page and status. The agent says what is only proposed and which step would add what is not known yet. The conversation is filed as `setup:<slug>`, its model calls as `intake:<slug>`. An opened project behaves as before.
+    - **Attachments** (`agent/attachments.py`, `POST /api/agent/files`): a paperclip in the dock, drop and paste. PDFs and images go to the model as they are (document and image blocks), tables as their first 200 rows a sheet with the rest by the `read_attachment` tool, text as text. 20 MB a file, 8 files a message, 40 PDF pages sent as drawn. Files are kept under `data/agent_files/<chat>/` (the bucket when set), cited as `[[file:id#p3]]`, sent again on every follow-up turn, deleted with the conversation, and never added to a project.
 
 ## 3. How we work
 
@@ -123,6 +148,8 @@ Rules come before models. People decide what a model only proposes.
 - **Models.**
   - Claude means Opus 5.5 only, on Vertex AI in our GCP project. Never a personal Anthropic key.
   - Gemini stays for Live voice (`gemini-3.8-live`) and as the second family in votes.
+  - Floor plans, walls and room outlines (4 Dec 2026, `docs/research-floor-plans.md` §9–10): the plans step copies each floor's walls and each room's outline from the PDF's own lines (`intake/floor_model.py`, `floor_geometry.py`), reads the scale, lines the floors up, places a unit in the room its thermostat is inside, and has a model match room numbers drawn outside their room (job `plan_rooms`, Opus). The setup twin draws the walls standing. `GET /api/setup/{slug}/building.ifc` gives the building as IFC4. Dev-set numbers: 83 of 148 room numbers closed by their own walls with rules alone; Troop D all 80 rooms outlined with the model check; units in the right room from the plan alone 28 → 32 of 56. Not built: scanned plans, a model that names drawing styles, door and window objects. Since 6 Dec the outlines and walls are in the knowledge graph and in the published twin (see §2).
+  - GPT-6 Astra is a third family for scanned floor plans only (4 Dec 2026), on Vertex's Model Garden. It is in the model list (`astra`) but in no job yet, and the project has no access to the preview yet.
   - No cost limit while calls are billed to GCP, but cost is always logged and shown.
 - **Data rules.**
   - Never tune rules or prompts on `liberty_boe`, which is held out. Run it only for headline counts, and don't open its questions, issues or facts.
@@ -163,7 +190,16 @@ The items are in rough order of value. None is started.
    - documents for the 16 models with none (five have no model named yet; for the rest the manufacturer's site
      had nothing for that model), and wiring diagrams, which almost no entry has.
 5. **Known gaps** (`testing-guide.md` §4):
-   - W6 plans: room outlines, scanned sheets, zones, and schedules with an unknown layout.
+   - W6 plans: scanned sheets, zones, and schedules with an unknown layout. Room outlines: a person's pass over `data/ground_truth/floor_outlines_check.csv`; walls that grey existing work leaves open (MSU 152, 160, 163); outlines read from an enlarged detail view are not placed in the building.
+   - W6 plans on the four floor-plan-only examples (`research-floor-plans.md` §11). Fixed 5 Dec: room numbers
+     like `1C18` are read (clinic: 227 of 263 rooms, was 1), and titles with the floor after the dash are read
+     (Troop F: basement, Level 1 and roof). Fixed 6 Dec (`intake/ducts.py`): a unit stands on its own
+     drawn symbol, not its tag (clinic VAVs in the right room: 81 of 115, was 49); the duct lines are read and
+     grouped into networks, with one question per network for the air handler that feeds it; in the 3D building
+     terminal units hang at the ceiling and the ducts run there. Still open: 36 clinic rooms are missed; on the
+     real dev sets (Troop D, MSU, ITD) no unit symbols or ducts are found, because their units are not drawn as
+     closed shapes and their PDFs keep no duct layer; supply and return cannot be told apart by lines. Troop F's radio shop is a second building and is
+     skipped. The clinic's model-made key (`data/ground_truth/clinic/`) scores all of this.
    - W8: the rules find no sequence headings on the real dev sets.
    - W7: 2 wrong auto-binds when the BMS drops objects.
    - W9: 153 Troop D points have no graphic anchor.
@@ -208,6 +244,7 @@ The items are in rough order of value. None is started.
 | 1 Dec | Willow: don't migrate. Stay on Brick + REC. Add a DTDL export when a buyer asks. |
 | 1 Dec | Voice: one male voice, "Charon", in `en-US`, set on the server and in the browser. |
 | 2 Dec | Login: Firebase email + password replaces IAP, built, and switched on the same day (`PM_AUTH=firebase`, `docs/deploy_gcp.md` "Firebase login"). Only exact `@honeywell.com` / `@buildings.honeywell.com`; invites only, no sign-up, no Google sign-in. No email ever, from the app or Firebase: the admin copies a set-password link (about an hour, renewable with New password link) and sends it by hand. One admin (claim + address, decided on the server), no promote-to-admin. Own tenant `projectmodel` and own Firestore database `projectmodel`, so the project's other Firebase apps are untouched. Our own signed cookie, because the Python Admin SDK can't make session cookies for tenant users. |
+| 4 Dec | Floor plans: geometry is copied from the PDF's own lines, models only say what things mean, rules check, a person takes the rest (`docs/research-floor-plans.md`). GPT-6 Astra is added as a third model family for scanned plans, on Vertex so it stays billed to GCP. |
 | 2 Dec | Overview: the Architecture and Roadmap pages are removed from both apps (pages, API, agent's page list). `roadmap.py` stays as data for the project progress. The digital twin's floors (left) and detail (right) fold to their own side from tabs on the 3D view's edges, remembered per browser. |
 | 2 Dec | Digital twin controls: the toolbar, legend, time bar, weather and tips are quiet glass that brightens on hover, and each can be hidden from one Display menu (or all at once with `H`), remembered per browser. Weather is a square widget (place, temperature, sky, day and time), corners still 4px as the design language says. Season, live weather and high quality moved into the Display menu. |
 | 2 Dec | Plant view uses the Equipment layout: the plants are a searchable list on the left, the 3D view on the right, instead of tabs across the top. |
@@ -223,6 +260,8 @@ The items are in rough order of value. None is started.
 | 4 Dec | A feedback note's "screen" is what the page reports about itself (address, title, selection, visible text), drawn as a small schematic card with a link back, not a pixel screenshot. Nothing leaves the browser until the person presses Send on the report. |
 | 4 Dec | While feedback mode is on, the agent dock is replaced by the note-taker, so the agent does not answer or listen in; leaving the mode brings it back. The greens (`--fb-*`) mean "this is being noted as feedback" and appear nowhere else. |
 | 6 Dec | The BA extension has a `ba:Sequence` class (under `brick:Entity`, so never a point or equipment candidate) and two relations, `ba:appliesTo` (sequence → equipment) and `ba:usesPoint` (sequence → point). Brick 1.4 has no class for control logic. Both loaders now write one `sequence` node per sequence (a new node kind) with `appliesTo` to its equipment and `usesPoint` to its points, next to the control relations between points: the Alpha loader as `document` rows, the guided setup as proposals at 0.85 so a person confirms them. Opening an older database widens the kind check (SQLite rebuild, Postgres constraint swap). |
+| 6 Dec | The agent reads one building a turn, chosen by the screen: a building in the guided setup wins over any project (the server decides, whatever the dock sends). In a setup it gets read tools only: no graph tools, no edit proposals, since there is no graph yet. What the context packet carries about that building is built by rules from the same facts the tools return, so the answer may cite it without a tool call. |
+| 6 Dec | A file attached to the chat is conversation material, not a project document: it is stored with the chat and nothing from it enters the graph. To make it part of a building the person adds it in the setup step or Project › Documents, where it is read and waits in Review. The stored conversation keeps a small placeholder per file; the content is put back for each model call, so the chat row stays small and the call log names the files without their bytes. |
 
 ## 6. Lessons learned
 
@@ -249,6 +288,7 @@ These are mistakes we made once and shouldn't repeat.
 - **File names that differ only in case break the build.** `requests.ts` beside `Requests.tsx` compiles on macOS until one file imports each; TypeScript then refuses. Name them apart (`accessRequests.ts`).
 - **Trying the login locally.** `auth-emulator` and `login-api` in `.claude/launch.json` run the Firebase Auth emulator and the API against it (`docs/deploy_gcp.md`, Local runs). The emulator makes a new tenant id each start: put it in `login-api`. The admin claim is set with `accounts:update`, not at sign-up.
 - **Worktrees need their own setup.** A new worktree has no `data/kg.sqlite`, no untracked `data/raw/` sets and no `web/node_modules`. Copy the database, link only the dev sets (never `liberty_boe`), and run `npm ci` before building.
+- **A fallback to "the last opened project" answers about the wrong building.** The dock sent the last opened project whenever a page published none, so in a new building's setup "what is this EF-6" was answered from Troop D, with its fans listed. A page that is about a building must say which one (`building` or `project` in `usePublishScreen`), and the server picks the scope from that, never from what was open before. When the agent finds nothing it names the building it searched.
 
 - **A deploy empties every in-memory cache.** `lru_cache` holds nothing on a fresh instance, and Cloud Run's CPU is 5 to 8 times slower than a laptop's. On 4 Dec 2026, a day with six deploys, the first look at a plan PDF took 41 s and the first agent question waited 40 to 50 s before the model was called (the model itself answered in 7 to 11 s). Locally the same work took 2 to 6 s, so nobody saw it. Anything that takes more than a second to work out from a file goes through `intake/derived.py`; anything a first request needs is loaded in `_warm`. To find where time goes on the live app, compare the request's latency in the Cloud Run log with the model's `latency_s` in `llm_calls`: the gap is ours.
 

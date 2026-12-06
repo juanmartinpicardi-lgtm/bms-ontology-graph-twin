@@ -180,10 +180,24 @@ export interface Building {
   knowledge?: { tags: number; terms: number; notes: number };
 }
 
+/** A file attached to a conversation with the agent (POST /api/agent/files): kept with the chat, not with a project. */
+export interface ChatFile {
+  id: string;
+  name: string;
+  kind: "pdf" | "image" | "table" | "text";
+  size: number;
+  pages?: number;
+  rows?: number;
+  note?: string;
+}
+
 export interface Turn {
   role: "user" | "assistant";
   text: string;
   context?: string[];
+  files?: ChatFile[]; // what the person attached to this message
+  // which building the answer read: an opened project, or a building in the guided setup
+  scope?: { kind: "setup"; building: string; name: string } | { kind: "project"; project: string } | null;
   steps?: { name: string; text?: string; summary?: string; error?: boolean }[];
   model?: string;
   model_label?: string;

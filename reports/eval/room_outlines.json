@@ -1,0 +1,534 @@
+{
+ "dev_by_eye": {
+  "sets": {
+   "msu_mbb": {
+    "rooms": 36,
+    "right": 23,
+    "detail": 2,
+    "wrong": 6,
+    "missed": 4,
+    "unsure": 1,
+    "not_a_room": 5,
+    "changed_since_check": [],
+    "rows": [
+     {
+      "floor": "L1",
+      "number": "133",
+      "verdict": "detail",
+      "status": "closed",
+      "area_sqft": 165.6
+     },
+     {
+      "floor": "L1",
+      "number": "152",
+      "verdict": "missed",
+      "status": "open",
+      "area_sqft": null
+     },
+     {
+      "floor": "L1",
+      "number": "153",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 157.0
+     },
+     {
+      "floor": "L1",
+      "number": "154",
+      "verdict": "unsure",
+      "status": "closed",
+      "area_sqft": 966.5
+     },
+     {
+      "floor": "L1",
+      "number": "155",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 159.8
+     },
+     {
+      "floor": "L1",
+      "number": "156",
+      "verdict": "right",
+      "status": "bridged",
+      "area_sqft": 846.1
+     },
+     {
+      "floor": "L1",
+      "number": "157",
+      "verdict": "wrong",
+      "status": "bridged",
+      "area_sqft": 223.3
+     },
+     {
+      "floor": "L1",
+      "number": "158",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 133.0
+     },
+     {
+      "floor": "L1",
+      "number": "159",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 171.6
+     },
+     {
+      "floor": "L1",
+      "number": "160",
+      "verdict": "missed",
+      "status": "open",
+      "area_sqft": null
+     },
+     {
+      "floor": "L1",
+      "number": "162",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 119.3
+     },
+     {
+      "floor": "L1",
+      "number": "163",
+      "verdict": "missed",
+      "status": "open",
+      "area_sqft": null
+     },
+     {
+      "floor": "L1",
+      "number": "2021",
+      "verdict": "not_a_room",
+      "status": "open",
+      "area_sqft": null
+     },
+     {
+      "floor": "L2",
+      "number": "100",
+      "verdict": "not_a_room",
+      "status": "open",
+      "area_sqft": null
+     },
+     {
+      "floor": "L2",
+      "number": "180",
+      "verdict": "not_a_room",
+      "status": "shared",
+      "area_sqft": 166.6
+     },
+     {
+      "floor": "L2",
+      "number": "218",
+      "verdict": "detail",
+      "status": "bridged",
+      "area_sqft": 55.6
+     },
+     {
+      "floor": "L2",
+      "number": "220",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 693.8
+     },
+     {
+      "floor": "L2",
+      "number": "221",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 214.6
+     },
+     {
+      "floor": "L2",
+      "number": "222",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 232.5
+     },
+     {
+      "floor": "L2",
+      "number": "223",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 692.8
+     },
+     {
+      "floor": "L2",
+      "number": "224",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 123.8
+     },
+     {
+      "floor": "L2",
+      "number": "225",
+      "verdict": "right",
+      "status": "shared",
+      "area_sqft": 166.6
+     },
+     {
+      "floor": "L2",
+      "number": "226",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 182.6
+     },
+     {
+      "floor": "L2",
+      "number": "227",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 653.5
+     },
+     {
+      "floor": "L2",
+      "number": "228",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 157.8
+     },
+     {
+      "floor": "L2",
+      "number": "229",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 216.3
+     },
+     {
+      "floor": "L2",
+      "number": "230",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 103.6
+     },
+     {
+      "floor": "L2",
+      "number": "231",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 216.3
+     },
+     {
+      "floor": "L2",
+      "number": "232",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 159.3
+     },
+     {
+      "floor": "L2",
+      "number": "233",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 124.0
+     },
+     {
+      "floor": "L2",
+      "number": "234",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 917.9
+     },
+     {
+      "floor": "L2",
+      "number": "235",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 1038.5
+     },
+     {
+      "floor": "L2",
+      "number": "236",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 1038.5
+     },
+     {
+      "floor": "L2",
+      "number": "237",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 40.4
+     },
+     {
+      "floor": "L2",
+      "number": "238",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 52.5
+     },
+     {
+      "floor": "L2",
+      "number": "239",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 178.7
+     },
+     {
+      "floor": "L2",
+      "number": "240",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 101.0
+     },
+     {
+      "floor": "L2",
+      "number": "241",
+      "verdict": "wrong",
+      "status": "closed",
+      "area_sqft": 21.9
+     },
+     {
+      "floor": "L2",
+      "number": "300",
+      "verdict": "not_a_room",
+      "status": "open",
+      "area_sqft": null
+     },
+     {
+      "floor": "L2",
+      "number": "425",
+      "verdict": "not_a_room",
+      "status": "open",
+      "area_sqft": null
+     },
+     {
+      "floor": "L3",
+      "number": "302",
+      "verdict": "missed",
+      "status": "open",
+      "area_sqft": null
+     }
+    ]
+   },
+   "itd_d1_lab": {
+    "rooms": 27,
+    "right": 16,
+    "detail": 0,
+    "wrong": 9,
+    "missed": 2,
+    "unsure": 0,
+    "not_a_room": 0,
+    "changed_since_check": [],
+    "rows": [
+     {
+      "floor": "L1",
+      "number": "101",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 82.4
+     },
+     {
+      "floor": "L1",
+      "number": "102",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 35.2
+     },
+     {
+      "floor": "L1",
+      "number": "103",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 16.3
+     },
+     {
+      "floor": "L1",
+      "number": "104",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 73.3
+     },
+     {
+      "floor": "L1",
+      "number": "105",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 746.5
+     },
+     {
+      "floor": "L1",
+      "number": "109",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 885.4
+     },
+     {
+      "floor": "L1",
+      "number": "110",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 746.5
+     },
+     {
+      "floor": "L1",
+      "number": "112",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 885.4
+     },
+     {
+      "floor": "L1",
+      "number": "113",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 746.5
+     },
+     {
+      "floor": "L1",
+      "number": "114",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 156.0
+     },
+     {
+      "floor": "L1",
+      "number": "115",
+      "verdict": "missed",
+      "status": "open",
+      "area_sqft": null
+     },
+     {
+      "floor": "L1",
+      "number": "116",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 35.8
+     },
+     {
+      "floor": "L1",
+      "number": "117",
+      "verdict": "right",
+      "status": "bridged",
+      "area_sqft": 219.1
+     },
+     {
+      "floor": "L1",
+      "number": "118",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 180.3
+     },
+     {
+      "floor": "L1",
+      "number": "119",
+      "verdict": "wrong",
+      "status": "bridged",
+      "area_sqft": 39.0
+     },
+     {
+      "floor": "L1",
+      "number": "120",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 150.5
+     },
+     {
+      "floor": "L1",
+      "number": "121",
+      "verdict": "right",
+      "status": "bridged",
+      "area_sqft": 59.1
+     },
+     {
+      "floor": "L1",
+      "number": "123",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 646.5
+     },
+     {
+      "floor": "L1",
+      "number": "124",
+      "verdict": "right",
+      "status": "bridged",
+      "area_sqft": 230.6
+     },
+     {
+      "floor": "L1",
+      "number": "125",
+      "verdict": "wrong",
+      "status": "shared",
+      "area_sqft": 646.5
+     },
+     {
+      "floor": "L1",
+      "number": "126",
+      "verdict": "right",
+      "status": "bridged",
+      "area_sqft": 195.8
+     },
+     {
+      "floor": "L1",
+      "number": "127",
+      "verdict": "right",
+      "status": "bridged",
+      "area_sqft": 317.2
+     },
+     {
+      "floor": "L1",
+      "number": "128",
+      "verdict": "right",
+      "status": "bridged",
+      "area_sqft": 71.0
+     },
+     {
+      "floor": "L1",
+      "number": "129",
+      "verdict": "missed",
+      "status": "open",
+      "area_sqft": null
+     },
+     {
+      "floor": "L1",
+      "number": "130",
+      "verdict": "wrong",
+      "status": "leader",
+      "area_sqft": 36.4
+     },
+     {
+      "floor": "L1",
+      "number": "131",
+      "verdict": "right",
+      "status": "bridged",
+      "area_sqft": 559.9
+     },
+     {
+      "floor": "L1",
+      "number": "135",
+      "verdict": "right",
+      "status": "closed",
+      "area_sqft": 157.7
+     }
+    ]
+   }
+  },
+  "who": "checked by eye by the coding assistant on 6 Dec 2026; no person has checked it yet",
+  "total": {
+   "rooms": 63,
+   "right": 39,
+   "detail": 2,
+   "wrong": 15,
+   "missed": 6,
+   "unsure": 1,
+   "not_a_room": 5,
+   "outlined": 56,
+   "right_of_outlined": 0.732,
+   "right_of_rooms": 0.661
+  }
+ },
+ "clinic_exact": {
+  "key_rooms": 257,
+  "numbers_read": 226,
+  "outlined": 202,
+  "no_outline": 24,
+  "iou_at_least_0.8": 168,
+  "iou_at_least_0.5": 184,
+  "median_iou": 0.988,
+  "outlines_by_status": {
+   "shared": 18,
+   "closed": 164,
+   "bridged": 16,
+   "leader": 4
+  }
+ }
+}

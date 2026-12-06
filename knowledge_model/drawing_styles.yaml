@@ -1,0 +1,11 @@
+# Drawing styles the knowledge model knows: how a design firm draws its walls and doors.
+#
+# A style is "layer|colour|weight|solid or dash", exactly as floor_model.Group.style writes it. A role is one of
+# wall, door, glazing, grid, column, furniture, other.
+#
+# The floor reader names a style on its own when it can (the CAD layer says it, or the lines close the rooms). A
+# style listed here is named the same way on every project, with no search and no model call. Add a style when a
+# person or a model has confirmed it on one project and the same firm's drawings will come again.
+#
+# CAD layer names (A-WALL, A-DOOR, ...) are not listed here: floor_model.LAYER_ROLE reads them directly.
+styles: {}
