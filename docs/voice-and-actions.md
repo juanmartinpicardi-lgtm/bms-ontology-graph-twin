@@ -1027,8 +1027,8 @@ pass again, $0.11):
 | Settings | link “See your journal on the Memory page” | `pages/Settings.tsx:66` | new | press “See your journal on the Memory page” |
 | Settings | link “Open a building” | `pages/Settings.tsx:75` | new | press “Open a building” |
 | Settings | link “User guide” | `pages/Settings.tsx:81` | new | press “User guide” |
-| Settings | link “How it works” | `pages/Settings.tsx:82` | new | press “How it works” |
-| Settings | link “Agent tour” | `pages/Settings.tsx:83` | new | press “Agent tour” |
+| Settings | link “Workflow” | `pages/Settings.tsx:82` | new | press “Workflow” |
+| Settings | link “Use cases” | `pages/Settings.tsx:83` | new | press “Use cases” |
 | Shell Parts | link “Admin” | `auth/ShellParts.tsx:19` | new | press “Admin” |
 | Shell Parts | button “Sign out” | `auth/ShellParts.tsx:32` | new | press “Sign out” |
 | Tables (every table page) | row “(computed label)” | `pages/shared/Table.tsx:38` | no | grid; or grid open / select rows |
@@ -1048,8 +1048,8 @@ pass again, $0.11):
 | Top bar and rail | link “Come build with us” | `shell/Shell.tsx:140` | new | navigate; or press “Come build with us” |
 | Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:144` | new | navigate; or press “(computed label)” (toggle) |
 | Top bar and rail | link “User guide” | `shell/Shell.tsx:149` | new | navigate; or press “User guide” |
-| Top bar and rail | link “How it works” | `shell/Shell.tsx:150` | new | navigate; or press “How it works” |
-| Top bar and rail | link “Agent tour” | `shell/Shell.tsx:151` | new | navigate; or press “Agent tour” |
+| Top bar and rail | link “Workflow” | `shell/Shell.tsx:150` | new | navigate; or press “Workflow” |
+| Top bar and rail | link “Use cases” | `shell/Shell.tsx:151` | new | navigate; or press “Use cases” |
 | Top bar and rail | button “What’s new” | `shell/Shell.tsx:152` | new | navigate; or press “What’s new” |
 | Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:259` | new | navigate; or press “Skip to the page” |
 | Top bar and rail | button “Menu” | `shell/Shell.tsx:261` | no | navigate; or press “Menu” |

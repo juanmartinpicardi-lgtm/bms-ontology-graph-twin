@@ -3,7 +3,7 @@
 // pages are the tabs of the project header. Pages that have not moved say so (`later`).
 import {
   Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
-  Orbit, Package, Plus, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, Zap, type LucideIcon,
+  Orbit, Package, Plus, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, type LucideIcon,
   Receipt, Route,
 } from "lucide-react";
 
@@ -39,13 +39,11 @@ export const WORDS: Record<string, string> = {
 };
 
 export const OVERVIEW: Item[] = [
-  { key: "flow", title: "The workflow", icon: Route, hint: "Documents, ontology, knowledge graph, agents: why the graph comes first" },
+  { key: "flow", title: "Workflow", icon: Route, hint: "Documents, ontology, knowledge graph, agents: why the graph comes first" },
   { key: "idea", title: "The idea", icon: Sparkles, hint: "First the graph, then the agents" },
-  { key: "why", title: "Why it matters", icon: Zap },
-  { key: "how", title: "How it works", icon: Workflow },
   { key: "ontology", title: "Ontology", icon: Shapes },
   { key: "accuracy", title: "Accuracy", icon: Target, hint: "Per AI job: right on its own against the 85% floor, the auto-accept band, model and cost" },
-  { key: "tour", title: "Agent tour", icon: Bot },
+  { key: "tour", title: "Use cases", icon: Bot },
 ];
 
 export const PROJECTS: Item[] = [

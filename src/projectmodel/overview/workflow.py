@@ -1,4 +1,4 @@
-"""The workflow: Documents → Ontology → Knowledge graph → Agentic use cases, as four boxes played one after the other.
+"""Workflow: Documents → Ontology → Knowledge graph → Agentic use cases, as four boxes played one after the other.
 
 1. Documents: made by people, for people. A model reads them (the AI edge) and finds the terms on a page.
 2. Ontology: the rulebook, the same for every project. Each term found is matched to a kind of thing.

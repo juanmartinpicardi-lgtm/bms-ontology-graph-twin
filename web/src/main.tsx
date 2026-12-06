@@ -97,8 +97,6 @@ const router = createBrowserRouter([
       // F1 part 2: the Overview pages, shared knowledge and the accuracy page (Q1)
       { path: "flow", element: <OverviewPage which="flow" /> },
       { path: "idea", element: <OverviewPage which="idea" /> },
-      { path: "why", element: <OverviewPage which="why" /> },
-      { path: "how", element: <OverviewPage which="how" /> },
       { path: "ontology", element: <OverviewPage which="ontology" /> },
       { path: "tour", element: <Tour /> },
       { path: "accuracy", element: <Accuracy /> },

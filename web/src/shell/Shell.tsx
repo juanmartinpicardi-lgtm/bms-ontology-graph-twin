@@ -8,7 +8,7 @@ import { Suspense, lazy } from "react";
 // ⌘K search loads on first use (ux-review S3)
 const Palette = lazy(() => import("./Palette").then((m) => ({ default: m.Palette })));
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Bot, ExternalLink, Handshake, Inbox, LifeBuoy, Menu, Monitor, Moon, Search, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
+import { BookOpen, Bot, ExternalLink, Inbox, Laptop, LifeBuoy, Menu, Monitor, Moon, Search, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
 import { AREAS, areaOf, areaOwns, itemPath, type Area, type AreaKey } from "../nav";
@@ -137,7 +137,7 @@ function Me() {
           <div style={{ padding: "8px 10px" }}><b>{data.name}</b><div className="xs mute">{data.email}{data.via === "dev" ? " · local run, no login" : ""}</div></div>
           <NavLink className="pop-item" to="/settings" onClick={close}><SettingsIcon size={15} /> Settings</NavLink>
           <NavLink className="pop-item" to="/feedback?tab=mine" onClick={close}><Inbox size={15} /> My feedback</NavLink>
-          <NavLink className="pop-item" to="/join" onClick={close}><Handshake size={15} /> Come build with us</NavLink>
+          <NavLink className="pop-item" to="/join" onClick={close}><Laptop size={15} /> Come build with us</NavLink>
           <div className="pop-sep" />
           <div className="xs mute" style={{ padding: "4px 10px" }}>Theme</div>
           {THEMES.map(([k, label, Icon]) => (
@@ -147,8 +147,8 @@ function Me() {
           ))}
           <div className="pop-sep" />
           <NavLink className="pop-item" to="/docs" onClick={close}><LifeBuoy size={15} /> User guide</NavLink>
-          <NavLink className="pop-item" to="/how" onClick={close}><BookOpen size={15} /> How it works</NavLink>
-          <NavLink className="pop-item" to="/tour" onClick={close}><Bot size={15} /> Agent tour</NavLink>
+          <NavLink className="pop-item" to="/flow" onClick={close}><BookOpen size={15} /> Workflow</NavLink>
+          <NavLink className="pop-item" to="/tour" onClick={close}><Bot size={15} /> Use cases</NavLink>
           <button className="pop-item" onClick={() => { close(); openWelcome(); }}><Sparkles size={15} /> What’s new</button>
           <SignOutItem close={close} />
         </>
@@ -276,7 +276,7 @@ function Frame() {
         <Bell />
         <NavLink to="/join" className={({ isActive }) => `btn ${isActive ? "" : "ghost"} sm build-btn ai-edge${isActive ? " live" : ""}`}
           title="We’re still early. Tell the product team how you’d like to help build it." aria-label="Build with us">
-          <Handshake size={16} /> <span>Build with us</span>
+          <Laptop size={16} /> <span>Build with us</span>
         </NavLink>
         <FeedbackButton />
         <button className={`btn ${dockOpen ? "" : "ghost"} sm agent-btn ai-edge`} onClick={() => setDockOpen((o) => !o)} title={dockOpen ? "Hide the agent (⌘J)" : "Show the agent (⌘J)"} aria-pressed={dockOpen}>

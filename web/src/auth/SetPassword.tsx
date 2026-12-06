@@ -71,7 +71,7 @@ export function SetPassword({ code }: { code: string }) {
       } catch {
         /* the password is set; the login screen takes it from here */
       }
-      window.location.replace("/flow");  // a new person starts on the Overview, at The workflow
+      window.location.replace("/flow");  // a new person starts on the Overview, at Workflow
     } finally {
       setBusy(false);
     }

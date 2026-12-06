@@ -1,5 +1,5 @@
-"""The workflow: Documents → Ontology → Knowledge graph → Agentic use cases, four boxes played one after the other
-(projectmodel/overview/workflow.py). The same page the React app shows under Overview › The workflow."""
+"""Workflow: Documents → Ontology → Knowledge graph → Agentic use cases, four boxes played one after the other
+(projectmodel/overview/workflow.py). The same page the React app shows under Overview › Workflow."""
 
 import streamlit as st
 

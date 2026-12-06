@@ -372,7 +372,7 @@ class Page:
 # Streamlit page -> the React app's path. Project pages are relative ("tree"): they open on the project the link
 # names (query "project"), else on the project open in the app ("{project}", filled in by the React page).
 ROUTES = {
-    "views/workflow.py": "/flow", "views/pitch.py": "/idea", "views/why.py": "/why", "views/how.py": "/how",
+    "views/workflow.py": "/flow", "views/pitch.py": "/idea",
     "views/ontology.py": "/ontology",
     "views/agent_tour.py": "/tour", "views/projects.py": "/projects", "views/add_building.py": "/setup",
     "views/knowledge_model.py": "/km", "views/tribal.py": "/tribal", "views/equipment_library.py": "/equipment-library",
