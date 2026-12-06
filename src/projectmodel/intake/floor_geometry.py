@@ -25,7 +25,7 @@ from pathlib import Path
 import yaml
 
 from ..wording import plural
-from . import floor_model, pdfdoc, plan_rooms
+from . import ducts, floor_model, pdfdoc, plan_rooms
 
 ROOT = Path(__file__).resolve().parents[3]
 STYLES = ROOT / "knowledge_model" / "drawing_styles.yaml"
@@ -298,6 +298,11 @@ def add(path: Path, file_name: str, facts: list[dict], log, styles: dict[str, st
                                 "field": "outline_space",
                                 "options": [{"value": u, "label": f"{u}, {area.get(u, 0):g} sq ft"} for u in near[:4]]
                                            + [{"value": None, "label": "None of these"}]}
+        try:
+            duct_note = _units_and_ducts(path, file_name, f, page, m, facts, named)
+        except Exception as e:  # noqa: BLE001 - an addition, as the walls are: without it units stay at their tags
+            duct_note = ""
+            log(f"{f['data']['name']}: the unit symbols and ducts could not be read ({type(e).__name__}: {e})")
         moved = agreed = asked = 0
         for p in facts:
             if p["kind"] != "placement" or p["data"].get("floor") != fl or p["src"].get("page") != page:
@@ -322,5 +327,91 @@ def add(path: Path, file_name: str, facts: list[dict], log, styles: dict[str, st
             f"their walls, {count['bridged']} across an opening, {count['leader']} whose number is drawn outside "
             f"the room, {count['shared']} sharing an area, {count['open']} not closed"
             + (f" (checked by {ai['model']}, ${ai['cost_usd']:.3f})" if ai else "") + f". Units: {agreed} agree with the outlines, {moved} moved to the room they "
-            f"are inside, {asked} asked.")
+            f"are inside, {asked} asked." + duct_note)
     return learned
+
+
+def _units_and_ducts(path: Path, file_name: str, f: dict, page: int, m: dict, facts: list[dict], named: list[dict]) -> str:
+    """Stand each unit on its own drawn symbol instead of its tag, read the duct lines, and group the units by the
+    duct network that touches them (ducts.py). Adds `data.geo.ducts` to the floor, `data.symbol` and `data.duct_net`
+    to placements, and one `duct_network` fact per network that reaches a terminal unit. Returns a line for the log."""
+    fl, ppf = f["data"]["floor"], m["scale"]["pt_per_ft"]
+    own = (f["data"].get("registration") or {}).get("own_crop") or f["data"]["crop"]
+    crop = geometry_crop(own, pdfdoc.page_size(path, page))
+    found = ducts.shapes(path, page, crop, ppf)
+    here = [p for p in facts if p["kind"] == "placement" and p["data"].get("floor") == fl
+            and p["src"].get("page") == page and p["src"].get("file", file_name) == file_name]
+    label_of = lambda p: next((o for o in p["data"].get("occurrences", [])  # noqa: E731
+                               if o["role"] in ("label", "unit label")), None)
+    style = ducts.unit_style(found, [o["bbox"] for p in here if (o := label_of(p))], ppf)
+    found = [s for s in found if s["style"] == style]
+    on_symbol, styled = 0, []
+    for p in here:
+        d = p["data"]
+        label = label_of(p)
+        s = ducts.unit_shape(found, label["bbox"], ppf) if label else None
+        if not s:
+            continue
+        c = ducts.centre(s)
+        d["symbol"] = {"bbox": [round(v, 1) for v in s["bbox"]], "tag_xy": d.get("unit_xy")}
+        d["unit_xy"] = c
+        if d.get("by") == "unit label":  # no thermostat: the unit's own place says its room
+            d["at_xy"], d["by"] = c, "unit symbol"
+        on_symbol += 1
+        styled.append(s)
+    note = f" {on_symbol} of {plural(len(here), 'unit')} stand on their drawn symbol." if on_symbol else ""
+    lw = floor_model.read_linework(path, page, crop)
+    gid, how = ducts.duct_group(lw, styled, {g["id"] for g in named})
+    if not gid:
+        return note
+    segs = lw.of({gid})
+    g = next(x for x in lw.groups if x.id == gid)
+    units = []
+    for p in here:
+        d = p["data"]
+        if d.get("symbol"):
+            units.append({"normal": d["normal"], "bbox": d["symbol"]["bbox"]})
+        elif d.get("unit_xy"):
+            x, y = d["unit_xy"]
+            units.append({"normal": d["normal"], "bbox": [x - ppf, y - ppf, x + ppf, y + ppf]})
+    nets = ducts.networks(segs, crop, units, ppf)
+    by_normal = {p["data"]["normal"]: p for p in here}
+    sheet = f["src"].get("sheet") or f"page {page + 1}"
+    every_source = [p for p in facts if p["kind"] == "placement" and p["data"].get("family") in ducts.SOURCE_FAMILIES]
+    made = 0
+    for n in nets:
+        on = [by_normal[u] for u in n["units"]]
+        for p in on:
+            p["data"]["duct_net"] = n["id"]
+        fed = [p for p in on if p["data"].get("rel") == "serves"]
+        sources = [p for p in on if p["data"].get("family") in ducts.SOURCE_FAMILIES]
+        n["sources"] = [p["data"]["normal"] for p in sources]
+        if not fed:
+            continue
+        ask, conf, source = None, 0.75, None
+        if len(sources) == 1:
+            source = sources[0]["data"]["normal"]
+        else:
+            options = sources or every_source
+            why = ("no air handler is drawn on them" if not sources else
+                   f"{len(sources)} air handlers are drawn on them ({', '.join(p['data']['tag'] for p in sources)})")
+            ask = {"q": f"The ducts on {sheet} connect {plural(len(fed), 'terminal unit')}, and {why}. "
+                        "Which unit feeds them?", "field": "source",
+                   "options": [{"value": p["data"]["normal"], "label": p["data"]["tag"]} for p in options]
+                              + [{"value": None, "label": "None of these / more than one"}]}
+            conf = 0.5
+        facts.append({"id": f"ducts:{fl}:{n['id']}", "kind": "duct_network",
+                      "label": f"{f['data']['name']} ducts: {plural(len(fed), 'terminal unit')} on one network"
+                               + (f", fed by {sources[0]['data']['tag']}" if source else ""),
+                      "data": {"floor": fl, "net": n["id"], "units": [p["data"]["normal"] for p in fed],
+                               "sources": n["sources"], "source": source, "medium": "air",
+                               "length_ft": n["length_ft"], "sheet": sheet},
+                      "src": {"file": file_name, "page": page, "sheet": f["src"].get("sheet"), "bbox": n["bbox"]},
+                      "method": "rule", "conf": conf, "step": "plans", "ask": ask})
+        made += 1
+    f["data"]["geo"] |= {"ducts": pack(segs, f["data"]["crop"]), "n_ducts": int(len(segs)),
+                         "duct_group": {"id": gid, "style": g.style, **how},
+                         "duct_nets": [{k: n[k] for k in ("id", "units", "sources", "length_ft")} for n in nets]}
+    joined = sum(len(n["units"]) for n in nets)
+    return note + (f" Ducts from {plural(len(segs), 'line')} [{gid} ({how['method']})]: {plural(joined, 'unit')} on "
+                   f"{plural(len(nets), 'duct network')}.")

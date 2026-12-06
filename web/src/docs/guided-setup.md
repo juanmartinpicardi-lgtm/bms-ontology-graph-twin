@@ -23,7 +23,7 @@ The steps run along the top of the page. A tick means the step is done; a dot me
 | Step | Give it | What it builds |
 |---|---|---|
 | 0 · Locate | The address | Where the building is, on a map. |
-| 1 · Floor plans | PDF, one sheet per level | Floors and rooms, and the room each unit sits in or serves. |
+| 1 · Floor plans | PDF, one sheet per level | Floors and rooms, and the room each unit sits in or serves. Where the plan draws them, the ducts too: the 3D building shows them at the ceiling with the boxes hung on them (the **Ducts** button), and one question per duct network asks which air handler feeds it. |
 | 2 · Schedules | PDF schedule sheets, and piping or control diagrams if you have them | Every unit with its make, model, capacities and class, and the first connections. |
 | 3 · Sequences | PDF: the sequence sheet or the sequence section of the specification | One sequence per equipment type, applied to every unit of that type, with gaps and conflicts against the schedules. |
 | 4 · Submittal | PDF: the controls contractor's submittal | Controllers and their network, every point with a class, and a second opinion on which room each box serves. |

@@ -52,7 +52,7 @@ APP = Path(__file__).resolve().parents[1]
 # Semantic colours, mid-tones that read on both the white page image and the dark app
 STATUS_COLOR = {"confirmed": "#4CBF45", "proposed": "#1792E5", "ask": "#F2B134", "rejected": "#FF644C"}
 KIND_NAME = {"floor": "Floors", "room": "Rooms", "placement": "Where units are", "equipment": "Equipment",
-             "relation": "Connections", "sequence": "Sequences", "issue": "Checks", "controller": "Controllers",
+             "relation": "Connections", "duct_network": "Duct networks", "sequence": "Sequences", "issue": "Checks", "controller": "Controllers",
              "point": "Points", "room_check": "Room schedule check", "alias": "BMS devices", "bms_object": "BMS objects"}
 PER_PAGE = 6
 C = THEME[theme()]

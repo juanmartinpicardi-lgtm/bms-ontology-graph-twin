@@ -53,11 +53,19 @@ def _walls(geo: dict | None, width_pt: float) -> dict:
     """A floor's walls for the viewer (the packing of vectors.py), and how tall to draw them as a fraction of the
     plan's width."""
     if not geo or not geo.get("n_walls"):
-        return {"walls": None}
+        return {"walls": None, **_ducts(geo)}
     ft = width_pt / geo["scale"]["pt_per_ft"]  # the plan area's width in feet
     return {"walls": {"seg": geo["walls"], "n": geo["n_walls"], "height": round(STOREY_FT / ft, 5),
                       "scale": geo["scale"].get("text") or "", "width_ft": round(ft, 1),
-                      "assumed": bool(geo["scale"].get("assumed")), "rooms": geo.get("rooms")}}
+                      "assumed": bool(geo["scale"].get("assumed")), "rooms": geo.get("rooms")}, **_ducts(geo)}
+
+
+def _ducts(geo: dict | None) -> dict:
+    """A floor's duct lines for the viewer (ducts.py), packed as the walls are, and how they were told from the rest."""
+    if not geo or not geo.get("n_ducts"):
+        return {"ducts": None}
+    return {"ducts": {"seg": geo["ducts"], "n": geo["n_ducts"], "why": (geo.get("duct_group") or {}).get("why", ""),
+                      "nets": [{"id": n["id"], "units": len(n["units"])} for n in geo.get("duct_nets", [])]}}
 
 
 def payload(b: dict, plans: dict[str, dict], selected: str | None, needs_you: dict[str, dict], theme: str = "dark",
@@ -91,6 +99,7 @@ def payload(b: dict, plans: dict[str, dict], selected: str | None, needs_you: di
             ask = [i for i in e["facts"] if i in needs_you]
             # a tag no rule knows has family None: it is drawn, coloured and listed as "other"
             units.append({"tag": e["tag"], "fam": e["family"] or "other", "cls": e["class"], "xy": norm(xy),
+                          "up": bool(e["terminal"]),  # a terminal unit hangs above the ceiling, not on the floor
                           "s": "ask" if ask else e["status"] if e["room_status"] in (None, "confirmed") else "proposed",
                           "room": e["room"], "rs": e.get("room_source"), "rel": e["rel"], "pts": e["points"],
                           "ctrl": (e["controller"] or {}).get("device"), "seq": e["sequence"], "bms": e["bms"],
