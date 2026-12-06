@@ -8,6 +8,8 @@ export type Screen = {
   page: string;
   title: string;
   project?: string | null;
+  /** A building in the guided setup (its slug). The agent then reads that building's setup, not the last opened project. */
+  building?: string | null;
   focus?: Ref | null;
   selection?: Ref[];
   floor?: Ref | null;

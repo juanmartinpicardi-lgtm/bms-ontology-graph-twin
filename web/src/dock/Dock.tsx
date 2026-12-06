@@ -6,9 +6,9 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUp, Check, ChevronRight, History, Mic, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
-import { get, send, stream } from "../api/client";
-import type { CommandChoice, CommandRun, Project, ProposalCard, Turn } from "../api/types";
+import { ArrowUp, Check, ChevronRight, FileSpreadsheet, FileText, History, Image as ImageIcon, Mic, Paperclip, SquarePen, Square, Trash2, X, CircleAlert } from "lucide-react";
+import { get, send, stream, upload } from "../api/client";
+import type { ChatFile, CommandChoice, CommandRun, Project, ProposalCard, Turn } from "../api/types";
 import { prefs, useApp } from "../state";
 import { Popover, Spinner, fmtWhen } from "../ui";
 import { isNo, isYes, openCite, runAction, undoLast, type ActionReceipt, type Ctx } from "./actions";
@@ -91,7 +91,25 @@ function Quiet({ doing, since, eager }: { doing?: string; since: number; eager?:
   );
 }
 
-function suggestions(focus: { kind: string; label: string } | null | undefined, project: string | null): [string, string][] {
+// Files attached to a message (api/agent.py, agent/attachments.py): the same limits as the server's.
+const FILE_MAX_MB = 20;
+const FILE_MAX_COUNT = 8;
+const FILE_ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff,.csv,.tsv,.xlsx,.txt,.md,.json,.yaml,.yml,.xml,.docx,.pptx,.odt,.eml,.html,.log";
+/** A file in the composer: uploading, attached (`file`), or refused (`error`). */
+type Pick = { key: string; name: string; size: number; file?: ChatFile; error?: string };
+const fileSize = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+const fileNote = (f: ChatFile) => (f.kind === "pdf" && f.pages ? `${f.pages} page${f.pages === 1 ? "" : "s"}` : f.kind === "table" && f.rows ? `${f.rows.toLocaleString()} rows` : fileSize(f.size));
+function FileIcon({ kind }: { kind?: string }) {
+  return kind === "image" ? <ImageIcon size={13} /> : kind === "table" ? <FileSpreadsheet size={13} /> : <FileText size={13} />;
+}
+const newChatId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join("");
+
+function suggestions(focus: { kind: string; label: string } | null | undefined, project: string | null, picked?: { label: string } | null): [string, string][] {
+  if (project?.startsWith("setup:"))
+    return [...(picked ? [[`What is ${picked.label}?`, `What is ${picked.label}, where was it read, and what is not known about it yet?`] as [string, string]] : []),
+      ["Where does this setup stand?", "Where does this building's setup stand: what has been read, what was found, and what is waiting for me?"],
+      ["What is waiting for me?", "Which questions are waiting for me in Review, and which should I answer first?"],
+      ["What comes next?", "What is the next step for this building, and what will it add?"]];
   if (focus?.kind === "equipment")
     return [[`What feeds ${focus.label}?`, `What feeds ${focus.label}, all the way to the plant?`],
       [`Is ${focus.label} complete?`, `Which points is ${focus.label} missing, and how sure is the graph about the ones it has?`],
@@ -115,10 +133,13 @@ export function Dock({ project }: { project: string | null }) {
   const [doc, setDoc] = useState<{ url: string; name: string; page?: number } | null>(null);
   const screenRef = useRef(screen);
   screenRef.current = screen;
+  // The building the agent reads follows the screen: inside a building's guided setup it is that setup, and never
+  // the project that was open before (the fallback used to answer about the last opened project from there).
+  const scopeProject = () => (screenRef.current.building ? null : screenRef.current.project ?? project);
   const ctx = useRef<() => Ctx>(() => ({}) as Ctx);
   ctx.current = () => ({
     navigate: (to) => nav(to), path: () => location.pathname + location.search,
-    project: screenRef.current.project ?? project, screen: () => screenRef.current,
+    project: scopeProject(), screen: () => screenRef.current,
     theme: themePref, setTheme: setThemePref, dockOpen, setDock: setDockOpen, showDocument: setDoc,
     setDockWidth: (w) => setWidth(w),
   });
@@ -133,6 +154,16 @@ export function Dock({ project }: { project: string | null }) {
   const [log, setLog] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const chatRef = useRef(chatId);
+  chatRef.current = chatId;
+  const logRef = useRef(log);
+  logRef.current = log;
+  // files picked for the next message: each uploads at once and shows as a chip (uploading, attached or refused)
+  const [picks, setPicks] = useState<Pick[]>([]);
+  const picksRef = useRef(picks);
+  picksRef.current = picks;
+  const [dropping, setDropping] = useState(false);
+  const filePick = useRef<HTMLInputElement>(null);
   // the dock's width, dragged on its left edge (kept for the next visit); the page beside it shrinks or grows
   const [width, setWidthState] = useState<number | null>(() => Number(prefs.get("pm.dock-w", "")) || null);
   const setWidth = useCallback((w: number) => { setWidthState(w); prefs.set("pm.dock-w", String(w)); }, []);
@@ -141,9 +172,16 @@ export function Dock({ project }: { project: string | null }) {
   // the building in view: from the address only, so an Overview page doesn't say "this building" (ux-review F17)
   const loc = useLocation();
   const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: () => get<{ projects: Project[] }>("/api/projects"), staleTime: 60_000 });
-  const nameOf = useCallback((id: string) => projects?.projects.find((p) => p.id === id)?.name ?? id.split("/")[0].replace(/-/g, " "), [projects]);
+  const nameOf = useCallback((id: string) => {
+    if (id.startsWith("setup:")) { // a building in the guided setup: the page's title carries its name
+      const sc = screenRef.current;
+      return sc.building === id.slice(6) && sc.title.includes(" · ") ? sc.title.split(" · ").slice(1).join(" · ") : id.slice(6).replace(/-/g, " ");
+    }
+    return projects?.projects.find((p) => p.id === id)?.name ?? id.split("/")[0].replace(/-/g, " ");
+  }, [projects]);
   const here = loc.pathname.match(/^\/p\/([^/]+)\/([^/]+)/);
-  const building = here ? `${decodeURIComponent(here[1])}/${decodeURIComponent(here[2])}` : null;
+  const inSetup = loc.pathname.match(/^\/setup\/([^/]+)/);
+  const building = here ? `${decodeURIComponent(here[1])}/${decodeURIComponent(here[2])}` : inSetup ? `setup:${decodeURIComponent(inSetup[1])}` : null;
   // A conversation belongs to the building it started on: opening another building starts a new one, and the
   // earlier one stays in History (ux-review F17).
   const [chatOf, setChatOf] = useState<string | null>(() => prefs.get("pm.chat.project", "") || null);
@@ -194,13 +232,59 @@ export function Dock({ project }: { project: string | null }) {
   const addCard = (mark: object, p: ProposalCard) => patchTurn(mark, (t) => ({ ...t, proposals: [...(t.proposals ?? []).filter((x) => x.id !== p.id), p] }));
   // a citation clicked in an answer: shown on screen through the same actions as the agent's, with a receipt and Undo
   const cite = useCallback((mark: object, id: string) => {
+    const turn = logRef.current.find((t) => (t as any)._m === mark || t === mark);
+    const file = id.match(/^file:([0-9a-f]+)(?:#([pr])(\d+))?$/);
+    if (file) { // an attached file: open it here, at the cited page
+      const page = file[2] === "p" ? Number(file[3]) : undefined;
+      const name = (turn?.cite_labels?.[id] ?? "Attached file").split(", ")[0];
+      if (chatRef.current) setDoc({ url: `/api/agent/files/${chatRef.current}/${file[1]}${page ? `#page=${page}` : ""}`, name, page });
+      return;
+    }
+    const slug = turn?.scope?.kind === "setup" ? turn.scope.building : screenRef.current.building;
+    if (slug && (turn?.scope?.kind === "setup" || !turn?.scope)) { // an item of a building's setup: select it there
+      const at = location.pathname.startsWith(`/setup/${slug}`) ? location.pathname : `/setup/${slug}`;
+      nav(`${at}?sel=${encodeURIComponent(id)}`);
+      return;
+    }
     openCite(id, ctx.current()).then((r) => {
       if (!(mark as any)._m) setLog((l) => l.map((t) => (t === mark ? { ...t, _m: mark } as Turn : t)));
       patchTurn(mark, (t) => ({ ...t, receipts: [...(t.receipts ?? []), r] }));
       if (!r.ok) toast(r.error ?? "Could not show it");
     });
-  }, [patchTurn, toast]);
+  }, [patchTurn, toast, nav]);
   const openLink = useCallback((to: string) => nav(to), [nav]);
+
+  // attachments: each file uploads as it is picked, dropped or pasted, into this conversation (a new one gets its id
+  // here, so the files and the question that follows share it)
+  const attach = useCallback((list: FileList | File[]) => {
+    const files = Array.from(list);
+    if (!files.length) return;
+    let chat = chatRef.current;
+    if (!chat) {
+      chat = newChatId();
+      chatRef.current = chat;
+      setChatId(chat);
+      prefs.set("pm.chat", chat);
+    }
+    const room = FILE_MAX_COUNT - picksRef.current.filter((p) => !p.error).length;
+    if (files.length > room) toast(`At most ${FILE_MAX_COUNT} files in one message.`);
+    files.slice(0, Math.max(0, room)).forEach((f) => {
+      const key = `${Date.now()}-${Math.random()}`;
+      if (f.size > FILE_MAX_MB * 1048576) {
+        setPicks((p) => [...p, { key, name: f.name, size: f.size, error: `${fileSize(f.size)}: the limit is ${FILE_MAX_MB} MB a file. Attach the pages you are asking about.` }]);
+        return;
+      }
+      setPicks((p) => [...p, { key, name: f.name, size: f.size }]);
+      upload<{ files: ChatFile[]; refused: { name: string; error: string }[] }>("/api/agent/files", [f], { chat_id: chat! })
+        .then((r) => setPicks((p) => p.map((x) => (x.key === key ? { ...x, file: r.files[0], error: r.files[0] ? undefined : r.refused[0]?.error ?? "Could not attach it" } : x))))
+        .catch((e) => setPicks((p) => p.map((x) => (x.key === key ? { ...x, error: (e as Error).message } : x))));
+    });
+  }, [toast]);
+  const unpick = (p: Pick) => {
+    setPicks((all) => all.filter((x) => x.key !== p.key));
+    if (p.file && chatRef.current) send("DELETE", `/api/agent/files/${chatRef.current}/${p.file.id}`).catch(() => {});
+  };
+  const showFile = (f: ChatFile) => chatRef.current && setDoc({ url: `/api/agent/files/${chatRef.current}/${f.id}`, name: f.name });
   const undo = useCallback(async (r: ActionReceipt) => {
     if (await undoLast(ctx.current(), r.id))
       setLog((l) => l.map((t) => ({ ...t, receipts: t.receipts?.map((x) => (x.id === r.id ? { ...x, undone: true } : x)) })));
@@ -209,19 +293,25 @@ export function Dock({ project }: { project: string | null }) {
 
   const ask = useCallback(async (q: string, opts: { model?: string; via?: "text" | "voice" } = {}): Promise<string> => {
     q = q.trim();
+    const slash = parseSlash(q); // "/check AHU-2": a slash command (dock/commands.ts), run by POST /api/agent/command
+    // the files attached to this message (a command takes none: they stay for the next question)
+    const mine = opts.via === "voice" || slash ? [] : picksRef.current;
+    if (mine.some((p) => !p.file && !p.error)) { toast("A file is still uploading."); return ""; }
+    const files = mine.flatMap((p) => (p.file ? [p.file] : []));
+    if (!q && files.length) q = files.length === 1 ? `Read ${files[0].name} and tell me what it shows.` : "Read the attached files and tell me what they show.";
     if (!q || (busy && opts.via !== "voice")) return "";
     if (opts.via !== "voice") setText("");
+    if (mine.length) setPicks([]);
     setBusy(true);
     const mark = {};
-    const live: Turn = { role: "assistant", text: "", steps: [], streaming: true, via: opts.via, _m: mark, doing: "Thinking", heardAt: Date.now() } as Turn;
-    const slash = parseSlash(q); // "/check AHU-2": a slash command (dock/commands.ts), run by POST /api/agent/command
-    setLog((l) => [...l, { role: "user", text: opts.via === "voice" && !slash ? `Asked the expert: ${q}` : q, context: chips.map((c) => c.label), via: opts.via, command: slash ? slash.name || "help" : undefined }, live]);
+    const live: Turn = { role: "assistant", text: "", steps: [], streaming: true, via: opts.via, _m: mark, doing: files.length ? "Reading the attached files" : "Thinking", heardAt: Date.now() } as Turn;
+    setLog((l) => [...l, { role: "user", text: opts.via === "voice" && !slash ? `Asked the expert: ${q}` : q, context: chips.map((c) => c.label), via: opts.via, command: slash ? slash.name || "help" : undefined, files: files.length ? files : undefined }, live]);
     const patch = (f: (t: Turn) => Turn) => patchTurn(mark, f);
     abort.current = new AbortController();
     try {
-      const common = { chat_id: chatId, model: opts.model ?? model, route, via: opts.via ?? "text", screen: { ...screenRef.current, project: screenRef.current.project ?? project } };
+      const common = { chat_id: chatRef.current, model: opts.model ?? model, route, via: opts.via ?? "text", screen: { ...screenRef.current, project: scopeProject() } };
       const res = await stream<{ chat_id: string; turn: Turn }>(slash ? "/api/agent/command" : "/api/agent/ask",
-        slash ? { command: slash.name, args: slash.args, ...common } : { question: q, ...common }, (ev, d) => {
+        slash ? { command: slash.name, args: slash.args, ...common } : { question: q, files: files.map((f) => f.id), ...common }, (ev, d) => {
         if (ev === "ui") {
           runAction(d.tool, d.args ?? {}, { ...ctx.current(), heard: d.heard ?? q }, d.resolved).then((r) => addReceipt(mark, r));
           return;
@@ -261,7 +351,7 @@ export function Dock({ project }: { project: string | null }) {
       setBusy(false);
       abort.current = null;
     }
-  }, [busy, chatId, chips, model, project, qc, route, patchTurn, setCard, building]);
+  }, [busy, chatId, chips, model, project, qc, route, patchTurn, setCard, building, toast]);
 
   // voice ----------------------------------------------------------------------------------------------------------
   const liveRef = useRef<LiveSession | null>(null);
@@ -287,7 +377,7 @@ export function Dock({ project }: { project: string | null }) {
   const startVoice = useCallback(async (mode: LiveMode, opts: { mic?: boolean } = {}) => {
     if (liveRef.current && liveRef.current.mode === mode) return liveRef.current;
     await liveRef.current?.stop();
-    const proj = screenRef.current.project ?? project;
+    const proj = scopeProject();
     const s = new LiveSession(mode, proj, () => ({ ...screenRef.current, project: proj, now: snapshot(screenRef.current, 30) }), {
       state: (st, why) => setVoice((v) => (liveRef.current === s ? { mode, state: st, why } : v)),
       heard: (t) => { const m = voiceTurn(); patchTurn(m.user, (x) => ({ ...x, text: t })); },
@@ -431,7 +521,9 @@ export function Dock({ project }: { project: string | null }) {
   const fresh = () => {
     abort.current?.abort();
     setLog([]);
+    setPicks([]);
     setChatId(null);
+    chatRef.current = null;
     setMovedFrom(null);
     prefs.set("pm.chat", "");
     input.current?.focus();
@@ -440,7 +532,9 @@ export function Dock({ project }: { project: string | null }) {
     if (!building || !chatId || !chatOf || chatOf === building || busy) return;
     setMovedFrom(chatOf);
     setLog([]);
+    setPicks([]);
     setChatId(null);
+    chatRef.current = null;
     setChatOf(building);
     prefs.set("pm.chat", "");
     prefs.set("pm.chat.project", building);
@@ -465,9 +559,15 @@ export function Dock({ project }: { project: string | null }) {
       </>
     );
   }
-  const sugg = suggestions(screen.focus, building);
+  const sugg = suggestions(screen.focus, building, screen.selection?.[0]);
+  const hasFiles = (e: React.DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+  const sendable = !!text.trim() || picks.some((p) => p.file);
   return (
-    <aside className={`dock${dockOpen ? "" : " closing"}`} aria-label="Agent" aria-hidden={!dockOpen || undefined} style={width ? { width } : undefined}>
+    <aside className={`dock${dockOpen ? "" : " closing"}${dropping ? " dropping" : ""}`} aria-label="Agent" aria-hidden={!dockOpen || undefined} style={width ? { width } : undefined}
+      onDragOver={(e) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; setDropping(true); } }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false); }}
+      onDrop={(e) => { if (hasFiles(e)) { e.preventDefault(); e.stopPropagation(); setDropping(false); attach(e.dataTransfer.files); } }}>
+      {dropping && <div className="dock-drop" aria-hidden="true"><Paperclip size={18} /> Drop to attach to this conversation</div>}
       <DockResize onWidth={setWidth} />
       {doc && <DocOverlay doc={doc} onClose={() => setDoc(null)} />}
       <div className="dock-head">
@@ -506,6 +606,15 @@ export function Dock({ project }: { project: string | null }) {
         {held && <HeldCard p={held} onDecide={decideHeld} />}
         {log.map((t, i) => t.role === "user" ? (
           <div key={i} className="turn user">
+            {t.files && t.files.length > 0 && (
+              <div className="dock-files sent">
+                {t.files.map((f) => (
+                  <button key={f.id} className="fchip" onClick={() => showFile(f)} title={`Open ${f.name}`}>
+                    <FileIcon kind={f.kind} /><span className="ellipsis">{f.name}</span><small>{fileNote(f)}</small>
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="bubble">{t.via === "voice" && <Mic size={12} style={{ marginRight: 5, verticalAlign: -1 }} />}{t.command ? <CommandText text={t.text} /> : t.text || (t.streaming ? "…" : "")}</div>
             {t.context && t.context.length > 0 && <div className="about">About {t.context.join(" › ")}</div>}
           </div>
@@ -540,7 +649,21 @@ export function Dock({ project }: { project: string | null }) {
             {chips.map((c, i) => <span key={i} className={`dchip k-${c.kind}`}>{c.label}</span>)}
           </div>
         )}
+        {picks.length > 0 && (
+          <div className="dock-files" aria-label="Attached files">
+            {picks.map((p) => (
+              <span key={p.key} className={`fchip${p.error ? " bad" : ""}`} title={p.error ?? p.file?.note ?? `${p.name} · for this conversation only, not added to the project`}>
+                {p.error ? <CircleAlert size={13} /> : p.file ? <FileIcon kind={p.file.kind} /> : <Spinner size={12} />}
+                <span className="ellipsis">{p.name}</span>
+                <small>{p.error ? "not attached" : p.file ? fileNote(p.file) : "uploading"}</small>
+                <button onClick={() => unpick(p)} title={`Remove ${p.name}`} aria-label={`Remove ${p.name}`}><X size={12} /></button>
+              </span>
+            ))}
+          </div>
+        )}
+        {picks.filter((p) => p.error).map((p) => <div key={p.key} className="xs" style={{ color: "var(--bad)" }}>{p.error}</div>)}
         <SlashMenu m={menu} onPick={pickCommand} />
+        <input ref={filePick} type="file" multiple hidden accept={FILE_ACCEPT} onChange={(e) => { if (e.target.files) attach(e.target.files); e.target.value = ""; }} />
         <div className={`composer ai-edge${busy || voice ? " live" : ""}`}>
           <textarea
             ref={input}
@@ -548,6 +671,7 @@ export function Dock({ project }: { project: string | null }) {
             value={text}
             placeholder={screen.focus ? `Ask about ${screen.focus.label}, or type / for commands…` : building ? `Ask about ${nameOf(building)}, or type / for commands…` : "Ask about the app or your projects…"}
             onChange={(e) => { setText(e.target.value); e.target.style.height = "auto"; e.target.style.height = Math.min(160, e.target.scrollHeight) + "px"; }}
+            onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); attach(e.clipboardData.files); } }}
             aria-autocomplete="list"
             aria-expanded={menu.open}
             onKeyDown={(e) => {
@@ -556,6 +680,9 @@ export function Dock({ project }: { project: string | null }) {
               if (e.key === "Escape") (e.target as HTMLTextAreaElement).blur();
             }}
           />
+          <button className="voice-btn" onClick={() => filePick.current?.click()} aria-label="Attach files"
+            title={`Attach files for this conversation: PDF, images, CSV or XLSX, text (up to ${FILE_MAX_MB} MB each). You can also drop or paste them. They are not added to the project.`}
+          ><Paperclip size={15} /></button>
           <button
             className={`voice-btn${voice?.mode === "push" ? ` on ${voice.state}` : ""}`}
             title="Push to talk: hold while you speak"
@@ -577,7 +704,7 @@ export function Dock({ project }: { project: string | null }) {
           {busy ? (
             <button className="send stop" onClick={() => abort.current?.abort()} title="Stop"><Square size={12} fill="currentColor" /></button>
           ) : (
-            <button className="send" onClick={() => ask(text)} disabled={!text.trim()} title="Send (Enter)"><ArrowUp size={16} /></button>
+            <button className="send" onClick={() => ask(text)} disabled={!sendable} title="Send (Enter)"><ArrowUp size={16} /></button>
           )}
         </div>
         {!menu.open && <SlashHint text={text} commands={slashList.data?.commands} screen={screen} />}
@@ -658,6 +785,9 @@ function History_({ current, onOpen, onDeleted }: { current: string | null; onOp
   );
 }
 
+/** Where a conversation took place, for the history list: a project, a building's setup, or neither. */
+const chatWhere = (project: string) => (!project ? "no project" : project.startsWith("setup:") ? `setup of ${project.slice(6).replace(/-/g, " ")}` : project.split("/")[0]);
+
 function HistoryList({ current, onOpen, onDelete }: { current: string | null; onOpen: (id: string) => void; onDelete: (id: string) => void }) {
   const { data } = useQuery({ queryKey: ["chats"], queryFn: () => get<{ chats: { id: string; title: string; project: string; updated_at: string; n: number }[] }>("/api/agent/chats") });
   if (!data) return <div className="pop-item"><Spinner /> Loading…</div>;
@@ -668,7 +798,7 @@ function HistoryList({ current, onOpen, onDelete }: { current: string | null; on
         <div key={c.id} className={`pop-item${c.id === current ? " on" : ""}`} style={{ paddingRight: 4 }}>
           <button className="grow" style={{ all: "unset", cursor: "pointer", minWidth: 0 }} onClick={() => onOpen(c.id)}>
             <div className="ellipsis">{c.title}</div>
-            <small>{c.project ? c.project.split("/")[0] : "no project"} · {fmtWhen(c.updated_at)} · {Math.floor(c.n / 2)} questions</small>
+            <small>{chatWhere(c.project)} · {fmtWhen(c.updated_at)} · {Math.floor(c.n / 2)} questions</small>
           </button>
           <button className="btn ghost icon sm" onClick={() => onDelete(c.id)} title="Delete" aria-label="Delete"><Trash2 size={13} /></button>
         </div>

@@ -23,6 +23,13 @@ asks to think it through, or once the turn needs more than HANDOVER tool hops (w
 GCP project has not enabled Opus,
 the job's contender (Gemini 4 Argon) takes over, with the same tools and history. A model picked in the dock answers
 the whole turn (when it is enabled). Every model call is logged by the router (job agent_chat or agent_reason).
+
+Scope: the tools read one building. An opened project: `tools` (GraphTools). A building in the guided setup, not a
+project yet: `setup` (agent/setup_tools.py), which reads what the setup's steps have read so far; the turn's context
+packet then carries the building and the selected item as facts the answer may cite.
+
+Attachments (agent/attachments.py): files the person attached are kept in the conversation as small placeholder
+blocks; `expand` puts the PDF, image, table or text back in for every model call, so a follow-up still sees them.
 """
 
 from __future__ import annotations
@@ -35,7 +42,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..agent_tools import TOOLS, GraphTools
-from . import actions
+from . import actions, attachments
+from .setup_tools import SETUP_NAMES, SETUP_TOOLS, SetupTools, call_setup
 from ..agent_tools import MEMORY_TOOLS, MemoryTools, call_memory
 from ..agent_tools import call as call_tool
 from ..ai.calls import Router
@@ -89,18 +97,22 @@ def citations(text: str) -> list[str]:
     return list(dict.fromkeys(re.findall(r"\[\[([^\]]+)\]\]", text)))
 
 
-COMMAND_FACTS = re.compile(r"<command_facts>(.*?)</command_facts>", re.S)
+COMMAND_FACTS = re.compile(r"<(command|screen)_facts>(.*?)</\1_facts>", re.S)
 
 
 def tool_text(history: list[dict]) -> str:
     """Every tool result in the conversation, as one string: the ids an answer may cite. The facts a slash command
-    gathered by rules (<command_facts> in its question, agent/commands.py) count too: the same graph reads."""
+    gathered by rules (<command_facts> in its question, agent/commands.py) count too: the same graph reads. So do
+    the facts of a building in the setup that came with the question (<screen_facts>, setup_tools.screen_packet)."""
     out = []
     for m in history:
         if m["role"] == "user" and isinstance(m["content"], list):
             out += [b.get("content", "") for b in m["content"] if isinstance(b, dict) and b.get("type") == "tool_result"]
+            for b in m["content"]:
+                if isinstance(b, dict) and b.get("type") == "text":
+                    out += [f[1] for f in COMMAND_FACTS.findall(b.get("text") or "")]
         elif m["role"] == "user" and isinstance(m["content"], str):
-            out += COMMAND_FACTS.findall(m["content"])
+            out += [f[1] for f in COMMAND_FACTS.findall(m["content"])]
     return "\n".join(x if isinstance(x, str) else json.dumps(x) for x in out)
 
 
@@ -108,10 +120,15 @@ def check_citations(text: str, history: list[dict], tools=None) -> list[str]:
     """Cited ids that no tool result in the conversation contains (or, with `tools`, that resolve to nothing)."""
     seen = tool_text(history)
     resolve = getattr(tools, "resolve", None)
+    files = attachments.attached_ids(history)
     bad = []
     for c in citations(text):
         if c.startswith(("m-", "skill:")):
             continue  # memory entries and skills come from the system prompt and skill_view
+        if c.startswith("file:"):  # a file attached to this conversation, with an optional #p3 (page) or #r12 (row)
+            if c[5:].split("#")[0] not in files:
+                bad.append(c)
+            continue
         if c.startswith(("lc-", "e-")):  # a rule or a journal episode: from memory_search or journal_search
             if json.dumps(c)[1:-1] not in seen and c not in seen:
                 bad.append(c)
@@ -146,6 +163,16 @@ def _summary(name: str, result: dict) -> str:
         return f"{result.get('name')} · {result.get('class')} · {result.get('trust')}"
     if name == "skill_view":
         return "read"
+    if name == "setup_find":
+        return f"{result.get('total', 0)} found"
+    if name == "setup_item":
+        return f"{result.get('label')} · {result.get('status')}"
+    if name == "setup_questions":
+        return f"{result.get('total', 0)} waiting"
+    if name == "setup_overview":
+        return f"{len(result.get('steps_done', []))} steps read"
+    if name == "read_attachment":
+        return str(result.get("file") or "read")
     if "action" in result:
         return "on screen"
     if "proposal" in result:
@@ -158,12 +185,16 @@ def _summary(name: str, result: dict) -> str:
 class Agent:
     def __init__(self, router: Router, tools: GraphTools | None = None, knowledge=None, project: str | None = None,
                  person: str | None = None, store=None, app_context: str | None = None,
-                 commands: list[dict] | None = None):
+                 commands: list[dict] | None = None, setup: SetupTools | None = None):
         """`app_context`: what the agent knows about the app and every project (agent/foundations.py), so it can
         coach and answer questions about the app itself on any page. `commands`: the slash commands (name,
-        description, usage), listed in the instructions so the agent can point a person to one."""
+        description, usage), listed in the instructions so the agent can point a person to one. `setup`: the
+        building in the guided setup the person is in (then `tools` is None: it has no graph yet)."""
         self.router, self.tools, self.kb, self.project, self.person = router, tools, knowledge, project, person
         self.store, self.app_context, self.commands = store, app_context, commands or []
+        self.setup = setup
+        self.chat_id: str | None = None  # the conversation: where its attached files are kept
+        self._has_files = False
         # A slash command reads and explains (agent/commands.py): it cannot confirm a proposal or save to memory.
         self.command_mode = False
         # memory_search, journal_search, propose_memory (agent_tools.MemoryTools): need the store
@@ -197,13 +228,41 @@ class Agent:
                          "to go next, which project is where) and to coach the person: name the page as Area › Page. "
                          "These answers need no citation; facts about one building still come from the tools.\n\n"
                          + self.app_context)
-        if not self.tools:
+        if self.setup is not None:
+            parts.append(
+                f"# The building on screen: {self.setup.name} (in the guided setup)\n"
+                f"The person is setting up {self.setup.name}. It is not a project yet, so there is no graph: your "
+                "setup tools (setup_overview, setup_find, setup_item, setup_questions) read what the setup's steps "
+                "have read from its documents so far, and the context carries the building, its steps, the item "
+                "selected on screen and the items the question names.\n"
+                f"- Answer about {self.setup.name} only. Never answer from another building or project, and do not "
+                "list another project's equipment. If the person names another building, say you are reading "
+                f"{self.setup.name}'s setup and that they need to open the other one.\n"
+                "- \"This\", \"it\", \"this device\": the item in `selected_on_screen`, else the one in "
+                "`named_in_question`. A tag may be typed any way (ef6, EF-6, EF 6): setup_find matches them all.\n"
+                "- Say what the item is, where it was read (file, sheet and page), and its status in plain words: "
+                "confirmed, or proposed by the reader and not confirmed yet. Never present a proposed item as a "
+                "fact.\n"
+                "- Then say what is not known yet and why: `not_known_yet` lists the steps not read and what each "
+                "would add (a unit seen on a plan has no make, model, capacity or connections until the schedules "
+                "are read). Do not fill the gap from how such units usually are.\n"
+                "- Cite ids exactly as given ([[place:EF6]], [[room:1A01]], [[floor:RF]]). The trust word after a "
+                "citation is the status: *verified* when a person decided it, *accepted* when confirmed by the "
+                "auto-accept rule, *likely* when proposed.\n"
+                "- For a first question on a new building, lead with where the setup stands: what the building "
+                "is, which steps are read, what was found, and what waits for the person (questions in Review, "
+                "the next step).")
+        elif not self.tools:
             parts.append("# No project\nNo project is open, so the graph tools are not available. Answer from the "
                          "app context, the memory and skills, and say when a question needs a project open.")
         return "\n\n".join(parts), p.ref
 
     def tool_defs(self) -> list[dict]:
         out = list(TOOLS) if self.tools else []
+        if self.setup is not None:
+            out += SETUP_TOOLS
+        if self._has_files:
+            out.append(attachments.ATTACHMENT_TOOL)
         if self.kb is not None and self.kb.skills:
             out.append(SKILL_TOOL)
         if self.memory is not None:
@@ -240,25 +299,48 @@ class Agent:
                 return {"skill": args.get("name"), "text": self.kb.skill_view(args.get("name", ""), args.get("path"))}
             except KeyError as e:
                 return {"error": str(e.args[0])}
+        if name == "read_attachment":
+            return attachments.read_attachment(self.chat_id, **{k: str(v) for k, v in (args or {}).items() if k in (
+                "file", "pages", "rows", "sheet", "chars", "search")})
+        if name in SETUP_NAMES:
+            if self.setup is None:
+                return {"error": "no building is being set up on screen"}
+            return call_setup(self.setup, name, args)
         if self.tools is None:
             return {"error": "no project is open"}
         return call_tool(self.tools, name, args)
+
+    def _messages(self, history: list[dict]) -> list[dict]:
+        """The conversation as the model gets it: attached files put back in place of their placeholders."""
+        return attachments.expand(history, self.chat_id) if self._has_files else history
+
+    @property
+    def _checker(self):
+        """What resolves a cited id: the project's graph tools, or the setup's facts."""
+        return self.tools if self.tools is not None else self.setup
 
     # the turn ----------------------------------------------------------------------------------------------------
 
     def run(self, history: list[dict], question: str, packet: dict,
             emit: Callable[[Event], None] = lambda e: None, model: str | None = None,
-            effort: str | None = None, label: str | None = None) -> TurnResult:
+            effort: str | None = None, label: str | None = None, files: list[dict] | None = None) -> TurnResult:
         """One turn. `model` (a key in ai.models) pins the model for the whole turn: no handover; when this project
         cannot call it, the job's model answers and `note` says so.
         `effort` overrides the job's (low | medium | high). `label`: what the person typed, when the question is
-        built for them (a slash command): the journal keeps it instead of the whole question."""
+        built for them (a slash command): the journal keeps it instead of the whole question. `files`: what the
+        person attached to this message (attachments.accept's descriptions)."""
         t0 = time.perf_counter()
         self._emit, self._question = emit, question
+        ctx = json.dumps(packet, ensure_ascii=False, default=str)
+        if self.setup is not None:  # the building's facts came by rules: an answer may cite them (tool_text)
+            ctx = f"<screen_facts>{ctx}</screen_facts>"
+        user = f"<context>\n{ctx}\n</context>\n\n{question}"
+        history.append({"role": "user", "content": user if not files else [
+            *[attachments.placeholder(f) for f in files], {"type": "text", "text": user}]})
+        self._has_files = bool(attachments.attached_ids(history))
         system, prompt_ref = self.system()
         tools = self.tool_defs()
-        user = f"<context>\n{json.dumps(packet, ensure_ascii=False)}\n</context>\n\n{question}"
-        history.append({"role": "user", "content": user})
+        log_project = self.project or (f"intake:{self.setup.slug}" if self.setup is not None else "")
         job = "agent_reason" if THINK.search(label or question) else "agent_chat"
         pinned = model is not None
         asked = model
@@ -268,11 +350,11 @@ class Agent:
         hops = 0
         for _ in range(MAX_STEPS):
             j = get_job(job)
-            req = ModelRequest(system=system, messages=history, tools=tools, max_tokens=j.max_tokens,
-                               effort=effort or j.effort)
+            req = ModelRequest(system=system, messages=self._messages(history), tools=tools,
+                               max_tokens=j.max_tokens, effort=effort or j.effort)
             try:
                 resp = self.router.call(model, req, job=job, prompt=prompt_ref, store=self.store,
-                                        project=self.project or "", on_text=lambda d: emit(Event("text", d)))
+                                        project=log_project, on_text=lambda d: emit(Event("text", d)))
             except ModelNotEnabled as e:
                 # This project cannot call that model: the job's contender takes the turn (the router remembers).
                 # A picked model too: the person gets an answer, and the answer says which model gave it.
@@ -320,7 +402,7 @@ class Agent:
             res.error = f"stopped after {MAX_STEPS} steps"
         repairs = 0
         while not res.error and res.text and repairs < REPAIRS and history[-1]["role"] == "assistant" \
-                and (bad := check_citations(res.text, history, self.tools)):
+                and (bad := check_citations(res.text, history, self._checker)):
             # Ids out (plan §6.1): an id the tools never returned is not a citation. Ask once for a rewrite.
             repairs += 1
             history.append({"role": "user", "content": (
@@ -330,9 +412,10 @@ class Agent:
             emit(Event("reset", {"why": "citation check"}))
             j = get_job(job)
             try:
-                resp = self.router.call(model, ModelRequest(system=system, messages=history, tools=tools,
-                                                            max_tokens=j.max_tokens, effort=effort or j.effort),
-                                        job=job, prompt=prompt_ref, store=self.store, project=self.project or "",
+                resp = self.router.call(model, ModelRequest(system=system, messages=self._messages(history),
+                                                            tools=tools, max_tokens=j.max_tokens,
+                                                            effort=effort or j.effort),
+                                        job=job, prompt=prompt_ref, store=self.store, project=log_project,
                                         on_text=lambda d: emit(Event("text", d)))
             except (ModelError, ModelUnavailable, ModelNotEnabled) as e:
                 history.pop()
@@ -359,7 +442,7 @@ class Agent:
                         f"{get_model(model).label} answered.")
         res.seconds = round(time.perf_counter() - t0, 2)
         res.cited = citations(res.text)
-        res.bad_cites = check_citations(res.text, history, self.tools) if self.tools is not None else []
+        res.bad_cites = check_citations(res.text, history, self._checker) if self._checker is not None else []
         self._journal(label or question, res)
         return res
 
