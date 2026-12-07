@@ -93,35 +93,10 @@
   color: var(--mute);
   margin-left: 2px;
 }
-.search-trigger {
-  margin: 0 auto;
-  width: min(440px, 36vw);
-  height: 34px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px;
-  border: 1px solid var(--menu-on);
-  border-radius: var(--r);
-  background: transparent;
-  color: var(--faint);
-  cursor: pointer;
-  transition: border-color var(--t-fast);
-}
-.search-trigger:hover {
-  border-color: var(--faint);
-  color: var(--nav-fg);
-}
-.search-trigger {
+/* the space between the brand and the tools on the right (the search field was here until 7 Dec 2026) */
+.topbar-gap {
+  flex: 1;
   min-width: 0;
-  flex: 0 1 auto;
-}
-.search-trigger .grow {
-  text-align: left;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 /* Build with us: the Agent button's edge, and filled while its page is open. On a narrow window the tools keep
    their icons and the words go, so the account is never pushed off the bar. */
