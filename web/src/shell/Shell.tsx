@@ -262,7 +262,7 @@ function Frame() {
           onClick={() => { clearTimeout(menuTimer.current); setMenuOpen(true); }} aria-label="Menu" aria-expanded={menuOpen} aria-controls="areas">
           <Menu size={24} strokeWidth={1.4} />
         </button>
-        <NavLink to="/projects" className="brand" aria-label="Graph Builder">
+        <NavLink to="/flow" className="brand" aria-label="Graph Builder">
           <Wordmark />
         </NavLink>
         {/* no search field in the bar (7 Dec 2026); ⌘K still opens the search */}
