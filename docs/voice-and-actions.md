@@ -342,7 +342,7 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-682 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 189 more only partly (a button only as the last step of typing a form). By voice now: 671; 9 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+681 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 188 more only partly (a button only as the last step of typing a form). By voice now: 670; 9 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -400,7 +400,7 @@ pass again, $0.11):
 | Settings | 7 | 0 | 0 | 0 |
 | Shell Parts | 2 | 0 | 0 | 0 |
 | Tables (every table page) | 2 | 0 | 1 | 0 |
-| Top bar and rail | 24 | 4 | 3 | 0 |
+| Top bar and rail | 23 | 4 | 2 | 0 |
 | Top bar: cost | 3 | 0 | 1 | 0 |
 | Tree | 9 | 1 | 3 | 0 |
 | Tribal knowledge | 7 | 1 | 4 | 0 |
@@ -1054,9 +1054,8 @@ pass again, $0.11):
 | Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:259` | new | navigate; or press “Skip to the page” |
 | Top bar and rail | button “Menu” | `shell/Shell.tsx:261` | no | navigate; or press “Menu” |
 | Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:265` | yes: navigate | navigate; or press “Graph Builder” |
-| Top bar and rail | button “Search pages, projects, equipment… ⌘K” | `shell/Shell.tsx:269` | partly: only after fill_form typed a field | navigate; or press “Search pages, projects, equipment… ⌘K” |
-| Top bar and rail | link “Build with us” | `shell/Shell.tsx:277` | new | navigate; or press “Build with us” |
-| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:282` | no | navigate; or press “Agent ⌘J” (toggle) |
+| Top bar and rail | link “Build with us” | `shell/Shell.tsx:272` | new | navigate; or press “Build with us” |
+| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:277` | no | navigate; or press “Agent ⌘J” (toggle) |
 | Top bar: cost | button “(computed label)” | `costs/Cost.tsx:65` | partly: only after fill_form typed a field | press “(computed label)” |
 | Top bar: cost | other “not a control: keeps a click inside the cost popover” | `costs/Cost.tsx:72` | no | not a control (keeps a click inside the cost popover) |
 | Top bar: cost | link “Open the Cost tab: every call, against the other buildings” | `costs/Cost.tsx:73` | no | press “Open the Cost tab: every call, against the other buildings” |

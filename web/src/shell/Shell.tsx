@@ -8,7 +8,7 @@ import { Suspense, lazy } from "react";
 // ⌘K search loads on first use (ux-review S3)
 const Palette = lazy(() => import("./Palette").then((m) => ({ default: m.Palette })));
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Bot, ExternalLink, Inbox, Laptop, LifeBuoy, Menu, Monitor, Moon, Search, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
+import { BookOpen, Bot, ExternalLink, Inbox, Laptop, LifeBuoy, Menu, Monitor, Moon, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
 import { AREAS, areaOf, areaOwns, itemPath, type Area, type AreaKey } from "../nav";
@@ -265,13 +265,8 @@ function Frame() {
         <NavLink to="/projects" className="brand" aria-label="Graph Builder">
           <Wordmark />
         </NavLink>
-        {fb.on ? <FeedbackPill place={[inProject && card?.name, screen.title].filter(Boolean).join(" › ")} /> : (
-          <button className="search-trigger" onClick={() => setPaletteOpen(true)}>
-            <Search size={15} />
-            <span className="grow">Search pages, projects, equipment…</span>
-            <span className="kbd">⌘K</span>
-          </button>
-        )}
+        {/* no search field in the bar (7 Dec 2026); ⌘K still opens the search */}
+        {fb.on ? <FeedbackPill place={[inProject && card?.name, screen.title].filter(Boolean).join(" › ")} /> : <span className="topbar-gap" />}
         {/* left to right: (the admin's bell,) Build with us, Feedback mode, Agent, the theme, the account */}
         <Bell />
         <NavLink to="/join" className={({ isActive }) => `btn ${isActive ? "" : "ghost"} sm build-btn ai-edge${isActive ? " live" : ""}`}
