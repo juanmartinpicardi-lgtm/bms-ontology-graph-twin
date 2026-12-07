@@ -70,7 +70,7 @@ def journal(c, **params) -> list[dict]:
 # Overview ------------------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("key,title", [("ontology", "Brick at the core"), ("idea", ""),
-                                       ("flow", "start building the graph on day one")])
+                                       ("flow", "First the graph. Then the agents.")])
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_overview_pages_are_documents_in_both_themes(client, key, title, theme):
     r = client.get(f"/api/overview/{key}/page", params={"theme": theme})
