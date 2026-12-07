@@ -87,7 +87,7 @@ const router = createBrowserRouter([
     element: <Shell />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <Navigate to="/projects" replace /> },
+      { index: true, element: <Navigate to="/flow" replace /> },  // the app opens on Overview › Workflow
       { path: "projects", element: <Projects /> },
       { path: "setup", element: <SetupHome /> },
       { path: "setup/:slug/:step?", element: <SetupBuilding /> },
