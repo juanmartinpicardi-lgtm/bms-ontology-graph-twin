@@ -22,43 +22,32 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .eyebrow{font-size:12px;letter-spacing:var(--caps);text-transform:uppercase;color:var(--faint);font-weight:500}
 
-/* The Overview's layout (story_html.LAY, pitch.py): a left column that stays, with the title, the lead and the
-   page's sections as numbered tabs; the content on the right. */
-.page{display:grid;grid-template-columns:clamp(380px,35vw,500px) minmax(0,1fr);gap:36px;align-items:start;padding:0 28px 0 40px}
-.lead-col{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;min-height:0;padding:36px 0 28px}
-h1{font-weight:400;font-size:clamp(30px,2.9vw,42px);line-height:1.06;letter-spacing:-.03em;margin:0;text-wrap:balance}
-.lead{color:var(--mute);font-size:15px;line-height:1.45;margin:16px 0 0;max-width:430px}
+/* A top row with the title and the lead (the Overview's title type, story_html.LAY), the AI edge's legend on its
+   right; the four boxes under it, across the full width. */
+.page{display:flex;flex-direction:column;min-height:100vh;padding:28px 32px 20px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,340px);gap:40px;align-items:end;margin-bottom:22px}
+h1{font-weight:400;font-size:clamp(30px,2.9vw,42px);line-height:1.06;letter-spacing:-.03em;margin:0;max-width:1100px;text-wrap:balance}
+.lead{color:var(--mute);font-size:15px;line-height:1.45;margin:12px 0 0;max-width:860px}
 .lead b{font-weight:500;color:var(--text)}
-.side{margin-top:26px;max-width:430px;display:flex;flex-direction:column;gap:12px}
-.side ol{list-style:none;margin:0;padding:0;position:relative;counter-reset:tab}
-.side li{counter-increment:tab}
-.side button{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 12px;font-size:15px;color:var(--mute);border-radius:var(--r);position:relative;z-index:1;transition:color .25s}
-.side button::before{content:counter(tab,decimal-leading-zero);font:400 12px ui-monospace,"SF Mono",Menlo,monospace;color:var(--faint)}
-.side button:hover{color:var(--text)}
-.side button[aria-current="true"]{color:var(--text);font-weight:500}
-.side button[aria-current="true"]::before{color:var(--accent)}
-.side button small{margin-left:auto;font-size:12px;color:var(--faint);font-weight:400}
-.glider{position:absolute;left:0;top:0;width:100%;height:40px;border-radius:var(--r);background:var(--surface-3);transition:transform .45s cubic-bezier(.19,1,.22,1)}
-.meter{height:2px;margin:0 12px;background:var(--line);overflow:hidden}
-.meter i{display:block;height:100%;width:0;background:var(--accent)}
-.meter i.run{animation:prog var(--dur,6s) linear forwards}
-.legend{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:18px;max-width:430px;font-size:12px;line-height:17px;color:var(--faint)}
+.legend{display:flex;align-items:center;gap:10px;font-size:12px;line-height:17px;color:var(--faint)}
 .legend i{flex:none;width:30px;height:16px;border:1px solid var(--line-strong);border-radius:var(--r)}
-.src{font-size:12px;line-height:18px;color:var(--faint);margin-top:10px;max-width:430px}
+.src{font-size:12px;line-height:18px;color:var(--faint);margin:12px 0 0}
 
 /* The four boxes, played one after the other. A click on a box, or on its tab, jumps to it. */
-.flow{display:grid;grid-template-columns:1fr 16px 1fr 16px 1.15fr 16px 1.25fr;align-items:stretch;padding:36px 0 28px;min-height:100vh}
-.box{position:relative;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);padding:14px;min-width:0;display:flex;flex-direction:column;transition:border-color .2s,opacity .3s;cursor:pointer}
+.flow{flex:1;display:grid;grid-template-columns:1fr 28px 1fr 28px 1.2fr 28px 1.3fr;align-items:stretch;min-height:560px}
+.box{position:relative;border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);padding:16px 16px 20px;min-width:0;display:flex;flex-direction:column;transition:border-color .2s,opacity .3s;cursor:pointer}
 .box.on{border-color:var(--accent)}
 .box.wait{opacity:.5}
-.box .bar{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--accent);border-radius:0 0 0 var(--r)}
+.box .track{position:absolute;left:16px;right:16px;bottom:10px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
+.box .bar{display:block;height:100%;width:0;background:var(--accent)}
 .box.on .bar{animation:prog var(--dur,6s) linear forwards}
+.box:not(.on):not(.wait) .bar{width:100%;opacity:.55}
 @keyframes prog{to{width:100%}}
 .box h2{font-size:24px;line-height:30px;font-weight:400;margin:4px 0 2px}
 .tagline{font-size:16px;line-height:22px;color:var(--text);font-weight:500;margin:0 0 4px}
-.sub{color:var(--mute);margin:0 0 14px;font-size:13px;line-height:19px}
+.sub{color:var(--mute);margin:0 0 12px;font-size:13px;line-height:19px}
 .arr{display:grid;place-items:center;color:var(--line-strong);transition:color .3s}
-.arr svg{width:18px;height:10px;fill:none;stroke:currentColor;stroke-width:1.4}
+.arr svg{width:24px;height:12px;fill:none;stroke:currentColor;stroke-width:1.4}
 .arr.lit{color:var(--accent)}
 .foot{margin-top:auto;padding-top:12px;font-size:12px;line-height:17px;color:var(--faint)}
 
@@ -105,11 +94,11 @@ h1{font-weight:400;font-size:clamp(30px,2.9vw,42px);line-height:1.06;letter-spac
 
 /* Ontology tiers */
 .tiers{display:flex;flex-direction:column}
-.tier{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid var(--line);border-radius:var(--r);padding:7px 8px;transition:border-color .3s,background .3s}
-.tier .tn{width:100%;font-size:11px;letter-spacing:var(--caps);text-transform:uppercase;color:var(--faint);font-weight:500}
+.tier{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;transition:border-color .3s,background .3s}
+.tier .tn{margin-right:2px;font-size:11px;letter-spacing:var(--caps);text-transform:uppercase;color:var(--faint);font-weight:500}
 .tier.on{border-color:var(--accent);background:var(--accent-soft)}
-.rel{font-size:12px;color:var(--mute);padding:3px 0 3px 12px;line-height:16px}
-.match{margin-top:12px;display:flex;flex-direction:column;gap:5px}
+.rel{font-size:12px;color:var(--mute);padding:2px 0 2px 12px;line-height:15px}
+.match{margin-top:10px;display:flex;flex-direction:column;gap:4px}
 .m{display:flex;align-items:center;gap:6px;flex-wrap:wrap;opacity:0;transform:translateY(4px);transition:all .35s}
 .m.on{opacity:1;transform:none}
 
@@ -123,7 +112,7 @@ h1{font-weight:400;font-size:clamp(30px,2.9vw,42px);line-height:1.06;letter-spac
 .job{border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface-2);padding:10px 12px}
 .job .t{font-size:16px;font-weight:500;line-height:22px}
 .steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
-.steps li{display:flex;gap:10px;padding:6px;border-radius:var(--r);opacity:.45;transition:opacity .3s,background .3s}
+.steps li{display:flex;gap:10px;padding:4px 6px;border-radius:var(--r);opacity:.45;transition:opacity .3s,background .3s}
 .steps li i{flex:none;width:16px;height:16px;margin-top:2px;border:1px solid var(--line-strong);border-radius:50%;position:relative}
 .steps li b{display:block;font-weight:500;font-size:13px;line-height:18px}
 .steps li span{display:block;color:var(--mute);font-size:12px;line-height:17px}
@@ -139,36 +128,30 @@ h1{font-weight:400;font-size:clamp(30px,2.9vw,42px);line-height:1.06;letter-spac
 .others{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .others span{border:1px solid var(--line-strong);border-radius:var(--r);padding:0 7px;color:var(--mute)}
 
-@media(max-width:900px){.page{grid-template-columns:minmax(0,1fr);padding:0 24px}
- .lead-col{position:static;height:auto;padding-bottom:8px}.legend{margin-top:18px}.flow{grid-template-columns:1fr;padding-top:12px;min-height:0}.box{min-height:420px}
- .arr{height:28px;transform:rotate(90deg)}}
+@media(max-width:900px){.page{padding:20px}.top{grid-template-columns:1fr;gap:12px}.flow{grid-template-columns:1fr;min-height:0}
+ .box{min-height:420px}.arr{height:28px;transform:rotate(90deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main class="page">
 
-<div class="lead-col">
- <h1>The highest-leverage thing you can do is start building the graph on day one.</h1>
- <p class="lead">Building documents are made by people, for people. <b>Agents need the building as a graph.</b> Read every document once, write it down with a shared rulebook, keep it current, and make it the one source of truth every agent works from.</p>
- <nav class="side" aria-label="Steps"><ol><li class="glider" aria-hidden="true"></li>
-  <li><button data-k="0">Documents<small>made by people</small></button></li>
-  <li><button data-k="1">Ontology<small>the rulebook</small></button></li>
-  <li><button data-k="2">Knowledge graph<small>one source of truth</small></button></li>
-  <li><button data-k="3">Agentic use cases<small>agents at work</small></button></li>
- </ol><div class="meter" aria-hidden="true"><i></i></div></nav>
+<header class="top">
+ <div>
+  <h1>The highest-leverage thing you can do is start building the graph on day one.</h1>
+  <p class="lead">Building documents are made by people, for people. <b>Agents need the building as a graph.</b> Read every document once, write it down with a shared rulebook, keep it current, and make it the one source of truth every agent works from.</p>
+ </div>
  <div class="legend"><i class="ai-edge"></i>A model does this step: reading the documents, and the agents’ work. The rulebook and the graph are checked facts.</div>
- <p class="src">The building, documents, page numbers and readings are examples. Ontology classes follow <a href="https://brickschema.org" target="_blank" rel="noopener">Brick</a>.</p>
-</div>
+</header>
 
 <div class="flow">
  <div class="box ai-edge" id="b-docs"><span class="eyebrow">1 · Sources</span><h2>Documents</h2>
   <p class="tagline">Made by people, for people.</p>
   <p class="sub">An agent can read them, but they hold no links: every question means reading the whole set again.</p>
-  <div id="docs"></div><div class="bar"></div></div>
+  <div id="docs"></div><div class="track"><i class="bar"></i></div></div>
  <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
 
  <div class="box"><span class="eyebrow">2 · Rules</span><h2>Ontology</h2>
   <p class="tagline">The rulebook.</p>
   <p class="sub">What kinds of things a building has and how they may connect. The same for every project.</p>
-  <div id="onto"></div><div class="bar"></div></div>
+  <div id="onto"></div><div class="track"><i class="bar"></i></div></div>
  <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
 
  <div class="box"><span class="eyebrow">3 · Facts</span><h2>Knowledge graph</h2>
@@ -176,7 +159,7 @@ h1{font-weight:400;font-size:clamp(30px,2.9vw,42px);line-height:1.06;letter-spac
   <p class="sub">This building, from the site down to each point, linked by the rulebook. Every fact keeps its page, and it is kept current.</p>
   <div class="gbox"><canvas id="g" aria-label="The building as a layered graph: building, floors and spaces, equipment, sequences, points"></canvas></div>
   <div class="stats"><span><b>2</b> floors</span><span><b>5</b> rooms</span><span><b>6</b> units</span><span><b>4</b> sequences</span><span><b>9</b> points</span><span>Drag to turn</span></div>
-  <div class="bar"></div></div>
+  <div class="track"><i class="bar"></i></div></div>
  <div class="arr"><svg viewBox="0 0 24 12"><path d="M0 6h22M17 1l5 5-5 5"/></svg></div>
 
  <div class="box ai-edge" id="b-agent"><span class="eyebrow">4 · Work</span><h2>Agentic use cases</h2>
@@ -184,9 +167,10 @@ h1{font-weight:400;font-size:clamp(30px,2.9vw,42px);line-height:1.06;letter-spac
   <p class="sub">Here, a functional test: written from the sequence, checked against the points, all found by following links.</p>
   <div id="agent"></div>
   <div class="foot others">Same graph, other agents: <span>Point list</span><span>Commissioning plan</span><span>Fault tracing</span></div>
-  <div class="bar"></div></div>
+  <div class="track"><i class="bar"></i></div></div>
 </div>
 
+<p class="src">The building, documents, page numbers and readings are examples. Ontology classes follow <a href="https://brickschema.org" target="_blank" rel="noopener">Brick</a>.</p>
 </main>
 <script>/*__GRAPH__*/</script>
 <script>/*__STORY__*/</script>
@@ -194,16 +178,9 @@ h1{font-weight:400;font-size:clamp(30px,2.9vw,42px);line-height:1.06;letter-spac
 const g = Graph3D(document.getElementById('g'), { labels: 'key' });
 const d = Story.docs(document.getElementById('docs')), o = Story.onto(document.getElementById('onto')), a = Story.agent(document.getElementById('agent'), g);
 const docsBox = document.getElementById('b-docs'), agentBox = document.getElementById('b-agent');
-const tabs = [...document.querySelectorAll('.side button')], glider = document.querySelector('.glider'), meter = document.querySelector('.meter i');
 const MS = [6200, 5800, 6000, 12500];
-// one phase is on: its tab is current, the meter runs for its length, and an AI edge turns fast only while its
-// model is working (the reading in phase 1, the agent in phase 4)
-const live = (k) => {
-  docsBox.classList.toggle('live', k === 0); agentBox.classList.toggle('live', k === 3);
-  tabs.forEach((t, j) => j === k ? t.setAttribute('aria-current', 'true') : t.removeAttribute('aria-current'));
-  glider.style.transform = `translateY(${tabs[k].parentElement.offsetTop}px)`;
-  meter.classList.remove('run'); void meter.offsetWidth; meter.style.setProperty('--dur', MS[k] + 'ms'); meter.classList.add('run');
-};
+// an AI edge turns fast only while its model is working: the reading in phase 1, the agent in phase 4
+const live = (k) => { docsBox.classList.toggle('live', k === 0); agentBox.classList.toggle('live', k === 3); };
 g.hideAll();
 const steps = Story.stepper([
   { box: 0, ms: MS[0], run() { live(0); d.play(); o.reset(); g.hideAll(); a.reset(); } },
@@ -211,6 +188,5 @@ const steps = Story.stepper([
   { box: 2, ms: MS[2], run() { live(2); d.end(); o.end(); a.reset(); g.build(4200); } },
   { box: 3, boxes: [2, 3], ms: MS[3], run() { live(3); d.end(); o.end(); g.showAll(); a.play(); } },
 ]);
-tabs.forEach((t, k) => t.addEventListener('click', () => steps.show(k)));
 </script>
 </body></html>
