@@ -22,14 +22,14 @@ const tone = (x: number) => (x >= 0.9 ? "good" : x >= 0.6 ? "warn" : "bad");
 type Line = { label: string; val: string; sub: string; bar?: { ok: number; rev?: number; tone: string } };
 type Stage = { label: string; tone: "good" | "warn" | "none" };
 
-function Card({ name, sub, stage, twin, note, ghostLevels, lines, actions, menu }: {
+function Card({ name, sub, stage, twin, note, ghostLevels, lines, actions, meta, menu }: {
   name: string; sub: string; stage: Stage; twin: TwinSummary | null; note: string; ghostLevels?: number;
-  lines: Line[]; actions: ReactNode; menu: (close: () => void) => ReactNode;
+  lines: Line[]; actions: ReactNode; meta: ReactNode; menu: (close: () => void) => ReactNode;
 }) {
   return (
     <article className="card lcard fade-in">
       <div className="lcard-pic">
-        <BuildingPicture name={name} twin={twin} note={note} ghostLevels={ghostLevels} />
+        <BuildingPicture name={name} twin={twin} note={note} ghostLevels={ghostLevels} height={276} />
       </div>
       <div className="lcard-body">
         <div className="row" style={{ alignItems: "flex-start" }}>
@@ -57,7 +57,8 @@ function Card({ name, sub, stage, twin, note, ghostLevels, lines, actions, menu 
           ))}
         </div>
         <div className="lcard-foot">
-          {actions}
+          <div className="lcard-actions">{actions}</div>
+          <div className="lcard-meta">{meta}</div>
           <Popover align="right" width={220} trigger={(open, toggle) => (
             <button className="btn icon sm" aria-label={`More for ${name}`} aria-expanded={open} title="More" onClick={toggle}>
               <MoreHorizontal size={16} />
@@ -69,41 +70,63 @@ function Card({ name, sub, stage, twin, note, ghostLevels, lines, actions, menu 
   );
 }
 
-function ProjectCard({ p, twin, cost, onRemove }: { p: Project; twin?: TwinSummary; cost?: BuildingCost; onRemove: (r: Removal) => void }) {
+/** The four things every building is measured on, built or still in the setup: Setup, Graph, Twin, Live. */
+function metrics(p: Project | null, twin: TwinSummary | null | undefined, setup: InProgress | undefined): Line[] {
+  const docs = setup ? `${setup.steps_read} of ${setup.steps_total} documents read` : "";
+  const setupLine: Line = p
+    ? { label: "Setup", val: "Done", sub: setup ? `published · ${docs}` : `from ${p.input_label.toLowerCase()}`, bar: { ok: 1, tone: "accent" } }
+    : { label: "Setup", val: `${setup?.steps_read ?? 0} of ${setup?.steps_total ?? 0}`, sub: "documents read",
+        bar: { ok: setup?.steps_total ? setup.steps_read / setup.steps_total : 0, tone: "accent" } };
+  const live: Line = { label: "Live", val: "Off", sub: "no live data connected yet", bar: { ok: 0, tone: "good" } };
+  if (!p) return [setupLine,
+    { label: "Graph", val: "—", sub: "built when the setup is published", bar: { ok: 0, tone: "good" } },
+    { label: "Twin", val: "—", sub: "built when the setup is published", bar: { ok: 0, tone: "good" } }, live];
   const n = p.numbers;
-  const live = n.points + n.equipment - n.rejected;
-  const trusted = live ? n.confirmed / live : 0;
-  const review = n.proposed;
+  const total = n.points + n.equipment - n.rejected;
+  const trusted = total ? n.confirmed / total : 0;
   const t = twin ?? null;
-  const measured = !!t?.measured;
-  const ready = trusted >= 0.9 && measured && (t?.share ?? 0) >= 0.9;
+  return [setupLine,
+    { label: "Graph", val: pct(trusted), sub: `${n.confirmed.toLocaleString()} confirmed · ${n.proposed.toLocaleString()} to review`,
+      bar: { ok: trusted, rev: total ? n.proposed / total : 0, tone: "good" } },
+    t?.measured
+      ? { label: "Twin", val: pct(t.share), sub: `${t.placed.toLocaleString()} of ${t.equipment.toLocaleString()} placed from the documents`,
+          bar: { ok: t.share, tone: tone(t.share) } }
+      : { label: "Twin", val: "—", sub: t ? "laid out from names: the input has no floors or rooms" : "reading the twin…", bar: { ok: 0, tone: "good" } },
+    live];
+}
+
+function stageOf(p: Project | null, twin: TwinSummary | null | undefined): Stage {
+  if (!p) return { label: "In setup", tone: "none" };
+  const n = p.numbers;
+  const total = n.points + n.equipment - n.rejected;
+  const trusted = total ? n.confirmed / total : 0;
+  return trusted >= 0.9 && twin?.measured && twin.share >= 0.9 ? { label: "Twin ready", tone: "good" } : { label: "In review", tone: "warn" };
+}
+
+function ProjectCard({ p, twin, setup, cost, onRemove }: {
+  p: Project; twin?: TwinSummary; setup?: InProgress; cost?: BuildingCost; onRemove: (r: Removal) => void;
+}) {
+  const n = p.numbers;
+  const t = twin ?? null;
   const floors = t ? t.levels.length : 0;
   const note = !t ? "" : t.source === "graph" ? `${floors} level${floors === 1 ? "" : "s"} from the plans` : `${floors} levels inferred`;
   const base = `/p/${p.id}`;
   return (
     <Card name={p.name} sub={[p.kind, p.location].filter(Boolean).join(" · ")} twin={t} note={note}
-      stage={ready ? { label: "Twin ready", tone: "good" } : { label: "In review", tone: "warn" }}
-      lines={[
-        { label: "Graph", val: pct(trusted), sub: `${n.confirmed.toLocaleString()} confirmed · ${review.toLocaleString()} to review`,
-          bar: { ok: trusted, rev: live ? review / live : 0, tone: "good" } },
-        measured && t
-          ? { label: "Twin", val: pct(t.share), sub: `${t.placed.toLocaleString()} of ${t.equipment.toLocaleString()} placed from the documents`,
-              bar: { ok: t.share, tone: tone(t.share) } }
-          : { label: "Twin", val: "—", sub: t ? "laid out from names: the input has no floors or rooms" : "reading the twin…", bar: { ok: 0, tone: "good" } },
-        { label: "Live", val: "Off", sub: "no live data connected yet", bar: { ok: 0, tone: "good" } },
-      ]}
+      stage={stageOf(p, t)} lines={metrics(p, t, setup)}
       actions={<>
         <Link className="btn sm" to={`${base}/twin`}>Open twin</Link>
-        {review > 0 && <Link className="btn ghost sm" to={`${base}/review`}>Review</Link>}
-        <span className="grow" />
-        {p.mapped_at && <span className="xs faint">updated {fmtWhen(p.mapped_at)}</span>}
-        <CostButton c={cost ?? ZERO(p.site)} />
+        {n.proposed > 0 && <Link className="btn ghost sm" to={`${base}/review`}>Review</Link>}
+      </>}
+      meta={<>
+        {p.mapped_at && <span className="lcard-when" title={`Mapped ${fmtWhen(p.mapped_at)}`}>{fmtWhen(p.mapped_at)}</span>}
+        <CostButton c={cost ?? ZERO(p.site)} plain />
       </>}
       menu={(close) => <>
         <Link className="pop-item" to={`${base}/graph`} onClick={close}>Open the graph</Link>
         <Link className="pop-item" to={`${base}/review`} onClick={close}>Open the review</Link>
         <div className="pop-sep" />
-        <button className="pop-item danger" onClick={() => { close(); onRemove({ kind: "project", site: p.site, name: p.name, items: live }); }}>
+        <button className="pop-item danger" onClick={() => { close(); onRemove({ kind: "project", site: p.site, name: p.name, items: n.points + n.equipment - n.rejected }); }}>
           <Trash2 size={14} /> Remove building…
         </button>
       </>} />
@@ -113,20 +136,13 @@ function ProjectCard({ p, twin, cost, onRemove }: { p: Project; twin?: TwinSumma
 function SetupCard({ b, cost, onRemove }: { b: InProgress; cost?: BuildingCost; onRemove: (r: Removal) => void }) {
   const nav = useNavigate();
   const all = b.steps_read >= b.steps_total;
-  const next = !b.located ? "put the building on the map" : all ? "check the facts and publish the graph" : "read the next document";
   return (
     <Card name={b.name} sub={`Guided setup · started ${fmtWhen(b.created)}`} twin={null} ghostLevels={all ? 2 : 1}
-      note="The twin appears when the setup is published" stage={{ label: "In setup", tone: "none" }}
-      lines={[
-        { label: "Setup", val: `${b.steps_read} of ${b.steps_total}`, sub: "documents read", bar: { ok: b.steps_total ? b.steps_read / b.steps_total : 0, tone: "accent" } },
-        { label: "Next", val: "", sub: next },
-        { label: "Twin", val: "—", sub: "built when the setup is published" },
-      ]}
-      actions={<>
-        <button className="btn sm" onClick={() => nav(`/setup/${b.slug}`)}>Continue setup</button>
-        <span className="grow" />
-        <span className="xs faint">{fmtWhen(b.updated)}</span>
-        <CostButton c={cost ?? ZERO(b.slug)} />
+      note="The twin appears when the setup is published" stage={stageOf(null, null)} lines={metrics(null, null, b)}
+      actions={<button className="btn sm" onClick={() => nav(`/setup/${b.slug}`)}>Continue setup</button>}
+      meta={<>
+        <span className="lcard-when" title={`Last changed ${fmtWhen(b.updated)}`}>{fmtWhen(b.updated)}</span>
+        <CostButton c={cost ?? ZERO(b.slug)} plain />
       </>}
       menu={(close) => <>
         <Link className="pop-item" to={`/setup/${b.slug}`} onClick={close}>Open the setup</Link>
@@ -165,11 +181,12 @@ export function Projects() {
   });
   const projectSites = new Set((data?.all ?? []).map((p) => p.split("/")[0]));
   const inProgress = (setup?.buildings ?? []).filter((b) => !projectSites.has(b.slug));
+  const setupOf = new Map((setup?.buildings ?? []).map((b) => [b.slug, b]));
   const projects = data?.projects ?? [];
   const total = projects.length + inProgress.length;
   const close = () => { setRemoving(null); remove.reset(); };
   return (
-    <Page intro={<>Each building's twin, how far its graph is trusted, and what comes next.</>}
+    <Page intro={<>Every building: its setup, how far its graph is trusted, how much of its twin stands on facts, and its live data.</>}
       actions={<button className="btn primary" onClick={() => nav("/setup")}><Plus size={15} /> Add a building</button>}>
       {error && <ErrorNote error={error} />}
       {isLoading && (
@@ -181,7 +198,7 @@ export function Projects() {
       {data && total > 0 && (
         <>
           <div className="lcards">
-            {projects.map((p) => <ProjectCard key={p.id} p={p} twin={twins?.twins[p.id]} cost={costs?.buildings[p.site]} onRemove={setRemoving} />)}
+            {projects.map((p) => <ProjectCard key={p.id} p={p} twin={twins?.twins[p.id]} setup={setupOf.get(p.site)} cost={costs?.buildings[p.site]} onRemove={setRemoving} />)}
             {inProgress.map((b) => <SetupCard key={b.slug} b={b} cost={costs?.buildings[b.slug]} onRemove={setRemoving} />)}
           </div>
           <p className="xs faint lcards-key">
