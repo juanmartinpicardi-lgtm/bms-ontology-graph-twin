@@ -1470,6 +1470,124 @@ table.plain tr:last-child td {
   font-size: var(--fs-xs);
   color: var(--faint);
 }
+/* All projects as a list: the buildings grouped by stage, one Setup → Graph → Twin → Live strip a row */
+.plist {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.plist-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.plist-title i {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--mute);
+}
+.plist-title.good i { background: var(--good); }
+.plist-title.warn i { background: var(--warn); }
+.plist-title span {
+  font-weight: var(--w);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--faint);
+}
+.plist-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) minmax(300px, 1fr) 304px;
+  gap: 24px;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  transition: background var(--t-fast) var(--ease);
+}
+.plist-row:last-child {
+  border-bottom: 0;
+}
+.plist-row:hover {
+  background: var(--surface-2);
+}
+.plist-name {
+  min-width: 0;
+}
+.plist-name a {
+  display: block;
+  color: var(--text);
+  font-weight: var(--w-strong);
+}
+.plist-name a:hover {
+  color: var(--accent);
+}
+.plist-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  min-width: 0;
+}
+.plist-step {
+  min-width: 0;
+}
+.plist-bar {
+  display: flex;
+  height: 8px;
+  background: var(--sunken);
+  overflow: hidden;
+}
+.plist-step:first-child .plist-bar { border-radius: var(--r) 0 0 var(--r); }
+.plist-step:last-child .plist-bar { border-radius: 0 var(--r) var(--r) 0; }
+.plist-bar i {
+  display: block;
+  transition: width 400ms var(--ease);
+}
+.plist-label {
+  margin-bottom: 4px;
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  letter-spacing: var(--track-caps);
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.plist-val {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-sm);
+  line-height: 18px;
+  font-weight: var(--w-strong);
+  color: var(--text);
+}
+.plist-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.plist-end .lcard-when {
+  width: 56px;
+  text-align: right;
+}
+/* narrow: the strip goes under the name, the actions under the strip */
+@media (max-width: 1100px) {
+  .plist-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .plist-end {
+    justify-content: flex-start;
+  }
+  .plist-end .lcard-when {
+    width: auto;
+  }
+}
 .lcards-key {
   margin-top: 16px;
 }
