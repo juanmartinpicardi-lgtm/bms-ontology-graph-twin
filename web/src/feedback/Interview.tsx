@@ -1,6 +1,7 @@
-// Interview mode: a short conversation about the person's work, not about one screen. A calm interviewer asks one
-// question at a time and digs for the concrete case; at the end the transcript is written up as a report the person
-// changes before anything is sent. By voice it is a Gemini Live call with the interviewer's instructions
+// Interview mode: a free-form conversation about what the person needs from the app, not about one screen. The
+// interviewer says it is here to gather their feedback, lets them talk, invites more on each point, plays the point
+// back in a short summary and gets their yes before asking for the next one. It never asks who they are or how they
+// used the app. At the end the transcript is written up as a report the person changes before anything is sent. By voice it is a Gemini Live call with the interviewer's instructions
 // (api/feedback.py live, prompt feedback_interview); typed, each next question comes from /interview/next (a model,
 // else the scripted questions). The audio never reaches the server: only the words do, when the person ends it.
 import { useEffect, useRef, useState } from "react";
@@ -15,7 +16,8 @@ import { useFeedback, type FbDoc } from "./state";
 
 type Line = { who: "agent" | "you"; text: string };
 type Next = { say: string; topic: string; done: boolean; topics: string[] };
-const TOPICS = ["Your work", "What you tried", "What worked", "What got in the way", "What is missing", "One thing"];
+// the phases of each point; a new point starts again at the first
+const TOPICS = ["Your feedback", "Digging in", "Check it back", "Anything else"];
 const STATE_WORDS: Record<LiveState, string> = { connecting: "Connecting…", listening: "Listening", thinking: "Thinking", speaking: "Speaking", closed: "Ended", error: "Stopped" };
 
 /** The transcript as the server reads it: each question with the answer that followed. */
@@ -37,6 +39,14 @@ export function Interview() {
   const [how, setHow] = useState<"voice" | "text">("voice");
   const [lines, setLines] = useState<Line[]>([]);
   const [topic, setTopic] = useState(TOPICS[0]);
+  const [points, setPoints] = useState(0);
+  const lastTopic = useRef(TOPICS[0]);
+  /** Move to a phase; leaving "Check it back" means the person confirmed (or corrected) a point. */
+  const moveTo = (t: string) => {
+    if (lastTopic.current === TOPICS[2] && t !== TOPICS[2]) setPoints((n) => n + 1);
+    lastTopic.current = t;
+    setTopic(t);
+  };
   const [topics, setTopics] = useState(TOPICS);
   const [state, setState] = useState<LiveState | null>(null);
   const [now, setNow] = useState({ heard: "", said: "" });
@@ -74,7 +84,7 @@ export function Interview() {
     try {
       const r = await send<Next>("POST", "/api/feedback/interview/next", { turns: turnsOf(all) });
       setTopics(r.topics);
-      setTopic(r.topic);
+      moveTo(r.topic);
       setDone(r.done);
       put({ who: "agent", text: r.say });
     } catch (e) {
@@ -115,7 +125,7 @@ export function Interview() {
         setNow({ heard: "", said: "" });
       },
       tool: async (name, args) => {
-        if (name === "next_topic" && typeof args.topic === "string") { setTopic(args.topic); return { result: { ok: true } }; }
+        if (name === "next_topic" && typeof args.topic === "string") { moveTo(args.topic); return { result: { ok: true } }; }
         return { result: { error: "no such tool in an interview" } };
       },
     });
@@ -126,8 +136,8 @@ export function Interview() {
       await s.start();
       const so_far = linesRef.current;
       s.cue(so_far.length
-        ? `[start] The person switched from typing to talking. So far:\n${so_far.map((l) => `${l.who === "agent" ? "You" : "They"}: ${l.text}`).join("\n")}\nCarry on from there with your next question.`
-        : "[start] The person is here and ready. Greet them in one sentence and ask your first question.");
+        ? `[start] The person switched from typing to talking. So far:\n${so_far.map((l) => `${l.who === "agent" ? "You" : "They"}: ${l.text}`).join("\n")}\nCarry on from there, on the point you were on.`
+        : "[start] The person is here and ready. Open as your instructions say, then wait for them to talk.");
     } catch (e) {
       live.current = null;
       setState(null);
@@ -181,8 +191,9 @@ export function Interview() {
       <header className="fb-layer-head">
         <span className="fb-ic"><VoiceBars size={18} live={talking} /></span>
         <b>Interview mode</b>
-        <span className="mute small">About your work with Graph Builder, not one screen</span>
+        <span className="mute small">What you need from Graph Builder, in your own words</span>
         <span className="grow" />
+        {stage === "talk" && points > 0 && <span className="small mute">{points} point{points === 1 ? "" : "s"} checked with you</span>}
         {stage === "talk" && <span className="mono small mute">{mmss(secs)}</span>}
         {stage === "talk" && <button className="btn primary sm" onClick={() => void writeUp()} disabled={!answered}>End and write it up</button>}
         <button className="btn ghost icon sm" onClick={() => void close()} title="Leave the interview" aria-label="Leave the interview"><X size={16} /></button>
@@ -191,9 +202,9 @@ export function Interview() {
       {stage === "start" && (
         <div className="fb-start">
           <AiAvatar size={56} on />
-          <h2>Five minutes, six short questions</h2>
-          <p className="mute">The agent asks about your work and what you tried here, one question at a time, and asks for the concrete case when an answer is general. At the end it writes a report. You change anything you like before it is sent.</p>
-          <ol className="fb-topics row-list" aria-label="What it asks about">
+          <h2>Tell us what you need</h2>
+          <p className="mute">Talk freely about what you need, what works and what doesn’t. The agent asks a few questions to understand each point, then sums it up in a sentence or two so you can confirm or correct it. At the end it writes a report of the points you agreed on. You change anything you like before it is sent.</p>
+          <ol className="fb-topics row-list" aria-label="How each point goes">
             {topics.map((t, i) => <li key={t}><span className="fb-num q">{i + 1}</span>{t}</li>)}
           </ol>
           <div className="row" style={{ gap: 8 }}>
@@ -206,7 +217,7 @@ export function Interview() {
 
       {stage === "talk" && (
         <div className="fb-talk">
-          <ol className="fb-topics" aria-label="Interview topics">
+          <ol className="fb-topics" aria-label="Where this point is">
             {topics.map((t, i) => (
               <li key={t} className={i === at ? "on" : i < at ? "done" : ""} aria-current={i === at ? "step" : undefined}>
                 <span className="fb-num q">{i < at ? <Check size={12} /> : i + 1}</span>{t}
@@ -221,7 +232,7 @@ export function Interview() {
               {now.heard && <p className="fb-a live">{now.heard}</p>}
               {now.said && <p className="fb-q now">{now.said}</p>}
               {busy && <p className="thinking"><Spinner size={14} /> Thinking…</p>}
-              {done && !busy && <p className="small mute">That was the last question. Press “End and write it up”, or add anything else first.</p>}
+              {done && !busy && <p className="small mute">That’s everything. Press “End and write it up”, or add anything else first.</p>}
             </div>
             {err && <div className="note warn" role="alert">{err}</div>}
             <div className="fb-say">

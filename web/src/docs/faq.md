@@ -98,7 +98,7 @@ Live BMS values (so "running as designed right now" is always unknown), Niagara 
 
 ### How do I tell you what works and what doesn't?
 
-Use **Feedback** in the top bar, on any page. **Feedback mode** is about what is on screen: a green frame appears, and the panel on the right keeps each thing you type or say as a note, with the screen it was made on. Hold Alt and click something to point at it; drop a file anywhere to attach it. **Interview mode** is about your work: the agent asks six short questions, by voice or typed. Both end in a report you can change; nothing is sent until you press Send. **Feedback** in the left rail shows what you sent and where each point stands.
+Use **Feedback** in the top bar, on any page. **Feedback mode** is about what is on screen: a green frame appears, and the panel on the right keeps each thing you type or say as a note, with the screen it was made on. Hold Alt and click something to point at it; drop a file anywhere to attach it. **Interview mode** is about what you need from the app: you talk freely, by voice or typed, and the agent asks a few questions to understand each point and sums it up for you to confirm. Both end in a report you can change; nothing is sent until you press Send. **Feedback** in the left rail shows what you sent and where each point stands.
 
 ### A colleague wants to try it. How do they get in?
 

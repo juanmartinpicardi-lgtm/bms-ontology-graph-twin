@@ -30,7 +30,7 @@ function Give() {
       <section className="card pad fb-way">
         <span className="fb-way-ic"><VoiceBars size={26} live /></span>
         <h3>Interview mode</h3>
-        <p className="mute">About your work, not one screen. The agent asks six short questions, by voice or typed, and digs for the concrete case. You get a report to change before it is sent. About five minutes.</p>
+        <p className="mute">What you need from the app, in your own words, by voice or typed. The agent asks a few questions to understand each point and checks it back with you. You get a report to change before it is sent.</p>
         <button className="btn primary" onClick={fb.startInterview}>Start an interview</button>
       </section>
       <section className="card pad fb-way">

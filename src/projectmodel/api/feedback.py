@@ -129,8 +129,8 @@ class Turns(BaseModel):
     seconds: float = 0.0
 
 
-NEXT_TOPIC = {"name": "next_topic", "description": "Call this, without saying so, each time you move to a new subject of the interview.",
-              "parametersJsonSchema": {"type": "object", "properties": {"topic": {"type": "string", "enum": [t for t, _, _ in fbk.TOPICS]}},
+NEXT_TOPIC = {"name": "next_topic", "description": "Call this, without saying so, each time you move to a new phase of a point.",
+              "parametersJsonSchema": {"type": "object", "properties": {"topic": {"type": "string", "enum": fbk.PHASE_NAMES}},
                                        "required": ["topic"]}}
 KEEP_NOTE = {"name": "keep_note", "description": "Keep one remark the person made about the app, with the screen they are on.",
              "parametersJsonSchema": {"type": "object", "properties": {
@@ -160,7 +160,7 @@ def live(request: Request, kind: str = "interview", user: User = Depends(current
         raise HTTPException(503, f"Could not mint a voice token: {e}") from e
     first = user.name.split(",")[1].strip() if "," in user.name else user.name.split(" ")[0]
     if kind == "interview":
-        system, ref = fbk.interviewer_prompt(first, "\nEach time you move to a new subject, call next_topic with its name. Never say that you do.")
+        system, ref = fbk.interviewer_prompt(first, "\nEach time you move to a new phase, call next_topic with its name. Never say that you do.")
         tools = [NEXT_TOPIC]
     else:
         p = load_prompt("feedback_mode")
@@ -172,7 +172,7 @@ def live(request: Request, kind: str = "interview", user: User = Depends(current
                           for g in regions],
             "token": tok["token"], "expires_at": tok["expires_at"], "token_kind": tok["kind"],
             "system": system, "prompt": ref, "voice": LIVE_VOICE, "language": LIVE_LANGUAGE, "tools": tools,
-            "topics": [t for t, _, _ in fbk.TOPICS],
+            "topics": fbk.PHASE_NAMES,
             "price": {"in_per_m": LIVE.price_in, "out_per_m": LIVE.price_out}}
 
 
@@ -180,7 +180,7 @@ def live(request: Request, kind: str = "interview", user: User = Depends(current
 def interview_next(b: Turns, request: Request, s: Store = Depends(store), user: User = Depends(current_user)) -> dict:
     first = user.name.split(",")[1].strip() if "," in user.name else user.name.split(" ")[0]
     out = fbk.next_question([t.model_dump() for t in b.turns][-60:], first, store=s, router=_router(request))
-    return {**out, "topics": [t for t, _, _ in fbk.TOPICS]}
+    return {**out, "topics": fbk.PHASE_NAMES}
 
 
 @router.post("/interview/report")
