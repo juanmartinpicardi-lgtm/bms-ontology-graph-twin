@@ -342,7 +342,7 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-691 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 66, and 188 more only partly (a button only as the last step of typing a form). By voice now: 680; 9 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+693 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 66, and 188 more only partly (a button only as the last step of typing a form). By voice now: 682; 9 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -390,7 +390,7 @@ pass again, $0.11):
 | Point Schedule | 20 | 5 | 9 | 0 |
 | Project Layout | 5 | 0 | 2 | 0 |
 | Project Tribal | 21 | 3 | 1 | 1 |
-| Projects | 10 | 0 | 1 | 0 |
+| Projects | 12 | 0 | 1 | 0 |
 | Remove Building | 4 | 0 | 0 | 0 |
 | Report | 10 | 0 | 0 | 0 |
 | Requests | 8 | 0 | 0 | 0 |
@@ -978,16 +978,18 @@ pass again, $0.11):
 | Project Tribal | field “Name and role, e.g. Sam, facilities lead” | `pages/project/ProjectTribal.tsx:418` | yes: fill_form | fill_form “Name and role, e.g. Sam, facilities lead” |
 | Project Tribal | field “(computed label)” | `pages/project/ProjectTribal.tsx:422` | yes: fill_form | fill_form “(computed label)” |
 | Project Tribal | button “File the answers” | `pages/project/ProjectTribal.tsx:426` | partly: only after fill_form typed a field | press “File the answers” |
-| Projects | button “(computed label)” | `pages/Projects.tsx:63` | new | press “(computed label)” |
-| Projects | link “Open twin” | `pages/Projects.tsx:118` | new | press “Open twin” |
-| Projects | link “Review” | `pages/Projects.tsx:119` | new | press “Review” |
-| Projects | link “Open the graph” | `pages/Projects.tsx:126` | new | press “Open the graph” |
-| Projects | link “Open the review” | `pages/Projects.tsx:127` | new | press “Open the review” |
-| Projects | button “Remove building…” | `pages/Projects.tsx:129` | new | press “Remove building…” |
-| Projects | button “Continue setup” | `pages/Projects.tsx:142` | new | press “Continue setup” |
-| Projects | link “Open the setup” | `pages/Projects.tsx:148` | new | press “Open the setup” |
-| Projects | button “Remove building…” | `pages/Projects.tsx:150` | new | press “Remove building…” |
-| Projects | button “Add a building” | `pages/Projects.tsx:190` | partly: only after fill_form typed a field | press “Add a building” |
+| Projects | button “(computed label)” | `pages/Projects.tsx:74` | new | press “(computed label)” |
+| Projects | link “(computed label)” | `pages/Projects.tsx:116` | new | press “(computed label)” |
+| Projects | link “Review” | `pages/Projects.tsx:117` | new | press “Review” |
+| Projects | link “(computed label)” | `pages/Projects.tsx:141` | new | press “(computed label)” |
+| Projects | link “(computed label)” | `pages/Projects.tsx:154` | new | press “(computed label)” |
+| Projects | link “Open the graph” | `pages/Projects.tsx:197` | new | press “Open the graph” |
+| Projects | link “Open the review” | `pages/Projects.tsx:198` | new | press “Open the review” |
+| Projects | button “Remove building…” | `pages/Projects.tsx:200` | new | press “Remove building…” |
+| Projects | link “Open the setup” | `pages/Projects.tsx:216` | new | press “Open the setup” |
+| Projects | button “Remove building…” | `pages/Projects.tsx:218` | new | press “Remove building…” |
+| Projects | other “(computed label)” | `pages/Projects.tsx:270` | new | press “(computed label)” |
+| Projects | button “Add a building” | `pages/Projects.tsx:275` | partly: only after fill_form typed a field | press “Add a building” |
 | Remove Building | other “press key Escape or Cancel: closes the dialog” | `pages/projects/RemoveBuilding.tsx:23` | new | press key Escape or Cancel: closes the dialog |
 | Remove Building | field “Building name, to confirm” | `pages/projects/RemoveBuilding.tsx:39` | new | fill_form “Building name, to confirm” |
 | Remove Building | button “Cancel” | `pages/projects/RemoveBuilding.tsx:45` | new | press “Cancel” |

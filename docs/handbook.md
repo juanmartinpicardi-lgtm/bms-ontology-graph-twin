@@ -139,6 +139,10 @@ Rules come before models. People decide what a model only proposes.
     and Add a building (the last opened building's tab is gone). The card's ⋯ menu removes the building (`RemoveBuilding.tsx`, typing its name confirms). The numbers come from
     `GET /api/projects/twins` (`twin_view.summary`, cached until the graph changes). Fixed on the way: the twin
     completeness card no longer misses equipment on a floor the plans state (`completeness.placed_from_facts`).
+    A Cards | List switch beside Add a building (8 Dec, option L2 of the canvas) shows the same buildings as a list,
+    grouped by stage with what needs work first (In review, In setup, Twin ready): one row each with the name, a
+    strip of four steps (Setup → Graph → Twin → Live, amber in Graph for what waits for review), the date, the cost,
+    Open twin or Continue setup, and the same ⋯ menu. The choice is remembered per browser (`pm.projects.view`).
     Prototypes: the design canvas linked in the PR. Streamlit's Projects page is unchanged.
   - the Documentation area in the left rail (`/docs/<section>`, text in `web/src/docs/*.md`, commands listed live); the API reference moved to `/api/docs`.
   - the agent reads the building on screen, and takes files (6 Dec 2026):
@@ -279,6 +283,7 @@ The items are in rough order of value. None is started.
 | 6 Dec | A building in the guided setup has its own header row, the one an opened project has (backlog item 26): its name with the same switcher (`shell/BuildingSwitcher.tsx`, which now also lists the buildings still in the setup), the steps where a project has its groups, then "% built", "Missing" and its settings. Only Add a building's start screen keeps the Projects header. |
 | 6 Dec | The Overview is Workflow (documents → ontology → knowledge graph → agentic use cases, where it opens), The idea, Ontology, Accuracy and Use cases (was Agent tour). Why it matters and How it works were removed as no longer relevant. Every Overview page uses the same title type (`story_html.LAY`). Ontology keeps its left column; Workflow has the title and lead on a top row and the four boxes across the full width below, each with its progress bar along its bottom (7 Dec). The app's own address (`/`) always opens on Workflow (7 Dec; it was All projects). |
 | 8 Dec | A building is removed from its card on All projects, not only from inside it. Removing a built building deletes its graph and twin and keeps the source files (`DELETE /api/projects/{site}`); removing one in the setup deletes the setup and its documents (`DELETE /api/setup/{slug}`). Both ask for the building's name typed in, and the dialog says which of the two it is. A setup that was published stays when its project is removed, so it shows again as "In setup" and can publish again. |
+| 8 Dec | All projects has a list view next to the cards. Of three drawn (a sortable table, a pipeline grouped by stage, slim cards with rings) the user chose the pipeline: the list is for seeing which buildings need work, so it groups by stage rather than sorting by column. Cards stay the default. |
 | 8 Dec | A project card's twin share is the completeness card's "Twin from facts": equipment in a room or on a floor the documents state. A twin laid out from names (no floors or rooms in the input) shows "—", not a red 0%, as completeness does. "Twin ready" needs both 90% trusted and 90% placed from facts. |
 
 ## 6. Lessons learned

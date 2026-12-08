@@ -134,7 +134,11 @@ All of these are classes in `components.css`. Use them as they are, and don't re
   perspective, an edge in `--faint` (from the plans) or dashed `--mute` (inferred), dots in `--good` / `--warn`,
   hollow where the place was guessed. On the right, small-caps line labels (Graph, Twin, Live) over 5px bars on
   `--sunken`. The stage tag (`.stage-tag`) is the one tinted label: the status colour's `-soft` fill, its outline
-  at 35% and its text, with a 6px dot; grey while in the setup.
+  at 35% and its text, with a 6px dot; grey while in the setup. A Cards | List choice (`.seg` sub-tabs) sits beside
+  Add a building. The list (`.plist`) groups the buildings under small-caps stage titles with a status dot, in one
+  outlined panel per group: each row has the name, then four steps side by side (label in `--faint` small caps
+  above an 8px bar on `--sunken`, the value below), then the date, the cost, one button and ⋯. Below 1100px the
+  steps and the actions go under the name.
 - **Dialogs** (`.dlg-scrim`, `.dlg`). A floating layer for a question that can't be taken back: `--scrim` behind,
   `--surface` with a `--line-strong` outline and `--shadow-lg`, the icon in `--bad`, the action a `.btn.danger`
   that stays disabled until the building's name is typed.
