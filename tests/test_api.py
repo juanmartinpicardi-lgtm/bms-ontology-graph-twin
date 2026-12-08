@@ -96,6 +96,14 @@ def test_projects_and_card(client):
     assert client.get("/api/projects/nope/names").status_code == 404
 
 
+def test_twin_summaries_for_the_project_cards(client):
+    t = client.get("/api/projects/twins").json()["twins"][P]
+    assert t["source"] == "inferred" and t["equipment"] > 100  # Alpha's names carry no floors: laid out from the airside
+    assert sum(lv["equipment"] for lv in t["levels"]) == t["equipment"]
+    assert t["placed"] == 0 and not t["measured"]  # nothing placed from a fact: not measured, not a red 0%
+    assert client.get("/api/projects/twins").json()["twins"][P] == t  # the second call is the cached one
+
+
 def test_tree_nodes_and_provenance(client):
     tree = client.get(f"{API}/tree").json()
     assert tree["counts"]["points"] == 1842 and tree["roots"]

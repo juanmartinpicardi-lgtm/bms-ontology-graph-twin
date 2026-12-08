@@ -37,6 +37,22 @@ export interface Project {
   limits?: Record<string, string>;
 }
 
+/** One building's twin in a few numbers (GET /api/projects/twins, twin_view.summary): the project cards. */
+export interface TwinSummary {
+  /** "graph": the floors come from the documents; "inferred": laid out from the airside */
+  source: "graph" | "inferred";
+  /** the plans' shape, depth / width; null when no plan says */
+  aspect: number | null;
+  /** bottom to top */
+  levels: { id: string; name: string; kind: string; equipment: number; confirmed: number; placed: number }[];
+  equipment: number;
+  confirmed: number;
+  /** equipment the twin places from a fact in the graph: a room or a stated floor */
+  placed: number;
+  share: number;
+  measured: boolean;
+}
+
 export interface TreeItem {
   id: string;
   kind: string;

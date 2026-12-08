@@ -41,6 +41,12 @@ class Card:
         return "good" if self.share >= 0.9 else "warn" if self.share >= 0.6 else "bad"
 
 
+def placed_from_facts(e: dict) -> bool:
+    """The twin places this equipment from a fact in the graph: a room, or a floor the documents state. The graph's
+    own floors move a stated floor to `floor_src` ("plans") when the twin places it (twin_view.place)."""
+    return bool(e.get("room") or e.get("floor_hint") or e.get("floor_src") == "plans")
+
+
 def _pct(n: int, total: int) -> float:
     return n / total if total else 0.0
 
@@ -118,7 +124,7 @@ def completeness(store: Store, project: str, payload: dict | None = None) -> lis
     if payload is not None:
         equip = payload.get("equip", [])
         rooms = sum(1 for e in equip if e.get("room"))
-        stated = sum(1 for e in equip if not e.get("room") and e.get("floor_hint"))
+        stated = sum(1 for e in equip if not e.get("room") and placed_from_facts(e))
         floors = len(payload.get("levels", []))
         how = "floors from the documents" if payload.get("source") == "graph" else "floors inferred"
         placed = rooms + stated > 0 or payload.get("source") == "graph"

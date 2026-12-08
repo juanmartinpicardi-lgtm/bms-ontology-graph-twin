@@ -35,6 +35,21 @@ def test_cards_count_what_they_say(tmp_path):
     assert "floors from the documents" in cards["twin"].sub
 
 
+def test_a_floor_the_twin_placed_from_the_plans_counts_as_a_fact(tmp_path):
+    """The graph's own floors move a stated floor to floor_src (twin_view.place): still a fact, not a guess."""
+    s = Store(tmp_path / "kg.sqlite")
+    payload = {"equip": [{"id": "a", "floor": "L1", "floor_src": "plans", "status": "confirmed"},
+                         {"id": "b", "floor": "L1", "floor_src": "inferred", "status": "proposed"},
+                         {"id": "c", "floor": "L2", "room": "r1", "floor_src": "plans", "status": "confirmed"}],
+               "levels": [{"id": "L1", "name": "Level 1"}, {"id": "L2", "name": "Level 2"}], "source": "graph", "aspect": 0.5}
+    twin = {c.key: c for c in completeness(s, "p", payload)}["twin"]
+    assert round(twin.share, 2) == 0.67 and twin.sub.startswith("1 in rooms · 1 on a stated floor")
+    from projectmodel.twin_view import summary
+    t = summary(payload)
+    assert (t["placed"], t["confirmed"], t["share"], t["measured"], t["aspect"]) == (2, 2, 0.6667, True, 0.5)
+    assert [(lv["id"], lv["equipment"], lv["confirmed"], lv["placed"]) for lv in t["levels"]] == [("L1", 2, 1, 1), ("L2", 1, 1, 1)]
+
+
 def test_an_empty_project_has_unmeasured_cards_and_no_twin_card_without_a_payload(tmp_path):
     cards = completeness(Store(tmp_path / "kg.sqlite"), "none")
     assert [c.key for c in cards] == ["trusted", "grouped", "classed", "linked", "controlled", "units", "site"]

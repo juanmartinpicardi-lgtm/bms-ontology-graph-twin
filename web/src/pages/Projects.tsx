@@ -1,51 +1,140 @@
-// All projects: one card per building with its key numbers, and the buildings still in the guided setup.
+// All projects: one card per building, built or still in the guided setup. Each card draws the building's twin
+// (BuildingPicture) beside three lines: how far its graph is trusted, how much of its twin stands on facts from the
+// documents, and live data. Its menu removes the building (RemoveBuilding).
+import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Building2, MapPin, Plus } from "lucide-react";
-import { get } from "../api/client";
-import type { BuildingCost, Project } from "../api/types";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Building2, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { enc, get, send } from "../api/client";
+import type { BuildingCost, Project, TwinSummary } from "../api/types";
 import { CostButton, useAllCosts } from "../costs/Cost";
 import { useProjects } from "../shell/Shell";
-import { usePublishScreen } from "../state";
-import { Empty, ErrorNote, fmtWhen } from "../ui";
+import { useApp, usePublishScreen } from "../state";
+import { Empty, ErrorNote, Popover, fmtWhen } from "../ui";
 import { Page } from "../shell/PageLayout";
-import { progress, type InProgress } from "./setup/progress";
+import type { InProgress } from "./setup/progress";
+import { BuildingPicture } from "./projects/BuildingPicture";
+import { RemoveBuilding, type Removal } from "./projects/RemoveBuilding";
 
-function ProjectCard({ p, cost }: { p: Project; cost?: BuildingCost }) {
-  const n = p.numbers;
-  const total = n.points + n.equipment;
-  const trusted = total ? n.confirmed / total : 0;
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const tone = (x: number) => (x >= 0.9 ? "good" : x >= 0.6 ? "warn" : "bad");
+
+type Line = { label: string; val: string; sub: string; bar?: { ok: number; rev?: number; tone: string } };
+type Stage = { label: string; tone: "good" | "warn" | "none" };
+
+function Card({ name, sub, stage, twin, note, ghostLevels, lines, actions, menu }: {
+  name: string; sub: string; stage: Stage; twin: TwinSummary | null; note: string; ghostLevels?: number;
+  lines: Line[]; actions: ReactNode; menu: (close: () => void) => ReactNode;
+}) {
   return (
-    <Link to={`/p/${p.id}/twin`} className="card pcard fade-in" style={{ color: "inherit", display: "flex", flexDirection: "column" }}>
-      <div style={{ padding: "16px 18px 12px" }}>
+    <article className="card lcard fade-in">
+      <div className="lcard-pic">
+        <BuildingPicture name={name} twin={twin} note={note} ghostLevels={ghostLevels} />
+      </div>
+      <div className="lcard-body">
         <div className="row" style={{ alignItems: "flex-start" }}>
-          <div className="grow">
-            <h3 className="ellipsis">{p.name}</h3>
-            <div className="mute small ellipsis">{p.kind}</div>
+          <div className="grow" style={{ minWidth: 0 }}>
+            <h3 className="ellipsis">{name}</h3>
+            <div className="mute small ellipsis">{sub}</div>
           </div>
-          <span className="badge">{p.input_label}</span>
+          <span className={`stage-tag ${stage.tone}`}><i />{stage.label}</span>
         </div>
-        {p.location && <div className="row mute xs" style={{ marginTop: 6, gap: 4 }}><MapPin size={12} />{p.location}</div>}
-      </div>
-      <div className="kpis" style={{ padding: "0 18px 14px", gridTemplateColumns: "repeat(3, 1fr)" }}>
-        <div className="kpi"><b>{n.equipment.toLocaleString()}</b><span>equipment</span></div>
-        <div className="kpi"><b>{n.points.toLocaleString()}</b><span>points</span></div>
-        <div className="kpi"><b>{n.review_queue.toLocaleString()}</b><span>to review</span></div>
-      </div>
-      <div style={{ padding: "0 18px 16px", marginTop: "auto" }}>
-        <div className="row xs mute" style={{ justifyContent: "space-between", marginBottom: 5 }}>
-          <span>{Math.round(trusted * 100)}% confirmed</span>
-          <span>{p.mapped_at ? `updated ${fmtWhen(p.mapped_at)}` : ""}</span>
+        <div className="lcard-lines">
+          {lines.map((l) => (
+            <div key={l.label} className="lcard-line">
+              <div className="lcard-head">
+                <span className="lcard-label">{l.label}</span>
+                {l.val && <b>{l.val}</b>}
+                <span className="lcard-sub ellipsis" title={l.sub}>{l.sub}</span>
+              </div>
+              {l.bar && (
+                <div className="lcard-bar">
+                  <i style={{ width: pct(l.bar.ok), background: `var(--${l.bar.tone})` }} />
+                  {!!l.bar.rev && <i style={{ width: pct(l.bar.rev), background: "var(--warn)" }} />}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
-        <div className="meter"><i style={{ width: `${trusted * 100}%`, background: trusted >= 0.9 ? "var(--good)" : trusted >= 0.6 ? "var(--warn)" : "var(--accent)" }} /></div>
+        <div className="lcard-foot">
+          {actions}
+          <Popover align="right" width={220} trigger={(open, toggle) => (
+            <button className="btn icon sm" aria-label={`More for ${name}`} aria-expanded={open} title="More" onClick={toggle}>
+              <MoreHorizontal size={16} />
+            </button>
+          )}>{menu}</Popover>
+        </div>
       </div>
-      <div className="row small" style={{ borderTop: "1px solid var(--line)", padding: "6px 10px 6px 18px", color: "var(--accent)" }}>
-        Open <ArrowRight size={14} />
+    </article>
+  );
+}
+
+function ProjectCard({ p, twin, cost, onRemove }: { p: Project; twin?: TwinSummary; cost?: BuildingCost; onRemove: (r: Removal) => void }) {
+  const n = p.numbers;
+  const live = n.points + n.equipment - n.rejected;
+  const trusted = live ? n.confirmed / live : 0;
+  const review = n.proposed;
+  const t = twin ?? null;
+  const measured = !!t?.measured;
+  const ready = trusted >= 0.9 && measured && (t?.share ?? 0) >= 0.9;
+  const floors = t ? t.levels.length : 0;
+  const note = !t ? "" : t.source === "graph" ? `${floors} level${floors === 1 ? "" : "s"} from the plans` : `${floors} levels inferred`;
+  const base = `/p/${p.id}`;
+  return (
+    <Card name={p.name} sub={[p.kind, p.location].filter(Boolean).join(" · ")} twin={t} note={note}
+      stage={ready ? { label: "Twin ready", tone: "good" } : { label: "In review", tone: "warn" }}
+      lines={[
+        { label: "Graph", val: pct(trusted), sub: `${n.confirmed.toLocaleString()} confirmed · ${review.toLocaleString()} to review`,
+          bar: { ok: trusted, rev: live ? review / live : 0, tone: "good" } },
+        measured && t
+          ? { label: "Twin", val: pct(t.share), sub: `${t.placed.toLocaleString()} of ${t.equipment.toLocaleString()} placed from the documents`,
+              bar: { ok: t.share, tone: tone(t.share) } }
+          : { label: "Twin", val: "—", sub: t ? "laid out from names: the input has no floors or rooms" : "reading the twin…", bar: { ok: 0, tone: "good" } },
+        { label: "Live", val: "Off", sub: "no live data connected yet", bar: { ok: 0, tone: "good" } },
+      ]}
+      actions={<>
+        <Link className="btn sm" to={`${base}/twin`}>Open twin</Link>
+        {review > 0 && <Link className="btn ghost sm" to={`${base}/review`}>Review</Link>}
         <span className="grow" />
-        {cost?.per_1000 && <span className="xs mute" title="Model cost per 1,000 points">{cost.per_1000} / 1,000 pts</span>}
+        {p.mapped_at && <span className="xs faint">updated {fmtWhen(p.mapped_at)}</span>}
         <CostButton c={cost ?? ZERO(p.site)} />
-      </div>
-    </Link>
+      </>}
+      menu={(close) => <>
+        <Link className="pop-item" to={`${base}/graph`} onClick={close}>Open the graph</Link>
+        <Link className="pop-item" to={`${base}/review`} onClick={close}>Open the review</Link>
+        <div className="pop-sep" />
+        <button className="pop-item danger" onClick={() => { close(); onRemove({ kind: "project", site: p.site, name: p.name, items: live }); }}>
+          <Trash2 size={14} /> Remove building…
+        </button>
+      </>} />
+  );
+}
+
+function SetupCard({ b, cost, onRemove }: { b: InProgress; cost?: BuildingCost; onRemove: (r: Removal) => void }) {
+  const nav = useNavigate();
+  const all = b.steps_read >= b.steps_total;
+  const next = !b.located ? "put the building on the map" : all ? "check the facts and publish the graph" : "read the next document";
+  return (
+    <Card name={b.name} sub={`Guided setup · started ${fmtWhen(b.created)}`} twin={null} ghostLevels={all ? 2 : 1}
+      note="The twin appears when the setup is published" stage={{ label: "In setup", tone: "none" }}
+      lines={[
+        { label: "Setup", val: `${b.steps_read} of ${b.steps_total}`, sub: "documents read", bar: { ok: b.steps_total ? b.steps_read / b.steps_total : 0, tone: "accent" } },
+        { label: "Next", val: "", sub: next },
+        { label: "Twin", val: "—", sub: "built when the setup is published" },
+      ]}
+      actions={<>
+        <button className="btn sm" onClick={() => nav(`/setup/${b.slug}`)}>Continue setup</button>
+        <span className="grow" />
+        <span className="xs faint">{fmtWhen(b.updated)}</span>
+        <CostButton c={cost ?? ZERO(b.slug)} />
+      </>}
+      menu={(close) => <>
+        <Link className="pop-item" to={`/setup/${b.slug}`} onClick={close}>Open the setup</Link>
+        <div className="pop-sep" />
+        <button className="pop-item danger" onClick={() => { close(); onRemove({ kind: "setup", slug: b.slug, name: b.name }); }}>
+          <Trash2 size={14} /> Remove building…
+        </button>
+      </>} />
   );
 }
 
@@ -56,41 +145,54 @@ const ZERO = (b: string): BuildingCost => ({ building: b, calls: 0, failed: 0, c
 
 export function Projects() {
   usePublishScreen({ page: "projects", title: "All projects" });
+  const { toast } = useApp();
+  const qc = useQueryClient();
+  const nav = useNavigate();
   const { data, error, isLoading } = useProjects();
   const { data: setup } = useQuery({ queryKey: ["setup"], queryFn: () => get<{ buildings: InProgress[] }>("/api/setup") });
+  const { data: twins } = useQuery({ queryKey: ["twins"], queryFn: () => get<{ twins: Record<string, TwinSummary> }>("/api/projects/twins") });
   const { data: costs } = useAllCosts(); // D1: model cost per building, from the call log
-  const nav = useNavigate();
+  const [removing, setRemoving] = useState<Removal | null>(null);
+  const remove = useMutation({
+    mutationFn: (r: Removal) => r.kind === "project"
+      ? send("DELETE", `/api/projects/${enc(r.site)}`)
+      : send("DELETE", `/api/setup/${enc(r.slug)}`),
+    onSuccess: (_, r) => {
+      for (const k of ["projects", "twins", "setup"]) qc.invalidateQueries({ queryKey: [k] });
+      setRemoving(null);
+      toast(r.kind === "project" ? `${r.name} was removed. Its source files are kept.` : `${r.name} was removed from the setup.`);
+    },
+  });
   const projectSites = new Set((data?.all ?? []).map((p) => p.split("/")[0]));
   const inProgress = (setup?.buildings ?? []).filter((b) => !projectSites.has(b.slug));
+  const projects = data?.projects ?? [];
+  const total = projects.length + inProgress.length;
+  const close = () => { setRemoving(null); remove.reset(); };
   return (
-    <Page intro={<>Every building, with how much of its graph is confirmed and what waits for review.</>} actions={<><button className="btn primary" onClick={() => nav("/setup")}><Plus size={15} /> Add a building</button></>}>
+    <Page intro={<>Each building's twin, how far its graph is trusted, and what comes next.</>}
+      actions={<button className="btn primary" onClick={() => nav("/setup")}><Plus size={15} /> Add a building</button>}>
       {error && <ErrorNote error={error} />}
       {isLoading && (
-        <div className="grid-cards">{[0, 1, 2].map((i) => <div key={i} className="skeleton" style={{ height: 228 }} />)}</div>
+        <div className="lcards">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton" style={{ height: 254 }} />)}</div>
       )}
-      {data && !data.projects.length && (
+      {data && !total && (
         <Empty icon={<Building2 size={28} />} title="No projects yet">Add a building from its documents to start.</Empty>
       )}
-      {data && data.projects.length > 0 && <div className="grid-cards">{data.projects.map((p) => <ProjectCard key={p.id} p={p} cost={costs?.buildings[p.site]} />)}</div>}
-
-      {inProgress.length > 0 && (
+      {data && total > 0 && (
         <>
-          <h2 style={{ margin: "32px 0 12px" }}>In the guided setup</h2>
-          <div className="card">
-            {inProgress.map((b, i) => (
-              <Link key={b.slug} to={`/setup/${b.slug}`} className="row" style={{ padding: "12px 16px", color: "inherit", borderTop: i ? "1px solid var(--line)" : 0 }}>
-                <Building2 size={16} className="mute" />
-                <span className="grow">{b.name}
-                  {inProgress.filter((x) => x.name === b.name).length > 1 && <span className="xs mute"> · started {fmtWhen(b.created)}</span>}
-                </span>
-                <span className="mute small">{progress(b)}</span>
-                <CostButton c={costs?.buildings[b.slug] ?? ZERO(b.slug)} />
-                <span className="mute small">{fmtWhen(b.updated)}</span>
-                <span className="small" style={{ color: "var(--accent)" }}>Continue <ArrowRight size={13} /></span>
-              </Link>
-            ))}
+          <div className="lcards">
+            {projects.map((p) => <ProjectCard key={p.id} p={p} twin={twins?.twins[p.id]} cost={costs?.buildings[p.site]} onRemove={setRemoving} />)}
+            {inProgress.map((b) => <SetupCard key={b.slug} b={b} cost={costs?.buildings[b.slug]} onRemove={setRemoving} />)}
           </div>
+          <p className="xs faint lcards-key">
+            Each dot is equipment: <span className="key ok" /> confirmed, <span className="key rev" /> to review,
+            <span className="key guess" /> place guessed. A solid floor comes from the plans, a dashed one is inferred.
+          </p>
         </>
+      )}
+      {removing && (
+        <RemoveBuilding what={removing} busy={remove.isPending} onClose={close} onConfirm={() => remove.mutate(removing)}
+          error={remove.error ? (remove.error as Error).message : null} />
       )}
     </Page>
   );

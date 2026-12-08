@@ -243,3 +243,26 @@ import(urls["main.js"]).catch(err => {{ document.getElementById("loading").textC
     if theme in ("light", "dark"):
         html = html.replace('<html lang="en">', f'<html lang="en" data-theme="{theme}">', 1)
     return with_fonts(html)
+
+
+def summary(payload: dict) -> dict:
+    """The twin in a few numbers, for the building's card on All projects: each level (bottom to top) with how much
+    equipment stands on it, how much of that the graph has confirmed and how much the twin places from a fact; where
+    the floors come from (the documents, or inferred from the airside); and the plans' shape (depth / width)."""
+    from .completeness import placed_from_facts
+    levels = {lv["id"]: {"id": lv["id"], "name": lv.get("name", lv["id"]), "kind": lv.get("kind", "zones"),
+                         "equipment": 0, "confirmed": 0, "placed": 0} for lv in payload.get("levels", [])}
+    equip = payload.get("equip", [])
+    for e in equip:
+        lv = levels.get(e.get("floor"))
+        if lv is None:
+            continue
+        lv["equipment"] += 1
+        lv["confirmed"] += e.get("status") == "confirmed"
+        lv["placed"] += placed_from_facts(e)
+    placed = sum(1 for e in equip if placed_from_facts(e))
+    source = payload.get("source", "inferred")
+    return {"source": source, "aspect": payload.get("aspect"), "levels": list(levels.values()),
+            "equipment": len(equip), "confirmed": sum(1 for e in equip if e.get("status") == "confirmed"),
+            "placed": placed, "share": round(placed / len(equip), 4) if equip else 0.0,
+            "measured": bool(equip) and (placed > 0 or source == "graph")}  # as completeness' twin card
