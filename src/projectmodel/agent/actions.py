@@ -164,9 +164,9 @@ SCREEN_TOOLS = [
     {"name": "press",
      "description": "Press any control on screen by the words on it, as a person would click it: a button, link, tab, "
                     "chip, toggle, menu item, a row, a step, a choice in an open popover (Accept, Fix class, Tiles, "
-                    "Points, Start with this one, Rebuild, Next, Preview, Close). The [screen] notes and read_screen "
+                    "Points, Continue setup, Rebuild, Next, Preview, Close). The [screen] notes and read_screen "
                     "list what is on screen. `near`: words of the card or row it is in, when the same words appear "
-                    "several times (Download near Point schedule; Start with this one near Troop D). `on`: for a "
+                    "several times (Download near Point schedule; Continue setup near Troop D). `on`: for a "
                     "toggle, the state wanted. `nth`: the 1st, 2nd… of equal ones. `key`: a keyboard key instead "
                     "(Escape, Enter, a shortcut like A or j). When the result has `ask`, read the question and the "
                     "choices to the person and press again with their answer; never pick for them. When it has "
@@ -450,13 +450,13 @@ COVERAGE = {
     # coverage table in docs/voice-and-actions.md, made from the source by agent/controls.py and checked by
     # tests/test_voice_controls.py)
     "any page: a button, link, tab, chip, toggle, menu item or step by its words": ("press", {"control": "Tiles"}),
-    "any page: the same words twice (pick by the card or row)": ("press", {"control": "Start with this one",
+    "any page: the same words twice (pick by the card or row)": ("press", {"control": "Continue setup",
                                                                            "near": "Troop D"}),
     "any page: a toggle to a state": ("press", {"control": "Rebuild automatically", "on": False}),
     "any page: a keyboard shortcut or Escape": ("press", {"key": "Escape"}),
     "any page: a choice list, checkbox or text field": ("fill_form", {"fields": [{"field": "Category",
                                                                                  "value": "Floor plans"}]}),
-    "any page: scroll to a section": ("scroll", {"to": "In progress"}),
+    "any page: scroll to a section": ("scroll", {"to": "Address"}),
     "any page: what is on screen, in full": ("read_screen", {}),
     "any page: yes / no to what waits (a write, a delete, a page's confirm)": ("confirm_action", {"decision": "yes"}),
     "grids: filter": ("grid", {"filter": "VAV"}),

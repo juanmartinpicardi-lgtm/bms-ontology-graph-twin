@@ -49,7 +49,8 @@ def list_intakes() -> list[dict]:
         out.append({"slug": f.parent.name, "name": s["name"], "updated": s.get("updated", 0),
                     "created": s.get("created", 0), "example": s.get("example"),
                     "read": sorted(s.get("facts", {})), "located": bool(s.get("location")),
-                    "published": (s.get("published") or {}).get("project")})
+                    "published": (s.get("published") or {}).get("project"),
+                    "files": {k: len(v) for k, v in s.get("files", {}).items() if v}})
     return sorted(out, key=lambda s: -s["updated"])
 
 

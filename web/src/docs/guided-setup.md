@@ -6,15 +6,19 @@ Open it from **Projects › Add a building**.
 
 ## Start a building
 
-You have two ways in:
+**Projects › Add a building** is one screen. On the right, the building's basics: its name (all it needs to start), its type, floor area, address, and any documents you already have (drop them, or **Browse**; each file goes to the step its name suggests, and you can change the step before you start). On the left, a small picture of its twin and of its graph, **Start from**, and the steps.
 
-- **An example project.** Under **Try it with an example project**, press **Start with this one**. Each step then offers that project's own document.
-  Examples marked **Floor plans only · not a complete package** (three more Missouri bid sets and a clinic printed from a sample BIM model) have a document for the floor plans step and nothing else: skip the other steps.
-- **Your own building.** Under **Or your own building**, type its name and address and press **Start**.
+**Start from** is where a template comes in:
 
-Buildings you have started and not finished are listed under **In progress**, each with how far it got ("3 of 5 documents read · on the map"). Press **Continue** to pick one up where you left it.
+- **Nothing: a new building** (the default).
+- **An example project.** It fills in the name, type and address, and puts its documents into the steps at once. Examples marked **(floor plans only)** (three more Missouri bid sets and a clinic printed from a sample BIM model) have a document for the floor plans step and nothing else: skip the other steps.
+- **Documents from your buildings.** Another building's documents are copied into the new building's steps, untouched (a renovation, a sister building, the same owner's standards). The name stays yours to give.
 
-An example you already started offers **Continue where you left off**. **Start a new copy** asks first, and the copy you started before stays as it is.
+The steps on the left show what each one has ready ("3 documents ready"), and the twin and graph pictures show which parts those documents will build. **Continue** opens the building at its first step; **Save and close** keeps it and goes back to All projects.
+
+Buildings you have started and not finished are on **All projects**, marked **In setup**, with **Continue setup**.
+
+A step whose documents came with the template says so and offers **Read it**: nothing is read until you start.
 
 ## The steps
 

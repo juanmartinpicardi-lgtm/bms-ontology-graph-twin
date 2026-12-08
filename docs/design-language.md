@@ -139,6 +139,12 @@ All of these are classes in `components.css`. Use them as they are, and don't re
   outlined panel per group: each row has the name, then four steps side by side (label in `--faint` small caps
   above an 8px bar on `--sunken`, the value below), then the date, the cost, one button and ⋯. Below 1100px the
   steps and the actions go under the name.
+- **Add a building** (`.wiz`, React only). One outlined panel: a 300px left column on the page colour with two
+  small tiles (the twin's outline and the graph preview `.gp`, where a layer with documents ready is in the accent
+  and the rest a dashed `--line-strong` outline), **Start from** and the steps (a 16px ring: the current step a 2px
+  accent ring with a dot, a step with documents ready an accent ring on `--accent-soft`, the rest `--line-strong`);
+  on the right the title in small caps, the fields, a dashed drop area beside "Ready for the steps", and a footer
+  row with Cancel, Save and close, and the primary Continue.
 - **Dialogs** (`.dlg-scrim`, `.dlg`). A floating layer for a question that can't be taken back: `--scrim` behind,
   `--surface` with a `--line-strong` outline and `--shadow-lg`, the icon in `--bad`, the action a `.btn.danger`
   that stays disabled until the building's name is typed.

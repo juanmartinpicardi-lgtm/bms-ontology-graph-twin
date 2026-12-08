@@ -1,7 +1,10 @@
 """The guided setup: a new building from its documents, one step at a time (intake/ does the work).
 
     GET    /api/setup                                     buildings in progress, example projects, the steps
-    POST   /api/setup                                     {name, address, example}: a new building
+    POST   /api/setup                                     {name, address, kind, area, example, reuse}: a new building.
+                                                          `example`: its documents go into the steps at once (those
+                                                          on hand; the others each step still offers). `reuse`: a
+                                                          building in the setup whose documents are copied in
     GET    /api/setup/{slug}                              the building: location, each step's files, counts, staleness
     DELETE /api/setup/{slug}                              remove it (its project, if finished, stays)
     POST   /api/setup/{slug}/reset                        start over: uploads, facts and answers go
@@ -101,6 +104,7 @@ def building(it: Intake) -> dict:
     allf = it.facts()
     published = it.s.get("published")
     return {"slug": it.slug, "name": it.name, "address": it.s.get("address", ""), "location": it.location,
+            "kind": it.s.get("kind", ""), "area": it.s.get("area", ""), "reused_from": it.s.get("reused_from"),
             "example": _example_json(ex) if ex else None, "test": it.s.get("test", False),
             "created": it.s.get("created"), "updated": it.s.get("updated"), "steps": out_steps,
             "review": {**_counts(allf), "open_questions": len(it.open_questions()),
@@ -134,7 +138,39 @@ def index() -> dict:
 class NewBuilding(BaseModel):
     name: str
     address: str = ""
+    kind: str = ""        # building type: Office, Laboratory...
+    area: str = ""        # floor area as typed (ft²)
     example: str | None = None
+    reuse: str | None = None
+
+
+def preload_example(it: Intake, slug: str) -> list[str]:
+    """Put the example's documents into the steps, those on hand without a download. Returns the steps filled."""
+    filled = []
+    for s in DOC_STEPS:
+        if not examples.doc(slug, s.id) or not examples.available(slug, s.id):
+            continue
+        try:
+            path = examples.file_for(slug, s.id)
+        except examples.ExampleError:
+            continue
+        if path:
+            it.add_file(s.id, path.name, path.read_bytes())
+            filled.append(s.id)
+    return filled
+
+
+def copy_documents(it: Intake, src: Intake) -> list[str]:
+    """Copy another building's uploads, step by step, untouched. Returns the steps filled."""
+    filled = []
+    for s in DOC_STEPS:
+        for f in src.files(s.id):
+            p = src.path(f)
+            if p.exists():
+                it.add_file(s.id, f["name"], p.read_bytes())
+                if s.id not in filled:
+                    filled.append(s.id)
+    return filled
 
 
 @router.post("")
@@ -143,9 +179,24 @@ def create(b: NewBuilding, user: User = Depends(current_user)) -> dict:
         raise HTTPException(422, "Give the building a name.")
     if b.example and not examples.get(b.example):
         raise HTTPException(422, f"No example project {b.example}")
+    src = None
+    if b.reuse:
+        src = Intake(b.reuse)
+        if not src.s:
+            raise HTTPException(422, f"No building {b.reuse} in the setup to take documents from")
     it = Intake.create(b.name.strip(), b.address.strip(), example=b.example)
+    if b.kind.strip() or b.area.strip():
+        it.s.update({"kind": b.kind.strip(), "area": b.area.strip()})
+        it.save()
+    with _lock(it.slug):
+        if b.example:
+            preload_example(it, b.example)
+        if src:
+            copy_documents(it, src)
+            it.s["reused_from"] = src.slug
+            it.save()
     _saved(it)
-    return building(it)
+    return building(Intake(it.slug))
 
 
 @router.get("/{slug}")

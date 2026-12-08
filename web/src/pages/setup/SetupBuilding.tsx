@@ -560,6 +560,10 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
         </Popover>
       </div>
       {(s.done || s.files.length > 0) && <StepCost building={slug} step={s.id} files={s.files.length} />}
+      {!s.done && !reading && s.files.length > 0 && (
+        <div className="note"><FileText size={15} /><div className="grow">{s.files.length === 1 ? "1 document is" : `${s.files.length} documents are`} ready for this step (added when the building was started). Nothing is read until you start.</div>
+          <button className="btn primary sm" onClick={read} disabled={busy}><Play size={14} /> Read {s.files.length === 1 ? "it" : "them"}</button></div>
+      )}
       {s.stale.length > 0 && (
         <div className="note warn"><AlertTriangle size={15} /><div className="grow">{s.stale.join(", ")} changed since this step was read. Read it again to use the latest.</div>
           <button className="btn sm" onClick={read} disabled={busy}>Read again</button></div>
