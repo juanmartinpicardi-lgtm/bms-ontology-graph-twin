@@ -192,6 +192,27 @@ def test_documents_replace_and_what_it_is(client, monkeypatch):
 
 # the guided setup --------------------------------------------------------------------------------------------
 
+def test_a_new_building_from_a_template_starts_with_its_documents(client):
+    """Add a building (the wizard): an example preloads the steps it has on hand, another building's documents are
+    copied in, and the type and floor area are kept."""
+    from projectmodel.intake import examples
+    b = client.post("/api/setup", json={"name": "Template test", "kind": "Laboratory", "area": "12,000",
+                                        "example": "troop_d"}).json()
+    assert (b["kind"], b["area"]) == ("Laboratory", "12,000")
+    have = {s["id"]: len(s["files"]) for s in b["steps"]}
+    on_hand = [s for s in ("plans", "schedules", "sequences", "submittal", "bms") if examples.available("troop_d", s)]
+    assert on_hand and all(have[s] == 1 for s in on_hand)
+    # a second building reuses the first one's documents, untouched
+    c = client.post("/api/setup", json={"name": "Reuse test", "reuse": b["slug"]}).json()
+    assert {s["id"]: len(s["files"]) for s in c["steps"]} == have
+    assert c["reused_from"] == b["slug"] and c["example"] is None
+    listed = {x["slug"]: x["files"] for x in client.get("/api/setup").json()["buildings"]}
+    assert listed[c["slug"]] == {k: v for k, v in have.items() if v}
+    assert client.post("/api/setup", json={"name": "Nope", "reuse": "no-such-building"}).status_code == 422
+    for slug in (b["slug"], c["slug"]):
+        client.delete(f"/api/setup/{slug}")
+
+
 def test_guided_setup_from_start_to_project(client):
     idx = client.get("/api/setup").json()
     assert [s["id"] for s in idx["steps"]][:5] == ["plans", "schedules", "sequences", "submittal", "bms"]

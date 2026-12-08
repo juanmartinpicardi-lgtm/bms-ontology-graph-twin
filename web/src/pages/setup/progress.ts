@@ -4,6 +4,8 @@
 export type InProgress = {
   slug: string; name: string; updated: number; created: number; example: string | null;
   steps_read: number; steps_total: number; located: boolean; published: string | null;
+  /** documents per step (only steps that have some) */
+  files?: Record<string, number>;
 };
 
 export const progress = (b: InProgress) => [
