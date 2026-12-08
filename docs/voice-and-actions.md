@@ -342,7 +342,7 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-682 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 189 more only partly (a button only as the last step of typing a form). By voice now: 671; 9 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+693 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 189 more only partly (a button only as the last step of typing a form). By voice now: 682; 9 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -390,7 +390,8 @@ pass again, $0.11):
 | Point Schedule | 20 | 5 | 9 | 0 |
 | Project Layout | 5 | 0 | 2 | 0 |
 | Project Tribal | 21 | 3 | 1 | 1 |
-| Projects | 3 | 0 | 1 | 0 |
+| Projects | 10 | 0 | 1 | 0 |
+| Remove Building | 4 | 0 | 0 | 0 |
 | Report | 10 | 0 | 0 | 0 |
 | Requests | 8 | 0 | 0 | 0 |
 | Review | 12 | 2 | 8 | 0 |
@@ -977,9 +978,20 @@ pass again, $0.11):
 | Project Tribal | field “Name and role, e.g. Sam, facilities lead” | `pages/project/ProjectTribal.tsx:418` | yes: fill_form | fill_form “Name and role, e.g. Sam, facilities lead” |
 | Project Tribal | field “(computed label)” | `pages/project/ProjectTribal.tsx:422` | yes: fill_form | fill_form “(computed label)” |
 | Project Tribal | button “File the answers” | `pages/project/ProjectTribal.tsx:426` | partly: only after fill_form typed a field | press “File the answers” |
-| Projects | link “equipment n.points.toLoc” | `pages/Projects.tsx:19` | no | press “equipment n.points.toLoc” |
-| Projects | button “Add a building” | `pages/Projects.tsx:66` | partly: only after fill_form typed a field | press “Add a building” |
-| Projects | link “fmtW” | `pages/Projects.tsx:81` | new | press “fmtW” |
+| Projects | button “(computed label)” | `pages/Projects.tsx:62` | new | press “(computed label)” |
+| Projects | link “Open twin” | `pages/Projects.tsx:96` | new | press “Open twin” |
+| Projects | link “Review” | `pages/Projects.tsx:97` | new | press “Review” |
+| Projects | link “Open the graph” | `pages/Projects.tsx:103` | new | press “Open the graph” |
+| Projects | link “Open the review” | `pages/Projects.tsx:104` | new | press “Open the review” |
+| Projects | button “Remove building…” | `pages/Projects.tsx:106` | new | press “Remove building…” |
+| Projects | button “Continue setup” | `pages/Projects.tsx:126` | new | press “Continue setup” |
+| Projects | link “Open the setup” | `pages/Projects.tsx:132` | new | press “Open the setup” |
+| Projects | button “Remove building…” | `pages/Projects.tsx:134` | new | press “Remove building…” |
+| Projects | button “Add a building” | `pages/Projects.tsx:173` | partly: only after fill_form typed a field | press “Add a building” |
+| Remove Building | other “press key Escape or Cancel: closes the dialog” | `pages/projects/RemoveBuilding.tsx:23` | new | press key Escape or Cancel: closes the dialog |
+| Remove Building | field “Building name, to confirm” | `pages/projects/RemoveBuilding.tsx:39` | new | fill_form “Building name, to confirm” |
+| Remove Building | button “Cancel” | `pages/projects/RemoveBuilding.tsx:45` | new | press “Cancel” |
+| Remove Building | button “Remove building” | `pages/projects/RemoveBuilding.tsx:46` | new | press “Remove building” |
 | Report | field “(computed label)” | `feedback/Report.tsx:18` | new | fill_form “(computed label)” |
 | Report | button “Done” | `feedback/Report.tsx:69` | new | press “Done” |
 | Report | button “Open it in My feedback” | `feedback/Report.tsx:70` | new | press “Open it in My feedback” |

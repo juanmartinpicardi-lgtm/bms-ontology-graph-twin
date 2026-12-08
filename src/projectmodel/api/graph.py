@@ -2,6 +2,7 @@
 and the 3D viewers (served as the same pages Streamlit shows, unchanged).
 
     GET  /api/projects                                   every building, with its numbers
+    GET  /api/projects/twins                              every building's twin in a few numbers (the project cards)
     GET  /api/projects/{site}/{input}                     one project: numbers and completeness cards
     GET  /api/projects/{site}/{input}/tree                equipment nested by hasPart, points under their equipment
     GET  /api/projects/{site}/{input}/nodes?kind=&q=&status=&limit=&offset=
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 from collections import Counter
 from functools import lru_cache
 from urllib.parse import urlencode
@@ -81,6 +83,32 @@ def projects(s: Store = Depends(store), all_inputs: bool = False) -> dict:
     shown = ps if all_inputs else main_projects(ps)
     info = summaries(s)
     return {"projects": [_project_card(s, p, info) for p in shown], "all": ps}
+
+
+_twins: dict[tuple, dict] = {}
+_twins_lock = threading.Lock()
+
+
+@router.get("/twins")
+def twins(request: Request, s: Store = Depends(store)) -> dict:
+    """Every building's twin in a few numbers (twin_view.summary), for the cards on All projects. Kept until the graph
+    changes: a write bumps the app's version, and the node counts catch a re-map run outside the API."""
+    from ..twin_view import summary, twin_payload
+    version = getattr(request.app.state, "version", 0)
+    out = {}
+    for p in main_projects(list_projects(s)):
+        stamp = tuple(s.conn.execute("SELECT COUNT(*), SUM(status = 'confirmed'), MAX(revision) FROM nodes"
+                                     " WHERE project = ?", (p,)).fetchone())
+        key = (str(getattr(request.app.state, "db", "")), p)
+        with _twins_lock:
+            hit = _twins.get(key)
+        if hit and hit[0] == (version, stamp):
+            out[p] = hit[1]
+            continue
+        out[p] = summary(twin_payload(s, p, site_of(p).name))
+        with _twins_lock:
+            _twins[key] = ((version, stamp), out[p])
+    return {"twins": out}
 
 
 @router.get("/{site}/{input}")

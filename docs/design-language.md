@@ -129,6 +129,15 @@ All of these are classes in `components.css`. Use them as they are, and don't re
   `.count` pill.
 - **Cards** (`.card`, `.card.pad`, `.card-head`). Flat and outlined. A `.card-head h3` or `.panel-title` is a section
   title in small caps, letter-spaced.
+- **Project cards** (`.lcards`, `.lcard`, React only). All projects: two wide cards a row. On the left, on the page
+  colour, the building picture (`.bp`, `BuildingPicture.tsx`): plates turned 45° and seen at 60° with no
+  perspective, an edge in `--faint` (from the plans) or dashed `--mute` (inferred), dots in `--good` / `--warn`,
+  hollow where the place was guessed. On the right, small-caps line labels (Graph, Twin, Live) over 5px bars on
+  `--sunken`. The stage tag (`.stage-tag`) is the one tinted label: the status colour's `-soft` fill, its outline
+  at 35% and its text, with a 6px dot; grey while in the setup.
+- **Dialogs** (`.dlg-scrim`, `.dlg`). A floating layer for a question that can't be taken back: `--scrim` behind,
+  `--surface` with a `--line-strong` outline and `--shadow-lg`, the icon in `--bad`, the action a `.btn.danger`
+  that stays disabled until the building's name is typed.
 - **Buttons** (`.btn`).
   - The default (secondary) is outlined in the accent on a faint tint.
   - `.primary` is filled with the accent, with dark text in dark mode.

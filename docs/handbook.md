@@ -127,6 +127,17 @@ Rules come before models. People decide what a model only proposes.
       rooms as one area, which are now asked. The verdicts (`data/ground_truth/floor_outlines_check.csv`) are by eye,
       by the coding assistant, not yet by a person. On the clinic's exact key: 202 of 257 rooms outlined, 168 overlap
       the model's room by 80% or more, median 0.99.
+  - All projects, redrawn (8 Dec 2026, `web/src/pages/Projects.tsx`, `pages/projects/`): one wide card per building,
+    two a row, and no separate "In the guided setup" list: a building in the setup is a card of its own, "In setup".
+    Each card draws the building's twin (`BuildingPicture.tsx`): its levels stacked as plates, solid when the floor
+    comes from the plans and dashed when inferred, with a dot per few pieces of equipment, green when confirmed,
+    amber to review, hollow when the twin guessed its place. Beside it three lines: Graph (share trusted, confirmed
+    and to review), Twin (share placed from the documents; "—" when the input has no floors or rooms, as for Alpha)
+    and Live (off until the twin-state layer). A faint green "Twin ready" or amber "In review" tag. The card's ⋯ menu
+    removes the building (`RemoveBuilding.tsx`, typing its name confirms). The numbers come from
+    `GET /api/projects/twins` (`twin_view.summary`, cached until the graph changes). Fixed on the way: the twin
+    completeness card no longer misses equipment on a floor the plans state (`completeness.placed_from_facts`).
+    Prototypes: the design canvas linked in the PR. Streamlit's Projects page is unchanged.
   - the Documentation area in the left rail (`/docs/<section>`, text in `web/src/docs/*.md`, commands listed live); the API reference moved to `/api/docs`.
   - the agent reads the building on screen, and takes files (6 Dec 2026):
     - **Scope follows the screen.** Inside a building's guided setup the agent reads that setup (`agent/setup_tools.py`: `setup_overview`, `setup_find`, `setup_item`, `setup_questions` over the intake's facts), not a project. The setup page publishes `building` (the slug), the selected fact and its document (`SetupBuilding.tsx`); `api/agent.py` `Turn` builds the context by rules: the building, its steps, what was found, the selected item and the items the question names by tag (`ef6` = `EF-6` = `EF 6`), each with file, sheet, page and status. The agent says what is only proposed and which step would add what is not known yet. The conversation is filed as `setup:<slug>`, its model calls as `intake:<slug>`. An opened project behaves as before.
@@ -264,6 +275,8 @@ The items are in rough order of value. None is started.
 | 6 Dec | The agent's context leads with the page on screen. Every question carries what the page is for (`page_about`, from `SCREENS` in `agent/foundations.py`, keyed by the id the page publishes) and the page's own words as the person reads them (`page_reads`, up to 2,400 characters, from `#main`; voice gets 800 in its `[screen]` note). Outside a project the last opened project still gives the agent its tools but comes as `last_opened_project`, marked not on screen, never as `project`. A page that did not publish itself sends only its address and words, never the previous page's title. |
 | 6 Dec | A file attached to the chat is conversation material, not a project document: it is stored with the chat and nothing from it enters the graph. To make it part of a building the person adds it in the setup step or Project › Documents, where it is read and waits in Review. The stored conversation keeps a small placeholder per file; the content is put back for each model call, so the chat row stays small and the call log names the files without their bytes. |
 | 6 Dec | A building in the guided setup has its own header row, the one an opened project has (backlog item 26): its name with the same switcher (`shell/BuildingSwitcher.tsx`, which now also lists the buildings still in the setup), the steps where a project has its groups, then "% built", "Missing" and its settings. Only Add a building's start screen keeps the Projects header. |
+| 8 Dec | A building is removed from its card on All projects, not only from inside it. Removing a built building deletes its graph and twin and keeps the source files (`DELETE /api/projects/{site}`); removing one in the setup deletes the setup and its documents (`DELETE /api/setup/{slug}`). Both ask for the building's name typed in, and the dialog says which of the two it is. A setup that was published stays when its project is removed, so it shows again as "In setup" and can publish again. |
+| 8 Dec | A project card's twin share is the completeness card's "Twin from facts": equipment in a room or on a floor the documents state. A twin laid out from names (no floors or rooms in the input) shows "—", not a red 0%, as completeness does. "Twin ready" needs both 90% trusted and 90% placed from facts. |
 
 ## 6. Lessons learned
 
