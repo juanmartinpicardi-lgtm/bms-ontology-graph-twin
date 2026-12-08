@@ -5,9 +5,11 @@ Three ways in, one report out:
     feedback mode    the person uses the app as usual and says or types what they see. Each remark is kept as a note
                      with the screen it was made on (the page, the building, what was selected), its kind, and the
                      reason, which one short follow-up question asks for.
-    interview mode   a calm interviewer asks about their work, one short question at a time (prompt
-                     feedback_interview: by voice with Gemini Live in the browser, or in writing). The transcript is
-                     written up as separate points. The audio is never kept.
+    interview mode   a calm interviewer says it is here to gather their feedback, then lets them say what they need
+                     in their own words: it invites more on each point, plays the point back in a short summary and
+                     gets their yes before asking for the next one. It never asks who they are or how they used the
+                     app (prompt feedback_interview: by voice with Gemini Live in the browser, or in writing). The
+                     transcript is written up as separate points. The audio is never kept.
     files            any file, with a line on what to look at.
 
 Each one is a draft the person edits, then sends. Sent feedback shows on their Feedback page with where each point
@@ -41,23 +43,33 @@ HOWS = {"mode": "Feedback mode", "interview": "Interview", "files": "Files"}
 MAX_ITEMS, MAX_FILES, MAX_FILE_BYTES = 80, 10, 25 * 1024 * 1024
 TEXT_LEN = 2000
 
-# what the interview covers, in order: (topic, the scripted question when no model asks, a scripted dig-deeper)
-TOPICS: list[tuple[str, str, str]] = [
-    ("Your work", "To start: what do you do, and what were you trying to get done in Graph Builder?",
-     "What does that job look like on a normal week, without the app?"),
-    ("What you tried", "Walk me through the last thing you did here. Where did you start?",
-     "And what happened next, step by step?"),
-    ("What worked", "What worked well, something you would not want us to change?",
-     "What did you use for that before?"),
-    ("What got in the way", "Where did it slow you down or get in your way?",
-     "What did you do about it, and what did that cost you?"),
-    ("What is missing", "What is missing for this to be useful on a real job?",
-     "Can you give me one concrete case where you needed it?"),
-    ("One thing", "Last one: if we could change one thing before you use it again, what should it be?", ""),
+# The interview is free form, one point at a time: the person says what they need, the interviewer invites more,
+# plays the point back in a short summary, gets their yes, and asks for the next one. It never asks who they are or
+# how they used the app. Each point goes through these phases, in order: (phase, what happens in it).
+PHASES: list[tuple[str, str]] = [
+    ("Your feedback", "they say, in their own words, what they need from the app"),
+    ("Digging in", "one or two open invitations to say more about that point: the real case, why it matters, what "
+                   "happens today, what good looks like"),
+    ("Check it back", "a one- or two-sentence summary of the point as you understood it, and their yes or correction"),
+    ("Anything else", "an open invitation to the next point; with one, back to the first phase"),
 ]
-OPENING = "Thanks for doing this. It takes about five minutes, and it helps us decide what to build next. "
-CLOSING = "Thank you. I'll write this up now: you can change the report before anything is sent."
-DONE_WORDS = re.compile(r"^\W*(that'?s (all|it)|we(?:'re| are) done|i'?m done|stop|no more|nothing else|end)\W*$", re.I)
+PHASE_NAMES = [p for p, _ in PHASES]
+OPENING = ("Hi {person}. I'm here to gather your feedback on Graph Builder. Tell me in your own words what you need "
+           "from it: what works, what doesn't, what's missing. I'll ask a few questions along the way to understand "
+           "better, and I'll check each point back with you. At the end you'll get a report you can change before "
+           "anything is sent. Go ahead whenever you're ready.")
+# the rules' own turns, when no model answers
+DIGS = ("Tell me more about that. What does it look like on a real job?",
+        "Why does that matter for you, and what happens today instead?")
+CHECK = "Let me check I have it: "
+CHECK_ASK = " Did I get that right?"
+NEXT_POINT = "What else would you need from it?"
+CLOSING = "Thank you. I'll write up the points we went through: you can change the report before anything is sent."
+DONE_WORDS = re.compile(r"^\W*(no,? )?(that'?s (all|it)|we(?:'re| are) done|i'?m done|stop|no more|nothing else|end)\W*$",
+                        re.I)
+# a plain "no" ends it only as the answer to "what else?", never to "did I get that right?"
+NO_MORE = re.compile(r"^\W*(no|nope|nothing|not really|no,? thanks?( you)?|i think that'?s (all|it))\W*$", re.I)
+YES_WORDS = re.compile(r"^\W*(yes|yeah|yep|yup|right|correct|exactly|that'?s (right|it|correct)|spot on|sure)\b", re.I)
 
 
 def new_id(prefix: str = "fb") -> str:
@@ -308,34 +320,46 @@ def interviewer_prompt(person: str, tool_note: str = "") -> tuple[str, str]:
     """The interviewer's instructions (system text, prompt ref), the same by voice and in writing."""
     from .ai.prompts import load_prompt
     p = load_prompt("feedback_interview")
-    return p.render(person=person, topics="\n".join(f"- {t}: {q}" for t, q, _ in TOPICS), tool_note=tool_note)[0], p.ref
+    return p.render(person=person, opening=OPENING.format(person=person),
+                    topics="\n".join(f"- {n}: {d}" for n, d in PHASES), tool_note=tool_note)[0], p.ref
+
+
+def _playback(text: str, words: int = 45) -> str:
+    """The rules' playback of a point: the person's own words, cut short."""
+    w = " ".join(text.split()).split(" ")
+    return " ".join(w[:words]).rstrip(" ,.;:") + ("…" if len(w) > words else "")
 
 
 def next_question(turns: list[dict], person: str, *, store: Store | None = None, router=None) -> dict:
     """What the interviewer says next, in writing. turns: [{said, heard}] so far (said: the interviewer)."""
-    answered = [t for t in turns if (t.get("heard") or "").strip()]
-    last = (answered[-1]["heard"] if answered else "").strip()
-    if last and DONE_WORDS.match(last):
-        return {"say": CLOSING, "topic": TOPICS[-1][0], "done": True, "model": None}
-    if turns:
-        out = _ask("feedback_interview", "feedback_next",
-                   {"interviewer": interviewer_prompt(person)[0], "topic_list": "\n".join(f"- {t}" for t, _, _ in TOPICS),
-                    "transcript": _transcript(turns, person) or "(nothing yet)"},
-                   NEXT_SCHEMA, ("opus", "argon"), store=store, router=router, max_tokens=400)
-        if out:
-            j, model, _ = out
-            topic = j["topic"] if j["topic"] in {t for t, _, _ in TOPICS} else TOPICS[min(len(answered), len(TOPICS) - 1)][0]
-            return {"say": " ".join(j["say"].split())[:600], "topic": topic, "done": bool(j["done"]), "model": model}
-    # by rules: the scripted questions in order, with one dig-deeper after a short answer
-    asked = [(t.get("said") or "") for t in turns]
-    for i, (topic, q, dig) in enumerate(TOPICS):
-        if not any(q in a for a in asked):
-            return {"say": (OPENING if i == 0 else "") + q, "topic": topic, "done": False, "model": None}
-        mine_ = [t for t in turns if q in (t.get("said") or "")]
-        dug = any(dig and dig in a for a in asked)
-        if dig and not dug and mine_ and turns[-1] is mine_[-1] and len((mine_[-1].get("heard") or "").split()) < 12:
-            return {"say": dig, "topic": topic, "done": False, "model": None}
-    return {"say": CLOSING, "topic": TOPICS[-1][0], "done": True, "model": None}
+    if not turns:
+        return {"say": OPENING.format(person=person), "topic": PHASE_NAMES[0], "done": False, "model": None}
+    said = (turns[-1].get("said") or "").strip()
+    last = (turns[-1].get("heard") or "").strip()
+    invited = "here to gather your feedback" in said or said.endswith(NEXT_POINT) or not said
+    if last and (DONE_WORDS.match(last) or (invited and NO_MORE.match(last))):
+        return {"say": CLOSING, "topic": PHASE_NAMES[-1], "done": True, "model": None}
+    out = _ask("feedback_interview", "feedback_next",
+               {"interviewer": interviewer_prompt(person)[0], "topic_list": "\n".join(f"- {n}" for n in PHASE_NAMES),
+                "transcript": _transcript(turns, person)},
+               NEXT_SCHEMA, ("opus", "argon"), store=store, router=router, max_tokens=400)
+    if out:
+        j, model, _ = out
+        topic = j["topic"] if j["topic"] in PHASE_NAMES else PHASE_NAMES[1]
+        return {"say": " ".join(j["say"].split())[:600], "topic": topic, "done": bool(j["done"]), "model": model}
+    # by rules, one point at a time: two open invitations to say more, a playback in their words, then the next point
+    if said.startswith(CHECK):
+        ok = YES_WORDS.match(last)
+        return {"say": ("Good. " if ok else "Thanks, I've noted that the way you put it. ") + NEXT_POINT,
+                "topic": PHASE_NAMES[3], "done": False, "model": None}
+    if invited or said not in DIGS:
+        return {"say": DIGS[0], "topic": PHASE_NAMES[1], "done": False, "model": None}
+    if said == DIGS[0]:
+        return {"say": DIGS[1], "topic": PHASE_NAMES[1], "done": False, "model": None}
+    # the point began at the last invitation: play back what they said first
+    start = max((i for i, t in enumerate(turns) if (t.get("said") or "") not in DIGS), default=0)
+    first = next((t["heard"] for t in turns[start:] if (t.get("heard") or "").strip()), last)
+    return {"say": f"{CHECK}“{_playback(first)}”.{CHECK_ASK}", "topic": PHASE_NAMES[2], "done": False, "model": None}
 
 
 def write_up(turns: list[dict], person: str, *, store: Store | None = None, router=None) -> dict:

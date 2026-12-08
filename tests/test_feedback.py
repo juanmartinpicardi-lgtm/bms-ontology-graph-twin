@@ -93,26 +93,47 @@ def test_files_any_kind_come_back_only_as_a_download(app):
     assert c.get("/api/feedback").json()["mine"] == [] and c.get(f"/api/feedback/{d['id']}").status_code == 404
 
 
-def test_interview_in_writing_asks_in_order_digs_once_and_writes_up(app):
+def test_interview_in_writing_listens_digs_checks_back_and_writes_up(app):
     c = app
+    nxt = lambda: c.post("/api/feedback/interview/next", json={"turns": turns}).json()  # noqa: E731
     turns: list[dict] = []
-    first = c.post("/api/feedback/interview/next", json={"turns": turns}).json()
-    assert first["topic"] == "Your work" and first["say"].startswith("Thanks") and not first["done"] and len(first["topics"]) == 6
-    turns.append({"said": first["say"], "heard": "Controls engineer"})
-    dig = c.post("/api/feedback/interview/next", json={"turns": turns}).json()
-    assert dig["topic"] == "Your work" and dig["say"] == fbk.TOPICS[0][2]  # a short answer: one dig-deeper
-    turns.append({"said": dig["say"], "heard": "I build the point schedule for hospital jobs and order controllers each Friday"})
-    nxt = c.post("/api/feedback/interview/next", json={"turns": turns}).json()
-    assert nxt["topic"] == "What you tried"
-    turns.append({"said": nxt["say"], "heard": "that's all"})
-    end = c.post("/api/feedback/interview/next", json={"turns": turns}).json()
+    first = nxt()
+    # it says what it is for and lets them start: no question about who they are or how they used the app
+    assert first["topic"] == "Your feedback" and "gather your feedback" in first["say"] and "report" in first["say"]
+    assert first["topics"] == ["Your feedback", "Digging in", "Check it back", "Anything else"] and not first["done"]
+    for banned in ("what do you do", "your role", "when did you", "how often", "walk me through", "last thing you did"):
+        assert banned not in first["say"].lower()
+    turns.append({"said": first["say"], "heard": "Review needs sorting by what is most likely wrong"})
+    dig = nxt()
+    assert dig["topic"] == "Digging in" and dig["say"] == fbk.DIGS[0]
+    turns.append({"said": dig["say"], "heard": "On Alpha I scrolled through 400 points to find the bad ones"})
+    dig2 = nxt()
+    assert dig2["topic"] == "Digging in" and dig2["say"] == fbk.DIGS[1]
+    turns.append({"said": dig2["say"], "heard": "It costs me an hour per controller order"})
+    check = nxt()  # the point played back for them to confirm
+    assert check["topic"] == "Check it back" and "Review needs sorting by what is most likely wrong" in check["say"]
+    assert check["say"].endswith("Did I get that right?")
+    turns.append({"said": check["say"], "heard": "no"})  # a "no" here corrects the point, it doesn't end the interview
+    more = nxt()
+    assert more["topic"] == "Anything else" and not more["done"] and more["say"].endswith(fbk.NEXT_POINT)
+    turns.append({"said": more["say"], "heard": "Nope"})  # to "what else?", it does
+    end = nxt()
     assert end["done"] and "report" in end["say"]
 
     assert c.post("/api/feedback/interview/report", json={"turns": [{"said": "Hello"}]}).status_code == 422
     rep = c.post("/api/feedback/interview/report", json={"turns": turns, "seconds": 61}).json()
     assert rep["how"] == "interview" and rep["status"] == "draft" and rep["written_by"] is None and rep["seconds"] == 61
-    assert [i["text"] for i in rep["items"]] == ["I build the point schedule for hospital jobs and order controllers each Friday"]
-    assert "that's all" not in str(rep["items"])
+    assert [i["text"] for i in rep["items"]] == ["Review needs sorting by what is most likely wrong",
+                                                 "On Alpha I scrolled through 400 points to find the bad ones",
+                                                 "It costs me an hour per controller order"]
+
+
+def test_interview_ends_when_they_say_so_and_the_prompt_rules_out_off_topic_questions():
+    assert fbk.next_question([{"said": fbk.DIGS[0], "heard": "that's all"}], "Dana")["done"]
+    assert not fbk.next_question([{"said": fbk.DIGS[0], "heard": "no"}], "Dana")["done"]
+    system, ref = fbk.interviewer_prompt("Dana")
+    assert ref == "feedback_interview@2" and "Hi Dana. I'm here to gather your feedback" in system
+    assert "not who they are" in system and "Did I get that right?" in system
 
 
 def test_a_model_writes_the_report_and_only_real_quotes_are_kept(tmp_path):
