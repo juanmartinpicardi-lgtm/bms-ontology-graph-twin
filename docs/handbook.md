@@ -131,10 +131,12 @@ Rules come before models. People decide what a model only proposes.
     two a row, and no separate "In the guided setup" list: a building in the setup is a card of its own, "In setup".
     Each card draws the building's twin (`BuildingPicture.tsx`): its levels stacked as plates, solid when the floor
     comes from the plans and dashed when inferred, with a dot per few pieces of equipment, green when confirmed,
-    amber to review, hollow when the twin guessed its place. Beside it three lines: Graph (share trusted, confirmed
-    and to review), Twin (share placed from the documents; "—" when the input has no floors or rooms, as for Alpha)
-    and Live (off until the twin-state layer). A faint green "Twin ready" or amber "In review" tag. The card's ⋯ menu
-    removes the building (`RemoveBuilding.tsx`, typing its name confirms). The numbers come from
+    amber to review, hollow when the twin guessed its place. Beside it the same four lines on every card (the user's
+    four metrics, 8 Dec): Setup (documents read; "Done" once published), Graph (share trusted, confirmed and to
+    review), Twin (share placed from the documents; "—" when the input has no floors or rooms, as for Alpha) and Live
+    (off until the twin-state layer). A faint green "Twin ready" or amber "In review" tag. The footer is one row: the
+    actions, the date, the cost as an amount, and the ⋯ menu bottom right. The Projects header has only All projects
+    and Add a building (the last opened building's tab is gone). The card's ⋯ menu removes the building (`RemoveBuilding.tsx`, typing its name confirms). The numbers come from
     `GET /api/projects/twins` (`twin_view.summary`, cached until the graph changes). Fixed on the way: the twin
     completeness card no longer misses equipment on a floor the plans state (`completeness.placed_from_facts`).
     Prototypes: the design canvas linked in the PR. Streamlit's Projects page is unchanged.

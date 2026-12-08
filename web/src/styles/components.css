@@ -1363,13 +1363,34 @@ table.plain tr:last-child td {
   display: block;
   transition: width 400ms var(--ease);
 }
+/* the footer keeps one row: the actions, then the date and the cost (which give way first), the menu last, right */
 .lcard-foot {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
   margin-top: auto;
   padding-top: 16px;
+}
+.lcard-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.lcard-meta {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.lcard-when {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-xs);
+  color: var(--faint);
 }
 /* The stage of a building: status colours, faint (Twin ready, In review); grey while in the setup */
 .stage-tag {

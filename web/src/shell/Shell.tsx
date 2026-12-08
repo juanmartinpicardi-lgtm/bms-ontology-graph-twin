@@ -76,9 +76,8 @@ function AreaLink({ area, on, to, i }: { area: Area; on: boolean; to: string; i:
   );
 }
 
-/** The area's pages, in the header row (the same segmented tabs as a project's page groups). In Projects the open
- * building is one too, so it is one click away. */
-export function AreaTabs({ area, project, projectName }: { area: Area; project: string | null; projectName?: string }) {
+/** The area's pages, in the header row (the same segmented tabs as a project's page groups). */
+export function AreaTabs({ area }: { area: Area }) {
   return (
     <>
       {area.items.map((it) => (
@@ -87,19 +86,13 @@ export function AreaTabs({ area, project, projectName }: { area: Area; project: 
           {it.later !== undefined && <ExternalLink size={12} className="mute" />}
         </NavLink>
       ))}
-      {area.key === "projects" && project && (
-        <NavLink to={`/p/${project}/twin`} className="setup-step" title="Open this building: its digital twin, then every project page">
-          {projectName ?? project.split("/")[0]}
-        </NavLink>
-      )}
     </>
   );
 }
 
 /** Above every page outside a project: one row with the area's title, its pages and its line (shell/PageLayout.tsx). */
-function AreaHeader({ area, project, projectName }: { area: Area; project: string | null; projectName?: string }) {
-  return <PageFrame title={area.title} sub={area.sub} label={`${area.title} pages`}
-    tabs={<AreaTabs area={area} project={project} projectName={projectName} />} />;
+function AreaHeader({ area }: { area: Area }) {
+  return <PageFrame title={area.title} sub={area.sub} label={`${area.title} pages`} tabs={<AreaTabs area={area} />} />;
 }
 
 const THEMES: [ThemePref, string, typeof Sun][] = [["system", "System", Monitor], ["light", "Light", Sun], ["dark", "Dark", Moon]];
@@ -295,7 +288,7 @@ function Frame() {
           : loc.pathname === "/feedback" ? <PageFrame title="Feedback" sub="What works, what doesn’t, what’s missing: told to the product team" label="Feedback" tabs={null} />
           : loc.pathname === "/join" ? <PageFrame title="Come build with us" sub="We’re still early. Tell the product team how you’d like to help" label="Come build with us" tabs={null} />
           : loc.pathname === "/admin" ? <PageFrame title="Admin" sub="People who can sign in, and the access log" label="Admin" tabs={null} />
-          : !inProject && !inSetupBuilding && <AreaHeader area={area} project={project} projectName={card?.name} />}
+          : !inProject && !inSetupBuilding && <AreaHeader area={area} />}
         {/* a page's code loads when it is opened (main.tsx): the frame stays while it comes */}
         <Suspense fallback={<Loading what="Opening the page" />}><Outlet /></Suspense>
       </main>

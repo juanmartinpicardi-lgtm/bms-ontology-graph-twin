@@ -57,14 +57,18 @@ export function CostBreakdown({ c }: { c: BuildingCost }) {
 }
 
 /** "$0.58 model cost": a button that opens the breakdown. Inside a link (a project card) it does not navigate. */
-export function CostButton({ c, label = "model cost", tab }: { c: BuildingCost | undefined; label?: string; tab?: string }) {
+export function CostButton({ c, label = "model cost", tab, plain }: {
+  c: BuildingCost | undefined; label?: string; tab?: string;
+  /** the amount alone ("$0.77"), where the receipt icon and the place say what it is (a project card) */
+  plain?: boolean;
+}) {
   if (!c) return null;
   const stop = (e: MouseEvent) => { e.preventDefault(); e.stopPropagation(); };
   return (
     <Popover width={360} align="right" trigger={(_, toggle) => (
       <button className="btn ghost sm" onClick={(e) => { stop(e); toggle(); }}
         title="What the models cost for this building: per step, per job, per model (from the call log)">
-        <Receipt size={14} /> {c.calls ? `${c.cost} ${label}` : "No model calls"}
+        <Receipt size={14} /> {plain ? c.cost : c.calls ? `${c.cost} ${label}` : "No model calls"}
       </button>
     )}>
       {(close) => (

@@ -342,7 +342,7 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-692 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 67, and 188 more only partly (a button only as the last step of typing a form). By voice now: 681; 9 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+691 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 66, and 188 more only partly (a button only as the last step of typing a form). By voice now: 680; 9 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -401,7 +401,7 @@ pass again, $0.11):
 | Settings | 7 | 0 | 0 | 0 |
 | Shell Parts | 2 | 0 | 0 | 0 |
 | Tables (every table page) | 2 | 0 | 1 | 0 |
-| Top bar and rail | 23 | 4 | 2 | 0 |
+| Top bar and rail | 22 | 3 | 2 | 0 |
 | Top bar: cost | 3 | 0 | 1 | 0 |
 | Tree | 9 | 1 | 3 | 0 |
 | Tribal knowledge | 7 | 1 | 4 | 0 |
@@ -978,16 +978,16 @@ pass again, $0.11):
 | Project Tribal | field “Name and role, e.g. Sam, facilities lead” | `pages/project/ProjectTribal.tsx:418` | yes: fill_form | fill_form “Name and role, e.g. Sam, facilities lead” |
 | Project Tribal | field “(computed label)” | `pages/project/ProjectTribal.tsx:422` | yes: fill_form | fill_form “(computed label)” |
 | Project Tribal | button “File the answers” | `pages/project/ProjectTribal.tsx:426` | partly: only after fill_form typed a field | press “File the answers” |
-| Projects | button “(computed label)” | `pages/Projects.tsx:62` | new | press “(computed label)” |
-| Projects | link “Open twin” | `pages/Projects.tsx:96` | new | press “Open twin” |
-| Projects | link “Review” | `pages/Projects.tsx:97` | new | press “Review” |
-| Projects | link “Open the graph” | `pages/Projects.tsx:103` | new | press “Open the graph” |
-| Projects | link “Open the review” | `pages/Projects.tsx:104` | new | press “Open the review” |
-| Projects | button “Remove building…” | `pages/Projects.tsx:106` | new | press “Remove building…” |
-| Projects | button “Continue setup” | `pages/Projects.tsx:126` | new | press “Continue setup” |
-| Projects | link “Open the setup” | `pages/Projects.tsx:132` | new | press “Open the setup” |
-| Projects | button “Remove building…” | `pages/Projects.tsx:134` | new | press “Remove building…” |
-| Projects | button “Add a building” | `pages/Projects.tsx:173` | partly: only after fill_form typed a field | press “Add a building” |
+| Projects | button “(computed label)” | `pages/Projects.tsx:63` | new | press “(computed label)” |
+| Projects | link “Open twin” | `pages/Projects.tsx:118` | new | press “Open twin” |
+| Projects | link “Review” | `pages/Projects.tsx:119` | new | press “Review” |
+| Projects | link “Open the graph” | `pages/Projects.tsx:126` | new | press “Open the graph” |
+| Projects | link “Open the review” | `pages/Projects.tsx:127` | new | press “Open the review” |
+| Projects | button “Remove building…” | `pages/Projects.tsx:129` | new | press “Remove building…” |
+| Projects | button “Continue setup” | `pages/Projects.tsx:142` | new | press “Continue setup” |
+| Projects | link “Open the setup” | `pages/Projects.tsx:148` | new | press “Open the setup” |
+| Projects | button “Remove building…” | `pages/Projects.tsx:150` | new | press “Remove building…” |
+| Projects | button “Add a building” | `pages/Projects.tsx:190` | partly: only after fill_form typed a field | press “Add a building” |
 | Remove Building | other “press key Escape or Cancel: closes the dialog” | `pages/projects/RemoveBuilding.tsx:23` | new | press key Escape or Cancel: closes the dialog |
 | Remove Building | field “Building name, to confirm” | `pages/projects/RemoveBuilding.tsx:39` | new | fill_form “Building name, to confirm” |
 | Remove Building | button “Cancel” | `pages/projects/RemoveBuilding.tsx:45` | new | press “Cancel” |
@@ -1050,27 +1050,26 @@ pass again, $0.11):
 | Top bar and rail | button “(computed label)” | `shell/BuildingSwitcher.tsx:50` | new | press “(computed label)” |
 | Top bar and rail | button “(computed label)” | `shell/BuildingSwitcher.tsx:58` | new | press “(computed label)” |
 | Top bar and rail | link “(computed label)” | `shell/Shell.tsx:71` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:85` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:91` | yes: navigate | navigate; or press “(computed label)” |
-| Top bar and rail | button “Theme” | `shell/Shell.tsx:112` | no | navigate; or press “Theme” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:117` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:133` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
-| Top bar and rail | link “Settings” | `shell/Shell.tsx:138` | new | navigate; or press “Settings” |
-| Top bar and rail | link “My feedback” | `shell/Shell.tsx:139` | new | navigate; or press “My feedback” |
-| Top bar and rail | link “Come build with us” | `shell/Shell.tsx:140` | new | navigate; or press “Come build with us” |
-| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:144` | new | navigate; or press “(computed label)” (toggle) |
-| Top bar and rail | link “User guide” | `shell/Shell.tsx:149` | new | navigate; or press “User guide” |
-| Top bar and rail | link “Workflow” | `shell/Shell.tsx:150` | new | navigate; or press “Workflow” |
-| Top bar and rail | link “Use cases” | `shell/Shell.tsx:151` | new | navigate; or press “Use cases” |
-| Top bar and rail | button “What’s new” | `shell/Shell.tsx:152` | new | navigate; or press “What’s new” |
-| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:259` | new | navigate; or press “Skip to the page” |
-| Top bar and rail | button “Menu” | `shell/Shell.tsx:261` | no | navigate; or press “Menu” |
-| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:265` | yes: navigate | navigate; or press “Graph Builder” |
-| Top bar and rail | link “Build with us” | `shell/Shell.tsx:272` | new | navigate; or press “Build with us” |
-| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:277` | no | navigate; or press “Agent ⌘J” (toggle) |
-| Top bar: cost | button “(computed label)” | `costs/Cost.tsx:65` | partly: only after fill_form typed a field | press “(computed label)” |
-| Top bar: cost | other “not a control: keeps a click inside the cost popover” | `costs/Cost.tsx:72` | no | not a control (keeps a click inside the cost popover) |
-| Top bar: cost | link “Open the Cost tab: every call, against the other buildings” | `costs/Cost.tsx:73` | no | press “Open the Cost tab: every call, against the other buildings” |
+| Top bar and rail | link “(computed label)” | `shell/Shell.tsx:84` | yes: navigate | navigate; or press “(computed label)” |
+| Top bar and rail | button “Theme” | `shell/Shell.tsx:105` | no | navigate; or press “Theme” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:110` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | button “(computed label)” | `shell/Shell.tsx:126` | partly: only after fill_form typed a field | navigate; or press “(computed label)” |
+| Top bar and rail | link “Settings” | `shell/Shell.tsx:131` | new | navigate; or press “Settings” |
+| Top bar and rail | link “My feedback” | `shell/Shell.tsx:132` | new | navigate; or press “My feedback” |
+| Top bar and rail | link “Come build with us” | `shell/Shell.tsx:133` | new | navigate; or press “Come build with us” |
+| Top bar and rail | toggle “(computed label)” | `shell/Shell.tsx:137` | new | navigate; or press “(computed label)” (toggle) |
+| Top bar and rail | link “User guide” | `shell/Shell.tsx:142` | new | navigate; or press “User guide” |
+| Top bar and rail | link “Workflow” | `shell/Shell.tsx:143` | new | navigate; or press “Workflow” |
+| Top bar and rail | link “Use cases” | `shell/Shell.tsx:144` | new | navigate; or press “Use cases” |
+| Top bar and rail | button “What’s new” | `shell/Shell.tsx:145` | new | navigate; or press “What’s new” |
+| Top bar and rail | link “Skip to the page” | `shell/Shell.tsx:252` | new | navigate; or press “Skip to the page” |
+| Top bar and rail | button “Menu” | `shell/Shell.tsx:254` | no | navigate; or press “Menu” |
+| Top bar and rail | link “Graph Builder” | `shell/Shell.tsx:258` | yes: navigate | navigate; or press “Graph Builder” |
+| Top bar and rail | link “Build with us” | `shell/Shell.tsx:265` | new | navigate; or press “Build with us” |
+| Top bar and rail | toggle “Agent ⌘J” | `shell/Shell.tsx:270` | no | navigate; or press “Agent ⌘J” (toggle) |
+| Top bar: cost | button “(computed label)” | `costs/Cost.tsx:69` | partly: only after fill_form typed a field | press “(computed label)” |
+| Top bar: cost | other “not a control: keeps a click inside the cost popover” | `costs/Cost.tsx:76` | no | not a control (keeps a click inside the cost popover) |
+| Top bar: cost | link “Open the Cost tab: every call, against the other buildings” | `costs/Cost.tsx:77` | no | press “Open the Cost tab: every call, against the other buildings” |
 | Tree | field “Find equipment, points or classes ( / )” | `pages/project/Tree.tsx:108` | yes: fill_form | fill_form “Find equipment, points or classes ( / )” |
 | Tree | button “Collapse” | `pages/project/Tree.tsx:111` | partly: only after fill_form typed a field | press “Collapse” |
 | Tree | option “>” | `pages/project/Tree.tsx:118` | no | fill_form (pick “>”) |
