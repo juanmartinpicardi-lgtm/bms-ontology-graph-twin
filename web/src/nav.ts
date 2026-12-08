@@ -3,8 +3,8 @@
 // pages are the tabs of the project header. Pages that have not moved say so (`later`).
 import {
   Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
-  Orbit, Package, Plus, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, Zap, type LucideIcon,
-  Receipt,
+  Orbit, Package, Plus, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, type LucideIcon,
+  Receipt, Route,
 } from "lucide-react";
 
 export const STREAMLIT = (import.meta.env.VITE_STREAMLIT_URL as string | undefined) ?? "https://bms-ontology-graph-twin.streamlit.app";
@@ -39,12 +39,11 @@ export const WORDS: Record<string, string> = {
 };
 
 export const OVERVIEW: Item[] = [
+  { key: "flow", title: "Workflow", icon: Route, hint: "Documents, ontology, knowledge graph, agents: why the graph comes first" },
   { key: "idea", title: "The idea", icon: Sparkles, hint: "First the graph, then the agents" },
-  { key: "why", title: "Why it matters", icon: Zap },
-  { key: "how", title: "How it works", icon: Workflow },
   { key: "ontology", title: "Ontology", icon: Shapes },
   { key: "accuracy", title: "Accuracy", icon: Target, hint: "Per AI job: right on its own against the 85% floor, the auto-accept band, model and cost" },
-  { key: "tour", title: "Agent tour", icon: Bot },
+  { key: "tour", title: "Use cases", icon: Bot },
 ];
 
 export const PROJECTS: Item[] = [
@@ -112,7 +111,7 @@ export type Area = { key: AreaKey; title: string; sub: string; items: Item[]; ho
 
 // The menu's three entries; `sub` is the line beside the area's title (Streamlit's AREA_SUBTITLES).
 export const AREAS: Area[] = [
-  { key: "overview", title: "Overview", home: "/idea", items: OVERVIEW,
+  { key: "overview", title: "Overview", home: "/flow", items: OVERVIEW,
     sub: "Why a knowledge graph of the building matters, how it is built, and what a complete one looks like." },
   { key: "projects", title: "Projects", home: "/projects", items: PROJECTS,
     sub: "Every building mapped into the knowledge graph, and a guided setup to add one." },

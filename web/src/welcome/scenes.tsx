@@ -17,7 +17,7 @@
 // answer shown here is not sent, and the chat the agent question opens is deleted when the answer is in.
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Activity, Brain, Check, CircleAlert, FileText, Handshake, Layers, Mic, MousePointer2, Share2, Upload, X } from "lucide-react";
+import { Activity, Brain, Check, CircleAlert, FileText, Laptop, Layers, Mic, MousePointer2, Share2, Upload, X } from "lucide-react";
 import { enc, get, pp, send, stream } from "../api/client";
 import { Spinner } from "../ui";
 import { VoiceBars } from "../shell/AiMark";
@@ -851,7 +851,7 @@ function BuildScene(p: SceneProps) {
         <div className="wn-flow">
           <div className="wn-card on">
             <div className="wn-caps">1 · We’re still early</div>
-            <p><span className="wn-btn"><Handshake size={15} /> Build with us</span> The app still gets things wrong, and the people who know buildings find where. Say how you’d like to help.</p>
+            <p><span className="wn-btn"><Laptop size={15} /> Build with us</span> The app still gets things wrong, and the people who know buildings find where. Say how you’d like to help.</p>
             <div className="wn-opts">
               {ways.map(([id, label], i) => <span key={id} className={`wn-opt${k >= 1 && i < 2 ? " picked" : ""}`}>{k >= 1 && i < 2 && <Check size={13} />}{label}</span>)}
             </div>
@@ -944,7 +944,7 @@ export const FEATURES: Feature[] = [
       { label: "Point at it", say: "Hold Alt and click the thing you mean. The next note stays pinned to it.", ms: 3800 },
       { label: "Send, and follow it", say: "You read and change the report before it goes. Then each point shows where it stands.", ms: 5200 },
     ] },
-  { id: "build", chip: "Build with us", icon: <Handshake size={15} />, title: "We’re still early. Come build with us",
+  { id: "build", chip: "Build with us", icon: <Laptop size={15} />, title: "We’re still early. Come build with us",
     lead: "If you’d like to do more than use it, say so. Build with us, in the top bar, opens one page where you tell the product team in a couple of lines how you’d like to help. They answer in the app.",
     cta: "Open Build with us", to: () => "/join", Scene: BuildScene,
     steps: [

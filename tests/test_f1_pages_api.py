@@ -69,8 +69,8 @@ def journal(c, **params) -> list[dict]:
 
 # Overview ------------------------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("key,title", [("why", "Buildings can"), ("how", "Exports go in"),
-                                       ("ontology", "Brick at the core"), ("idea", "")])
+@pytest.mark.parametrize("key,title", [("ontology", "Brick at the core"), ("idea", ""),
+                                       ("flow", "First the graph. Then the agents.")])
 @pytest.mark.parametrize("theme", ["dark", "light"])
 def test_overview_pages_are_documents_in_both_themes(client, key, title, theme):
     r = client.get(f"/api/overview/{key}/page", params={"theme": theme})
@@ -84,14 +84,14 @@ def test_overview_pages_are_documents_in_both_themes(client, key, title, theme):
 
 def test_overview_page_list_and_unknown_page(client):
     keys = {p["key"] for p in client.get("/api/overview").json()["pages"]}
-    assert keys == {"idea", "why", "how", "ontology", "tour"}
-    for gone in ("architecture", "roadmap"):
+    assert keys == {"flow", "idea", "ontology", "tour"}
+    for gone in ("architecture", "roadmap", "why", "how"):
         assert client.get(f"/api/overview/{gone}/page").status_code == 404
     assert client.get("/api/overview/nope/page").status_code == 404
 
 
 def test_links_route_to_the_react_app():
-    assert route("views/how.py") == "/how"
+    assert route("views/workflow.py") == "/flow"
     assert route("views/equipment_3d.py", {"project": P, "equip": "eq:Airside AHU-2", "scenario": "chw_warm"}) == \
         "/p/alpha/names_paths/equipment?equip=eq%3AAirside+AHU-2&scenario=chw_warm"
     assert route("tree_app.py") == "/p/{project}/tree"
@@ -99,11 +99,6 @@ def test_links_route_to_the_react_app():
     keys = set(re.findall(r'\{ key: "([\w-]+)"', nav))
     for page, to in ROUTES.items():   # each target is a page of the menu
         assert to.strip("/") in keys | {"projects", "setup"}, page
-
-
-def test_how_reads_the_graph(client):
-    html = client.get("/api/overview/how/page").text
-    assert "Clg_Valve_Cmd" in html and "One record per point" in html  # one real point, as stored
 
 
 def test_complete_graph_page_is_gone(client):
@@ -324,7 +319,7 @@ def test_accuracy_model_cost_and_floor_note(client, monkeypatch, tmp_path):
 
 # The Streamlit pages still draw the same pages ------------------------------------------------------------------------
 
-@pytest.mark.parametrize("view", ["why", "how", "ontology", "pitch"])
+@pytest.mark.parametrize("view", ["ontology", "pitch", "workflow"])
 def test_streamlit_overview_views_run(view):
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(ROOT / f"src/projectmodel/app/views/{view}.py"), default_timeout=120).run()

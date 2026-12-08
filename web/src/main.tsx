@@ -87,7 +87,7 @@ const router = createBrowserRouter([
     element: <Shell />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <Navigate to="/projects" replace /> },
+      { index: true, element: <Navigate to="/flow" replace /> },  // the app opens on Overview › Workflow
       { path: "projects", element: <Projects /> },
       { path: "setup", element: <SetupHome /> },
       { path: "setup/:slug/:step?", element: <SetupBuilding /> },
@@ -95,9 +95,8 @@ const router = createBrowserRouter([
       { path: "memory", element: <MemoryPage /> },
       { path: "memory/journal/:eid", element: <MemoryPage /> },
       // F1 part 2: the Overview pages, shared knowledge and the accuracy page (Q1)
+      { path: "flow", element: <OverviewPage which="flow" /> },
       { path: "idea", element: <OverviewPage which="idea" /> },
-      { path: "why", element: <OverviewPage which="why" /> },
-      { path: "how", element: <OverviewPage which="how" /> },
       { path: "ontology", element: <OverviewPage which="ontology" /> },
       { path: "tour", element: <Tour /> },
       { path: "accuracy", element: <Accuracy /> },

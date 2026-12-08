@@ -2,15 +2,15 @@
 and served here as standalone documents the React page shows in a frame (like the viewers). Nothing here writes.
 
     GET  /api/overview                               the pages: key, title, kind (story, html, frame) and their sources
-    GET  /api/overview/{key}/page?theme=             one page as a document: idea, why, how, ontology.
+    GET  /api/overview/{key}/page?theme=             one page as a document: flow, idea, ontology.
                                                      A link inside posts {pm: "event", value: {name: "go", to}}
     GET  /api/overview/tour                          the agent tours: which project they run on, and the use cases
     GET  /api/overview/tour/page?case=&theme=        one tour as a document (agent_tour.html, use_cases.html)
 
 The Complete graph page was taken out of both apps' menus (round 2, item 11); Architecture and Roadmap
-(2 Dec 2026).
+(2 Dec 2026); Why it matters and How it works (6 Dec 2026).
 
-Pages that read the graph (how, tour) are cached until the graph changes (deps.changed) or for
+Pages that read the graph (ontology, tour) are cached until the graph changes (deps.changed) or for
 TOOLS_TTL_S, as the agent's tools are.
 """
 from __future__ import annotations
@@ -28,11 +28,11 @@ from .deps import TOOLS_TTL_S, knowledge_model, store
 
 router = APIRouter(prefix="/api/overview", tags=["overview"])
 
-STORIES = ("why", "how", "ontology")
+STORIES = ("ontology",)
 PAGES = {  # key -> (title, kind)
-    "idea": ("The idea", "frame"), "why": ("Why it matters", "story"), "how": ("How it works", "story"),
-    "ontology": ("Ontology", "story"),
-    "tour": ("Agent tour", "frame"),
+    "flow": ("Workflow", "frame"),
+    "idea": ("The idea", "frame"), "ontology": ("Ontology", "story"),
+    "tour": ("Use cases", "frame"),
 }
 TOURS = [  # key, label, caption (as in app/views/agent_tour.py)
     ("root", "Root cause", "A scripted agent on Alpha's real graph: values are simulated with the \"Chilled water "
@@ -75,8 +75,8 @@ def _html(doc: str) -> HTMLResponse:
 
 def build(key: str, s: Store, theme: str = "dark"):
     """One page as a story_html.Page (idea is a finished document: it is not a Page)."""
-    from ..overview import how, ontology, why
-    return {"why": why, "how": how, "ontology": ontology}[key].build(s, knowledge_model())
+    from ..overview import ontology
+    return {"ontology": ontology}[key].build(s, knowledge_model())
 
 
 @router.get("")
@@ -111,6 +111,9 @@ def tour_page(request: Request, case: str = "root", theme: str = "dark", s: Stor
 
 @router.get("/{key}/page", response_class=HTMLResponse)
 def page(key: str, request: Request, theme: str = "dark", s: Store = Depends(store)) -> HTMLResponse:
+    if key == "flow":
+        from ..overview.workflow import render as flow
+        return _html(flow(_theme(theme)))
     if key == "idea":
         from ..overview.pitch import render
         return _html(render(_theme(theme)))
