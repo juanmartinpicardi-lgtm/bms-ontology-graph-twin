@@ -1470,168 +1470,40 @@ table.plain tr:last-child td {
   font-size: var(--fs-xs);
   color: var(--faint);
 }
-/* Add a building (SetupHome.tsx): one panel, the twin and graph previews, what to start from and the steps on the
-   left on the page colour; the building's basics on the right */
-.wiz {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  max-width: 1120px;
-  margin: 0 auto;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r);
-  background: var(--surface);
-  overflow: hidden;
+/* Add a building (SetupHome.tsx): step 0 in the frame of every later step (setup-split): what to start from, the
+   basics and the address on the left, the map with its question on the right */
+.setup-box-body.s0 {
+  gap: 14px;
 }
-.wiz-side {
-  background: var(--bg);
-  border-right: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-}
-.wiz-previews {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid var(--line);
-}
-.wiz-tile {
-  margin: 0;
-  min-width: 0;
-}
-.wiz-tile + .wiz-tile {
-  border-left: 1px solid var(--line);
-}
-.wiz-tile figcaption {
-  display: flex;
-  flex-direction: column;
-  padding: 0 12px 10px;
+.s0-caps {
   font-size: var(--fs-xs);
-  line-height: 16px;
-  color: var(--faint);
-}
-.wiz-tile figcaption b,
-.wiz-caps {
-  font-size: var(--fs-xs);
-  line-height: 16px;
-  font-weight: var(--w-strong);
-  letter-spacing: var(--track-caps);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--mute);
-}
-.wiz-from {
-  padding: 16px 24px 0;
-}
-.wiz-steps {
-  list-style: none;
-  margin: 0;
-  padding: 20px 24px 24px;
-}
-.wiz-steps li {
-  display: grid;
-  grid-template-columns: 16px 1fr;
-  gap: 12px;
-  position: relative;
-  padding-bottom: 16px;
-}
-.wiz-steps li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 7px;
-  top: 22px;
-  bottom: 2px;
-  width: 2px;
-  background: var(--line);
-}
-.wiz-steps i {
-  width: 16px;
-  height: 16px;
-  margin-top: 2px;
-  box-sizing: border-box;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--line-strong);
-  display: grid;
-  place-items: center;
-}
-.wiz-steps li.cur i { border: 2px solid var(--accent); }
-.wiz-steps li.ready i { border-color: var(--accent); background: var(--accent-soft); }
-.wiz-steps li.cur i::after,
-.wiz-steps li.ready i::after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: var(--r-pill);
-  background: var(--accent);
-}
-.wiz-steps b {
-  display: block;
-  font-weight: var(--w);
   color: var(--text-2);
-}
-.wiz-steps li.cur b,
-.wiz-steps li.ready b {
-  color: var(--text);
-}
-.wiz-steps li.cur b { font-weight: var(--w-strong); }
-.wiz-steps span {
-  display: block;
-  font-size: var(--fs-xs);
-  line-height: 16px;
-  color: var(--faint);
-}
-.wiz-steps li.ready span { color: var(--accent); }
-.wiz-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.wiz-body {
-  flex: 1;
-  padding: 24px 28px 8px;
-}
-.wiz-title {
-  margin: 0;
-  font-size: var(--fs);
-  line-height: 20px;
   font-weight: var(--w-strong);
-  letter-spacing: var(--track-caps);
-  text-transform: uppercase;
 }
-.wiz-body > p {
-  margin: 2px 0 0;
+.s0-pre {
+  font-weight: var(--w);
+  color: var(--accent);
 }
-.wiz-loaded {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 16px;
-  padding: 6px 8px 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--bg);
-  color: var(--text);
-}
-.wiz-loaded svg { color: var(--accent); flex: none; }
-.wiz-grid3,
-.wiz-grid2 {
-  display: grid;
-  gap: 14px 16px;
-}
-.wiz-grid3 {
-  grid-template-columns: 1.3fr 1fr 0.8fr;
-  margin-top: 20px;
-}
-.wiz-grid2 {
-  grid-template-columns: 1fr 1fr;
-}
-.wiz-main .field .req,
-.wiz-main .field em {
+.s0 .field .req,
+.s0 .field em {
   font-style: normal;
   color: var(--faint);
 }
-.wiz-unit {
+.s0-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.s0-wide {
+  grid-column: 1 / -1;
+}
+.s0-unit {
   position: relative;
 }
-.wiz-unit .input { padding-right: 36px; }
-.wiz-unit span {
+.s0-unit .input { padding-right: 36px; }
+.s0-unit span {
   position: absolute;
   right: 10px;
   top: 50%;
@@ -1639,72 +1511,82 @@ table.plain tr:last-child td {
   font-size: var(--fs-xs);
   color: var(--mute);
 }
-.wiz-drop {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 16px;
-  padding: 16px;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--r);
-  transition: border-color var(--t-fast);
+.s0-where {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
 }
-.wiz-drop.over { border-color: var(--accent); background: var(--accent-soft); }
-.wiz-drop-in {
+.s0-where h3 {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--w-strong);
+}
+.s0-places {
+  padding: 4px;
+}
+.s0-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.s0-foot > .grow {
+  flex: 1 1 180px;  /* a narrow column puts the note on its own line, above the buttons */
+}
+.s0-nomap,
+.s0-pic {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   text-align: center;
   color: var(--mute);
+  padding: 24px;
 }
-.wiz-drop-in > svg { color: var(--accent); }
-.wiz-ready {
-  padding: 12px 14px;
-  border: 1px solid var(--line);
+.s0-nomap {
+  border: 1px dashed var(--line-strong);
   border-radius: var(--r);
-  background: var(--bg);
 }
-.wiz-ready .wiz-caps { display: block; margin-bottom: 6px; }
-.wiz-ready-row {
+.s0-nomap svg { color: var(--accent); }
+.s0-pic > :first-child { width: min(100%, 520px); }
+.setup-step.ready svg { color: var(--accent); }
+.setup-step:disabled { opacity: 0.5; cursor: default; background: none; color: var(--text-2); }
+/* the map with something on it: step 0's "Is this the building?" (SiteMap's children) */
+.map-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
   display: flex;
-  gap: 8px;
-  font-size: var(--fs-sm);
-  line-height: 22px;
-  color: var(--text-2);
 }
-.wiz-ready-row span { flex: 1; }
-.wiz-ready-row b { font-weight: var(--w); color: var(--faint); }
-.wiz-ready-row b.on { color: var(--accent); }
-.wiz-queue {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
+.map-ask {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(400px, calc(100% - 32px));
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r);
 }
-.wiz-queue li {
-  display: flex;
+.map-ask.done {
+  flex-direction: row;
   align-items: center;
   gap: 8px;
-  font-size: var(--fs-sm);
+  padding: 6px 8px 6px 12px;
 }
-.wiz-queue .input { width: 200px; height: 30px; }
-.wiz-h2 {
-  margin: 22px 0 12px;
-  font-size: var(--fs-md);
-  font-weight: var(--w-strong);
-}
-.wiz-foot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 20px;
-  padding: 14px 28px;
-  border-top: 1px solid var(--line);
-}
+.map-ask.done > svg { color: var(--good); flex: none; }
 /* The graph preview (GraphPreview.tsx): a layer whose documents are ready in the accent, the rest a dashed outline */
 .gp { display: block; }
 .gp-edge { stroke-width: 1; }
@@ -1717,11 +1599,6 @@ table.plain tr:last-child td {
 .gp-pt.gp-on { fill: var(--accent); }
 .gp-pt.gp-off { fill: var(--line-strong); }
 .gp-root { fill: var(--text-2); stroke: none; }
-@media (max-width: 1000px) {
-  .wiz { grid-template-columns: 1fr; }
-  .wiz-side { border-right: 0; border-bottom: 1px solid var(--line); }
-  .wiz-grid3, .wiz-drop { grid-template-columns: 1fr; }
-}
 /* All projects as a list: the buildings grouped by stage, one Setup → Graph → Twin → Live strip a row */
 .plist {
   display: flex;

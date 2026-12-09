@@ -6,15 +6,17 @@ Open it from **Projects › Add a building**.
 
 ## Start a building
 
-**Projects › Add a building** is one screen. On the right, the building's basics: its name (all it needs to start), its type, floor area, address, and any documents you already have (drop them, or **Browse**; each file goes to the step its name suggests, and you can change the step before you start). On the left, a small picture of its twin and of its graph, **Start from**, and the steps.
+**Projects › Add a building** opens step 0 of a new building, in the same frame as every later step: the steps left to right in the building's row at the top (**0 Building**, **1 Floor plans** … **7 Review**), the step on the left, and **Built so far** on the right.
+
+Step 0 asks for **Start from**, the building's name (all it needs to start), its type and floor area, and **Where it is**: type the address or the building's name and press **Find**. The first place found fills in the address fields and shows on the map on the right, under **Is this the building?**. Press **This is the place** to confirm it, or pick another place in the list. You can also confirm it later, in step 0 of the building. Documents are not added here: each later step asks for its own.
 
 **Start from** is where a template comes in:
 
 - **Nothing: a new building** (the default).
-- **An example project.** It fills in the name, type and address, and puts its documents into the steps at once. Examples marked **(floor plans only)** (three more Missouri bid sets and a clinic printed from a sample BIM model) have a document for the floor plans step and nothing else: skip the other steps.
+- **An example project.** It fills in the name, type and address, looks the address up on the map, and puts its documents into the steps at once. Examples marked **(floor plans only)** (three more Missouri bid sets and a clinic printed from a sample BIM model) have a document for the floor plans step and nothing else: skip the other steps.
 - **Documents from your buildings.** Another building's documents are copied into the new building's steps, untouched (a renovation, a sister building, the same owner's standards). The name stays yours to give.
 
-The steps on the left show what each one has ready ("3 documents ready"), and the twin and graph pictures show which parts those documents will build. **Continue** opens the building at its first step; **Save and close** keeps it and goes back to All projects.
+A step with documents ready shows a document icon in the row at the top, and the **Building** and **Knowledge graph** tabs on the right show which parts those documents will build. **Continue** creates the building and opens its first step (a step in the row opens that step instead); **Save and close** keeps it and goes back to All projects.
 
 Buildings you have started and not finished are on **All projects**, marked **In setup**, with **Continue setup**.
 
@@ -22,11 +24,11 @@ A step whose documents came with the template says so and offers **Read it**: no
 
 ## The steps
 
-Once the building has a name, the header row is the building's own, as an opened project's: its name on the left (click it to switch to another building, All projects or Add a building), then the steps where a project has its page groups, then how far the build got and **Missing**. The steps run along that row. A tick means the step is done; a dot means it is read and still has questions for you. You can move between steps at any time with the tabs or the **Next** button.
+The header row is the building's own, as an opened project's, from step 0 on: its name on the left (click it to switch to another building, All projects or Add a building), then the steps where a project has its page groups, then how far the build got and **Missing**. The steps run along that row. A tick means the step is done; a dot means it is read and still has questions for you. You can move between steps at any time with the tabs or the **Next** button.
 
 | Step | Give it | What it builds |
 |---|---|---|
-| 0 · Locate | The address | Where the building is, on a map. |
+| 0 · Building | The name and the address | What it is called and where it is, confirmed on a map. |
 | 1 · Floor plans | PDF, one sheet per level | Floors and rooms, and the room each unit sits in or serves. Where the plan draws them, the ducts too: the 3D building shows them at the ceiling with the boxes hung on them (the **Ducts** button), and one question per duct network asks which air handler feeds it. |
 | 2 · Schedules | PDF schedule sheets, and piping or control diagrams if you have them | Every unit with its make, model, capacities and class, and the first connections. |
 | 3 · Sequences | PDF: the sequence sheet or the sequence section of the specification | One sequence per equipment type, applied to every unit of that type, with gaps and conflicts against the schedules. |
@@ -39,9 +41,9 @@ Later steps use what earlier ones found: the schedules need the plans' rooms, th
 
 ## Step by step
 
-### 0 · Locate
+### 0 · Building
 
-With the address filled in, the search runs as soon as the step opens, so the map on the right already shows the first result.
+For a new building, see **Start a building** above. For a building already started without a confirmed place: with the address filled in, the search runs as soon as the step opens, so the map on the right already shows the first result.
 
 1. Check the place. If it is wrong, pick another result, or search by address or by the building's name.
 2. Press **This is the place** to save it.

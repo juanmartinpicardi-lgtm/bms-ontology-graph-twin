@@ -57,14 +57,17 @@ def test_frame_draws_the_title_row_for_areas_and_projects():
 
 def test_a_building_in_the_setup_has_its_own_header():
     """Backlog item 26: inside the guided setup the header is the building's (its name with the switcher, the steps,
-    how far it got), as an opened project's, not the Projects one. Add a building's start screen keeps Projects'."""
+    how far it got), as an opened project's, not the Projects one. Add a building (step 0, 9 Dec) has it too, with the
+    steps left to right from the start."""
     setup = (WEB / "pages/setup/SetupBuilding.tsx").read_text()
     layout = (WEB / "pages/project/ProjectLayout.tsx").read_text()
     shell = (WEB / "shell/Shell.tsx").read_text()
     assert 'className="proj-bar"' in setup and "<BuildingSwitcher" in setup and "here={{ setup: slug }}" in setup
     assert "<BuildingSwitcher" in layout  # the same switcher in both headers
     assert "subtabs=" not in setup  # the steps moved up into the header row
-    assert "!inSetupBuilding && <AreaHeader" in shell and r"/^\/setup\/[^/]+/" in shell
+    assert "!inSetupBuilding && <AreaHeader" in shell and r"/^\/setup(\/|$)/" in shell
+    home = (WEB / "pages/setup/SetupHome.tsx").read_text()
+    assert "<SetupBar" in home and 'className="setup-split side"' in home  # step 0 is in the frame of every step
 
 
 def test_the_page_body_is_full_width_and_never_centred():

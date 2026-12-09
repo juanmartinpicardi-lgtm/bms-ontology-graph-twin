@@ -67,8 +67,9 @@ PAGES = [
     ("Overview", "Use cases", "What voice commands can do, with worked examples; recorded agent walks on Alpha: root "
                                "cause, functional test, impact, tribal knowledge."),
     ("Projects", "All projects", "Every building with its counts; open one."),
-    ("Projects", "Add a building", "The guided setup: start from your own documents or one of three example "
-                                   "projects, then read plans, schedules, sequences, submittal, BMS export, review."),
+    ("Projects", "Add a building", "Step 0 of the guided setup: start from nothing, an example project or another "
+                                   "building's documents; name, type, floor area, and the address confirmed on the map. "
+                                   "Then read plans, schedules, sequences, submittal, BMS export, review."),
     ("Project", "Digital twin", "The building floor by floor, units in their rooms, simulated values."),
     ("Project", "Location", "Where the building is, on a map."),
     ("Project", "Tree", "Equipment, parts and points, with the provenance of every node."),

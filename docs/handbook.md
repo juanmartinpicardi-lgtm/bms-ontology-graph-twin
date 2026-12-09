@@ -144,15 +144,17 @@ Rules come before models. People decide what a model only proposes.
     strip of four steps (Setup → Graph → Twin → Live, amber in Graph for what waits for review), the date, the cost,
     Open twin or Continue setup, and the same ⋯ menu. The choice is remembered per browser (`pm.projects.view`).
     Prototypes: the design canvas linked in the PR. Streamlit's Projects page is unchanged.
-  - Add a building, one screen (8 Dec 2026, `web/src/pages/setup/SetupHome.tsx`, option W2 of the canvas, after a
-    reference the user gave): a panel with, on the left, a small picture of the twin (`BuildingPicture`) and of the
-    graph (`GraphPreview.tsx`: levels, equipment, links and points, in the accent where documents are ready), a
-    **Start from** choice (nothing, an example project, or the documents of a building already in the setup) and the
-    steps; on the right the basics (name, type, floor area), a drop area whose files go to the step their name
-    suggests, and the address. A template preloads the steps: `POST /api/setup` takes `example` (its documents on
-    hand go into the steps at once) and `reuse` (another building's uploads are copied), plus `kind` and `area`.
-    "In progress" and the separate own-building form are gone: buildings in setup are on All projects. A step with
-    documents not yet read offers **Read it**.
+  - Add a building is step 0 of the setup (9 Dec 2026, `web/src/pages/setup/SetupHome.tsx`, option H1 of the canvas):
+    the same frame as every later step, the building's row with the steps left to right (0 Building … 7 Review), the
+    step on the left and **Built so far** on the right. Step 0 holds **Start from** (nothing, an example project, or
+    the documents of a building already in the setup), name, type, floor area and **Where it is**: the address is
+    looked up (`GET /api/setup/locate`, no building needed) and shown on the map with **Is this the building?**; the
+    place confirmed there is sent with `POST /api/setup` (`location`) and saved as the person's (method human). No
+    document drop in step 0: each later step asks for its own. A template preloads the steps: `example` (its
+    documents on hand go in at once) and `reuse` (another building's uploads are copied), plus `kind` and `area`; a
+    step with documents ready shows a document icon in the row, and a step with documents not yet read offers
+    **Read it**. The Building and Knowledge graph tabs show the twin's outline and `GraphPreview.tsx` until a step is
+    read. Step 0 of a started building is still the place search (renamed Locate → Building).
   - the Documentation area in the left rail (`/docs/<section>`, text in `web/src/docs/*.md`, commands listed live); the API reference moved to `/api/docs`.
   - the agent reads the building on screen, and takes files (6 Dec 2026):
     - **Scope follows the screen.** Inside a building's guided setup the agent reads that setup (`agent/setup_tools.py`: `setup_overview`, `setup_find`, `setup_item`, `setup_questions` over the intake's facts), not a project. The setup page publishes `building` (the slug), the selected fact and its document (`SetupBuilding.tsx`); `api/agent.py` `Turn` builds the context by rules: the building, its steps, what was found, the selected item and the items the question names by tag (`ef6` = `EF-6` = `EF 6`), each with file, sheet, page and status. The agent says what is only proposed and which step would add what is not known yet. The conversation is filed as `setup:<slug>`, its model calls as `intake:<slug>`. An opened project behaves as before.
@@ -293,6 +295,7 @@ The items are in rough order of value. None is started.
 | 6 Dec | The Overview is Workflow (documents → ontology → knowledge graph → agentic use cases, where it opens), The idea, Ontology, Accuracy and Use cases (was Agent tour). Why it matters and How it works were removed as no longer relevant. Every Overview page uses the same title type (`story_html.LAY`). Ontology keeps its left column; Workflow has the title and lead on a top row and the four boxes across the full width below, each with its progress bar along its bottom (7 Dec). The app's own address (`/`) always opens on Workflow (7 Dec; it was All projects). |
 | 8 Dec | A building is removed from its card on All projects, not only from inside it. Removing a built building deletes its graph and twin and keeps the source files (`DELETE /api/projects/{site}`); removing one in the setup deletes the setup and its documents (`DELETE /api/setup/{slug}`). Both ask for the building's name typed in, and the dialog says which of the two it is. A setup that was published stays when its project is removed, so it shows again as "In setup" and can publish again. |
 | 8 Dec | Add a building is one screen, a wizard with the steps on the left, after the user's reference. Starting fresh is the default; a template (an example, or another building's documents) preloads the steps and is chosen beside them, not in a separate section. Reused documents are copied, not linked, so removing either building leaves the other whole. Files of an example that need a download are not preloaded; their step still offers them. |
+| 9 Dec | Add a building is step 0 of the setup, not a page of its own: the steps run left to right in the building's row from the start, as on every later step (the user rejected a vertical timeline for being a second way to show the same steps). The address is confirmed on the map in step 0, before the building exists, and documents are added only in the steps that read them. Option H1 of three drawn on the canvas. |
 | 8 Dec | All projects has a list view next to the cards. Of three drawn (a sortable table, a pipeline grouped by stage, slim cards with rings) the user chose the pipeline: the list is for seeing which buildings need work, so it groups by stage rather than sorting by column. Cards stay the default. |
 | 8 Dec | A project card's twin share is the completeness card's "Twin from facts": equipment in a room or on a floor the documents state. A twin laid out from names (no floors or rooms in the input) shows "—", not a red 0%, as completeness does. "Twin ready" needs both 90% trusted and 90% placed from facts. |
 | 8 Dec | The feedback interview no longer asks about the person (role, work, when or how they used the app): testers found those questions took them out of giving feedback. It opens by saying it is here to gather feedback, lets them talk, invites more rather than closing with "Got it", and plays each point back for a yes before asking for the next (`feedback_interview` v2, `feedback_next` v2; rules fallback: two open digs, a playback in their words, then "What else?"). A plain "no" ends it only as the answer to "What else?". |
