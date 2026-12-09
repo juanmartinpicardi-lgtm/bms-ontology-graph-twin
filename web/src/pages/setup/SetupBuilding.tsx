@@ -22,7 +22,7 @@ import { DownloadGraph, KnowledgeStep, SpotReport, Waiting } from "./SetupKnowle
 import { FinishShow } from "./FinishShow";
 import { Page } from "../../shell/PageLayout";
 
-type Place = { address: string; lat: number; lng: number; provider: string; kind: string; components: Record<string, string> };
+export type Place = { address: string; lat: number; lng: number; provider: string; kind: string; components: Record<string, string> };
 
 const where = (f: Fact) => {
   const s = f.src;
@@ -32,7 +32,7 @@ const where = (f: Fact) => {
 
 export type View = "site" | "twin" | "graph" | "seq" | "review";
 type Mode = "side" | "full" | "hidden";
-const SHORT: Record<string, string> = { locate: "Locate", plans: "Floor plans", schedules: "Schedules", sequences: "Sequences", submittal: "Submittal", bms: "BMS export", knowledge: "Knowledge", review: "Review" };
+export const SHORT: Record<string, string> = { locate: "Building", plans: "Floor plans", schedules: "Schedules", sequences: "Sequences", submittal: "Submittal", bms: "BMS export", knowledge: "Knowledge", review: "Review" };
 
 export function SetupBuilding() {
   const { slug = "", step } = useParams();
@@ -60,7 +60,7 @@ export function SetupBuilding() {
 
   const current = step ?? (b ? (!b.location ? "locate" : b.steps.find((s) => !s.done)?.id ?? "review") : "locate");
   useEffect(() => setView(null), [current]); // a new step: the side shows what that step builds (F11)
-  const stepTitle = current === "locate" ? "Where it is" : current === "knowledge" ? "What people know" : current === "review" ? "Review and finish" : b?.steps.find((s) => s.id === current)?.title ?? current;
+  const stepTitle = current === "locate" ? "The building" : current === "knowledge" ? "What people know" : current === "review" ? "Review and finish" : b?.steps.find((s) => s.id === current)?.title ?? current;
   const { data: all } = useQuery({ queryKey: ["facts", slug, "all", b?.updated], enabled: !!b, queryFn: () => get<{ facts: Fact[] }>(`${base}/facts`) });
   const selFact = useMemo(() => all?.facts.find((f) => f.id === sel) ?? null, [all, sel]);
   // What the agent is told: this building (so it reads this setup, not the project opened before), the step, the
@@ -180,7 +180,7 @@ export function SetupBuilding() {
           )}
         </Popover></>}>
           {flow.map((f) => (
-            <button key={f.id} className={`setup-step ${f.state}${f.id === current ? " on" : ""}`} onClick={() => go(f.id)} title={f.id === "locate" ? "Locate the building" : b.steps.find((s) => s.id === f.id)?.title ?? "Review and finish"}>
+            <button key={f.id} className={`setup-step ${f.state}${f.id === current ? " on" : ""}`} onClick={() => go(f.id)} title={f.id === "locate" ? "The building: where it is" : b.steps.find((s) => s.id === f.id)?.title ?? "Review and finish"}>
               {f.state === "done" ? <CircleCheck size={15} /> : f.state === "open" ? <CircleDot size={15} /> : null}
               {f.n} {SHORT[f.id]}{f.open ? <span className="count" aria-label={`${f.open} open questions`}>{f.open}</span> : null}
             </button>
@@ -205,7 +205,7 @@ export function SetupBuilding() {
  * opens the other buildings and the Projects area, then the setup's steps where a project has its page groups, then how
  * far the build got, what is missing and the building's settings where a project has "Graph trusted" and "Build".
  * Only Add a building's start screen, before a building has a name, keeps the Projects header (Shell.tsx). */
-function SetupBar({ name, slug, meta, aside, children }: { name: string; slug: string; meta?: string; aside?: ReactNode; children?: ReactNode }) {
+export function SetupBar({ name, slug, meta, aside, children }: { name: string; slug: string; meta?: string; aside?: ReactNode; children?: ReactNode }) {
   return (
     <div className="proj-shell setup-shell">
       <div className="proj-bar">
@@ -317,11 +317,12 @@ function Selection({ f, facts, onShow, onClear, onAnswer }: { f: Fact; facts: Fa
   );
 }
 
-/** The map of the site (OpenStreetMap). */
-function SiteMap({ lat, lng }: { lat: number; lng: number }) {
+/** The map of the site (OpenStreetMap), with the pin at the place. `children` sit on the map (step 0's question). */
+export function SiteMap({ lat, lng, children }: { lat: number; lng: number; children?: ReactNode }) {
   const d = 0.004;
   const src = `https://www.openstreetmap.org/export/embed.html?bbox=${lng - d * 1.6},${lat - d},${lng + d * 1.6},${lat + d}&layer=mapnik&marker=${lat},${lng}`;
-  return <iframe className="map-frame" title="Map" src={src} style={{ width: "100%", flex: 1, minHeight: 300, borderRadius: "var(--r)" }} loading="lazy" />;
+  const frame = <iframe className="map-frame" title="Map" src={src} style={{ width: "100%", flex: 1, minHeight: 300, borderRadius: "var(--r)" }} loading="lazy" />;
+  return children ? <div className="map-wrap">{frame}{children}</div> : frame;
 }
 
 /** The Review tab beside a step: this step's questions first, then the whole building as it stands. */
@@ -351,7 +352,7 @@ function ReviewLive({ b, base, slug, step, refresh, onPick, sel }: { b: Building
           <table className="plain">
             <thead><tr><th>Step</th><th>Status</th><th className="num">Facts</th><th className="num">Confirmed</th><th className="num">Need you</th></tr></thead>
             <tbody>
-              <tr><td>0 · Locate</td><td>{b.location ? "confirmed" : "to do"}</td><td className="num">{b.location ? 1 : 0}</td><td className="num">{b.location ? 1 : 0}</td><td className="num">0</td></tr>
+              <tr><td>0 · Building</td><td>{b.location ? "confirmed" : "to do"}</td><td className="num">{b.location ? 1 : 0}</td><td className="num">{b.location ? 1 : 0}</td><td className="num">0</td></tr>
               {b.steps.map((x) => <tr key={x.id}><td>{x.n} · {x.title}</td><td>{x.done ? "read" : "to do"}</td><td className="num">{x.facts}</td><td className="num">{x.confirmed}</td><td className="num">{x.questions}</td></tr>)}
             </tbody>
           </table>

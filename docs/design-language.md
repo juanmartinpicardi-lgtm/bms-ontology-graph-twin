@@ -139,12 +139,14 @@ All of these are classes in `components.css`. Use them as they are, and don't re
   outlined panel per group: each row has the name, then four steps side by side (label in `--faint` small caps
   above an 8px bar on `--sunken`, the value below), then the date, the cost, one button and ⋯. Below 1100px the
   steps and the actions go under the name.
-- **Add a building** (`.wiz`, React only). One outlined panel: a 300px left column on the page colour with two
-  small tiles (the twin's outline and the graph preview `.gp`, where a layer with documents ready is in the accent
-  and the rest a dashed `--line-strong` outline), **Start from** and the steps (a 16px ring: the current step a 2px
-  accent ring with a dot, a step with documents ready an accent ring on `--accent-soft`, the rest `--line-strong`);
-  on the right the title in small caps, the fields, a dashed drop area beside "Ready for the steps", and a footer
-  row with Cancel, Save and close, and the primary Continue.
+- **Add a building** (step 0, `.s0`, React only). The frame of every setup step, no look of its own: the building's
+  row with the steps left to right (`.setup-step`; a step with documents ready shows a document icon in the accent,
+  a step that cannot open yet is at half opacity), the step box on the left and **Built so far** on the right
+  (`.setup-split`). The step box holds Start from (small-caps label), the fields, **Where it is** under a `--line`
+  rule, and a footer with Cancel, Save and close and the primary Continue. A question on the map (`.map-ask`): a
+  `--surface` card with a `--line-strong` outline at the bottom centre of the map, the primary "This is the place";
+  once confirmed one line with a `--good` check. The graph preview (`.gp`) shows in the Knowledge graph tab: a layer
+  with documents ready in the accent, the rest a dashed `--line-strong` outline.
 - **Dialogs** (`.dlg-scrim`, `.dlg`). A floating layer for a question that can't be taken back: `--scrim` behind,
   `--surface` with a `--line-strong` outline and `--shadow-lg`, the icon in `--bad`, the action a `.btn.danger`
   that stays disabled until the building's name is typed.

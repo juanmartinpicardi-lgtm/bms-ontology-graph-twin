@@ -1,7 +1,9 @@
 """The guided setup: a new building from its documents, one step at a time (intake/ does the work).
 
     GET    /api/setup                                     buildings in progress, example projects, the steps
-    POST   /api/setup                                     {name, address, kind, area, example, reuse}: a new building.
+    GET    /api/setup/locate?q=&name=                     places for an address, before the building exists (step 0)
+    POST   /api/setup                                     {name, address, kind, area, example, reuse, location}: a new
+                                                          building. `location`: the place confirmed on step 0's map.
                                                           `example`: its documents go into the steps at once (those
                                                           on hand; the others each step still offers). `reuse`: a
                                                           building in the setup whose documents are copied in
@@ -142,6 +144,7 @@ class NewBuilding(BaseModel):
     area: str = ""        # floor area as typed (ft²)
     example: str | None = None
     reuse: str | None = None
+    location: dict | None = None  # a place from a map search, confirmed on step 0's map
 
 
 def preload_example(it: Intake, slug: str) -> list[str]:
@@ -184,7 +187,11 @@ def create(b: NewBuilding, user: User = Depends(current_user)) -> dict:
         src = Intake(b.reuse)
         if not src.s:
             raise HTTPException(422, f"No building {b.reuse} in the setup to take documents from")
+    if b.location:
+        _check_location(b.location)
     it = Intake.create(b.name.strip(), b.address.strip(), example=b.example)
+    if b.location:
+        it.set_location(b.location, user.name)
     if b.kind.strip() or b.area.strip():
         it.s.update({"kind": b.kind.strip(), "area": b.area.strip()})
         it.save()
@@ -197,6 +204,12 @@ def create(b: NewBuilding, user: User = Depends(current_user)) -> dict:
             it.save()
     _saved(it)
     return building(Intake(it.slug))
+
+
+@router.get("/locate")
+def locate_new(q: str, name: str = "") -> dict:
+    """Step 0 of a building not created yet: the places for the typed address (declared before /{slug})."""
+    return _places(q, name)
 
 
 @router.get("/{slug}")
@@ -224,17 +237,27 @@ def reset(slug: str, user: User = Depends(current_user)) -> dict:
 
 # location ------------------------------------------------------------------------------------------------------------
 
-@router.get("/{slug}/locate")
-def locate(slug: str, q: str) -> dict:
+def _places(q: str, name: str) -> dict:
     from ..locate import LocateError, get_geocoder, location_dict, search_broadening
-    it = _open(slug)
     g = get_geocoder(os.environ.get("GOOGLE_MAPS_API_KEY") or None)
     try:
-        places, used = search_broadening(g, q, it.name)
+        places, used = search_broadening(g, q, name)
         return {"provider": g.name, "places": [location_dict(x) for x in places], "query": used,
                 "broader": used != q}
     except LocateError as e:
         raise HTTPException(502, str(e)) from e
+
+
+def _check_location(loc: dict) -> None:
+    if not {"address", "lat", "lng"} <= set(loc):
+        raise HTTPException(422, "A location needs an address, lat and lng.")
+    if loc.get("provider") not in ("google", "openstreetmap"):
+        raise HTTPException(422, "A location comes from a map search (Google or OpenStreetMap).")
+
+
+@router.get("/{slug}/locate")
+def locate(slug: str, q: str) -> dict:
+    return _places(q, _open(slug).name)
 
 
 class Located(BaseModel):
@@ -245,13 +268,9 @@ class Located(BaseModel):
 @router.post("/{slug}/location")
 def set_location(slug: str, b: Located, user: User = Depends(current_user)) -> dict:
     it = _open(slug)
-    loc = b.location
-    if not {"address", "lat", "lng"} <= set(loc):
-        raise HTTPException(422, "A location needs an address, lat and lng.")
-    if loc.get("provider") not in ("google", "openstreetmap"):
-        raise HTTPException(422, "A location comes from a map search (Google or OpenStreetMap).")
+    _check_location(b.location)
     with _lock(slug):
-        it.set_location(loc, b.confirmed_by or user.name)
+        it.set_location(b.location, b.confirmed_by or user.name)
     _saved(it)
     return building(it)
 

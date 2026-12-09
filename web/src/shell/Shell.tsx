@@ -184,8 +184,8 @@ function Frame() {
   const area = AREAS.find((a) => a.key === areaKey)!;
   const inProject = loc.pathname.startsWith("/p/");
   // a building in the guided setup has its own header row, as an opened project has (SetupBuilding, backlog item 26);
-  // Add a building's start screen, before a building has a name, keeps the Projects header
-  const inSetupBuilding = /^\/setup\/[^/]+/.test(loc.pathname);
+  // Add a building's step 0 too (SetupHome), so the steps run left to right in the same row from the start
+  const inSetupBuilding = /^\/setup(\/|$)/.test(loc.pathname);
   const alone = ["/settings", "/admin", "/feedback", "/join"].includes(loc.pathname);  // pages outside the four areas
 
   useKeys({

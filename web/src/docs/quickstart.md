@@ -34,11 +34,11 @@ Alpha was mapped from two inputs, and a switch in the project's header moves bet
 The example sets are real public bid documents, ready to read.
 
 1. Open **Projects › Add a building**.
-2. Under **Start from** on the left, pick an example project. It fills in the name and address and puts its documents into the steps; press **Continue to floor plans**. (A building you started before is on All projects, with **Continue setup**.) The examples:
+2. Under **Start from**, pick an example project. It fills in the name and address, puts its documents into the steps and shows the address on the map on the right. (A building you started before is on All projects, with **Continue setup**.) The examples:
    - **Troop D Crime Lab** is the worked example. It has a document for every step and an answer key, so the last step scores the reading.
    - **MSU Molecular Bioscience Building** and **ITD District 1 Testing Laboratory** are real bid sets with no controls submittal or BMS export; the submittal step uses the design points list instead.
    - **Professional Registration Building**, **Troop F Headquarters**, **Troop G Crime Lab** and **Medical-Dental Clinic (sample model)** are **floor plans only, not a complete package**: use them to try the floor plan reader on more buildings. The clinic has an answer key, so the last step scores the floor plans.
-3. **Step 0 · Locate.** The address is filled in and already looked up. Check the map on the right and press **This is the place**.
+3. **Step 0 · Building.** Check the place on the map and press **This is the place**, then **Continue**.
 4. **Step 1 · Floor plans.** The example's plans are already in the step: press **Read it**. The plan pages are read together; the log shows each stage as it runs, with any model calls, their cost and the time left.
 5. When reading ends, press **See the questions** and answer what it asks under **Needs you**: a click per question, or **Accept all … suggestions** when they all look right. Each answer leaves the list at once, and **Undo** takes it back.
 6. Press **Next** and do the same for **Schedules**, **Sequences**, **Submittal** and **BMS export**. Steps without a document for this example say so; skip them.

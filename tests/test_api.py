@@ -213,6 +213,31 @@ def test_a_new_building_from_a_template_starts_with_its_documents(client):
         client.delete(f"/api/setup/{slug}")
 
 
+def test_step_0_finds_and_keeps_the_place_before_the_building_exists(client, monkeypatch):
+    """Add a building's step 0: the map search works without a building, and the place confirmed there is saved with
+    the new building (by the person, method human)."""
+    from projectmodel import locate as loc_mod
+    found = loc_mod.Location(address="425 East Phelps Street, Springfield, MO 65806", lat=37.21, lng=-93.29,
+                             provider="openstreetmap", components={"city": "Springfield"}, kind="house")
+
+    class Fake:
+        name = "openstreetmap"
+
+        def search(self, q):
+            return [found] if "Phelps" in q else []
+
+    monkeypatch.setattr(loc_mod, "get_geocoder", lambda key=None: Fake())
+    r = client.get("/api/setup/locate", params={"q": "425 East Phelps Street"}).json()
+    assert r["places"][0]["lat"] == 37.21 and r["broader"] is False
+    place = r["places"][0]
+    b = client.post("/api/setup", json={"name": "Step zero test", "address": place["address"], "location": place}).json()
+    assert b["location"]["lat"] == 37.21 and b["location"]["method"] == "human"
+    bad = client.post("/api/setup", json={"name": "Step zero bad", "location": {**place, "provider": "typed"}})
+    assert bad.status_code == 422
+    assert not any(x["name"] == "Step zero bad" for x in client.get("/api/setup").json()["buildings"])
+    client.delete(f"/api/setup/{b['slug']}")
+
+
 def test_guided_setup_from_start_to_project(client):
     idx = client.get("/api/setup").json()
     assert [s["id"] for s in idx["steps"]][:5] == ["plans", "schedules", "sequences", "submittal", "bms"]
