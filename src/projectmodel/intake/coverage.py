@@ -36,8 +36,9 @@ def _scanned(step: str, files: list[tuple[Path, str]]) -> list[dict]:
     for path, name in files:
         if path.suffix.lower() != ".pdf":
             continue
-        n = pdfdoc.page_count(path)
-        empty = [p + 1 for p in range(n) if len(pdfdoc.words(path, p)) < SCANNED_WORDS]
+        read = pdfdoc.pages(path)  # the pages this step reads (all, or the person's pick)
+        n = len(read)
+        empty = [p + 1 for p in read if len(pdfdoc.words(path, p)) < SCANNED_WORDS]
         if empty:
             shown = ", ".join(map(str, empty[:8])) + ("…" if len(empty) > 8 else "")
             text = (f"{name}: {len(empty)} of {n} pages have no readable text (page {shown}), so the rules can't "

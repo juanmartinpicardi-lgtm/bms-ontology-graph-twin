@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 import threading
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -70,6 +72,33 @@ def page_count(path: Path) -> int:
         return len(pdfium.PdfDocument(path))
 
 
+# The pages a step reads of each file, when a person picked them (page_pick.py): resolved path → page indexes. A file
+# not named here is read in full. Readers walk `pages(path)`, never range(page_count), so a pick holds everywhere and
+# every fact keeps the file's own page number.
+_ONLY: ContextVar[dict[str, frozenset[int]]] = ContextVar("pdf_only_pages", default={})
+
+
+def _key(path) -> str:
+    return str(Path(path).resolve())
+
+
+@contextmanager
+def only(picks: dict):
+    """Read only these pages of these files (path → page indexes) inside the block; `only({})` reads every page."""
+    token = _ONLY.set({_key(k): frozenset(v) for k, v in picks.items()})
+    try:
+        yield
+    finally:
+        _ONLY.reset(token)
+
+
+def pages(path: Path) -> list[int]:
+    """The page indexes to read of this file: the person's pick inside `only`, else every page."""
+    n = page_count(path)
+    pick = _ONLY.get().get(_key(path))
+    return list(range(n)) if pick is None else [p for p in sorted(pick) if 0 <= p < n]
+
+
 def page_size(path: Path, page: int) -> tuple[float, float]:
     with PDFIUM:
         w, h = pdfium.PdfDocument(path)[page].get_size()
@@ -89,6 +118,45 @@ def words(path: Path, page: int) -> tuple[Word, ...]:
     """The page's words. Reading them takes a second or more on a drawing, so the answer is kept with the file's
     content as its key (derived.py): on disk, and in the bucket, so a restart or a deploy does not read it again."""
     return tuple(Word(*w) for w in derived.cached("words", path, (page,), lambda: _read_words(path, page)))
+
+
+def quick_words(path: Path, page: int) -> tuple[Word, ...]:
+    """The page's words read by PDFium: about fifty times faster than `words` (pdfplumber) on a drawing, with the font
+    size but not the font name. For sorting a whole package's pages (page_pick.py), where every page of a large file
+    is read once; the readers keep `words`."""
+    import pypdfium2.raw as raw
+    out: list[Word] = []
+    with PDFIUM:
+        pg = pdfium.PdfDocument(path)[page]
+        _, h = pg.get_size()
+        tp = pg.get_textpage()
+        cur: list = []  # [text, x0, top, x1, bottom, size]
+
+        def flush():
+            if cur and cur[0].strip():
+                out.append(Word(cur[0], round(cur[1], 1), round(cur[2], 1), round(cur[3], 1), round(cur[4], 1), "",
+                                round(cur[5], 1)))
+            cur.clear()
+
+        for k in range(tp.count_chars()):
+            ch = chr(raw.FPDFText_GetUnicode(tp.raw, k))
+            if ch.isspace() or ch in "\ufffe\x00":
+                flush()
+                continue
+            left, bottom, right, top = tp.get_charbox(k)
+            size = raw.FPDFText_GetFontSize(tp.raw, k) or (top - bottom)
+            y0, y1 = h - top, h - bottom
+            if cur and (abs(y0 - cur[2]) > 0.5 * max(size, 1) or left - cur[3] > 0.3 * max(size, 1)
+                        or left < cur[1] - 1):
+                flush()
+            if not cur:
+                cur.extend([ch, left, y0, right, y1, size])
+            else:
+                cur[0] += ch
+                cur[1], cur[2] = min(cur[1], left), min(cur[2], y0)
+                cur[3], cur[4], cur[5] = max(cur[3], right), max(cur[4], y1), max(cur[5], size)
+        flush()
+    return tuple(out)
 
 
 def lines(ws: tuple[Word, ...] | list[Word], tol: float = 2.5, gap: float = 40) -> list[Line]:

@@ -40,7 +40,7 @@ UNIT = [("deg", "°F"), ("def", "°F"), ("°", "°F"), ("rh", "%RH"), ("%", "%")
 def read(paths: list[tuple[Path, str]], equipment: list[dict], log) -> list[dict]:
     facts = []
     for path, name in paths:
-        for page in range(pdfdoc.page_count(path)):
+        for page in pdfdoc.pages(path):
             ws = pdfdoc.words(path, page)
             sheet = pdfdoc.sheet_number(ws)
             cols = _columns(ws)

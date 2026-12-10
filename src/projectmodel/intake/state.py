@@ -177,12 +177,50 @@ class Intake:
         self.save()
         return path
 
+    def share_file(self, step: str, name: str) -> dict:
+        """A file already in another step, added to this one too (one package, many steps: page_pick.py). The upload
+        is not copied: both steps point at the same stored file."""
+        src = next((f for fs in self.s["files"].values() for f in fs if f["name"] == name), None)
+        if src is None:
+            raise KeyError(name)
+        files = self.s["files"].setdefault(step, [])
+        if not any(f["sha256"] == src["sha256"] for f in files):
+            files.append({**src, "added": time.time(), "shared_from": next(
+                k for k, fs in self.s["files"].items() if src in fs)})
+            self.save()
+        return src
+
     def remove_file(self, step: str, name: str) -> None:
         files = self.s["files"].get(step, [])
         for f in [f for f in files if f["name"] == name]:
-            (self.dir / f["path"]).unlink(missing_ok=True)
             files.remove(f)
+            if not any(g["path"] == f["path"] for fs in self.s["files"].values() for g in fs):
+                (self.dir / f["path"]).unlink(missing_ok=True)  # the last step that used it
+        self.s.get("picks", {}).get(step, {}).pop(name, None)
         self.save()
+
+    # ---------------------------------------------------------------- the pages each step reads (page_pick.py)
+
+    def keep_sort(self, name: str, rows: list[dict]) -> None:
+        """Keep a file's sorted pages (page_pick.sort_file), by content hash: the same bytes are never sorted twice."""
+        f = next(f for fs in self.s["files"].values() for f in fs if f["name"] == name)
+        self.s.setdefault("page_sort", {})[f["sha256"]] = rows
+        self.save()
+
+    def sorted_already(self, name: str) -> list[dict] | None:
+        f = next((f for fs in self.s["files"].values() for f in fs if f["name"] == name), None)
+        return self.s.get("page_sort", {}).get(f["sha256"]) if f else None
+
+    def pick(self, step: str, name: str) -> dict | None:
+        """The pages a person confirmed for this step from this file: {pages, suggested, by, at, method}."""
+        return self.s.get("picks", {}).get(step, {}).get(name)
+
+    def set_pick(self, step: str, name: str, pages: list[int], suggested: list[int], by: str) -> dict:
+        p = {"pages": sorted(set(int(x) for x in pages)), "suggested": sorted(set(suggested)), "by": by,
+             "at": time.time(), "method": "human"}
+        self.s.setdefault("picks", {}).setdefault(step, {})[name] = p
+        self.save()
+        return p
 
     def files(self, step: str) -> list[dict]:
         return self.s["files"].get(step, [])

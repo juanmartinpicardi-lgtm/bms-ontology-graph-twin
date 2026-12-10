@@ -13,6 +13,7 @@ import { KIND_NAME } from "./kinds";
 import { Confidence, ErrorNote, Loading, Method, Popover, Spinner, StatusBadge, ViewerFrame, fmtBytes, fmtWhen, inSentence } from "../../ui";
 import { StageList, useStages } from "./Stages";
 import { ExampleDoc, SetupDoc } from "./SetupDoc";
+import { PagePicker } from "./PagePicker";
 import { type Ask, useSaveAsRule } from "../../memory/api";
 import { SaveAsRule } from "../../memory/SaveAsRule";
 import { UsedRules } from "../../memory/UsedRules";
@@ -414,7 +415,7 @@ function Locate({ b, base, onDone, onPreview }: { b: Building; base: string; onD
 
 // a document step -------------------------------------------------------------------------------------------------
 
-type Work = "doc" | "built" | "log";
+type Work = "pages" | "doc" | "built" | "log";
 
 function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, toReview, showBuilt }: {
   b: Building; s: SetupStep; base: string; slug: string; set: (b: Building) => void; refresh: () => void;
@@ -459,14 +460,26 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
       qc.invalidateQueries({ queryKey: ["setup-view", slug] });
     }
   };
+  // a PDF added to the step opens its pages to pick (one package, many steps: only the ticked pages are read); a CSV
+  // is read at once
+  const added = (r: { added: string[]; building: Building }) => {
+    set(r.building);
+    const pdf = r.added.find((n) => n.toLowerCase().endsWith(".pdf"));
+    if (pdf) { setFile(pdf); setWork("pages"); } else read();
+  };
   const add = useMutation({
-    mutationFn: (files: File[]) => upload<{ building: Building }>(`${sb}/files`, files),
-    onSuccess: (r) => { set(r.building); read(); },
+    mutationFn: (files: File[]) => upload<{ added: string[]; building: Building }>(`${sb}/files`, files),
+    onSuccess: added,
     onError: (e) => toast(e instanceof ApiError ? e.message : `Could not add: ${(e as Error).message}`),
   });
   const example = useMutation({
-    mutationFn: () => send<{ building: Building }>("POST", `${sb}/example`),
-    onSuccess: (r) => { set(r.building); setPreviewing(false); read(); },
+    mutationFn: () => send<{ added: string[]; building: Building }>("POST", `${sb}/example`),
+    onSuccess: (r) => { setPreviewing(false); added(r); },
+    onError: (e) => toast((e as Error).message),
+  });
+  const share = useMutation({
+    mutationFn: (name: string) => send<{ added: string[]; building: Building }>("POST", `${sb}/share`, { file: name }),
+    onSuccess: added,
     onError: (e) => toast((e as Error).message),
   });
   const remove = useMutation({
@@ -474,11 +487,16 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
     onSuccess: (x) => { set(x); refresh(); },
   });
   const ex = s.example && "name" in s.example ? s.example : null;
-  const busy = reading || add.isPending || example.isPending;
+  const busy = reading || add.isPending || example.isPending || share.isPending;
   const shown = log ?? (s.log.length ? s.log : null);
   const files = s.files.map((f) => f.name);
+  const pdfs = s.files.filter((f) => f.pdf).map((f) => f.name);
+  const unpicked = s.files.filter((f) => f.pdf && f.picked == null);
   const cur = file && files.includes(file) ? file : files[0];
-  const tab: Work = work ?? (reading ? "log" : s.id === "sequences" && s.done ? "built" : "doc");
+  const curPdf = cur && pdfs.includes(cur) ? cur : pdfs[0];
+  const picked = s.files.filter((f) => f.pdf && f.picked != null).reduce((a, f) => a + (f.picked ?? 0), 0);
+  const tab: Work = work ?? (reading ? "log" : !s.done && unpicked.length ? "pages" : s.id === "sequences" && s.done ? "built" : "doc");
+  const offers = s.offers ?? [];
   const hidden = <input ref={input} type="file" multiple hidden accept={s.types.map((t) => "." + t).join(",")} onChange={(e) => { e.target.files?.length && add.mutate([...e.target.files]); e.target.value = ""; }} />;
 
   const head = (
@@ -494,6 +512,22 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
     return (
       <div className="col" style={{ gap: 12, minHeight: 0, height: "100%" }}>
         {head}
+        {offers.length > 0 && !previewing && (
+          <div className="card pp-offers">
+            <b className="small">Already in this building</b>
+            <div className="xs mute">One package can feed every step: take a file added to another step and pick the pages this step reads. Nothing is copied.</div>
+            {offers.map((o) => (
+              <div key={o.file} className="row wrap" style={{ gap: 8 }}>
+                <FileText size={16} className="mute" />
+                <div className="grow" style={{ minWidth: 180 }}>
+                  <div className="ellipsis">{o.file}</div>
+                  <div className="xs mute">Added in {SHORT[o.step] ?? o.step}{o.pages != null ? ` · ${o.pages} pages` : ""}{o.match != null ? ` · ${o.match ? `${o.match} look like ${inSentence(s.title)}` : `none looks like ${inSentence(s.title)}`}` : ""}</div>
+                </div>
+                <button className="btn primary sm" disabled={busy} onClick={() => share.mutate(o.file)}>{share.isPending ? <Spinner size={14} /> : <ListChecks size={14} />} Pick pages from it</button>
+              </div>
+            ))}
+          </div>
+        )}
         {!previewing && (
           <div className={`drop big${drag ? " on" : ""}`}
             onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
@@ -531,6 +565,7 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
     <div className="col" style={{ gap: 10, minHeight: 0, height: "100%" }}>
       <div className="row wrap" style={{ gap: 8 }}>
         <nav className="seg" aria-label="Step views">
+          {pdfs.length > 0 && <button className={tab === "pages" ? "on" : ""} onClick={() => setWork("pages")} title="The pages this step reads">Pages{picked ? <span className="count">{picked}</span> : unpicked.length ? <span className="count warn" title="Pages not confirmed yet">!</span> : null}</button>}
           <button className={tab === "doc" ? "on" : ""} onClick={() => setWork("doc")}>Document</button>
           <button className={tab === "built" ? "on" : ""} onClick={() => setWork("built")}>{s.id === "sequences" ? "Sequences" : "Results"}{s.facts ? <span className="count">{s.facts}</span> : null}</button>
           <button className={tab === "log" ? "on" : ""} onClick={() => setWork("log")}>{reading ? <><Spinner size={12} /> Reading</> : "Log"}</button>
@@ -547,7 +582,8 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
             <div style={{ padding: 8 }} className="col">
               {s.files.map((f) => (
                 <div key={f.name} className="row small" style={{ gap: 6 }}>
-                  <FileText size={14} className="mute" /><span className="ellipsis grow">{f.name}</span><span className="xs mute">{fmtBytes(f.size)}</span>
+                  <FileText size={14} className="mute" /><span className="ellipsis grow" title={f.shared_from ? `Added in ${SHORT[f.shared_from] ?? f.shared_from}` : undefined}>{f.name}</span>
+                  <span className="xs mute">{f.pdf && f.pages != null ? (f.picked != null ? `${f.picked} of ${f.pages} p.` : `${f.pages} p.`) : fmtBytes(f.size)}</span>
                   <a className="btn ghost icon sm" href={`${base}/file?file=${enc(f.name)}`} target="_blank" rel="noreferrer" title="Open the file" aria-label="Open the file"><ExternalLink size={13} /></a>
                   <button className="btn ghost icon sm" disabled={busy} title={`Remove ${f.name}: the step is read again without it`} aria-label={`Remove ${f.name}`} onClick={() => remove.mutate(f.name)}><Trash2 size={13} /></button>
                 </div>
@@ -561,9 +597,12 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
         </Popover>
       </div>
       {(s.done || s.files.length > 0) && <StepCost building={slug} step={s.id} files={s.files.length} />}
-      {!s.done && !reading && s.files.length > 0 && (
-        <div className="note"><FileText size={15} /><div className="grow">{s.files.length === 1 ? "1 document is" : `${s.files.length} documents are`} ready for this step (added when the building was started). Nothing is read until you start.</div>
-          <button className="btn primary sm" onClick={read} disabled={busy}><Play size={14} /> Read {s.files.length === 1 ? "it" : "them"}</button></div>
+      {!s.done && !reading && s.files.length > 0 && tab !== "pages" && (
+        unpicked.length
+          ? <div className="note"><ListChecks size={15} /><div className="grow">Pick the pages this step reads from {unpicked.length === 1 ? unpicked[0].name : `${unpicked.length} files`}: the ones that look like {inSentence(s.title)} are ticked for you. Nothing is read until you confirm.</div>
+            <button className="btn primary sm" onClick={() => { setFile(unpicked[0].name); setWork("pages"); }} disabled={busy}><ListChecks size={14} /> Pick the pages</button></div>
+          : <div className="note"><FileText size={15} /><div className="grow">{s.files.length === 1 ? "1 document is" : `${s.files.length} documents are`} ready for this step (added when the building was started). Nothing is read until you start.</div>
+            <button className="btn primary sm" onClick={read} disabled={busy}><Play size={14} /> Read {s.files.length === 1 ? "it" : "them"}</button></div>
       )}
       {s.stale.length > 0 && (
         <div className="note warn"><AlertTriangle size={15} /><div className="grow">{s.stale.join(", ")} changed since this step was read. Read it again to use the latest.</div>
@@ -571,6 +610,8 @@ function DocStep({ b, s, base, slug, set, refresh, sel, work, setWork, onPick, t
       )}
       {s.done && s.questions > 0 && !reading && <button className="link small" style={{ alignSelf: "flex-start" }} onClick={toReview}><CircleDot size={13} /> {s.questions} question{s.questions > 1 ? "s" : ""} from this document wait for you in Review</button>}
       <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+        {tab === "pages" && curPdf && <PagePicker slug={slug} base={base} step={s.id} file={curPdf} files={pdfs} onFile={setFile} busy={busy}
+          onSaved={(x, next) => { set(x); if (next) setFile(next); else read(); }} />}
         {tab === "doc" && cur && <SetupDoc slug={slug} file={cur} sel={sel} onPick={onPick} stamp={b.updated} />}
         {tab === "built" && (s.id === "sequences"
           ? <SetupSequences slug={slug} base={base} stamp={b.updated} sel={sel} onEvent={(e) => e?.id && onPick(e.id)} />

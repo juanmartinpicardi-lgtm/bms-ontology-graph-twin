@@ -49,6 +49,7 @@ class PageSort:
     titles: list[str] = field(default_factory=list)  # the title-like lines that decided it
     why: str = ""
     confidence: float = 0.0
+    scores: dict = field(default_factory=dict)  # every kind's title-line score: a page can be two kinds (page_pick.py)
 
     def to_json(self) -> dict:
         return {"page": self.page, "kind": self.kind, "by": self.by, "sheet": self.sheet,
@@ -87,6 +88,7 @@ def classify_words(ws, page: int = 0) -> PageSort:
             hits.setdefault(kind, []).append(t)
     if not score:
         return PageSort(page, "unsorted", "none", sheet, disc, why="no title-like line names a kind")
+    scores = dict(score)
     (k1, s1), *rest = score.most_common()
     s2 = rest[0][1] if rest else 0
     # A plan sheet carries schedule-like lines too ("FAN COIL SCHEDULE" in a legend); a points list sits on a
@@ -94,15 +96,15 @@ def classify_words(ws, page: int = 0) -> PageSort:
     if s1 >= 2 * s2 + 1 or (s1 >= 3 and s1 >= 1.5 * s2):
         conf = 0.95 if not s2 else 0.85
         return PageSort(page, k1, "rule", sheet, disc, hits[k1], f"{s1} title line(s) say {k1}"
-                        + (f", {s2} say {rest[0][0]}" if s2 else ""), conf)
+                        + (f", {s2} say {rest[0][0]}" if s2 else ""), conf, scores)
     return PageSort(page, "unsorted", "none", sheet, disc, hits.get(k1, []) + hits.get(rest[0][0], []),
-                    f"{k1} ({s1}) and {rest[0][0]} ({s2}) are about as strong")
+                    f"{k1} ({s1}) and {rest[0][0]} ({s2}) are about as strong", scores=scores)
 
 
 def sort(path: Path) -> list[PageSort]:
     """Every page of a PDF, sorted by the rules (pages the rules can't sort are `unsorted`)."""
     p = Path(path)
-    return [classify_words(pdfdoc.words(p, i), i) for i in range(pdfdoc.page_count(p))]
+    return [classify_words(pdfdoc.words(p, i), i) for i in pdfdoc.pages(p)]
 
 
 def summary(sorted_pages: list[PageSort]) -> str:

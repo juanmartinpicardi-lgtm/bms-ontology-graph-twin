@@ -52,19 +52,21 @@ When nothing matches the exact address, the search widens (the building's name w
 
 ### 1 to 5 · A document step
 
-1. Drop the files on the step, or **choose the files**. With an example, press **Preview** to look through its document first, then **Use this document**.
-2. Reading starts at once. The **Log** tab shows each stage as it runs: whether rules or a model read it, how long it took, and each model call with its model and cost. A long stage shows a bar and the time left ("Page 2 of 4 read · about 40 s left"). The pages of a plan set are read together, not one after another.
-3. When it ends, the step opens on the document with what was read marked on it, and the right side shows what it built. If there are questions, the message offers **See the questions**. The step has three views:
+1. Drop the files on the step, or **choose the files**. With an example, press **Preview** to look through its document first, then **Use this document**. If the package is already in the building (you added it to another step), the empty step offers it under **Already in this building**: press **Pick pages from it**. One package can feed every step; nothing is copied.
+2. A PDF opens on **Pages**: every page of the file as a thumbnail, with the pages that look like this step's ticked. They are found once per file, from the sheet number (its trade: M, ME, C… an electrical or plumbing sheet is not ticked), the titles on the page, the PDF's bookmarks and the sheet index. Pages the app is unsure of carry **Check** and are listed first: press **Read it here** or **Leave out**. A badge on a page names another step that reads it too, or is offered it (with a question mark). Tick or untick any page, look at one full size with the corner button, then press **Read N pages**. Only the ticked pages are read, and every fact keeps the file's own page number. A file added to this step that is mostly this step's document is ticked in full. A CSV is read at once.
+3. Reading starts. The **Log** tab shows each stage as it runs: whether rules or a model read it, how long it took, and each model call with its model and cost. A long stage shows a bar and the time left ("Page 2 of 4 read · about 40 s left"). The pages of a plan set are read together, not one after another.
+4. When it ends, the step opens on the document with what was read marked on it, and the right side shows what it built. If there are questions, the message offers **See the questions**. The step has four views:
+   - **Pages**: the pages this step reads, as above. Change the pick and read again; the step says it needs reading again until you do.
    - **Document**: the file, with what was read marked on its pages.
    - **Results**: every fact read, with where, how, how sure and its status. A row opens its place in the document and selects it in the building and the graph.
    - **Log**: the reading, stage by stage.
-4. Answer what it asks under **Needs you** (in the **Review** view on the right). Each question shows its source, the method, the confidence and the proposed answer. An answered question leaves the list at once.
+5. Answer what it asks under **Needs you** (in the **Review** view on the right). Each question shows its source, the method, the confidence and the proposed answer. An answered question leaves the list at once.
    - **Yes, keep it** confirms the proposed answer.
    - A choice button, or a typed name, fixes it.
    - **Reject** says it is not real (no such room, unit or point).
    - **Accept all … suggestions** confirms what the reader proposed for every open question in the step. It says how many and asks first; **Undo** in the message that follows takes them all back.
    - **Undo** under **Your answers** takes one answer back.
-5. Press **Next** for the following step.
+6. Press **Next** for the following step.
 
 Use the folder button to add or remove a file, or to **Read again**. Reading again uses what the earlier steps know now, and keeps your answers.
 

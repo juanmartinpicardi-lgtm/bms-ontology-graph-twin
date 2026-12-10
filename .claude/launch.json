@@ -193,6 +193,26 @@
       ],
       "port": 8097,
       "autoPort": false
+    },
+    {
+      "name": "pick-api",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "PM_AI=off exec .venv/bin/python -m uvicorn projectmodel.api.main:app --port 8099"
+      ],
+      "port": 8099,
+      "autoPort": false
+    },
+    {
+      "name": "pick-web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd web && PM_API_URL=http://127.0.0.1:8099 npx vite --port 5199 --strictPort --bypass-lock"
+      ],
+      "port": 5199,
+      "autoPort": false
     }
   ]
 }

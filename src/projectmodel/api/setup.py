@@ -15,6 +15,12 @@
     POST   /api/setup/{slug}/steps/{step}/files           upload (multipart, one or more files)
     POST   /api/setup/{slug}/steps/{step}/example         add the example project's document for this step
     DELETE /api/setup/{slug}/steps/{step}/files/{name}    remove a file (the step is read again)
+    POST   /api/setup/{slug}/steps/{step}/share           {file}: a file already in another step, used by this one too
+    POST   /api/setup/{slug}/files/sort?file=             sort a PDF's pages once (server-sent events: page n of N)
+    GET    /api/setup/{slug}/steps/{step}/pages?file=     the step's view of a file's pages: ticked, check, why, and
+                                                          the other steps that read or are offered each page
+    POST   /api/setup/{slug}/steps/{step}/pages           {file, pages}: the pages a person confirmed for this step
+                                                          (0-based); only those are read (intake/page_pick.py)
     POST   /api/setup/{slug}/steps/{step}/read            read the step: the reader's log streams (server-sent events)
     GET    /api/setup/{slug}/facts?step=&status=          what was read, with every decision applied
     GET    /api/setup/{slug}/questions?step=              what waits for a person
@@ -43,7 +49,7 @@ from pydantic import BaseModel
 from .. import journal
 from ..db.blobs import get_blobs
 from ..db.store import Store
-from ..intake import examples, score as scoring, steps
+from ..intake import examples, page_pick, score as scoring, steps
 from ..intake.publish import STAGES, project_id as intake_project, publish
 from ..intake.state import Intake, list_intakes
 from ..memory_hooks import asks_for
@@ -97,7 +103,7 @@ def building(it: Intake) -> dict:
         facts = it.facts(s.id)
         d = ex.docs.get(s.id) if ex else None
         out_steps.append({
-            **_step_json(s), "files": [{k: f[k] for k in ("name", "size", "sha256", "added")} for f in it.files(s.id)],
+            **_step_json(s), "files": [_file_json(it, s.id, f) for f in it.files(s.id)], "offers": _offers(it, s.id),
             "done": it.done(s.id), "read_at": it.read_at(s.id) or None, "stale": steps.stale(it, s.id),
             "log": it.log(s.id), **_counts(facts),
             "example": None if not ex else (
@@ -114,6 +120,33 @@ def building(it: Intake) -> dict:
                        "answer_key": _answer_key(it)},
             "published": published, "project": published["project"] if published else intake_project(it),
             "knowledge": {k: len(it.s.get("knowledge", {}).get(k, [])) for k in ("tags", "terms", "notes")}}
+
+
+def _file_json(it: Intake, step: str, f: dict) -> dict:
+    """A file of a step, with its pages when sorted and the pages a person picked for this step."""
+    rows = it.sorted_already(f["name"])
+    pick = it.pick(step, f["name"])
+    return {**{k: f[k] for k in ("name", "size", "sha256", "added")}, "shared_from": f.get("shared_from"),
+            "pdf": f["name"].lower().endswith(".pdf"), "pages": len(rows) if rows is not None else None,
+            "picked": len(pick["pages"]) if pick else None}
+
+
+def _offers(it: Intake, step: str) -> list[dict]:
+    """Files in the building's other steps this step could read pages of: how many look like this step's (None when
+    the file is not sorted yet)."""
+    if step not in page_pick.STEP_KINDS:
+        return []
+    mine = {f["sha256"] for f in it.files(step)}
+    out, seen = [], set()
+    for other, files in it.s["files"].items():
+        for f in files:
+            if other == step or f["sha256"] in mine or f["sha256"] in seen or not f["name"].lower().endswith(".pdf"):
+                continue
+            seen.add(f["sha256"])
+            rows = it.sorted_already(f["name"])
+            n = sum(1 for r in page_pick.suggest(rows, step) if r["suggested"]) if rows is not None else None
+            out.append({"file": f["name"], "step": other, "pages": len(rows) if rows is not None else None, "match": n})
+    return out
 
 
 def _answer_key(it: Intake) -> str | None:
@@ -319,6 +352,108 @@ def use_example(slug: str, step: str, user: User = Depends(current_user)) -> dic
         it.add_file(step, path.name, path.read_bytes())
     _saved(it)
     return {"added": [path.name], "building": building(it)}
+
+
+class Share(BaseModel):
+    file: str
+
+
+class Pick(BaseModel):
+    file: str
+    pages: list[int]
+
+
+@router.post("/{slug}/steps/{step}/share")
+def share(slug: str, step: str, b: Share, user: User = Depends(current_user)) -> dict:
+    """Use a file already added to another step (one package, many steps): nothing is copied, nothing read yet."""
+    _open(slug)
+    _doc_step(step)
+    with _lock(slug):
+        it = Intake(slug)
+        try:
+            it.share_file(step, b.file)
+        except KeyError as e:
+            raise HTTPException(404, f"No file {b.file} in this building") from e
+    _saved(it)
+    return {"added": [b.file], "building": building(Intake(slug))}
+
+
+@router.post("/{slug}/files/sort")
+def sort_pages(slug: str, file: str, user: User = Depends(current_user)):
+    """Sort a PDF's pages once; `progress` events say how far, `done` returns the page count."""
+    it = _open(slug)
+    path = it.file_by_name(file)
+    if path is None or path.suffix.lower() != ".pdf":
+        raise HTTPException(404, f"No PDF {file} in this building")
+
+    def work(emit):
+        rows = Intake(slug).sorted_already(file)
+        if rows is None:
+            rows = page_pick.sort_file(path, progress=lambda d, n: emit("progress", {"done": d, "of": n}))
+            with _lock(slug):  # the slow part ran outside the lock: keep the sort in the state as it is now
+                Intake(slug).keep_sort(file, rows)
+            _saved(Intake(slug))
+        return {"pages": len(rows)}
+
+    return sse(work)
+
+
+@router.get("/{slug}/steps/{step}/pages")
+def step_pages(slug: str, step: str, file: str) -> dict:
+    """The step's view of a sorted file's pages ({sorted: false} before the file is sorted: POST files/sort)."""
+    it = _open(slug)
+    _doc_step(step)
+    f = next((f for f in it.files(step) if f["name"] == file), None)
+    if f is None:
+        raise HTTPException(404, f"{file} is not in this step")
+    rows = it.sorted_already(file)
+    if rows is None:  # the browser sorts it (POST files/sort, with progress) and asks again
+        return {"file": file, "step": step, "sorted": False}
+    own = not f.get("shared_from")
+    view = page_pick.suggest(rows, step, own=own)
+    # the other steps: the pages they read (a confirmed pick) or are offered (their suggestion, for a file they have)
+    picked_in: dict[int, list[str]] = {}
+    offered_in: dict[int, list[str]] = {}
+    for other in page_pick.PICK_STEPS:
+        if other == step:
+            continue
+        theirs = next((g for g in it.files(other) if g["sha256"] == f["sha256"]), None)
+        pick = it.pick(other, theirs["name"]) if theirs else None
+        if pick:
+            for p in pick["pages"]:
+                picked_in.setdefault(p, []).append(other)
+            continue
+        for r in page_pick.suggest(rows, other, own=bool(theirs and not theirs.get("shared_from"))):
+            if r["suggested"] and not r["check"]:
+                offered_in.setdefault(r["page"], []).append(other)
+    pick = it.pick(step, file)
+    keep = ("page", "sheet", "title", "kind", "by", "conf", "note", "suggested", "check", "also")
+    return {"file": file, "step": step, "own": own, "n": len(rows), "noun": page_pick.NOUN.get(step, step),
+            "pages": [{**{k: r.get(k) for k in keep}, "picked_in": picked_in.get(r["page"], []),
+                       "offered_in": offered_in.get(r["page"], [])} for r in view],
+            "suggested": [r["page"] for r in view if r["suggested"]],
+            "pick": pick, "dedicated": any(r.get("fallback") for r in view)}
+
+
+@router.post("/{slug}/steps/{step}/pages")
+def set_pages(slug: str, step: str, b: Pick, user: User = Depends(current_user)) -> dict:
+    """Save the pages a person confirmed for this step (method human, with who and when); the step reads only those."""
+    _open(slug)
+    _doc_step(step)
+    with _lock(slug):
+        it = Intake(slug)
+        if not any(f["name"] == b.file for f in it.files(step)):
+            raise HTTPException(404, f"{b.file} is not in this step")
+        rows = it.sorted_already(b.file)
+        n = len(rows) if rows is not None else None
+        if n is not None and any(not 0 <= p < n for p in b.pages):
+            raise HTTPException(422, f"{b.file} has {n} pages")
+        f = next(f for f in it.files(step) if f["name"] == b.file)
+        sug = [r["page"] for r in page_pick.suggest(rows, step, own=not f.get("shared_from")) if r["suggested"]] \
+            if rows is not None else []
+        it.set_pick(step, b.file, b.pages, sug, by=(user.name or user.email) if user else "someone")
+    _saved(it)
+    return building(Intake(slug))
 
 
 @router.delete("/{slug}/steps/{step}/files/{name}")

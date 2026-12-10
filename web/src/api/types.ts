@@ -152,7 +152,11 @@ export interface SetupStep {
   builds: string;
   looks_for: string;
   needs: string[];
-  files: { name: string; size: number; sha256: string; added: number }[];
+  /** `pages`: the PDF's page count once sorted; `picked`: how many a person confirmed for this step (null: not yet,
+   * every page is read); `shared_from`: the step it was first added to (one package, many steps) */
+  files: { name: string; size: number; sha256: string; added: number; pdf: boolean; pages: number | null; picked: number | null; shared_from: string | null }[];
+  /** PDFs in the building's other steps this step could pick pages from; `match`: pages that look like this step's */
+  offers: { file: string; step: string; pages: number | null; match: number | null }[];
   done: boolean;
   read_at: number | null;
   stale: string[];
