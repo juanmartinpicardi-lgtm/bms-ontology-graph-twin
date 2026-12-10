@@ -74,12 +74,12 @@ def plan_title(page_text: str) -> str:
 def read(path: Path, file_name: str, log) -> list[dict]:
     facts: list[dict] = []
     per_floor = []
-    n_pages = pdfdoc.page_count(path)
-    texts = [pdfdoc.text(path, page) for page in range(n_pages)]
-    named = [floor_of(t) for t in texts]
+    read_pages = pdfdoc.pages(path)  # every page, or the pages a person picked for this step (page_pick.py)
+    texts = {page: pdfdoc.text(path, page) for page in read_pages}
+    named = {page: floor_of(t) for page, t in texts.items()}
     # One storey: no sheet names a level, but sheets are titled as plans ("HVAC PLAN"). Read them as Level 1, asked.
-    one_storey = not any(f and f[0].startswith("L") for f in named)
-    for page in range(n_pages):
+    one_storey = not any(f and f[0].startswith("L") for f in named.values())
+    for page in read_pages:
         ws = pdfdoc.words(path, page)
         sheet = pdfdoc.sheet_id(ws)
         fl, guessed = named[page], False

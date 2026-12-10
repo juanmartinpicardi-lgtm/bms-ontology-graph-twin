@@ -11,7 +11,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import binding, bms, coverage, floor_geometry, floorplans, knowledge, plan_ai, point_ai, schedules, sequence_text, submittal
+from . import (binding, bms, coverage, floor_geometry, floorplans, knowledge, page_pick, pdfdoc, plan_ai, point_ai,
+               schedules, sequence_text, submittal)
 from .state import Intake
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -122,68 +123,80 @@ def run(it: Intake, step_id: str, log, stage=None) -> int:
 
     with stages("Your rules for this building", detail="tags, terms and notes added in the setup"):
         knowledge.apply(it)
-    files = [(it.path(f), f["name"]) for f in it.files(step_id)]
-    if not files:
+    if not it.files(step_id):
         it.clear_step(step_id)
         return 0
-    live = lambda kind: it.facts(kind=kind, live=True)  # noqa: E731
-    if step_id == "plans":
-        facts = []
-        for path, name in files:
-            say(f"Reading {name}…")
-            with stages(f"Floor plans by rule: {name}", detail="levels, rooms, room numbers and equipment tags"):
-                read = floorplans.read(path, name, say)
-            # the AI plan reader (plan_meaning) checks and adds to the rules' reading; nothing when PM_AI=off
-            with stages(f"Floor plans, what each page means: {name}", job="plan_meaning",
-                        detail="the page image read with the rules' candidates") as said:
-                plan_ai.refine(path, name, read, say, project=f"intake:{it.slug}",
-                               cache=it.s.setdefault("ai_plan_meaning", {}), progress=page_progress(said))
-            # walls, door openings and room outlines, copied from the page's own lines (floor_model.py); a drawing
-            # style named on one sheet is used on the building's other sheets
-            with stages(f"Walls and room outlines from the drawing's lines: {name}",
-                        detail="which lines are walls, each room's outline, and the room each unit is inside"):
-                styles = it.s.setdefault("line_styles", {})
-                styles.update(floor_geometry.add(path, name, read, say, styles=styles,
-                                                 human_roles=it.s.get("line_roles", {}).get(name),
-                                                 project=f"intake:{it.slug}",
-                                                 room_answers=it.s.get("room_spaces", {}).get(name)))
-            facts += read
-    elif step_id == "schedules":
-        plan = {p["data"]["normal"]: p for p in live("placement")}
-        with stages("Equipment schedules and flow diagrams by rule", detail="units, their families and what feeds what"):
-            facts = schedules.read(files, plan, say)
-    elif step_id == "sequences":
-        with stages("Sequences of operation by rule", detail="one sequence per unit type, its sections and setpoints"):
-            facts = sequence_text.read(files, [e for e in live("equipment")], say)
-    elif step_id == "submittal":
-        with stages("Controls submittal by rule", detail="controllers, their network, points and rooms"):
-            facts = submittal.read(files, live("equipment"), live("placement"), say)
-    elif step_id == "bms":
-        facts = []
-        for path, name in files:
-            # the BMS objects the rules cannot bind go to the point_bind job; nothing when PM_AI=off
-            with stages(f"BMS export: rules, then a model for the objects they cannot bind: {name}", job="point_bind",
-                        detail="which BMS device is which unit, and each object's point"):
-                facts += bms.read(path, name, live("equipment"), live("controller"), live("point"), say,
-                                  ai=binding.AI(project=f"intake:{it.slug}", cache=it.s.setdefault("ai_point_bind", {})))
-    else:
-        facts = []
-    if step_id in ("submittal", "bms"):  # points the rules leave unsure: the point_class job proposes a class
-        with stages("Point classes the rules are unsure of", job="point_class", detail="a Brick class per point"):
-            point_ai.refine(facts, live("equipment"), say, project=f"intake:{it.slug}:{step_id}",  # the step: costs.py
-                            cache=it.s.setdefault("ai_point_class", {}))
-    with stages("Coverage check", detail="never end with nothing found and nothing said"):
-        gaps = coverage.check(step_id, facts, files)
-    for g in gaps:
-        say(f"Coverage: {g['label']}")
-    facts += gaps
-    auto = sum(1 for f in facts if f["conf"] >= 0.9 and not f.get("ask"))
-    asks = sum(1 for f in facts if f.get("ask"))
-    say(f"Done: {len(facts)} facts — {auto} accepted by rule, {asks} questions for you, "
-        f"{len(facts) - auto - asks} proposed and waiting for another source.")
-    with stages("Saving the facts", detail=f"{len(facts)} facts, with their source and confidence"):
-        it.set_step(step_id, facts, lines)
-    return len(facts)
+    # the pages a person picked for this step (page_pick.py): only those are read, with the file's own page numbers
+    files, picks = [], {}
+    for f in it.files(step_id):
+        path, name, p = it.path(f), f["name"], it.pick(step_id, f["name"])
+        if p is not None and path.suffix.lower() == ".pdf":
+            if not p["pages"]:
+                say(f"{name}: no page picked for this step, not read")
+                continue
+            picks[path] = p["pages"]
+            say(f"{name}: reading pages {page_pick.ranges(p['pages'])} ({len(p['pages'])} of "
+                f"{pdfdoc.page_count(path)}), picked by {p['by']}")
+        files.append((path, name))
+    with pdfdoc.only(picks):
+        live = lambda kind: it.facts(kind=kind, live=True)  # noqa: E731
+        if step_id == "plans":
+            facts = []
+            for path, name in files:
+                say(f"Reading {name}…")
+                with stages(f"Floor plans by rule: {name}", detail="levels, rooms, room numbers and equipment tags"):
+                    read = floorplans.read(path, name, say)
+                # the AI plan reader (plan_meaning) checks and adds to the rules' reading; nothing when PM_AI=off
+                with stages(f"Floor plans, what each page means: {name}", job="plan_meaning",
+                            detail="the page image read with the rules' candidates") as said:
+                    plan_ai.refine(path, name, read, say, project=f"intake:{it.slug}",
+                                   cache=it.s.setdefault("ai_plan_meaning", {}), progress=page_progress(said))
+                # walls, door openings and room outlines, copied from the page's own lines (floor_model.py); a drawing
+                # style named on one sheet is used on the building's other sheets
+                with stages(f"Walls and room outlines from the drawing's lines: {name}",
+                            detail="which lines are walls, each room's outline, and the room each unit is inside"):
+                    styles = it.s.setdefault("line_styles", {})
+                    styles.update(floor_geometry.add(path, name, read, say, styles=styles,
+                                                     human_roles=it.s.get("line_roles", {}).get(name),
+                                                     project=f"intake:{it.slug}",
+                                                     room_answers=it.s.get("room_spaces", {}).get(name)))
+                facts += read
+        elif step_id == "schedules":
+            plan = {p["data"]["normal"]: p for p in live("placement")}
+            with stages("Equipment schedules and flow diagrams by rule", detail="units, their families and what feeds what"):
+                facts = schedules.read(files, plan, say)
+        elif step_id == "sequences":
+            with stages("Sequences of operation by rule", detail="one sequence per unit type, its sections and setpoints"):
+                facts = sequence_text.read(files, [e for e in live("equipment")], say)
+        elif step_id == "submittal":
+            with stages("Controls submittal by rule", detail="controllers, their network, points and rooms"):
+                facts = submittal.read(files, live("equipment"), live("placement"), say)
+        elif step_id == "bms":
+            facts = []
+            for path, name in files:
+                # the BMS objects the rules cannot bind go to the point_bind job; nothing when PM_AI=off
+                with stages(f"BMS export: rules, then a model for the objects they cannot bind: {name}", job="point_bind",
+                            detail="which BMS device is which unit, and each object's point"):
+                    facts += bms.read(path, name, live("equipment"), live("controller"), live("point"), say,
+                                      ai=binding.AI(project=f"intake:{it.slug}", cache=it.s.setdefault("ai_point_bind", {})))
+        else:
+            facts = []
+        if step_id in ("submittal", "bms"):  # points the rules leave unsure: the point_class job proposes a class
+            with stages("Point classes the rules are unsure of", job="point_class", detail="a Brick class per point"):
+                point_ai.refine(facts, live("equipment"), say, project=f"intake:{it.slug}:{step_id}",  # the step: costs.py
+                                cache=it.s.setdefault("ai_point_class", {}))
+        with stages("Coverage check", detail="never end with nothing found and nothing said"):
+            gaps = coverage.check(step_id, facts, files)
+        for g in gaps:
+            say(f"Coverage: {g['label']}")
+        facts += gaps
+        auto = sum(1 for f in facts if f["conf"] >= 0.9 and not f.get("ask"))
+        asks = sum(1 for f in facts if f.get("ask"))
+        say(f"Done: {len(facts)} facts — {auto} accepted by rule, {asks} questions for you, "
+            f"{len(facts) - auto - asks} proposed and waiting for another source.")
+        with stages("Saving the facts", detail=f"{len(facts)} facts, with their source and confidence"):
+            it.set_step(step_id, facts, lines)
+        return len(facts)
 
 
 def stale(it: Intake, step_id: str) -> list[str]:
@@ -192,4 +205,6 @@ def stale(it: Intake, step_id: str) -> list[str]:
         return []
     t = it.read_at(step_id)
     out = [BY_ID[n].title for n in BY_ID[step_id].needs if it.changed_since(n, t)]
+    if any(p["at"] > t for p in it.s.get("picks", {}).get(step_id, {}).values()):
+        out.append("The pages you picked")
     return out + (["The rules you added"] if knowledge.rules_at(it) > t else [])

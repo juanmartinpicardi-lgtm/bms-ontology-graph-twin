@@ -155,6 +155,22 @@ Rules come before models. People decide what a model only proposes.
     step with documents ready shows a document icon in the row, and a step with documents not yet read offers
     **Read it**. The Building and Knowledge graph tabs show the twin's outline and `GraphPreview.tsx` until a step is
     read. Step 0 of a started building is still the place search (renamed Locate → Building).
+  - One submittal, many steps (9 Dec 2026, `intake/page_pick.py`, `web/src/pages/setup/PagePicker.tsx`, option A
+    of three drawn on the canvas): people upload one large package, not a file per step. A PDF added to a step opens
+    on **Pages**, every page as a thumbnail with the step's pages ticked; unsure ones carry **Check** and are listed
+    first ("Read it here" / "Leave out"); a badge names the other steps that read or are offered a page. The person
+    confirms and only those pages are read (`pdfdoc.only`: the readers walk `pdfdoc.pages(path)`), with the file's
+    own page numbers; the pick is saved per step and file with who and when (method human), and a changed pick makes
+    the step stale. An empty step offers the building's files from other steps (**Already in this building** → Pick
+    pages from it; `POST …/steps/{step}/share`, nothing copied). The file is sorted once, by content hash: the page
+    rules (`pages.py`), then the page's own PDF bookmark (sheet number and title, so the trade: an E or P sheet is not
+    ticked), the sheet index, the section's bookmark and the pages on both sides; new kinds `flow` (flow diagrams, to
+    Schedules) and `controls` (to Submittal, and Check in Sequences); a page can be two kinds (a points list on a
+    sequence sheet feeds both). A file added to a step that is mostly that step's document (at most a quarter of its
+    pages for other steps or trades) is ticked in full, so a dedicated document reads as before. A step with no pick
+    reads every page (the API, the evaluation). **How right** (`scripts/score_page_pick.py`, against the pages the
+    example documents were cut from: MSU, ITD and three Missouri sets): recall 100%, precision 85%, and 100% for the
+    pages not marked Check.
   - the Documentation area in the left rail (`/docs/<section>`, text in `web/src/docs/*.md`, commands listed live); the API reference moved to `/api/docs`.
   - the agent reads the building on screen, and takes files (6 Dec 2026):
     - **Scope follows the screen.** Inside a building's guided setup the agent reads that setup (`agent/setup_tools.py`: `setup_overview`, `setup_find`, `setup_item`, `setup_questions` over the intake's facts), not a project. The setup page publishes `building` (the slug), the selected fact and its document (`SetupBuilding.tsx`); `api/agent.py` `Turn` builds the context by rules: the building, its steps, what was found, the selected item and the items the question names by tag (`ef6` = `EF-6` = `EF 6`), each with file, sheet, page and status. The agent says what is only proposed and which step would add what is not known yet. The conversation is filed as `setup:<slug>`, its model calls as `intake:<slug>`. An opened project behaves as before.
@@ -233,15 +249,18 @@ The items are in rough order of value. None is started.
    - W9: 153 Troop D points have no graphic anchor.
    - W10 runs on demand only.
    - W2's export doesn't run on every import.
-6. **Open decisions** (`plan-delivery.md` §7):
+6. **One package, many steps: follow-ups** (built 9 Dec, see §2). A new revision of a package is not yet matched
+   to the old pick by sheet number (it is a new file to pick); pages no rule, bookmark or index can sort stay
+   unsorted (no model call yet: `plan_meaning` could sort them); a scanned package has no text, so nothing is ticked.
+7. **Open decisions** (`plan-delivery.md` §7):
    - Can we get 2–3 past projects with as-built exports as real answer keys?
    - Who rates the 3D against the five D7 criteria?
    - Niagara files need a Workbench check by a colleague.
-7. **Later phases** (`CLAUDE.md` §7):
+8. **Later phases** (`CLAUDE.md` §7):
    - Niagara and CPO Studio adapters with merge on device ID;
    - the twin-state layer, then D11;
    - a live Niagara connector.
-8. **Field to closeout** (`backlog.md` items 18–23, captured 5 Dec, not ranked or specced yet). The twin, not the
+9. **Field to closeout** (`backlog.md` items 18–23, captured 5 Dec, not ranked or specced yet). The twin, not the
    PDF, is the source of truth, and the tech or engineer keeps it current from the field:
    - network accuracy: the riser drawn against a network scan (duplicate addresses, moved devices, chain order);
    - generated test plans;
@@ -249,11 +268,11 @@ The items are in rough order of value. None is started.
    - any other difference between paper and site, kept as "designed X, found Y";
    - as-built documents printed from the twin.
 
-   All of it needs the twin-state layer from item 7.
-9. **Review made easier** (`backlog.md` items 24–25, captured 6 Dec, not ranked or specced yet):
+   All of it needs the twin-state layer from item 8.
+10. **Review made easier** (`backlog.md` items 24–25, captured 6 Dec, not ranked or specced yet):
    - "Needs your attention" grouped by floor and category, with filters, to shorten the long review cycle;
    - click and drag to move the page in the PDF window, which is not possible today.
-10. **Other building systems in the graph** (`backlog.md` item 27, captured 6 Dec, major, not specced yet). Fire and
+11. **Other building systems in the graph** (`backlog.md` item 27, captured 6 Dec, major, not specced yet). Fire and
     security first; potentially power, energy, water and others later, so the graph represents the whole building.
 
 ## 5. Decisions worth remembering
@@ -298,6 +317,7 @@ The items are in rough order of value. None is started.
 | 9 Dec | Add a building is step 0 of the setup, not a page of its own: the steps run left to right in the building's row from the start, as on every later step (the user rejected a vertical timeline for being a second way to show the same steps). The address is confirmed on the map in step 0, before the building exists, and documents are added only in the steps that read them. Option H1 of three drawn on the canvas. |
 | 8 Dec | All projects has a list view next to the cards. Of three drawn (a sortable table, a pipeline grouped by stage, slim cards with rings) the user chose the pipeline: the list is for seeing which buildings need work, so it groups by stage rather than sorting by column. Cards stay the default. |
 | 8 Dec | A project card's twin share is the completeness card's "Twin from facts": equipment in a room or on a floor the documents state. A twin laid out from names (no floors or rooms in the input) shows "—", not a red 0%, as completeness does. "Twin ready" needs both 90% trusted and 90% placed from facts. |
+| 9 Dec | A step reads only the pages a person confirmed, from any file in the building: the package is uploaded once and each step picks its pages (option A, the page grid, of three drawn on the canvas; the user chose it over a strip of ranges and a sort-once board). The app ticks the step's pages and marks the unsure ones; it never reads a pick on its own. The pick is a human fact like any answer (who, when), facts keep the file's own page numbers, and a step without a pick still reads every page so the API, the evaluation and the tests are unchanged. A shared file is one stored upload, not a copy; removing it from one step keeps it for the others. |
 | 8 Dec | The feedback interview no longer asks about the person (role, work, when or how they used the app): testers found those questions took them out of giving feedback. It opens by saying it is here to gather feedback, lets them talk, invites more rather than closing with "Got it", and plays each point back for a yes before asking for the next (`feedback_interview` v2, `feedback_next` v2; rules fallback: two open digs, a playback in their words, then "What else?"). A plain "no" ends it only as the answer to "What else?". |
 
 ## 6. Lessons learned
@@ -316,7 +336,7 @@ These are mistakes we made once and shouldn't repeat.
 - **zsh.** In zsh, `$P:u` uppercases `$P`, so write `${P}:us-central1`. Also, `grep --include` behaves differently in zsh, so use plain recursive grep.
 - **Vite from the preview tool** can fail with `EPERM getcwd`. Build `web/dist` and serve it from the API instead.
 - **Counts in reports.** Recount before writing a number into an assessment. Once we wrote "8 drop, 6 silent", and the real count was 9 and 7.
-- **Synthetic keys flatter.** Alpha repeats one VAV typical 138 times, and W7's scenarios are renamings of Troop D. Treat numbers from these as optimistic. Real answer keys from past projects are the fix (§4.6).
+- **Synthetic keys flatter.** Alpha repeats one VAV typical 138 times, and W7's scenarios are renamings of Troop D. Treat numbers from these as optimistic. Real answer keys from past projects are the fix (§4.7).
 - **Trimming bundles can break voice silently.** UX batch 2 dropped AG Grid's `ClientSideRowModelApiModule` to save bytes; clicks still worked, but voice could no longer select rows. `tests/test_voice_controls.py` now selects rows in the built app, so it fails if the module goes again.
 - **Deploys can be late or flaky.** A merge's push trigger once fired minutes late, and two builds failed fetching `ghcr.io/astral-sh/uv` (a network error, not code). After a merge, check that a build exists for the merge commit; if not, run `gcloud builds triggers run projectmodel-main --branch=main`, and re-run a build that failed on a download.
 - **A second Vite in the same folder is refused.** Another session's dev server holds Vite's lock. Give the preview its own port and `--bypass-lock` (`lib-web` in `.claude/launch.json`), with its own API port.
@@ -330,6 +350,9 @@ These are mistakes we made once and shouldn't repeat.
 - **A page the agent has no words for is a page it can't explain.** On `/join`, "what is this" got a summary of the last opened project and "Come build with us isn't one of the pages I have a description for" (6 Dec 2026). The page list the agent knew was checked only against the Streamlit pages, the typed chat sent only the page's title, the dock passed the last opened project as if it were on screen, and Feedback never published a screen at all. `tests/test_foundations.py` now fails when a route's page doesn't publish its screen or publishes an id with no description: a new page needs a line in `PAGES` and its id in `SCREENS`.
 
 - **A deploy empties every in-memory cache.** `lru_cache` holds nothing on a fresh instance, and Cloud Run's CPU is 5 to 8 times slower than a laptop's. On 4 Dec 2026, a day with six deploys, the first look at a plan PDF took 41 s and the first agent question waited 40 to 50 s before the model was called (the model itself answered in 7 to 11 s). Locally the same work took 2 to 6 s, so nobody saw it. Anything that takes more than a second to work out from a file goes through `intake/derived.py`; anything a first request needs is loaded in `_warm`. To find where time goes on the live app, compare the request's latency in the Cloud Run log with the model's `latency_s` in `llm_calls`: the gap is ours.
+
+- **Sorting a whole package with the readers' word reader is too slow.** pdfplumber takes 0.4 to 1.7 s a drawing page (MSU's 78 pages: 5 minutes cold, so half an hour on Cloud Run). The page sort reads words with PDFium instead (`pdfdoc.quick_words`, about 0.02 s a page, same picks on every example set); the readers keep pdfplumber for the pages they read.
+- **A PDF's bookmarks are the best page signal.** Drawing sets carry one bookmark per sheet ("M5.0 - MECHANICAL SCHEDULES") even where the page's own text has no sheet number. Without them the pick ticked electrical plans and panel schedules (precision 57%); with them, 85%.
 
 ## 7. Where things live
 

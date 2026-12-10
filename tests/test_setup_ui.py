@@ -1,7 +1,8 @@
 """The React app in a real browser (system Chrome, headless), against the API with the built app (web/dist):
 
 1. The guided setup from the first document to a project, clicked as a person would: each step's example document is
-   looked through, used and read (the stages show as they run), then Finish makes the project and opens its twin.
+   looked through, used, its pages confirmed and read (the stages show as they run), then Finish makes the project and
+   opens its twin.
 2. A citation in the agent's answer does what it says (item 12): a point opens on screen, a page citation opens the
    document beside the page at that page.
 
@@ -109,6 +110,9 @@ def test_guided_setup_through_the_ui(server, browser, project):
         page.get_by_role("button", name="Preview").click()
         page.locator(".pdfv, .csvv").first.wait_for(timeout=60_000)
         page.get_by_role("button", name="Use this document").click()
+        if step != "bms":  # a PDF opens its pages, the step's own ticked; reading starts when they are confirmed
+            page.locator(".pp-grid .pp-card").first.wait_for(timeout=120_000)
+            page.locator(".pp-foot .btn.primary").click()
         # each stage shows as it runs, with what reads it (item 6)
         page.locator(".stage").first.wait_for(timeout=60_000)
         page.locator(".setup-step.on.done, .setup-step.on.open").wait_for(timeout=180_000)

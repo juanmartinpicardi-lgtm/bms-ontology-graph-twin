@@ -49,7 +49,7 @@ def read(paths: list[tuple[Path, str]], plan_tags: dict[str, dict], log) -> list
     diagram_tags: dict[str, set[str]] = {}
     unread: list[tuple] = []
     for path, name in paths:
-        for page in range(pdfdoc.page_count(path)):
+        for page in pdfdoc.pages(path):
             ws = pdfdoc.words(path, page)
             sheet = pdfdoc.sheet_number(ws)
             lines = pdfdoc.lines(ws, gap=45)

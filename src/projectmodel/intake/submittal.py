@@ -81,7 +81,7 @@ def read(paths: list[tuple[Path, str]], equipment: list[dict], placements: list[
     for path, name in paths:
         trunk, trunk_sheet = None, None  # a riser table may run onto the next page of the same sheet
         trunk_name = None
-        for page in range(pdfdoc.page_count(path)):
+        for page in pdfdoc.pages(path):
             ws = pdfdoc.words(path, page)
             src = {"file": name, "page": page, "sheet": _sheet(ws)}
             if src["sheet"] != trunk_sheet:
