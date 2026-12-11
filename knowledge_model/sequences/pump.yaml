@@ -1,0 +1,50 @@
+id: pump
+templates: [pump]
+title: Variable-speed circulating pump
+about: >
+  A chilled or hot water pump runs when its plant is enabled, as the lead of a lead/standby pair. A variable-speed
+  pump holds the loop's differential pressure, with the setpoint trimmed down until the most open valve is nearly
+  full open. A pump that does not prove when called is replaced by its standby.
+basis: g36_521
+sources:
+  g36_520: {ref: ashrae-g36, section: "5.20", title: "Chilled water plants: primary pumps"}
+  g36_521: {ref: ashrae-g36, section: "5.21", title: "Hot water plants: primary pumps"}
+  g36_51: {ref: ashrae-g36, section: "5.1", title: "General requirements: trim and respond"}
+  library: {ref: library, title: Our library defaults (the same as the system test, knowledge_model/tests/hw_plant.yaml)}
+  template: {ref: template, title: "The pump template's slots"}
+options:
+  vfd: {label: Variable-speed drive, roles: [speed], source: template, without: "Constant speed: on or off"}
+  iso: {label: Isolation valve, roles: [iso_valve], source: template}
+
+inputs:
+  - {id: plant, label: Plant enable, from: system,
+     what: "The chilled or hot water plant's enable, from the requests of the coils it serves"}
+  - {id: rotation, label: Lead/standby order, from: system, what: "Which pump of the pair leads, rotated weekly"}
+  - {id: requests, label: Pressure requests, from: system, option: vfd,
+     what: "Requests from the valves it serves (a valve nearly full open asks for more pressure)"}
+  - {id: status, label: Pump status, roles: [status]}
+  - {id: dp, label: Loop differential pressure, roles: [dp], option: vfd}
+  - {id: power, label: Pump power or current, roles: [power], optional: true, what: "Monitoring only when present"}
+
+params:
+  - {id: dp_range, label: Differential pressure setpoint range, value: "5 to design", unit: psi, roles: [dp_sp],
+     option: vfd, source: g36_521, note: "The maximum is set at balancing"}
+  - {id: min_speed, label: Minimum speed, value: 30, unit: "%", option: vfd, source: library}
+  - {id: proof_delay, label: Pump proof delay, value: 60, unit: s, source: library}
+
+blocks:
+  - {id: lead, type: lead_lag, label: Lead pump, in: [plant, rotation], source: g36_521,
+     does: "When the plant is enabled the lead pump of the pair is called; the order rotates weekly."}
+  - {id: valve_first, type: interlock, label: Valve first, in: [lead], option: iso, source: g36_521,
+     does: "The pump's isolation valve opens before the pump starts and closes after it stops."}
+  - {id: dp_reset, type: trim_respond, label: Pressure reset, in: [requests, dp_range], option: vfd, source: g36_51,
+     does: "Trims the differential pressure setpoint down a little at a time, and raises it when a valve asks for more."}
+  - {id: dp_loop, type: pid, label: Differential pressure loop, in: [dp, dp_reset, lead, min_speed], option: vfd,
+     source: g36_521, does: "Changes the pump speed, never below its minimum, to hold the loop's differential pressure."}
+  - {id: failover, type: alarm, label: Pump failure and failover, in: [lead, status, proof_delay], source: g36_521,
+     does: "A pump called but not proven within the delay raises an alarm, and the standby pump is called in its place."}
+
+outputs:
+  - {id: iso_valve, label: Isolation valve, roles: [iso_valve], in: [lead], option: iso}
+  - {id: cmd, label: Pump start/stop, roles: [cmd], in: [lead, valve_first]}
+  - {id: speed, label: Pump speed, roles: [speed], in: [dp_loop], option: vfd}

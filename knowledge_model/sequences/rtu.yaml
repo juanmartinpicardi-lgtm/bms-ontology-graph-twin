@@ -1,0 +1,79 @@
+id: rtu
+templates: [rtu]
+title: Single-zone rooftop unit
+about: >
+  A packaged rooftop unit serving one zone: the zone's cooling and heating loops call for the economizer, then the
+  compressor stages, or the heat. The supply fan runs while occupied and on any call. The unit's own controller
+  stages and protects its compressors; the BMS gives it the call, the setpoints and the mode.
+basis: g36_518
+sources:
+  g36_518: {ref: ashrae-g36, section: "5.18", title: Single-zone VAV air handling units}
+  g36_51: {ref: ashrae-g36, section: "5.1", title: "General requirements: economizer high limits, alarms"}
+  library: {ref: library, title: Our typical rooftop sequence (staged DX and gas or electric heat)}
+  template: {ref: template, title: "The rtu template's slots"}
+options:
+  economizer: {label: Air-side economizer, roles: [economizer_damper], source: g36_518}
+  vfd: {label: Variable-speed supply fan, roles: [supply_fan_speed], source: g36_518,
+        without: "Constant-volume fan: it runs at one speed"}
+  heating: {label: Heat section, roles: [heating_stage], source: library}
+
+inputs:
+  - {id: mode, label: Occupancy schedule, from: system, what: "Occupied or unoccupied, from the building's schedule"}
+  - {id: occ, label: Occupancy command or sensor, roles: [occupancy], optional: true,
+     what: "Without it the unit follows the BMS schedule only"}
+  - {id: zone_t, label: Zone temperature, roles: [zone_temp]}
+  - {id: oat, label: Outside air temperature, roles: [outside_temp], option: economizer}
+  - {id: sat, label: Supply air temperature, roles: [supply_temp]}
+  - {id: mat, label: Mixed air temperature, roles: [mixed_temp], option: economizer, optional: true,
+     what: "Without it the economizer is limited by the supply air temperature only"}
+  - {id: sf_status, label: Supply fan status, roles: [supply_fan_status], avoid: [exhaust, return, wheel, recovery]}
+  - {id: fault, label: Unit fault, roles: [alarm], optional: true,
+     what: "Without it the BMS sees no compressor or heat section trips"}
+  - {id: filter, label: Filter status, roles: [filter_status], optional: true}
+
+params:
+  - {id: zone_sps, label: Zone setpoints (occupied cooling and heating), value: "75 / 70", unit: °F, roles: [zone_sp],
+     source: library}
+  - {id: unocc_sps, label: Unoccupied setpoints, value: "85 / 60", unit: °F, source: library}
+  - {id: sat_limits, label: Supply air limits (cooling minimum, heating maximum), value: "55 / 95", unit: °F,
+     roles: [supply_temp_sp], source: g36_518}
+  - {id: econ_limit, label: Economizer high limit (fixed dry bulb), value: 65, unit: °F, option: economizer,
+     source: g36_51, note: "Set by climate zone"}
+  - {id: min_oa, label: Minimum outdoor air damper position, value: balancing, unit: "%", option: economizer,
+     source: g36_518}
+  - {id: proof_delay, label: Fan proof delay, value: 30, unit: s, source: library}
+
+blocks:
+  - {id: active_sp, type: select, label: Active setpoints, in: [mode, occ, zone_sps, unocc_sps], source: g36_518,
+     does: "Occupied or unoccupied heating and cooling setpoints for the zone."}
+  - {id: clg_loop, type: pid, label: Cooling loop, in: [zone_t, active_sp], source: g36_518,
+     does: "0 to 100 % as the zone warms above its cooling setpoint."}
+  - {id: htg_loop, type: pid, label: Heating loop, in: [zone_t, active_sp], source: g36_518,
+     does: "0 to 100 % as the zone cools below its heating setpoint; never with cooling."}
+  - {id: fan_enable, type: enable, label: Supply fan enable, in: [mode, occ, clg_loop, htg_loop], source: g36_518,
+     does: "The fan runs all the time while occupied; unoccupied, only on a heating or cooling call."}
+  - {id: fan_speed, type: reset, label: Fan speed, in: [clg_loop, htg_loop], option: vfd, source: g36_518,
+     does: "Minimum speed in the deadband; the loops raise it toward full speed."}
+  - {id: econ_enable, type: compare, label: Economizer enable, in: [oat, econ_limit, fan_enable], option: economizer,
+     source: g36_51, does: "Free cooling is allowed while the outside air is below the high limit."}
+  - {id: econ_ctl, type: limit, label: Damper position, in: [clg_loop, econ_enable, min_oa, mat, sat_limits],
+     option: economizer, source: g36_518,
+     does: "The first part of the cooling loop opens the economizer, never below the minimum while occupied, never letting the supply air fall below its limit."}
+  - {id: cool_stages, type: stage, label: Cooling stages, in: [clg_loop, econ_enable, sat, sat_limits], source: library,
+     does: "Asks for compressor stages once the economizer is fully open or locked out; the unit's own controller adds them with its minimum run and off times, and drops one if the supply air gets too cold."}
+  - {id: heat_stages, type: stage, label: Heating stages, in: [htg_loop, sat, sat_limits], option: heating,
+     source: library, does: "Asks for heat stages as the heating loop rises, holding the supply air below its maximum."}
+  - {id: fan_alarm, type: alarm, label: Supply fan failure, in: [fan_enable, sf_status, proof_delay], source: g36_51,
+     does: "The fan was told to run but its status does not prove it; the compressors and heat are locked out."}
+  - {id: unit_alarm, type: alarm, label: Unit fault and filter, in: [fault, filter], source: library,
+     does: "Passes the unit's own trips and a dirty filter to the operator."}
+
+outputs:
+  - {id: sf_cmd, label: Supply fan start/stop, roles: [supply_fan_cmd], in: [fan_enable], optional: true,
+     what: "Without it the unit's own controller starts the fan from the occupancy command"}
+  - {id: sf_speed, label: Supply fan speed, roles: [supply_fan_speed], in: [fan_speed], option: vfd,
+     avoid: [exhaust, return]}
+  - {id: oa_damper, label: Economizer damper, roles: [economizer_damper], in: [econ_ctl], option: economizer}
+  - {id: cooling, label: Cooling stages, roles: [cooling_stage], in: [cool_stages], prefer: [cool]}
+  - {id: heating, label: Heating stages, roles: [heating_stage], in: [heat_stages], option: heating,
+     prefer: [heat]}

@@ -14,7 +14,8 @@ What we know about each make and model of equipment, kept in git and reused by e
 | `controller_documents.yaml` | Document links attached to controller profiles, by controller id (the profiles in `knowledge_model/controllers/` stay as written) |
 | `seed-report.md` | The latest seed run's numbers on the dev sets |
 
-Each entry has four files:
+Each entry has four files, and a fifth only when its logic differs from its family's typical sequence
+(`logic.yaml`, see "The library page"):
 
 - `entry.yaml`: manufacturer, model family, model codes (with `*` as a wildcard), class, template, protocols, status, who proposed it and who approved it, the projects it was seen in.
 - `documents.yaml`: each manufacturer document: type, web address, date fetched, version, licence note, local path and future bucket path. A document kept as a link only has `method` (`human` or `llm`), `added_by` and a `note` instead of a fetch date.
@@ -41,6 +42,14 @@ Representative entries (`representative-<family>`) are ours. They are built by r
 
 - **Graphic**: the 3D drawing of the unit, built from its template and its own point list, with no project behind it. Values are simulated and say so. The strip along the bottom opens one part at a time (fan, coil, damper…) with the points on it. Only the families with a 3D builder are drawn; the others say why not.
 - **Points**: the point list, each row with its document page, and whether the point is placed on the drawing.
+- **Logic**: the typical control logic of the entry's family as a wiresheet (`knowledge_model/sequences/`, one cited
+  file per family with a template): its sensors on the left, the logic blocks in the middle with their typical
+  values, its commands on the right, each bound to the entry's own points by the same slot rules as the drawing. A
+  point the logic needs and the list lacks is "missing", never invented; an entry with no point list yet shows its
+  points as "no point list yet" and its options dashed, "if fitted". Each block cites Guideline 36 by section, or our
+  typical sequence, with its method: `rule`; `llm` or `human` for the entry's own changes in
+  `entries/<id>/logic.yaml` (a model read its manual: document and page; a person: who and when). Values are typical,
+  not this unit's; nothing is simulated. A family with no template says it has no known sequence.
 - **Documents**: the same slots for every item, so a gap is visible: point list and protocols, installation and operation manual, wiring diagram, service and troubleshooting (equipment only), data sheet and submittal. An empty slot says "missing" and offers *Attach a link* and *Search the web*.
 - **Details**: codes, protocols, where it was seen, and approve or reject.
 

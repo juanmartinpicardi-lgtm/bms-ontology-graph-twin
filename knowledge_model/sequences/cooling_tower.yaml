@@ -1,0 +1,41 @@
+id: cooling_tower
+templates: [cooling_tower]
+title: Cooling tower
+about: >
+  The tower runs while a water-cooled chiller runs. Its isolation valve opens with the condenser pump, and its fan
+  speed holds the condenser water returned to the chillers at its setpoint, never colder than the chillers allow.
+basis: g36_520
+sources:
+  g36_520: {ref: ashrae-g36, section: "5.20", title: "Chilled water plants: heat rejection"}
+  library: {ref: library, title: Our typical cooling tower sequence}
+  template: {ref: template, title: "The cooling_tower template's slots"}
+options:
+  vfd: {label: Variable-speed fan, roles: [fan_speed], source: template, without: "One- or two-speed fan: staged"}
+  iso: {label: Cell isolation valve, roles: [iso_valve], source: g36_520}
+
+inputs:
+  - {id: chiller_run, label: Condenser water needed, from: system,
+     what: "A water-cooled chiller is staged on and its condenser pump proven"}
+  - {id: cwst, label: Condenser water to the chillers, roles: [cw_leaving_temp]}
+  - {id: cwrt, label: Condenser water from the chillers, roles: [cw_entering_temp], optional: true,
+     what: "Monitoring only when present"}
+  - {id: status, label: Fan status, roles: [status]}
+
+params:
+  - {id: cw_sp, label: Condenser water setpoint, value: 85, unit: °F, roles: [cw_sp], source: library,
+     note: "Lower in mild weather, never below the chillers' minimum (often 65 °F)"}
+  - {id: min_speed, label: Minimum fan speed, value: 20, unit: "%", option: vfd, source: library}
+  - {id: proof_delay, label: Fan proof delay, value: 30, unit: s, source: library}
+
+blocks:
+  - {id: enable, type: enable, label: Tower enable, in: [chiller_run], source: g36_520,
+     does: "The tower is enabled while a water-cooled chiller needs condenser water."}
+  - {id: fan_loop, type: pid, label: Condenser water loop, in: [cwst, cw_sp, enable, min_speed], source: g36_520,
+     does: "Speeds the fan (or adds fan stages) as the condenser water to the chillers rises above its setpoint."}
+  - {id: proof_alarm, type: alarm, label: Fan failure, in: [fan_loop, status, proof_delay], source: library,
+     does: "The fan was told to run but its status does not prove it."}
+
+outputs:
+  - {id: iso_valve, label: Isolation valve, roles: [iso_valve], in: [enable], option: iso}
+  - {id: cmd, label: Fan start/stop, roles: [cmd], in: [fan_loop]}
+  - {id: speed, label: Fan speed, roles: [fan_speed], in: [fan_loop], option: vfd}

@@ -30,6 +30,24 @@ def check_anchors(km) -> bool:
     return not problems
 
 
+def check_sequences(km) -> bool:
+    """The typical sequences (knowledge_model/sequences/, the Equipment library's Logic tab): every file checked, and
+    which templates have one."""
+    from projectmodel.equipment_library.logic import LogicError, load_sequences
+
+    try:
+        seqs = load_sequences(km)
+    except LogicError as e:
+        for p in e.problems:
+            print(f"  {p}")
+        print(f"\nTypical sequences: {len(e.problems)} problem(s)")
+        return False
+    covered = {t for s in seqs.values() for t in s["templates"]}
+    left = sorted(set(km.templates) - covered)
+    print(f"\nTypical sequences: OK for {', '.join(sorted(seqs))}{'; none yet for ' + ', '.join(left) if left else ''}")
+    return True
+
+
 def check_conventions(project: str) -> int:
     """`--project <site>/<variant>`: validate the knowledge model merged with that project's convention
     layers (conventions/projects.yaml), with the same rules. Returns the exit code."""
@@ -90,5 +108,5 @@ if __name__ == "__main__":
     print(f"Alpha name tokens understood: {len(tokens) - sum(unknown.values())}/{len(tokens)}")
     print("  most common unknown: " + ", ".join(f"{t} ({n})" for t, n in unknown.most_common(15)))
 
-    if not check_anchors(km):
+    if not check_anchors(km) or not check_sequences(km):
         sys.exit(1)

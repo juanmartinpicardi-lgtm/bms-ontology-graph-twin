@@ -1,0 +1,59 @@
+id: boiler
+templates: [boiler]
+title: Hot water boiler (in a boiler plant)
+about: >
+  The boiler plant is enabled by heating requests and locked out in warm weather. The hot water supply setpoint is
+  reset from the outside air. A boiler is enabled only after its hot water pump proves flow, and its own controller
+  then fires it to hold the setpoint. Boilers are staged on and off on held conditions, the lead rotating weekly.
+basis: g36_521
+sources:
+  g36_521: {ref: ashrae-g36, section: "5.21", title: Hot water plants}
+  library: {ref: library, title: Our library defaults (the same as the system test, knowledge_model/tests/hw_plant.yaml)}
+  template: {ref: template, title: "The boiler template's slots"}
+options:
+  firing: {label: Firing rate on the network, roles: [firing_rate], source: template,
+           without: "The BMS does not see the firing rate"}
+
+inputs:
+  - {id: requests, label: Heating requests, from: system,
+     what: "Hot water requests from the coils and boxes the plant serves"}
+  - {id: oat, label: Outside air temperature, from: system, what: "The plant's (or the building's) outdoor sensor"}
+  - {id: pump_proven, label: Hot water pump proven, from: system, what: "The status of the pump that serves this boiler"}
+  - {id: hwst, label: Leaving water temperature, roles: [hw_leaving_temp]}
+  - {id: hwrt, label: Entering water temperature, roles: [hw_entering_temp], optional: true,
+     what: "Without it the plant cannot see its load or a low return"}
+  - {id: status, label: Boiler status, roles: [status]}
+  - {id: fault, label: Boiler alarm, classes: [Fault_Status, Alarm], optional: true,
+     what: "Without it a lockout (flame failure, high limit) is seen only as the boiler not running"}
+
+params:
+  - {id: lockout, label: Warm weather lockout, value: 65, unit: °F, source: library}
+  - {id: reset_hw, label: Supply setpoint range, value: "180 to 140", unit: °F, source: library}
+  - {id: reset_oat, label: Outside air range for the reset, value: "20 to 60", unit: °F, source: library}
+  - {id: stage, label: Stage up when the supply is below setpoint by, value: "5 °F for 5 min", source: library}
+  - {id: proof_delay, label: Boiler proof delay, value: 300, unit: s, source: library,
+     note: "A boiler's purge and ignition take a few minutes"}
+
+blocks:
+  - {id: oat_lockout, type: compare, label: Warm weather lockout, in: [oat, lockout], source: library,
+     does: "Above the lockout temperature the plant stays off, whatever the requests."}
+  - {id: plant_enable, type: enable, label: Plant enable, in: [requests, oat_lockout], source: g36_521,
+     does: "The plant runs while enough heating requests stand and it is not locked out."}
+  - {id: hw_reset, type: reset, label: Supply temperature reset, in: [oat, reset_hw, reset_oat], source: g36_521,
+     does: "180 °F at 20 °F outdoors down to 140 °F at 60 °F outdoors, in a straight line (adj)."}
+  - {id: staging, type: stage, label: Boiler staging, in: [plant_enable, hwst, hw_reset, stage], source: g36_521,
+     does: "The lead boiler first; the lag is added when the supply holds below its setpoint, and removed when one boiler can carry the load."}
+  - {id: enable, type: interlock, label: Boiler enable, in: [staging, pump_proven], source: g36_521,
+     does: "The boiler is enabled only once its pump proves flow."}
+  - {id: own, type: built_in, label: Boiler's own control, in: [enable, hw_reset, hwst], source: template,
+     does: "The boiler's controller fires and modulates the burner to hold the leaving water at the setpoint it is given, with its own safeties."}
+  - {id: run_alarm, type: alarm, label: Boiler failure, in: [enable, status, proof_delay, fault], source: g36_521,
+     does: "Enabled but not running within the delay, or locked out: alarm, and the next boiler in the order is staged on."}
+  - {id: low_return, type: alarm, label: Low return water, in: [hwrt], source: library,
+     does: "A non-condensing boiler's return below about 130 °F (flue gas condensing) raises an alarm."}
+
+outputs:
+  - {id: enable_out, label: Boiler enable, roles: [enable], in: [enable]}
+  - {id: sp_out, label: Leaving water setpoint, roles: [hw_leaving_sp], in: [hw_reset], optional: true,
+     what: "Without a writable setpoint the boiler holds the one set at its panel"}
+  - {id: firing, label: Firing rate (read back), roles: [firing_rate], in: [own], option: firing}

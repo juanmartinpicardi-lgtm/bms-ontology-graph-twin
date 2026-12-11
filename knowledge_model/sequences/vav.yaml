@@ -1,0 +1,80 @@
+id: vav
+templates: [vav, rvav]
+title: VAV terminal unit
+about: >
+  The box picks its zone setpoints from the zone group's mode, runs a cooling and a heating loop on the zone
+  temperature, turns them into an airflow setpoint between its minimum and maximum, and moves the damper to hold that
+  airflow. With reheat, the heating loop first raises the discharge air temperature, then the airflow. It sends its
+  air handler the requests that reset the duct pressure and the supply air temperature.
+basis: g36_56
+sources:
+  g36_55: {ref: ashrae-g36, section: "5.5", title: VAV terminal unit, cooling only}
+  g36_56: {ref: ashrae-g36, section: "5.6", title: VAV terminal unit with reheat}
+  g36_57: {ref: ashrae-g36, section: "5.7", title: Parallel fan-powered terminal unit}
+  g36_51: {ref: ashrae-g36, section: "5.1", title: "General requirements: zone groups, modes, requests, alarms"}
+  lbnl: {ref: lbnl-g36-modelica, title: "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.Reheat"}
+  library: {ref: library, title: Our library defaults (the same as the system test, knowledge_model/tests/vav.yaml)}
+  template: {ref: template, title: "The vav and rvav templates' slots"}
+options:
+  reheat: {label: Hot water reheat, roles: [reheat_valve, reheat_cmd, reheat_enable], source: g36_56,
+           without: "Cooling only (Guideline 36-2021 §5.5)"}
+  fan: {label: Parallel fan, roles: [fan_cmd, fan_status], source: g36_57}
+
+inputs:
+  - {id: mode, label: Zone group mode, from: system,
+     what: "Occupied, warm-up, cool-down, setback or unoccupied, from the schedule of its air handler's zone group"}
+  - {id: occ, label: Occupancy sensor, roles: [occupancy], optional: true,
+     what: "Without it the box follows the schedule only"}
+  - {id: zone_t, label: Zone temperature, roles: [zone_temp]}
+  - {id: adjust, label: Setpoint adjustment, roles: [setpoint_adjust], optional: true,
+     what: "Without it the setpoints are changed only from the BMS"}
+  - {id: airflow, label: Airflow, roles: [airflow]}
+  - {id: dat, label: Discharge air temperature, roles: [discharge_temp], option: reheat}
+
+params:
+  - {id: occ_clg_sp, label: Occupied cooling setpoint, value: 75, unit: °F, roles: [occ_cooling_sp], source: library}
+  - {id: occ_htg_sp, label: Occupied heating setpoint, value: 70, unit: °F, roles: [occ_heating_sp], source: library}
+  - {id: unocc_clg_sp, label: Unoccupied cooling setpoint, value: 85, unit: °F, roles: [unocc_cooling_sp],
+     source: library}
+  - {id: unocc_htg_sp, label: Unoccupied heating setpoint, value: 60, unit: °F, roles: [unocc_heating_sp],
+     source: library}
+  - {id: vmax, label: Maximum cooling airflow, value: schedule, unit: cfm, source: g36_56,
+     note: "From the box's row in the schedule; 500 cfm when the schedule gives none"}
+  - {id: vmin, label: Minimum airflow, value: schedule, unit: cfm, source: g36_56,
+     note: "The zone's ventilation minimum; zero when unoccupied"}
+  - {id: vheat, label: Maximum heating airflow, value: schedule, unit: cfm, option: reheat, source: g36_56}
+  - {id: dat_max, label: Maximum discharge air temperature, value: 90, unit: °F, option: reheat, source: g36_56,
+     note: "About 20 °F above the room, so warm air still mixes"}
+  - {id: low_flow, label: Low airflow alarm, value: "70 % for 5 min", source: g36_56}
+
+blocks:
+  - {id: active_sp, type: select, label: Active setpoints, in: [mode, occ, adjust, occ_clg_sp, occ_htg_sp, unocc_clg_sp,
+                                                                  unocc_htg_sp], source: g36_51,
+     does: "Takes the occupied or unoccupied heating and cooling setpoints for the zone group's mode, with the local adjustment."}
+  - {id: clg_loop, type: pid, label: Cooling loop, in: [zone_t, active_sp], source: g36_56,
+     does: "0 to 100 % as the zone warms above its cooling setpoint."}
+  - {id: htg_loop, type: pid, label: Heating loop, in: [zone_t, active_sp], source: g36_56,
+     does: "0 to 100 % as the zone cools below its heating setpoint; never on at the same time as the cooling loop."}
+  - {id: flow_sp, type: reset, label: Airflow setpoint, in: [clg_loop, htg_loop, vmin, vmax, vheat], source: g36_56,
+     does: "Cooling raises the airflow from the minimum to the cooling maximum; in the deadband it is the minimum; in heating (with reheat) it rises to the heating maximum."}
+  - {id: flow_loop, type: pid, label: Airflow loop, in: [airflow, flow_sp], source: g36_56,
+     does: "Moves the damper to hold the airflow at its setpoint."}
+  - {id: dat_sp, type: reset, label: Discharge air setpoint, in: [htg_loop, dat_max], option: reheat, source: g36_56,
+     does: "The first half of the heating loop raises the discharge air setpoint from the supply air up to the maximum."}
+  - {id: dat_loop, type: pid, label: Discharge air loop, in: [dat, dat_sp], option: reheat, source: g36_56,
+     does: "Opens the reheat valve to hold the discharge air at its setpoint."}
+  - {id: fan_on, type: enable, label: Parallel fan, in: [htg_loop, mode], option: fan, source: g36_57,
+     does: "The fan runs when the zone calls for heat, and in unoccupied heating."}
+  - {id: requests, type: requests, label: Requests to its air handler, in: [clg_loop, flow_loop], source: g36_51,
+     does: "Asks for more static pressure when the damper is nearly open and short of air, and for colder supply air when the cooling loop is high."}
+  - {id: flow_alarm, type: alarm, label: Low airflow, in: [airflow, flow_sp, low_flow], source: g36_56,
+     does: "The airflow stays below 70 % of its setpoint for 5 minutes."}
+
+outputs:
+  - {id: damper, label: Damper, roles: [damper], in: [flow_loop]}
+  - {id: flow_sp_out, label: Airflow setpoint, roles: [airflow_sp], in: [flow_sp], optional: true,
+     what: "Shown on the unit when it has the point; otherwise kept in the controller"}
+  - {id: reheat, label: Reheat valve, roles: [reheat_valve, reheat_cmd, reheat_enable], in: [dat_loop], option: reheat}
+  - {id: fan, label: Fan start/stop, roles: [fan_cmd], in: [fan_on], option: fan}
+  - {id: to_ahu, label: Static pressure and cooling requests, from: system, in: [requests],
+     what: "Read by its air handler's trim and respond resets"}

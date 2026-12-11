@@ -1,0 +1,57 @@
+/* The Equipment library's Logic tab (LogicTab.tsx): a wiresheet in a flat outlined panel, details on the right. */
+.lg-wrap { flex: 1; min-height: 0; display: flex; gap: 10px; }
+.lg-sheet { flex: 1; min-width: 0; overflow: auto; position: relative; }
+.lg-side { width: 280px; flex: none; overflow: auto; }
+.lg-side-body { padding: 12px 14px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; overflow-wrap: anywhere; }
+.lg-side-body p { margin: 0; }
+.lg-side-body .kv { margin: 0; }
+.lg-cols { position: relative; height: 28px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.lg-cols span {
+  position: absolute; top: 7px; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: var(--track-caps);
+  color: var(--faint);
+}
+.lg-canvas { position: relative; }
+.lg-wires { position: absolute; inset: 0; pointer-events: none; }
+.lg-wires path { fill: none; stroke: var(--line-strong); stroke-width: 1.2; }
+.lg-wires path.off { stroke-dasharray: 4 4; }
+.lg-wires path.lit { stroke: var(--accent); stroke-width: 1.8; }
+.lg-wires path.dim { opacity: 0.25; }
+
+.lg-node {
+  all: unset; box-sizing: border-box; position: absolute; display: grid; grid-template-rows: auto auto auto auto; gap: 1px; align-content: center;
+  padding: 5px 9px; line-height: 16px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r);
+  cursor: pointer; overflow: hidden; transition: opacity 0.12s, border-color 0.12s;
+}
+.lg-node:hover { border-color: var(--input-hover); }
+.lg-node:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.lg-node.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.lg-node.dim { opacity: 0.4; }
+.lg-node.block { background: var(--surface-2); }
+.lg-node.input { box-shadow: inset 3px 0 0 var(--line-strong); }
+.lg-node.output { box-shadow: inset -3px 0 0 var(--line-strong); }
+.lg-node.input.bound { box-shadow: inset 3px 0 0 var(--accent); }
+.lg-node.output.bound { box-shadow: inset -3px 0 0 var(--accent); }
+.lg-node.system { border-style: dotted; }
+.lg-node.missing { border: 1px dashed var(--bad); }
+.lg-node.unknown, .lg-node.optional, .lg-node.fitted { border-style: dashed; }
+.lg-node.optional .lg-l, .lg-node.unknown .lg-l { color: var(--text-2); }
+.lg-k {
+  display: flex; gap: 6px; align-items: center; font-size: var(--fs-xs); text-transform: uppercase;
+  letter-spacing: 0.8px; color: var(--faint); white-space: nowrap; overflow: hidden;
+}
+.lg-k .badge { height: 16px; padding: 0 5px; text-transform: none; letter-spacing: 0; }
+.lg-l { font-size: var(--fs-sm); font-weight: var(--w-strong); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg-s { display: flex; gap: 6px; align-items: center; font-size: var(--fs-xs); color: var(--mute); min-width: 0; white-space: nowrap; }
+.lg-s .ellipsis { min-width: 0; }
+.lg-v { font-size: var(--fs-xs); color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg-vals { display: grid; gap: 8px; }
+.lg-val { display: grid; gap: 2px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--r); }
+.lg-tag { flex: none; padding: 0 5px; border-radius: var(--r); background: var(--surface-3); color: var(--text-2); line-height: 16px; }
+.lg-tag.bad { background: var(--bad-soft); color: var(--bad); }
+.lg-tag.accent { background: var(--accent-soft); color: var(--accent); }
+
+.lg-opts { display: grid; gap: 6px; }
+.lg-opt { display: flex; gap: 8px; align-items: baseline; }
+.lg-list { margin: 0; padding-left: 16px; display: grid; gap: 4px; }
+.lg-swatch { display: inline-block; width: 18px; height: 10px; border: 1px dashed var(--line-strong); border-radius: 2px; vertical-align: -1px; }
+.lg-swatch.missing { border-color: var(--bad); }
