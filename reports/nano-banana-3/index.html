@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nano Banana 3 prototype</title>
+<meta name="claude:search" content="A review page for a prototype of Google's Nano Banana 3 image model on building plans. It shows CAD floor-plan tiles turned into scanned-looking sheets with a score for how far walls moved, wall masks scored against known walls, generated equipment library pictures, and explainer diagrams. Dark technical report with side-by-side images and small score tables.">
+<style>
+/* VOICE work: an engineering test report for the team, plain and exact
+   IDEA the app's own review screen: flat outlined panels, one light-blue accent, findings first
+   PICTURE the plan tiles themselves, clean beside scanned beside the checked overlay
+   COLOUR the app's tokens: #202020 page, #252525 panels, #7cc1fa accent, amber for warnings
+   TYPE Roobert where installed, system sans otherwise; four sizes
+   LAYOUT verdict strip on top, then one band per experiment; images in 3 columns, stacking under 720px */
+:root{color-scheme:light dark;--bg:light-dark(#f0f0f0,#202020);--surface:light-dark(#ffffff,#252525);--surface-2:light-dark(#f7f7f7,#2a2a2a);--line:light-dark(#d6d6d6,#454545);--line-strong:light-dark(#bdbdbd,#585858);--text:light-dark(#161616,#f0f0f0);--text-2:light-dark(#4a4a4a,#c4c4c4);--accent:light-dark(#1f6fb8,#7cc1fa);--accent-soft:light-dark(rgba(31,111,184,.10),rgba(124,193,250,.12));--warn:#da8a39;--warn-soft:rgba(218,138,57,.16);--bad:#ff644c;--ok:light-dark(#1d8a5a,#5cc98f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:400 15px/1.55 "Roobert",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.08;letter-spacing:-.02em;font-weight:500;margin:0 0 10px;text-wrap:balance}
+h2{font-size:20px;font-weight:500;margin:0 0 6px;line-height:1.2}
+h3{font-size:16px;font-weight:500;margin:0 0 6px}
+p{margin:0 0 10px;max-width:72ch;color:var(--text-2)}
+.lead{font-size:16px;color:var(--text)}
+.meta{font-size:13px;color:var(--text-2)}
+.panel{background:var(--surface);border:1px solid var(--line-strong);border-radius:4px;padding:16px}
+.verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
+.v .tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;margin-bottom:8px;border:1px solid var(--line)}
+.v .tag.go{color:var(--ok);border-color:var(--ok)}
+.v .tag.try{color:var(--accent);border-color:var(--accent)}
+.v .tag.no{color:var(--warn);border-color:var(--warn)}
+.v .num{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;margin:4px 0}
+.v p{font-size:14px;margin:0}
+.sec{border-top:1px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;background:#fff;cursor:zoom-in}
+figure.dark img{background:var(--surface-2)}
+figcaption{padding:8px 10px;font-size:13px;color:var(--text-2)}
+.plan{margin-top:26px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--text-2);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.bar.w i{background:var(--warn)}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--text-2);margin-top:8px}
+.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.lib{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+@media(max-width:600px){.lib{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line-strong);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.card .pic{aspect-ratio:4/3;background:var(--surface-2);display:grid;place-items:center;padding:10px}
+.card .pic img{max-width:100%;max-height:100%;object-fit:contain}
+.card .body{padding:10px 12px;border-top:1px solid var(--line)}
+.card .illus{display:inline-block;font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 8px;margin-top:6px}
+.err{color:var(--bad);font-size:13px}
+.note{border-left:2px solid var(--accent);padding:4px 0 4px 12px;margin:14px 0;color:var(--text-2);max-width:80ch}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:9;cursor:zoom-out}
+#zoom img{max-width:100%;max-height:100%;background:#fff}
+#zoom.on{display:flex}
+@media(max-width:720px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1 id="title">Nano Banana 3 on our plans: useful for practice data and pictures, not for walls</h1>
+    <p class="lead" id="lead">Loading the results…</p>
+    <p class="meta" id="runline"></p>
+    <div class="verdicts" id="verdicts"></div>
+  </div>
+</header>
+
+<section class="band sec" id="scans">
+  <div class="wrap">
+    <h2>1. Scanned-looking plans made from CAD sheets</h2>
+    <p>Each tile is a real dev-set sheet, and its walls are known exactly from the PDF's own lines. The model was asked to make the sheet look scanned without moving anything. The check image shows where its ink lands. Any ageing we want beyond that (a skew, a fold) we apply ourselves with a known transform, so the answer key stays exact.</p>
+    <div class="key"><span style="--c:#14965a">ink on a known wall</span><span style="--c:#2878dc">known wall with no ink nearby</span><span style="--c:#969696">ink that is on the original sheet</span><span style="--c:#da8a39">ink the model added (stains, stamps, notes)</span></div>
+    <div id="plans"></div>
+  </div>
+</section>
+
+<section class="band sec" id="masks">
+  <div class="wrap">
+    <h2>2. Wall masks read from a picture</h2>
+    <p>The model was asked for a black-and-white wall mask, first from the clean tile and then from each scanned tile. Scored against the known walls: recall is the share of real wall it marked, precision the share of what it marked that is a real wall, both within a tolerance.</p>
+    <div id="masklist"></div>
+  </div>
+</section>
+
+<section class="band sec" id="library">
+  <div class="wrap">
+    <h2>3. Equipment library pictures</h2>
+    <p>Generic, unbranded pictures on a transparent background, one per template. Shown as the library would: marked as an illustration, never as evidence for the unit.</p>
+    <div class="lib" id="libcards"></div>
+  </div>
+</section>
+
+<section class="band sec" id="explain">
+  <div class="wrap">
+    <h2>4. Explainer drawings in the app's colours</h2>
+    <p>Diagrams asked for with the app's own hex colours, for Documentation pages or for the agent to show what a unit type looks like. The last one is the layered SVG test: editable text and named layers.</p>
+    <div class="grid2" id="explainers"></div>
+  </div>
+</section>
+
+<div id="zoom" role="dialog" aria-label="Enlarged image"><img alt=""></div>
+
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const pct = v => v == null ? "–" : Math.round(v * 100) + "%";
+const usd = v => v == null ? "–" : "$" + Number(v).toFixed(3);
+const img = (src, cap, cls = "") => `<figure class="${cls}"><img data-src="${esc(src)}" alt="${esc(cap)}"><figcaption>${esc(cap)}</figcaption></figure>`;
+const bar = (v, warn) => `<div class="bar${warn ? " w" : ""}"><i style="width:${Math.max(0, Math.min(100, (v || 0) * 100))}%"></i></div>`;
+const web = f => "web/" + f.replace(/\.png$/, ".jpg");
+
+function render(R) {
+  const run = R.run || {};
+  document.getElementById("runline").textContent =
+    `${run.model || ""} on Vertex AI (${run.location || ""}) · ${run.calls ?? "?"} calls, ${run.failed ?? 0} failed · ${usd(run.cost_usd)} · ${Math.round((run.wall_s || 0) / 60)} min · ${run.date || ""}`;
+  if (R.summary) {
+    document.getElementById("title").textContent = R.summary.title;
+    document.getElementById("lead").textContent = R.summary.lead;
+    document.getElementById("verdicts").innerHTML = R.summary.verdicts.map(v =>
+      `<div class="panel v"><span class="tag ${esc(v.kind)}">${esc(v.tag)}</span><h3>${esc(v.name)}</h3><div class="num">${esc(v.num)}</div><p>${esc(v.text)}</p></div>`).join("");
+  }
+  const plans = R.plans || {};
+  document.getElementById("plans").innerHTML = Object.entries(plans).map(([k, p]) => {
+    const rows = (p.scans || []).map(s => {
+      if (s.error) return `<div class="err">${esc(s.style)}: ${esc(s.error)}</div>`;
+      return `<div class="grid3">${img(web(`plan_${k}_clean.png`), "Clean CAD tile")}${img(web(`scan_${k}_${s.style}.png`), `${s.style}: model output`)}${img(web(`scan_${k}_${s.style}_check.png`), `${s.style}: checked against known walls`)}</div>`;
+    }).join("");
+    const rad = (p.scans.find(s => s.score) || {}).score?.radii_inches || {};
+    const radii = Object.keys(rad);
+    const table = `<div class="scroll"><table><thead><tr><th>Style</th>${radii.map(r => `<th class="n">walls within ${r} px (${rad[r]} in)</th>`).join("")}<th class="n">ink not on original</th><th class="n">cost</th><th class="n">time</th></tr></thead><tbody>${
+      (p.scans || []).filter(s => s.score).map(s => `<tr><td>${esc(s.style)}</td>${radii.map(r => `<td class="n">${pct(s.score.walls_within[r])}</td>`).join("")}<td class="n">${pct(s.score.added_ink)}</td><td class="n">${usd(s.cost_usd)}</td><td class="n">${Math.round(s.latency_s)} s</td></tr>`).join("")}</tbody></table></div>`;
+    return `<div class="plan"><h3>${esc(p.label)}</h3><p class="meta">Scale ${esc(p.scale)}; one pixel is ${esc(p.inch_per_px)} in on the building. Tile ${esc(p.tile_pt.join(", "))} (PDF points).</p>${rows}${table}</div>`;
+  }).join("");
+  document.getElementById("masklist").innerHTML = (R.summary?.mask_note ? `<p class="note">${esc(R.summary.mask_note)}</p><div class="key"><span style="--c:#14965a">known wall it marked</span><span style="--c:#2878dc">known wall it missed</span><span style="--c:#da8a39">marked, not a known wall</span></div>` : "") + Object.entries(plans).map(([k, p]) => {
+    const ms = p.masks || [];
+    if (!ms.length) return "";
+    const figs = ms.map(m => m.error ? `<div class="err">${esc(m.from)}: ${esc(m.error)}</div>` :
+      img(web(`mask_${k}_${m.from}_check.png`), `Mask from the ${m.from} tile, checked`)).join("");
+    const table = `<div class="scroll"><table><thead><tr><th>Mask from</th><th class="n">recall ±4 px</th><th></th><th class="n">precision ±4 px</th><th></th><th class="n">F1 ±2 / ±4 / ±8 px</th><th class="n">cost</th></tr></thead><tbody>${
+      ms.filter(m => m.score).map(m => `<tr><td>${esc(m.from)}</td><td class="n">${pct(m.score.r4.recall)}</td><td>${bar(m.score.r4.recall)}</td><td class="n">${pct(m.score.r4.precision)}</td><td>${bar(m.score.r4.precision, true)}</td><td class="n">${pct(m.score.r2.f1)} / ${pct(m.score.r4.f1)} / ${pct(m.score.r8.f1)}</td><td class="n">${usd(m.cost_usd)}</td></tr>`).join("")}</tbody></table></div>`;
+    return `<div class="plan"><h3>${esc(p.label)}</h3><div class="grid3">${figs}</div>${table}</div>`;
+  }).join("");
+  document.getElementById("libcards").innerHTML = (R.library || []).map(l => l.error
+    ? `<div class="card"><div class="body"><h3>${esc(l.key.toUpperCase())}</h3><div class="err">${esc(l.error)}</div></div></div>`
+    : `<div class="card"><div class="pic"><img data-src="${esc(`web/library_${l.key}.png`)}" alt="${esc(l.what)}"></div><div class="body"><h3>${esc(l.key.toUpperCase())}</h3><div class="meta">${esc(l.what)}</div><span class="illus">Illustration, not evidence</span><div class="meta" style="margin-top:6px">${pct(l.transparent_share)} transparent · ${usd(l.cost_usd)} · ${Math.round(l.latency_s)} s</div></div></div>`).join("");
+  document.getElementById("explainers").innerHTML = (R.explain || []).map(e => {
+    if (e.error) return `<div class="panel"><h3>${esc(e.key)}</h3><div class="err">${esc(e.error)}</div></div>`;
+    if (e.file && e.file.endsWith(".svg"))
+      return `<figure class="dark"><img data-src="${esc(e.file)}" alt="Layered SVG"><figcaption>Layered SVG: ${esc(e.text_elements)} text elements, ${esc(e.groups)} groups, ${esc(e.embedded_rasters)} embedded pictures, ${Math.round((e.svg_bytes || 0) / 1024)} KB · ${usd(e.cost_usd)}</figcaption></figure>`;
+    return img(web(e.file), `${e.key} · ${usd(e.cost_usd)} · ${Math.round(e.latency_s)} s`, "dark");
+  }).join("");
+}
+
+const zoom = document.getElementById("zoom");
+document.addEventListener("click", ev => {
+  const t = ev.target;
+  if (t.tagName === "IMG" && t.closest("figure")) { zoom.querySelector("img").src = t.src; zoom.classList.add("on"); }
+  else if (zoom.contains(t)) zoom.classList.remove("on");
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") zoom.classList.remove("on"); });
+
+// The page may only show data: and blob: images, so each picture is fetched from the artifact's own files.
+const load = () => document.querySelectorAll("img[data-src]").forEach(im => {
+  const src = im.dataset.src;
+  im.removeAttribute("data-src");
+  fetch(src).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => { im.src = URL.createObjectURL(b); })
+    .catch(() => { im.alt = "Could not load " + src; });
+});
+fetch("results.json").then(r => r.json()).then(R => { render(R); load(); }).catch(e => {
+  document.getElementById("lead").textContent = "The results file could not be read: " + e.message;
+});
+}
+</script>
+</body>
+</html>
