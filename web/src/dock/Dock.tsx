@@ -21,10 +21,10 @@ import { SlashHint, SlashMenu, slashKey, useSlashMenu } from "./SlashMenu";
 import "./dock.css";
 
 // the tools that run here in the browser (actions.ts): the screen, the generic controls layer and the domain actions
-const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "focus", "set_view", "simulate", "fill_form", "open_document", "open_source", "undo",
+const SCREEN_TOOLS = new Set(["navigate", "show_floor", "select", "highlight", "trace", "focus", "set_view", "simulate", "fill_form", "open_document", "open_source", "undo",
   "press", "grid", "scroll", "read_screen", "confirm_action", "review", "set_class", "export_output", "example_project", "setup_step", "use_document"]);
 /** What a tool step says while it runs, for a chain's visible progress ("Selecting rows…"). */
-const RUNNING: Record<string, string> = { navigate: "Opening", show_floor: "Showing the floor", select: "Selecting", highlight: "Highlighting", focus: "Flying to it",
+const RUNNING: Record<string, string> = { navigate: "Opening", show_floor: "Showing the floor", select: "Selecting", highlight: "Highlighting", trace: "Drawing the trace", focus: "Flying to it",
   set_view: "Changing the view", simulate: "Starting the simulation", fill_form: "Typing", press: "Pressing", grid: "Working the table", scroll: "Scrolling",
   review: "Selecting the items", set_class: "Finding the item", export_output: "Opening the deliverable", example_project: "Opening the example", setup_step: "Going to the step",
   use_document: "Using the document", open_document: "Opening the document", open_source: "Opening the source", undo: "Undoing", read_screen: "Reading the screen", confirm_action: "Confirming" };
