@@ -1,0 +1,43 @@
+id: heat_exchanger
+templates: [heat_exchanger]
+title: Heating heat exchanger (steam or primary water to hot water)
+about: >
+  The heat exchanger makes the building's hot water from a primary source (district water, steam or a primary
+  loop). While enabled, its control valve holds the leaving hot water at a setpoint reset from the outside air.
+basis: library
+sources:
+  library: {ref: library, title: Our typical heat exchanger sequence}
+  g36_521: {ref: ashrae-g36, section: "5.21", title: "Hot water plants: the supply temperature reset"}
+  template: {ref: template, title: "The heat_exchanger template's slots"}
+options: {}
+
+inputs:
+  - {id: requests, label: Heating requests, from: system, what: "Hot water requests from the coils the loop serves"}
+  - {id: oat, label: Outside air temperature, from: system, what: "The building's outdoor sensor"}
+  - {id: pump_proven, label: Secondary pump proven, from: system, what: "The status of the hot water pump on its loop"}
+  - {id: hwst, label: Leaving hot water temperature, roles: [hw_leaving_temp]}
+  - {id: hwrt, label: Entering hot water temperature, roles: [hw_entering_temp], optional: true,
+     what: "Monitoring only when present"}
+  - {id: flow, label: Hot water flow, roles: [hw_flow], optional: true, what: "Monitoring only when present"}
+  - {id: status, label: Status, roles: [status], optional: true}
+
+params:
+  - {id: lockout, label: Warm weather lockout, value: 65, unit: °F, source: library}
+  - {id: reset_hw, label: Supply setpoint range, value: "180 to 140", unit: °F, roles: [hw_leaving_sp], source: library}
+  - {id: reset_oat, label: Outside air range for the reset, value: "20 to 60", unit: °F, source: library}
+  - {id: high_limit, label: High temperature alarm, value: "setpoint + 10", unit: °F, source: library}
+
+blocks:
+  - {id: enable, type: enable, label: Enable, in: [requests, oat, lockout, pump_proven], source: library,
+     does: "Enabled while heating is requested, it is not locked out by warm weather, and its pump proves flow."}
+  - {id: hw_reset, type: reset, label: Supply temperature reset, in: [oat, reset_hw, reset_oat], source: g36_521,
+     does: "180 °F at 20 °F outdoors down to 140 °F at 60 °F outdoors, in a straight line (adj)."}
+  - {id: valve_loop, type: pid, label: Supply temperature loop, in: [hwst, hw_reset, enable], source: library,
+     does: "Opens the primary control valve to hold the leaving hot water at the setpoint; closed when disabled."}
+  - {id: temp_alarm, type: alarm, label: Supply temperature, in: [hwst, hw_reset, high_limit], source: library,
+     does: "Leaving water 10 °F above its setpoint (a stuck valve) or 10 °F below it for 15 minutes."}
+
+outputs:
+  - {id: valve, label: Control valve, roles: [control_valve], in: [valve_loop]}
+  - {id: enable_out, label: Enable, roles: [enable], in: [enable], optional: true,
+     what: "Without it the valve's loop alone stops the heat"}

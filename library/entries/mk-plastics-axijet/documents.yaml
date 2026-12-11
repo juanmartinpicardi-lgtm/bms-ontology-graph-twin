@@ -3,13 +3,33 @@ documents:
   type: iom_manual
   title: Axijet high plume exhaust installation, operation and maintenance (Bulletin 77-03, November 2007)
   url: https://www.mkplastics.com/documents/technical/Axijet_IOM_77-03-NOVEMBER_2007.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 14
+  local_path: data/library/oem/mk-plastics-axijet/Axijet_IOM_77-03-NOVEMBER_2007.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/mk-plastics-axijet/Axijet_IOM_77-03-NOVEMBER_2007.pdf
+  sha256: 0e638e8d324c713a8454f7c20cda304333215e43e2fc60ed488675bae765a55f
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: service
+    pages:
+    - 13
+    more: 0
+    why:
+    - Troubleshooting
+    method: rule
 - id: a2
   type: data_sheet
   title: Axijet laboratory exhaust catalog (77-01, March 2007)
   url: https://www.mkplastics.com/documents/literature/Axijet-4-Page-Catalog-77-01-March-2007.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 4
+  local_path: data/library/oem/mk-plastics-axijet/Axijet-4-Page-Catalog-77-01-March-2007.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/mk-plastics-axijet/Axijet-4-Page-Catalog-77-01-March-2007.pdf
+  sha256: e5165c0187a77fee7ba0af98b0e54ee8f6f118a51b306205a65caa0b680f1e8c
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

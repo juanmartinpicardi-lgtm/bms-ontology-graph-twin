@@ -1,0 +1,21 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: loren-cook-70r15dh
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 19
+  cost_usd: 0.0091
+  pages:
+  - document: a1
+    page: 3
+    picked_by: rule
+    score: 4
+notes: The only page given is a wiring-diagram page. Its codes (L1, T-1, J-10, T 12) are motor and line lead labels, not fault
+  codes, and it has no troubleshooting table. The page says to reverse rotation by swapping the T-1/T-4 or T-5/J-10 leads,
+  or any two line leads on 3-phase, and to check the damper motor nameplate voltage before connecting it.
+fixes: []

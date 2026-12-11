@@ -3,13 +3,51 @@ documents:
   type: iom_manual
   title: Gemini installation, operation and maintenance
   url: https://www.lorencook.com/PDFs/IOMs/Gemini_IOM.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 8
+  local_path: data/library/oem/loren-cook-gc-148/Gemini_IOM.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/loren-cook-gc-148/Gemini_IOM.pdf
+  sha256: ae122dfa84122894216b0e71f6a81b3db7a4b71dd165c7b0a0a0412fba4a7937
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 6
+    - 7
+    more: 0
+    why:
+    - Wiring
+    - 3 Field Wiring Compartment
+    method: rule
+  - slot: service
+    pages:
+    - 6
+    more: 0
+    why:
+    - Troubleshooting
+    method: rule
 - id: a2
   type: data_sheet
   title: Gemini product guide
   url: https://www.lorencook.com/PDFs/Catalogs/Gemini%20Product%20Guide.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 24
+  local_path: data/library/oem/loren-cook-gc-148/Gemini_Product_Guide.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/loren-cook-gc-148/Gemini_Product_Guide.pdf
+  sha256: 67dcf008f4ad700f7b01175a623fd857d0f7540853297602f1fcb0a6ddb7fb1e
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 4
+    - 5
+    more: 0
+    why:
+    - Field Wiring Box
+    method: rule

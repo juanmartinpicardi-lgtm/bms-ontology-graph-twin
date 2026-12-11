@@ -1,0 +1,114 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: taco-0034e
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 24
+  cost_usd: 0.0305
+  pages:
+  - document: a1
+    page: 12
+    picked_by: rule
+    score: 9
+  - document: a2
+    page: 3
+    picked_by: rule
+    score: 4
+notes: Faults are shown only on the circulator's multi-color LED; the pages describe no alarm output to the BMS. A blocked
+  rotor (red LED) triggers an automatic restart process of up to 100 attempts before the pump goes to standby and needs the
+  manual unlocking procedure.
+fixes:
+- code: ''
+  name: The circulator is noisy
+  kind: symptom
+  category: mechanical
+  meaning: The circulator makes noise while the LED stays on.
+  causes:
+  - Insufficient suction pressure - cavitation
+  - Foreign bodies in the impeller
+  actions:
+  - Increase the system suction pressure within the permissible range
+  - Disassemble the motor and clean the impeller
+  resets: not_stated
+  document: a1
+  page: 12
+  confidence: 0.8
+  on_page: true
+- code: Flashing white LED
+  name: Loud noises of water circulation
+  kind: alarm
+  category: water_flow
+  meaning: Loud water circulation noise with a flashing white LED points to air in the system.
+  causes:
+  - Air in the system
+  - Circulator may be air-bound
+  actions:
+  - Vent the system
+  - Repeat fill and purge steps
+  resets: not_stated
+  document: a1
+  page: 12
+  confidence: 0.75
+  on_page: true
+- code: LED off
+  name: Circulator is not running although the electrical power supply is switched on
+  kind: alarm
+  category: electrical
+  meaning: The circulator does not run and the LED is off even though power is switched on.
+  causes:
+  - Lack of power supply
+  - Circuit breaker might be tripped
+  - The circulator is defective
+  actions:
+  - Verify voltage value of the electric plant
+  - Verify the connection of the motor
+  - Check circuit breaker at panel and reset if necessary
+  - Replace the circulator
+  resets: not_stated
+  document: a1
+  page: 12
+  confidence: 0.75
+  on_page: true
+- code: LED red
+  name: Circulator is not running - rotor blocked or overheating
+  kind: alarm
+  category: motor_drive
+  meaning: A red LED indicates the circulator is locked or sticking and not running.
+  causes:
+  - Overheating
+  - The rotor is blocked
+  - Insufficient supply voltage
+  actions:
+  - Let the circulator cool down for some minutes, then try to restart it
+  - Verify that the water and ambient temperature are within the indicated ranges
+  - Disassemble the motor and clean the impeller (see unlocking procedure)
+  - Verify that the power supply matches the data on the name plate
+  - Disconnect and connect power to start the automatic release process (100 restart attempts, about 15 minutes)
+  - 'If still locked: disconnect power, close isolating valves or drain, remove motor and rotor/impeller, remove impurities
+    and deposits, reinsert, reconnect power and check rotation'
+  - If the circulator still doesn't run, replace it
+  resets: automatic
+  document: a1
+  page: 12
+  confidence: 0.65
+  on_page: true
+- code: ''
+  name: Building does not get warm
+  kind: symptom
+  category: water_flow
+  meaning: The building does not heat while the LED is on, likely because the system is air-bound.
+  causes:
+  - System may be air-bound
+  actions:
+  - Vent system
+  - Repeat fill and purge steps
+  resets: not_stated
+  document: a1
+  page: 12
+  confidence: 0.8
+  on_page: true

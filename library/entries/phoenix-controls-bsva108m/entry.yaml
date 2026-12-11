@@ -4,7 +4,7 @@ manufacturer: Phoenix Controls
 family: lab_valve
 model_family: Phoenix Controls BSVA108M
 brick_class: Terminal_Unit
-template: null
+template: lab_valve
 model_codes:
 - BSVA108M
 capacity: {}
@@ -29,4 +29,4 @@ seen_in:
   unit: SAV-6
   file: ITD_schedules_M5.0-M5.3.pdf
   page: 1
-notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'
+notes: From the equipment schedule.

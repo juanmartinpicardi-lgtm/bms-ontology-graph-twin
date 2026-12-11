@@ -7,7 +7,13 @@ controllers:
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/user-manuals/hbt-bms-advancedcontroller-31-00553-01-mountinginstructions.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 7
+    sha256: 262867b23358701681e50f18a6cd0be4d633b6d3a62aa5176e1b30f6e3cc453a
+    local_path: data/library/oem/honeywell-n-adv-134/hbt-bms-advancedcontroller-31-00553-01-mountinginstructions.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-n-adv-134/hbt-bms-advancedcontroller-31-00553-01-mountinginstructions.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   honeywell-io-16uio:
   - id: a1
     type: iom_manual
@@ -15,14 +21,39 @@ controllers:
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 63
+    sha256: 6929f139018bf3ceb6c889f63f31647b48c82c3471021cb6f880f6dbcf585900
+    local_path: data/library/oem/honeywell-io-16uio/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-16uio/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections:
+    - slot: wiring
+      pages:
+      - 9
+      - 10
+      - 23
+      - 40
+      more: 0
+      why:
+      - Table 5. I/O Module and Wiring Adapter Terminals
+      - Terminals
+      - WIRING AND SET-UP
+      method: rule
   - id: a2
     type: iom_manual
     title: I/O modules and wiring adapter mounting instructions (31-00555-04)
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 12
+    sha256: f7f3f750d936e6afab373f41c4aa34be1d3023b9253a4049e6eb7f61416ead10
+    local_path: data/library/oem/honeywell-io-16uio/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-16uio/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   honeywell-io-16ui:
   - id: a1
     type: iom_manual
@@ -30,14 +61,39 @@ controllers:
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 63
+    sha256: 6929f139018bf3ceb6c889f63f31647b48c82c3471021cb6f880f6dbcf585900
+    local_path: data/library/oem/honeywell-io-16ui/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-16ui/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections:
+    - slot: wiring
+      pages:
+      - 9
+      - 10
+      - 23
+      - 40
+      more: 0
+      why:
+      - Table 5. I/O Module and Wiring Adapter Terminals
+      - Terminals
+      - WIRING AND SET-UP
+      method: rule
   - id: a2
     type: iom_manual
     title: I/O modules and wiring adapter mounting instructions (31-00555-04)
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 12
+    sha256: f7f3f750d936e6afab373f41c4aa34be1d3023b9253a4049e6eb7f61416ead10
+    local_path: data/library/oem/honeywell-io-16ui/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-16ui/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   honeywell-io-16di:
   - id: a1
     type: iom_manual
@@ -45,14 +101,39 @@ controllers:
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 63
+    sha256: 6929f139018bf3ceb6c889f63f31647b48c82c3471021cb6f880f6dbcf585900
+    local_path: data/library/oem/honeywell-io-16di/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-16di/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections:
+    - slot: wiring
+      pages:
+      - 9
+      - 10
+      - 23
+      - 40
+      more: 0
+      why:
+      - Table 5. I/O Module and Wiring Adapter Terminals
+      - Terminals
+      - WIRING AND SET-UP
+      method: rule
   - id: a2
     type: iom_manual
     title: I/O modules and wiring adapter mounting instructions (31-00555-04)
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 12
+    sha256: f7f3f750d936e6afab373f41c4aa34be1d3023b9253a4049e6eb7f61416ead10
+    local_path: data/library/oem/honeywell-io-16di/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-16di/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   honeywell-io-8dor:
   - id: a1
     type: iom_manual
@@ -60,14 +141,39 @@ controllers:
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 63
+    sha256: 6929f139018bf3ceb6c889f63f31647b48c82c3471021cb6f880f6dbcf585900
+    local_path: data/library/oem/honeywell-io-8dor/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-8dor/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections:
+    - slot: wiring
+      pages:
+      - 9
+      - 10
+      - 23
+      - 40
+      more: 0
+      why:
+      - Table 5. I/O Module and Wiring Adapter Terminals
+      - Terminals
+      - WIRING AND SET-UP
+      method: rule
   - id: a2
     type: iom_manual
     title: I/O modules and wiring adapter mounting instructions (31-00555-04)
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 12
+    sha256: f7f3f750d936e6afab373f41c4aa34be1d3023b9253a4049e6eb7f61416ead10
+    local_path: data/library/oem/honeywell-io-8dor/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-8dor/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   honeywell-io-8uio:
   - id: a1
     type: iom_manual
@@ -75,14 +181,39 @@ controllers:
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 63
+    sha256: 6929f139018bf3ceb6c889f63f31647b48c82c3471021cb6f880f6dbcf585900
+    local_path: data/library/oem/honeywell-io-8uio/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-8uio/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections:
+    - slot: wiring
+      pages:
+      - 9
+      - 10
+      - 23
+      - 40
+      more: 0
+      why:
+      - Table 5. I/O Module and Wiring Adapter Terminals
+      - Terminals
+      - WIRING AND SET-UP
+      method: rule
   - id: a2
     type: iom_manual
     title: I/O modules and wiring adapter mounting instructions (31-00555-04)
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 12
+    sha256: f7f3f750d936e6afab373f41c4aa34be1d3023b9253a4049e6eb7f61416ead10
+    local_path: data/library/oem/honeywell-io-8uio/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-8uio/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   honeywell-io-4uio:
   - id: a1
     type: iom_manual
@@ -90,14 +221,39 @@ controllers:
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 63
+    sha256: 6929f139018bf3ceb6c889f63f31647b48c82c3471021cb6f880f6dbcf585900
+    local_path: data/library/oem/honeywell-io-4uio/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-4uio/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections:
+    - slot: wiring
+      pages:
+      - 9
+      - 10
+      - 23
+      - 40
+      more: 0
+      why:
+      - Table 5. I/O Module and Wiring Adapter Terminals
+      - Terminals
+      - WIRING AND SET-UP
+      method: rule
   - id: a2
     type: iom_manual
     title: I/O modules and wiring adapter mounting instructions (31-00555-04)
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 12
+    sha256: f7f3f750d936e6afab373f41c4aa34be1d3023b9253a4049e6eb7f61416ead10
+    local_path: data/library/oem/honeywell-io-4uio/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-4uio/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   honeywell-io-8ao:
   - id: a1
     type: iom_manual
@@ -105,14 +261,39 @@ controllers:
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 63
+    sha256: 6929f139018bf3ceb6c889f63f31647b48c82c3471021cb6f880f6dbcf585900
+    local_path: data/library/oem/honeywell-io-8ao/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-8ao/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections:
+    - slot: wiring
+      pages:
+      - 9
+      - 10
+      - 23
+      - 40
+      more: 0
+      why:
+      - Table 5. I/O Module and Wiring Adapter Terminals
+      - Terminals
+      - WIRING AND SET-UP
+      method: rule
   - id: a2
     type: iom_manual
     title: I/O modules and wiring adapter mounting instructions (31-00555-04)
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 12
+    sha256: f7f3f750d936e6afab373f41c4aa34be1d3023b9253a4049e6eb7f61416ead10
+    local_path: data/library/oem/honeywell-io-8ao/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-8ao/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   honeywell-io-8di:
   - id: a1
     type: iom_manual
@@ -120,14 +301,39 @@ controllers:
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 63
+    sha256: 6929f139018bf3ceb6c889f63f31647b48c82c3471021cb6f880f6dbcf585900
+    local_path: data/library/oem/honeywell-io-8di/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-8di/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections:
+    - slot: wiring
+      pages:
+      - 9
+      - 10
+      - 23
+      - 40
+      more: 0
+      why:
+      - Table 5. I/O Module and Wiring Adapter Terminals
+      - Terminals
+      - WIRING AND SET-UP
+      method: rule
   - id: a2
     type: iom_manual
     title: I/O modules and wiring adapter mounting instructions (31-00555-04)
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 12
+    sha256: f7f3f750d936e6afab373f41c4aa34be1d3023b9253a4049e6eb7f61416ead10
+    local_path: data/library/oem/honeywell-io-8di/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-8di/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   honeywell-io-4dor:
   - id: a1
     type: iom_manual
@@ -135,14 +341,39 @@ controllers:
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Installation-Instructions-31-00589-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 63
+    sha256: 6929f139018bf3ceb6c889f63f31647b48c82c3471021cb6f880f6dbcf585900
+    local_path: data/library/oem/honeywell-io-4dor/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-4dor/IO-Modules-Installation-Instructions-31-00589-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections:
+    - slot: wiring
+      pages:
+      - 9
+      - 10
+      - 23
+      - 40
+      more: 0
+      why:
+      - Table 5. I/O Module and Wiring Adapter Terminals
+      - Terminals
+      - WIRING AND SET-UP
+      method: rule
   - id: a2
     type: iom_manual
     title: I/O modules and wiring adapter mounting instructions (31-00555-04)
     url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/IO-Modules-Mounting-Instructions-31-00555-04.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 12
+    sha256: f7f3f750d936e6afab373f41c4aa34be1d3023b9253a4049e6eb7f61416ead10
+    local_path: data/library/oem/honeywell-io-4dor/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/honeywell-io-4dor/IO-Modules-Mounting-Instructions-31-00555-04.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   jci-vma1930:
   - id: a1
     type: wiring_diagram
@@ -151,6 +382,14 @@ controllers:
     method: llm
     added_by: web search (2026-12-03)
     note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: bacnet_pics
+    title: IP Advanced Application Field Equipment Controllers and VAV Modular Assembly, Protocol Implementation Conformance
+      Statement (Metasys 13.0)
+    url: https://docs.johnsoncontrols.com/bas/r/Metasys/en-US/BACnet/IP-Advanced-Application-Field-Equipment-Controllers-and-VAV-Modular-Assembly-Protocol-Implementation-Conformance-Statement/13.0
+    method: llm
+    added_by: web search (2026-12-11) (2026-12-11)
+    note: A web page on Johnson Controls' documentation site (no PDF offered); covers the FAC and VMA families.
   tridium-io-r-16:
   - id: a1
     type: other
@@ -158,7 +397,13 @@ controllers:
     url: https://www.tridium.com/content/dam/tridium/en/documents/document-lists/jace/2023-0024-JACE-IOR-FAQs.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 3
+    sha256: 076fe01b37f2eb0c3216f33025e71c5952ba4153f06efe37179a9bd399288051
+    local_path: data/library/oem/tridium-io-r-16/2023-0024-JACE-IOR-FAQs.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/tridium-io-r-16/2023-0024-JACE-IOR-FAQs.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   tridium-io-r-34:
   - id: a1
     type: other
@@ -166,7 +411,13 @@ controllers:
     url: https://www.tridium.com/content/dam/tridium/en/documents/document-lists/jace/2023-0024-JACE-IOR-FAQs.pdf
     method: llm
     added_by: web search (2026-12-03)
-    note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 3
+    sha256: 076fe01b37f2eb0c3216f33025e71c5952ba4153f06efe37179a9bd399288051
+    local_path: data/library/oem/tridium-io-r-34/2023-0024-JACE-IOR-FAQs.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/tridium-io-r-34/2023-0024-JACE-IOR-FAQs.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
   jci-fac2611:
   - id: a1
     type: iom_manual
@@ -174,7 +425,41 @@ controllers:
     url: https://docs.johnsoncontrols.com/bas/api/khub/documents/WC3M6pmhLvn8uA1Orbsrzw/content
     method: llm
     added_by: web search (2026-12-03)
-    note: Written for the -0U variant of this controller; check the terminals match.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Written for the -0U
+      variant of this controller; check the terminals match.
+    fetched: '2026-12-11'
+    pages: 25
+    sha256: 58f16936b68c81f1d88461ce3564b13804ef6f7bb1ec084c59360f73d985295d
+    local_path: data/library/oem/jci-fac2611/content_6b9e77d5.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/jci-fac2611/content_6b9e77d5.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections:
+    - slot: wiring
+      pages:
+      - 5
+      - 6
+      - 12
+      more: 0
+      why:
+      - Wiring
+      - Figure5:SABusTerminalBlockWiring Sensor Port
+      - Terminals
+      method: rule
+    - slot: service
+      pages:
+      - 23
+      more: 0
+      why:
+      - Troubleshooting Field Controllers
+      method: rule
+  - id: a2
+    type: bacnet_pics
+    title: IP Advanced Application Field Equipment Controllers and VAV Modular Assembly, Protocol Implementation Conformance
+      Statement (Metasys 13.0)
+    url: https://docs.johnsoncontrols.com/bas/r/Metasys/en-US/BACnet/IP-Advanced-Application-Field-Equipment-Controllers-and-VAV-Modular-Assembly-Protocol-Implementation-Conformance-Statement/13.0
+    method: llm
+    added_by: web search (2026-12-11) (2026-12-11)
+    note: A web page on Johnson Controls' documentation site (no PDF offered); covers the FAC and VMA families.
   jci-fac3611:
   - id: a1
     type: iom_manual
@@ -183,6 +468,14 @@ controllers:
     method: llm
     added_by: web search (2026-12-03)
     note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  - id: a2
+    type: bacnet_pics
+    title: IP Advanced Application Field Equipment Controllers and VAV Modular Assembly, Protocol Implementation Conformance
+      Statement (Metasys 13.0)
+    url: https://docs.johnsoncontrols.com/bas/r/Metasys/en-US/BACnet/IP-Advanced-Application-Field-Equipment-Controllers-and-VAV-Modular-Assembly-Protocol-Implementation-Conformance-Statement/13.0
+    method: llm
+    added_by: web search (2026-12-11) (2026-12-11)
+    note: A web page on Johnson Controls' documentation site (no PDF offered); covers the FAC and VMA families.
   jci-iom4711:
   - id: a1
     type: iom_manual
@@ -190,4 +483,51 @@ controllers:
     url: https://docs.johnsoncontrols.com/bas/api/khub/documents/eMp3Sl_dFgkB93Nd88k0dw/content
     method: llm
     added_by: web search (2026-12-03)
-    note: Written for the -0U variant of this module; check the terminals match.
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Written for the -0U
+      variant of this module; check the terminals match.
+    fetched: '2026-12-11'
+    pages: 22
+    sha256: dc0d1fbe3de9521d977809e308c421022733bcaef3fbac399909cb337dd56b9e
+    local_path: data/library/oem/jci-iom4711/content_c8a412ec.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/jci-iom4711/content_c8a412ec.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    version: Rev. A
+    sections:
+    - slot: wiring
+      pages:
+      - 5
+      more: 0
+      why:
+      - Wiring
+      method: rule
+    - slot: service
+      pages:
+      - 20
+      more: 0
+      why:
+      - Troubleshooting the Controllers
+      method: rule
+  tridium-jace-9000:
+  - id: a1
+    type: data_sheet
+    title: JACE 9000 data sheet (2026-0024)
+    url: https://www.tridium.com/content/dam/tridium/en/documents/document-lists/jace/tri-jace9000-datasheet-2026-0024.pdf
+    method: llm
+    added_by: web search (2026-12-11) (2026-12-11)
+    note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+    fetched: '2026-12-11'
+    pages: 5
+    sha256: 3e64d6c1a8f8be8d6c9078e24a7fa9c7e314b8de5d67e14b9b1be2b8cad4ebf8
+    local_path: data/library/oem/tridium-jace-9000/tri-jace9000-datasheet-2026-0024.pdf
+    gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/tridium-jace-9000/tri-jace9000-datasheet-2026-0024.pdf
+    licence: Manufacturer's public document; stored for reading only (plan §2.4)
+    sections: []
+  jci-fac4911:
+  - id: a1
+    type: bacnet_pics
+    title: IP Advanced Application Field Equipment Controllers and VAV Modular Assembly, Protocol Implementation Conformance
+      Statement (Metasys 13.0)
+    url: https://docs.johnsoncontrols.com/bas/r/Metasys/en-US/BACnet/IP-Advanced-Application-Field-Equipment-Controllers-and-VAV-Modular-Assembly-Protocol-Implementation-Conformance-Statement/13.0
+    method: llm
+    added_by: web search (2026-12-11) (2026-12-11)
+    note: A web page on Johnson Controls' documentation site (no PDF offered); covers the FAC and VMA families.

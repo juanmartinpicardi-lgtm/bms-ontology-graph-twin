@@ -1,0 +1,110 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: krueger-lmhs
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 18
+  cost_usd: 0.029
+  pages:
+  - document: a1
+    page: 15
+    picked_by: rule
+    score: 5
+  - document: a1
+    page: 12
+    picked_by: rule
+    score: 4
+notes: For analog controls, minimum and maximum airflow limits are set at the CTE-5202 thermostat (AO1 cooling, AO2 heating),
+  and the CSP-4702 controller needs 24 VAC (20.4 to 28.8 VAC). Pneumatic controllers need 15 to 25 psi main air at the controller.
+fixes:
+- code: ''
+  name: Controller does not reset to maximum or minimum set point during balance procedure
+  kind: symptom
+  category: controls
+  meaning: The pneumatic controller does not go to its maximum or minimum set point while the unit is being balanced.
+  causes:
+  - Balancer using the thermostat for control signal
+  actions:
+  - Provide an artificial signal in place of the thermostat
+  resets: not_stated
+  document: a1
+  page: 12
+  confidence: 0.8
+  on_page: true
+- code: ''
+  name: Controller does not reset to maximum or minimum set point during operation
+  kind: symptom
+  category: controls
+  meaning: The pneumatic controller does not go to its maximum or minimum set point in normal operation.
+  causes:
+  - Thermostat not demanding maximum or minimum air volume
+  - Main air pressure at controller less than 15 psi
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 12
+  confidence: 0.8
+  on_page: true
+- code: ''
+  name: Pneumatic actuator does not stroke fully
+  kind: symptom
+  category: pressure
+  meaning: The pneumatic actuator does not travel through its full stroke.
+  causes:
+  - Leak in pneumatic line between controller and actuator
+  - Main air pressure at controller less than 15 psi
+  - Leak in the diaphragm
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 12
+  confidence: 0.8
+  on_page: true
+- code: ''
+  name: Air valve stays in wide open position
+  kind: symptom
+  category: airflow
+  meaning: The air valve remains fully open.
+  causes:
+  - Inlet airflow sensor blocked by an obstruction
+  - Insufficient supply air in the inlet duct
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 12
+  confidence: 0.8
+  on_page: true
+- code: ''
+  name: Wrong Rotation Direction or Stroke Range
+  kind: symptom
+  category: controls
+  meaning: The analog controller-actuator rotates the wrong way or over the wrong stroke range.
+  causes: []
+  actions:
+  - Check the position of the direction jumper
+  - Check the Min and Max flow limits on the thermostat (AO1 / AO2)
+  - Check the adjustable mechanical stop position
+  resets: not_stated
+  document: a1
+  page: 15
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: No Pressure Output Signal from Inlet Sensor
+  kind: symptom
+  category: sensor
+  meaning: The inlet airflow sensor gives no pressure output signal.
+  causes: []
+  actions:
+  - Check the tubing is free of kinks and restrictions
+  - Check air flow and sensor orientation and that it is free of large debris
+  resets: not_stated
+  document: a1
+  page: 15
+  confidence: 0.85
+  on_page: true

@@ -4,7 +4,7 @@ manufacturer: Taco
 family: hydronic_specialty
 model_family: Taco CA300-125
 brick_class: Equipment
-template: null
+template: hydronic_specialty
 model_codes:
 - CA300-125
 capacity: {}
@@ -21,4 +21,4 @@ seen_in:
   unit: ET-1
   file: MSU_schedules_M101-M102_M401.pdf
   page: 2
-notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'
+notes: From the equipment schedule.

@@ -1,11 +1,11 @@
 {
- "date": "2026-12-04",
+ "date": "2026-12-11",
  "floor_pct": 85.0,
  "auto_target_pct": 98.0,
  "summary": {
-  "jobs": 24,
-  "meet_floor": 24,
-  "auto_meets_target": 24,
+  "jobs": 26,
+  "meet_floor": 26,
+  "auto_meets_target": 26,
   "below": []
  },
  "blockers": [],
@@ -1326,6 +1326,141 @@
      "opus": 83.3,
      "argon": 91.5,
      "hydrogen": 89.0
+    }
+   }
+  },
+  {
+   "job": "library_fixes",
+   "title": "Equipment library: alarms and fault finding",
+   "metric": "fault codes of the manual's tables read on their page (a code not on the page counts wrong)",
+   "sets": [
+    "oem"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": 50.8,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "a person confirms the fixes of each entry once"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "rules alone": {
+     "machine_pct": 50.8,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "A small hand key: a few fault-finding pages of manuals the library read, keyed by reading the page. The rules pick the pages for the model, so the key's pages are ones the rules found; the prompt was written while looking at manuals of the same makes.",
+   "cases": 4,
+   "items": 65,
+   "key": "tests/fixtures/model_jobs/library_fixes.json",
+   "cost_per_case_usd": 0.02976,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "opus",
+    "keep": "opus",
+    "says": "Keep opus: opus scores 100.0, argon 100.0.",
+    "rows": {
+     "opus": 100.0,
+     "argon": 100.0,
+     "hydrogen": 100.0
+    }
+   }
+  },
+  {
+   "job": "library_picture_check",
+   "title": "Library pictures: no logo or text, right equipment",
+   "metric": "pictures judged right: kept when clean and asked as themselves, refused with a stamped brand, refused when asked as another kind",
+   "sets": [
+    "library"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "pictures are illustrations, never evidence: nothing in the graph rests on one, and a person can replace any picture"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 97.2,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "The library's own pictures; the brand is stamped by code and the wrong kinds are far apart (a pump asked as a cooling tower), so it is easier than a subtle case. The clean pictures were passed by Argon when drawn, not yet by a person.",
+   "cases": 72,
+   "items": 72,
+   "key": "tests/fixtures/model_jobs/library_picture_check.json",
+   "cost_per_case_usd": 0.00506,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 97.2,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "argon",
+    "keep": "argon",
+    "says": "Keep argon: opus scores 97.2, argon 100.0.",
+    "rows": {
+     "opus": 97.2,
+     "argon": 100.0,
+     "hydrogen": 100.0
     }
    }
   },

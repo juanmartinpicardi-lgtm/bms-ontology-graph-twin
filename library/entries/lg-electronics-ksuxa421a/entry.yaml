@@ -21,4 +21,6 @@ seen_in:
   unit: MS03
   file: 2_equipment_schedules.pdf
   page: 1
-notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'
+notes: 'From the equipment schedule. LG''s R-32 outdoor installation manual is over the reader''s 60 MB limit: it stays a
+  link a person opens. The schedule writes KSUXA421A; LG''s R-32 outdoor installation manual lists KUSXA421A. Not guessed
+  as the same model: a person confirms against the nameplate or the submittal.'

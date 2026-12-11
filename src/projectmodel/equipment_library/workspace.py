@@ -73,11 +73,15 @@ def _doc(d: dict) -> dict:
 
 
 def slots(documents: list[dict], kind: str) -> list[dict]:
-    """The item's documents in every slot, empty slots included (the "other" slot only when it holds something)."""
+    """The item's documents in every slot, empty slots included (the "other" slot only when it holds something). A
+    read document also sits in each slot one of its sections fills (an IOM manual's wiring diagram pages), marked
+    with those pages (`section`)."""
     docs = [_doc(d) for d in documents]
     out = []
     for s in DOC_SLOTS:
         mine = [d for d in docs if d["slot"] == s["key"]]
+        mine += [{**d, "section": sec} for d in docs if d["slot"] != s["key"] and d["read"]
+                 for sec in d.get("sections") or [] if sec.get("slot") == s["key"]]
         needed = kind in s["for_"]
         if not mine and not needed:
             continue
@@ -87,7 +91,10 @@ def slots(documents: list[dict], kind: str) -> list[dict]:
 
 
 def _slot_keys(documents: list[dict]) -> list[str]:
-    return sorted({SLOT_OF.get(d.get("type") or "other", "other") for d in documents})
+    """The slots an item's documents fill: by each document's type, and by the sections of a read one."""
+    keys = {SLOT_OF.get(d.get("type") or "other", "other") for d in documents}
+    keys |= {sec["slot"] for d in documents if _doc(d)["read"] for sec in d.get("sections") or []}
+    return sorted(keys)
 
 
 def _attached(root: Path) -> dict[str, list[dict]]:
@@ -107,7 +114,8 @@ def controller_documents(p: ControllerProfile, root: Path = LIBRARY_DIR) -> list
         d = p.documents.get(did) or {}
         out.append({"id": did, "type": d.get("type") or title_type(d.get("title", "")), "title": d.get("title", did),
                     "url": d.get("url", ""), "fetched": d.get("fetched") or "", "note": d.get("note", ""),
-                    "cited_pages": sorted(cited)})
+                    "cited_pages": sorted(cited),
+                    **{k: d[k] for k in ("sha256", "pages", "local_path", "gcs_path", "sections") if d.get(k)}})
     return out + [dict(d) for d in _attached(root).get(p.id, [])]
 
 
@@ -311,7 +319,9 @@ def graphic_payload(e: Entry, km, anchors: dict | None = None) -> dict:
         p.update(role=None, part=part if how == "pin rule" else None, at=at if how == "pin rule" else None)
         if how == "pin rule":
             p["pinned_by"] = how
-    var = variant(t, slots_, e.model_family, set(), km, "", e.brick_class, {},
+    # the schedule tags the entry is seen under say what kind of unit it is (ITD's SN snorkels, SAV supply valves)
+    var = variant(t, slots_, e.model_family, set(), km, "", e.brick_class,
+                  {"units": [s.get("unit") for s in e.seen_in if s.get("unit")]},
                   tuple(p["label"] for p in points.values()))
     # the entry's own variant.yaml wins: what the manufacturer's documents say the model is (an air-cooled chiller
     # has condenser points too, which the rule above reads as water-cooled)

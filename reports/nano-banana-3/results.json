@@ -1,0 +1,497 @@
+{
+ "plans": {
+  "msu_l1": {
+   "label": "MSU Molecular Bioscience, level 1 (M201)",
+   "scale": "1/4\" = 1'-0\"",
+   "inch_per_px": 0.391,
+   "tile_pt": [
+    1112.6,
+    975.0,
+    900.0,
+    600.0
+   ],
+   "scans": [
+    {
+     "style": "photocopy",
+     "cost_usd": 0.062088,
+     "latency_s": 20.07,
+     "native_size": [
+      2496,
+      1664
+     ],
+     "score": {
+      "shift_px": [
+       0,
+       0
+      ],
+      "walls_within": {
+       "1": 1.0,
+       "2": 1.0,
+       "3": 1.0,
+       "5": 1.0,
+       "8": 1.0
+      },
+      "lines_within": {
+       "1": 1.0,
+       "2": 1.0,
+       "3": 1.0,
+       "5": 1.0,
+       "8": 1.0
+      },
+      "added_ink": 0.085,
+      "radii_inches": {
+       "1": 0.4,
+       "2": 0.8,
+       "3": 1.2,
+       "5": 2.0,
+       "8": 3.1
+      }
+     },
+     "warp": {
+      "rotate_deg": 1.2,
+      "about": "centre"
+     }
+    },
+    {
+     "style": "blueprint",
+     "cost_usd": 0.063197,
+     "latency_s": 22.43,
+     "native_size": [
+      2496,
+      1664
+     ],
+     "score": {
+      "shift_px": [
+       0,
+       0
+      ],
+      "walls_within": {
+       "1": 1.0,
+       "2": 1.0,
+       "3": 1.0,
+       "5": 1.0,
+       "8": 1.0
+      },
+      "lines_within": {
+       "1": 1.0,
+       "2": 1.0,
+       "3": 1.0,
+       "5": 1.0,
+       "8": 1.0
+      },
+      "added_ink": 0.14,
+      "radii_inches": {
+       "1": 0.4,
+       "2": 0.8,
+       "3": 1.2,
+       "5": 2.0,
+       "8": 3.1
+      }
+     },
+     "warp": {
+      "rotate_deg": -0.8,
+      "about": "centre"
+     }
+    }
+   ],
+   "masks": [
+    {
+     "from": "clean",
+     "cost_usd": 0.081672,
+     "latency_s": 42.85,
+     "score": {
+      "shift_px": [
+       0,
+       1
+      ],
+      "white_share": 0.048,
+      "r2": {
+       "recall": 0.811,
+       "precision": 0.409,
+       "f1": 0.544
+      },
+      "r4": {
+       "recall": 0.829,
+       "precision": 0.625,
+       "f1": 0.713
+      },
+      "r8": {
+       "recall": 0.836,
+       "precision": 0.865,
+       "f1": 0.85
+      }
+     }
+    },
+    {
+     "from": "photocopy",
+     "cost_usd": 0.079655,
+     "latency_s": 45.96,
+     "score": {
+      "shift_px": [
+       0,
+       1
+      ],
+      "white_share": 0.049,
+      "r2": {
+       "recall": 0.774,
+       "precision": 0.425,
+       "f1": 0.548
+      },
+      "r4": {
+       "recall": 0.793,
+       "precision": 0.648,
+       "f1": 0.713
+      },
+      "r8": {
+       "recall": 0.814,
+       "precision": 0.897,
+       "f1": 0.853
+      }
+     }
+    },
+    {
+     "from": "blueprint",
+     "cost_usd": 0.074802,
+     "latency_s": 40.89,
+     "score": {
+      "shift_px": [
+       0,
+       3
+      ],
+      "white_share": 0.048,
+      "r2": {
+       "recall": 0.517,
+       "precision": 0.364,
+       "f1": 0.427
+      },
+      "r4": {
+       "recall": 0.699,
+       "precision": 0.566,
+       "f1": 0.626
+      },
+      "r8": {
+       "recall": 0.786,
+       "precision": 0.807,
+       "f1": 0.796
+      }
+     }
+    }
+   ]
+  },
+  "troopd_l1": {
+   "label": "Troop D Crime Lab, level 1 (M-101)",
+   "scale": "1/8\" = 1'-0\"",
+   "inch_per_px": 0.781,
+   "tile_pt": [
+    823.7,
+    676.5,
+    900.0,
+    600.0
+   ],
+   "scans": [
+    {
+     "style": "photocopy",
+     "cost_usd": 0.061053,
+     "latency_s": 18.76,
+     "native_size": [
+      2496,
+      1664
+     ],
+     "score": {
+      "shift_px": [
+       0,
+       0
+      ],
+      "walls_within": {
+       "1": 1.0,
+       "2": 1.0,
+       "3": 1.0,
+       "5": 1.0,
+       "8": 1.0
+      },
+      "lines_within": {
+       "1": 1.0,
+       "2": 1.0,
+       "3": 1.0,
+       "5": 1.0,
+       "8": 1.0
+      },
+      "added_ink": 0.015,
+      "radii_inches": {
+       "1": 0.8,
+       "2": 1.6,
+       "3": 2.3,
+       "5": 3.9,
+       "8": 6.2
+      }
+     },
+     "warp": {
+      "rotate_deg": 1.2,
+      "about": "centre"
+     }
+    },
+    {
+     "style": "blueprint",
+     "cost_usd": 0.062664,
+     "latency_s": 17.87,
+     "native_size": [
+      2496,
+      1664
+     ],
+     "score": {
+      "shift_px": [
+       0,
+       0
+      ],
+      "walls_within": {
+       "1": 1.0,
+       "2": 1.0,
+       "3": 1.0,
+       "5": 1.0,
+       "8": 1.0
+      },
+      "lines_within": {
+       "1": 1.0,
+       "2": 1.0,
+       "3": 1.0,
+       "5": 1.0,
+       "8": 1.0
+      },
+      "added_ink": 0.133,
+      "radii_inches": {
+       "1": 0.8,
+       "2": 1.6,
+       "3": 2.3,
+       "5": 3.9,
+       "8": 6.2
+      }
+     },
+     "warp": {
+      "rotate_deg": -0.8,
+      "about": "centre"
+     }
+    }
+   ],
+   "masks": [
+    {
+     "from": "clean",
+     "cost_usd": 0.090252,
+     "latency_s": 47.59,
+     "score": {
+      "shift_px": [
+       1,
+       -4
+      ],
+      "white_share": 0.065,
+      "r2": {
+       "recall": 0.513,
+       "precision": 0.673,
+       "f1": 0.582
+      },
+      "r4": {
+       "recall": 0.612,
+       "precision": 0.906,
+       "f1": 0.731
+      },
+      "r8": {
+       "recall": 0.728,
+       "precision": 1.0,
+       "f1": 0.842
+      }
+     }
+    },
+    {
+     "from": "photocopy",
+     "cost_usd": 0.067422,
+     "latency_s": 29.37,
+     "score": {
+      "shift_px": [
+       0,
+       -1
+      ],
+      "white_share": 0.07,
+      "r2": {
+       "recall": 0.671,
+       "precision": 0.688,
+       "f1": 0.679
+      },
+      "r4": {
+       "recall": 0.697,
+       "precision": 0.913,
+       "f1": 0.79
+      },
+      "r8": {
+       "recall": 0.737,
+       "precision": 1.0,
+       "f1": 0.849
+      }
+     }
+    },
+    {
+     "from": "blueprint",
+     "cost_usd": 0.074367,
+     "latency_s": 32.24,
+     "score": {
+      "shift_px": [
+       0,
+       0
+      ],
+      "white_share": 0.077,
+      "r2": {
+       "recall": 0.682,
+       "precision": 0.633,
+       "f1": 0.656
+      },
+      "r4": {
+       "recall": 0.715,
+       "precision": 0.84,
+       "f1": 0.773
+      },
+      "r8": {
+       "recall": 0.753,
+       "precision": 0.921,
+       "f1": 0.828
+      }
+     }
+    }
+   ]
+  }
+ },
+ "library": [
+  {
+   "key": "ahu",
+   "what": "air handling unit (packaged indoor AHU with access doors, filter section and supply fan section)",
+   "cost_usd": 0.040302,
+   "latency_s": 14.4,
+   "size": [
+    1152,
+    864
+   ],
+   "transparent_share": 0.604
+  },
+  {
+   "key": "vav",
+   "what": "VAV terminal box with hot-water reheat coil, round inlet, rectangular outlet and a small controller enclosure",
+   "cost_usd": 0.044619,
+   "latency_s": 16.41,
+   "size": [
+    1152,
+    864
+   ],
+   "transparent_share": 0.45
+  },
+  {
+   "key": "fcu",
+   "what": "horizontal ceiling-concealed fan coil unit with exposed piping connections and a condensate pan",
+   "cost_usd": 0.041446,
+   "latency_s": 13.55,
+   "size": [
+    1152,
+    864
+   ],
+   "transparent_share": 0.69
+  },
+  {
+   "key": "chiller",
+   "what": "air-cooled scroll chiller with V-shaped condenser coils and fans on top",
+   "cost_usd": 0.0405,
+   "latency_s": 15.92,
+   "size": [
+    1152,
+    864
+   ],
+   "transparent_share": 0.497
+  },
+  {
+   "key": "boiler",
+   "what": "commercial condensing gas boiler, floor-standing cabinet with flue connection on top",
+   "cost_usd": 0.043341,
+   "latency_s": 14.86,
+   "size": [
+    1152,
+    864
+   ],
+   "transparent_share": 0.692
+  },
+  {
+   "key": "pump",
+   "what": "end-suction centrifugal pump on a base plate with a coupled electric motor",
+   "cost_usd": 0.03993,
+   "latency_s": 12.27,
+   "size": [
+    1152,
+    864
+   ],
+   "transparent_share": 0.62
+  }
+ ],
+ "explain": [
+  {
+   "key": "ahu",
+   "file": "explain_ahu.png",
+   "latency_s": 19.6,
+   "cost_usd": 0.05414,
+   "note": "first test call, before the prototype script"
+  },
+  {
+   "key": "fpvav",
+   "cost_usd": 0.068397,
+   "latency_s": 29.51,
+   "file": "explain_fpvav.png"
+  },
+  {
+   "key": "chw_plant",
+   "cost_usd": 0.082734,
+   "latency_s": 38.41,
+   "file": "explain_chw_plant.png"
+  },
+  {
+   "key": "ahu_svg",
+   "error": "Not offered on Vertex AI yet: the endpoint answers 400, \"The value 'image/svg+xml' is not supported for 'response_format.mime_type'. Supported values: 'image/jpeg', 'image/png'\" (checked 11 Dec 2026, global)."
+  }
+ ],
+ "run": {
+  "date": "2026-12-11 09:45",
+  "model": "gemini-nano-banana-3",
+  "location": "global",
+  "calls": 20,
+  "failed": 1,
+  "cost_usd": 1.1184,
+  "wall_s": 81.2
+ },
+ "summary": {
+  "title": "Nano Banana 3 can age a plan without moving a wall, so it can build our scanned-plan test set",
+  "lead": "Four experiments on two dev-set sheets (MSU level 1, Troop D level 1), 20 model calls, $1.12 in all. The scanned-looking sheets keep every known wall in place, so the answer key from the PDF still holds. Its wall masks are a fair first pass, not a 1:1 answer. The library pictures and diagrams look finished, but every drawing still needs an engineer's check.",
+  "verdicts": [
+   {
+    "kind": "go",
+    "tag": "Use it",
+    "name": "Scanned-plan test set",
+    "num": "100% of walls kept",
+    "text": "All 4 scans keep every known wall within 1 px (0.4 to 0.8 in on the building). Moving the key by 6 px drops this to 34\u201348%, so the score means something. The stains, stamps and notes it adds are 2%\u201314% of the ink. About $0.06 and 20 s a sheet."
+   },
+   {
+    "kind": "try",
+    "tag": "Worth a bake-off",
+    "name": "Wall masks from a picture",
+    "num": "F1 63%\u201379% at \u00b14 px",
+    "text": "80%\u201385% at \u00b18 px (3 to 6 in). What it marks is mostly real wall, and it skips doors, text and ducts. It misses some thin walls and adds some casework outlines. Compare it with GPT-6 Astra once scanned plans start; checks that send it back for a second look should come first."
+   },
+   {
+    "kind": "go",
+    "tag": "Use it, marked",
+    "name": "Library pictures",
+    "num": "6 of 6 usable",
+    "text": "Unbranded, consistent and on a true transparent background, at about $0.04 and 15 s each. They must show as an illustration, never as evidence for a unit (decision of 28 Nov)."
+   },
+   {
+    "kind": "no",
+    "tag": "Check every one",
+    "name": "Explainer drawings",
+    "num": "2 of 2 on palette",
+    "text": "The app's hex colours are followed exactly and the labels are clean. The engineering still slips: the fan-powered VAV's plenum arrow points at the damper, not into the fan section. Layered SVG with editable text isn't offered on Vertex yet."
+   }
+  ],
+  "mask_note": "The answer key is the walls the rules read from the PDF. On Troop D the same line style also draws door swings, stair treads and casework, so some of the 'missed walls' (blue) there are not walls at all, and recall reads low."
+ }
+}

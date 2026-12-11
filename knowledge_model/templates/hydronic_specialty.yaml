@@ -1,0 +1,10 @@
+id: hydronic_specialty
+brick_class: Hydronic_Specialty
+mapper: false  # drawn for the equipment library; the mapper never types a unit with it (a project unit gets it from its class)
+description: A passive vessel on a water loop. An air separator (tangential, centrifugal) or an air-and-dirt separator (in-line, coalescing), with an automatic air vent on top and a blowdown at the bottom; or a bladder expansion tank on the pump suction side. Usually no points of its own; a loop pressure sensor often sits at it.
+name_patterns: []
+point_count: [1, 4]
+points:
+  - {role: pressure, classes: [Pressure_Sensor], required: true}
+  - {role: alarm, classes: [Alarm, Leak_Alarm], required: false}
+relations: []

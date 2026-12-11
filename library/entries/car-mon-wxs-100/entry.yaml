@@ -4,7 +4,7 @@ manufacturer: Car-Mon
 family: fume_hood
 model_family: Car-Mon WXS-100
 brick_class: Equipment
-template: null
+template: fume_hood
 model_codes:
 - WXS-100
 capacity: {}
@@ -33,4 +33,5 @@ seen_in:
   unit: SN-5
   file: ITD_schedules_M5.0-M5.3.pdf
   page: 1
-notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'
+notes: 'From the equipment schedule. Searched on 11 Dec 2026: Car-Mon publishes no document for the WXS-100 online, so a person
+  attaches its submittal or manual.'

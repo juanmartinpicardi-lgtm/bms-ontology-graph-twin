@@ -3,13 +3,63 @@ documents:
   type: iom_manual
   title: gaSteam UG gas-fired humidifier user manual (+0300122EN)
   url: https://www.carel.com/documents/10191/0/+0300122EN/b5f100a2-099e-475f-a2d6-26bd03b55518?version=1.0
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 128
+  local_path: data/library/oem/carel-ug150h1105/b5f100a2-099e-475f-a2d6-26bd03b55518_419bd413.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/carel-ug150h1105/b5f100a2-099e-475f-a2d6-26bd03b55518_419bd413.pdf
+  sha256: 15c6b431b12d2a3c608706240682b08025b9b748c37b42115a8f87e877d8d661
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 44
+    - 46
+    - 48
+    - 50
+    - 52
+    - 118
+    - 119
+    - 120
+    - 121
+    more: 0
+    why:
+    - 9. ELECTRICAL CONNECTIONS
+    - 46 Electrical connections gaSteam +0300122EN rel. 1.0 - 01.12.2021
+    - 48 Electrical connections gaSteam +0300122EN rel. 1.0 - 01.12.2021
+    method: rule
+  - slot: service
+    pages:
+    - 59
+    - 108
+    - 110
+    more: 0
+    why:
+    - 6 Alarm list
+    - 16. ALARM TABLE
+    - 110 alarm table gaSteam +0300122EN rel. 1.0 - 01.12.2021
+    method: rule
+  - slot: points
+    pages:
+    - 95
+    - 101
+    more: 0
+    why:
+    - 15.1.2 Table of Modbus variables
+    - 15.1.3 Table of Bacnet variables
+    method: rule
 - id: a2
   type: data_sheet
   title: gaSteam brochure (+3000067EN)
   url: https://www.carel.com/documents/10191/0/+3000067EN/2e837fe8-8e63-428a-a6c0-fc60dac19075?version=1.3
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 8
+  local_path: data/library/oem/carel-ug150h1105/2e837fe8-8e63-428a-a6c0-fc60dac19075_f5865e0c.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/carel-ug150h1105/2e837fe8-8e63-428a-a6c0-fc60dac19075_f5865e0c.pdf
+  sha256: 943d86fa18c172e466876ee827a9c0087e9043941aa0691b372aeb38e2864e54
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

@@ -4,7 +4,7 @@ manufacturer: Monoxivent
 family: fume_hood
 model_family: Monoxivent fume hood
 brick_class: Equipment
-template: null
+template: fume_hood
 model_codes: []
 capacity: {}
 protocols: []
@@ -20,4 +20,6 @@ seen_in:
   unit: CH-4
   file: ITD_schedules_M5.0-M5.3.pdf
   page: 1
-notes: 'The schedule names the make only: the model is still to confirm.'
+notes: 'The schedule names the make only: the model is still to confirm. Documents were not searched (11 Dec 2026): with no
+  model named, any document would be a guess. A person reads the model from the nameplate or the submittal; then the library
+  searches and reads its documents.'

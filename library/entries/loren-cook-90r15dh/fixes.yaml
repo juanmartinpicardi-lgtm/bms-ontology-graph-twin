@@ -1,0 +1,20 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: loren-cook-90r15dh
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 20
+  cost_usd: 0.0081
+  pages:
+  - document: a1
+    page: 3
+    picked_by: rule
+    score: 4
+notes: This page holds only motor and damper wiring diagrams. The codes the rule found (T-1, T-4, T-5, J-10, L1–L3, T 12)
+  are motor lead and line terminal labels, not fault codes, so there is no fault table to extract.
+fixes: []

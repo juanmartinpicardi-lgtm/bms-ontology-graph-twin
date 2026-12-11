@@ -1,0 +1,82 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: loren-cook-gc-148
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 21
+  cost_usd: 0.0263
+  pages:
+  - document: a1
+    page: 4
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 6
+    picked_by: rule
+    score: 4
+notes: The fan has no alarm codes on these pages; P4, P6 and T2–T9 are motor wiring terminal labels, not faults. GC-148 is
+  a high-speed model, and a motor that fails within one year should go to a Loren Cook representative or an authorized motor
+  service shop.
+fixes:
+- code: ''
+  name: Low Capacity or Pressure
+  kind: symptom
+  category: airflow
+  meaning: The fan delivers less air or pressure than expected.
+  causes:
+  - Incorrect direction of rotation
+  - Poor fan inlet conditions
+  - Improper wheel alignment
+  - Damper held shut by tape
+  - Screw attaching duct work to collar interfering with damper operation
+  actions:
+  - Make sure the fan rotates in same direction as the arrows on the motor or belt drive assembly
+  - Ensure a straight clear duct at the inlet
+  resets: not_stated
+  document: a1
+  page: 6
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: Excessive Vibration and Noise
+  kind: symptom
+  category: mechanical
+  meaning: The fan vibrates or makes excessive noise.
+  causes:
+  - Damaged or unbalanced wheel
+  - Belts too loose; worn or oily belts
+  - Speed too high
+  - Incorrect direction of rotation
+  - Bearings need lubrication or replacement
+  - Fan surge
+  actions:
+  - Make sure the fan rotates in same direction as the arrows on the motor or belt drive assembly
+  resets: not_stated
+  document: a1
+  page: 6
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: Overheated Motor
+  kind: symptom
+  category: motor_drive
+  meaning: The fan motor runs hot.
+  causes:
+  - Motor improperly wired
+  - Incorrect direction of rotation
+  - Cooling air diverted or blocked
+  - Improper inlet clearance
+  - Incorrect fan RPMs
+  - Incorrect voltage
+  actions:
+  - Make sure the fan rotates in same direction as the arrows on the motor or belt drive assembly
+  resets: not_stated
+  document: a1
+  page: 6
+  confidence: 0.85
+  on_page: true

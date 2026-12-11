@@ -1,0 +1,65 @@
+id: chiller
+templates: [chiller]
+title: Chiller (in a chilled water plant)
+about: >
+  The chilled water plant is enabled by cooling requests. A chiller's isolation valves open and its pumps prove flow
+  before it is enabled; its own controller then loads it to hold the leaving water setpoint, which is reset by the
+  plant's requests. Chillers are staged on held conditions, the lead rotating weekly.
+basis: g36_520
+sources:
+  g36_520: {ref: ashrae-g36, section: "5.20", title: Chilled water plants}
+  g36_51: {ref: ashrae-g36, section: "5.1", title: "General requirements: trim and respond"}
+  library: {ref: library, title: Our library defaults (the same as the system test, knowledge_model/tests/chw_plant.yaml)}
+  template: {ref: template, title: "The chiller template's slots"}
+options:
+  water_cooled: {label: Water-cooled condenser, roles: [cw_entering_temp, cw_leaving_temp, cw_flow, cond_iso_valve],
+                 source: template, without: "Air-cooled: no condenser water",
+                 off_if: air_cooled}
+  evap_valve: {label: Evaporator isolation valve, roles: [evap_iso_valve], source: g36_520,
+               without: "Dedicated pump: no isolation valve"}
+
+inputs:
+  - {id: requests, label: Cooling requests, from: system, what: "Chilled water requests from the coils the plant serves"}
+  - {id: chw_proven, label: Chilled water flow proven, from: system,
+     what: "The chilled water pump's status, or the chiller's own flow switch"}
+  - {id: cw_proven, label: Condenser water flow proven, from: system, option: water_cooled,
+     what: "The condenser pump's status and the tower ready"}
+  - {id: chwst, label: Leaving chilled water temperature, roles: [chw_leaving_temp]}
+  - {id: chwrt, label: Entering chilled water temperature, roles: [chw_entering_temp], optional: true,
+     what: "Without it the plant cannot see its load"}
+  - {id: chw_flow, label: Chilled water flow, roles: [chw_flow], optional: true,
+     what: "Without it staging uses temperature only"}
+  - {id: status, label: Chiller status, roles: [status]}
+  - {id: fault, label: Chiller alarm, classes: [Fault_Status, Alarm], optional: true,
+     what: "Without it a trip is seen only as the chiller not running"}
+
+params:
+  - {id: chw_range, label: Leaving water setpoint range, value: "44 to 54", unit: °F,
+     source: library, note: "44 °F at design; reset upward by trim and respond (adj)"}
+  - {id: stage, label: Stage up, value: "flow above 95 % of a chiller's design, or supply 2 °F high, for 5 min",
+     source: library}
+  - {id: proof_delay, label: Chiller proof delay, value: 300, unit: s, source: library}
+
+blocks:
+  - {id: plant_enable, type: enable, label: Plant enable, in: [requests], source: g36_520,
+     does: "The plant runs while enough cooling requests stand (pumps first)."}
+  - {id: chw_reset, type: trim_respond, label: Chilled water reset, in: [requests, chw_range], source: g36_51,
+     does: "Trims the leaving water setpoint up toward the maximum, and lowers it when the coils ask for colder water."}
+  - {id: staging, type: stage, label: Chiller staging, in: [plant_enable, chwst, chw_reset, chw_flow, stage],
+     source: g36_520,
+     does: "The lead chiller first; the lag is added when flow or temperature holds past its stage-up point, removed when one chiller can carry the load."}
+  - {id: valves_first, type: interlock, label: Valves and flow first, in: [staging, chw_proven, cw_proven],
+     source: g36_520,
+     does: "On a stage-up the chiller's isolation valves open, its pumps prove flow, then it is enabled."}
+  - {id: own, type: built_in, label: Chiller's own control, in: [valves_first, chw_reset, chwst], source: template,
+     does: "The chiller's controller loads its compressors to hold the leaving water at the setpoint it is given, with its own safeties."}
+  - {id: run_alarm, type: alarm, label: Chiller failure, in: [valves_first, status, proof_delay, fault],
+     source: g36_520, does: "Enabled but not running within the delay, or tripped: alarm, and the next chiller is staged on."}
+
+outputs:
+  - {id: evap_valve, label: Evaporator isolation valve, roles: [evap_iso_valve], in: [staging], option: evap_valve}
+  - {id: cond_valve, label: Condenser isolation valve, roles: [cond_iso_valve], in: [staging], option: water_cooled,
+     optional: true, what: "Without one the condenser pump is dedicated to this chiller"}
+  - {id: enable_out, label: Chiller enable, roles: [enable], in: [valves_first]}
+  - {id: sp_out, label: Leaving water setpoint, roles: [chw_leaving_sp], in: [chw_reset], optional: true,
+     what: "Without a writable setpoint the chiller holds the one set at its panel"}

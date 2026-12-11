@@ -12,7 +12,9 @@ updates the viewers it checked and keeps the rest.
 
 Sources (dev sets only): Alpha names+paths (AHU, VAV, chiller, boiler, pump, tower, heat exchanger, exhaust fan,
 meter), Troop D (reheat VAV, unit heater, split system, and the plant view), and two small demo exports in
-tests/fixtures (FCU, RTU). Reference pictures: any image in docs/reference/equipment/ named after the template
+tests/fixtures (FCU, RTU); the equipment library's families with no project unit there (coil, lab valve, fume
+hood, humidifier, VFD, hydronic specialty, water treatment) from their representative library entry, and any library
+entry named in --only (e.g. --only car-mon-wxs-100). Reference pictures: any image in docs/reference/equipment/ named after the template
 (e.g. chiller.jpg), plus the TVDA screenshots in reports/equipment3d/tvda/ as the quality bar for the RTU and the
 plant. Every model call is logged in llm_calls (job "render_check") of --db. Models: Gemini Hydrogen by default,
 Argon or Claude Opus 5.5 with --model (the only models in ai/models.py).
@@ -33,6 +35,7 @@ from projectmodel.adapters.haystack import read_blind_export  # noqa: E402
 from projectmodel.ai.calls import ModelRequest, default_router  # noqa: E402
 from projectmodel.ai.models import MODELS  # noqa: E402
 from projectmodel.db.store import Store  # noqa: E402
+from projectmodel.graphics.coverage import DRAWN_3D  # noqa: E402
 from projectmodel.equipment_view import equipment_payload, load_anchors, node_template, render_html  # noqa: E402
 from projectmodel.headless import Browser, file_url  # noqa: E402
 from projectmodel.knowledge_model import load_knowledge_model  # noqa: E402
@@ -71,6 +74,26 @@ REAL = {
     "meter": "a utility meter: meter body on a pipe or electrical enclosure with a display",
     "rtu": "a packaged rooftop unit: long cabinet on a roof curb, condenser coils with fans on top, outside air "
            "hood with economizer dampers, compressors, supply and return openings down into the curb",
+    # the equipment library's families (no project unit in the dev sets: drawn from the library's entries)
+    "coil": "a duct water coil (booster or reheat coil): galvanised casing between two duct sections, aluminium "
+            "fins and copper tubes across the air, headers with supply in at the bottom of the leaving-air side and "
+            "return out at the top of the entering-air side, a two-way control valve on the return",
+    "lab_valve": "a venturi air valve (Phoenix Controls): round spun aluminium body, a spring-loaded cone on a shaft "
+                 "inside it, an electric actuator and lever outside, a valve controller on the body, round duct "
+                 "either side; a dual valve is two bodies side by side",
+    "fume_hood": "a laboratory exhaust hood: a benchtop fume hood (cabinet, vertical sash, airfoil sill, baffles, "
+                 "monitor, exhaust collar), a canopy hood over a bench, or a snorkel exhaust arm with a capture bell; "
+                 "the exhaust duct rises to an exhaust valve",
+    "humidifier": "a steam humidifier: a gas-fired floor cabinet with a flue (or an electric wall-mounted cabinet), "
+                  "a steam hose rising to a dispersion tube across the duct, make-up water and drain, a high-limit "
+                  "humidistat downstream in the duct",
+    "vfd": "a variable frequency drive: wall-mounted enclosure with keypad and heat sink, a disconnect switch beside "
+           "it, line power and motor cable in separate conduits, the motor it drives",
+    "hydronic_specialty": "a hydronic specialty: a tangential air separator (vertical vessel, tangential nozzles, "
+                          "vent on top, blowdown), an inline air-and-dirt separator, or a bladder expansion tank on "
+                          "a ring base with a charge valve on top",
+    "water_treatment": "a glycol make-up package: a poly tank on a skid, a small feed pump, a pressure switch on "
+                       "the discharge, a low-level switch in the tank and a controller",
     "plant": "a chilled water plant room: chillers side by side, pumps in a row on bases, headers with valves, "
              "insulated chilled water pipes, the air handler it serves and the ducts to the zones",
 }
@@ -110,10 +133,13 @@ def references(name: str) -> list[Path]:
         [TVDA / f for f in TVDA_FOR.get(name, []) if (TVDA / f).exists()]
 
 
-def pages(only: set[str] | None, troop_d: bool) -> dict[str, str]:
-    """One page per builder: {name: html}. The first equipment of each template, in natural order."""
+def pages(only: set[str] | None, troop_d: bool) -> tuple[dict[str, str], dict[str, str]]:
+    """One page per builder: {name: html}, and each page's template. The first equipment of each template, in natural
+    order."""
     from projectmodel.plant_view import render_html as plant_html
-    return {n: (plant_html(p) if n == "plant" else render_html(p)) for n, p in payloads(only, troop_d).items()}
+    ps = payloads(only, troop_d)
+    return ({n: (plant_html(p) if n == "plant" else render_html(p)) for n, p in ps.items()},
+            {n: p.get("equipment", {}).get("template") for n, p in ps.items() if n != "plant"})
 
 
 def payloads(only: set[str] | None, troop_d: bool) -> dict[str, dict]:
@@ -140,19 +166,33 @@ def payloads(only: set[str] | None, troop_d: bool) -> dict[str, dict]:
         for t, eid in firsts.items():
             if only is None or t in only:
                 out[t] = equipment_payload(store, project, eid, km, anchors, tree, pin_all=True)
+    # templates with no project unit in these sets (the equipment library's families): the library's
+    # representative entry, as the Equipment library page draws it; `--only <entry id>` draws one entry
+    from projectmodel.equipment_library.catalog import load_library
+    from projectmodel.equipment_library.workspace import graphic_payload
+    lib = load_library(km=km)
+    for t in sorted(DRAWN_3D):
+        if t in out or (only is not None and t not in only):
+            continue
+        ids = sorted((e.id for e in lib.entries.values() if e.template == t), key=lambda i: not i.startswith("representative-"))
+        if ids:
+            out[t] = graphic_payload(lib.entries[ids[0]], km)
+    for eid in sorted((only or set()) & set(lib.entries)):
+        out[eid] = graphic_payload(lib.entries[eid], km)
     if td and (only is None or "plant" in only):
         from projectmodel.plant_view import plant_payload
         out["plant"] = plant_payload(td[0], td[1], km, anchors=anchors)
     return out
 
 
-def critique(name: str, shots: list[Path], model: str, store: Store) -> dict:
+def critique(name: str, shots: list[Path], model: str, store: Store, template: str | None = None) -> dict:
     refs = references(name)
     ref_text = (f"The next {len(refs)} image(s) are references: real units or the best competitor viewer, the bar "
                 "to reach." if refs else "No reference image: compare with the real unit described above.")
     if len(shots) > 1:
         ref_text = "The second image is the same render in X-ray with the parts pulled apart. " + ref_text
-    content = [{"type": "text", "text": PROMPT.format(real=REAL.get(name, name), refs=ref_text)}]
+    real = REAL.get(name) or REAL.get(template or "", name)
+    content = [{"type": "text", "text": PROMPT.format(real=real, refs=ref_text)}]
     content += [image_block(p) for p in shots + refs]
     req = ModelRequest(system="You are a senior HVAC engineer and 3D artist. Be specific and short.",
                        messages=[{"role": "user", "content": content}], max_tokens=8000, json_schema=SCHEMA)
@@ -173,7 +213,7 @@ def main():
     args = ap.parse_args()
     only = set(args.only) if args.only else None
     OUT.mkdir(parents=True, exist_ok=True)
-    built = pages(only, not args.no_troop_d)
+    built, templates = pages(only, not args.no_troop_d)
     store = None if args.no_model else Store(args.db)
     # a partial run (--only, --no-model) updates the report: other viewers, and a viewer's last review, are kept
     old = json.loads((OUT / "render_check.json").read_text()) if (OUT / "render_check.json").exists() else {}
@@ -199,7 +239,7 @@ def main():
                 r["shots"] = [str(hero.relative_to(ROOT)), str(xray.relative_to(ROOT))]
                 r["errors"] = p.errors()[:10]
                 if store is not None:
-                    r["review"] = critique(name, [hero, xray], args.model, store)
+                    r["review"] = critique(name, [hero, xray], args.model, store, templates.get(name))
                 elif "review" in old.get(name, {}):
                     r["review"] = {**old[name]["review"], "stale": True}  # made on an earlier render
             except Exception as e:  # one broken page does not stop the others

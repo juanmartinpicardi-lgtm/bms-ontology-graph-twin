@@ -69,6 +69,26 @@ Rules come before models. People decide what a model only proposes.
     the unit's 3D drawing from its own point list, its points, and its documents in the same slots for every item.
     The 3D viewer opens one part at a time from a strip along the bottom (viewer commands `points`, `values`,
     `focus` with `pad`), in the library and on a project's Equipment page. 80 manufacturer links were filed by search, link only (`scripts/library_links.py`);
+  - 11 Dec 2026: every library item has a realistic picture (68 entries, 23 controllers; `library/README.md`
+    "Pictures"). Nano Banana 3 draws it, looking a named model up first; Gemini 4 Argon checks it has no logo or text
+    and is the right kind of equipment. Shown in the list, the item's header and project model cards, always marked
+    "Illustration, not evidence";
+  - 11 Dec 2026: every Equipment library entry has a 3D drawing. Seven families that had none got a
+    knowledge-model template (`mapper: false`: the mapper never uses them, Alpha maps the same), anchors and a
+    builder in the existing style (parts strip, explode, X-ray, pins on parts, simulated values marked):
+    duct water coil (`coil.js`, a booster coil drawn small), venturi air valve and fume hood (`lab.js`: single or
+    dual valve from the Phoenix model code; bench hood, canopy hood or snorkel arm from the schedule tag),
+    steam humidifier (`humidifier.js`, gas-fired or electric), VFD (`drive.js`), hydronic specialty and water
+    treatment (`specialties.js`: tangential air separator, air-and-dirt separator, bladder expansion tank; glycol
+    make-up package or pot feeder). The options come from `equipment_view.library_variant`. `render_check.py`
+    draws these families from their library entry (`--only <entry id>` for one entry);
+  - 11 Dec 2026: the Equipment library reads its documents (`library/coverage.md`). 108 manufacturer PDFs fetched
+    by the polite fetcher into `data/library/oem/` (not in git; the bucket copy waits for `library_read.py --upload`),
+    so 112 of 120 filed documents are read and open at the cited page; 36 more found by search. Heading rules file a
+    manual's wiring pages, troubleshooting chapter and BACnet table into those slots (wiring: 0 to 22 models and 11
+    controllers). Point lists for Armstrong 4380 and Carel gaSteam. A **Fixes** tab: 232 alarms and fault-finding
+    rows over 14 entries, each citing its page (job `library_fixes`, Opus; bake-off 100% on 65 hand-keyed codes);
+    an entry with nothing to read says why;
   - 3 Dec 2026: a new mark (the letter G as a path ending on a node) with a wide wordmark; the
     welcome page as a two-act story the person drives (`overview/pitch.py`); a project's header on one row with the
     scores in one chip, and the twin's filters floating on the 3D view. Prototypes of the logo and the welcome page
@@ -172,6 +192,23 @@ Rules come before models. People decide what a model only proposes.
     example documents were cut from: MSU, ITD and three Missouri sets): recall 100%, precision 85%, and 100% for the
     pages not marked Check.
   - the Documentation area in the left rail (`/docs/<section>`, text in `web/src/docs/*.md`, commands listed live); the API reference moved to `/api/docs`.
+  - the Equipment library's **Logic** tab (11 Dec 2026, `equipment_library/logic.py`, `web/src/library/LogicTab.tsx`,
+    `GET /api/library/entries/{id}/logic`): every entry whose family has a template shows the typical control logic
+    of its family as a wiresheet, bound to the entry's own point list. Inputs on the left are its sensors (or
+    "from the system": the schedule, the plant, the boxes an air handler serves), blocks in the middle (PID loops,
+    resets, trim and respond, enables, interlocks, staging, alarms, the unit's own control) with their typical values
+    inside, outputs on the right are its commands. Each block cites its source and method: Guideline 36-2021 by
+    section where G36 has the sequence (§5.6 VAV, §5.16 multiple-zone AHU, §5.18 single-zone rooftop, §5.20 chiller and
+    tower, §5.21 boiler and pumps), else our typical sequence (pumps' speed loop, fans, fan coils, unit heaters, split
+    systems, heat exchangers); `rule` from the sequence file, `llm` when a model read the entry's own manual (document
+    and page, in `library/entries/<id>/logic.yaml`), `human` when a person changed it (who and when). Options (reheat,
+    economizer, a VFD…) are on when the point list has them, off when it has a list without them (a VAV without reheat
+    is G36 §5.5, cooling only), and drawn dashed "if fitted" when there is no point list yet; an entry's
+    `variant.yaml` wins (the air-cooled Daikin AGZ-F has no condenser water). A point the logic needs that the list
+    lacks is "missing", never invented; values are typical (adj), nothing is simulated. The sequences are data, one
+    reviewed and cited file per family (`knowledge_model/sequences/`, 12 files), checked on load. Families with no
+    template (humidifier, coil, lab valve, fume hood, VFD, hydronic specialties, water treatment) say there is no
+    known sequence.
   - the agent reads the building on screen, and takes files (6 Dec 2026):
     - **Scope follows the screen.** Inside a building's guided setup the agent reads that setup (`agent/setup_tools.py`: `setup_overview`, `setup_find`, `setup_item`, `setup_questions` over the intake's facts), not a project. The setup page publishes `building` (the slug), the selected fact and its document (`SetupBuilding.tsx`); `api/agent.py` `Turn` builds the context by rules: the building, its steps, what was found, the selected item and the items the question names by tag (`ef6` = `EF-6` = `EF 6`), each with file, sheet, page and status. The agent says what is only proposed and which step would add what is not known yet. The conversation is filed as `setup:<slug>`, its model calls as `intake:<slug>`. An opened project behaves as before.
     - **Attachments** (`agent/attachments.py`, `POST /api/agent/files`): a paperclip in the dock, drop and paste. PDFs and images go to the model as they are (document and image blocks), tables as their first 200 rows a sheet with the rest by the `read_attachment` tool, text as text. 20 MB a file, 8 files a message, 40 PDF pages sent as drawn. Files are kept under `data/agent_files/<chat>/` (the bucket when set), cited as `[[file:id#p3]]`, sent again on every follow-up turn, deleted with the conversation, and never added to a project.
@@ -226,13 +263,25 @@ The items are in rough order of value. None is started.
    as an engineering fix: a Vertex-only `projectmodel-live` account mints it (`infra/setup_gcp.sh`, `_LIVE_SA`).
    Left: run that IAM step once in the project, with approval; until then the app's own token, cut to the session.
 4. **Equipment library, next steps.** Built on 3 Dec: the workspace, the document slots and the part-by-part 3D.
-   Left:
-   - let the reader (`library_seek`) fetch and read the linked manuals, so they open inside the app at the cited
-     page and feed the next two tabs (a download: needs a yes);
-   - a **Logic** tab: the typical control logic of the unit as a wiresheet;
-   - a **Fixes** tab: alarms and fault finding, read from the service and troubleshooting documents;
-   - documents for the 16 models with none (five have no model named yet; for the rest the manufacturer's site
-     had nothing for that model), and wiring diagrams, which almost no entry has.
+   Built on 11 Dec: a 3D drawing for every family (no entry says "no drawing"); the reader fetches and reads the
+   linked manuals, sections fill wiring and service slots, and the Fixes tab (`library/coverage.md`); the Logic tab;
+   a checked picture for every item. Left:
+   - upload `data/library/oem/` to the bucket (`scripts/library_read.py --upload`, needs a `gcloud auth login`);
+     until then the deployed app opens read documents from their source links;
+   - a person confirms the filed documents, point lists and fixes (all `proposed`), and the two model codes that
+     differ from the manufacturer's (B&G D40V, LG KSUXA421A);
+   - the five "model to confirm" entries need their model from a nameplate or submittal before any search
+     (American Wheatley's is drawn as a typical tangential air separator until then);
+   - Johnson Controls' Metasys guides and PICS are web pages (kept as links) and Price refuses downloads: a person
+     attaches the PDFs;
+   - the seven new 3D families' Brick classes in `library/families.yaml` are still generic (a lab valve is a
+     `Terminal_Unit`); `ba:Venturi_Air_Valve`, `Fume_Hood`, `ba:Hydronic_Specialty` and
+     `ba:Water_Treatment_Equipment` now exist to move them to;
+   - Logic tab: a reader job that reads the entry's own controls manual into `logic.yaml` blocks (`llm`, page
+     cited) now that the manuals are read, and editing on the page (a person's change saved as `human`; today
+     `logic.yaml` is written by hand); typical sequences for the seven drawing-only templates (lab valve,
+     humidifier and VFD first: the others are mostly passive), whose Logic tab says none is written yet;
+   - a person looks over the 91 pictures (Argon passed them; none has been checked by a person).
 5. **Known gaps** (`testing-guide.md` §4):
    - W6 plans: scanned sheets, zones, and schedules with an unknown layout. Room outlines: a person's pass over `data/ground_truth/floor_outlines_check.csv`; walls that grey existing work leaves open (MSU 152, 160, 163); outlines read from an enlarged detail view are not placed in the building.
    - W6 plans on the four floor-plan-only examples (`research-floor-plans.md` §11). Fixed 5 Dec: room numbers
@@ -300,6 +349,7 @@ The items are in rough order of value. None is started.
 | 2 Dec | Documents lists everything given while the building was built. A building started from an example shows the whole example set: files the setup read are marked as the example's, the ones not read yet are listed read-only (origin `example`). Files the app writes (origin `generated`) are read-only too. |
 | 3 Dec | Equipment library documents: every entry and every controller shows the same document slots, and an empty slot says "missing" instead of hiding. A document is either **read** (fetched, pages cited) or **link only**. A link a search found is filed as `method: llm` only when its host is a site in `manufacturers.yaml`, robots.txt allows it and it opens; nothing is downloaded, and a person confirms it. A person's own link is `method: human` and journaled. Controller links live in `library/controller_documents.yaml`, so the profiles stay as written. |
 | 3 Dec | A library entry is drawn without a project: its template's builder, its own point list placed by the same slot rules as a project unit, simulated values marked as such. A point no rule places is listed as "not on the drawing", never pinned to a guessed part. |
+| 11 Dec | Library pictures are illustrations, never evidence: they come after every kind of evidence (a nameplate photo included) and decide nothing. No logo, brand or readable text may appear on one (a second model checks; a picture with text is never kept), so it cannot pass for the manufacturer's photograph. A named model is looked up first (web and image search) so the form is right; a stand-in is drawn as a typical unit. They live in git (`library/pictures/`) with their provenance, method `llm`. |
 | 3 Dec | The architecture is explained under Documentation (a section of the user guide), not as an Overview page (those were removed on 2 Dec). The rail has no fixed open state and no ⌘\ shortcut. The agent's round button moved from the foot of the rail to the bottom right, where the dock opens, at the user's request (it can sit over a page's corner). |
 | 1 Dec | Slash commands: with nothing selected a command asks (buttons, no model call) rather than run on the whole building. `/help` and `/review` answer by rules; the others gather by rules and the model explains. Any signed-in person may propose and approve an edit; approved edits live in the database. |
 | 4 Dec | Asking for access never reveals whether an address has an account, never sends email, and approving is the existing Invite. An approval can be undone only until the person sets a password. One request per address: asking again replaces it. |
@@ -319,6 +369,7 @@ The items are in rough order of value. None is started.
 | 8 Dec | A project card's twin share is the completeness card's "Twin from facts": equipment in a room or on a floor the documents state. A twin laid out from names (no floors or rooms in the input) shows "—", not a red 0%, as completeness does. "Twin ready" needs both 90% trusted and 90% placed from facts. |
 | 9 Dec | A step reads only the pages a person confirmed, from any file in the building: the package is uploaded once and each step picks its pages (option A, the page grid, of three drawn on the canvas; the user chose it over a strip of ranges and a sort-once board). The app ticks the step's pages and marks the unsure ones; it never reads a pick on its own. The pick is a human fact like any answer (who, when), facts keep the file's own page numbers, and a step without a pick still reads every page so the API, the evaluation and the tests are unchanged. A shared file is one stored upload, not a copy; removing it from one step keeps it for the others. |
 | 8 Dec | The feedback interview no longer asks about the person (role, work, when or how they used the app): testers found those questions took them out of giving feedback. It opens by saying it is here to gather feedback, lets them talk, invites more rather than closing with "Got it", and plays each point back for a yes before asking for the next (`feedback_interview` v2, `feedback_next` v2; rules fallback: two open digs, a playback in their words, then "What else?"). A plain "no" ends it only as the answer to "What else?". |
+| 11 Dec | The library downloads manufacturers' public documents to read them (the user asked for a complete library): only from sites in `manufacturers.yaml`, robots.txt obeyed, a wait between requests, a generic user agent. The PDFs stay out of git, in `data/library/oem/` and the bucket (restored lazily, not at start-up). A brand's literature on its owner's site counts as its own site (Phoenix Controls on honeywell.com); a distributor's copy does not. Slots inside a read manual are found by heading rules, never by a model. Fixes: rules pick the pages, the model reads only those, every row cites its page, a person confirms. |
 
 ## 6. Lessons learned
 
@@ -353,6 +404,15 @@ These are mistakes we made once and shouldn't repeat.
 
 - **Sorting a whole package with the readers' word reader is too slow.** pdfplumber takes 0.4 to 1.7 s a drawing page (MSU's 78 pages: 5 minutes cold, so half an hour on Cloud Run). The page sort reads words with PDFium instead (`pdfdoc.quick_words`, about 0.02 s a page, same picks on every example set); the readers keep pdfplumber for the pages they read.
 - **A PDF's bookmarks are the best page signal.** Drawing sets carry one bookmark per sheet ("M5.0 - MECHANICAL SCHEDULES") even where the page's own text has no sheet number. Without them the pick ticked electrical plans and panel schedules (precision 57%); with them, 85%.
+- **Read every row of a long table, page by page.** Asked for Carel's BACnet table in one call (4 pages, about 226
+  objects), Opus returned 40 rows and no error. A point table of more than 60 objects is now read one page per call
+  (`seek._batches`): 218 rows. Count the objects on the pages and compare with what came back.
+- **Manufacturers spell objects many ways.** Armstrong writes `av:100`, Carel `AnalogValue 3`: the rules that find
+  point-table pages missed both until they matched case and the long names. A heading rule tuned on equipment
+  manuals missed controller guides ("Wiring", "FCBusTerminalBlockWiring" with the spaces lost). Check rules on a new
+  maker's pages before trusting an empty result.
+- **A re-run must keep what a person needs to check.** Reading a document replaced the note it was filed with ("the
+  schedule writes D40V; B&G writes D-40") by a generic line; the notes were restored and `read_note` now keeps them.
 
 ## 7. Where things live
 
@@ -363,7 +423,7 @@ These are mistakes we made once and shouldn't repeat.
 | Database and files | Cloud SQL `projectmodel-db`; bucket `juan-martin-468414-projectmodel-files` (`intake/`, `outputs/`) |
 | Raw document sets not in git | `data/raw/{msu_mbb,itd_d1_lab,troop_d,liberty_boe}` on the laptop, backed up to `gs://juan-martin-468414-projectmodel-files/backups/data-raw/` (checksums verified 1 Dec 2026). Restore with `gcloud storage rsync --recursive gs://…/backups/data-raw/<set> data/raw/<set>` |
 | Build and deploy | `infra/cloudbuild.yaml`; trigger `projectmodel-main`; GitHub connection `graph-builder-github` |
-| Knowledge model | `knowledge_model/` (classes, templates, name rules, shapes, units, I/O plan) |
+| Knowledge model | `knowledge_model/` (classes, templates, name rules, shapes, units, I/O plan, typical sequences) |
 | Memory and skills | `knowledge/memory/`, `knowledge/skills/` |
 | Slash commands | `knowledge/commands/` (defaults); approved edits in the database (`command_versions`); `docs/slash-commands.md` |
 | Contractor conventions | `conventions/` |

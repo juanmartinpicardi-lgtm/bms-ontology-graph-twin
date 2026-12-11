@@ -1,0 +1,14 @@
+id: water_treatment
+brick_class: Water_Treatment_Equipment
+mapper: false  # drawn for the equipment library; the mapper never types a unit with it (a project unit gets it from its class)
+description: Glycol make-up package (a tank, a feed pump started by a pressure switch, a low-level switch) that keeps a closed glycol loop filled, or a shot feeder for dosing chemicals by hand.
+name_patterns: []
+point_count: [1, 8]
+points:
+  - {role: low_level, classes: [Water_Level_Alarm], required: true}
+  - {role: level, classes: [Water_Level_Sensor], required: false}
+  - {role: pump_cmd, classes: [Pump_Command, Start_Stop_Command, Enable_Command], required: false}
+  - {role: pump_status, classes: [Run_Status, On_Off_Status], required: false}
+  - {role: pressure, classes: [Pressure_Sensor], required: false}
+  - {role: alarm, classes: [Alarm, Fault_Status], required: false}
+relations: []

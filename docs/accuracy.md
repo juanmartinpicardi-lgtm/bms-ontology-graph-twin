@@ -232,6 +232,7 @@ and page entry carries its caveat.
 | schedule_layout | 397 values of M-401 once the layout is applied | **100%** Hydrogen | 98.7 / 90.4 / 100 | 100 (upper bound) | a person approves the layout | 0.009 |
 | submittal_read | 138 riser items from the page images | **100%** Hydrogen | 100 / 100 / 100 | 100 (text layer) | 138 at 100% right | 0.058 |
 | library_seek | 68 point-table objects with their class | **100%** Opus | 100 / 86.8 / 86.8 | – | a person approves every entry | 0.059 |
+| library_fixes | 65 fault and alarm codes on 4 manual pages, each on its page | **100%** Opus | 100 / 100 / 100 | 50.8 | a person confirms each entry's fixes | 0.053 |
 | knowledge_extract | 98 tags and point terms from 5 submittal pages | **91.5%** Argon | 83.3 / 91.5 / 89.0 | – | a person ticks each rule and note | 0.034 |
 | equipment_variant | 445 options over 151 units | **99.6%** Argon | 99.3 / 99.6 / 99.3 | – | 444 at 99.5% right | 0.003 |
 | document_digest | 19 dev files to a category | **100%** Hydrogen | 100 / 94.7 / 100 | – | a person moves the document | 0.028 |
@@ -253,7 +254,12 @@ How the harder ones are scored:
   curator's rules. Each option is scored on Alpha's ground truth (points it makes right minus points it makes
   wrong). Only 5 of 33 candidates have more than one option, so each candidate also checks that the title names the
   new class exactly.
-- **library_seek, knowledge_extract:** no manufacturer PDF is kept in the repo (we do not download them), so the
+- **library_fixes (11 Dec 2026):** a hand key of four fault-code pages the library fetched (Carrier 38MHRB, Armstrong
+  4380 alarms and warnings, Carel gaSteam), each code read off the page. A code the answer adds that is not printed on
+  the page counts wrong. The key scores the codes, not the wording of causes and actions, so the default stays Opus
+  (the accuracy page says keep it) though the three tie; the PDFs are not in git, so a case is skipped on a disk
+  without them.
+- **library_seek, knowledge_extract:** no manufacturer PDF is kept in git (the library fetches them to data/library/oem/, outside git), so the
   point tables of Troop D's submittal stand in. A class counts when it is the key's, or its Brick 1.4 equivalent
   (each Discharge_Air class is `owl:equivalentClass` its Supply_Air class). knowledge_extract also counts every
   proposal the key does not hold as wrong, unless the legend or the equipment list accepts it.

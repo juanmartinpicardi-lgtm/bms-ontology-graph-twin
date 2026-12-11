@@ -4,7 +4,7 @@ manufacturer: Bell & Gossett
 family: hydronic_specialty
 model_family: Bell & Gossett D40V
 brick_class: Equipment
-template: null
+template: hydronic_specialty
 model_codes:
 - D40V
 capacity: {}
@@ -21,4 +21,5 @@ seen_in:
   unit: HS03
   file: 2_equipment_schedules.pdf
   page: 1
-notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'
+notes: 'From the equipment schedule. The schedule writes D40V; Bell & Gossett''s Series D submittal (A-346) lists a D-40 (25
+  gal). Filed as that tank''s document, not as a confirmed match: a person confirms it is the same tank.'

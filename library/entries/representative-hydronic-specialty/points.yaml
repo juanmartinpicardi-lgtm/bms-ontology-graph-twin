@@ -1,1 +1,15 @@
-points: []
+points:
+- name: pressure
+  object: ''
+  protocol: template
+  class: Pressure_Sensor
+  access: R
+  description: required
+  confidence: 1.0
+- name: alarm
+  object: ''
+  protocol: template
+  class: Alarm
+  access: R
+  description: optional
+  confidence: 1.0

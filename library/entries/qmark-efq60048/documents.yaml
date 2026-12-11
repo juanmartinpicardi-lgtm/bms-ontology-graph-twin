@@ -3,6 +3,47 @@ documents:
   type: submittal
   title: EFQ Series high output commercial fan-forced wall heater submittal sheet
   url: https://www.marleymep.com/wp-content/uploads/Submittal_EFQ-Wallheat-Q_2025-03_v1-Fillable.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 2
+  local_path: data/library/oem/qmark-efq60048/Submittal_EFQ-Wallheat-Q_2025-03_v1-Fillable.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/qmark-efq60048/Submittal_EFQ-Wallheat-Q_2025-03_v1-Fillable.pdf
+  sha256: 8a105b939b26a3d42901bce8d1ac17156a69932db31fc7f19d600bd2bb62f5e6
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+- id: a2
+  type: data_sheet
+  title: EFQ series commercial fan forced wall heater product sheet
+  url: https://www.marleymep.com/wp-content/uploads/QFLY_EFQ_07232020.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 2
+  local_path: data/library/oem/qmark-efq60048/QFLY_EFQ_07232020.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/qmark-efq60048/QFLY_EFQ_07232020.pdf
+  sha256: f1585e4b06e1499bd3ebb8702695a3f5decb46534cbcd601db4f12d81a5755f4
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+- id: a3
+  type: iom_manual
+  title: Q series commercial fan forced wall heaters, installation, operation and maintenance (5200-2288-001)
+  url: https://marleymep.com/wp-content/uploads/5200-2288-001_1.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 4
+  local_path: data/library/oem/qmark-efq60048/5200-2288-001_1.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/qmark-efq60048/5200-2288-001_1.pdf
+  sha256: 2268e5015e0208b216015e22c7a21bac064e57a2618b6aee77148add6106be52
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Written for the Q series
+    commercial fan-forced wall heaters; a person confirms it covers the EFQ.
+  sections:
+  - slot: wiring
+    pages:
+    - 3
+    more: 0
+    why:
+    - Wiring diagram
+    method: rule

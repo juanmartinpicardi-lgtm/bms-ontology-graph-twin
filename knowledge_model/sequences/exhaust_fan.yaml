@@ -1,0 +1,46 @@
+id: exhaust_fan
+templates: [exhaust_fan]
+title: Exhaust fan
+about: >
+  The fan runs on the building's schedule or with the air handler it balances. Its damper opens first and the fan
+  starts once the damper is open. A variable-speed fan holds its exhaust duct pressure (or airflow). A fan that is
+  told to run and does not prove it raises an alarm.
+basis: library
+sources:
+  library: {ref: library, title: Our typical exhaust fan sequence}
+  template: {ref: template, title: "The exhaust_fan template's slots"}
+options:
+  vfd: {label: Variable-speed fan, roles: [speed], source: template, without: "Constant speed: on or off"}
+  damper: {label: Motorised damper, roles: [damper], source: template, without: "Gravity or backdraft damper"}
+
+inputs:
+  - {id: schedule, label: Schedule or air handler interlock, from: system,
+     what: "The building's schedule, or the run status of the air handler this fan balances"}
+  - {id: status, label: Fan status, roles: [status]}
+  - {id: static, label: Exhaust duct pressure, roles: [static_pressure], option: vfd, optional: true,
+     what: "Without it the fan runs at a fixed speed set at balancing"}
+  - {id: flow, label: Exhaust airflow, roles: [flow], optional: true, what: "Monitoring only when present"}
+  - {id: fault, label: Drive or motor fault, roles: [alarm], optional: true}
+
+params:
+  - {id: static_sp, label: Exhaust duct pressure setpoint, value: -0.5, unit: in. w.c., option: vfd, source: library,
+     note: "Set at balancing"}
+  - {id: damper_delay, label: Damper open delay, value: 30, unit: s, option: damper, source: library}
+  - {id: proof_delay, label: Fan proof delay, value: 30, unit: s, source: library}
+
+blocks:
+  - {id: enable, type: enable, label: Run request, in: [schedule], source: library,
+     does: "The fan is asked to run on its schedule or while its air handler runs."}
+  - {id: damper_first, type: interlock, label: Damper first, in: [enable, damper_delay], option: damper, source: library,
+     does: "The damper opens on the run request; the fan starts once it has had time to open (or its end switch proves)."}
+  - {id: speed_loop, type: pid, label: Duct pressure loop, in: [static, static_sp, enable], option: vfd, source: library,
+     does: "Changes the fan speed to hold the exhaust duct pressure."}
+  - {id: proof_alarm, type: alarm, label: Fan failure, in: [enable, status, proof_delay], source: library,
+     does: "The fan was told to run but its status does not prove it."}
+  - {id: fault_alarm, type: alarm, label: Drive fault, in: [fault], source: library,
+     does: "Passes the drive's or motor's own trip to the operator."}
+
+outputs:
+  - {id: damper, label: Damper, roles: [damper], in: [enable], option: damper}
+  - {id: cmd, label: Fan start/stop, roles: [cmd], in: [damper_first, enable]}
+  - {id: speed, label: Fan speed, roles: [speed], in: [speed_loop], option: vfd}

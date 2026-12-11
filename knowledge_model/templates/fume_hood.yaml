@@ -1,0 +1,14 @@
+id: fume_hood
+brick_class: Fume_Hood
+mapper: false  # drawn for the equipment library; the mapper never types a unit with it (a project unit gets it from its class)
+description: Laboratory exhaust hood, exhausted through its own air valve. A bench fume hood with a vertical sash and a hood monitor, a canopy hood over a bench or an oven, or a snorkel (articulated exhaust arm).
+name_patterns: []
+point_count: [1, 10]
+points:
+  - {role: exhaust_flow, classes: [Fume_Hood_Air_Flow_Sensor, Exhaust_Air_Flow_Sensor, Air_Flow_Sensor], required: true}
+  - {role: exhaust_flow_sp, classes: [Exhaust_Air_Flow_Setpoint, Air_Flow_Setpoint], required: false}
+  - {role: sash_position, classes: [Sash_Position_Sensor], required: false}
+  - {role: exhaust_valve, classes: [Damper_Position_Command, Damper_Command], required: false}
+  - {role: alarm, classes: [Alarm, Fault_Status], required: false}
+  - {role: occupancy, classes: [Occupancy_Sensor, Occupancy_Status], required: false}
+relations: []

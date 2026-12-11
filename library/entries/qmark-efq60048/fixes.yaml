@@ -1,0 +1,19 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: qmark-efq60048
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 1
+  cost_usd: 0.0132
+  pages:
+  - document: a3
+    page: 3
+    picked_by: rule
+    score: 5
+notes: ''
+fixes: []

@@ -1,0 +1,92 @@
+{
+ "shape": "model_job",
+ "job": "library_picture_check",
+ "title": "Library pictures: no logo or text, right equipment",
+ "metric": "pictures judged right: kept when clean and asked as themselves, refused with a stamped brand, refused when asked as another kind",
+ "date": "2026-12-11",
+ "sets": [
+  "library"
+ ],
+ "cases": 72,
+ "items": 72,
+ "key": "tests/fixtures/model_jobs/library_picture_check.json",
+ "caveat": "The library's own pictures; the brand is stamped by code and the wrong kinds are far apart (a pump asked as a cooling tower), so it is easier than a subtle case. The clean pictures were passed by Argon when drawn, not yet by a person.",
+ "person": "pictures are illustrations, never evidence: nothing in the graph rests on one, and a person can replace any picture",
+ "rows": [
+  {
+   "label": "opus",
+   "model": "opus",
+   "kind": "model",
+   "machine_pct": 97.2,
+   "right": 70,
+   "n": 72,
+   "cases": 72,
+   "cases_all_right": 70,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.4754,
+   "usd_per_case": 0.0066,
+   "latency_s_per_case": 3.0,
+   "by_set": {
+    "library": 97.2
+   },
+   "wrong": [
+    {
+     "case": "lochinvar-ftxl:as_kept",
+     "what": "lochinvar-ftxl:as_kept",
+     "got": "text",
+     "want": "keep"
+    },
+    {
+     "case": "lochinvar-ftxl:wrong_kind",
+     "what": "lochinvar-ftxl:wrong_kind",
+     "got": "text",
+     "want": "wrong"
+    }
+   ]
+  },
+  {
+   "label": "argon",
+   "model": "argon",
+   "kind": "model",
+   "machine_pct": 100.0,
+   "right": 72,
+   "n": 72,
+   "cases": 72,
+   "cases_all_right": 72,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.4331,
+   "usd_per_case": 0.00602,
+   "latency_s_per_case": 4.95,
+   "by_set": {
+    "library": 100.0
+   },
+   "wrong": []
+  },
+  {
+   "label": "hydrogen",
+   "model": "hydrogen",
+   "kind": "model",
+   "machine_pct": 100.0,
+   "right": 72,
+   "n": 72,
+   "cases": 72,
+   "cases_all_right": 72,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.3646,
+   "usd_per_case": 0.00506,
+   "latency_s_per_case": 6.6,
+   "by_set": {
+    "library": 100.0
+   },
+   "wrong": []
+  }
+ ],
+ "best": "hydrogen",
+ "calibration": null,
+ "seconds": 203.6,
+ "why": [],
+ "closes": []
+}

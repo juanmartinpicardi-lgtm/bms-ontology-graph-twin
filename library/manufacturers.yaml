@@ -44,7 +44,8 @@ manufacturers:
   - {name: Greenheck, aliases: [GREENHECK], bacnet_vendor_id: 1159, sites: [greenheck.com], families: [exhaust_fan]}
   - {name: Advantage Controls, aliases: [ADVANTAGE, ADVANTAGE CONTROLS], bacnet_vendor_id: 292,
      sites: [advantagecontrols.com], families: [water_treatment]}
-  - {name: Phoenix Controls, aliases: [PHOENIX, PHOENIX CONTROLS], bacnet_vendor_id: 26, sites: [phoenixcontrols.com],
+  - {name: Phoenix Controls, aliases: [PHOENIX, PHOENIX CONTROLS], bacnet_vendor_id: 26, sites: [phoenixcontrols.com, honeywell.com],
+     note: "a Honeywell brand: its literature is on Honeywell's document site (prod-edam.honeywell.com)",
      families: [lab_valve]}
   - {name: Belimo, aliases: [BELIMO], bacnet_vendor_id: 284, sites: [belimo.com], families: [valve]}
   - {name: Danfoss, aliases: [DANFOSS], bacnet_vendor_id: 190, sites: [danfoss.com], families: [vfd]}

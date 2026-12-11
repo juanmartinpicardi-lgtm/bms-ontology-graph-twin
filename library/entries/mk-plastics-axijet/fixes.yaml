@@ -1,0 +1,89 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: mk-plastics-axijet
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 22
+  cost_usd: 0.0211
+  pages:
+  - document: a1
+    page: 13
+    picked_by: rule
+    score: 4
+notes: The manual lists only symptoms, with no alarm codes, so no fault signals reach the BMS from the fan itself. Incorrect
+  direction of rotation is a common cause of low capacity, vibration and motor overheating.
+fixes:
+- code: ''
+  name: Low Capacity or Pressure
+  kind: symptom
+  category: airflow
+  meaning: The fan delivers less airflow or pressure than expected.
+  causes:
+  - Incorrect direction of rotation
+  - Poor fan inlet conditions
+  - Improper wheel alignment
+  actions:
+  - Make sure the fan rotates in same direction as the arrows on the motor or drive belt assembly
+  - Ensure there is a straight clear duct at the inlet
+  resets: not_stated
+  document: a1
+  page: 13
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: Excessive Vibration and Noise
+  kind: symptom
+  category: mechanical
+  meaning: The fan vibrates or makes more noise than normal.
+  causes:
+  - Damaged or unbalanced wheel
+  - Belts too loose; worn or oily belts
+  - Speed too high
+  - Incorrect direction of rotation
+  - Bearings need lubrication or replacement
+  - Fan surge or incorrect inlet condition
+  actions:
+  - Make sure the fan rotates in same direction as the arrows on the motor or drive belt assembly
+  resets: not_stated
+  document: a1
+  page: 13
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: Overheated Motor
+  kind: symptom
+  category: motor_drive
+  meaning: The fan motor runs hotter than it should.
+  causes:
+  - Motor improperly wired
+  - Incorrect direction of rotation
+  - Cooling air diverted or blocked
+  - Improper inlet clearance
+  - Incorrect fan RPM
+  - Incorrect voltage
+  actions:
+  - Make sure the fan rotates in same direction as the arrows on the motor or drive belt assembly
+  resets: not_stated
+  document: a1
+  page: 13
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: Overheated Bearings
+  kind: symptom
+  category: mechanical
+  meaning: The fan bearings run hotter than they should.
+  causes:
+  - Improper bearing lubrication
+  - Excessive belt tension
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 13
+  confidence: 0.85
+  on_page: true

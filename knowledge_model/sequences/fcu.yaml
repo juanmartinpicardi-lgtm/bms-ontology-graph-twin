@@ -1,0 +1,52 @@
+id: fcu
+templates: [fcu]
+title: Four-pipe fan coil unit
+about: >
+  The fan coil's fan runs while the zone is occupied. Separate heating and cooling loops on the zone temperature open
+  the hot and chilled water valves, with a deadband between them so they never open together. Guideline 36-2021 has
+  no fan coil sequence: this is our typical sequence, with the zone logic patterned on its terminal units.
+basis: library
+sources:
+  library: {ref: library, title: Our typical fan coil sequence}
+  g36_56: {ref: ashrae-g36, section: "5.6", title: "Zone loops and deadband, as for a VAV terminal unit with reheat"}
+  template: {ref: template, title: "The fcu template's slots"}
+options:
+  cooling: {label: Chilled water coil, roles: [cooling_valve], source: template}
+  heating: {label: Hot water coil, roles: [heating_valve], source: template}
+
+inputs:
+  - {id: mode, label: Occupancy schedule, from: system, what: "Occupied or unoccupied, from the building's schedule"}
+  - {id: occ, label: Occupancy sensor, roles: [occupancy], optional: true,
+     what: "Without it the unit follows the schedule only"}
+  - {id: zone_t, label: Zone temperature, roles: [zone_temp]}
+  - {id: dat, label: Discharge air temperature, roles: [discharge_temp], optional: true,
+     what: "Without it there is no low discharge temperature alarm"}
+  - {id: fan_status, label: Fan status, roles: [fan_status], optional: true,
+     what: "Without it a fan failure is not seen; the valves are not locked out"}
+
+params:
+  - {id: occ_clg_sp, label: Occupied cooling setpoint, value: 75, unit: °F, roles: [occ_cooling_sp], source: library}
+  - {id: occ_htg_sp, label: Occupied heating setpoint, value: 70, unit: °F, roles: [occ_heating_sp], source: library}
+  - {id: unocc_sps, label: Unoccupied setpoints (cooling / heating), value: "85 / 60", unit: °F, source: library}
+  - {id: proof_delay, label: Fan proof delay, value: 30, unit: s, source: library}
+
+blocks:
+  - {id: active_sp, type: select, label: Active setpoints, in: [mode, occ, occ_clg_sp, occ_htg_sp, unocc_sps],
+     source: g36_56, does: "Occupied or unoccupied heating and cooling setpoints for the zone."}
+  - {id: fan_enable, type: enable, label: Fan enable, in: [mode, occ, clg_loop, htg_loop], source: library,
+     does: "The fan runs while occupied; unoccupied, only when the zone drifts past its setback setpoints."}
+  - {id: clg_loop, type: pid, label: Cooling loop, in: [zone_t, active_sp], option: cooling, source: g36_56,
+     does: "Opens the chilled water valve as the zone warms above its cooling setpoint."}
+  - {id: htg_loop, type: pid, label: Heating loop, in: [zone_t, active_sp], option: heating, source: g36_56,
+     does: "Opens the hot water valve as the zone cools below its heating setpoint; never with cooling."}
+  - {id: interlock, type: interlock, label: Fan proven, in: [fan_enable, fan_status], source: library,
+     does: "The valves follow their loops only while the fan runs (proven when there is a status)."}
+  - {id: fan_alarm, type: alarm, label: Fan failure, in: [fan_enable, fan_status, proof_delay], source: library,
+     does: "The fan was told to run but its status does not prove it."}
+  - {id: dat_alarm, type: alarm, label: Low discharge temperature, in: [dat], source: library,
+     does: "The discharge air drops below 45 °F (a frozen coil or a stuck valve)."}
+
+outputs:
+  - {id: fan, label: Fan start/stop or speed, roles: [fan_cmd], in: [fan_enable]}
+  - {id: cooling_valve, label: Chilled water valve, roles: [cooling_valve], in: [clg_loop, interlock], option: cooling}
+  - {id: heating_valve, label: Hot water valve, roles: [heating_valve], in: [htg_loop, interlock], option: heating}

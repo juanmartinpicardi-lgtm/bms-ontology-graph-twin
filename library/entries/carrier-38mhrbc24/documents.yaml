@@ -3,6 +3,110 @@ documents:
   type: service_schedule
   title: 38MHRB service manual
   url: https://www.shareddocs.com/hvac/docs/1009/Public/0F/SG-38MHRB-01.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 74
+  local_path: data/library/oem/carrier-38mhrbc24/SG-38MHRB-01.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/carrier-38mhrbc24/SG-38MHRB-01.pdf
+  sha256: da85c9ee9520f4069b849fbcec35eb91b2442dd7b3949a7e3675afcd5db1c3f7
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    more: 0
+    why:
+    - WIRING
+    - CONNECTION DIAGRAMS
+    - WIRING DIAGRAMS (COOLING ONLY)
+    method: rule
+  - slot: service
+    pages:
+    - 23
+    - 27
+    - 28
+    - 30
+    - 31
+    - 33
+    - 34
+    - 35
+    - 36
+    - 40
+    - 41
+    - 42
+    more: 0
+    why:
+    - TROUBLESHOOTING
+    - Error Code E0/F4
+    - Error Code E1
+    method: rule
+- id: a2
+  type: iom_manual
+  title: 38MHRB outdoor unit single zone ductless system, installation instructions (IM-38MHRB-01)
+  url: https://www.shareddocs.com/hvac/docs/1009/Public/0C/IM-38MHRB-01.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 14
+  local_path: data/library/oem/carrier-38mhrbc24/IM-38MHRB-01.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/carrier-38mhrbc24/IM-38MHRB-01.pdf
+  sha256: 5bee5d390e50d4141f3239820a91dcea12f86282523d4d9374606209e38c8450
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 4
+    - 10
+    - 11
+    more: 0
+    why:
+    - WIRING
+    - Fig. 12 - Field Wiring
+    - CONNECTION DIAGRAMS
+    method: rule
+  - slot: service
+    pages:
+    - 13
+    more: 0
+    why:
+    - diagnostic codes displayed on the indoor unit first.
+    method: rule
+- id: a3
+  type: data_sheet
+  title: 38MHRB outdoor unit single zone ductless system sizes 09 to 24, product data (38MHRB-01PD)
+  url: https://www.shareddocs.com/hvac/docs/1009/Public/04/38MHRB-01PD.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 26
+  local_path: data/library/oem/carrier-38mhrbc24/38MHRB-01PD.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/carrier-38mhrbc24/38MHRB-01PD.pdf
+  sha256: 23aa7b55428d148eb82330b64c9d64c39883f31c226abae718497b601999ccc5
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 15
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    more: 0
+    why:
+    - WIRING
+    - WIRING DIAGRAMS (COOLING ONLY)
+    - WIRING DIAGRAMS (COOLING ONLY (CONTINUED))
+    method: rule

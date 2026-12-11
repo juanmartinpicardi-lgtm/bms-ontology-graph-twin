@@ -13,13 +13,14 @@ import { prefs, useKeys, usePublishScreen } from "../../state";
 import { Empty, ErrorNote, Loading } from "../../ui";
 import { Page } from "../../shell/PageLayout";
 import { ControllerWorkspace, EntryWorkspace } from "../../library/Workspace";
+import { Thumb } from "../../library/Picture";
 import { PROTOCOLS, STATUS, rowKey, type Facet, type Lib, type Row } from "../../library/types";
 import "../../library/library.css";
 
 type Filters = { kind: string; brand: string; type: string; protocol: string; status: string; has: string };
 const NONE: Filters = { kind: "", brand: "", type: "", protocol: "", status: "", has: "" };
 const KINDS: [string, string][] = [["", "All"], ["model", "Make and model"], ["representative", "Stand-ins"], ["controller", "Controllers"]];
-const HAS: [string, string][] = [["documents", "With documents"], ["no_documents", "No document yet"], ["point_list", "With a point list"], ["graphic", "With a drawing"]];
+const HAS: [string, string][] = [["documents", "With documents"], ["no_documents", "No document yet"], ["point_list", "With a point list"], ["graphic", "With a drawing"], ["no_picture", "No picture yet"]];
 const OURS = "Ours (stand-in)";
 type SortKey = "model" | "type" | "documents" | "points" | "status";
 
@@ -36,6 +37,7 @@ function passes(r: Row, f: Filters, words: string[], skip?: keyof Filters) {
     if (f.has === "no_documents" && r.documents) return false;
     if (f.has === "point_list" && !r.point_list) return false;
     if (f.has === "graphic" && !r.graphic) return false;
+    if (f.has === "no_picture" && r.picture) return false;
   }
   return words.every((w) => `${r.id} ${r.manufacturer} ${r.type_label} ${r.model_family} ${r.model_codes.join(" ")}`.toLowerCase().includes(w));
 }
@@ -73,7 +75,7 @@ export function EquipmentLibrary() {
       type: labelled(data?.facets.type, count("type", (r) => [r.family]), (v) => v),
       protocol: labelled(data?.facets.protocol, count("protocol", (r) => r.protocols), (v) => PROTOCOLS[v] ?? v),
       status: labelled(data?.facets.status, count("status", (r) => [r.status]), (v) => v),
-      has: count("has", (r) => [r.documents ? "documents" : "no_documents", ...(r.point_list ? ["point_list"] : []), ...(r.graphic ? ["graphic"] : [])]),
+      has: count("has", (r) => [r.documents ? "documents" : "no_documents", ...(r.point_list ? ["point_list"] : []), ...(r.graphic ? ["graphic"] : []), ...(r.picture ? [] : ["no_picture"])]),
     };
   }, [all, f, words, data]);
 
@@ -155,7 +157,7 @@ export function EquipmentLibrary() {
                 <tbody>
                   {view.map((r) => (
                     <tr key={rowKey(r)} className={rowKey(r) === curKey ? "on" : ""} data-voice-row onClick={() => go(r)} aria-selected={rowKey(r) === curKey}>
-                      <td title={r.id}>{r.model_family}<span className="sub">{r.manufacturer || "ours"}{r.model_codes.length > 0 && ` · ${r.model_codes.join(", ")}`}</span></td>
+                      <td title={r.id}><span className="lib-model"><Thumb row={r} /><span className="lib-model-t">{r.model_family}<span className="sub">{r.manufacturer || "ours"}{r.model_codes.length > 0 && ` · ${r.model_codes.join(", ")}`}</span></span></span></td>
                       <td title={r.type_label}>{r.type_label}</td>
                       <td title={r.slots.length ? data.slots.filter((s) => r.slots.includes(s.key)).map((s) => s.label).join(", ") : "No document yet"}>
                         {r.kind === "representative" && !r.documents ? <span className="faint">—</span> : (

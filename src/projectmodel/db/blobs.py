@@ -23,6 +23,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 DATA = ROOT / "data"
 MIRRORED = ("intake", "library")  # the folders under data/ that are kept in the bucket
+# Manufacturer PDFs the equipment library read (hundreds of MB): not copied down at start, read from the bucket when
+# a person opens one (api/library.py _pdf).
+LAZY = ("library/oem/",)
 
 
 class LocalBlobs:
@@ -114,7 +117,7 @@ class GcsBlobs:
         n = 0
         for b in self.bucket.list_blobs(prefix=prefix.rstrip("/") + "/"):
             p = self.root / b.name
-            if p.exists():
+            if p.exists() or b.name.startswith(LAZY):
                 continue
             p.parent.mkdir(parents=True, exist_ok=True)
             b.download_to_filename(str(p))

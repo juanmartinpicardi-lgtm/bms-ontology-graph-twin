@@ -1,0 +1,16 @@
+id: humidifier
+brick_class: Humidifier
+mapper: false  # drawn for the equipment library; the mapper never types a unit with it (a project unit gets it from its class)
+description: Steam humidifier (electric or gas-fired) with its own controller, feeding steam through a hose to a dispersion tube in an air handler or duct.
+name_patterns: []
+point_count: [1, 12]
+points:
+  - {role: demand, classes: [Humidify_Command], required: true}
+  - {role: enable, classes: [Enable_Command, Run_Enable_Command, Start_Stop_Command], required: false}
+  - {role: status, classes: [Run_Status, On_Off_Status], required: false}
+  - {role: fault, classes: [Humidifier_Fault_Status, Fault_Status, Alarm], required: false}
+  - {role: duct_humidity, classes: [Discharge_Air_Humidity_Sensor, Humidity_Sensor], required: false}
+  - {role: duct_humidity_sp, classes: [Discharge_Air_Humidity_Setpoint], required: false}
+  - {role: high_limit, classes: [Discharge_Air_Humidity_Sensor, Humidity_Sensor], required: false, words: [high, maximum]}
+  - {role: space_humidity, classes: [Zone_Air_Humidity_Sensor, Return_Air_Humidity_Sensor], required: false}
+relations: []

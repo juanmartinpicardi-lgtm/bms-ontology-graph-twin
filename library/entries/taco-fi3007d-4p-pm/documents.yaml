@@ -3,13 +3,33 @@ documents:
   type: iom_manual
   title: FI / FE base mounted pumps installation, operation and maintenance (302-012)
   url: https://www.tacocomfort.com/documents/FileLibrary/FI-FE_Base_Mounted_Pumps_IOM_302-012.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 5
+  local_path: data/library/oem/taco-fi3007d-4p-pm/FI-FE_Base_Mounted_Pumps_IOM_302-012.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/taco-fi3007d-4p-pm/FI-FE_Base_Mounted_Pumps_IOM_302-012.pdf
+  sha256: 4620adf2cca82d4676d5f864812dab4931cb3daa6d3ba079c41ee6c18d7f2aa9
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: service
+    pages:
+    - 4
+    more: 0
+    why:
+    - TROUBLESHOOTING
+    method: rule
 - id: a2
   type: data_sheet
   title: FI / SFI frame-mounted end suction pumps catalog (300-2.4)
   url: https://www.tacocomfort.com/documents/FileLibrary/FI_-_SFI_Frame-Mounted_End_Suction_Pumps_Catalog_300-2.4.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 8
+  local_path: data/library/oem/taco-fi3007d-4p-pm/FI_-_SFI_Frame-Mounted_End_Suction_Pumps_Catalog_300-2.4.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/taco-fi3007d-4p-pm/FI_-_SFI_Frame-Mounted_End_Suction_Pumps_Catalog_300-2.4.pdf
+  sha256: cc1b3255de6ffe4fcbd96ab549b3390cb3a205849a972661bfc420a3d798a256
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

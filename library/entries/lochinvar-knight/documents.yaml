@@ -3,16 +3,110 @@ documents:
   type: protocol_guide
   title: MODB-I-O_100161545_2000014822_Rev T / MODBUS AND BACNET / COMMUNICATION
   url: https://assets.lochinvar.com/damroot/Original/10014/MODB-I-O_100161545_2000014822_Rev_T_(54850).pdf
-  fetched: '2026-11-28'
+  fetched: '2026-12-11'
   licence: Manufacturer's public document; stored for reading only (plan §2.4)
   pages: 52
   local_path: data/library/oem/lochinvar-knight/MODB-I-O_100161545_2000014822_Rev_T__54850_.pdf
-  gcs_path: gs://<project-bucket>/library/oem/lochinvar-knight/MODB-I-O_100161545_2000014822_Rev_T__54850_.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/lochinvar-knight/MODB-I-O_100161545_2000014822_Rev_T__54850_.pdf
   sha256: 98910372c5414d5f184059af94d584ab9969ec4b5163bbb7c4e7f468e19b0beb
+  note: Fetched and read by the library on 2026-12-11.
+  sections:
+  - slot: wiring
+    pages:
+    - 3
+    - 5
+    - 36
+    - 37
+    - 38
+    - 39
+    - 40
+    - 41
+    - 42
+    - 43
+    - 44
+    - 45
+    more: 7
+    why:
+    - Wiring
+    - Figure 2-6c_Perform Wiring Connections for FTXL
+    - LADDER DIAGRAM LBL20148 REV B
+    method: rule
+  - slot: service
+    pages:
+    - 34
+    - 35
+    more: 0
+    why:
+    - Troubleshooting
+    method: rule
 - id: a1
   type: service_schedule
   title: Knight boiler service manual, models 55-285 (KH)
   url: https://assets.lochinvar.com/damroot/Original/10014/366170100267829_2000508773_Rev%20E_KH%20SERVICE%20MANUAL%20(Water%20Chemistry).pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 52
+  local_path: data/library/oem/lochinvar-knight/366170100267829_2000508773_Rev_E_KH_SERVICE_MANUAL_Water_Chemistry_.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/lochinvar-knight/366170100267829_2000508773_Rev_E_KH_SERVICE_MANUAL_Water_Chemistry_.pdf
+  sha256: 8b86f323adf8d2b1591be590b00ee56d860ca7c68f264e85c1ffabee1344b16a
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: service
+    pages:
+    - 5
+    - 37
+    - 38
+    - 39
+    - 40
+    - 41
+    - 42
+    - 43
+    - 44
+    - 45
+    - 46
+    - 47
+    more: 3
+    why:
+    - Troubleshooting
+    - troubleshooting information in Table 3-3 on page 40.
+    method: rule
+- id: a2
+  type: iom_manual
+  title: Knight fire tube boiler user's information manual, models 55-285 (KHB, Rev B)
+  url: https://assets.lochinvar.com/damroot/Original/10014/100305278_2000558127_-KHB%20USER%20MANUAL%20REV%20B%20(56948).pdf
+  fetched: '2026-12-11'
+  version: Rev B
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 16
+  local_path: data/library/oem/lochinvar-knight/100305278_2000558127_-KHB_USER_MANUAL_REV_B_56948_.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/lochinvar-knight/100305278_2000558127_-KHB_USER_MANUAL_REV_B_56948_.pdf
+  sha256: 3c12f561496ae319578de5f6529bc9de892e6340091f9795d670959e7b7aa5cf
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: service
+    pages:
+    - 5
+    - 6
+    - 7
+    - 8
+    more: 0
+    why:
+    - Maintenance schedule
+    method: rule
+- id: a3
+  type: submittal
+  title: Knight fire tube boiler KHB/WHB submittal (KHBWHB-Sub-02)
+  url: https://lochinvar.com/lit/KHBWHB-Sub-02.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 2
+  local_path: data/library/oem/lochinvar-knight/KHBWHB-Sub-02.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/lochinvar-knight/KHBWHB-Sub-02.pdf
+  sha256: 4fba4f51b114626104b6ddb40b4845f2e4d11437158acf7f35e33cfeaa1c688f
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

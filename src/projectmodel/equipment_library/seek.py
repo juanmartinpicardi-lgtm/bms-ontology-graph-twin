@@ -52,7 +52,12 @@ TITLE_RULES = [
     ("protocol_guide", r"protocol|communication|integration|network|bacnet|modbus"),
     ("controls_manual", r"controls? (manual|guide)|operation|configuration|programming|application|controller"),
 ]
-BACNET_OBJ = re.compile(r"\b(AI|AV|AO|BI|BV|BO|MSV|MSI|MSO|MV)\s?:?\s?\d{1,4}\b")
+BACNET_OBJ = re.compile(r"\b(AI|AV|AO|BI|BV|BO|MSV|MSI|MSO|MV)\s?:?\s?\d{1,4}\b"  # av:100 too (Armstrong)
+                        r"|\b(Analog|Binary|Multi-?State|(Positive)?Integer) ?(Input|Output|Value) \d{1,5}\b", re.I)
+_LONG = {"AI": "Analog ?Input", "AO": "Analog ?Output", "AV": "Analog ?Value", "BI": "Binary ?Input",
+         "BO": "Binary ?Output", "BV": "Binary ?Value", "MSI": "Multi-?State ?Input", "MSO": "Multi-?State ?Output",
+         "MSV": "Multi-?State ?Value", "MI": "Multi-?State ?Input", "MO": "Multi-?State ?Output",
+         "MV": "Multi-?State ?Value", "IV": "Integer ?Value", "PIV": "Positive ?Integer ?Value"}
 MODBUS_REG = re.compile(r"\b[34]\d{4}\b|\b(holding|input) registers?\b", re.I)
 GENERIC = ["Alarm", "Fault_Status", "Status", "Run_Status", "On_Off_Status", "Enable_Command", "Run_Enable_Command",
            "Start_Stop_Command", "Mode_Command", "Mode_Status", "Setpoint", "Temperature_Setpoint", "Current_Sensor",
@@ -205,7 +210,9 @@ def _on_page(obj: str, name: str, text: str) -> bool:
     """The object (AI:9 as 'AI:9' or 'AI 9') or its name is on the page's text."""
     t = re.sub(r"\s+", " ", text)
     kind, num = obj.split(":")
-    if re.search(rf"\b{kind}\s?:?\s?{num}\b", t):
+    if re.search(rf"\b{kind}\s?:?\s?{num}\b", t, re.I):
+        return True
+    if kind in _LONG and re.search(rf"\b{_LONG[kind]} {num}\b", t, re.I):
         return True
     if kind in ("HR", "IR", "CO", "DI") and re.search(rf"\b{num}\b", t):
         return True
@@ -245,7 +252,6 @@ def seek(make: str, model: str, lib: Library, *, family: str | None = None, urls
          seen_in: list[dict] = (), write: bool = True) -> SeekResult:
     """Find, fetch, sort and read a make and model's public documents into a proposed entry (written to library/
     when `write`). Raises nothing for a missing document: the result lists its problems."""
-    from ..ai.jobs import run_job
     if km is None:
         from .catalog import _km
         km = _km()
@@ -282,30 +288,8 @@ def seek(make: str, model: str, lib: Library, *, family: str | None = None, urls
         texts[did] = pages
     if not docs:
         return SeekResult(None, [], [], problems=problems + ["no document found: give a URL"])
-    order = sorted(docs, key=lambda d: DOC_TYPES.index(d.type) if d.type in DOC_TYPES else 99)
-    pick: list[tuple[str, int]] = []
-    for d in sorted(order, key=lambda d: d.type not in ("protocol_guide", "bacnet_pics", "modbus_map")):
-        pick += [(d.id, p) for p in point_pages(texts[d.id])]
-    pick = pick[:MAX_PAGES]
-    page_text = {f"{d} p{p}": texts[d][p - 1] for d, p in pick}
-    proto_pages = [(d.id, p) for d in docs for p in range(1, min(len(texts[d.id]), 8) + 1)
-                   if re.search(r"BACnet|Modbus|LonWorks|N2", texts[d.id][p - 1]) and (d.id, p) not in pick][:3]
-    page_text.update({f"{d} p{p}": texts[d][p - 1] for d, p in proto_pages})
-    cands = candidate_classes(family, km)
-    values = {"make": m.name, "model": model, "family": family or "unknown",
-              "candidates": "\n".join(cands),
-              "pages": "\n\n".join(f"[{k}]\n{v}" for k, v in page_text.items()),
-              "candidate_list": cands, "page_text": page_text}
-    if store is None:  # every model call is logged (ai/calls.py), under project "library": in the app's store when
-        from ..db.store import Store  # there is one, else in the library's own (never create an empty app store)
-        from .catalog import ROOT
-        app = ROOT / "data" / "kg.sqlite"
-        store = Store(app if app.exists() else ROOT / "data" / "library" / "calls.sqlite")
-    res = run_job("library_seek", values, router=router, store=store, project="library")
-    out = res.output
-    points = [PointRow(p["name"], p["object"].replace(" ", ""), p["protocol"], p["class"], p["units"], p["access"],
-                       p["description"], p["document"], p["page"], round(float(p["confidence"]), 3))
-              for p in out["points"]]
+    out, res, page_text = read_pages(m.name, model, family, docs, texts, km, router=router, store=store)
+    points = point_rows(out)
     points = _dedupe(points)
     fam = family or next((f for f in lib.families if f in (m.families or [])), "chiller")
     info = lib.families.get(fam, {})
@@ -324,6 +308,82 @@ def seek(make: str, model: str, lib: Library, *, family: str | None = None, urls
         write_entry(entry, lib.root)
     return SeekResult(entry, docs, list(page_text), [a["call"] for a in res.attempts if a["call"]], res.cost_usd,
                       res.latency_s, problems)
+
+
+def pick_pages(docs: list[Document], texts: dict[str, list[str]]) -> dict[str, str]:
+    """The pages the model reads, by rule: point-table pages (protocol documents first), then up to three early pages
+    that name a protocol. Keyed "d1 p17"."""
+    order = sorted(docs, key=lambda d: DOC_TYPES.index(d.type) if d.type in DOC_TYPES else 99)
+    pick: list[tuple[str, int]] = []
+    for d in sorted(order, key=lambda d: d.type not in ("protocol_guide", "bacnet_pics", "modbus_map")):
+        pick += [(d.id, p) for p in point_pages(texts[d.id])]
+    pick = pick[:MAX_PAGES]
+    page_text = {f"{d} p{p}": texts[d][p - 1] for d, p in pick}
+    proto_pages = [(d.id, p) for d in docs for p in range(1, min(len(texts[d.id]), 8) + 1)
+                   if re.search(r"BACnet|Modbus|LonWorks|N2", texts[d.id][p - 1]) and (d.id, p) not in pick][:3]
+    page_text.update({f"{d} p{p}": texts[d][p - 1] for d, p in proto_pages})
+    return page_text
+
+
+def call_store(store=None):
+    """Where model calls are logged (ai/calls.py), under project "library": the app's store when there is one, else
+    the library's own (never create an empty app store)."""
+    if store is not None:
+        return store
+    from ..db.store import Store
+    from .catalog import ROOT
+    app = ROOT / "data" / "kg.sqlite"
+    return Store(app if app.exists() else ROOT / "data" / "library" / "calls.sqlite")
+
+
+def read_pages(make: str, model: str, family: str | None, docs: list[Document], texts: dict[str, list[str]], km,
+               router=None, store=None):
+    """Job `library_seek` on the pages `pick_pages` chooses: (output, job result, the pages sent). Every call is
+    logged by the router."""
+    from ..ai.jobs import JobResult, run_job
+    page_text = pick_pages(docs, texts)
+    cands = candidate_classes(family, km)
+    outs, results = [], []
+    for part in _batches(page_text):
+        values = {"make": make, "model": model, "family": family or "unknown",
+                  "candidates": "\n".join(cands),
+                  "pages": "\n\n".join(f"[{k}]\n{v}" for k, v in part.items()),
+                  "candidate_list": cands, "page_text": part}
+        res = run_job("library_seek", values, router=router, store=call_store(store), project="library")
+        outs.append(res.output)
+        results.append(res)
+    if len(results) == 1:
+        return results[0].output, results[0], page_text
+    first = outs[0]
+    out = {**first, "points": [p for o in outs for p in o["points"]],
+           "protocols": [p for o in outs for p in o["protocols"]],
+           "notes": " ".join(dict.fromkeys(o["notes"] for o in outs if o.get("notes")))}
+    res = JobResult("library_seek", out, results[-1].model, [a for r in results for a in r.attempts],
+                    round(sum(r.cost_usd for r in results), 6), round(sum(r.latency_s for r in results), 3))
+    return out, res, page_text
+
+
+BATCH_OBJECTS = 60  # a model reading more objects than this in one answer leaves rows out (Carel: 40 of about 226)
+
+
+def _batches(page_text: dict[str, str]) -> list[dict[str, str]]:
+    """One call for a short point table; one call per table page when the tables are long (the other pages, which
+    name the protocols, go with the first)."""
+    count = {k: len(BACNET_OBJ.findall(v)) or len(MODBUS_REG.findall(v)) for k, v in page_text.items()}
+    tables = [k for k, n in count.items() if n >= 6]
+    if sum(count[k] for k in tables) <= BATCH_OBJECTS or len(tables) < 2:
+        return [page_text]
+    rest = {k: v for k, v in page_text.items() if k not in tables}
+    return [{k: page_text[k], **(rest if i == 0 else {})} for i, k in enumerate(tables)]
+
+
+def point_rows(out: dict) -> list[PointRow]:
+    """The answer's rows as point rows; a row whose object is not one the library knows (AI:3, HR:40001) is left out
+    rather than filed broken."""
+    from .catalog import OBJECT
+    return _dedupe([PointRow(p["name"], p["object"].replace(" ", ""), p["protocol"], p["class"], p["units"],
+                             p["access"], p["description"], p["document"], p["page"], round(float(p["confidence"]), 3))
+                    for p in out["points"] if OBJECT.match(p["object"].replace(" ", ""))])
 
 
 def _dedupe(points: list[PointRow]) -> list[PointRow]:

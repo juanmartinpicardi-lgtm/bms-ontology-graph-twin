@@ -38,3 +38,10 @@ data/systest/
 data/sketches/
 data/feedback/
 data/emulator-tenant
+# Nano Banana 3 prototype: full-size outputs stay local; the review page's web copies are kept
+reports/nano-banana-3/*.png
+reports/nano-banana-3/*.svg
+# pictures made from the dev sets' plan sheets stay out of git, as the sheets do (data/raw is untracked)
+reports/nano-banana-3/web/plan_*
+reports/nano-banana-3/web/scan_*
+reports/nano-banana-3/web/mask_*

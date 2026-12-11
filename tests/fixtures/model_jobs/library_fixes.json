@@ -1,0 +1,383 @@
+{
+ "job": "library_fixes",
+ "sets": [
+  "oem"
+ ],
+ "built_by": "by hand, 11 Dec 2026: codes read off each page",
+ "about": "Fault-code tables of manufacturers' public manuals the library fetched (data/library/oem/, not in git; each case names its file by sha256 and is skipped when the file is not on disk). Each case keys every alarm or fault code printed on the page with its name. A code the answer adds that is not printed on the page counts wrong.",
+ "cases": [
+  {
+   "id": "carrier_38mhrb_outdoor_codes",
+   "entry": "carrier-38mhrbc24",
+   "document": "a2",
+   "sha256": "5bee5d390e50d4141f3239820a91dcea12f86282523d4d9374606209e38c8450",
+   "pages": [
+    13
+   ],
+   "codes": [
+    {
+     "code": "E1",
+     "page": 13,
+     "name": "Communication malfunction between indoor and outdoor units"
+    },
+    {
+     "code": "F0",
+     "page": 13,
+     "name": "Protection of over-current"
+    },
+    {
+     "code": "F1",
+     "page": 13,
+     "name": "Outdoor ambient temperature sensor T4 open or short"
+    },
+    {
+     "code": "F2",
+     "page": 13,
+     "name": "Condenser coil temperature sensor T3 open or short"
+    },
+    {
+     "code": "F3",
+     "page": 13,
+     "name": "Compressor discharge temperature sensor T5 open or short"
+    },
+    {
+     "code": "F4",
+     "page": 13,
+     "name": "Outdoor unit EEPROM error"
+    },
+    {
+     "code": "F5",
+     "page": 13,
+     "name": "Outdoor fan speed out of control"
+    },
+    {
+     "code": "P0",
+     "page": 13,
+     "name": "IPM malfunction"
+    },
+    {
+     "code": "P1",
+     "page": 13,
+     "name": "Over voltage or over low voltage protection"
+    },
+    {
+     "code": "P2",
+     "page": 13,
+     "name": "High temperature protection of compressor top"
+    },
+    {
+     "code": "P3",
+     "page": 13,
+     "name": "Outdoor low temperature protection"
+    },
+    {
+     "code": "P4",
+     "page": 13,
+     "name": "Inverter compressor drive error"
+    },
+    {
+     "code": "P7",
+     "page": 13,
+     "name": "Outdoor IGBT temperature sensor error"
+    },
+    {
+     "code": "J0",
+     "page": 13,
+     "name": "High temperature protection of indoor coil in heating"
+    },
+    {
+     "code": "J1",
+     "page": 13,
+     "name": "Temperature protection of outdoor coil in cooling"
+    },
+    {
+     "code": "J2",
+     "page": 13,
+     "name": "Discharge temperature protection"
+    },
+    {
+     "code": "J3",
+     "page": 13,
+     "name": "Protection of active PFC module"
+    },
+    {
+     "code": "J4",
+     "page": 13,
+     "name": "Communication error between control board and IPM board"
+    },
+    {
+     "code": "J5",
+     "page": 13,
+     "name": "High-pressure switch protection"
+    },
+    {
+     "code": "J6",
+     "page": 13,
+     "name": "Low-pressure switch protection"
+    },
+    {
+     "code": "J8",
+     "page": 13,
+     "name": "AC voltage protection"
+    }
+   ],
+   "source": "Carrier IM-38MHRB-01 installation instructions, page 13, Table 11 (Unit Diagnostic Guides)"
+  },
+  {
+   "id": "armstrong_4380_alarms",
+   "entry": "armstrong-4380",
+   "document": "a3",
+   "sha256": "89eb012316b86b08cf1745873033648640f2ff5ab17e08b0506f4bce9b0835bb",
+   "pages": [
+    58
+   ],
+   "codes": [
+    {
+     "code": "1",
+     "page": 58,
+     "name": "VSD over temperature"
+    },
+    {
+     "code": "2",
+     "page": 58,
+     "name": "VSD over current"
+    },
+    {
+     "code": "3",
+     "page": 58,
+     "name": "External VSD voltage"
+    },
+    {
+     "code": "4",
+     "page": 58,
+     "name": "Internal VSD voltage"
+    },
+    {
+     "code": "5",
+     "page": 58,
+     "name": "Internal VSD"
+    },
+    {
+     "code": "6",
+     "page": 58,
+     "name": "VSD parameter"
+    },
+    {
+     "code": "7",
+     "page": 58,
+     "name": "VSD startup"
+    },
+    {
+     "code": "8",
+     "page": 58,
+     "name": "Other VSD"
+    },
+    {
+     "code": "9",
+     "page": 58,
+     "name": "VSD communication"
+    },
+    {
+     "code": "10",
+     "page": 58,
+     "name": "VSD speed"
+    },
+    {
+     "code": "11",
+     "page": 58,
+     "name": "VSD initialization failure"
+    }
+   ],
+   "source": "Armstrong 101-80 Design Envelope 4300/4380 IO manual, page 58, section 7.1 alarm summary"
+  },
+  {
+   "id": "armstrong_4380_warnings",
+   "entry": "armstrong-4380",
+   "document": "a3",
+   "sha256": "89eb012316b86b08cf1745873033648640f2ff5ab17e08b0506f4bce9b0835bb",
+   "pages": [
+    59
+   ],
+   "codes": [
+    {
+     "code": "1",
+     "page": 59,
+     "name": "VSD over temperature"
+    },
+    {
+     "code": "2",
+     "page": 59,
+     "name": "VSD over current"
+    },
+    {
+     "code": "3",
+     "page": 59,
+     "name": "External VSD voltage"
+    },
+    {
+     "code": "4",
+     "page": 59,
+     "name": "Internal VSD voltage"
+    },
+    {
+     "code": "5",
+     "page": 59,
+     "name": "Internal VSD"
+    },
+    {
+     "code": "7",
+     "page": 59,
+     "name": "VSD startup"
+    },
+    {
+     "code": "8",
+     "page": 59,
+     "name": "Other VSD"
+    },
+    {
+     "code": "9",
+     "page": 59,
+     "name": "VSD communication"
+    },
+    {
+     "code": "10",
+     "page": 59,
+     "name": "VSD speed"
+    },
+    {
+     "code": "11",
+     "page": 59,
+     "name": "VSD wiring"
+    },
+    {
+     "code": "12",
+     "page": 59,
+     "name": "System over temperature"
+    },
+    {
+     "code": "13",
+     "page": 59,
+     "name": "System under temperature"
+    },
+    {
+     "code": "14",
+     "page": 59,
+     "name": "Battery under voltage"
+    },
+    {
+     "code": "15",
+     "page": 59,
+     "name": "BMS communication loss"
+    },
+    {
+     "code": "16",
+     "page": 59,
+     "name": "VSD communication loss"
+    },
+    {
+     "code": "17",
+     "page": 59,
+     "name": "Invalid VSD parameter"
+    },
+    {
+     "code": "18",
+     "page": 59,
+     "name": "VSD initialization failure"
+    },
+    {
+     "code": "19",
+     "page": 59,
+     "name": "VSD speed set failure"
+    },
+    {
+     "code": "20",
+     "page": 59,
+     "name": "VSD start set failure"
+    },
+    {
+     "code": "21",
+     "page": 59,
+     "name": "Sensorless error"
+    },
+    {
+     "code": "22",
+     "page": 59,
+     "name": "Hand mode timeout"
+    }
+   ],
+   "source": "Armstrong 101-80 Design Envelope 4300/4380 IO manual, page 59, section 7.2 warning summary (6 is Reserved: not keyed)"
+  },
+  {
+   "id": "carel_gasteam_alarm_table",
+   "entry": "carel-ug150h1105",
+   "document": "a1",
+   "sha256": "15c6b431b12d2a3c608706240682b08025b9b748c37b42115a8f87e877d8d661",
+   "pages": [
+    108
+   ],
+   "codes": [
+    {
+     "code": "ALC01",
+     "page": 108,
+     "name": "Autotest failed"
+    },
+    {
+     "code": "ALW03",
+     "page": 108,
+     "name": "High conductivity warning"
+    },
+    {
+     "code": "ALC02",
+     "page": 108,
+     "name": "High conductivity (unit shutdown)"
+    },
+    {
+     "code": "ALC03",
+     "page": 108,
+     "name": "Level sensor blocked"
+    },
+    {
+     "code": "ALB01",
+     "page": 108,
+     "name": "No water"
+    },
+    {
+     "code": "ALB02",
+     "page": 108,
+     "name": "Low production"
+    },
+    {
+     "code": "ALA01",
+     "page": 108,
+     "name": "Main probe broken or disconnected"
+    },
+    {
+     "code": "ALA02",
+     "page": 108,
+     "name": "Limit probe broken or disconnected"
+    },
+    {
+     "code": "ALA03",
+     "page": 108,
+     "name": "Preheating probe broken or disconnected"
+    },
+    {
+     "code": "ALH01",
+     "page": 108,
+     "name": "High humidity/temperature (main probe)"
+    },
+    {
+     "code": "ALH02",
+     "page": 108,
+     "name": "Low humidity/temperature (main probe)"
+    },
+    {
+     "code": "ALH03",
+     "page": 108,
+     "name": "High humidity/temperature (limit probe)"
+    }
+   ],
+   "source": "Carel gaSteam +0300122EN user manual, page 108, chapter 16 alarm table (first page)"
+  }
+ ]
+}

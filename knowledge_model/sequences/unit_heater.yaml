@@ -1,0 +1,47 @@
+id: unit_heater
+templates: [unit_heater]
+title: Unit heater
+about: >
+  A unit heater keeps a space (a stair, an entry, a mechanical room) above its heating setpoint: below it the heat
+  comes on with the fan, above it plus a differential both stop. Some only report to the BMS and keep their own
+  thermostat.
+basis: library
+sources:
+  library: {ref: library, title: Our typical unit heater sequence}
+  template: {ref: template, title: "The unit_heater template's slots"}
+options:
+  hydronic: {label: Hot water coil, roles: [heating_valve], source: template,
+             without: "Electric or gas heat: switched on and off"}
+  fan: {label: Fan controlled by the BMS, roles: [fan_cmd], source: template,
+        without: "The fan runs with the heat, wired at the unit"}
+
+inputs:
+  - {id: zone_t, label: Space temperature, roles: [zone_temp]}
+  - {id: fan_status, label: Fan status, roles: [fan_status], optional: true,
+     what: "Without it a fan failure is not seen"}
+  - {id: fault, label: Unit fault, roles: [alarm], optional: true}
+
+params:
+  - {id: htg_sp, label: Heating setpoint, value: 55, unit: °F, roles: [heating_sp], source: library,
+     note: "Typical for a stair or entry; 60 °F for a mechanical room"}
+  - {id: diff, label: Differential, value: 2, unit: °F, source: library}
+  - {id: proof_delay, label: Fan proof delay, value: 30, unit: s, source: library}
+
+blocks:
+  - {id: call, type: compare, label: Heat call, in: [zone_t, htg_sp, diff], source: library,
+     does: "Calls for heat below the setpoint and stops above the setpoint plus the differential."}
+  - {id: htg_loop, type: pid, label: Heating loop, in: [zone_t, htg_sp], option: hydronic, source: library,
+     does: "Opens the hot water valve as the space cools below its setpoint."}
+  - {id: fan_run, type: enable, label: Fan with heat, in: [call], option: fan, source: library,
+     does: "The fan runs while there is a heat call (and a short time after, to purge the heat)."}
+  - {id: fan_alarm, type: alarm, label: Fan failure, in: [fan_run, fan_status, proof_delay], option: fan,
+     source: library, does: "The fan was told to run but its status does not prove it."}
+  - {id: unit_alarm, type: alarm, label: Unit fault, in: [fault], source: library,
+     does: "Passes the unit's own trip (high limit, flame failure) to the operator."}
+  - {id: low_alarm, type: alarm, label: Low space temperature, in: [zone_t, htg_sp], source: library,
+     does: "The space stays 5 °F below its setpoint for 15 minutes: freeze risk for pipes."}
+
+outputs:
+  - {id: heat, label: Heat enable or command, roles: [heat_enable, heat_cmd], in: [call], unless: hydronic}
+  - {id: valve, label: Hot water valve, roles: [heating_valve], in: [htg_loop], option: hydronic}
+  - {id: fan, label: Fan start/stop, roles: [fan_cmd], in: [fan_run], option: fan}

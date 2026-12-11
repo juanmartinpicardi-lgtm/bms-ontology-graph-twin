@@ -20,6 +20,7 @@ import jsonschema
 from ..db.store import Store
 from .. import file_ai as _file_ai
 from ..intake import sequence_ai as _sequence_ai
+from ..equipment_library import fixes as _library_fixes
 from ..equipment_library import seek as _library_seek
 from ..systest import author as _systest_author
 from ..iolist import ai as _point_schedule
@@ -275,6 +276,12 @@ JOBS: dict[str, Job] = {j.id: j for j in [
     Job("library_seek", "Equipment library: read a model's documents", "opus", ("hydrogen",), ("argon",),
         prompt="library_seek", schema=_library_seek.SCHEMA, check=_library_seek.check_seek, max_tokens=32000,
         effort="low", status="built", people="Approve the entry"),
+    # Equipment library Fixes tab (equipment_library/fixes.py): alarms and fault finding from the pages of a service or
+    # installation manual that rules pick, each row citing document and page. Opus first (the strongest reader of
+    # manual tables, no cost limit); Argon escalates. Bake-off: scripts/eval.py library_fixes (docs/accuracy.md).
+    Job("library_fixes", "Equipment library: alarms and fault finding", "opus", ("hydrogen",), ("argon",),
+        prompt="library_fixes", schema=_library_fixes.SCHEMA, check=_library_fixes.check_fixes, max_tokens=32000,
+        effort="low", status="built", people="Confirm the fixes"),
     # D3 point schedule, estimate mode (iolist/ai.py): counts and points the rules leave, per unit type, from a short
     # candidate list with a reason. Opus first (no cost limit, the strongest reader of drawing text); Argon escalates.
     Job("point_schedule", "Point schedule: what the rules leave", "opus", ("hydrogen",), ("argon",),
@@ -282,6 +289,17 @@ JOBS: dict[str, Job] = {j.id: j for j in [
         effort="low", status="built", people="Confirm each proposed point"),
     # D10: a sketch, single line or riser read as a topology (sketch/read.py): the image with a short candidate list;
     # the rules then settle tags, media and relations. Default from the bake-off on tests/fixtures/sketches.
+    # Equipment library pictures (equipment_library/pictures.py): Nano Banana 3 draws each item; this check keeps a
+    # picture only with no logo or readable text, the right kind of equipment, one product on an empty background.
+    # Argon first: the strongest at finding things in a picture (docs/research-floor-plans.md §3).
+    Job("library_picture_check", "Library pictures: no logo or text, right equipment", "argon", (), ("hydrogen", "opus"),
+        prompt="library_picture_check", schema=_obj({
+            "logo_or_text": {"type": "boolean", "description": "Any logo, brand, model number or readable text."},
+            "text_seen": {"type": "string", "description": "What text or logo was seen, empty when none."},
+            "shows_expected": {"type": "boolean", "description": "It shows the kind of equipment asked for."},
+            "single_object": {"type": "boolean", "description": "One product (or matched set) on an empty background."},
+            "why": {"type": "string", "description": "One sentence on what the picture shows."}}),
+        max_tokens=1500, status="built", people="A person can replace a picture on the library page"),
     Job("sketch_read", "Sketches, single lines and risers", "opus", ("argon", "hydrogen"), ("argon",),
         prompt="sketch_read", schema=_sketch_read.SCHEMA, check=_sketch_read.check, max_tokens=16000, effort="low",
         status="built", people="Confirm each proposed unit and link"),
