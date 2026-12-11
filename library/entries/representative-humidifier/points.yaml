@@ -55,3 +55,17 @@ points:
   access: R
   description: optional
   confidence: 1.0
+- name: space_humidity_sp
+  object: ''
+  protocol: template
+  class: Zone_Air_Humidity_Setpoint
+  access: R
+  description: optional
+  confidence: 1.0
+- name: high_limit_sp
+  object: ''
+  protocol: template
+  class: Discharge_Air_Humidity_Setpoint
+  access: R
+  description: optional
+  confidence: 1.0

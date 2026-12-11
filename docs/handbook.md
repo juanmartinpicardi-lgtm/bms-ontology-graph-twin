@@ -200,15 +200,21 @@ Rules come before models. People decide what a model only proposes.
     inside, outputs on the right are its commands. Each block cites its source and method: Guideline 36-2021 by
     section where G36 has the sequence (§5.6 VAV, §5.16 multiple-zone AHU, §5.18 single-zone rooftop, §5.20 chiller and
     tower, §5.21 boiler and pumps), else our typical sequence (pumps' speed loop, fans, fan coils, unit heaters, split
-    systems, heat exchangers); `rule` from the sequence file, `llm` when a model read the entry's own manual (document
+    systems, heat exchangers, and the drawing-only families below); `rule` from the sequence file, `llm` when a model read the entry's own manual (document
     and page, in `library/entries/<id>/logic.yaml`), `human` when a person changed it (who and when). Options (reheat,
     economizer, a VFD…) are on when the point list has them, off when it has a list without them (a VAV without reheat
     is G36 §5.5, cooling only), and drawn dashed "if fitted" when there is no point list yet; an entry's
     `variant.yaml` wins (the air-cooled Daikin AGZ-F has no condenser water). A point the logic needs that the list
     lacks is "missing", never invented; values are typical (adj), nothing is simulated. The sequences are data, one
-    reviewed and cited file per family (`knowledge_model/sequences/`, 12 files), checked on load. Families with no
-    template (humidifier, coil, lab valve, fume hood, VFD, hydronic specialties, water treatment) say there is no
-    known sequence.
+    reviewed and cited file per family (`knowledge_model/sequences/`, 18 files), checked on load. Six of the seven
+    drawing-only templates (`mapper: false`) got one on 11 Dec 2026: lab valve (flow tracking with an offset, from
+    the fume hood's demand or the room's), humidifier (fan-proven enable, space or duct loop, duct high limit), VFD
+    (hand/off/auto, safety interlock, speed limits, failure and fault), fume hood (sash times face velocity, setback,
+    low face velocity alarm), duct coil (leaving air loop, freeze protection) and glycol make-up (its own fill, low
+    tank lockout, losing-water alarm); all `library`, since Guideline 36-2021 covers none of them. A hydronic
+    specialty is a passive vessel with no control, so its tab says no sequence is written (`sequences/README.md`).
+    The setpoints these sequences read got template slots, 3D anchors and stand-in rows (humidifier space and
+    high-limit setpoints; lab valve offset, minimum and maximum flow); Alpha maps the same.
   - the agent reads the building on screen, and takes files (6 Dec 2026):
     - **Scope follows the screen.** Inside a building's guided setup the agent reads that setup (`agent/setup_tools.py`: `setup_overview`, `setup_find`, `setup_item`, `setup_questions` over the intake's facts), not a project. The setup page publishes `building` (the slug), the selected fact and its document (`SetupBuilding.tsx`); `api/agent.py` `Turn` builds the context by rules: the building, its steps, what was found, the selected item and the items the question names by tag (`ef6` = `EF-6` = `EF 6`), each with file, sheet, page and status. The agent says what is only proposed and which step would add what is not known yet. The conversation is filed as `setup:<slug>`, its model calls as `intake:<slug>`. An opened project behaves as before.
     - **Attachments** (`agent/attachments.py`, `POST /api/agent/files`): a paperclip in the dock, drop and paste. PDFs and images go to the model as they are (document and image blocks), tables as their first 200 rows a sheet with the rest by the `read_attachment` tool, text as text. 20 MB a file, 8 files a message, 40 PDF pages sent as drawn. Files are kept under `data/agent_files/<chat>/` (the bucket when set), cited as `[[file:id#p3]]`, sent again on every follow-up turn, deleted with the conversation, and never added to a project.
@@ -279,8 +285,9 @@ The items are in rough order of value. None is started.
      `ba:Water_Treatment_Equipment` now exist to move them to;
    - Logic tab: a reader job that reads the entry's own controls manual into `logic.yaml` blocks (`llm`, page
      cited) now that the manuals are read, and editing on the page (a person's change saved as `human`; today
-     `logic.yaml` is written by hand); typical sequences for the seven drawing-only templates (lab valve,
-     humidifier and VFD first: the others are mostly passive), whose Logic tab says none is written yet;
+     `logic.yaml` is written by hand). The drawing-only templates' typical sequences are written (11 Dec: six of
+     seven; a hydronic specialty has no control); a person reviews their typical values (offsets, face velocity,
+     humidity limits), which are `library` defaults, not an owner's lab or humidity standard;
    - a person looks over the 91 pictures (Argon passed them; none has been checked by a person).
 5. **Known gaps** (`testing-guide.md` §4):
    - W6 plans: scanned sheets, zones, and schedules with an unknown layout. Room outlines: a person's pass over `data/ground_truth/floor_outlines_check.csv`; walls that grey existing work leaves open (MSU 152, 160, 163); outlines read from an enlarged detail view are not placed in the building.

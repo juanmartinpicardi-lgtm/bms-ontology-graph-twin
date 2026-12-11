@@ -1,0 +1,60 @@
+id: humidifier
+templates: [humidifier]
+title: Steam humidifier (in an air handler or a duct)
+about: >
+  The humidifier may run only while its air handler's fan is proven and the weather calls for it. A humidity loop on
+  the space (or, with no space sensor, on the duct after the humidifier) sets a 0 to 100 % steam demand. A duct
+  high limit cuts the demand back as the air downstream nears saturation, so no water condenses in the duct. The
+  humidifier's own controller makes the steam, with its own fill, drain and safeties.
+basis: library
+sources:
+  library: {ref: library, title: "Our typical humidifier sequence. Guideline 36-2021 does not cover humidification"}
+  template: {ref: template, title: "The humidifier template's slots"}
+options:
+  space: {label: Space or return humidity sensor, roles: [space_humidity], source: template,
+          without: "Duct control: the loop holds the humidity after the humidifier"}
+
+inputs:
+  - {id: fan, label: Air handler fan proven, from: system,
+     what: "The supply fan status (or an airflow switch) of the air handler the humidifier sits in"}
+  - {id: oat, label: Outside air temperature, from: system, what: "The building's outdoor sensor"}
+  - {id: space_rh, label: Space humidity, roles: [space_humidity], option: space}
+  - {id: duct_rh, label: Duct humidity, roles: [duct_humidity], unless: space, avoid: [limit, high]}
+  - {id: hl_rh, label: Duct high-limit humidity, roles: [high_limit, duct_humidity], prefer: [limit, high],
+     optional: true,
+     what: "Without it the high limit is the humidifier's own hardwired high-limit humidistat"}
+  - {id: status, label: Humidifier status, roles: [status], optional: true}
+  - {id: fault, label: Humidifier fault, roles: [fault], optional: true,
+     what: "Without it a lockout (no water, high conductivity, burner) is seen only as the humidifier not running"}
+
+params:
+  - {id: lockout, label: Humidification lockout above, value: 60, unit: °F outside, source: library}
+  - {id: space_sp, label: Space humidity setpoint, value: 30, unit: "%RH", roles: [space_humidity_sp], option: space,
+     source: library,
+     note: "Winter; 30 to 40 % is common, lower in cold climates to keep windows dry"}
+  - {id: duct_sp, label: Duct humidity setpoint, value: 50, unit: "%RH", roles: [duct_humidity_sp], unless: space,
+     source: library}
+  - {id: hl_sp, label: Duct high limit, value: 85, unit: "%RH", roles: [high_limit_sp], source: library,
+     note: "The demand is cut back from about 75 % and is zero at the limit"}
+  - {id: proof_delay, label: Humidifier proof delay, value: 600, unit: s, source: library,
+     note: "A steam humidifier takes minutes to boil from cold"}
+
+blocks:
+  - {id: enable, type: enable, label: Run permission, in: [fan, oat, lockout], source: library,
+     does: "The humidifier may run only while its air handler's fan is proven and the outside air is below the lockout; the fan's proof is also wired to the humidifier as a safety."}
+  - {id: space_loop, type: pid, label: Space humidity loop, in: [space_rh, space_sp, enable], option: space,
+     source: library, does: "0 to 100 % steam demand as the space humidity falls below its setpoint."}
+  - {id: duct_loop, type: pid, label: Duct humidity loop, in: [duct_rh, duct_sp, enable], unless: space,
+     source: library, does: "0 to 100 % steam demand to hold the duct humidity after the humidifier."}
+  - {id: high_limit, type: limit, label: Duct high limit, in: [space_loop, duct_loop, hl_rh, hl_sp], source: library,
+     does: "Takes the lower of the humidity loop's demand and a high-limit loop on the duct humidity, so the air after the humidifier never nears saturation."}
+  - {id: fail_alarm, type: alarm, label: Humidifier failure, in: [enable, high_limit, status, proof_delay, fault],
+     source: library,
+     does: "Asked for steam and not running within the delay, or its own fault: alarm to the operator."}
+  - {id: hl_alarm, type: alarm, label: High duct humidity, in: [hl_rh, hl_sp], source: library,
+     does: "The duct humidity holds at the high limit for 5 minutes: alarm, the humidifier is already held off."}
+
+outputs:
+  - {id: enable_out, label: Humidifier enable, roles: [enable], in: [enable], optional: true, prefer: [supervisor],
+     what: "Without it the humidifier runs on its demand signal alone"}
+  - {id: demand, label: Steam demand, roles: [demand], in: [high_limit], prefer: [supervisor]}

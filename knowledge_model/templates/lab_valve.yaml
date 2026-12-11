@@ -11,4 +11,9 @@ points:
   - {role: position, classes: [Damper_Position_Sensor], required: false}
   - {role: alarm, classes: [Alarm, Fault_Status], required: false}
   - {role: mode, classes: [Mode_Command, Mode_Status, Occupancy_Command], required: false}
+  # the setpoints the typical sequence reads (knowledge_model/sequences/lab_valve.yaml: offset from `library`, the
+  # flow range from `template`)
+  - {role: offset_sp, classes: [Air_Flow_Setpoint, Exhaust_Air_Flow_Setpoint], required: false, words: [offset]}
+  - {role: min_flow_sp, classes: [Air_Flow_Setpoint, Exhaust_Air_Flow_Setpoint], required: false, words: [minimum]}
+  - {role: max_flow_sp, classes: [Air_Flow_Setpoint, Exhaust_Air_Flow_Setpoint], required: false, words: [maximum]}
 relations: []

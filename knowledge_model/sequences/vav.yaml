@@ -8,12 +8,12 @@ about: >
   air handler the requests that reset the duct pressure and the supply air temperature.
 basis: g36_56
 sources:
-  g36_55: {ref: ashrae-g36, section: "5.5", title: VAV terminal unit, cooling only}
+  g36_55: {ref: ashrae-g36, section: "5.5", title: "VAV terminal unit, cooling only"}
   g36_56: {ref: ashrae-g36, section: "5.6", title: VAV terminal unit with reheat}
   g36_57: {ref: ashrae-g36, section: "5.7", title: Parallel fan-powered terminal unit}
   g36_51: {ref: ashrae-g36, section: "5.1", title: "General requirements: zone groups, modes, requests, alarms"}
   lbnl: {ref: lbnl-g36-modelica, title: "Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.Reheat"}
-  library: {ref: library, title: Our library defaults (the same as the system test, knowledge_model/tests/vav.yaml)}
+  library: {ref: library, title: "Our library defaults (the same as the system test, knowledge_model/tests/vav.yaml)"}
   template: {ref: template, title: "The vav and rvav templates' slots"}
 options:
   reheat: {label: Hot water reheat, roles: [reheat_valve, reheat_cmd, reheat_enable], source: g36_56,

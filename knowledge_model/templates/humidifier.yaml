@@ -13,4 +13,7 @@ points:
   - {role: duct_humidity_sp, classes: [Discharge_Air_Humidity_Setpoint], required: false}
   - {role: high_limit, classes: [Discharge_Air_Humidity_Sensor, Humidity_Sensor], required: false, words: [high, maximum]}
   - {role: space_humidity, classes: [Zone_Air_Humidity_Sensor, Return_Air_Humidity_Sensor], required: false}
+  # the setpoints the typical sequence reads (knowledge_model/sequences/humidifier.yaml, source: library)
+  - {role: space_humidity_sp, classes: [Zone_Air_Humidity_Setpoint], required: false}
+  - {role: high_limit_sp, classes: [Discharge_Air_Humidity_Setpoint], required: false, words: [high, limit, maximum]}
 relations: []

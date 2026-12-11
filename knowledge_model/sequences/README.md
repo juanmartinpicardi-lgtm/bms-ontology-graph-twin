@@ -8,6 +8,32 @@ These are typical sequences, not a project's sequence. A building's own sequence
 always wins over these. For the system test and the Niagara output the recipes are in `knowledge_model/tests/` and
 `knowledge_model/niagara/logic.yaml`; the values here follow the same library defaults.
 
+## Which families have one
+
+Every family with a template, 18 files: the 12 templates the mapper uses, and six of the seven drawing-only
+templates (`mapper: false`, made for the library's 3D drawings), written 11 Dec 2026:
+
+| File | What it controls | Why it is ours (`library`), not Guideline 36 |
+|---|---|---|
+| `lab_valve` | A venturi valve's flow setpoint: a hood valve follows its hood, general exhaust makes up the ventilation minimum or cooling, supply tracks the total exhaust less an offset; the valve's own controller sets the cone | G36-2021 has no lab sequence |
+| `humidifier` | Run permission (fan proven, cold weather), a space humidity loop (duct loop without a space sensor), a duct high limit, the unit's own steam control | G36-2021 does not cover humidification |
+| `vfd` | Hand/off/auto, the safety interlock, speed limits and ramp, failure and fault alarms. The speed loop itself is in the fan's or pump's sequence | A drive is a part of a fan or pump sequence |
+| `fume_hood` | A variable-volume hood's exhaust from its sash and face velocity, set back with nobody there; a constant-volume hood's fixed flow; low face velocity and sash alarms | G36-2021 has no lab sequence; the owner's lab safety standard sets the values |
+| `coil` | A duct coil's leaving air loop on its valve, and freeze protection. A reheat coil's setpoint reset cites G36 §5.6 | G36 covers coils only inside its units |
+| `water_treatment` | A glycol make-up package: its own pressure-switch fill, the low tank lockout, and the alarms the BMS raises (low tank, low pressure, losing water) | No standard sequence; a shot feeder is dosed by hand |
+
+**The point list follows the sequence.** A value a sequence reads from the unit has a slot in the family's template
+and a row on its stand-in's point list (`library/entries/representative-<family>/points.yaml`), so it binds on a real
+unit that has it. Added with these sequences: the humidifier's `space_humidity_sp` (`Zone_Air_Humidity_Setpoint`,
+new in the Brick subset) and `high_limit_sp` (`Discharge_Air_Humidity_Setpoint` named high, limit or maximum); the
+lab valve's `offset_sp`, `min_flow_sp` and `max_flow_sp` (`Air_Flow_Setpoint` named offset, minimum or maximum). A
+named model's point list is never filled from here: it comes from the maker's documents, page cited.
+
+**No file: `hydronic_specialty`.** An air separator, an air-and-dirt separator or an expansion tank is a passive
+vessel: nothing in it is controlled, and its one usual point (a loop pressure sensor) belongs to the loop. Its Logic
+tab keeps saying no typical sequence is written. The loop's low-pressure alarm is in the glycol make-up sequence,
+where something acts on it.
+
 ## What is cited
 
 Every block, parameter and option names a `source`, a key of the file's `sources`:
@@ -63,9 +89,10 @@ outputs:                        # right column: what the logic writes
   enable).
 - **Values** are typical, adjustable values (`(adj)`), not this unit's: the page says so. Nothing is simulated.
 
-The loader checks every file when it loads: ids are unique, every wire names a node of the file, every role is a slot
-of the templates, every class is in the knowledge model, every source key exists and names a reference, and there is
-no loop in the wires: a wiresheet reads left to right (`tests/test_library_logic.py`).
+The loader checks every file when it loads: no key it does not know (quote a value that has a comma: in a
+`{...}` line an unquoted comma ends the value and makes the rest a key), ids are unique, every wire names a node of
+the file, every role is a slot of the templates, every class is in the knowledge model, every source key exists and
+names a reference, and there is no loop in the wires: a wiresheet reads left to right (`tests/test_library_logic.py`).
 
 ## An entry's own logic (`library/entries/<id>/logic.yaml`)
 

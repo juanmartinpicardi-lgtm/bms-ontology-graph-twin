@@ -351,7 +351,9 @@ humidifier:
     duct_humidity:      {part: duct, at: 0.82, label_side: up}
     duct_humidity_sp:   {part: duct, at: 0.82, label_side: up}
     high_limit:         {part: high_limit}
+    high_limit_sp:      {part: high_limit}
     space_humidity:     {part: space_sensor}
+    space_humidity_sp:  {part: space_sensor}
 
 lab_valve:
   parts: [valve_body, cone, actuator, controller, inlet_duct, outlet_duct]
@@ -368,6 +370,9 @@ lab_valve:
     position:           {part: actuator}
     alarm:              {part: controller}
     mode:               {part: controller}
+    offset_sp:          {part: controller}
+    min_flow_sp:        {part: cone}
+    max_flow_sp:        {part: cone}
 
 fume_hood:
   parts: [hood, sash, monitor, presence_sensor, exhaust_duct, exhaust_duct.valve]

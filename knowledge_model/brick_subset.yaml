@@ -62,7 +62,9 @@ points:
   # The points of the library families drawn in 3D (11 Dec 2026): fume hoods and lab air valves, humidifiers,
   # hydronic specialties and glycol feeders. Every one is a Brick 1.4.4 class.
   library: [Sash_Position_Sensor, Fume_Hood_Air_Flow_Sensor, Exhaust_Air_Flow_Setpoint, Humidifier_Fault_Status,
-            Water_Level_Sensor, Water_Level_Alarm]
+            Water_Level_Sensor, Water_Level_Alarm,
+            # the space humidity setpoint the humidifier's typical sequence reads (sequences/humidifier.yaml)
+            Zone_Air_Humidity_Setpoint]
 
 # Systems: a plant or loop that groups equipment (a "Hot Water Plant" folder). In Brick these are
 # brick:System, not equipment. Equipment nodes in the graph may take one of these classes.

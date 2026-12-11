@@ -35,7 +35,7 @@ params:
   - {id: zone_sps, label: Zone setpoints (occupied cooling and heating), value: "75 / 70", unit: °F, roles: [zone_sp],
      source: library}
   - {id: unocc_sps, label: Unoccupied setpoints, value: "85 / 60", unit: °F, source: library}
-  - {id: sat_limits, label: Supply air limits (cooling minimum, heating maximum), value: "55 / 95", unit: °F,
+  - {id: sat_limits, label: "Supply air limits (cooling minimum, heating maximum)", value: "55 / 95", unit: °F,
      roles: [supply_temp_sp], source: g36_518}
   - {id: econ_limit, label: Economizer high limit (fixed dry bulb), value: 65, unit: °F, option: economizer,
      source: g36_51, note: "Set by climate zone"}

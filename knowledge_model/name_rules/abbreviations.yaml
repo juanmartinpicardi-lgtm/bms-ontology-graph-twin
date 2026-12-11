@@ -102,6 +102,8 @@ vocabulary:
   - high
   - low
   - effective
+  - limit    # a humidifier's high-limit setpoint (templates/humidifier.yaml)
+  - offset   # a lab room's flow offset (templates/lab_valve.yaml)
   # equipment / component words
   - fan
   - pump

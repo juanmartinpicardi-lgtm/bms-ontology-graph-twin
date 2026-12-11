@@ -37,19 +37,25 @@ def nodes(p):
     return {n["id"]: n for n in p["nodes"]}
 
 
+# the drawing-only templates (`mapper: false`) with a typical sequence, and the one with none (a passive vessel)
+DRAWING_ONLY = ["lab_valve", "humidifier", "vfd", "fume_hood", "coil", "water_treatment"]
+NO_SEQUENCE = {"hydronic_specialty"}
+
+
 # ---------------------------------------------------------------------- the sequence files
 
 
 def test_every_file_loads_and_every_templated_family_has_a_sequence(km):
     seqs = logic.load_sequences(km)
     families = yaml.safe_load((LIBRARY_DIR / "families.yaml").read_text())["families"]
-    # the templates the mapper uses each have a typical sequence; the drawing-only ones (`mapper: false`, added for
-    # the 3D of lab valves, humidifiers and the like) say on the Logic tab that none is written yet
-    templated = {f["template"] for f in families.values()
-                 if f.get("template") and km.templates[f["template"]].mapper}
+    # every family with a template has a typical sequence: the 12 the mapper uses, and the drawing-only ones
+    # (`mapper: false`) that have real control. A hydronic specialty (an air separator, an expansion tank) is a
+    # passive vessel with no control of its own: its Logic tab says no sequence is written (sequences/README.md)
+    templated = {f["template"] for f in families.values() if f.get("template")}
     covered = {t for s in seqs.values() for t in s["templates"]}
-    assert templated <= covered, templated - covered
-    assert len(templated) == 12
+    assert templated - covered == NO_SEQUENCE, templated - covered
+    assert len({t for t in templated if km.templates[t].mapper}) == 12
+    assert {t for t in covered if not km.templates[t].mapper} == set(DRAWING_ONLY)
 
 
 def test_every_block_and_param_cites_a_source_and_g36_names_a_section(km):
@@ -71,9 +77,11 @@ def test_the_check_finds_broken_wires_roles_sources_and_loops(km):
     seq["blocks"][1]["type"] = "magic"
     seq["blocks"][0]["in"].append(seq["blocks"][1]["id"])  # clg_loop feeds active_sp, which feeds clg_loop
     seq["options"]["reheat"][False] = "a yes/no key"
+    # `{label: Power, current or energy}`: an unquoted comma cuts the label and leaves a stray key
+    seq["inputs"][1]["current or energy"] = None
     problems = " | ".join(logic.check_sequence(seq, km))
     for words in ("unknown node nowhere", "unknown role not_a_slot", "unknown source nobody", "unknown block type magic",
-                  "the wires loop", "yes/no key"):
+                  "the wires loop", "yes/no key", "unknown key 'current or energy'"):
         assert words in problems, words
 
 
@@ -83,13 +91,15 @@ def test_g36_basis_where_g36_has_the_sequence(km):
     assert sections["vav"] == "5.6" and sections["ahu"] == "5.16" and sections["rtu"] == "5.18"
     assert sections["boiler"] == "5.21" and sections["chiller"] == "5.20"
     assert seqs["fcu"]["basis"] == "library"  # Guideline 36-2021 has no fan coil sequence
+    # nor a lab, humidifier, drive, fume hood or glycol make-up one: our typical sequences, cited as such
+    assert all(seqs[t]["basis"] == "library" for t in DRAWING_ONLY)
 
 
 # ---------------------------------------------------------------------- the payload
 
 
 @pytest.mark.parametrize("family", ["ahu", "vav", "pump", "boiler", "chiller", "rtu", "fcu", "exhaust_fan",
-                                    "split_system", "unit_heater", "heat_exchanger", "cooling_tower"])
+                                    "split_system", "unit_heater", "heat_exchanger", "cooling_tower"] + DRAWING_ONLY)
 def test_a_stand_in_draws_its_whole_sequence_with_nothing_missing(lib, km, family):
     e = lib.entries[f"representative-{family.replace('_', '-')}"]
     p = logic.logic_payload(e, km)
@@ -151,6 +161,62 @@ def test_a_vav_without_reheat_is_the_cooling_only_sequence(lib, km):
     assert "5.5" in p["sequence"]["variant"]
 
 
+def test_a_humidifier_without_a_space_sensor_holds_the_duct(lib, km):
+    e = copy.deepcopy(lib.entries["representative-humidifier"])
+    e.points = [p for p in e.points if p.name != "space_humidity"]
+    p = logic.logic_payload(e, km)
+    n = nodes(p)
+    assert {o["id"]: o["state"] for o in p["options"]} == {"space": "off"}
+    assert "duct_loop" in n and "space_loop" not in n and "space_rh" not in n
+    assert n["high_limit"]["in"] == ["duct_loop", "hl_rh"]  # the high limit still caps the demand
+    assert n["demand"]["in"] == ["high_limit"]
+    assert "Duct control" in p["sequence"]["variant"]
+
+
+def test_a_real_humidifier_writes_its_supervisor_points(lib, km):
+    n = nodes(logic.logic_payload(lib.entries["carel-ug150h1105"], km))  # Carel heaterSteam, a read BACnet list
+    assert [x["name"] for x in n["demand"]["points"]] == ["SV_PwrReq"]
+    assert [x["name"] for x in n["enable_out"]["points"]] == ["OnBySV"]
+    # its "Humidity limit set point" is the high-limit setpoint, not the duct humidity setpoint
+    hl = {v["id"]: v for v in n["high_limit"]["params"]}["hl_sp"]
+    assert hl["state"] == "on_unit" and [x["name"] for x in hl["points"]] == ["GlbSetPLim_Hum"]
+
+
+@pytest.mark.parametrize("family, values", [("humidifier", {"space_sp", "hl_sp", "duct_sp"}),
+                                            ("lab-valve", {"offset", "vmin_vmax"})])
+def test_the_setpoints_a_sequence_reads_are_on_the_stand_ins_point_list(lib, km, family, values):
+    # each value the typical sequence reads from the unit has a template slot and a row on the stand-in's list
+    p = logic.logic_payload(lib.entries[f"representative-{family}"], km)
+    params = {v["id"]: v for n in p["nodes"] for v in n["params"]}
+    dropped = {"duct_sp"} if family == "humidifier" else set()  # duct control is the variant without a space sensor
+    assert all(params[v]["state"] == "on_unit" for v in values - dropped), {v: params[v]["state"] for v in values - dropped}
+
+
+def test_lab_valves_track_with_an_offset_and_report_their_flow(lib, km):
+    p = logic.logic_payload(lib.entries["phoenix-controls-bsva110"], km)  # no point list read yet
+    n = nodes(p)
+    assert {"hood", "room"} <= set(n["flow_sp"]["in"]) and "offset" in {v["id"] for v in n["flow_sp"]["params"]}
+    assert n["command"]["in"] == ["own"] and n["own"]["type"] == "built_in"
+    assert n["mode_in"]["if_fitted"] and n["flow"]["state"] == "unknown"
+
+
+def test_a_drive_without_hand_off_auto_on_the_network(lib, km):
+    e = copy.deepcopy(lib.entries["representative-vfd"])
+    e.points = [p for p in e.points if p.name != "hand_auto"]
+    p = logic.logic_payload(e, km)
+    n = nodes(p)
+    assert "hoa_alarm" not in n and "hoa" not in n and n["auto"]["in"] == ["request"]
+    assert n["speed_cmd"]["in"] == ["speed_limit"] and n["run_cmd"]["in"] == ["permissive"]
+
+
+def test_a_constant_volume_hood_exhausts_its_balanced_flow(lib, km):
+    e = copy.deepcopy(lib.entries["representative-fume-hood"])
+    e.points = [p for p in e.points if p.name not in ("sash_position", "occupancy")]
+    n = nodes(logic.logic_payload(e, km))
+    assert "cv_sp" in n and "flow_sp" not in n and "sash_alarm" not in n
+    assert n["valve"]["in"] == ["cv_sp"] and "cv_sp" in n["flow_alarm"]["in"]
+
+
 def test_real_points_bind_by_class_and_words(lib, km):
     e = lib.entries["daikin-dps"]  # a rooftop unit with a read point list
     n = nodes(logic.logic_payload(e, km))
@@ -167,7 +233,7 @@ def test_the_entrys_variant_wins_over_its_point_list(lib, km):
 
 
 def test_a_family_with_no_sequence_says_so(lib, km):
-    e = lib.entries["representative-humidifier"]  # a drawing-only template: no typical sequence written for it
+    e = lib.entries["representative-hydronic-specialty"]  # a passive vessel: no typical sequence written for it
     p = logic.logic_payload(e, km)
     assert not km.templates[e.template].mapper
     assert not p["available"] and "No typical sequence" in p["why"]
@@ -249,6 +315,6 @@ def test_the_route(tmp_lib, monkeypatch):
     c = TestClient(app)
     r = c.get("/api/library/entries/representative-ahu/logic")
     assert r.status_code == 200 and r.json()["available"] and r.json()["sequence"]["basis"]["section"] == "5.16"
-    r = c.get("/api/library/entries/representative-coil/logic")
+    r = c.get("/api/library/entries/representative-hydronic-specialty/logic")
     assert r.status_code == 200 and not r.json()["available"]
     assert c.get("/api/library/entries/nope/logic").status_code == 404

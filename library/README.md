@@ -54,7 +54,9 @@ Representative entries (`representative-<family>`) are ours. They are built by r
   points as "no point list yet" and its options dashed, "if fitted". Each block cites Guideline 36 by section, or our
   typical sequence, with its method: `rule`; `llm` or `human` for the entry's own changes in
   `entries/<id>/logic.yaml` (a model read its manual: document and page; a person: who and when). Values are typical,
-  not this unit's; nothing is simulated. A family with no template says it has no known sequence.
+  not this unit's; nothing is simulated. Every family with a template has one (lab valves, humidifiers, drives,
+  fume hoods, duct coils and glycol make-up included) except hydronic specialties, passive vessels with no control,
+  whose tab says no sequence is written. A family with no template says it has no known sequence.
 - **Documents**: the same slots for every item, so a gap is visible: point list and protocols, installation and operation manual, wiring diagram, service and troubleshooting (equipment only), data sheet and submittal. An empty slot says "missing" and offers *Attach a link* and *Search the web*.
 - **Details**: codes, protocols, where it was seen, and approve or reject.
 

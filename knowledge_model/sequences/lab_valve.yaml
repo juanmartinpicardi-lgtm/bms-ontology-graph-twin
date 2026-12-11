@@ -1,0 +1,58 @@
+id: lab_valve
+templates: [lab_valve]
+title: Venturi lab air valve (supply, general exhaust or hood exhaust)
+about: >
+  A lab room's valves keep the room negative by flow tracking: the supply is set to the room's total exhaust less a
+  fixed offset. A hood exhaust valve follows its fume hood's demand (sash opening times face velocity); a general
+  exhaust valve makes up the room's ventilation minimum or its cooling demand. Each valve's own controller sets its
+  cone to the flow it is asked for and reports that flow (a venturi valve has no flow sensor in the duct).
+basis: library
+sources:
+  library: {ref: library, title: "Our typical lab room sequence (flow tracking with a fixed offset). Guideline 36-2021 has no lab sequence"}
+  template: {ref: template, title: "The lab_valve template's slots"}
+options:
+  mode: {label: "Occupied, unoccupied and emergency modes", roles: [mode], source: template,
+         without: "One mode: the valve holds its occupied minimum"}
+
+inputs:
+  - {id: hood, label: Fume hood demand, from: system,
+     what: "For a hood exhaust valve: the exhaust flow its fume hood asks for (sash open area times face velocity)"}
+  - {id: room, label: Room exhaust and demand, from: system,
+     what: "The room controller: the total of the room's exhaust valves, its ventilation minimum and its temperature loop's demand"}
+  - {id: mode_in, label: Room mode, roles: [mode], option: mode,
+     what: "Occupied, unoccupied or emergency purge, set by the room's occupancy sensor, the schedule or the purge button"}
+  - {id: flow, label: Valve airflow, roles: [flow],
+     what: "Reported by the valve's controller from its cone position and its calibration curve"}
+  - {id: position, label: Valve position, roles: [position], optional: true,
+     what: "Monitoring only when present"}
+  - {id: alarm, label: Valve alarm, roles: [alarm], optional: true,
+     what: "Without it a jammed valve is seen only as its flow away from setpoint"}
+
+params:
+  - {id: offset, label: Room offset, value: "10 % of exhaust, at least 100", unit: cfm, roles: [offset_sp],
+     source: library,
+     note: "Exhaust minus supply: the room stays negative to the corridor. Set at balancing"}
+  - {id: occ_ach, label: Occupied ventilation minimum, value: 6, unit: air changes/h, source: library,
+     note: "The owner's lab safety standard decides; 4 to 8 is common"}
+  - {id: unocc_ach, label: Unoccupied ventilation minimum, value: 4, unit: air changes/h, option: mode, source: library}
+  - {id: vmin_vmax, label: Valve flow range, value: schedule, unit: cfm, roles: [min_flow_sp, max_flow_sp],
+     source: template,
+     note: "The valve's minimum and maximum from its schedule row and its size"}
+  - {id: flow_alarm_band, label: Flow alarm, value: "10 % off setpoint for 60 s", source: library}
+
+blocks:
+  - {id: room_mode, type: select, label: Ventilation minimum, in: [mode_in, occ_ach, unocc_ach], source: library,
+     does: "Takes the occupied or unoccupied air change rate for the room's mode; emergency purge drives exhaust to maximum and supply to minimum."}
+  - {id: flow_sp, type: select, label: Flow setpoint, in: [hood, room, room_mode, offset, vmin_vmax], source: library,
+     does: "A hood exhaust valve follows its hood; a general exhaust valve takes the larger of the ventilation minimum, the cooling demand and what the room needs to balance; a supply valve tracks the room's total exhaust less the offset. Always within the valve's range."}
+  - {id: own, type: built_in, label: Valve's own flow control, in: [flow_sp], source: template,
+     does: "The valve's controller moves the cone to the position its calibration gives for that flow; the spring-loaded cone holds the flow as the duct pressure changes."}
+  - {id: flow_alarm, type: alarm, label: Flow off setpoint, in: [flow, flow_sp, flow_alarm_band, alarm], source: library,
+     does: "The flow stays more than 10 % from its setpoint for 60 s, or the valve's own alarm (jammed actuator, out of range): alarm at the room and to the operator."}
+
+outputs:
+  - {id: command, label: Valve flow command, roles: [command], in: [own]}
+  - {id: flow_sp_out, label: Flow setpoint, roles: [flow_sp], in: [flow_sp], optional: true,
+     what: "Shown on the valve when it has the point; otherwise kept in the room controller"}
+  - {id: to_room, label: Valve flow to the room, from: system, in: [flow],
+     what: "Summed by the room controller, which sets the supply to track the exhaust"}

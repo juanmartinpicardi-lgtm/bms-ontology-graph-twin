@@ -1,0 +1,57 @@
+id: vfd
+templates: [vfd]
+title: Variable frequency drive (for a fan or a pump)
+about: >
+  The drive follows the run command and the speed signal of the fan's or pump's own sequence, but only in auto: in
+  hand it runs at its keypad speed, in off it does not run. Its safety circuit stops it in every mode. The speed is
+  held between a minimum and a maximum and ramped. A drive told to run that does not prove it, or that trips, raises
+  an alarm; one left out of auto is reported.
+basis: library
+sources:
+  library: {ref: library, title: "Our typical drive sequence (the speed loop itself is in the fan's or pump's sequence)"}
+  template: {ref: template, title: "The vfd template's slots"}
+options:
+  hoa: {label: Hand/off/auto on the network, roles: [hand_auto], source: template,
+        without: "The BMS does not see the drive's hand/off/auto switch"}
+
+inputs:
+  - {id: request, label: Run request and speed signal, from: system,
+     what: "From the sequence of the fan or pump it drives: its enable and its speed loop (duct pressure, differential pressure, airflow)"}
+  - {id: safeties, label: Safety circuit, from: system,
+     what: "Hardwired to the drive's safety input: smoke detector, freeze stat, high static or the motor's thermal switch"}
+  - {id: hoa, label: Hand/off/auto, roles: [hand_auto], option: hoa}
+  - {id: status, label: Drive running, roles: [status]}
+  - {id: feedback, label: Output frequency or speed, roles: [frequency, speed], optional: true,
+     what: "Without it the BMS cannot see the drive follow its speed command"}
+  - {id: fault, label: Drive fault, roles: [fault], optional: true,
+     what: "Without it a trip is seen only as the drive not running"}
+  - {id: power, label: "Power, current or energy", roles: [power, current, energy], optional: true,
+     what: "Monitoring only when present"}
+
+params:
+  - {id: min_speed, label: Minimum speed, value: 20, unit: "%", source: library,
+     note: "Set at start-up: the motor's cooling and the fan's or pump's own minimum decide"}
+  - {id: max_speed, label: Maximum speed, value: 100, unit: "%", source: library,
+     note: "Lower when balancing found the design flow below full speed"}
+  - {id: ramp, label: Acceleration and deceleration, value: 30, unit: s, source: library}
+  - {id: proof_delay, label: Drive proof delay, value: 30, unit: s, source: library}
+  - {id: hoa_delay, label: Not in auto alarm after, value: 60, unit: min, option: hoa, source: library}
+
+blocks:
+  - {id: auto, type: select, label: Hand/off/auto, in: [request, hoa], source: library,
+     does: "In auto the drive follows the BMS's run and speed commands; in hand it runs at its keypad speed and in off it stays stopped, whatever the BMS asks."}
+  - {id: permissive, type: interlock, label: Safety interlock, in: [auto, safeties], source: library,
+     does: "The drive starts only while its safety circuit is made; a safety trip stops it in hand and in auto, and it stays off until reset."}
+  - {id: speed_limit, type: limit, label: Speed limits and ramp, in: [auto, min_speed, max_speed, ramp], source: library,
+     does: "Holds the speed command between the minimum and the maximum; the drive ramps to it instead of jumping."}
+  - {id: proof, type: alarm, label: Drive failure, in: [permissive, status, feedback, proof_delay], source: library,
+     does: "Told to run but not running (or at zero frequency) after the delay: alarm, and the fan's or pump's sequence calls its standby."}
+  - {id: fault_alarm, type: alarm, label: Drive fault, in: [fault], source: library,
+     does: "Passes the drive's own trip (overcurrent, overvoltage, ground fault, motor overload) to the operator."}
+  - {id: hoa_alarm, type: alarm, label: Not in auto, in: [hoa, hoa_delay], option: hoa, source: library,
+     does: "The drive left in hand or off for more than an hour: the BMS can no longer command it."}
+
+outputs:
+  - {id: run_cmd, label: Drive start/stop, roles: [run_cmd], in: [permissive], optional: true,
+     what: "Without it the drive runs whenever its speed command is above zero"}
+  - {id: speed_cmd, label: Speed command, roles: [speed_cmd], in: [speed_limit]}
