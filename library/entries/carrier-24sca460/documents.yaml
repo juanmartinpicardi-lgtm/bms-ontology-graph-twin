@@ -3,13 +3,33 @@ documents:
   type: iom_manual
   title: 24SCA4 / 24SCA5 installation instructions
   url: https://www.shareddocs.com/hvac/docs/1009/Public/06/24SCA4-24SCA5-2SI.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 10
+  local_path: data/library/oem/carrier-24sca460/24SCA4-24SCA5-2SI.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/carrier-24sca460/24SCA4-24SCA5-2SI.pdf
+  sha256: fa1df5522d4d0904a752088371bef9d9be624bc0844f72ee7954fd54071a8045
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: service
+    pages:
+    - 10
+    more: 0
+    why:
+    - periodic maintenance requirements outlined in manual.
+    method: rule
 - id: a2
   type: data_sheet
   title: 24SCA4 product data
   url: https://www.shareddocs.com/hvac/docs/1009/Public/00/24SCA4-02PD.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 18
+  local_path: data/library/oem/carrier-24sca460/24SCA4-02PD.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/carrier-24sca460/24SCA4-02PD.pdf
+  sha256: 1876b1b42b0b72c140387f1bcceebae91a4549fe43f7a66d96c626a1c00a8ec4
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

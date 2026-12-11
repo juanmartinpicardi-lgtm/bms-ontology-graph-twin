@@ -3,13 +3,25 @@ documents:
   type: iom_manual
   title: 4900 Series air and dirt separator instruction sheet (402-080)
   url: https://www.tacocomfort.com/documents/FileLibrary/4900-Series-Air-Dirt-Separator_IOM_402-080.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 3
+  local_path: data/library/oem/taco-4906ad-125/4900-Series-Air-Dirt-Separator_IOM_402-080.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/taco-4906ad-125/4900-Series-Air-Dirt-Separator_IOM_402-080.pdf
+  sha256: 11748c4182a7172c4415cc51ff2634d28b0e1e66fbd50fb85a8a254c4fce8cd6
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
 - id: a2
   type: data_sheet
   title: 4900 Series air and dirt separators catalog (100-2.9)
   url: https://www.tacocomfort.com/documents/FileLibrary/REV_4900_Series_100-2.9_HIREZ_021419.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 4
+  local_path: data/library/oem/taco-4906ad-125/REV_4900_Series_100-2.9_HIREZ_021419.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/taco-4906ad-125/REV_4900_Series_100-2.9_HIREZ_021419.pdf
+  sha256: 940a012aaff7daf104927e07b9fc5e942d2fa37725b004748eaba1a5d80df16d
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

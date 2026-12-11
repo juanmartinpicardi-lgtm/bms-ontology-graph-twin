@@ -11,6 +11,7 @@ Nothing here writes to any manufacturer's site: it only reads.
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import time
 import urllib.error
@@ -26,7 +27,10 @@ USER_AGENT = "ProjectModelLibrary/0.1 (equipment documentation reader; public do
 DELAY_S = 1.5
 TIMEOUT_S = 40
 MAX_BYTES = 60_000_000
-GCS_PREFIX = "gs://<project-bucket>/library/oem"  # the bucket name is set at deployment (F1)
+# The app's bucket mirrors data/ (db/blobs.py), so data/library/oem/<entry>/<file> is the bucket's
+# library/oem/<entry>/<file>. PM_BUCKET names the bucket where it is set; else the deployed app's (docs/handbook.md §7).
+BUCKET = os.environ.get("PM_BUCKET", "").strip().removeprefix("gs://").strip("/") or "juan-martin-468414-projectmodel-files"
+GCS_PREFIX = f"gs://{BUCKET}/library/oem"
 
 
 class FetchRefused(RuntimeError):
@@ -136,14 +140,21 @@ class Fetcher:
         """Fetch a document into data/library/oem/<entry>/, or reuse the copy already there."""
         name = _file_name(url)
         path = self.cache / entry / name
+        as_pdf = path.with_suffix(".pdf")  # an address with no .pdf that serves a PDF is kept as one
+        if path.suffix != ".pdf" and path.exists() and path.read_bytes()[:5] == b"%PDF-":
+            path.rename(as_pdf)
+        if as_pdf.exists() and as_pdf.stat().st_size:
+            path = as_pdf
         if path.exists() and path.stat().st_size:
-            body, ctype = path.read_bytes(), _guess_type(name)
+            body, ctype = path.read_bytes(), _guess_type(path.name)
         else:
             ctype, body = self.get(url)
+            if body[:5] == b"%PDF-":
+                path, ctype = as_pdf, "application/pdf"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(body)
         return Fetched(url, path, hashlib.sha256(body).hexdigest(), len(body), ctype,
-                       time.strftime("%Y-%m-%d", time.gmtime(path.stat().st_mtime)), f"{GCS_PREFIX}/{entry}/{name}")
+                       time.strftime("%Y-%m-%d", time.gmtime(path.stat().st_mtime)), f"{GCS_PREFIX}/{entry}/{path.name}")
 
     @staticmethod
     def _urlopen(url: str) -> tuple[int, str, bytes]:

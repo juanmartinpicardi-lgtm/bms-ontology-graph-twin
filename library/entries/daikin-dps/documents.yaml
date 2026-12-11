@@ -3,31 +3,113 @@ documents:
   type: protocol_guide
   title: 'Network Integration Guide ED 15112-20 / Group: Controls / Part Number: ED 15112'
   url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/ED%2015112-20.pdf
-  fetched: '2026-11-28'
+  fetched: '2026-12-11'
   version: ED 15112-20
   licence: Manufacturer's public document; stored for reading only (plan §2.4)
   pages: 68
   local_path: data/library/oem/daikin-dps/ED_15112-20.pdf
-  gcs_path: gs://<project-bucket>/library/oem/daikin-dps/ED_15112-20.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/daikin-dps/ED_15112-20.pdf
   sha256: 192db9a9b7677b2abd4fe66253d7a7d512a0f9dda1aa7f3a2161a114ab1df861
+  note: Fetched and read by the library on 2026-12-11.
+  sections:
+  - slot: service
+    pages:
+    - 44
+    - 46
+    - 47
+    - 49
+    - 50
+    - 51
+    more: 0
+    why:
+    - Alarm Message Type/ Clear Description1 Event_Enable (Default)
+    - Alarm Message Type/ BACnet Object Name Clear Description1 To- To-
+    - Alarm Message Clear Description1
+    method: rule
+  - slot: points
+    pages:
+    - 6
+    - 35
+    - 39
+    - 40
+    - 41
+    - 42
+    - 43
+    - 44
+    more: 0
+    why:
+    - Object List 76 BACnetObject
+    - BACnet object keeps track of the acknowledgement of each
+    - BACnet Object
+    method: rule
 - id: a1
   type: controls_manual
   title: 'Rebel DPS 03-28: unit controller operation and maintenance manual (OM 1141-5)'
   url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/Rebel%20DPS%2003-28%20-%20OM%201141-5%20(pub%201-11-21).pdf/
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 172
+  local_path: data/library/oem/daikin-dps/Rebel_DPS_03-28_-_OM_1141-5_pub_1-11-21_.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/daikin-dps/Rebel_DPS_03-28_-_OM_1141-5_pub_1-11-21_.pdf
+  sha256: ebed115e41506d9c424d350e487b618061cee7a5f654d5575b216ee87ffecf33
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: service
+    pages:
+    - 12
+    - 13
+    - 22
+    - 23
+    - 57
+    - 136
+    - 137
+    - 138
+    - 139
+    - 140
+    - 141
+    - 142
+    more: 25
+    why:
+    - Alarm Lists ► D3 Set-Up ► OAD OpCl= Close Htg Stg 1= Off HMI Set Up
+    - Fault Code Details IFB Comm Status
+    - Fault Code Details (Active Fault Codes)
+    method: rule
 - id: a2
   type: data_sheet
   title: Rebel DPS catalog (CAT 256-17)
   url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/Rebel%20DPS%20-%20CAT%20256-17%20(published%201-25-22).pdf/
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 58
+  local_path: data/library/oem/daikin-dps/Rebel_DPS_-_CAT_256-17_published_1-25-22_.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/daikin-dps/Rebel_DPS_-_CAT_256-17_published_1-25-22_.pdf
+  sha256: 1eb6972ddfd722b415833aac8b70244f1b5321e4e01625e2d17d2d45182909e3
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 52
+    - 54
+    more: 0
+    why:
+    - control wiring.
+    - field wiring entrance.
+    method: rule
 - id: a3
   type: iom_manual
   title: Quick start and operations manual (OM 1164-4)
   url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/OM1164-4.pdf/
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 20
+  local_path: data/library/oem/daikin-dps/OM1164-4.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/daikin-dps/OM1164-4.pdf
+  sha256: 219345edae78681185f3694ec8e304645099e891ec741e3b7d7427487c18678a
   method: llm
   added_by: web search (2026-12-03)
-  note: Check it covers this size range before relying on it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Check it covers this
+    size range before relying on it.

@@ -1,0 +1,13 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: york-ylaa0070sj46xfb
+status: proposed
+approved_by: null
+read:
+  method: rule
+  searched:
+  - document: a2
+    pages: 4
+  - document: a3
+    pages: 16
+notes: ''
+fixes: []

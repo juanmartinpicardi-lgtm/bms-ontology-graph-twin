@@ -3,6 +3,35 @@ documents:
   type: iom_manual
   title: Single duct terminal units installation, operation and maintenance
   url: https://www.krueger-hvac.com/file/7365/SDIOM.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 26
+  local_path: data/library/oem/krueger-lmhs/SDIOM.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/krueger-lmhs/SDIOM.pdf
+  sha256: ea1d801c7d69eee95d000c88994e9bd6e80d1670a386ddec89fd4f55b9e6bd69
   method: llm
   added_by: web search (2026-12-03)
-  note: The manual for Krueger single duct terminals; confirm it names LMHS.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). The manual for Krueger
+    single duct terminals; confirm it names LMHS.
+  sections:
+  - slot: wiring
+    pages:
+    - 6
+    more: 0
+    why:
+    - wiring diagram that includes a unit with electric heat.
+    method: rule
+- id: a2
+  type: data_sheet
+  title: LMHS single duct terminal unit mini-catalog (2021)
+  url: https://www.krueger-hvac.com/file/4034/lmhs_minicatalog.pdf
+  fetched: '2026-12-11'
+  version: Revit
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 28
+  local_path: data/library/oem/krueger-lmhs/lmhs_minicatalog.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/krueger-lmhs/lmhs_minicatalog.pdf
+  sha256: ba747af8d424da4e59b0d4d93c888bd9b5df299d303c0824fa89f9305870d766
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

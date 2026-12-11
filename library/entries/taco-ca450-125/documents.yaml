@@ -3,6 +3,12 @@ documents:
   type: data_sheet
   title: CA expansion tanks catalog (400-1.2)
   url: https://www.tacocomfort.com/documents/FileLibrary/CA_Expansion_Tanks_Catalog_400-1.2_120114.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 16
+  local_path: data/library/oem/taco-ca450-125/CA_Expansion_Tanks_Catalog_400-1.2_120114.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/taco-ca450-125/CA_Expansion_Tanks_Catalog_400-1.2_120114.pdf
+  sha256: 68e8ba6e40ca7024b6989545453985c3e329bc9c3e88661072a2892464f30b57
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

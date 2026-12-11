@@ -1,0 +1,20 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: bell-gossett-1510-2bd
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 10
+  cost_usd: 0.0114
+  pages:
+  - document: a1
+    page: 23
+    picked_by: rule
+    score: 4
+notes: The E2–E80 values on this page are Rexnord Omega coupling sizes in alignment and torque tables, not fault codes. The
+  page explains no alarms or symptoms.
+fixes: []

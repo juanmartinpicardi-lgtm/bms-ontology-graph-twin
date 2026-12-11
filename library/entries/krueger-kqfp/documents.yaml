@@ -3,13 +3,46 @@ documents:
   type: iom_manual
   title: Fan powered terminal units installation, operation and maintenance
   url: https://www.krueger-hvac.com/file/10237/Fan_Powered_TU_IOM.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 48
+  local_path: data/library/oem/krueger-kqfp/Fan_Powered_TU_IOM.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/krueger-kqfp/Fan_Powered_TU_IOM.pdf
+  sha256: 1a70a1a9e724a359b77e265994845ef0ed77997cb115fda79c05320956bc6395
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 14
+    - 40
+    - 43
+    more: 0
+    why:
+    - BALANCING KRUEGER FAN TERMINALS
+    - wiring diagram on unit for specifics for the control sequence
+    - wiring diagram located on the inside cover of the control
+    method: rule
+  - slot: service
+    pages:
+    - 42
+    - 47
+    more: 0
+    why:
+    - TABLE 33 – TROUBLESHOOTING PNEUMATIC CONTROLS
+    - TROUBLESHOOTING
+    method: rule
 - id: a2
   type: data_sheet
   title: KQFP mini catalog
   url: https://www.krueger-hvac.com/file/4037/kqfp_minicatalog.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 21
+  local_path: data/library/oem/krueger-kqfp/kqfp_minicatalog.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/krueger-kqfp/kqfp_minicatalog.pdf
+  sha256: 0c3c41300538c1bcbd57be54fde3695d48365113cf55de274f9272c4931ea758
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

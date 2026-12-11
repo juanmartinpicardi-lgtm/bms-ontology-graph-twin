@@ -1,1 +1,2006 @@
-points: []
+points:
+- name: WirelessPrbVal_1.Hum
+  object: AI:41
+  protocol: bacnet
+  class: Humidity_Sensor
+  units: '%rH'
+  access: RW
+  description: Wireless probe 1 - Humidity value
+  document: a1
+  page: 101
+  confidence: 0.8
+- name: WirelessPrbVal_1.Temp
+  object: AI:42
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °C
+  access: RW
+  description: Wireless probe 1 - Temperature value
+  document: a1
+  page: 101
+  confidence: 0.8
+- name: WirelessPrbVal_2.Hum
+  object: AI:45
+  protocol: bacnet
+  class: Humidity_Sensor
+  units: '%rH'
+  access: RW
+  description: Wireless probe 2 - Humidity value
+  document: a1
+  page: 101
+  confidence: 0.8
+- name: WirelessPrbVal_2.Temp
+  object: AI:46
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °C
+  access: RW
+  description: Wireless probe 2 - Temperature value
+  document: a1
+  page: 101
+  confidence: 0.8
+- name: WirelessPrbVal_3.Hum
+  object: AI:49
+  protocol: bacnet
+  class: Humidity_Sensor
+  units: '%rH'
+  access: RW
+  description: Wireless probe 3 - Humidity value
+  document: a1
+  page: 101
+  confidence: 0.8
+- name: WirelessPrbVal_3.Temp
+  object: AI:50
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °C
+  access: RW
+  description: Wireless probe 3 - Temperature value
+  document: a1
+  page: 101
+  confidence: 0.8
+- name: WirelessPrbVal_4.Hum
+  object: AI:53
+  protocol: bacnet
+  class: Humidity_Sensor
+  units: '%rH'
+  access: RW
+  description: Wireless probe 4 - Humidity value
+  document: a1
+  page: 101
+  confidence: 0.8
+- name: WirelessPrbVal_4.Temp
+  object: AI:54
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: °C
+  access: RW
+  description: Wireless probe 4 - Temperature value
+  document: a1
+  page: 101
+  confidence: 0.8
+- name: ManReq
+  object: AV:0
+  protocol: bacnet
+  class: Humidify_Command
+  units: Percent
+  access: RW
+  description: Set production request in manual mode
+  document: a1
+  page: 101
+  confidence: 0.7
+- name: GlbSetP_Hum
+  object: AV:1
+  protocol: bacnet
+  class: Setpoint
+  units: PercentRelativeHumidity
+  access: RW
+  description: Humidity set point
+  document: a1
+  page: 101
+  confidence: 0.75
+- name: GlbSetP_Temp
+  object: AV:2
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: DegreesCelsius
+  access: RW
+  description: Temperature set point
+  document: a1
+  page: 101
+  confidence: 0.75
+- name: RegulationCfg.Hyst
+  object: AV:3
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Control hysteresis
+  document: a1
+  page: 101
+  confidence: 0.5
+- name: RegulationCfg.Diff
+  object: AV:4
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Differential for modulating control
+  document: a1
+  page: 101
+  confidence: 0.5
+- name: GlbSetPLim_Hum
+  object: AV:5
+  protocol: bacnet
+  class: Discharge_Air_Humidity_Setpoint
+  units: PercentRelativeHumidity
+  access: RW
+  description: Humidity limit set point
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: GlbSetPLim_Temp
+  object: AV:6
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: DegreesCelsius
+  access: RW
+  description: Temperature limit set point
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: RegulationCfg.Diff Lim
+  object: AV:7
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Limit differential
+  document: a1
+  page: 101
+  confidence: 0.5
+- name: RegulationCfg.MinReq
+  object: AV:8
+  protocol: bacnet
+  class: Software_Point
+  units: Percent
+  access: RW
+  description: Minimum request
+  document: a1
+  page: 101
+  confidence: 0.5
+- name: AlrmThrshHumLo
+  object: AV:9
+  protocol: bacnet
+  class: Setpoint
+  units: PercentRelativeHumidity
+  access: RW
+  description: Low humidity alarm threshold, main probe
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: AlrmThrshHumHi
+  object: AV:10
+  protocol: bacnet
+  class: Setpoint
+  units: PercentRelativeHumidity
+  access: RW
+  description: High humidity alarm threshold, main probe
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: AlrmThrshHumHiLim
+  object: AV:11
+  protocol: bacnet
+  class: Setpoint
+  units: PercentRelativeHumidity
+  access: RW
+  description: Humidity alarm threshold, limit probe
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: AlrmThrshTempLo
+  object: AV:12
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: DegreesCelsius
+  access: RW
+  description: Low temperature alarm threshold, main probe
+  document: a1
+  page: 101
+  confidence: 0.55
+- name: AlrmThrshTempHi
+  object: AV:13
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: DegreesCelsius
+  access: RW
+  description: High temperature alarm threshold, main probe
+  document: a1
+  page: 101
+  confidence: 0.55
+- name: AlrmThrshTempHiLim
+  object: AV:14
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: DegreesCelsius
+  access: RW
+  description: Temperature alarm threshold, limit probe
+  document: a1
+  page: 101
+  confidence: 0.55
+- name: SchedDayCfg[0].SetP
+  object: AV:24
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Scheduler set point ON+SET mode (Monday)
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: SchedDayCfg[1].SetP
+  object: AV:25
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Scheduler set point ON+SET mode (Tuesday)
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: SchedDayCfg[2].SetP
+  object: AV:26
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Scheduler set point ON+SET mode (Wednesday)
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: SchedDayCfg[3].SetP
+  object: AV:27
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Scheduler set point ON+SET mode (Thursday)
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: SchedDayCfg[4].SetP
+  object: AV:28
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Scheduler set point ON+SET mode (Friday)
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: SchedDayCfg[5].SetP
+  object: AV:29
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Scheduler set point ON+SET mode (Saturday)
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: Man_ProdReqM8
+  object: AV:30
+  protocol: bacnet
+  class: Humidify_Command
+  access: RW
+  description: Manual production request
+  document: a1
+  page: 101
+  confidence: 0.55
+- name: MainPrb
+  object: AV:31
+  protocol: bacnet
+  class: Sensor
+  access: RW
+  description: Main probe reading
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: LimitPrb
+  object: AV:32
+  protocol: bacnet
+  class: Sensor
+  access: RW
+  description: Limit probe reading
+  document: a1
+  page: 101
+  confidence: 0.6
+- name: PreheatPrb
+  object: AV:33
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: DegreesCelsius
+  access: RW
+  description: Preheating probe reading
+  document: a1
+  page: 101
+  confidence: 0.75
+- name: CurrProdPh
+  object: AV:34
+  protocol: bacnet
+  class: Flow_Sensor
+  units: KilogramsPerHour
+  access: RW
+  description: Current production
+  document: a1
+  page: 101
+  confidence: 0.5
+- name: NetReq
+  object: AV:35
+  protocol: bacnet
+  class: Calculated_Point
+  units: Percent
+  access: RW
+  description: Total current production as % (M/S mode only)
+  document: a1
+  page: 101
+  confidence: 0.5
+- name: NetProd
+  object: AV:36
+  protocol: bacnet
+  class: Calculated_Point
+  units: Kilograms
+  access: RW
+  description: Total current production (M/S mode only)
+  document: a1
+  page: 101
+  confidence: 0.5
+- name: Burner_1_Tach
+  object: AV:37
+  protocol: bacnet
+  class: Speed_Sensor
+  units: RevolutionsPerMinute
+  access: RW
+  description: Fan 1 speed reading
+  document: a1
+  page: 101
+  confidence: 0.85
+- name: Burner_2_Tach
+  object: AV:38
+  protocol: bacnet
+  class: Speed_Sensor
+  units: RevolutionsPerMinute
+  access: RW
+  description: Fan 2 speed reading
+  document: a1
+  page: 101
+  confidence: 0.85
+- name: Burner_MB_3_Tach
+  object: AV:39
+  protocol: bacnet
+  class: Speed_Sensor
+  units: RevolutionsPerMinute
+  access: RW
+  description: Fan 3 speed reading
+  document: a1
+  page: 101
+  confidence: 0.85
+- name: Temp_Fumes_1
+  object: AV:40
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: Degrees Celsius
+  access: RW
+  description: Flue gas temperature - Probe 1 reading
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Temp_Fumes_2
+  object: AV:41
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: Degrees Celsius
+  access: RW
+  description: Flue gas temperature - Probe 2 reading
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Temp_Fumes_MB_3
+  object: AV:42
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: Degrees Celsius
+  access: RW
+  description: Flue gas temperature - Probe 3 reading
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Fan1_PWM
+  object: AV:43
+  protocol: bacnet
+  class: Fan_Speed_Command
+  access: RW
+  description: Fan 1 speed set point
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: Fan2_PWM
+  object: AV:44
+  protocol: bacnet
+  class: Fan_Speed_Command
+  access: RW
+  description: Fan 2 speed set point
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: Fan3_PWM
+  object: AV:45
+  protocol: bacnet
+  class: Fan_Speed_Command
+  access: RW
+  description: Fan 3 speed set point
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: Fan1_SetSpeed
+  object: AV:46
+  protocol: bacnet
+  class: Fan_Speed_Command
+  access: RW
+  description: Fan 1 speed setting
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: Fan2_SetSpeed
+  object: AV:47
+  protocol: bacnet
+  class: Fan_Speed_Command
+  access: RW
+  description: Fan 2 speed setting
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: FoamLevReal
+  object: AV:48
+  protocol: bacnet
+  class: Sensor
+  access: RW
+  description: Signal reading from foam sensor
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: RegulationCfg.W_MinTempThrsh
+  object: AV:59
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: Degrees Celsius
+  access: RW
+  description: Set water preheating temperature
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: PreheatOff set_Temp
+  object: AV:60
+  protocol: bacnet
+  class: Temperature_Setpoint
+  units: Degrees Celsius
+  access: RW
+  description: Preheating offset from temperature set point
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: PreheatOff set_Hum
+  object: AV:61
+  protocol: bacnet
+  class: Setpoint
+  units: PercentRelativeHumidity
+  access: RW
+  description: Preheating offset from humidity set point
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: ManMode_Fan1_PWM
+  object: AV:62
+  protocol: bacnet
+  class: Fan_Speed_Command
+  units: RevolutionsPerMinute
+  access: RW
+  description: Fan 1 speed setting in manual mode
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: ManMode_Fan2_PWM
+  object: AV:63
+  protocol: bacnet
+  class: Fan_Speed_Command
+  units: RevolutionsPerMinute
+  access: RW
+  description: Fan 2 speed setting in manual mode
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: ManMode_Fan3_PWM
+  object: AV:64
+  protocol: bacnet
+  class: Fan_Speed_Command
+  units: RevolutionsPerMinute
+  access: RW
+  description: Fan 3 speed setting in manual mode
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: Man_ProdReqM8
+  object: AV:65
+  protocol: bacnet
+  class: Humidify_Command
+  access: RW
+  description: Manual production request
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: MaxUnitProd
+  object: AV:66
+  protocol: bacnet
+  class: Setpoint
+  units: Percent
+  access: RW
+  description: Set maximum production value
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: ProdReqMsk
+  object: AV:70
+  protocol: bacnet
+  class: Humidify_Command
+  units: Percent
+  access: RW
+  description: Production request
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: ProdReqMsk_Secondary
+  object: AV:71
+  protocol: bacnet
+  class: Humidify_Command
+  units: Percent
+  access: RW
+  description: Secondary unit production request
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: CurrProdPh_Secondary
+  object: AV:72
+  protocol: bacnet
+  class: Sensor
+  units: KilogramsPerHour
+  access: RW
+  description: Secondary unit current production
+  document: a1
+  page: 102
+  confidence: 0.5
+- name: SV_PwrReq
+  object: AV:73
+  protocol: bacnet
+  class: Humidify_Command
+  units: Percent
+  access: RW
+  description: Production request from supervisor
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: PreheatPrb_Secondary
+  object: AV:74
+  protocol: bacnet
+  class: Temperature_Sensor
+  units: Degrees Celsius
+  access: RW
+  description: Secondary unit preheating probe reading
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: OnBySV
+  object: BV:0
+  protocol: bacnet
+  class: Start_Stop_Command
+  access: RW
+  description: Unit On/Off signal from supervisor
+  document: a1
+  page: 102
+  confidence: 0.85
+- name: WHardnessTyp
+  object: BV:5
+  protocol: bacnet
+  class: Mode_Command
+  access: RW
+  description: Water hardness management mode (0=AUTO,1=MANUAL)
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: SchedDayCfg[0].EnTB
+  object: BV:6
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Scheduler enable time band Monday
+  document: a1
+  page: 102
+  confidence: 0.5
+- name: SchedDayCfg[1].EnTB
+  object: BV:7
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Scheduler enable time band Tuesday
+  document: a1
+  page: 102
+  confidence: 0.5
+- name: SchedDayCfg[2].EnTB
+  object: BV:8
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Scheduler enable time band Wednesday
+  document: a1
+  page: 102
+  confidence: 0.5
+- name: SchedDayCfg[3].EnTB
+  object: BV:9
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Scheduler enable time band Thursday
+  document: a1
+  page: 102
+  confidence: 0.5
+- name: SchedDayCfg[4].EnTB
+  object: BV:10
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Scheduler enable time band Friday
+  document: a1
+  page: 102
+  confidence: 0.5
+- name: SchedDayCfg[5].EnTB
+  object: BV:11
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Scheduler enable time band Saturday
+  document: a1
+  page: 102
+  confidence: 0.5
+- name: ManExtFan
+  object: BV:12
+  protocol: bacnet
+  class: Fan_Command
+  access: RW
+  description: Blower command in manual mode
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: ManFillPmpStatus_Secondary
+  object: BV:15
+  protocol: bacnet
+  class: Valve_Command
+  access: RW
+  description: Fill valve control in manual mode, secondary unit
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: ManDrainPmpStatus_Secondary
+  object: BV:16
+  protocol: bacnet
+  class: Pump_Command
+  access: RW
+  description: Drain pump command in manual mode, secondary unit
+  document: a1
+  page: 102
+  confidence: 0.75
+- name: ManExtFan_Secondary
+  object: BV:17
+  protocol: bacnet
+  class: Fan_Command
+  access: RW
+  description: Blower command in manual mode, secondary unit
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: RemOn
+  object: BV:30
+  protocol: bacnet
+  class: Status
+  access: RW
+  description: Unit On/Off signal from digital input
+  document: a1
+  page: 102
+  confidence: 0.5
+- name: LevSenStatus.Low
+  object: BV:32
+  protocol: bacnet
+  class: Status
+  access: RW
+  description: Level sensor status - low level
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: LevSenStatus.Hi
+  object: BV:33
+  protocol: bacnet
+  class: Status
+  access: RW
+  description: Level sensor status - high level
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: LevSenStatus.Foam
+  object: BV:34
+  protocol: bacnet
+  class: Status
+  access: RW
+  description: Level sensor status - foam level
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: OnOff Status
+  object: BV:35
+  protocol: bacnet
+  class: On_Off_Status
+  access: RW
+  description: Unit On/Off status
+  document: a1
+  page: 102
+  confidence: 0.9
+- name: PreMaintWarn
+  object: BV:36
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: Next maintenance pre-alert
+  document: a1
+  page: 102
+  confidence: 0.6
+- name: CurrBlkAlrm.IsBlocker
+  object: BV:37
+  protocol: bacnet
+  class: Fault_Status
+  access: RW
+  description: At least 1 non-resettable alarm active
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: CurrBlkAlrm.IsPresent
+  object: BV:38
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: At least 1 alarm active
+  document: a1
+  page: 102
+  confidence: 0.85
+- name: CurrBlkAlrm.Warning
+  object: BV:39
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: At least 1 warning active
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: Alrm_Autotest.Active
+  object: BV:40
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALC01: Autotest failed'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_HighConductAl.Active
+  object: BV:41
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALC02: High conductivity'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_LevSen.Active
+  object: BV:42
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALC03: Level sensor broken'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_ThermPtc.Active
+  object: BV:43
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALC04: High heater temperature'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_WMiss.Active
+  object: BV:44
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALB01: No water'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_LowProd.Active
+  object: BV:45
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALB02: Low production'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_MainPrb.Active
+  object: BV:46
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA01: Main probe broken or not connected'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_LimPrb.Active
+  object: BV:47
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA02: Limit probe broken or not connected'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_PreHPrb.Active
+  object: BV:48
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA03: Preheating probe broken or not connected'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_HiHum.Active
+  object: BV:49
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALH01: High humidity/temperature'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_LoHum.Active
+  object: BV:50
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALH02: Low humidity/temperature'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_HiHum_Lim.Active
+  object: BV:51
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALH03: High limit humidity/temperature'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_Foam.Active
+  object: BV:52
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALW01: Foam warning'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_PeriodicMaint.Active
+  object: BV:53
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALT01: Maintenance request'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_CylFull.Active
+  object: BV:54
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALW02: Cylinder full'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_ConductPrb.Active
+  object: BV:55
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA04: Conductivity meter'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_HighConductWr.Active
+  object: BV:56
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Warning ALW03: High conductivity'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Alrm_RetMem.Active
+  object: BV:57
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALR01: Retain memory'
+  document: a1
+  page: 102
+  confidence: 0.8
+- name: Warn_Autotest.Active
+  object: BV:58
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Warning ALW04: Autotest log only'
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: Warn_LevSen.Active
+  object: BV:59
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Warning ALW05: Level sensor log only'
+  document: a1
+  page: 102
+  confidence: 0.7
+- name: Warn_LowProd.Active
+  object: BV:60
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Warning ALW06: Low production log only'
+  document: a1
+  page: 103
+  confidence: 0.7
+- name: Alrm_WirelessPrb_1_Offline.Active
+  object: BV:61
+  protocol: bacnet
+  class: Communication_Loss_Alarm
+  access: RW
+  description: 'Alarm ALP01: Wireless probe 1 offline'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_WirelessPrb_2_Offline.Active
+  object: BV:62
+  protocol: bacnet
+  class: Communication_Loss_Alarm
+  access: RW
+  description: 'Alarm ALP02: Wireless probe 2 offline'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_WirelessPrb_3_Offline.Active
+  object: BV:63
+  protocol: bacnet
+  class: Communication_Loss_Alarm
+  access: RW
+  description: 'Alarm ALP03: Wireless probe 3 offline'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_WirelessPrb_4_Offline.Active
+  object: BV:64
+  protocol: bacnet
+  class: Communication_Loss_Alarm
+  access: RW
+  description: 'Alarm ALP04: Wireless probe 4 offline'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_MissingModel.Active
+  object: BV:65
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALM01: Model not set'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_NetUnit_1.Active
+  object: BV:66
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN01: Problems on network unit 1'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_2.Active
+  object: BV:67
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN02: Problems on network unit 2'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_3.Active
+  object: BV:68
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN03: Problems on network unit 3'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_4.Active
+  object: BV:69
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN04: Problems on network unit 4'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_5.Active
+  object: BV:70
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN05: Problems on network unit 5'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_6.Active
+  object: BV:71
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN06: Problems on network unit 6'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_7.Active
+  object: BV:72
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN07: Problems on network unit 7'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_8.Active
+  object: BV:73
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN08: Problems on network unit 8'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_9.Active
+  object: BV:74
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN09: Problems on network unit 9'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_10.Active
+  object: BV:75
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN10: Problems on network unit 10'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_11.Active
+  object: BV:76
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN11: Problems on network unit 11'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_12.Active
+  object: BV:77
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN12: Problems on network unit 12'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_13.Active
+  object: BV:78
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN13: Problems on network unit 13'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_14.Active
+  object: BV:79
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN14: Problems on network unit 14'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_15.Active
+  object: BV:80
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN15: Problems on network unit 15'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_16.Active
+  object: BV:81
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN16: Problems on network unit 16'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_17.Active
+  object: BV:82
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN17: Problems on network unit 17'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_18.Active
+  object: BV:83
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN18: Problems on network unit 18'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_19.Active
+  object: BV:84
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN19: Problems on network unit 19'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_NetUnit_20.Active
+  object: BV:85
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALN20: Problems on network unit 20'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_WirelessPrb_1_LowBatt.Active
+  object: BV:86
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALP05: Wireless probe 1 low battery'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_WirelessPrb_2_LowBatt.Active
+  object: BV:87
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALP06: Wireless probe 2 low battery'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_WirelessPrb_3_LowBatt.Active
+  object: BV:88
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALP07: Wireless probe 3 low battery'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_WirelessPrb_4_LowBatt.Active
+  object: BV:89
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALP08: Wireless probe 4 low battery'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_WirelessPrb_Main.Active
+  object: BV:90
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA05: Main probe not available'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_WirelessPrb_Limit.Active
+  object: BV:91
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA06: Limit probe not available'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Klixon_Fan_1
+  object: BV:100
+  protocol: bacnet
+  class: Status
+  access: RW
+  description: Flue gas Klixon safety thermostat status 1
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Klixon_Fan_2
+  object: BV:101
+  protocol: bacnet
+  class: Status
+  access: RW
+  description: Flue gas Klixon safety thermostat status 2
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Klixon_Fan_MB_3
+  object: BV:102
+  protocol: bacnet
+  class: Status
+  access: RW
+  description: Flue gas Klixon safety thermostat status 3
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Flame_1_Present
+  object: BV:103
+  protocol: bacnet
+  class: Run_Status
+  access: RW
+  description: Burner 1 flame presence status
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Flame_2_Present
+  object: BV:104
+  protocol: bacnet
+  class: Run_Status
+  access: RW
+  description: Burner 2 flame presence status
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Flame_MB_3_Present
+  object: BV:105
+  protocol: bacnet
+  class: Run_Status
+  access: RW
+  description: Burner 3 flame presence status
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Burner1_GO
+  object: BV:106
+  protocol: bacnet
+  class: Status
+  access: RW
+  description: Burner 1 gas ignition command status
+  document: a1
+  page: 103
+  confidence: 0.55
+- name: Burner2_GO
+  object: BV:107
+  protocol: bacnet
+  class: Status
+  access: RW
+  description: Burner 2 gas ignition command status
+  document: a1
+  page: 103
+  confidence: 0.55
+- name: Burner3_GO
+  object: BV:108
+  protocol: bacnet
+  class: Status
+  access: RW
+  description: Burner 3 gas ignition command status
+  document: a1
+  page: 103
+  confidence: 0.55
+- name: BackupHwReq
+  object: BV:112
+  protocol: bacnet
+  class: Command
+  access: RW
+  description: Hardware backup request
+  document: a1
+  page: 103
+  confidence: 0.4
+- name: Alrm_Termic_Fan_1.Active
+  object: BV:113
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA07: Thermal protector 1 active'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_Termic_Fan_2.Active
+  object: BV:114
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA08: Thermal protector 2 active'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_Fumes_1_broke.Active
+  object: BV:115
+  protocol: bacnet
+  class: Fault_Status
+  access: RW
+  description: 'Alarm ALP10: Flue gas probe 1 broken'
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Alrm_Fumes_2_broke.Active
+  object: BV:116
+  protocol: bacnet
+  class: Fault_Status
+  access: RW
+  description: 'Alarm ALP11: Flue gas probe 2 broken'
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Alrm_warning_fumes_1.Active
+  object: BV:117
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Warning ALP13: Flue gas 1'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_warning_fumes_2.Active
+  object: BV:118
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Warning ALP14: Flue gas 2'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_fumes_1.Active
+  object: BV:119
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALP16: Flue gas 1'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_fumes_2.Active
+  object: BV:120
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALP17: Flue gas 2'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_Termic_Fan_3.Active
+  object: BV:121
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA09: Thermal protector 3 active'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_Fumes_3_broke.Active
+  object: BV:122
+  protocol: bacnet
+  class: Fault_Status
+  access: RW
+  description: 'Alarm ALP12: Flue gas probe 3 broken'
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Alrm_fumes_3.Active
+  object: BV:123
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALP18: Flue gas 3'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_warning_fumes_3.Active
+  object: BV:124
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Warning ALP15: Flue gas 3'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_Fan_1.Active
+  object: BV:125
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA10: Fan 1'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_Fan_2.Active
+  object: BV:126
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA11: Fan 2'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Alrm_Fan_3.Active
+  object: BV:127
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA12: Fan 3'
+  document: a1
+  page: 103
+  confidence: 0.8
+- name: Al_AntiFreeze_1.Active
+  object: BV:128
+  protocol: bacnet
+  class: Freeze_Status
+  access: RW
+  description: 'Alarm ALA13: Frost protection check components'
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Al_Secondary_450_OffLine.Active
+  object: BV:129
+  protocol: bacnet
+  class: Communication_Loss_Alarm
+  access: RW
+  description: 'Alarm ALA14: Secondary 450 online'
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Al_Main_450_Off Line.Active
+  object: BV:130
+  protocol: bacnet
+  class: Communication_Loss_Alarm
+  access: RW
+  description: 'Alarm ALA15: Main 450 offline'
+  document: a1
+  page: 103
+  confidence: 0.7
+- name: Al_AntiFreeze_2_Secondary.Active
+  object: BV:131
+  protocol: bacnet
+  class: Freeze_Status
+  access: RW
+  description: 'Alarm ALA17: Secondary frost protection'
+  document: a1
+  page: 103
+  confidence: 0.6
+- name: Al_Speed_Fault_Fan_1.Active
+  object: BV:132
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA20: Fan 1 speed error'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Al_Speed_Fault_Fan_2.Active
+  object: BV:133
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA21: Fan 2 speed error'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Al_Speed_Fault_Fan_3.Active
+  object: BV:134
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALA22: Fan 3 speed error'
+  document: a1
+  page: 103
+  confidence: 0.75
+- name: Alrm_SVOffline.Active
+  object: BV:135
+  protocol: bacnet
+  class: Communication_Loss_Alarm
+  access: RW
+  description: 'Alarm ALP21: Supervisor offline'
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Alrm_MissingModel_S.Active
+  object: BV:136
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALP24: No secondary model'
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Alrm_WMiss_S.Active
+  object: BV:137
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALP25: Secondary no water'
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Alrm_Foam_S.Active
+  object: BV:138
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALM21: Secondary foam warning'
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Alrm_LowProd_S.Active
+  object: BV:139
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALB03: Secondary low production'
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Alrm_LevSen_S.Active
+  object: BV:140
+  protocol: bacnet
+  class: Fault_Status
+  access: RW
+  description: 'Alarm ALC05: Secondary level sensor broken'
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: Alrm_Autotest_S.Active
+  object: BV:141
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALC06: Secondary autotest failed'
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Alrm_CylFull_S.Active
+  object: BV:142
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALW12: Secondary cylinder full alarm'
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Alrm_HighConductAl_S.Active
+  object: BV:143
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALC07: Secondary high conductivity'
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Alrm_PreHPrb_S.Active
+  object: BV:144
+  protocol: bacnet
+  class: Fault_Status
+  access: RW
+  description: 'Alarm ALA18: Secondary preheating probe broken or disconnected'
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: Alrm_ConductPrb_S.Active
+  object: BV:145
+  protocol: bacnet
+  class: Fault_Status
+  access: RW
+  description: 'Alarm ALA19: Secondary conductivity probe'
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: Alrm_RetMem_S.Active
+  object: BV:146
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALR02: Secondary retain memory'
+  document: a1
+  page: 104
+  confidence: 0.75
+- name: Warn_Autotest_S.Active
+  object: BV:147
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Warning ALW07: Secondary autotest'
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: Warn_LevSen_S.Active
+  object: BV:148
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Warning ALW10: Secondary level sensor'
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: Warn_LowProd_S.Active
+  object: BV:149
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Warning ALW11: Secondary low production'
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: Al_AntiFreeze_2.Active
+  object: BV:155
+  protocol: bacnet
+  class: Freeze_Status
+  access: RW
+  description: 'Alarm ALA16: Frost protection force preheating'
+  document: a1
+  page: 104
+  confidence: 0.75
+- name: EnHiConductAlrm
+  object: BV:156
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Enable high conductivity alarm
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: ManDrain
+  object: BV:157
+  protocol: bacnet
+  class: Command
+  access: RW
+  description: Manual total drain command
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: ManDrain_Secondary
+  object: BV:158
+  protocol: bacnet
+  class: Command
+  access: RW
+  description: Manual total drain command, Secondary unit
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: EnPreheatOff
+  object: BV:159
+  protocol: bacnet
+  class: Preheat_Command
+  access: RW
+  description: Enable preheating function
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: EnPartFills
+  object: BV:160
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Enable micro-filling function to restore water level
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: DilDrainCfg.DailySched[1].Enable
+  object: BV:161
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Drain to dilute daily scheduler (Monday) enable
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: DilDrainCfg.DailySched[2].Enable
+  object: BV:162
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Drain to dilute daily scheduler (Tuesday) enable
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: DilDrainCfg.DailySched[3].Enable
+  object: BV:163
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Drain to dilute daily scheduler (Wednesday) enable
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: DilDrainCfg.DailySched[4].Enable
+  object: BV:164
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Drain to dilute daily scheduler (Thursday) enable
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: DilDrainCfg.DailySched[5].Enable
+  object: BV:165
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Drain to dilute daily scheduler (Friday) enable
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: EnPeriodicDrain
+  object: BV:166
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Enable periodic total drain
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: UnitPause
+  object: BV:167
+  protocol: bacnet
+  class: Command
+  access: RW
+  description: Set unit paused
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: CylWorkHrRes_Secondary
+  object: BV:168
+  protocol: bacnet
+  class: Command
+  access: RW
+  description: Secondary unit cylinder production hours reset command
+  document: a1
+  page: 104
+  confidence: 0.6
+- name: ManMode_Fan1
+  object: BV:170
+  protocol: bacnet
+  class: Fan_Command
+  access: RW
+  description: Fan 1 command in manual mode
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: ManMode_Fan2
+  object: BV:171
+  protocol: bacnet
+  class: Fan_Command
+  access: RW
+  description: Fan 2 command in manual mode
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: ManMode_Burner1
+  object: BV:172
+  protocol: bacnet
+  class: Heating_Command
+  access: RW
+  description: Burner 1 command in manual mode
+  document: a1
+  page: 104
+  confidence: 0.6
+- name: ManMode_Burner2
+  object: BV:173
+  protocol: bacnet
+  class: Heating_Command
+  access: RW
+  description: Burner 2 command in manual mode
+  document: a1
+  page: 104
+  confidence: 0.6
+- name: Man_DOutM5
+  object: BV:174
+  protocol: bacnet
+  class: Command
+  access: RW
+  description: Value of programmable digital output M5.2
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: Man_DOutM6
+  object: BV:175
+  protocol: bacnet
+  class: Command
+  access: RW
+  description: Value of programmable digital output M6
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: Man_OnOff Status
+  object: BV:176
+  protocol: bacnet
+  class: Start_Stop_Command
+  access: RW
+  description: Unit manual On/Off command
+  document: a1
+  page: 104
+  confidence: 0.75
+- name: DisableVarUnitPause
+  object: BV:178
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Disable pause from monitoring service
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: EnManReq
+  object: BV:182
+  protocol: bacnet
+  class: Enable_Command
+  access: RW
+  description: Enable manual production request
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: Main_450
+  object: BV:183
+  protocol: bacnet
+  class: Mode_Status
+  access: RW
+  description: Main-Secondary 450 mode status
+  document: a1
+  page: 104
+  confidence: 0.6
+- name: ManMode_Fan3
+  object: BV:184
+  protocol: bacnet
+  class: Fan_Command
+  access: RW
+  description: Fan 3 command in manual mode
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: ManMode_Burner3
+  object: BV:185
+  protocol: bacnet
+  class: Heating_Command
+  access: RW
+  description: Burner 3 command in manual mode
+  document: a1
+  page: 104
+  confidence: 0.6
+- name: CurrBlkAlrm_S_IsPresent
+  object: BV:186
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: At least 1 alarm active, Secondary unit
+  document: a1
+  page: 104
+  confidence: 0.85
+- name: CurrBlkAlrm_S_Warning
+  object: BV:187
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: At least 1 warning active, Secondary unit
+  document: a1
+  page: 104
+  confidence: 0.75
+- name: Alrm_HiBoilerTemp.Active
+  object: BV:188
+  protocol: bacnet
+  class: Alarm
+  access: RW
+  description: 'Alarm ALP09: High boiler temperature'
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Al_AntiFreeze_1_Secondary.Active
+  object: BV:189
+  protocol: bacnet
+  class: Freeze_Status
+  access: RW
+  description: 'Alarm ALA23: Frost protection check components, Secondary unit'
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: ID_Lang
+  object: IV:6
+  protocol: bacnet
+  class: Software_Point
+  access: RW
+  description: Current user interface language
+  document: a1
+  page: 104
+  confidence: 0.5
+- name: Fan_1_cfg.FAN_STATUS
+  object: IV:102
+  protocol: bacnet
+  class: Fan_Status
+  access: RW
+  description: Status of fan 1
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Fan_2_cfg.FAN_STATUS
+  object: IV:103
+  protocol: bacnet
+  class: Fan_Status
+  access: RW
+  description: Status of fan 2
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: Fan_3_STATUS
+  object: IV:107
+  protocol: bacnet
+  class: Fan_Status
+  access: RW
+  description: Status of fan 3
+  document: a1
+  page: 104
+  confidence: 0.8
+- name: ManMode_msk
+  object: PIV:1
+  protocol: bacnet
+  class: Mode_Command
+  access: RW
+  description: Start manual mode
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: RegulationCfg.RegTyp
+  object: PIV:2
+  protocol: bacnet
+  class: Mode_Command
+  access: RW
+  description: Control mode
+  document: a1
+  page: 104
+  confidence: 0.7
+- name: ThrshAlrmDT
+  object: PIV:3
+  protocol: bacnet
+  class: Software_Point
+  units: Seconds
+  access: RW
+  description: Delay for each humidity/temperature threshold alarm
+  document: a1
+  page: 104
+  confidence: 0.5

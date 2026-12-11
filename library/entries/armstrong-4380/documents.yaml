@@ -3,13 +3,133 @@ documents:
   type: iom_manual
   title: Series 4300, 4360 and 4380 vertical in-line pumps installation and operating instructions (43.80)
   url: https://armstrongfluidtechnology.com/~/media/documents/installation_maintenance_parts/installation-and-operating-instructions/43-80_series_4300_4360_and_4380_vil_io.pdf?la=en
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 12
+  local_path: data/library/oem/armstrong-4380/43-80_series_4300_4360_and_4380_vil_io.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/armstrong-4380/43-80_series_4300_4360_and_4380_vil_io.pdf
+  sha256: be568fc00c38c5b6070ca41b4f477815ce1fe8755e00e27ba1bc4388786f15e8
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
 - id: a2
   type: service_schedule
   title: Series 4380 and 4360D service instructions (43.81)
   url: https://armstrongfluidtechnology.com/~/media/documents/installation_maintenance_parts/installation-and-operating-instructions/43-81_4380_4360d_swi.pdf?la=en
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 4
+  local_path: data/library/oem/armstrong-4380/43-81_4380_4360d_swi.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/armstrong-4380/43-81_4380_4360d_swi.pdf
+  sha256: 8373e97bac1aa7a2ce830c5a3d13184f0031f3e30503b145242d2b334375571f
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+- id: a3
+  type: iom_manual
+  title: Design Envelope 4300 & 4380 vertical in-line pumping unit with permanent magnet motor, installation and operating
+    instructions (101-80)
+  url: https://armstrongfluidtechnology.com/~/media/documents/installation_maintenance_parts/installation-and-operating-instructions/101-80_de_4300-4380_withpermanent-magnet_io.pdf?la=en
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 62
+  local_path: data/library/oem/armstrong-4380/101-80_de_4300-4380_withpermanent-magnet_io.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/armstrong-4380/101-80_de_4300-4380_withpermanent-magnet_io.pdf
+  sha256: 89eb012316b86b08cf1745873033648640f2ff5ab17e08b0506f4bce9b0835bb
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Holds the BACnet object
+    tables (by firmware version) and the RS-485 wiring. Written for the Design Envelope 4300 and 4380 range; a person confirms
+    the unit is a Design Envelope model.
+  sections:
+  - slot: wiring
+    pages:
+    - 14
+    - 15
+    - 20
+    - 21
+    more: 0
+    why:
+    - 2.3.1.1 power wiring for frame 71 motors – 1 phase
+    - 2.3.1.3 power wiring for depm motors 2.3.2 tools you will need
+    - 12 Wiring
+    method: rule
+  - slot: service
+    pages:
+    - 43
+    more: 0
+    why:
+    - troubleshoot system issues. The data logs can be used with
+    method: rule
+  - slot: points
+    pages:
+    - 3
+    - 25
+    - 27
+    - 29
+    - 31
+    more: 0
+    why:
+    - 3.1 modbus register map – version 1 –
+    - 3.1 modbus register map – version 1 – for firmware v1.16 and older
+    - 3.2 BACnet objects – version 1 – for firmware v1.16 and older
+    method: rule
+- id: a4
+  type: iom_manual
+  title: Design Envelope 4300 & 4380 vertical in-line pumping unit with DEPM IVS drive, installation and operating instructions
+    (101-82)
+  url: https://armstrongfluidtechnology.com/~/media/documents/installation_maintenance_parts/installation-and-operating-instructions/101-82_de_4300-4380_vil_withivsdrive_io.pdf?la=en
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 68
+  local_path: data/library/oem/armstrong-4380/101-82_de_4300-4380_vil_withivsdrive_io.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/armstrong-4380/101-82_de_4300-4380_vil_withivsdrive_io.pdf
+  sha256: 5da305456bbbe1d142fa4b2148e08946911ed6c7ad61982f2a49b84621447b81
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). The same range with the
+    IVS drive; BACnet objects in sections 3.2 and 3.4.
+  sections:
+  - slot: wiring
+    pages:
+    - 17
+    - 55
+    more: 0
+    why:
+    - Tightening of Terminals
+    - 1 electrical wiring
+    method: rule
+  - slot: service
+    pages:
+    - 42
+    more: 0
+    why:
+    - troubleshoot system issues. The data logs can be used with
+    method: rule
+  - slot: points
+    pages:
+    - 3
+    - 24
+    - 26
+    - 28
+    - 30
+    more: 0
+    why:
+    - 3.1 modbus register map – version 1 –
+    - 3.1 modbus register map – version 1 – for firmware v1.16 and older
+    - 3.2 BACnet objects – version 1 – for firmware v1.16 and older
+    method: rule
+- id: a5
+  type: submittal
+  title: Design Envelope 4380 VIL 2.5x2.5x5 submittal (101-5523)
+  url: https://armstrongfluidtechnology.com/~/media/documents/specifications/submittal-data/design-envelope-4380-single-pumps/design-envelope-with-depm-na-submittals/101-5523_4380_de_2505-005-0_submittal.pdf?la=en
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 4
+  local_path: data/library/oem/armstrong-4380/101-5523_4380_de_2505-005-0_submittal.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/armstrong-4380/101-5523_4380_de_2505-005-0_submittal.pdf
+  sha256: 058666cb23e7e824588a1aa8926c896ae2e109944c51a7c64a27bb4e9a275f39
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). One size of the 4380
+    range (2.5x2.5x5); the schedule's size is to confirm.

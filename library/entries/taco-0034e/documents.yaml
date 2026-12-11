@@ -3,20 +3,61 @@ documents:
   type: iom_manual
   title: 0034e circulator installation, operation and maintenance (102-543)
   url: https://www.tacocomfort.com/documents/FileLibrary/0034e_IOM_102-543.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 13
+  local_path: data/library/oem/taco-0034e/0034e_IOM_102-543.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/taco-0034e/0034e_IOM_102-543.pdf
+  sha256: 9f7b829d706a79e8ced824397236a6332109d4e60766d9a0fb28d5050cd3e6de
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 5
+    more: 0
+    why:
+    - Wiring Diagram
+    method: rule
+  - slot: service
+    pages:
+    - 12
+    more: 0
+    why:
+    - 'Troubleshooting the error codes:'
+    method: rule
 - id: a2
   type: data_sheet
   title: 0034e circulator catalog (100-144)
   url: https://www.tacocomfort.com/documents/FileLibrary/0034e_Catalog_100-144.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 8
+  local_path: data/library/oem/taco-0034e/0034e_Catalog_100-144.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/taco-0034e/0034e_Catalog_100-144.pdf
+  sha256: 618b690ecccfdbb2bce0bcd477403626ec317aa54473a3d6e687287e324011c2
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: service
+    pages:
+    - 3
+    more: 0
+    why:
+    - error code diagnostics
+    method: rule
 - id: a3
   type: submittal
   title: 0034e ECM high-efficiency circulator submittal (101-192)
   url: https://www.tacocomfort.com/documents/FileLibrary/0034e-ECM-High-Efficiency-Circulator_Submittal_101-192.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 5
+  local_path: data/library/oem/taco-0034e/0034e-ECM-High-Efficiency-Circulator_Submittal_101-192.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/taco-0034e/0034e-ECM-High-Efficiency-Circulator_Submittal_101-192.pdf
+  sha256: 2cfed8b6088ee93803459899cf0fe92a8d8779a70a6fcb465341fcdbc73e0d37
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

@@ -543,6 +543,75 @@ def library_seek_score(out, case: Case) -> list[dict]:
     return items
 
 
+# library_fixes ------------------------------------------------------------------------------------------------------
+# Hand key (tests/fixtures/model_jobs/library_fixes.json): fault-finding pages of manufacturers' public manuals the
+# library read (data/library/oem/, not in git; each case names the file by its sha256), with every alarm or fault code
+# printed in the page's table, read by a person from the page. A case whose file is not on this disk is left out
+# (re-fetch with scripts/library_read.py --write).
+
+
+def _oem_pages(entry: str, sha: str) -> list[str] | None:
+    import hashlib as _h
+    from ..equipment_library.seek import pdf_pages
+    folder = ROOT / "data/library/oem" / entry
+    for p in sorted(folder.glob("*.pdf")) if folder.exists() else []:
+        if _h.sha256(p.read_bytes()).hexdigest() == sha:
+            return pdf_pages(p)
+    return None
+
+
+def library_fixes_cases() -> list[Case]:
+    from ..equipment_library import fixes
+    from ..equipment_library.catalog import LIBRARY_DIR, load_entry
+    out = []
+    for c in load("library_fixes")["cases"]:
+        pages = _oem_pages(c["entry"], c["sha256"])
+        if pages is None:
+            continue
+        e = load_entry(LIBRARY_DIR / "entries" / c["entry"])
+        doc = next(d for d in e.documents if d.id == c["document"])
+        texts = {doc.id: pages}
+        picked = [(doc.id, p, 0) for p in c["pages"]]
+        vals = fixes.values_for(e, [doc], texts, picked)
+        out.append(Case(c["id"], "oem", c["source"], vals, c["codes"]))
+    return out
+
+
+def _code(s: str | None) -> str:
+    return re.sub(r"[^A-Z0-9]", "", (s or "").upper())
+
+
+def library_fixes_score(out, case: Case) -> list[dict]:
+    """Each keyed code found on its page; each code the answer adds that is not on the page counts wrong."""
+    got: dict[str, dict] = {}
+    for r in (out or {}).get("fixes", []):
+        if r.get("code"):
+            got.setdefault(f"{_code(r['code'])}@{r['page']}", r)
+    items, keyed = [], set()
+    for k in case.key:
+        kk = f"{_code(k['code'])}@{k['page']}"
+        keyed.add(kk)
+        g = got.get(kk)
+        items.append(_one(bool(g), f"{k['code']} p{k['page']}", (g or {}).get("confidence"), g and g.get("name"),
+                          k.get("name")))
+    for kk, g in got.items():
+        page = case.values["page_text"].get(f"{g['document']} p{g['page']}", "")
+        if kk not in keyed and _code(g["code"]) not in _code(page):
+            items.append(_one(False, f"extra {g['code']} p{g['page']}", g.get("confidence"), g.get("name"), None))
+    return items
+
+
+def library_fixes_rules(case: Case) -> dict:
+    """The rules alone: every code printed at the start of a line on the pages (fixes.codes), with no meaning."""
+    from ..equipment_library import fixes
+    rows = []
+    for key, text in case.values["page_text"].items():
+        doc, page = key.split(" p")
+        rows += [{"code": c, "name": "", "document": doc, "page": int(page), "confidence": None}
+                 for c in fixes.codes(text)]
+    return {"fixes": rows}
+
+
 # knowledge_extract --------------------------------------------------------------------------------------------------
 # Built key: pages of Troop D's controls submittal given as a knowledge file (the legend, and point schedules).
 # Required: on a point schedule, each kind of row (short names alike but for their digits: SF1-S ... SF9-S is one)
@@ -1099,6 +1168,13 @@ def specs() -> dict[str, Spec]:
                     "stand in for an OEM's. " + BUILT, person="a person approves every library entry once",
              closes=("OEM documents (PICS, protocol guides) of dev-set equipment, with their point tables keyed by a "
                      "person.",)),
+        Spec("library_fixes", "Equipment library: alarms and fault finding", "fault codes of the manual's tables "
+             "read on their page (a code not on the page counts wrong)", library_fixes_cases, library_fixes_score,
+             rules=library_fixes_rules, rules_label="rules (codes at the start of a line)",
+             caveat="A small hand key: a few fault-finding pages of manuals the library read, keyed by reading the "
+                    "page. The rules pick the pages for the model, so the key's pages are ones the rules found; the "
+                    "prompt was written while looking at manuals of the same makes.", person="a person confirms the fixes of each entry once",
+             closes=("More manuals keyed by a person, symptoms (rows without a code) keyed too.",), workers=3),
         Spec("knowledge_extract", "Knowledge from any file", "key tags and point terms proposed with the right class "
              "(each proposal matching nothing in the key counts wrong)", knowledge_extract_cases,
              knowledge_extract_score, person="a person ticks each proposed rule and note to keep it",

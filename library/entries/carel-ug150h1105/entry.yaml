@@ -8,7 +8,27 @@ template: humidifier
 model_codes:
 - Ug150H1105
 capacity: {}
-protocols: []
+protocols:
+- protocol: bacnet_mstp
+  how: native
+  document: a2
+  page: 5
+  quote: The default communication protocols on the units are Modbus®, BACnet™ and CAREL on the BMS serial port
+- protocol: modbus_rtu
+  how: native
+  document: a2
+  page: 5
+  quote: The default communication protocols on the units are Modbus®, BACnet™ and CAREL on the BMS serial port
+- protocol: bacnet_ip
+  how: native
+  document: a2
+  page: 5
+  quote: as well as Modbus® and BACnet™ on the Ethernet port
+- protocol: modbus_tcp
+  how: native
+  document: a2
+  page: 5
+  quote: as well as Modbus® and BACnet™ on the Ethernet port
 bacnet_vendor_id: null
 status: proposed
 approved_by: null
@@ -16,9 +36,45 @@ proposed_by:
   method: rule
   by: 'seed: equipment schedule'
   date: '2026-11-28'
+  points:
+    method: llm
+    job: library_seek
+    model: opus
+    date: '2026-12-11'
+    calls:
+    - 4
+    - 5
+    - 6
+    - 7
+    cost_usd: 0.5332
+    pages:
+    - a1 p101
+    - a1 p102
+    - a1 p103
+    - a1 p104
+    - a2 p5
 seen_in:
 - project: itd_d1_lab
   unit: HUM-1
   file: ITD_schedules_M5.0-M5.3.pdf
   page: 2
-notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'
+notes: 'From the equipment schedule.
+
+  The BACnet table comes from the gaSteam (c.pHC controller) web server manual. The pages do not confirm the model code Ug150H1105
+  or state a BACnet vendor ID. BACnet and Modbus are standard on the BMS serial port and on the Ethernet port. Every object
+  is listed as RW, so confirm which points are truly writable during commissioning.
+
+  Modbus, BACnet and CAREL protocols are standard on the BMS RS485 port, and Modbus and BACnet on the Ethernet port, with
+  no option card. The table lists every object as RW, including probe readings, so treat sensor objects as read-only in practice;
+  probe configuration objects AV:15–23 were left out of the class mapping review but exist in the table. The only page provided
+  is a BACnet object list from the gaSteam web server manual (+0300122EN rel. 1.0, 2021). It does not name the code UG150H1105,
+  does not say how BACnet is provided (IP or MS/TP, native or card), and does not give a vendor id, so confirm these against
+  the full manual. The table lists every object as RW, including alarm and status objects, so treat those as read-only in
+  practice. The only page given is from the gaSteam manual (+0300122EN rel. 1.0, 01.12.2021, web server chapter). It does
+  not mention the model code UG150H1105, any network protocol, the way the protocol is provided, or a BACnet vendor id, so
+  check those against other documents. The rows are BinaryValue objects 60–134 copied from the table; flue gas, burner and
+  fan objects for units 2 and 3 only apply to larger units. The page comes from the gaSteam web server manual (+0300122EN
+  rel. 1.0, 01.12.2021) and lists BACnet BinaryValue, IntegerValue and PositiveIntegerValue objects; it does not state the
+  protocol options, the vendor id or how model code UG150H1105 is decoded, so check those against other documents. Many of
+  these objects apply only to a Main-Secondary installation, and the integer-type objects are written here as IV and PIV with
+  their table addresses.'

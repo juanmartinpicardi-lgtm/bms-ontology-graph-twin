@@ -3,6 +3,26 @@ documents:
   type: iom_manual
   title: 1900 Series in-line pumps instruction sheet (302-015)
   url: https://www.tacocomfort.com/documents/FileLibrary/1900_Series_In-Line_Pumps_Isheet_302-015.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 2
+  local_path: data/library/oem/taco-1915/1900_Series_In-Line_Pumps_Isheet_302-015.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/taco-1915/1900_Series_In-Line_Pumps_Isheet_302-015.pdf
+  sha256: f021435fc71fe244432e030306e114d149a06eb4df741645a09eb72ba7230765
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+- id: a2
+  type: submittal
+  title: 1900 series model 1915, 1760 rpm submittal (301-243)
+  url: https://www.tacocomfort.com/documents/FileLibrary/1900Series_1915-1760_Submittal_301-243.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 2
+  local_path: data/library/oem/taco-1915/1900Series_1915-1760_Submittal_301-243.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/taco-1915/1900Series_1915-1760_Submittal_301-243.pdf
+  sha256: 6a02eb9e40150199b9a4e4164c1826d9b0e511d4af55901edbe873bfaf10f72b
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). The 1760 rpm version;
+    the 3500 rpm version has its own submittal (301-251). The schedule's speed is to confirm.

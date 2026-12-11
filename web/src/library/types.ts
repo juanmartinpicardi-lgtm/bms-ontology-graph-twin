@@ -19,7 +19,11 @@ export type Lib = {
 export type Doc = {
   id: string; type: string; type_label: string; slot: string; title: string; url?: string; fetched?: string;
   version?: string; pages?: number; note?: string; method?: string; added_by?: string; read: boolean; cited_pages?: number[];
+  file?: string; // the library's own copy, when it has read the document (api/library.py)
+  sections?: Section[]; section?: Section; // the slots a read document also fills, and the one this row is shown for
 };
+/** Pages inside a read document that fill another slot (an installation manual's wiring diagrams), found by rule. */
+export type Section = { slot: string; pages: number[]; more: number; why: string[]; method: string };
 export type Slot = { key: string; label: string; what: string; types: string[]; needed: boolean; documents: Doc[] };
 export type Point = {
   name: string; object: string; protocol: string; class: string | null; units?: string; access?: string;

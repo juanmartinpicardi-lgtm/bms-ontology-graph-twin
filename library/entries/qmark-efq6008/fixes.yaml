@@ -1,0 +1,20 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: qmark-efq6008
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 2
+  cost_usd: 0.0146
+  pages:
+  - document: a3
+    page: 3
+    picked_by: rule
+    score: 5
+notes: The page provided covers only installation and wiring of the Q series heater. The codes found (E2L, F2L, L1, L2F) are
+  wiring terminal labels, not fault codes, and no fault or troubleshooting table appears on this page.
+fixes: []

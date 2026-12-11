@@ -1,0 +1,140 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: taco-fi3009d-4p-pm
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 29
+  cost_usd: 0.0304
+  pages:
+  - document: a1
+    page: 4
+    picked_by: rule
+    score: 6
+notes: The pump reports no fault codes on these pages; all entries are symptoms, several pointing to VFD speed settings. Disconnect
+  electrical power before handling the pump.
+fixes:
+- code: ''
+  name: No Discharge
+  kind: symptom
+  category: water_flow
+  meaning: The pump delivers no discharge flow.
+  causes:
+  - Pump is not primed
+  - Speed is too low
+  - System head higher than calculated
+  - Suction lift higher than pump designed
+  - Impeller completely clogged
+  - Incorrect direction of rotation
+  - Air leak in the suction line
+  actions:
+  - Check case was vented and suction and discharge valves are open
+  - Check VFD settings
+  - Check the head calculations
+  - Check NPSH required; correct lift if NPSHR is higher than NPSHA
+  - Inspect impeller visually by dismantling the wet end
+  - Check the motor wiring
+  - Check all pipe fittings and threaded and flanged connections
+  resets: not_stated
+  document: a1
+  page: 4
+  confidence: 0.75
+  on_page: true
+- code: ''
+  name: Insufficient Discharge Flow
+  kind: symptom
+  category: water_flow
+  meaning: The pump delivers less flow than expected.
+  causes:
+  - Air leak in the suction line
+  - Speed is too low
+  - System head higher than anticipated
+  - Insufficient NPSHA
+  - Impeller partially plugged
+  - Worn wear rings
+  - Impeller damaged
+  - Incorrect direction of rotation
+  actions:
+  - Check all pipe fittings and threaded and flanged connections
+  - Check the motor wiring and VFD settings
+  - Check the head calculations and gages
+  - Check suction lift and for clogged suction line or screen
+  - Inspect impeller visually by dismantling the wet end
+  - Inspect all major components by dismantling the wet end
+  resets: not_stated
+  document: a1
+  page: 4
+  confidence: 0.65
+  on_page: true
+- code: ''
+  name: Insufficient Discharge Pressure
+  kind: symptom
+  category: pressure
+  meaning: The pump develops less discharge pressure than expected.
+  causes:
+  - Speed is too low
+  - System head less than anticipated
+  - Air in the system
+  - Worn wear rings
+  - Impeller damaged
+  - Impeller diameter too small
+  - Incorrect direction of rotation
+  actions:
+  - Check the motor wiring and VFD settings
+  - Check design parameters
+  - Check all fittings and air vents for leaks
+  - Inspect all major components by dismantling the wet end
+  resets: not_stated
+  document: a1
+  page: 4
+  confidence: 0.65
+  on_page: true
+- code: ''
+  name: Loss of Suction
+  kind: symptom
+  category: water_flow
+  meaning: The pump loses suction during operation.
+  causes:
+  - Clogged suction strainer
+  - Leak in the suction line
+  - Suction lift too high
+  - Insufficient NPSHA
+  - Air in the system
+  - Air through casing gasket or pump seals
+  actions:
+  - Check the suction strainer
+  - Check all pipe threads, flanged connections and fittings
+  - Check for air in suction line
+  - Check NPSHA calculations
+  - Check if leakage exists at casing gasket or seals
+  resets: not_stated
+  document: a1
+  page: 4
+  confidence: 0.65
+  on_page: true
+- code: ''
+  name: Excessive Power Consumption
+  kind: symptom
+  category: motor_drive
+  meaning: The pump draws more power than expected.
+  causes:
+  - Speed is too high
+  - System head lower than calculated
+  - Specific gravity of the liquid too high
+  - Bent shaft
+  - Shaft binding
+  - Worn wear rings
+  actions:
+  - Check the motor wiring and VFD settings
+  - Check the head calculations
+  - Check the calculations for viscosity correction
+  - Inspect all major components by dismantling the wet end and bearing frame
+  resets: not_stated
+  document: a1
+  page: 4
+  confidence: 0.7
+  on_page: true
