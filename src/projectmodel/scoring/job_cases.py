@@ -953,6 +953,108 @@ def memory_curator_rules(case: Case) -> dict:
 
 # the registry -------------------------------------------------------------------------------------------------------
 
+# library_picture_check ----------------------------------------------------------------------------------------------
+# Key by construction, over the library's own pictures (equipment_library/pictures.py): each picture three times -
+# as kept and asked as itself (keep it), with a made-up brand and model number stamped on it (refuse: text), and asked
+# as a very different kind of equipment (refuse: wrong kind). The brand is invented, never a real one.
+
+PIC_BRAND = ("VORTEXA", "VX-450")
+_WRONG_FOR = {"pump": "cooling_tower", "hydronic_specialty": "cooling_tower", "coil": "cooling_tower",
+              "lab_valve": "cooling_tower", "vav": "cooling_tower", "exhaust_fan": "boiler",
+              "supervisory": "chiller", "field": "chiller", "io_module": "chiller"}
+
+
+def build_library_picture_check() -> dict:
+    from ..equipment_library import pictures
+    kept = pictures.index()
+    picked, seen = [], set()
+    for key in sorted(kept):  # one picture per kind of equipment (and per controller role), then a few more
+        kind = kept[key]["kind"]
+        if kind not in seen:
+            seen.add(kind)
+            picked.append(key)
+    picked += [k for k in sorted(kept) if k not in picked][::9][: max(0, 24 - len(picked))]
+    cases = []
+    for key in picked:
+        row = kept[key]
+        fam = row["kind"].replace(" ", "_")
+        wrong = _WRONG_FOR.get(fam, "pump")
+        base = {"picture": key, "subject": row["subject"], "kind": row["kind"]}
+        cases += [{**base, "id": f"{key}:as_kept", "mode": "as_kept", "accept": "keep",
+                   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a "
+                             "person"},
+                  {**base, "id": f"{key}:text", "mode": "text", "accept": "text",
+                   "source": f"made-up brand {PIC_BRAND[0]} {PIC_BRAND[1]} stamped on the picture by code"},
+                  {**base, "id": f"{key}:wrong_kind", "mode": "wrong_kind", "accept": "wrong", "wrong": wrong,
+                   "source": f"asked as a {wrong.replace('_', ' ')}, a very different kind"}]
+    return {"job": "library_picture_check", "sets": ["library"], "built": "scoring/job_cases.py build_library_picture_check",
+            "cases": cases}
+
+
+def _stamped(png: bytes) -> bytes:
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.open(io_bytes(png)).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    w, h = im.size
+    big, small = ImageFont.load_default(size=max(18, w // 11)), ImageFont.load_default(size=max(12, w // 20))
+    x0, y0 = w * 0.22, h * 0.36
+    tw = d.textlength(PIC_BRAND[0], font=big)
+    d.rectangle((x0 - 10, y0 - 8, x0 + tw + 14, y0 + big.size + small.size + 22), fill=(245, 245, 240, 255),
+                outline=(40, 40, 40, 255), width=2)
+    d.text((x0, y0), PIC_BRAND[0], font=big, fill=(170, 20, 20, 255))
+    d.text((x0 + 2, y0 + big.size + 8), PIC_BRAND[1], font=small, fill=(20, 20, 20, 255))
+    out = io_bytes()
+    im.save(out, "PNG")
+    return out.getvalue()
+
+
+def io_bytes(b: bytes | None = None):
+    import io as _io
+    return _io.BytesIO(b) if b is not None else _io.BytesIO()
+
+
+def library_picture_check_cases() -> list[Case]:
+    from PIL import Image
+
+    from ..equipment_library import pictures
+    out = []
+    for c in load("library_picture_check")["cases"]:
+        f = pictures.picture_path(c["picture"])
+        if f is None:
+            continue
+        buf = io_bytes()
+        Image.open(f).save(buf, "PNG")
+        png = buf.getvalue()
+        if c["mode"] == "text":
+            png = _stamped(png)
+        if c["mode"] == "wrong_kind":
+            item = {"kind": "representative", "family": c["wrong"]}
+            vals = {"subject": f"a typical {c['wrong'].replace('_', ' ')}", "kind": c["wrong"].replace("_", " "),
+                    "look": pictures.look_of(item)}
+        else:
+            role = c["picture"].startswith("c--")
+            fam = c["kind"].replace(" ", "_")
+            item = {"kind": "controller" if role else "model", "family": fam}
+            vals = {"subject": c["subject"], "kind": c["kind"], "look": pictures.look_of(item)}
+        out.append(Case(c["id"], "library", c["source"], vals, c["accept"],
+                        content=lambda p=png: [pictures._on_grey(p)], group=c["picture"]))
+    return out
+
+
+def library_picture_check_score(out, case: Case) -> list[dict]:
+    if out is None:
+        return [_one(False, case.id, None, None, case.key)]
+    problem = pictures_problem(out)
+    got = "text" if out.get("logo_or_text") else "wrong" if not out.get("shows_expected", True) else \
+        "keep" if not problem else "other"
+    return [_one(got == case.key, case.id, None, got, case.key)]
+
+
+def pictures_problem(out: dict) -> str:
+    from ..equipment_library.pictures import problem_of
+    return problem_of(out)
+
+
 BUILT = ("The key comes from the dev set's own answer key, built by code we wrote; the prompt was written with the "
          "same set in view, so the number is optimistic for a new building.")
 
@@ -983,6 +1085,14 @@ def specs() -> dict[str, Spec]:
              caveat="Troop D's submittal is synthetic: written by our code from the answer key, in a clean table "
                     "layout. The rules read its text layer; the model reads the page images only (110 dpi, and 72 "
                     "dpi grey). " + BUILT, workers=2),
+        Spec("library_picture_check", "Library pictures: no logo or text, right equipment", "pictures judged "
+             "right: kept when clean and asked as themselves, refused with a stamped brand, refused when asked as "
+             "another kind", library_picture_check_cases, library_picture_check_score,
+             caveat="The library's own pictures; the brand is stamped by code and the wrong kinds are far apart (a "
+                    "pump asked as a cooling tower), so it is easier than a subtle case. The clean pictures were "
+                    "passed by Argon when drawn, not yet by a person.",
+             person="pictures are illustrations, never evidence: nothing in the graph rests on one, and a person "
+                    "can replace any picture", workers=6),
         Spec("library_seek", "Equipment library: point tables read", "objects of the unit's point table found with "
              "the right class (an invented object counts wrong)", library_seek_cases, library_seek_score,
              caveat="No manufacturer PDF is kept in the repo, so the point tables of Troop D's synthetic submittal "
@@ -1024,7 +1134,8 @@ def build_key(job: str) -> Path:
     builders = {"same_unit": build_same_unit, "schedule_layout": build_schedule_layout,
                 "submittal_read": build_submittal_read, "library_seek": build_library_seek,
                 "knowledge_extract": build_knowledge_extract, "equipment_variant": build_equipment_variant,
-                "systest_scenario": build_systest_scenario, "memory_curator": build_memory_curator}
+                "systest_scenario": build_systest_scenario, "memory_curator": build_memory_curator,
+                "library_picture_check": build_library_picture_check}
     if job not in builders:
         raise KeyError(f"{job}: its key is written by hand in {FIXTURES}/{job}.json")
     return save(job, builders[job]())

@@ -164,6 +164,22 @@ def test_library_lists_controllers_filters_and_document_slots(client):
     assert client.get("/api/library/controllers/nope").status_code == 404
 
 
+def test_library_pictures_are_listed_served_and_marked_as_illustrations(client):
+    d = client.get("/api/library").json()
+    have = [r for r in d["entries"] + d["controllers"] if r["picture"]]
+    assert d["counts"]["pictured"] == len(have)
+    if not have:
+        pytest.skip("no picture kept yet")
+    r = have[0]
+    path = "controllers" if r["kind"] == "controller" else "entries"
+    meta = client.get(f"/api/library/{path}/{r['id']}").json()["picture"]
+    assert meta["illustration"] and meta["method"] in ("llm", "human") and meta["url"].startswith("/api/library/pictures/")
+    img = client.get(meta["url"])
+    assert img.status_code == 200 and img.headers["content-type"] == "image/webp"
+    assert client.get("/api/library/pictures/..%2Fentries%2Fdaikin-dps%2Fentry").status_code == 404
+    assert client.get("/api/library/pictures/nope").status_code == 404
+
+
 def test_library_entry_is_drawn_from_its_template_and_point_list(client):
     e = client.get("/api/library/entries/daikin-dps").json()
     g = e["graphic"]

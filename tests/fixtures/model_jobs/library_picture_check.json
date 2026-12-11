@@ -1,0 +1,681 @@
+{
+ "job": "library_picture_check",
+ "sets": [
+  "library"
+ ],
+ "built": "scoring/job_cases.py build_library_picture_check",
+ "cases": [
+  {
+   "picture": "american-wheatley-hydronic-specialty-model-to-confirm",
+   "subject": "a typical hydronic specialty of the kind American Wheatley makes (model not confirmed)",
+   "kind": "hydronic specialty",
+   "id": "american-wheatley-hydronic-specialty-model-to-confirm:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "american-wheatley-hydronic-specialty-model-to-confirm",
+   "subject": "a typical hydronic specialty of the kind American Wheatley makes (model not confirmed)",
+   "kind": "hydronic specialty",
+   "id": "american-wheatley-hydronic-specialty-model-to-confirm:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "american-wheatley-hydronic-specialty-model-to-confirm",
+   "subject": "a typical hydronic specialty of the kind American Wheatley makes (model not confirmed)",
+   "kind": "hydronic specialty",
+   "id": "american-wheatley-hydronic-specialty-model-to-confirm:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "cooling_tower",
+   "source": "asked as a cooling tower, a very different kind"
+  },
+  {
+   "picture": "armstrong-4380",
+   "subject": "Armstrong 4380",
+   "kind": "pump",
+   "id": "armstrong-4380:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "armstrong-4380",
+   "subject": "Armstrong 4380",
+   "kind": "pump",
+   "id": "armstrong-4380:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "armstrong-4380",
+   "subject": "Armstrong 4380",
+   "kind": "pump",
+   "id": "armstrong-4380:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "cooling_tower",
+   "source": "asked as a cooling tower, a very different kind"
+  },
+  {
+   "picture": "c--distech-ecy-ptu-207",
+   "subject": "Distech Controls ECY-PTU-207",
+   "kind": "field",
+   "id": "c--distech-ecy-ptu-207:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "c--distech-ecy-ptu-207",
+   "subject": "Distech Controls ECY-PTU-207",
+   "kind": "field",
+   "id": "c--distech-ecy-ptu-207:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "c--distech-ecy-ptu-207",
+   "subject": "Distech Controls ECY-PTU-207",
+   "kind": "field",
+   "id": "c--distech-ecy-ptu-207:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "chiller",
+   "source": "asked as a chiller, a very different kind"
+  },
+  {
+   "picture": "c--honeywell-io-16di",
+   "subject": "Honeywell IO-16DI",
+   "kind": "io module",
+   "id": "c--honeywell-io-16di:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "c--honeywell-io-16di",
+   "subject": "Honeywell IO-16DI",
+   "kind": "io module",
+   "id": "c--honeywell-io-16di:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "c--honeywell-io-16di",
+   "subject": "Honeywell IO-16DI",
+   "kind": "io module",
+   "id": "c--honeywell-io-16di:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "chiller",
+   "source": "asked as a chiller, a very different kind"
+  },
+  {
+   "picture": "c--honeywell-n-adv-134",
+   "subject": "Honeywell Optimizer Advanced N-ADV-134-H",
+   "kind": "supervisory",
+   "id": "c--honeywell-n-adv-134:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "c--honeywell-n-adv-134",
+   "subject": "Honeywell Optimizer Advanced N-ADV-134-H",
+   "kind": "supervisory",
+   "id": "c--honeywell-n-adv-134:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "c--honeywell-n-adv-134",
+   "subject": "Honeywell Optimizer Advanced N-ADV-134-H",
+   "kind": "supervisory",
+   "id": "c--honeywell-n-adv-134:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "chiller",
+   "source": "asked as a chiller, a very different kind"
+  },
+  {
+   "picture": "car-mon-fume-hood-model-to-confirm",
+   "subject": "a typical fume hood of the kind Car-Mon makes (model not confirmed)",
+   "kind": "fume hood",
+   "id": "car-mon-fume-hood-model-to-confirm:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "car-mon-fume-hood-model-to-confirm",
+   "subject": "a typical fume hood of the kind Car-Mon makes (model not confirmed)",
+   "kind": "fume hood",
+   "id": "car-mon-fume-hood-model-to-confirm:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "car-mon-fume-hood-model-to-confirm",
+   "subject": "a typical fume hood of the kind Car-Mon makes (model not confirmed)",
+   "kind": "fume hood",
+   "id": "car-mon-fume-hood-model-to-confirm:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "carel-ug150h1105",
+   "subject": "Carel Ug150H1105",
+   "kind": "humidifier",
+   "id": "carel-ug150h1105:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "carel-ug150h1105",
+   "subject": "Carel Ug150H1105",
+   "kind": "humidifier",
+   "id": "carel-ug150h1105:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "carel-ug150h1105",
+   "subject": "Carel Ug150H1105",
+   "kind": "humidifier",
+   "id": "carel-ug150h1105:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "carrier-24sca460",
+   "subject": "Carrier 24SCA460",
+   "kind": "split system",
+   "id": "carrier-24sca460:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "carrier-24sca460",
+   "subject": "Carrier 24SCA460",
+   "kind": "split system",
+   "id": "carrier-24sca460:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "carrier-24sca460",
+   "subject": "Carrier 24SCA460",
+   "kind": "split system",
+   "id": "carrier-24sca460:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "daikin-agz-f",
+   "subject": "Daikin Applied Trailblazer Model AGZ, F-Vintage Air Cooled Chiller (AGZ*F)",
+   "kind": "chiller",
+   "id": "daikin-agz-f:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "daikin-agz-f",
+   "subject": "Daikin Applied Trailblazer Model AGZ, F-Vintage Air Cooled Chiller (AGZ*F)",
+   "kind": "chiller",
+   "id": "daikin-agz-f:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "daikin-agz-f",
+   "subject": "Daikin Applied Trailblazer Model AGZ, F-Vintage Air Cooled Chiller (AGZ*F)",
+   "kind": "chiller",
+   "id": "daikin-agz-f:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "daikin-applied-5bd1002b",
+   "subject": "Daikin Applied 5BD1002B",
+   "kind": "coil",
+   "id": "daikin-applied-5bd1002b:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "daikin-applied-5bd1002b",
+   "subject": "Daikin Applied 5BD1002B",
+   "kind": "coil",
+   "id": "daikin-applied-5bd1002b:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "daikin-applied-5bd1002b",
+   "subject": "Daikin Applied 5BD1002B",
+   "kind": "coil",
+   "id": "daikin-applied-5bd1002b:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "cooling_tower",
+   "source": "asked as a cooling tower, a very different kind"
+  },
+  {
+   "picture": "daikin-dps",
+   "subject": "Daikin Applied Rebel Packaged Rooftop (DPS*, DPH*)",
+   "kind": "rtu",
+   "id": "daikin-dps:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "daikin-dps",
+   "subject": "Daikin Applied Rebel Packaged Rooftop (DPS*, DPH*)",
+   "kind": "rtu",
+   "id": "daikin-dps:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "daikin-dps",
+   "subject": "Daikin Applied Rebel Packaged Rooftop (DPS*, DPH*)",
+   "kind": "rtu",
+   "id": "daikin-dps:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "krueger-kqfp",
+   "subject": "Krueger KQFP",
+   "kind": "vav",
+   "id": "krueger-kqfp:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "krueger-kqfp",
+   "subject": "Krueger KQFP",
+   "kind": "vav",
+   "id": "krueger-kqfp:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "krueger-kqfp",
+   "subject": "Krueger KQFP",
+   "kind": "vav",
+   "id": "krueger-kqfp:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "cooling_tower",
+   "source": "asked as a cooling tower, a very different kind"
+  },
+  {
+   "picture": "lochinvar-ftxl",
+   "subject": "Lochinvar FTXL (FTX400N)",
+   "kind": "boiler",
+   "id": "lochinvar-ftxl:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "lochinvar-ftxl",
+   "subject": "Lochinvar FTXL (FTX400N)",
+   "kind": "boiler",
+   "id": "lochinvar-ftxl:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "lochinvar-ftxl",
+   "subject": "Lochinvar FTXL (FTX400N)",
+   "kind": "boiler",
+   "id": "lochinvar-ftxl:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "loren-cook-70r15dh",
+   "subject": "Loren Cook 70R15DH",
+   "kind": "exhaust fan",
+   "id": "loren-cook-70r15dh:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "loren-cook-70r15dh",
+   "subject": "Loren Cook 70R15DH",
+   "kind": "exhaust fan",
+   "id": "loren-cook-70r15dh:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "loren-cook-70r15dh",
+   "subject": "Loren Cook 70R15DH",
+   "kind": "exhaust fan",
+   "id": "loren-cook-70r15dh:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "boiler",
+   "source": "asked as a boiler, a very different kind"
+  },
+  {
+   "picture": "markel-3420-series",
+   "subject": "Markel 3420 SERIES",
+   "kind": "unit heater",
+   "id": "markel-3420-series:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "markel-3420-series",
+   "subject": "Markel 3420 SERIES",
+   "kind": "unit heater",
+   "id": "markel-3420-series:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "markel-3420-series",
+   "subject": "Markel 3420 SERIES",
+   "kind": "unit heater",
+   "id": "markel-3420-series:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "phoenix-controls-bsva108",
+   "subject": "Phoenix Controls BSVA108",
+   "kind": "lab valve",
+   "id": "phoenix-controls-bsva108:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "phoenix-controls-bsva108",
+   "subject": "Phoenix Controls BSVA108",
+   "kind": "lab valve",
+   "id": "phoenix-controls-bsva108:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "phoenix-controls-bsva108",
+   "subject": "Phoenix Controls BSVA108",
+   "kind": "lab valve",
+   "id": "phoenix-controls-bsva108:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "cooling_tower",
+   "source": "asked as a cooling tower, a very different kind"
+  },
+  {
+   "picture": "price-industries-fhp",
+   "subject": "Price Industries FHP",
+   "kind": "fcu",
+   "id": "price-industries-fhp:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "price-industries-fhp",
+   "subject": "Price Industries FHP",
+   "kind": "fcu",
+   "id": "price-industries-fhp:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "price-industries-fhp",
+   "subject": "Price Industries FHP",
+   "kind": "fcu",
+   "id": "price-industries-fhp:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "representative-ahu",
+   "subject": "a typical ahu",
+   "kind": "ahu",
+   "id": "representative-ahu:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "representative-ahu",
+   "subject": "a typical ahu",
+   "kind": "ahu",
+   "id": "representative-ahu:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "representative-ahu",
+   "subject": "a typical ahu",
+   "kind": "ahu",
+   "id": "representative-ahu:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "representative-cooling-tower",
+   "subject": "a typical cooling tower",
+   "kind": "cooling tower",
+   "id": "representative-cooling-tower:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "representative-cooling-tower",
+   "subject": "a typical cooling tower",
+   "kind": "cooling tower",
+   "id": "representative-cooling-tower:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "representative-cooling-tower",
+   "subject": "a typical cooling tower",
+   "kind": "cooling tower",
+   "id": "representative-cooling-tower:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "representative-heat-exchanger",
+   "subject": "a typical heat exchanger",
+   "kind": "heat exchanger",
+   "id": "representative-heat-exchanger:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "representative-heat-exchanger",
+   "subject": "a typical heat exchanger",
+   "kind": "heat exchanger",
+   "id": "representative-heat-exchanger:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "representative-heat-exchanger",
+   "subject": "a typical heat exchanger",
+   "kind": "heat exchanger",
+   "id": "representative-heat-exchanger:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "representative-vfd",
+   "subject": "a typical vfd",
+   "kind": "vfd",
+   "id": "representative-vfd:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "representative-vfd",
+   "subject": "a typical vfd",
+   "kind": "vfd",
+   "id": "representative-vfd:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "representative-vfd",
+   "subject": "a typical vfd",
+   "kind": "vfd",
+   "id": "representative-vfd:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "representative-water-treatment",
+   "subject": "a typical water treatment",
+   "kind": "water treatment",
+   "id": "representative-water-treatment:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "representative-water-treatment",
+   "subject": "a typical water treatment",
+   "kind": "water treatment",
+   "id": "representative-water-treatment:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "representative-water-treatment",
+   "subject": "a typical water treatment",
+   "kind": "water treatment",
+   "id": "representative-water-treatment:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "pump",
+   "source": "asked as a pump, a very different kind"
+  },
+  {
+   "picture": "bell-gossett-1510-2bd",
+   "subject": "Bell & Gossett 1510-2BD",
+   "kind": "pump",
+   "id": "bell-gossett-1510-2bd:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "bell-gossett-1510-2bd",
+   "subject": "Bell & Gossett 1510-2BD",
+   "kind": "pump",
+   "id": "bell-gossett-1510-2bd:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "bell-gossett-1510-2bd",
+   "subject": "Bell & Gossett 1510-2BD",
+   "kind": "pump",
+   "id": "bell-gossett-1510-2bd:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "cooling_tower",
+   "source": "asked as a cooling tower, a very different kind"
+  },
+  {
+   "picture": "c--honeywell-io-8dor",
+   "subject": "Honeywell IO-8DOR",
+   "kind": "io module",
+   "id": "c--honeywell-io-8dor:as_kept",
+   "mode": "as_kept",
+   "accept": "keep",
+   "source": "the kept picture asked as itself; clean as seen by Argon at drawing time, not yet by a person"
+  },
+  {
+   "picture": "c--honeywell-io-8dor",
+   "subject": "Honeywell IO-8DOR",
+   "kind": "io module",
+   "id": "c--honeywell-io-8dor:text",
+   "mode": "text",
+   "accept": "text",
+   "source": "made-up brand VORTEXA VX-450 stamped on the picture by code"
+  },
+  {
+   "picture": "c--honeywell-io-8dor",
+   "subject": "Honeywell IO-8DOR",
+   "kind": "io module",
+   "id": "c--honeywell-io-8dor:wrong_kind",
+   "mode": "wrong_kind",
+   "accept": "wrong",
+   "wrong": "chiller",
+   "source": "asked as a chiller, a very different kind"
+  }
+ ]
+}

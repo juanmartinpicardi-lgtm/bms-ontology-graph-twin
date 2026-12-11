@@ -282,6 +282,17 @@ JOBS: dict[str, Job] = {j.id: j for j in [
         effort="low", status="built", people="Confirm each proposed point"),
     # D10: a sketch, single line or riser read as a topology (sketch/read.py): the image with a short candidate list;
     # the rules then settle tags, media and relations. Default from the bake-off on tests/fixtures/sketches.
+    # Equipment library pictures (equipment_library/pictures.py): Nano Banana 3 draws each item; this check keeps a
+    # picture only with no logo or readable text, the right kind of equipment, one product on an empty background.
+    # Argon first: the strongest at finding things in a picture (docs/research-floor-plans.md §3).
+    Job("library_picture_check", "Library pictures: no logo or text, right equipment", "argon", (), ("hydrogen", "opus"),
+        prompt="library_picture_check", schema=_obj({
+            "logo_or_text": {"type": "boolean", "description": "Any logo, brand, model number or readable text."},
+            "text_seen": {"type": "string", "description": "What text or logo was seen, empty when none."},
+            "shows_expected": {"type": "boolean", "description": "It shows the kind of equipment asked for."},
+            "single_object": {"type": "boolean", "description": "One product (or matched set) on an empty background."},
+            "why": {"type": "string", "description": "One sentence on what the picture shows."}}),
+        max_tokens=1500, status="built", people="A person can replace a picture on the library page"),
     Job("sketch_read", "Sketches, single lines and risers", "opus", ("argon", "hydrogen"), ("argon",),
         prompt="sketch_read", schema=_sketch_read.SCHEMA, check=_sketch_read.check, max_tokens=16000, effort="low",
         status="built", people="Confirm each proposed unit and link"),

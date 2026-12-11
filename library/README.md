@@ -10,6 +10,7 @@ What we know about each make and model of equipment, kept in git and reused by e
 | `families.yaml` | Our equipment families: their class in the knowledge model, their template, the schedule words and spec sections that name them |
 | `references.yaml` | Standards and open models (ASHRAE G36, Std 135, G13, G0, G1.1, Std 223P, Brick, Haystack, LBNL's G36 models). For paid documents we keep only the reference and our own notes |
 | `entries/<id>/` | One entry per model (or per family, for a representative) |
+| `pictures/` | One realistic picture per entry and controller (`<id>.webp`, `c--<id>.webp` for a controller) and `pictures.yaml` with how each was made. Illustrations, never evidence: see "Pictures" |
 | `controller_documents.yaml` | Document links attached to controller profiles, by controller id (the profiles in `knowledge_model/controllers/` stay as written) |
 | `seed-report.md` | The latest seed run's numbers on the dev sets |
 
@@ -61,3 +62,27 @@ The reader fetches only public manufacturer pages and documents, from the sites 
 ## Controller profiles
 
 Controller and I/O module profiles (I/O counts, ports, expansion limits, each with its datasheet page) are in `knowledge_model/controllers/`. The I/O plan (D3) uses them.
+
+## Pictures
+
+Every entry and every controller profile has a picture, so a person recognises the unit at a glance
+(`equipment_library/pictures.py`, made with `scripts/library_pictures.py`):
+
+1. **Draw.** Nano Banana 3 (on Vertex AI, `global` endpoint) draws a studio product picture on a transparent
+   background. For a named make and model it looks the product up first (web and image search), so the form and
+   configuration are that model's. A representative entry, or a make whose model is not confirmed, is drawn as a
+   typical unit of its family. The prompt asks for no logo, brand, model number or legible text.
+2. **Check.** Gemini 4 Argon (job `library_picture_check`, falling back to Hydrogen then Opus) looks at the picture:
+   any logo or readable text, the right kind of equipment, one product on an empty background. A refused picture is
+   drawn again with the reason, up to three times. A picture with text is never kept; one that is clean but never
+   passes is kept as "not checked".
+3. **Keep.** 640 px WebP in `library/pictures/`, with `pictures.yaml`: the subject drawn, whether it was looked up,
+   the models, the check's answer, the tries, the cost and the date. Method `llm`. Every call is in `llm_calls`.
+
+The page marks every picture "Illustration, not evidence": it shows what this kind of unit looks like, not this unit,
+and it is never used to decide a make or model. To draw one again:
+
+    .venv/bin/python scripts/library_pictures.py --redo <entry id or c--<controller id>>
+
+New entries get theirs with a plain run (it draws only what has no picture). About $0.05 a picture.
+

@@ -110,9 +110,10 @@ def generate(prompt: str, refs: list[bytes] | None = None, *, aspect: str | None
 
 def interaction(prompt: str, refs: list[bytes] | None = None, *, aspect: str | None = None, size: str | None = None,
                 background: str | None = None, task: str | None = None, mime: str = "image/png",
-                job: str = "nano_banana", store=None, project: str = "") -> ImageResult:
-    """One picture through the Interactions API: `background="transparent"` for a cut-out PNG, `task="svg_layering"`
-    with `mime="image/svg+xml"` for an SVG with named layers and editable text."""
+                search: bool = False, job: str = "nano_banana", store=None, project: str = "") -> ImageResult:
+    """One picture through the Interactions API: `background="transparent"` for a cut-out PNG; `search=True` lets the
+    model look the subject up on the web and in image search first (a named make and model drawn as it really looks).
+    `task="svg_layering"` with `mime="image/svg+xml"` is the layered SVG, not offered on Vertex AI yet (11 Dec 2026)."""
     from google import genai
     from google.genai import interactions
 
@@ -120,6 +121,8 @@ def interaction(prompt: str, refs: list[bytes] | None = None, *, aspect: str | N
     client = genai.Client(enterprise=True, project=_project(), location=LOCATION)
     fmt = {k: v for k, v in dict(mime_type=mime, aspect_ratio=aspect, image_size=size, background=background).items() if v}
     kw: dict = {"response_format": interactions.ImageResponseFormat(**fmt)}
+    if search:
+        kw["tools"] = [{"type": "google_search", "search_types": ["web_search", "image_search"]}]
     if task:
         kw["extra_body"] = {"image_config": {"task": task}}   # not a typed argument in google-genai 3.6.1
     if refs:
@@ -146,6 +149,7 @@ def interaction(prompt: str, refs: list[bytes] | None = None, *, aspect: str | N
     res.image_tokens = IMAGE_TOKENS.get(size or "1K", 1120) * len(res.images)
     res.cost_usd = cost(res.input_tokens, res.image_tokens, res.thinking_tokens)
     error = "" if res.images else "no image in the answer"
+    res.extra = {"search": search}
     res.call_id = _log(store, project, job, prompt, refs, res, error, latency, api="interactions")
     if error:
         raise RuntimeError(f"{MODEL_ID}: {error}")

@@ -1,0 +1,1630 @@
+american-wheatley-hydronic-specialty-model-to-confirm:
+  subject: a typical hydronic specialty of the kind American Wheatley makes (model not confirmed)
+  kind: hydronic specialty
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single blue flanged hydronic air and dirt separator vessel with a top air vent, bottom drain
+      valve, and a completely blank metal nameplate against a plain gray background.
+  tries: 1
+  cost_usd: 0.0511
+  made: '2026-12-11'
+armstrong-4380:
+  subject: Armstrong 4380
+  kind: pump
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single red vertical inline hydronic pump with its motor on a plain grey background, free of any
+      logos or text.
+  tries: 2
+  cost_usd: 0.1103
+  made: '2026-12-11'
+bell-gossett-1510-2bd:
+  subject: Bell & Gossett 1510-2BD
+  kind: pump
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single red base-mounted end-suction centrifugal pump with its motor on a plain grey background,
+      and the metal nameplate is completely blank.
+  tries: 1
+  cost_usd: 0.0618
+  made: '2026-12-11'
+bell-gossett-crs-4:
+  subject: Bell & Gossett CRS-4
+  kind: hydronic specialty
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single red hydronic air and dirt separator vessel with flanged connections and a blank nameplate
+      on a plain grey background.
+  tries: 1
+  cost_usd: 0.0551
+  made: '2026-12-11'
+bell-gossett-d40v:
+  subject: Bell & Gossett D40V
+  kind: hydronic specialty
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single red hydronic expansion tank with blank metal data plates on a plain grey background.
+  tries: 1
+  cost_usd: 0.0524
+  made: '2026-12-11'
+c--distech-ecy-ptu-207:
+  subject: Distech Controls ECY-PTU-207
+  kind: field
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single blue building-automation field controller with screw terminal blocks and status LEDs on
+      a plain background, completely free of any text or logos.
+  tries: 1
+  cost_usd: 0.0611
+  made: '2026-12-11'
+c--honeywell-io-16di:
+  subject: Honeywell IO-16DI
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single DIN-rail building automation I/O module with rows of terminal blocks and indicator LEDs
+      on a plain grey background, free of any logos or text.
+  tries: 1
+  cost_usd: 0.0523
+  made: '2026-12-11'
+c--honeywell-io-16ui:
+  subject: Honeywell IO-16UI
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single DIN-rail building automation I/O module with blue terminal blocks, status LEDs, and DIP
+      switches on a plain gray background, with no text or logos.
+  tries: 2
+  cost_usd: 0.1143
+  made: '2026-12-11'
+c--honeywell-io-16uio:
+  subject: Honeywell IO-16UIO
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single DIN-rail building automation I/O expansion module with purple terminal blocks and LED indicators
+      on a plain grey background, free of any logos or text.
+  tries: 2
+  cost_usd: 0.1066
+  made: '2026-12-11'
+c--honeywell-io-4dor:
+  subject: Honeywell IO-4DOR
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single DIN-rail mounted I/O expansion module with orange screw terminal blocks on a plain grey
+      background, free of any logos or text.
+  tries: 1
+  cost_usd: 0.0541
+  made: '2026-12-11'
+c--honeywell-io-4uio:
+  subject: Honeywell IO-4UIO
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single DIN-rail I/O expansion module with terminal blocks on a plain grey background and no visible
+      text or logos.
+  tries: 1
+  cost_usd: 0.0525
+  made: '2026-12-11'
+c--honeywell-io-8ao:
+  subject: Honeywell IO-8AO
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single DIN-rail plastic I/O module with screw terminal blocks and blank label areas on a plain
+      grey background.
+  tries: 2
+  cost_usd: 0.1158
+  made: '2026-12-11'
+c--honeywell-io-8di:
+  subject: Honeywell IO-8DI
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single DIN-rail mounted I/O expansion module with terminal blocks and status LEDs on a plain gray
+      background, with no text or logos.
+  tries: 1
+  cost_usd: 0.0665
+  made: '2026-12-11'
+c--honeywell-io-8dor:
+  subject: Honeywell IO-8DOR
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single DIN-rail building automation I/O module with orange terminal blocks, DIP switches, and green
+      status LEDs on a plain gray background, with no text or logos.
+  tries: 1
+  cost_usd: 0.0588
+  made: '2026-12-11'
+c--honeywell-io-8uio:
+  subject: Honeywell IO-8UIO
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single DIN-rail mounted I/O module with terminal blocks and status LEDs, completely free of any
+      text or logos, on a plain gray background.
+  tries: 1
+  cost_usd: 0.0661
+  made: '2026-12-11'
+c--honeywell-n-adv-134:
+  subject: Honeywell Optimizer Advanced N-ADV-134-H
+  kind: supervisory
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single DIN-rail supervisory building controller with terminal blocks, network ports, and LED
+      status lights on a plain grey background with no text or logos.
+  tries: 1
+  cost_usd: 0.0546
+  made: '2026-12-11'
+c--jci-fac2611:
+  subject: Johnson Controls MS-FAC2611-0
+  kind: field
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single building automation field controller in a plastic housing with terminal blocks, DIP switches,
+      and status indicators on a plain gray background with no text or logos.
+  tries: 1
+  cost_usd: 0.0558
+  made: '2026-12-11'
+c--jci-fac3611:
+  subject: Johnson Controls MS-FAC3611-0
+  kind: field
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single building automation field controller in a grey plastic housing with terminal blocks along
+      the top and bottom edges, status indicator outlines, and no legible text or logos on a plain background.
+  tries: 2
+  cost_usd: 0.1139
+  made: '2026-12-11'
+c--jci-fac4911:
+  subject: Johnson Controls MS-FAC4911-0
+  kind: field
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single building automation field controller in a grey plastic housing with terminal blocks, rotary
+      switches, network ports, and status lights on a plain background with no visible text or logos.
+  tries: 2
+  cost_usd: 0.1072
+  made: '2026-12-11'
+c--jci-iom1711:
+  subject: Johnson Controls MS-IOM1711-0
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single DIN-rail building automation I/O module with terminal blocks and DIP switches on a plain
+      grey background, free of any text or logos.
+  tries: 2
+  cost_usd: 0.1276
+  made: '2026-12-11'
+c--jci-iom2721:
+  subject: Johnson Controls MS-IOM2721-0
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single building automation I/O expansion module with a plastic DIN-rail housing and terminal blocks
+      on a plain grey background, with no text or logos visible.
+  tries: 2
+  cost_usd: 0.1123
+  made: '2026-12-11'
+c--jci-iom3711:
+  subject: Johnson Controls MS-IOM3711-0
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single building automation I/O module in a plastic housing with rows of terminal blocks and DIP
+      switches on a plain gray background, with no text or logos.
+  tries: 2
+  cost_usd: 0.116
+  made: '2026-12-11'
+c--jci-iom3731:
+  subject: Johnson Controls MS-IOM3731-0
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single building automation I/O module in a gray plastic housing with rows of screw terminal blocks,
+      free of any text or logos, on a plain background.
+  tries: 1
+  cost_usd: 0.058
+  made: '2026-12-11'
+c--jci-iom4711:
+  subject: Johnson Controls MS-IOM4711-0
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single DIN-rail mounted building automation I/O module with terminal blocks on a plain grey background,
+      with all logos and labels blanked out.
+  tries: 1
+  cost_usd: 0.0659
+  made: '2026-12-11'
+c--jci-vma1930:
+  subject: Johnson Controls MS-VMA1930-0
+  kind: field
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single building automation VAV field controller with terminal blocks, network ports, and blank
+      labels on a plain gray background without any readable text or logos.
+  tries: 2
+  cost_usd: 0.124
+  made: '2026-12-11'
+c--tridium-io-r-16:
+  subject: Tridium IO-R-16
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single, unlabeled DIN-rail style plastic I/O module with terminal blocks on a plain grey background.
+  tries: 1
+  cost_usd: 0.0494
+  made: '2026-12-11'
+c--tridium-io-r-34:
+  subject: Tridium IO-R-34
+  kind: io module
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single building automation I/O expansion module with screw terminal blocks on a plain gray background,
+      completely free of any text or logos.
+  tries: 1
+  cost_usd: 0.0494
+  made: '2026-12-11'
+c--tridium-jace-9000:
+  subject: Tridium JACE 9000
+  kind: supervisory
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single DIN-rail supervisory building controller with terminal blocks, network ports, and status
+      LEDs on a plain background with no text or logos.
+  tries: 1
+  cost_usd: 0.052
+  made: '2026-12-11'
+car-mon-fume-hood-model-to-confirm:
+  subject: a typical fume hood of the kind Car-Mon makes (model not confirmed)
+  kind: fume hood
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single laboratory fume hood with a glass sash and top exhaust collar on a plain gray background,
+      with only a blank nameplate and no legible text or logos.
+  tries: 1
+  cost_usd: 0.0507
+  made: '2026-12-11'
+car-mon-wxs-100:
+  subject: Car-Mon WXS-100
+  kind: fume hood
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single articulated exhaust capture arm with blank label plates on a plain gray background.
+  tries: 1
+  cost_usd: 0.0491
+  made: '2026-12-11'
+carel-ug150h1105:
+  subject: Carel Ug150H1105
+  kind: humidifier
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single wall-mounted steam humidifier cabinet with top hose connections on a plain gray background,
+      with blank labels and no readable text.
+  tries: 1
+  cost_usd: 0.0545
+  made: '2026-12-11'
+carrier-24sca460:
+  subject: Carrier 24SCA460
+  kind: split system
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single grey outdoor condensing unit for a split system on a plain grey background with no visible
+      logos or text.
+  tries: 1
+  cost_usd: 0.0507
+  made: '2026-12-11'
+carrier-38mhrbc24:
+  subject: Carrier 38MHRBC24
+  kind: split system
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single outdoor split-system condensing unit on a plain grey background with blank logo and label
+      plates containing no text.
+  tries: 1
+  cost_usd: 0.0515
+  made: '2026-12-11'
+daikin-agz-f:
+  subject: Daikin Applied Trailblazer Model AGZ, F-Vintage Air Cooled Chiller (AGZ*F)
+  kind: chiller
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single large air-cooled chiller with top condenser fans, V-shaped coils, and blue compressors on
+      a plain grey background with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0518
+  made: '2026-12-11'
+daikin-applied-5bd1002b:
+  subject: Daikin Applied 5BD1002B
+  kind: coil
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single HVAC water coil with aluminum fins, copper headers, and a galvanized steel casing with a
+      blank nameplate on a plain grey background.
+  tries: 1
+  cost_usd: 0.0536
+  made: '2026-12-11'
+daikin-applied-5bd1102b:
+  subject: Daikin Applied 5BD1102B
+  kind: coil
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single HVAC water coil with aluminum fins, a galvanized steel casing, a completely blank nameplate,
+      and copper supply and return headers on a plain grey background.
+  tries: 1
+  cost_usd: 0.0549
+  made: '2026-12-11'
+daikin-applied-5bd1202b:
+  subject: Daikin Applied 5BD1202B
+  kind: coil
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single HVAC water coil with aluminum fins, copper headers, and a galvanized steel casing on a plain
+      background without any text or logos.
+  tries: 1
+  cost_usd: 0.0552
+  made: '2026-12-11'
+daikin-applied-5wh1202b:
+  subject: Daikin Applied 5WH1202B
+  kind: coil
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single HVAC water coil with aluminum fins, a galvanized steel casing, and copper headers on a plain
+      grey background with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0559
+  made: '2026-12-11'
+daikin-dps:
+  subject: Daikin Applied Rebel Packaged Rooftop (DPS*, DPH*)
+  kind: rtu
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single packaged rooftop unit with condenser coils, top fans, service doors, and blank plates
+      on a plain grey background.
+  tries: 1
+  cost_usd: 0.053
+  made: '2026-12-11'
+grundfos-pump-model-to-confirm:
+  subject: a typical pump of the kind Grundfos makes (model not confirmed)
+  kind: pump
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single inline hydronic pump with an electric motor and a blank nameplate on a plain grey background.
+  tries: 1
+  cost_usd: 0.0478
+  made: '2026-12-11'
+krueger-kqfp:
+  subject: Krueger KQFP
+  kind: vav
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a galvanized sheet-metal VAV terminal box with a round inlet containing a damper and airflow sensor,
+      a rectangular outlet, and a side-mounted controller enclosure with a blank plate on a plain gray background.
+  tries: 1
+  cost_usd: 0.0542
+  made: '2026-12-11'
+krueger-lmhs:
+  subject: Krueger LMHS
+  kind: vav
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single sheet-metal VAV terminal box with a round inlet containing an airflow sensor cross and damper,
+      a rectangular outlet, and a side-mounted controller enclosure with blank labels, set on a plain grey background.
+  tries: 1
+  cost_usd: 0.0516
+  made: '2026-12-11'
+lg-electronics-ksuxa421a:
+  subject: LG Electronics KSUXA421A
+  kind: split system
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single dual-fan outdoor condensing unit for a split system against a plain gray background with
+      no logos or text.
+  tries: 1
+  cost_usd: 0.0556
+  made: '2026-12-11'
+lg-electronics-kusxb181a:
+  subject: LG Electronics KUSXB181A
+  kind: split system
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single split-system outdoor condensing unit on a plain grey background with no logos or text.
+  tries: 1
+  cost_usd: 0.0504
+  made: '2026-12-11'
+lochinvar-ftxl:
+  subject: Lochinvar FTXL (FTX400N)
+  kind: boiler
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single commercial floor-standing boiler on a plain grey background with blank emblems and labels
+      containing no readable text or logos.
+  tries: 1
+  cost_usd: 0.0631
+  made: '2026-12-11'
+lochinvar-knight:
+  subject: Lochinvar Knight boiler (KH*)
+  kind: boiler
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single floor-standing commercial boiler cabinet with top flue and side water connections on a plain
+      gray background, with no visible logos or text.
+  tries: 2
+  cost_usd: 0.1007
+  made: '2026-12-11'
+loren-cook-70r15dh:
+  subject: Loren Cook 70R15DH
+  kind: exhaust fan
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single spun-metal upblast roof exhaust fan on a plain gray background with no text or logos.
+  tries: 1
+  cost_usd: 0.0519
+  made: '2026-12-11'
+loren-cook-90r15dh:
+  subject: Loren Cook 90R15DH
+  kind: exhaust fan
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single roof-mounted upblast exhaust fan on a plain gray background with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0517
+  made: '2026-12-11'
+loren-cook-gc-148:
+  subject: Loren Cook GC-148
+  kind: exhaust fan
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single galvanized metal ceiling exhaust fan unit with a white grille and blank plates on a plain
+      grey background.
+  tries: 1
+  cost_usd: 0.0572
+  made: '2026-12-11'
+markel-3420-series:
+  subject: Markel 3420 SERIES
+  kind: unit heater
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single wall-mounted or ceiling-mounted electric unit heater with a louvered grille and internal
+      fan on a plain gray background, with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0577
+  made: '2026-12-11'
+mk-plastics-axijet:
+  subject: MK Plastics AXIJET
+  kind: exhaust fan
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single industrial exhaust fan assembly with a motor and high-plume discharge nozzle on a plain
+      gray background, with only blank silver plates and no readable text or logos.
+  tries: 1
+  cost_usd: 0.0572
+  made: '2026-12-11'
+monoxivent-fume-hood-model-to-confirm:
+  subject: a typical fume hood of the kind Monoxivent makes (model not confirmed)
+  kind: fume hood
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single laboratory fume hood with blank plates and no readable text or logos on a plain grey background.
+  tries: 1
+  cost_usd: 0.054
+  made: '2026-12-11'
+phoenix-controls-bsva108:
+  subject: Phoenix Controls BSVA108
+  kind: lab valve
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single laboratory venturi air valve with an inner cone, mounted actuator, and blank labels on a
+      plain background.
+  tries: 1
+  cost_usd: 0.0522
+  made: '2026-12-11'
+phoenix-controls-bsva108m:
+  subject: Phoenix Controls BSVA108M
+  kind: lab valve
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single stainless-steel laboratory venturi air valve with an inner cone and mounted actuator on
+      a plain gray background, with only blank white labels and no readable text or logos.
+  tries: 1
+  cost_usd: 0.0509
+  made: '2026-12-11'
+phoenix-controls-bsva110:
+  subject: Phoenix Controls BSVA110
+  kind: lab valve
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: A single laboratory venturi air valve with a round sheet-metal body, internal cone linkage, and top-mounted actuator
+      and controller on a plain grey background with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0541
+  made: '2026-12-11'
+phoenix-controls-bsva112m:
+  subject: Phoenix Controls BSVA112M
+  kind: lab valve
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single laboratory venturi air valve with an inner cone, linkage, and top-mounted actuator and control
+      box on a plain grey background with no readable text or logos.
+  tries: 1
+  cost_usd: 0.0546
+  made: '2026-12-11'
+phoenix-controls-bsva210:
+  subject: Phoenix Controls BSVA210
+  kind: lab valve
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single stainless-steel laboratory venturi air valve with an inner cone and a mounted actuator
+      on a plain gray background, with only a blank label and no readable text or logos.
+  tries: 2
+  cost_usd: 0.109
+  made: '2026-12-11'
+phoenix-controls-bsva212m:
+  subject: Phoenix Controls BSVA212M
+  kind: lab valve
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single laboratory venturi air valve with a round sheet-metal body, inner cone, and mounted actuator
+      and controller on a plain gray background without any readable text or logos.
+  tries: 1
+  cost_usd: 0.0495
+  made: '2026-12-11'
+price-industries-fhp:
+  subject: Price Industries FHP
+  kind: fcu
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single galvanized metal fan coil unit with a copper coil, drain pan, and round duct connection
+      against a plain grey background with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0505
+  made: '2026-12-11'
+qmark-efq60048:
+  subject: Qmark EFQ60048
+  kind: unit heater
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single rectangular unit heater with a louvered front grille and two internal fans on a plain grey
+      background, with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0557
+  made: '2026-12-11'
+qmark-efq6008:
+  subject: Qmark EFQ6008
+  kind: unit heater
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single compact unit heater with a fan, horizontal louvres, top mounting brackets, and a blank
+      nameplate on a plain grey background.
+  tries: 1
+  cost_usd: 0.0499
+  made: '2026-12-11'
+qmark-muh104:
+  subject: Qmark MUH104
+  kind: unit heater
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single compact unit heater with front louvres, an internal fan, and a blank nameplate on a plain
+      grey background with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0495
+  made: '2026-12-11'
+representative-ahu:
+  subject: a typical ahu
+  kind: ahu
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single sectional sheet-metal air handling unit with access doors, coil connections, a damper actuator,
+      and duct flanges on a plain background without any legible text or logos.
+  tries: 1
+  cost_usd: 0.0485
+  made: '2026-12-11'
+representative-boiler:
+  subject: a typical boiler
+  kind: boiler
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single commercial floor-standing cabinet boiler with top flue and side water connections on a plain
+      gray background, with blank nameplates and no legible text.
+  tries: 1
+  cost_usd: 0.0466
+  made: '2026-12-11'
+representative-chiller:
+  subject: a typical chiller
+  kind: chiller
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single packaged air-cooled chiller with top fans and condenser coils on a plain grey background,
+      with only blank plates and no readable text or logos.
+  tries: 1
+  cost_usd: 0.05
+  made: '2026-12-11'
+representative-coil:
+  subject: a typical coil
+  kind: coil
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single HVAC water coil with aluminum fins, copper headers, and a galvanized steel casing on a plain
+      grey background with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0456
+  made: '2026-12-11'
+representative-cooling-tower:
+  subject: a typical cooling tower
+  kind: cooling tower
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single boxy cooling tower with side louvers, a top fan stack, and an access ladder on a plain gray
+      background with only blank plates and no readable text.
+  tries: 1
+  cost_usd: 0.0479
+  made: '2026-12-11'
+representative-exhaust-fan:
+  subject: a typical exhaust fan
+  kind: exhaust fan
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single roof-mounted upblast exhaust fan with its motor and belt guard on a plain gray background,
+      with a completely blank nameplate and no visible text or logos.
+  tries: 1
+  cost_usd: 0.0471
+  made: '2026-12-11'
+representative-fcu:
+  subject: a typical fcu
+  kind: fcu
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single concealed fan coil unit with visible blower, coil, drain pan,pipe connections, and a blank
+      nameplate on a plain gray background.
+  tries: 1
+  cost_usd: 0.0517
+  made: '2026-12-11'
+representative-fume-hood:
+  subject: a typical fume hood
+  kind: fume hood
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single laboratory fume hood with a base cabinet on a plain grey background, with no visible logos
+      or readable text.
+  tries: 1
+  cost_usd: 0.0502
+  made: '2026-12-11'
+representative-heat-exchanger:
+  subject: a typical heat exchanger
+  kind: heat exchanger
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single blue frame plate heat exchanger with four flanged pipe connections on a plain gray background,
+      with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0472
+  made: '2026-12-11'
+representative-humidifier:
+  subject: a typical humidifier
+  kind: humidifier
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single wall-mounted steam humidifier cabinet with a top steam hose connection on a plain grey background,
+      with a blank nameplate and no visible text or logos.
+  tries: 1
+  cost_usd: 0.0502
+  made: '2026-12-11'
+representative-hydronic-specialty:
+  subject: a typical hydronic specialty
+  kind: hydronic specialty
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single red hydronic air and dirt separator vessel with flanged connections, a top air vent, a
+      bottom drain valve, and blank nameplate and gauge faces on a plain grey background.
+  tries: 1
+  cost_usd: 0.0467
+  made: '2026-12-11'
+representative-lab-valve:
+  subject: a typical lab valve
+  kind: lab valve
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single round sheet-metal venturi laboratory air valve with an inner cone, blank labels, and a mounted
+      actuator on a plain gray background.
+  tries: 1
+  cost_usd: 0.0499
+  made: '2026-12-11'
+representative-pump:
+  subject: a typical pump
+  kind: pump
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single blue-grey end-suction centrifugal pump coupled with an electric motor on a baseplate against
+      a plain grey background, with blank metallic nameplates containing no text or logos.
+  tries: 1
+  cost_usd: 0.0471
+  made: '2026-12-11'
+representative-rtu:
+  subject: a typical rtu
+  kind: rtu
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single packaged rooftop HVAC unit on a curb with top fans, condenser coils, and service access
+      doors against a plain background with no text or logos.
+  tries: 1
+  cost_usd: 0.0444
+  made: '2026-12-11'
+representative-split-system:
+  subject: a typical split system
+  kind: split system
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a matched split-system air conditioner set consisting of an outdoor condensing unit and an indoor
+      wall-mounted unit on a plain grey background with no visible text or logos.
+  tries: 1
+  cost_usd: 0.0481
+  made: '2026-12-11'
+representative-unit-heater:
+  subject: a typical unit heater
+  kind: unit heater
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single beige unit heater with front louvers, a rear fan guard, top mounting brackets, and a completely
+      blank nameplate on a plain grey background.
+  tries: 1
+  cost_usd: 0.0453
+  made: '2026-12-11'
+representative-vav:
+  subject: a typical vav
+  kind: vav
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single sheet-metal VAV terminal box with a round inlet containing an airflow sensor and damper,
+      a rectangular outlet, and a side-mounted controller box on a plain gray background, with blank plates containing no
+      text or logos.
+  tries: 1
+  cost_usd: 0.044
+  made: '2026-12-11'
+representative-vfd:
+  subject: a typical vfd
+  kind: vfd
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single variable frequency drive with a keypad, display, and heatsink on a plain gray background,
+      with no text or logos.
+  tries: 1
+  cost_usd: 0.0469
+  made: '2026-12-11'
+representative-water-treatment:
+  subject: a typical water treatment
+  kind: water treatment
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a complete panel-mounted water treatment station with a chemical feed pump, controller, pot feeder,
+      and piping on a plain grey background with blank labels and no text.
+  tries: 1
+  cost_usd: 0.0476
+  made: '2026-12-11'
+taco-0034e:
+  subject: Taco 0034e
+  kind: pump
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single inline hydronic circulator pump with a motor and control dial on a plain gray background,
+      with no visible text or logos.
+  tries: 2
+  cost_usd: 0.1075
+  made: '2026-12-11'
+taco-1915:
+  subject: Taco 1915
+  kind: pump
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single green inline hydronic pump with a motor on a plain gray background, with a blank nameplate
+      and no visible text or logos.
+  tries: 1
+  cost_usd: 0.0521
+  made: '2026-12-11'
+taco-4905ad-125:
+  subject: Taco 4905AD-125
+  kind: hydronic specialty
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single red-orange flanged air and dirt separator vessel with a blank nameplate on a plain grey
+      background, free of any legible text or logos.
+  tries: 1
+  cost_usd: 0.0513
+  made: '2026-12-11'
+taco-4906ad-125:
+  subject: Taco 4906AD-125
+  kind: hydronic specialty
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single flanged air and dirt separator vessel with a blank nameplate on a plain grey background.
+  tries: 2
+  cost_usd: 0.1042
+  made: '2026-12-11'
+taco-ca300-125:
+  subject: Taco CA300-125
+  kind: hydronic specialty
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single red vertical hydronic expansion tank with pipe connections and blank nameplates on a plain
+      grey background.
+  tries: 1
+  cost_usd: 0.0595
+  made: '2026-12-11'
+taco-ca450-125:
+  subject: Taco CA450-125
+  kind: hydronic specialty
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single red vertical hydronic expansion tank on a plain grey background with blank plates and
+      labels.
+  tries: 1
+  cost_usd: 0.0557
+  made: '2026-12-11'
+taco-fi3007d-4p-pm:
+  subject: Taco FI3007D-4P-PM
+  kind: pump
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single green frame-mounted end-suction hydronic pump with its motor on a structural base against
+      a plain gray background, with a completely blank nameplate and no visible text or logos.
+  tries: 1
+  cost_usd: 0.0531
+  made: '2026-12-11'
+taco-fi3009d-4p-pm:
+  subject: Taco FI3009D-4P-PM
+  kind: pump
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The picture shows a single green base-mounted end-suction hydronic pump with its motor on a plain gray background,
+      free of any text or logos.
+  tries: 1
+  cost_usd: 0.0492
+  made: '2026-12-11'
+temtrol-ahu-model-to-confirm:
+  subject: a typical ahu of the kind Temtrol makes (model not confirmed)
+  kind: ahu
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: false
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single sectional indoor air handling unit with dampers, coil pipe connections, hinged access doors,
+      and blank plates on a plain grey background.
+  tries: 1
+  cost_usd: 0.0529
+  made: '2026-12-11'
+york-ylaa0070sj46xfb:
+  subject: York YLAA0070SJ46XFB
+  kind: chiller
+  method: llm
+  illustration: true
+  drawn_by: gemini-nano-banana-3
+  searched: true
+  checked_by: argon
+  checked: true
+  check:
+    logo_or_text: false
+    shows_expected: true
+    single_object: true
+    why: The image shows a single packaged air-cooled chiller with scroll compressors, V-coils, and top fans on a plain grey
+      background with no visible logos or text.
+  tries: 1
+  cost_usd: 0.0521
+  made: '2026-12-11'

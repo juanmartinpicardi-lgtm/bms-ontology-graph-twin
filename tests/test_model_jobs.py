@@ -14,7 +14,7 @@ from projectmodel.scoring.model_jobs import Case, Spec
 SPECS = job_cases.specs()
 # cases that need no git-ignored file and no simulation to build and score
 CHEAP = ["bms_headers", "same_unit", "name_resolve", "equipment_variant", "memory_curator", "library_seek",
-         "knowledge_extract", "schedule_layout", "submittal_read"]
+         "knowledge_extract", "schedule_layout", "submittal_read", "library_picture_check"]
 
 
 def test_every_key_loads_and_names_its_sources():
@@ -44,6 +44,9 @@ def _perfect(job: str, case: Case):
     if job == "knowledge_extract":
         return {"tags": [{"prefix": p, "class": cls[0]} for p, cls in k["tags"].items()],
                 "terms": [{"phrase": g["names"][0], "class": g["classes"][0]} for g in k["terms"]], "notes": []}
+    if job == "library_picture_check":
+        return {"logo_or_text": k == "text", "text_seen": "", "shows_expected": k != "wrong", "single_object": True,
+                "why": ""}
     if job in ("schedule_layout", "submittal_read"):
         return SPECS[job].rules(case)  # the rules read these dev pages whole (an upper bound, said on the page)
     raise KeyError(job)

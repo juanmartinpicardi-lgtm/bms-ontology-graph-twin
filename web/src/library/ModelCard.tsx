@@ -2,6 +2,7 @@
 // "representative" when the documents name none. The entry's status (approved, or pending until a person approves
 // it) and every page it cites: where the make and model were read, the entry's documents, protocols and point list.
 // Read from library_choices by the API (/api/projects/.../models/{id}, equipment_library/units.py).
+import { Thumb } from "./Picture";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, FileText } from "lucide-react";
 import { get, pp } from "../api/client";
@@ -59,7 +60,8 @@ export function ModelCardView({ project, node, compact }: { project: string; nod
   if (!c) return compact ? null : <div className="xs mute">{data.why}</div>;
   const head = (
     <span className="row wrap" style={{ gap: 6 }}>
-      <BookOpen size={14} className="mute" />
+      {c.entry?.picture ? <span title="An illustration of this model, not a photo of this unit"><Thumb row={{ id: c.entry.id, kind: c.entry.kind, picture: true }} size={compact ? 22 : 40} /></span>
+        : <BookOpen size={14} className="mute" />}
       <b>{c.title}</b>
       {c.representative && <span className="badge accent" title="The documents name no model: a stand-in for diagrams and estimates, not field wiring">Representative</span>}
       <span className={`badge ${TONE[c.status_label] ?? ""}`} title="The library entry's status: pending until a person approves it">{c.status_label === "no entry" ? "No library entry" : c.status_label === "approved" ? "Approved" : c.status_label === "pending" ? "Pending" : "Rejected"}</span>

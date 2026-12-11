@@ -656,6 +656,7 @@ export interface LibraryEntryCard {
   point_protocols: string[];
   point_pages: { document: string; title: string; pages: number[] }[];
   seen_in: { project: string; unit: string; file?: string; page?: number }[];
+  picture?: boolean; // an illustration is kept for it: /api/library/pictures/<id>
 }
 
 export interface ModelCard {

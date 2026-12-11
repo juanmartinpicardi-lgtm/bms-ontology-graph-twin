@@ -26,6 +26,7 @@ import threading
 from ..db.store import Store
 from ..tree import rel_source
 from . import choices
+from . import pictures
 from .catalog import LIBRARY_DIR, Entry, Library, load_library
 from .resolve import Evidence, as_fact, resolve
 
@@ -194,6 +195,7 @@ def entry_card(e: Entry) -> dict:
         "point_pages": [{"document": d, "title": docs[d].title if d in docs else d,
                          "pages": sorted(x for x in pg if isinstance(x, int))} for d, pg in sorted(pages.items())],
         "seen_in": e.seen_in[:12],
+        "picture": e.id in pictures.index(),  # an illustration of the model (pictures.py), never evidence
     }
 
 

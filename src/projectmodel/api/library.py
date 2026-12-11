@@ -14,18 +14,22 @@ and the controller profiles (equipment_library/api.py does the work; this only c
                                                the library is checked again before the change is kept, and the
                                                decision goes in the person's journal (memory_hooks.action, D5)
     GET  /api/library/controllers              inputs and outputs of controllers and I/O modules, from their datasheets
+    GET  /api/library/pictures/{key}           an item's picture (WebP, transparent): an illustration drawn by Nano
+                                               Banana 3 and checked by a second model, never evidence
+                                               (equipment_library/pictures.py). key: entry id, or c--<controller id>
 
 A machine proposes an entry; nothing here approves one on its own.
 """
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 
 from .. import memory_hooks
 from ..db.store import Store
 from ..equipment_library import api as lib
+from ..equipment_library import pictures
 from ..equipment_library import workspace
 from ..equipment_library.catalog import LIBRARY_DIR, LibraryError, load_entry
 from .auth import User, current_user
@@ -63,6 +67,9 @@ def entries() -> dict:
     both = workspace.rows(LIBRARY, km=knowledge_model())
     rows, ctl = both["entries"], both["controllers"]
     items = rows + ctl
+    kept = pictures.index(LIBRARY)
+    for r in items:
+        r["picture"] = pictures.key_of(r["kind"], r["id"]) in kept
     return {"entries": rows, "controllers": ctl, "facets": workspace.facets(items),
             "slots": [{"key": s["key"], "label": s["label"]} for s in workspace.DOC_SLOTS],
             "doc_types": [{"value": t, "label": workspace.TYPE_LABELS[t], "slot": workspace.SLOT_OF[t]}
@@ -73,7 +80,15 @@ def entries() -> dict:
                 "waiting": sum(r["status"] == "proposed" for r in rows),
                 "stand_ins_waiting": sum(r["kind"] == "representative" and r["status"] == "proposed" for r in rows),
                 "controllers": len(ctl), "with_documents": sum(r["documents"] > 0 for r in items),
-                "documents": sum(r["documents"] for r in items), "drawn": sum(r["graphic"] for r in rows)}}
+                "documents": sum(r["documents"] for r in items), "drawn": sum(r["graphic"] for r in rows),
+                "pictured": sum(r["picture"] for r in items)}}
+
+
+def _picture(kind: str, item_id: str) -> dict | None:
+    """The item's picture as the page shows it: where to get it and how it was made, or None."""
+    key = pictures.key_of(kind, item_id)
+    row = pictures.index(LIBRARY).get(key)
+    return {**row, "key": key, "url": f"/api/library/pictures/{key}"} if row else None
 
 
 def _detail(entry_id: str) -> dict:
@@ -83,6 +98,7 @@ def _detail(entry_id: str) -> dict:
     d["documents"] = [workspace._doc(x) for x in d["documents"]]
     d["slots"] = workspace.slots(d["documents"], e.kind)
     d["graphic"] = workspace.graphic_summary(e, knowledge_model())
+    d["picture"] = _picture(e.kind, entry_id)
     return d
 
 
@@ -156,9 +172,18 @@ def controllers() -> dict:
 @router.get("/controllers/{controller_id}")
 def controller(controller_id: str) -> dict:
     try:
-        return workspace.controller(controller_id, LIBRARY, km=knowledge_model())
+        d = workspace.controller(controller_id, LIBRARY, km=knowledge_model())
     except KeyError as e:
         raise HTTPException(404, f"No controller {controller_id}") from e
+    return {**d, "picture": _picture("controller", controller_id)}
+
+
+@router.get("/pictures/{key}")
+def picture(key: str) -> FileResponse:
+    f = pictures.picture_path(key, LIBRARY)
+    if f is None:
+        raise HTTPException(404, f"No picture {key}")
+    return FileResponse(f, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @router.post("/controllers/{controller_id}/documents")

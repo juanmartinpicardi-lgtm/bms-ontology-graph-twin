@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "src"))
 
 from projectmodel.app.shell import box, knowledge_model  # noqa: E402
-from projectmodel.equipment_library import api  # noqa: E402
+from projectmodel.equipment_library import api, pictures  # noqa: E402
 
 km = knowledge_model()
 
@@ -43,6 +43,13 @@ if pick:
     e = d["entry"]
     lib.markdown(f"**{e['model_family']}** · {e['manufacturer'] or 'ours'} · {e['family']} · status **{e['status']}**"
                  + (f" · approved by {e['approved_by']}" if e["approved_by"] else ""))
+    pic, meta = pictures.picture_path(pick), pictures.index().get(pick)
+    if pic and meta:
+        lib.image(str(pic), width=320,
+                  caption=f"Illustration, not evidence: {meta['subject']}, drawn by Nano Banana 3"
+                          + (" after looking the model up" if meta["searched"] else " as a typical example")
+                          + (f", checked by {meta['checked_by']} (no logo or text)" if meta["checked"] else
+                             ", not passed by the check") + f". {meta['made']}.")
     if e["kind"] == "representative" and e["status"] == "proposed":
         lib.info("A stand-in waiting for a person. Units with no make or model already use it, and outputs mark them "
                  "as unconfirmed. Check its points against the template, then approve or reject it.")

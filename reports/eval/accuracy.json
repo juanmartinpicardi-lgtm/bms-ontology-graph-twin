@@ -1,11 +1,11 @@
 {
- "date": "2026-12-04",
+ "date": "2026-12-11",
  "floor_pct": 85.0,
  "auto_target_pct": 98.0,
  "summary": {
-  "jobs": 24,
-  "meet_floor": 24,
-  "auto_meets_target": 24,
+  "jobs": 25,
+  "meet_floor": 25,
+  "auto_meets_target": 25,
   "below": []
  },
  "blockers": [],
@@ -1326,6 +1326,71 @@
      "opus": 83.3,
      "argon": 91.5,
      "hydrogen": 89.0
+    }
+   }
+  },
+  {
+   "job": "library_picture_check",
+   "title": "Library pictures: no logo or text, right equipment",
+   "metric": "pictures judged right: kept when clean and asked as themselves, refused with a stamped brand, refused when asked as another kind",
+   "sets": [
+    "library"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": null,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "pictures are illustrations, never evidence: nothing in the graph rests on one, and a person can replace any picture"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 97.2,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "The library's own pictures; the brand is stamped by code and the wrong kinds are far apart (a pump asked as a cooling tower), so it is easier than a subtle case. The clean pictures were passed by Argon when drawn, not yet by a person.",
+   "cases": 72,
+   "items": 72,
+   "key": "tests/fixtures/model_jobs/library_picture_check.json",
+   "cost_per_case_usd": 0.00506,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 97.2,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "argon",
+    "keep": "argon",
+    "says": "Keep argon: opus scores 97.2, argon 100.0.",
+    "rows": {
+     "opus": 97.2,
+     "argon": 100.0,
+     "hydrogen": 100.0
     }
    }
   },

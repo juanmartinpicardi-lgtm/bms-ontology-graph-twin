@@ -11,15 +11,19 @@ import { Empty, ErrorNote, Spinner } from "../ui";
 import { Table } from "../pages/shared/Table";
 import { EQUIPMENT_VIEWS, Viewer3D, partLabel } from "../viewer3d/Viewer3D";
 import { activeViewer, onActiveViewer, type PickedPoint, type ViewerHandle } from "../viewer3d/channel";
+import { PictureButton, type PictureMeta } from "./Picture";
 import { PROTOCOLS, STATUS, type ControllerDetail, type Doc, type DocType, type EntryDetail, type Row, type Slot } from "./types";
 
 type Tab = [key: string, label: string, n?: number];
 const pageLink = (d: Doc | undefined, page?: number | null) => (d?.url ? (page ? `${d.url}#page=${page}` : d.url) : undefined);
 
-function Head({ row, lead, tabs, tab, onTab }: { row: Row; lead: ReactNode; tabs: Tab[]; tab: string; onTab: (t: string) => void }) {
+function Head({ row, lead, tabs, tab, onTab, picture }: {
+  row: Row; lead: ReactNode; tabs: Tab[]; tab: string; onTab: (t: string) => void; picture?: PictureMeta | null;
+}) {
   return (
     <div className="lib-head">
       {lead}
+      <PictureButton row={row} meta={picture} />
       <div className="grow" style={{ minWidth: 160 }}>
         <div className="row" style={{ gap: 8 }}>
           <b className="ellipsis" style={{ fontSize: "var(--fs-md)" }}>{row.model_family}</b>
@@ -51,7 +55,7 @@ export function EntryWorkspace({ row, tab, onTab, docTypes, lead }: {
   useEffect(() => setWant(null), [row.id]);
   return (
     <>
-      <Head row={row} lead={lead} tabs={tabs} tab={cur} onTab={onTab} />
+      <Head row={row} lead={lead} tabs={tabs} tab={cur} onTab={onTab} picture={data?.picture} />
       {error ? <ErrorNote error={error} /> : isLoading || !data ? <div className="card pad"><Spinner /></div> : (
         <div className={`lib-body${cur === "graphic" ? " view" : ""}`}>
           {cur === "graphic" && <GraphicTab id={row.id} d={data} want={want} onShown={() => setWant(null)} />}
@@ -259,7 +263,7 @@ export function ControllerWorkspace({ row, tab, onTab, docTypes, lead }: {
   const cur = tabs.some((t) => t[0] === tab) ? tab! : "io";
   return (
     <>
-      <Head row={row} lead={lead} tabs={tabs} tab={cur} onTab={onTab} />
+      <Head row={row} lead={lead} tabs={tabs} tab={cur} onTab={onTab} picture={data?.picture} />
       {error ? <ErrorNote error={error} /> : isLoading || !data ? <div className="card pad"><Spinner /></div> : (
         <div className="lib-body">
           {cur === "io" && <ControllerIo d={data} />}
