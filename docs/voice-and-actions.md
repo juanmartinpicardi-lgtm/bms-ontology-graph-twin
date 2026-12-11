@@ -722,7 +722,7 @@ pass again, $0.11):
 | Equipment | button “Next (↓ or J)” | `pages/project/Equipment.tsx:99` | no | press “Next (↓ or J)” |
 | Equipment | button “(computed label)” | `pages/project/Equipment.tsx:104` | partly: only after fill_form typed a field | press “(computed label)” |
 | Equipment | choice “Simulated values: the scenario keeps running as you move bet…” | `pages/project/Equipment.tsx:109` | no | fill_form “Simulated values: the scenario keeps running as you move bet…” (pick) |
-| Equipment library | other “(computed label)” | `library/LogicTab.tsx:106` | new | press “(computed label)” |
+| Equipment library | other “Clear the selection” | `library/LogicTab.tsx:106` | new | press “Clear the selection” |
 | Equipment library | button “(computed label)” | `library/LogicTab.tsx:123` | new | press “(computed label)” |
 | Equipment library | link “(computed label)” | `library/LogicTab.tsx:160` | new | press “(computed label)” |
 | Equipment library | button “Close the details” | `library/LogicTab.tsx:208` | new | press “Close the details” |

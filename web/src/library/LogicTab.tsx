@@ -103,7 +103,7 @@ function Sheet({ d, sel, onSel, onPoints }: { d: Logic; sel: string | null; onSe
           <div className="lg-cols" style={{ width }}>
             {heads.map((h, i) => <span key={i} style={{ left: PAD + i * (COL_W + GAP_X), width: COL_W }}>{h}</span>)}
           </div>
-          <div className="lg-canvas" style={{ width, height }} onClick={() => onSel(null)}>
+          <div className="lg-canvas" style={{ width, height }} data-voice="Clear the selection" onClick={() => onSel(null)}>
             <svg width={width} height={height} className="lg-wires" aria-hidden>
               {d.wires.map((w) => {
                 const a = byId[w.from], b = byId[w.to];
