@@ -35,6 +35,15 @@ KINDS = ("inputs", "params", "blocks", "outputs")
 KIND_OF = {"inputs": "input", "params": "param", "blocks": "block", "outputs": "output"}
 METHODS = ("rule", "llm", "human")
 SPECIAL_REFS = ("library", "template")
+# the keys a node, an option and a source may have. An unquoted comma inside a `{...}` line ends the value there and
+# turns the rest into a key (`label: Power, current or energy` is the label "Power" and a key "current or energy"),
+# so any other key is refused on load
+NODE_KEYS = {"id", "label", "roles", "classes", "avoid", "prefer", "from", "what", "optional", "option", "unless",
+             "value", "unit", "note", "source", "type", "in", "does",
+             # an entry's own change (library/entries/<id>/logic.yaml)
+             "method", "document", "page", "confidence", "by", "date", "why"}
+OPTION_KEYS = {"label", "roles", "source", "without", "off_if"}
+SOURCE_KEYS = {"ref", "section", "title"}
 
 
 class LogicError(ValueError):
@@ -66,6 +75,8 @@ def check_sequence(seq: dict, km, refs: dict | None = None, name: str = "") -> l
     roles = {s.role for t in templates if t for s in t.slots}
     sources = seq.get("sources") or {}
     for key, s in sources.items():
+        out += [f"{at}: source {key} has an unknown key {k!r} (quote a value with a comma)"
+                for k in set(s or {}) - SOURCE_KEYS]
         ref = (s or {}).get("ref")
         if ref not in refs and ref not in SPECIAL_REFS:
             out.append(f"{at}: source {key} names an unknown reference {ref}")
@@ -77,6 +88,8 @@ def check_sequence(seq: dict, km, refs: dict | None = None, name: str = "") -> l
     for oid, o in options.items():
         if False in o or True in o:
             out.append(f"{at}: option {oid} has a yes/no key (write `without`, not `off`)")
+        out += [f"{at}: option {oid} has an unknown key {k!r} (quote a value with a comma)"
+                for k in set(o) - OPTION_KEYS if isinstance(k, str)]
         if not o.get("label") or not o.get("roles"):
             out.append(f"{at}: option {oid} needs a label and roles")
         out += [f"{at}: option {oid} names an unknown role {r}" for r in o.get("roles", []) if r not in roles]
@@ -96,6 +109,8 @@ def check_sequence(seq: dict, km, refs: dict | None = None, name: str = "") -> l
     for kind in KINDS:
         for n in seq.get(kind) or []:
             nid = n.get("id", "?")
+            out += [f"{at}: {nid} has an unknown key {k!r} (quote a value with a comma)"
+                    for k in set(n) - NODE_KEYS]
             out += [f"{at}: {nid} names an unknown role {r}" for r in n.get("roles", []) if r not in roles]
             out += [f"{at}: {nid} names an unknown class {c}" for c in n.get("classes", []) if c not in km.classes]
             for o in (n.get("option"), n.get("unless")):

@@ -1,0 +1,45 @@
+id: water_treatment
+templates: [water_treatment]
+title: Glycol make-up package
+about: >
+  The package keeps a closed glycol loop filled on its own: its pressure switch starts the feed pump when the loop
+  pressure drops and stops it when the pressure is back, and its low-level switch stops the pump before the tank runs
+  dry. The BMS watches: a low tank, low loop pressure, and a pump that runs too often (the loop is losing water). A
+  shot feeder is dosed by hand and has no control at all.
+basis: library
+sources:
+  library: {ref: library, title: "Our typical glycol make-up sequence"}
+  template: {ref: template, title: "The water_treatment template's slots"}
+options:
+  pump: {label: Feed pump on the network, roles: [pump_cmd, pump_status], source: template,
+         without: "The BMS sees only the package's alarms"}
+
+inputs:
+  - {id: pressure, label: Loop pressure, roles: [pressure], optional: true,
+     what: "Without it the package's own pressure switch is the only reading"}
+  - {id: low_level, label: Tank low level, roles: [low_level]}
+  - {id: level, label: Tank level, roles: [level], optional: true, what: "Monitoring only when present"}
+  - {id: pump_status, label: Feed pump status, roles: [pump_status], option: pump}
+  - {id: alarm, label: Package alarm, roles: [alarm], optional: true}
+
+params:
+  - {id: fill, label: Fill pressure, value: "static height + 5", unit: psi, source: library,
+     note: "Set at the package's pressure switch at fill; the pump cuts in a few psi below"}
+  - {id: low_p, label: Low loop pressure alarm, value: "fill - 3", unit: psi, source: library}
+  - {id: run_limit, label: Make-up run time alarm, value: "10 min in an hour", source: library}
+
+blocks:
+  - {id: own_fill, type: built_in, label: Package's own fill control, in: [fill], source: template,
+     does: "The package's pressure switch starts its feed pump when the loop pressure drops below the fill setting and stops it once it is restored."}
+  - {id: dry_run, type: interlock, label: Low tank lockout, in: [own_fill, low_level], source: library,
+     does: "On low tank level the package stops its pump, so it never runs dry, until the tank is refilled with premixed glycol."}
+  - {id: tank_alarm, type: alarm, label: Low tank level, in: [low_level, level, alarm], source: library,
+     does: "The tank needs refilling, or the package alarms: alarm to the operator."}
+  - {id: low_p_alarm, type: alarm, label: Low loop pressure, in: [pressure, low_p], source: library,
+     does: "The loop pressure holds below the alarm setting: the package is not keeping up, or is locked out."}
+  - {id: leak_alarm, type: alarm, label: Loop losing water, in: [pump_status, run_limit], option: pump, source: library,
+     does: "The feed pump runs longer than the limit in an hour: a leak, or a relief valve lifting."}
+
+outputs:
+  - {id: pump_cmd, label: Feed pump enable, roles: [pump_cmd], in: [dry_run], option: pump, optional: true,
+     what: "Most packages run on their own switch; the BMS enables them only when it has the point"}

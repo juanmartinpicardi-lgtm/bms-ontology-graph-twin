@@ -9,7 +9,7 @@ basis: g36_520
 sources:
   g36_520: {ref: ashrae-g36, section: "5.20", title: Chilled water plants}
   g36_51: {ref: ashrae-g36, section: "5.1", title: "General requirements: trim and respond"}
-  library: {ref: library, title: Our library defaults (the same as the system test, knowledge_model/tests/chw_plant.yaml)}
+  library: {ref: library, title: "Our library defaults (the same as the system test, knowledge_model/tests/chw_plant.yaml)"}
   template: {ref: template, title: "The chiller template's slots"}
 options:
   water_cooled: {label: Water-cooled condenser, roles: [cw_entering_temp, cw_leaving_temp, cw_flow, cond_iso_valve],

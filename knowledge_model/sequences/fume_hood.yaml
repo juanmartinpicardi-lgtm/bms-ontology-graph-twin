@@ -1,0 +1,56 @@
+id: fume_hood
+templates: [fume_hood]
+title: Fume hood (variable or constant volume)
+about: >
+  A variable-volume bench hood sets its exhaust flow from its sash: the open area times the face velocity, never
+  below the hood's own minimum. With nobody at the hood the face velocity may be set back. Its hood monitor alarms at
+  the hood when the face velocity is low or the sash is raised too far. A constant-volume hood, a canopy or a snorkel
+  just exhausts its balanced flow, and is alarmed when it does not.
+basis: library
+sources:
+  library: {ref: library, title: "Our typical fume hood sequence. Guideline 36-2021 has no lab sequence; the owner's lab safety standard decides the values"}
+  template: {ref: template, title: "The fume_hood template's slots"}
+options:
+  vav: {label: Variable volume (sash sensor), roles: [sash_position], source: template,
+        without: "Constant volume, canopy or snorkel: one balanced exhaust flow"}
+
+inputs:
+  - {id: sash, label: Sash position, roles: [sash_position], option: vav}
+  - {id: occ, label: Hood presence sensor, roles: [occupancy], option: vav, optional: true,
+     what: "Without it the hood always holds its occupied face velocity"}
+  - {id: flow, label: Hood exhaust flow, roles: [exhaust_flow]}
+  - {id: monitor, label: Hood monitor alarm, roles: [alarm], optional: true,
+     what: "Without it the BMS raises the low flow alarm itself"}
+
+params:
+  - {id: face_vel, label: Face velocity, value: 100, unit: fpm, option: vav, source: library,
+     note: "80 to 120 fpm is common; the lab safety officer sets it"}
+  - {id: standby_vel, label: Face velocity with nobody at the hood, value: 60, unit: fpm, option: vav, source: library}
+  - {id: hood_min, label: Hood minimum exhaust, value: schedule, unit: cfm, source: template,
+     note: "From the hood maker: what keeps the hood containing with the sash closed"}
+  - {id: cv_flow, label: Balanced exhaust flow, value: schedule, unit: cfm, unless: vav, source: template}
+  - {id: sash_max, label: Sash working height, value: 18, unit: in., option: vav, source: library}
+  - {id: low_flow, label: Low flow alarm, value: "80 % of setpoint for 10 s", source: library}
+
+blocks:
+  - {id: face_sp, type: select, label: Face velocity setpoint, in: [occ, face_vel, standby_vel], option: vav,
+     source: library,
+     does: "The occupied face velocity while someone stands at the hood (or always, without a presence sensor); the set-back one after a few minutes with nobody there."}
+  - {id: flow_sp, type: reset, label: Exhaust flow setpoint, in: [sash, face_sp, hood_min], option: vav,
+     source: library,
+     does: "The sash open area times the face velocity, never below the hood's minimum; it follows the sash within a second or two."}
+  - {id: cv_sp, type: select, label: Fixed exhaust flow, in: [cv_flow, hood_min], unless: vav, source: library,
+     does: "The hood exhausts its balanced flow whether it is in use or not."}
+  - {id: flow_alarm, type: alarm, label: Low face velocity, in: [flow, flow_sp, cv_sp, low_flow, monitor],
+     source: library,
+     does: "The exhaust stays below 80 % of its setpoint for 10 s, or the hood monitor alarms: horn and light at the hood, and an alarm to the operator."}
+  - {id: sash_alarm, type: alarm, label: Sash too high, in: [sash, sash_max], option: vav, source: library,
+     does: "The sash is raised above its working height: a warning at the hood (the hood may not contain above it)."}
+
+outputs:
+  - {id: valve, label: Hood exhaust valve command, roles: [exhaust_valve], in: [flow_sp, cv_sp], optional: true,
+     what: "Sent to the hood's own exhaust air valve (the lab_valve sequence) when the hood has the point"}
+  - {id: flow_sp_out, label: Exhaust flow setpoint, roles: [exhaust_flow_sp], in: [flow_sp, cv_sp], optional: true,
+     what: "Shown on the hood when it has the point; otherwise kept in its controller"}
+  - {id: to_room, label: Hood exhaust to the room, from: system, in: [flow],
+     what: "Read by the room controller, which tracks the room's supply to the total exhaust"}

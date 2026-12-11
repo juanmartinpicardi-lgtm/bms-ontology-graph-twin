@@ -10,7 +10,7 @@ sources:
   g36_516: {ref: ashrae-g36, section: "5.16", title: Multiple-zone VAV air handling units}
   g36_51: {ref: ashrae-g36, section: "5.1", title: "General requirements: trim and respond, economizer high limits, alarms"}
   lbnl: {ref: lbnl-g36-modelica, title: "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV"}
-  library: {ref: library, title: Our library defaults (the same as the system test, knowledge_model/tests/ahu.yaml)}
+  library: {ref: library, title: "Our library defaults (the same as the system test, knowledge_model/tests/ahu.yaml)"}
   template: {ref: template, title: "The ahu template's slots"}
 options:
   economizer: {label: Air-side economizer, roles: [economizer_damper], source: g36_516}

@@ -43,6 +43,6 @@ outputs:
   - {id: enable_out, label: On/off, roles: [enable], in: [enable]}
   - {id: sp_out, label: Setpoint, roles: [zone_sp], in: [sp_sel], optional: true,
      what: "Without a writable setpoint the unit's own remote sets it"}
-  - {id: mode_out, label: Mode (auto, cool, heat, fan), roles: [mode], in: [mode_p], optional: true,
+  - {id: mode_out, label: "Mode (auto, cool, heat, fan)", roles: [mode], in: [mode_p], optional: true,
      what: "Without it the unit stays in the mode set at its remote"}
   - {id: fan_out, label: Fan speed, roles: [fan_speed], in: [fan_p], option: fan_speed}

@@ -1,0 +1,50 @@
+id: coil
+templates: [coil]
+title: Duct water coil (booster, reheat, heating or cooling)
+about: >
+  A coil in its own duct section is asked for a leaving air temperature by what it serves: a zone's heating loop for
+  a reheat or booster coil, or its air handler for a heating or cooling coil. A loop on the leaving air moves the
+  control valve to hold it. A hot water coil is protected from freezing: on a freeze stat trip or very cold leaving
+  air its valve opens fully and the operator is told.
+basis: library
+sources:
+  library: {ref: library, title: "Our typical duct coil sequence"}
+  g36_56: {ref: ashrae-g36, section: "5.6", title: "VAV terminal unit with reheat: discharge air temperature"}
+  template: {ref: template, title: "The coil template's slots"}
+options:
+  freeze: {label: Freeze stat, roles: [freeze_stat], source: template,
+           without: "No freeze stat of its own: the air handler's protects it"}
+
+inputs:
+  - {id: request, label: Heating or cooling request, from: system,
+     what: "A reheat or booster coil: the heating loop of the zone it serves. A heating or cooling coil: its air handler's supply air setpoint and enable"}
+  - {id: lat, label: Leaving air temperature, roles: [leaving_air_temp]}
+  - {id: eat, label: Entering air temperature, roles: [entering_air_temp], optional: true,
+     what: "Monitoring only when present"}
+  - {id: water, label: Entering and leaving water temperature, roles: [entering_water_temp, leaving_water_temp],
+     optional: true, what: "Monitoring only when present: shows the coil's load and a fouled coil"}
+  - {id: freeze_in, label: Freeze stat, roles: [freeze_stat], option: freeze}
+  - {id: valve_fb, label: Valve position, roles: [valve_feedback], optional: true,
+     what: "Without it a stuck valve is seen only as the leaving air off setpoint"}
+
+params:
+  - {id: lat_sp, label: Leaving air setpoint, value: "from the request", unit: °F, roles: [leaving_air_sp],
+     source: library, note: "A heating coil serving one zone: up to the maximum below"}
+  - {id: lat_max, label: Maximum leaving air (reheat), value: 90, unit: °F, source: g36_56,
+     note: "About 20 °F above the room, so warm air still mixes"}
+  - {id: freeze_limit, label: Low leaving air limit, value: 40, unit: °F, source: library}
+
+blocks:
+  - {id: sp, type: reset, label: Leaving air setpoint, in: [request, lat_sp, lat_max], source: g36_56,
+     does: "A reheat coil: the zone's heating loop raises the setpoint from the supply air up to the maximum, as Guideline 36 does for a VAV box's reheat. Other coils take the setpoint they are given."}
+  - {id: lat_loop, type: pid, label: Leaving air loop, in: [lat, sp], source: library,
+     does: "Moves the valve to hold the leaving air at its setpoint; the valve closes when the coil is not called."}
+  - {id: freeze_protect, type: interlock, label: Freeze protection, in: [freeze_in, lat, freeze_limit], source: library,
+     does: "A hot water coil: on a freeze stat trip or leaving air below the limit, the valve opens fully whatever the loop asks, and the air handler is told to stop its fan."}
+  - {id: freeze_alarm, type: alarm, label: Freeze alarm, in: [freeze_protect], source: library,
+     does: "Any freeze protection trip goes to the operator; it is reset by hand."}
+  - {id: valve_alarm, type: alarm, label: Valve not following, in: [valve_fb, lat_loop], source: library,
+     does: "The valve's position differs from its command by more than 10 % for 5 minutes."}
+
+outputs:
+  - {id: valve, label: Control valve, roles: [valve], in: [lat_loop, freeze_protect]}
