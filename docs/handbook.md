@@ -69,6 +69,14 @@ Rules come before models. People decide what a model only proposes.
     the unit's 3D drawing from its own point list, its points, and its documents in the same slots for every item.
     The 3D viewer opens one part at a time from a strip along the bottom (viewer commands `points`, `values`,
     `focus` with `pad`), in the library and on a project's Equipment page. 80 manufacturer links were filed by search, link only (`scripts/library_links.py`);
+  - 11 Dec 2026: the voice demo on Alpha (`docs/voice-demo.md`): three use cases in seven spoken lines, one
+    story (CH-2's condenser valve stuck partly closed, so AHU-2's zones run warm). A simulated **operating state**
+    on the server (`twin_state.py`, `twin_states/alpha.yaml`) that the twin shows and the agent reads
+    (`read_values`, `/troubleshoot`'s facts, `diagnose`'s operation step); fault rules on slot roles find the
+    cause from the values. The twin's `trace` command draws what a unit feeds or the way from a zone to a
+    chiller; `/troubleshoot` draws its walk on the twin. Spoken names resolve ("chiller 2", "air handler 2",
+    "zone one two seventy-two"). Alpha's AHU-n zones are on Level n (Level 1 is the lobby). Rehearsal:
+    `tests/test_voice_demo.py` (rules) and `scripts/voice_demo.py` (the real agent, typed);
   - 11 Dec 2026: every library item has a realistic picture (68 entries, 23 controllers; `library/README.md`
     "Pictures"). Nano Banana 3 draws it, looking a named model up first; Gemini 4 Argon checks it has no logo or text
     and is the right kind of equipment. Shown in the list, the item's header and project model cards, always marked
@@ -370,6 +378,7 @@ The items are in rough order of value. None is started.
 | 9 Dec | A step reads only the pages a person confirmed, from any file in the building: the package is uploaded once and each step picks its pages (option A, the page grid, of three drawn on the canvas; the user chose it over a strip of ranges and a sort-once board). The app ticks the step's pages and marks the unsure ones; it never reads a pick on its own. The pick is a human fact like any answer (who, when), facts keep the file's own page numbers, and a step without a pick still reads every page so the API, the evaluation and the tests are unchanged. A shared file is one stored upload, not a copy; removing it from one step keeps it for the others. |
 | 8 Dec | The feedback interview no longer asks about the person (role, work, when or how they used the app): testers found those questions took them out of giving feedback. It opens by saying it is here to gather feedback, lets them talk, invites more rather than closing with "Got it", and plays each point back for a yes before asking for the next (`feedback_interview` v2, `feedback_next` v2; rules fallback: two open digs, a playback in their words, then "What else?"). A plain "no" ends it only as the answer to "What else?". |
 | 11 Dec | The library downloads manufacturers' public documents to read them (the user asked for a complete library): only from sites in `manufacturers.yaml`, robots.txt obeyed, a wait between requests, a generic user agent. The PDFs stay out of git, in `data/library/oem/` and the bucket (restored lazily, not at start-up). A brand's literature on its owner's site counts as its own site (Phoenix Controls on honeywell.com); a distributor's copy does not. Slots inside a read manual are found by heading rules, never by a model. Fixes: rules pick the pages, the model reads only those, every row cites its page, a person confirms. |
+| 11 Dec | Operating values exist only as a **simulated demo state** per site (`twin_states/<site>.yaml`), on the server, so the twin and the agent show the same numbers; every screen and answer says "simulated". A project without a state file has no values: the agent still says the graph holds none. Faults are found by rules on template slot roles (zone warm with its box wide open, coil at full, chiller off setpoint, condenser warming over 14 °F, an isolation valve commanded open and not proven open); the state file gives values, never the cause. When every AHU name ends in its own number, AHU-n's zones are on Level n. |
 
 ## 6. Lessons learned
 

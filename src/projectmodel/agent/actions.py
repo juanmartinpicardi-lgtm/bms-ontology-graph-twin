@@ -3,7 +3,7 @@
 One registry, given to both brains: the text agent (Claude Opus 5.5, agent/chat.py) and the voice model (Gemini Live,
 in the browser, `live_setup`). Three groups:
 
-    SCREEN_TOOLS   navigate, show_floor, select, highlight, focus, set_view, simulate, open_document, open_source,
+    SCREEN_TOOLS   navigate, show_floor, select, highlight, trace, focus, set_view, simulate, open_document, open_source,
                    undo; the generic layer that reaches every other control: press, fill_form, grid, scroll,
                    read_screen, confirm_action; and domain actions built on it: review, set_class, export_output,
                    example_project, setup_step, use_document
@@ -100,6 +100,16 @@ SCREEN_TOOLS = [
      "description": "Make things glow on screen (points, parts or units by name), or clear the highlight.",
      "input_schema": {"type": "object", "properties": {
          "targets": {"type": "array", "items": _T}, "clear": _B}}},
+    {"name": "trace",
+     "description": "Draw on the digital twin (opens it if needed) what a unit feeds (`direction` down: \"what is air "
+                    "handler 2 feeding?\"), what feeds it (up: \"what serves this zone?\"), or the way from one unit "
+                    "to another (`to`: the zone's air handler, the plant, the chiller). The units on it light up, the "
+                    "rest greys out; returns how many units, of what type, on which floors, and the ones flagged. "
+                    "`clear` removes it.",
+     "input_schema": {"type": "object", "properties": {
+         "from": {"type": "string", "description": "A unit in the person's words (air handler 2, AHU-2, zone 1-2-72)"},
+         "to": {"type": "string", "description": "Another unit: draw the way from `from` to it"},
+         "direction": {"type": "string", "enum": ["down", "up"]}, "clear": _B}}},
     {"name": "focus",
      "description": "Fly the camera to a thing (point, part, unit) and frame it. `isolate` hides the rest (plant). "
                     "No target: clear the focus.",
@@ -396,6 +406,8 @@ COVERAGE = {
     "twin: weather": ("set_view", {"weather": False}),
     "twin: high quality": ("set_view", {"quality": "high"}),
     "twin: pick a unit": ("select", {"target": "VAV-1-2-14"}),
+    "twin: what a unit feeds": ("trace", {"from": "AHU-2", "direction": "down"}),
+    "twin: the way from a zone to the plant": ("trace", {"from": "VAV 1-2-72", "to": "CH-2"}),
     # F1: the pages moved from Streamlit
     "graphics: open the page": ("navigate", {"page": "graphics"}),
     "graphics: coverage / floors / systems": ("navigate", {"page": "graphics", "filter": "systems"}),
@@ -476,7 +488,7 @@ COVERAGE = {
 }
 # The viewers' own commands that a tool above sends (the rest, state/list/stats/camera/undo, are read-only or internal).
 VIEWER_COMMANDS_COVERED = {"set_view", "explode", "xray", "section", "focus", "select", "highlight", "play", "pause",
-                           "undo", "show_floor", "camera", "cutaway", "scenario", "seek",
+                           "undo", "show_floor", "camera", "cutaway", "scenario", "seek", "trace",
                            "set_sequence", "set_mode"}  # the sequences page's chips and Read/Simulate (navigate filter)
 
 
@@ -493,7 +505,7 @@ def live_declarations(tools: list[dict]) -> list[dict]:
 
 # the text agent's side ------------------------------------------------------------------------------------------
 
-RESOLVED_BY_GRAPH = {"navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_source"}
+RESOLVED_BY_GRAPH = {"navigate", "show_floor", "select", "highlight", "focus", "set_view", "open_source", "trace"}
 
 
 def screen_action(name: str, args: dict, tools=None, km=None, heard: str = "") -> dict:
@@ -524,7 +536,9 @@ def screen_action(name: str, args: dict, tools=None, km=None, heard: str = "") -
             args["ref"] = pr.resolve(tools, km, args["ref"], "equipment")[0]["id"]
         except pr.ProposalError as e:
             return {"error": str(e), "candidates": e.candidates[:5]}
-    for key in ("equipment", "node", "target"):
+    if name == "trace" and not args.get("from") and not args.get("clear"):
+        return {"error": "trace from which unit?"}
+    for key in ("equipment", "node", "target", "from", "to"):
         if name in RESOLVED_BY_GRAPH and tools is not None and km is not None and isinstance(args.get(key), str):
             try:
                 hits = pr.resolve(tools, km, args[key], "point" if key == "target" and args[key].startswith("pt:")

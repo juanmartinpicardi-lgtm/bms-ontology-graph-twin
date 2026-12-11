@@ -1,7 +1,7 @@
 ---
 name: troubleshoot-symptom
 description: Find why a zone or unit misbehaves (too warm, too cold, humid, stuffy, noisy, not reaching setpoint, an alarm) by walking the chain that serves it - zone, terminal unit, air handler, water plant, machines - and say which link to check first on site.
-version: 2
+version: 3
 metadata:
   projectmodel:
     scope: global
@@ -14,7 +14,9 @@ metadata:
 ---
 # Troubleshoot a symptom
 
-Version 2 broadens the first version ("troubleshoot a warm zone") to any symptom. It is what `/troubleshoot` runs.
+Version 2 broadens the first version ("troubleshoot a warm zone") to any symptom. Version 3 reads the operating
+values when the building has them (`read_values`, or `operating` in the command's facts). It is what `/troubleshoot`
+runs.
 
 ## When to use
 
@@ -47,10 +49,26 @@ they ask "what would I check first?" about a unit.
    cited with its trust word), then what to check on site, cheapest first: setpoint and override, the sensor, the
    damper or valve, the fan or pump, the plant.
 
+## With operating values
+
+Some buildings have values (today only simulated demo states, like Alpha's; later a BMS). Then the command's facts
+carry `operating`: for each start, the walk up the chain with what the values say at each link (`findings`, each
+with a `cite`) and the `likely_cause`, found by rules: the deepest link whose own finding is the cause.
+
+- Lead with the likely cause and the evidence for it: the two or three readings that prove it, each with its
+  number and unit and its citation. Then how the fault reaches the symptom, link by link, one line each, from the
+  symptom up ("78 °F with the damper 100 % open → AHU-2 can't reach 55 °F, its valve wide open → CH-2 makes 47.8 °F
+  water → its condenser valve isn't proven open").
+- For a zone, say what the other zones on its air handler show (`same_air_handler`): several warm points upstream,
+  one alone points at its box.
+- Then the checks on site, cheapest first, each naming the point that will show it worked. End with what to do
+  meanwhile when a stand-by machine could carry the load (another chiller, a lag pump).
+- Say once that the values are simulated (a demo state, not a BMS reading).
+
 ## Pitfalls
 
-- The graph says how things are connected and what the sequences intend; it does not hold live values. Never say a
-  damper *is* closed; say what to check and where.
+- Without operating values the graph says how things are connected and what the sequences intend, not what runs.
+  Never say a damper *is* closed; say what to check and where. With simulated values, say they are simulated.
 - A `feeds` link the mapper inferred (trust *likely* or *unsure*) may be wrong: say so when the answer rests on it.
 - One zone with the symptom points at the zone or its box; every zone on an air handler points at the AHU or the
   plant.

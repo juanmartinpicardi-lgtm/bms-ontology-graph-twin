@@ -57,7 +57,11 @@ def tour_payload(store: Store, km: KnowledgeModel, project: str = PROJECT, zone:
     plant = next(p for p in feeders if any(tpl(c) == "chiller" for c in parts(p)))
     others = [p for p in feeders if p != plant]  # the hot water plant: fed in, pruned by the agent
     chillers = sorted((c for c in parts(plant) if tpl(c) == "chiller"), key=lambda c: _natural(by[c].label))
-    chiller = chillers[0]  # the lead unit
+    # the chiller the building's demo state puts the fault on (twin_state: Alpha's CH-2), else the lead unit
+    from .twin_state import short, spec_for
+    faulty = {k for k, u in ((spec_for(project) or {}).get("units") or {}).items()
+              if (u or {}).get("status") not in (None, "normal")}
+    chiller = next((c for c in chillers if short(by[c].label) in faulty), chillers[0])
     vavs = lambda a: sorted((c.id for c in by[a].children if c.attrs.get("template") == "vav"),  # noqa: E731
                             key=lambda c: _natural(by[c].label))
     ahus = sorted((d for d, _ in tree.feeds_to(plant) if tpl(d) == "ahu"), key=lambda a: _natural(by[a].label))

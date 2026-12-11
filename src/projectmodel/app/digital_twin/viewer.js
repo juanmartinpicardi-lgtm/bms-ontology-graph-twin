@@ -15,7 +15,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutlinePass } from "three/addons/postprocessing/OutlinePass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { W, DEP, FH, FLOORS, FLOOR_IDX, elevation, floorById, equip, byId, sim, isZone, colorOf, chainUp, C, pos, TOP_ID, BOTTOM_ID } from "./data.js";
+import { W, DEP, FH, FLOORS, FLOOR_IDX, elevation, floorById, equip, byId, sim, isZone, colorOf, chainUp, C, pos, TOP_ID, BOTTOM_ID, TRACE } from "./data.js";
 import { baseMaterials, flowTex } from "./materials.js";
 import { buildBuilding } from "./building.js";
 import { buildSite } from "./site.js";
@@ -115,16 +115,17 @@ export function createViewer(host, cb) {
   function drawChain() {
     chain.children.forEach(o => { o.geometry.dispose(); o.material.map?.dispose?.(); });
     chain.clear(); chainMarks.forEach(m => { m.parent?.remove(m); m.element.remove(); }); chainMarks.length = 0;
-    if (!V.sel) return;
-    const seen = new Set();
-    for (const c of chainUp(V.sel)) {
+    const edges = TRACE.edges.length ? TRACE.edges : V.sel ? chainUp(V.sel) : [];
+    if (!edges.length) return;
+    const seen = new Set(), named = edges.length <= 14;  // a unit feeding 80 boxes: lines, no 80 labels
+    for (const c of edges) {
       const a = anchorWorld(c.from), b = anchorWorld(c.id), mid = a.clone().lerp(b, .5);
       mid.y = Math.max(a.y, b.y) + 6; mid.x += (a.x - b.x) * .1 + 8;
       const curve = new THREE.CatmullRomCurve3([a, a.clone().lerp(mid, .5).setY(mid.y * .8 + a.y * .2), mid, b.clone().lerp(mid, .5).setY(mid.y * .8 + b.y * .2), b]);
       const len = curve.getLength(), tex = flowTex.clone(); tex.needsUpdate = true; tex.repeat.set(len / 3, 1);
       const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(VIA[c.via] || 0xffffff).multiplyScalar(.85), map: tex, transparent: true, opacity: .95, depthTest: false });
       const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, .22, 8), m); tube.renderOrder = 20; chain.add(tube);
-      if (!seen.has(c.id)) { seen.add(c.id);
+      if (named && !seen.has(c.id)) { seen.add(c.id);
         const el = document.createElement("div"); el.className = "chainlabel"; el.innerHTML = `<i style="background:#${(VIA[c.via] || 0xffffff).toString(16).padStart(6, "0")}"></i>${byId.get(c.id).label}`;
         el.onclick = () => cb.onSelect?.(c.id); const lab = new CSS2DObject(el); lab.position.copy(b); lab.position.y += 1.4; scene.add(lab); chainMarks.push(lab);
         const dot = new THREE.Mesh(new THREE.SphereGeometry(.45, 20, 14), new THREE.MeshBasicMaterial({ color: VIA[c.via] || 0xffffff, depthTest: false }));
@@ -387,7 +388,7 @@ export function createViewer(host, cb) {
       const s = sim.get(q.id).speed ?? 1;
       for (const [part, axis, speed] of q.spin) part.rotation[axis] += dt * speed * s;
     }
-    if (moving && V.sel) drawChain();
+    if (moving && (V.sel || TRACE.edges.length)) drawChain();
     if (V.mode === "realistic" && V.wx) {
       weather.tick(dt, WX_AT.copy(controls.target).lerp(camera.position, .55));  // around the viewer, not only the building
       if (V.wx.storm) {  // now and then, lightning

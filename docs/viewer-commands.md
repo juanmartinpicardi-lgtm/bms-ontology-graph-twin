@@ -104,9 +104,10 @@ The twin uses the same channel, receipts and `undo` (50 steps), with its own com
 | `show_floor` | `floor`: an id (L2), a name (Level 2), a number (2), an ordinal (second), roof, basement, ground; all or nothing for the whole building | Opens that floor, as a click on the floor list |
 | `select` / `focus` | `target`: a unit or room by id, tag or name (VAV-1-2-14); `focus` with nothing clears | Selects it and flies to it, opening its floor |
 | `highlight` | `targets` (the first is used as the filter), or `clear: true` | Filters the view to what matches, as the search box |
+| `trace` | `from` (a unit), and `to` (another unit) or `direction` down / up; `clear: true` | Draws what `from` feeds (down), what feeds it (up), or the shortest way through feeds and parts from `from` to `to` (a zone → its AHU → the plant → a chiller) as flow lines; the units on it keep their status colour and the rest greys out. Selects `to` (or `from` going up). Returns `{from, to, direction, count, steps or units, types, floors, flagged}`. A click on the view clears it |
 | `set_view` | `mode` 3d / 2d (floor plan), `style` analysis / realistic, `explode` (number > 0 or true: exploded), `labels`, `systems`, `surroundings`, `overlay`, `section` with `section_at` 0–1, `color_by` status / system / mapping, `hour` 0–24 (the building's local time; stops following now), `date` YYYY-MM-DD, a month or a season (winter, spring, summer, autumn, in the building's hemisphere), `now` true (follow the building's clock), `season`, `weather` true/false, `quality`, `preset` (any: reset view) | The toolbar |
 
-Its state: `{ floor, selected, mode, style, explode, labels, systems, surroundings, overlay, color, q, section: { on, at }, hour, quality, now, date, season, weather, place, weather_now }`. The style is realistic by default.
+Its state: `{ floor, selected, mode, style, explode, labels, systems, surroundings, overlay, color, q, section: { on, at }, hour, quality, now, date, season, weather, place, weather_now, trace, values }`. `values` is the demo state's title when the building has one (the server's `twin_state.py`: the same numbers the agent reads), else `page` (the page's own simulated values). The style is realistic by default.
 
 ## Sequences (item 13)
 
