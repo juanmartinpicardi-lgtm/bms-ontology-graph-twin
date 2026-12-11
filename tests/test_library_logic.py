@@ -43,7 +43,10 @@ def nodes(p):
 def test_every_file_loads_and_every_templated_family_has_a_sequence(km):
     seqs = logic.load_sequences(km)
     families = yaml.safe_load((LIBRARY_DIR / "families.yaml").read_text())["families"]
-    templated = {f["template"] for f in families.values() if f.get("template")}
+    # the templates the mapper uses each have a typical sequence; the drawing-only ones (`mapper: false`, added for
+    # the 3D of lab valves, humidifiers and the like) say on the Logic tab that none is written yet
+    templated = {f["template"] for f in families.values()
+                 if f.get("template") and km.templates[f["template"]].mapper}
     covered = {t for s in seqs.values() for t in s["templates"]}
     assert templated <= covered, templated - covered
     assert len(templated) == 12
@@ -163,8 +166,14 @@ def test_the_entrys_variant_wins_over_its_point_list(lib, km):
     assert "Air-cooled" in p["sequence"]["variant"]
 
 
-def test_a_family_with_no_template_says_so(lib, km):
-    p = logic.logic_payload(lib.entries["representative-humidifier"], km)
+def test_a_family_with_no_sequence_says_so(lib, km):
+    e = lib.entries["representative-humidifier"]  # a drawing-only template: no typical sequence written for it
+    p = logic.logic_payload(e, km)
+    assert not km.templates[e.template].mapper
+    assert not p["available"] and "No typical sequence" in p["why"]
+    e = copy.deepcopy(e)
+    e.template = None  # and a family with no template at all
+    p = logic.logic_payload(e, km)
     assert not p["available"] and "no template" in p["why"]
 
 

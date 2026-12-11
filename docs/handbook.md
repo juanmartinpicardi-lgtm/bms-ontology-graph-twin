@@ -279,7 +279,8 @@ The items are in rough order of value. None is started.
      `ba:Water_Treatment_Equipment` now exist to move them to;
    - Logic tab: a reader job that reads the entry's own controls manual into `logic.yaml` blocks (`llm`, page
      cited) now that the manuals are read, and editing on the page (a person's change saved as `human`; today
-     `logic.yaml` is written by hand); sequences for the families with no template;
+     `logic.yaml` is written by hand); typical sequences for the seven drawing-only templates (lab valve,
+     humidifier and VFD first: the others are mostly passive), whose Logic tab says none is written yet;
    - a person looks over the 91 pictures (Argon passed them; none has been checked by a person).
 5. **Known gaps** (`testing-guide.md` §4):
    - W6 plans: scanned sheets, zones, and schedules with an unknown layout. Room outlines: a person's pass over `data/ground_truth/floor_outlines_check.csv`; walls that grey existing work leaves open (MSU 152, 160, 163); outlines read from an enlarged detail view are not placed in the building.
