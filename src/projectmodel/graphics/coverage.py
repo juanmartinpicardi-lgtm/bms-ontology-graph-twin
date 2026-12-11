@@ -19,7 +19,10 @@ from ..tree import UNPLACED, build_tree
 from .qa import check_binding
 
 DRAWN_3D = {"ahu", "vav", "rvav", "fcu", "chiller", "boiler", "pump", "rtu", "exhaust_fan", "unit_heater",
-            "split_system", "cooling_tower", "heat_exchanger", "meter"}  # templates with a builder in equipment3d/
+            "split_system", "cooling_tower", "heat_exchanger", "meter",
+            # the equipment library's families (11 Dec 2026): coil.js, lab.js, humidifier.js, drive.js, specialties.js
+            "coil", "lab_valve", "fume_hood", "humidifier", "vfd", "hydronic_specialty", "water_treatment"}
+# templates with a builder in equipment3d/
 
 
 @dataclass

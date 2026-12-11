@@ -40,7 +40,7 @@ Representative entries (`representative-<family>`) are ours. They are built by r
 
 *Shared knowledge › Equipment library* lists every entry and every controller profile in one table on the left (it folds away with `[`), with filters by brand, type, protocol, status and what is on hand. The right side is the workspace for the selected item:
 
-- **Graphic**: the 3D drawing of the unit, built from its template and its own point list, with no project behind it. Values are simulated and say so. The strip along the bottom opens one part at a time (fan, coil, damper…) with the points on it. Only the families with a 3D builder are drawn; the others say why not.
+- **Graphic**: the 3D drawing of the unit, built from its template and its own point list, with no project behind it. Values are simulated and say so. The strip along the bottom opens one part at a time (fan, coil, damper…) with the points on it. Every family has a 3D builder (11 Dec 2026): besides the project templates, a duct water coil, a venturi air valve, a fume hood (bench, canopy or snorkel), a steam humidifier, a VFD, a hydronic specialty (air separator, air-and-dirt separator or expansion tank) and a water treatment package. Their options come from the model code and the schedule tags the entry is seen under (`equipment_view.library_variant`); `variant.yaml` still overrides. An entry whose family has no template would say why it is not drawn.
 - **Points**: the point list, each row with its document page, and whether the point is placed on the drawing.
 - **Logic**: the typical control logic of the entry's family as a wiresheet (`knowledge_model/sequences/`, one cited
   file per family with a template): its sensors on the left, the logic blocks in the middle with their typical

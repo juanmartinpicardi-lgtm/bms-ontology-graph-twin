@@ -8,6 +8,7 @@ id: vav                     # unique, = file name
 brick_class: VAV            # must be in brick_subset.yaml
 description: ...
 name_patterns: ['\bVAV\b']  # regexes (case-insensitive) on the equipment / folder name
+mapper: true                # optional (default true); false: drawing only, the mapper never uses it
 point_count: [4, 20]        # typical number of points; outside this is a hint, not a rule
 points:                     # slots; a point fills a slot if its class is one of `classes` or a subclass
   - role: zone_temp
@@ -46,3 +47,8 @@ specific class it is (an RVAV is a VAV, so `rvav` wins over `vav`); else, for a 
 `HVAC_Equipment`), the template whose name pattern matches and whose class is a subclass of it; else the template the
 mapper wrote on the node. `meter.yaml` has no name patterns on purpose: a meter's class from its name is more
 specific than `Meter`, and matching by name would overwrite it.
+
+The equipment library's own families (`coil`, `lab_valve`, `fume_hood`, `humidifier`, `vfd`, `hydronic_specialty`,
+`water_treatment`, added 11 Dec 2026) have `mapper: false` and no name patterns: they exist so every library entry
+can be drawn and its points placed, and adding them changes nothing the mapper proposes. Turn one on only with a
+mapper run on the dev sets before and after.

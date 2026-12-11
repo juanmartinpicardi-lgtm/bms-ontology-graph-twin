@@ -22,6 +22,8 @@ equipment:
   components: [Damper, Valve, Variable_Frequency_Drive, Economizer_Damper, Outside_Damper, Return_Damper, Exhaust_Damper,
                Chilled_Water_Valve]
   meters: [Meter, Electrical_Meter, Gas_Meter, Chilled_Water_Meter, Hot_Water_Meter]
+  # Equipment library families drawn in 3D (11 Dec 2026): a duct coil, a fume hood.
+  library: [Coil, Fume_Hood]
 
 points:
   generic: [Point, Sensor, Setpoint, Command, Status, Alarm, Temperature_Sensor, Temperature_Setpoint, Pressure_Sensor, Pressure_Setpoint, Flow_Sensor, Humidity_Sensor]
@@ -57,6 +59,10 @@ points:
   more_air: [Exhaust_Air_Flow_Sensor, Exhaust_Air_Static_Pressure_Sensor, Building_Air_Static_Pressure_Setpoint,
              Mixed_Air_Temperature_Setpoint]
   electrical: [Speed_Sensor, Frequency_Sensor, Power_Sensor, Energy_Sensor, Current_Sensor, Run_Time_Sensor]
+  # The points of the library families drawn in 3D (11 Dec 2026): fume hoods and lab air valves, humidifiers,
+  # hydronic specialties and glycol feeders. Every one is a Brick 1.4.4 class.
+  library: [Sash_Position_Sensor, Fume_Hood_Air_Flow_Sensor, Exhaust_Air_Flow_Setpoint, Humidifier_Fault_Status,
+            Water_Level_Sensor, Water_Level_Alarm]
 
 # Systems: a plant or loop that groups equipment (a "Hot Water Plant" folder). In Brick these are
 # brick:System, not equipment. Equipment nodes in the graph may take one of these classes.

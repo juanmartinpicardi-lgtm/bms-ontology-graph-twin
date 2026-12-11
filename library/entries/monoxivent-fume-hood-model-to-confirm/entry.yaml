@@ -4,7 +4,7 @@ manufacturer: Monoxivent
 family: fume_hood
 model_family: Monoxivent fume hood
 brick_class: Equipment
-template: null
+template: fume_hood
 model_codes: []
 capacity: {}
 protocols: []

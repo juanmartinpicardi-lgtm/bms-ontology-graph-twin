@@ -182,10 +182,12 @@ def test_render_html_inlines_modules_and_data(store, km, anchors):
     assert '"label":"Airside AHU-2"' in html
     for const in ("const Core", "const Parts", "const Sim", "const AHU", "const VAV", "const Labels", "const Panels",
                   "const Plant", "const FCU", "const Chiller", "const Boiler", "const Pump", "const ExhaustFan", "const RTU",
-                  "const UnitHeater", "const Split", "const CoolingTower", "const HeatExchanger", "const Meter"):
+                  "const UnitHeater", "const Split", "const CoolingTower", "const HeatExchanger", "const Meter",
+                  "const LibParts", "const Coil", "const LabValve", "const FumeHood", "const Humidifier", "const VFD",
+                  "const HydronicSpecialty", "const WaterTreatment"):
         assert const in html
     # the theme from the address (fonts.THEME_JS), the import map and the one module script: nothing inlined closes
     # a script early
     assert html.count("</script>") == 3
-    assert "three@0.180.0/build/three.webgpu.js" in html and len(MODULES) == 18 and "const Shell3D" in html and "const Commands" in html
+    assert "three@0.180.0/build/three.webgpu.js" in html and len(MODULES) == 24 and "const Shell3D" in html and "const Commands" in html
     assert '<html lang="en" data-theme="dark">' in render_html(p, theme="dark")

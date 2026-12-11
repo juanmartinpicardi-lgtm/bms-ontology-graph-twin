@@ -311,7 +311,9 @@ def graphic_payload(e: Entry, km, anchors: dict | None = None) -> dict:
         p.update(role=None, part=part if how == "pin rule" else None, at=at if how == "pin rule" else None)
         if how == "pin rule":
             p["pinned_by"] = how
-    var = variant(t, slots_, e.model_family, set(), km, "", e.brick_class, {},
+    # the schedule tags the entry is seen under say what kind of unit it is (ITD's SN snorkels, SAV supply valves)
+    var = variant(t, slots_, e.model_family, set(), km, "", e.brick_class,
+                  {"units": [s.get("unit") for s in e.seen_in if s.get("unit")]},
                   tuple(p["label"] for p in points.values()))
     # the entry's own variant.yaml wins: what the manufacturer's documents say the model is (an air-cooled chiller
     # has condenser points too, which the rule above reads as water-cooled)

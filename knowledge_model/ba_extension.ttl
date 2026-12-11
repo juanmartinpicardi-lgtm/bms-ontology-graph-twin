@@ -48,6 +48,21 @@ ba:Split_System a owl:Class ;
     rdfs:label "Split system" ;
     skos:definition "A ductless split or VRF system: an indoor fan-coil head in the zone and an outdoor condensing unit, usually read over the vendor's BACnet gateway. Brick 1.4 has no split or VRF unit class." .
 
+ba:Venturi_Air_Valve a owl:Class ;
+    rdfs:subClassOf brick:Terminal_Unit ;
+    rdfs:label "Venturi air valve" ;
+    skos:definition "A pressure-independent lab air valve (Phoenix Controls, Antec, Accutrol): a cone on a spring-loaded shaft in a round venturi body holds the flow set by its actuator, and the valve's controller reports the flow from the cone's position. Supply, general exhaust or hood exhaust. Brick 1.4 has no class for it." .
+
+ba:Hydronic_Specialty a owl:Class ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Hydronic specialty" ;
+    skos:definition "A passive vessel on a water loop that keeps it working: an air or air-and-dirt separator, or an expansion tank (Bell & Gossett, Taco, Wheatley). Brick 1.4 has expansion tanks but no air separator." .
+
+ba:Water_Treatment_Equipment a owl:Class ;
+    rdfs:subClassOf brick:HVAC_Equipment ;
+    rdfs:label "Water treatment equipment" ;
+    skos:definition "What keeps a water loop's fluid right: a glycol make-up package (tank, feed pump, pressure switch), a chemical feed system or a shot feeder. Brick 1.4 has no class for it." .
+
 # --- Point kinds that are about the BA system, not the building ----------------------------
 
 ba:Software_Point a owl:Class ;

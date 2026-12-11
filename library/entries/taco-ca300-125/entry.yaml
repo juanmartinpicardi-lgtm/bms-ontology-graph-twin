@@ -4,7 +4,7 @@ manufacturer: Taco
 family: hydronic_specialty
 model_family: Taco CA300-125
 brick_class: Equipment
-template: null
+template: hydronic_specialty
 model_codes:
 - CA300-125
 capacity: {}

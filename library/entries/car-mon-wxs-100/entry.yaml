@@ -4,7 +4,7 @@ manufacturer: Car-Mon
 family: fume_hood
 model_family: Car-Mon WXS-100
 brick_class: Equipment
-template: null
+template: fume_hood
 model_codes:
 - WXS-100
 capacity: {}

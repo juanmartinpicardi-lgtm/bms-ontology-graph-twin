@@ -152,7 +152,7 @@ const Plant = (() => {
         const pts = slot.points.map(id => data.points[id]).filter(Boolean);
         const cls = (pts.length ? pts.map(p => p.cls) : slot.classes).find(c => c && c.endsWith("_Sensor")) || "";
         if (!cls && pts.length) continue;  // setpoints only: they stack on the sensor's card
-        const kind = cls.includes("Pressure") ? "pressure" : cls.includes("Flow") ? "flow" : "temperature";
+        const kind = cls.includes("Pressure") ? "pressure" : cls.includes("Flow") ? "flow" : cls.includes("Humidity") ? "humidity" : "temperature";
         const sg = Parts.sensor(kind, { ghost: !pts.length, probe: paths[a.part].r });
         const an = anchor(a.part, a.at);
         sg.quaternion.setFromUnitVectors(V(0, 1, 0), an.n);

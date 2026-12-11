@@ -129,6 +129,9 @@ class Template:
     slots: list[Slot]
     relations: list[Relation]
     pattern_origin: dict[str, str] = field(default_factory=dict)  # pattern text -> convention that added it
+    # False: the mapper never types, groups or refines with it (the equipment library's families drawn in 3D: a
+    # project unit gets it only from its class, never from a guess)
+    mapper: bool = True
 
     def matches_name(self, name: str) -> bool:
         return any(p.search(name) for p in self.name_patterns)
@@ -437,7 +440,7 @@ def load_knowledge_model(km_dir: Path = KM_DIR, brick: rdflib.Graph | None = Non
             rels.append(Relation(r["rel"], r["target"], r.get("medium", ""), bool(r.get("required", False)),
                                  r.get("system", "")))
         templates[tid] = Template(tid, t.get("brick_class", ""), t.get("description", ""), patterns,
-                                  (lo, hi), slots, rels)
+                                  (lo, hi), slots, rels, mapper=bool(t.get("mapper", True)))
 
     # Name rules
     nr = yaml.safe_load((km_dir / "name_rules" / "abbreviations.yaml").read_text())
