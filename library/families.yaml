@@ -7,7 +7,8 @@
 #   unit             true: a piece of equipment the library resolves a make and model for. false: listed in schedules
 #                    but not a unit (grilles, louvers, attenuators): skipped
 #
-# A family with no template still gets library entries (a humidifier's manual); its points come from the library only.
+# A family with no template still gets library entries; its points come from the library only. Since 11 Dec 2026 every
+# unit family has a template, so every entry is drawn in 3D (the library-only templates have `mapper: false`).
 
 families:
   chiller:        {brick_class: Chiller, template: chiller, schedule_words: [CHILLER], spec_sections: ["2364"]}
@@ -28,16 +29,16 @@ families:
   heat_exchanger: {brick_class: Heat_Exchanger, template: heat_exchanger, schedule_words: [HEAT EXCHANGER],
                    spec_sections: ["2357"]}
   cooling_tower:  {brick_class: Cooling_Tower, template: cooling_tower, schedule_words: [COOLING TOWER], spec_sections: ["2365"]}
-  humidifier:     {brick_class: Humidifier, schedule_words: [HUMIDIFIER], spec_sections: ["238413"]}
-  coil:           {brick_class: HVAC_Equipment, schedule_words: [REHEAT COIL, HEATING COIL, COOLING COIL], spec_sections: ["238216"]}
-  lab_valve:      {brick_class: Terminal_Unit, schedule_words: [ROOM SUPPLY VALVE, EXHAUST VALVE, AIR VALVE],
+  humidifier:     {brick_class: Humidifier, template: humidifier, schedule_words: [HUMIDIFIER], spec_sections: ["238413"]}
+  coil:           {brick_class: HVAC_Equipment, template: coil, schedule_words: [REHEAT COIL, HEATING COIL, COOLING COIL], spec_sections: ["238216"]}
+  lab_valve:      {brick_class: Terminal_Unit, template: lab_valve, schedule_words: [ROOM SUPPLY VALVE, EXHAUST VALVE, AIR VALVE],
                    spec_sections: ["233619"]}
-  fume_hood:      {brick_class: Equipment, schedule_words: [CANOPY HOOD, SNORKEL HOOD, FUME HOOD], spec_sections: ["115313"]}
-  hydronic_specialty: {brick_class: Equipment, schedule_words: [HYDRONIC SPECIALTIES, AIR SEPARATOR, EXPANSION TANK,
+  fume_hood:      {brick_class: Equipment, template: fume_hood, schedule_words: [CANOPY HOOD, SNORKEL HOOD, FUME HOOD], spec_sections: ["115313"]}
+  hydronic_specialty: {brick_class: Equipment, template: hydronic_specialty, schedule_words: [HYDRONIC SPECIALTIES, AIR SEPARATOR, EXPANSION TANK,
                    BUFFER TANK], spec_sections: ["232116", "232114"]}
-  water_treatment: {brick_class: Equipment, schedule_words: [GLYCOL FEED, CHEMICAL FEED, SHOT FEEDER], spec_sections: ["2325"]}
+  water_treatment: {brick_class: Equipment, template: water_treatment, schedule_words: [GLYCOL FEED, CHEMICAL FEED, SHOT FEEDER], spec_sections: ["2325"]}
   valve:          {brick_class: Valve, unit: false, schedule_words: [CONTROL VALVE], spec_sections: ["230923.11"]}
   controller:     {brick_class: Field_Controller, unit: false, schedule_words: [], spec_sections: ["230923"]}
-  vfd:            {brick_class: Variable_Frequency_Drive, schedule_words: [VFD, VARIABLE FREQUENCY DRIVE], spec_sections: ["262923"]}
+  vfd:            {brick_class: Variable_Frequency_Drive, template: vfd, schedule_words: [VFD, VARIABLE FREQUENCY DRIVE], spec_sections: ["262923"]}
   accessory:      {brick_class: Equipment, unit: false, schedule_words: [GRILLE, DIFFUSER, REGISTER, LOUVER, ATTENUATOR,
                    PENTHOUSE, GRD, LEGEND], spec_sections: ["2337", "233300"]}

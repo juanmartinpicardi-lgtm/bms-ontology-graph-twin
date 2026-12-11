@@ -20,7 +20,9 @@ def km(brick):
 def test_real_knowledge_model_loads(km):
     assert km.brick_version == "1.4.4"
     assert set(km.templates) >= {"ahu", "vav", "fcu", "chiller", "boiler", "pump"}
-    assert 8 <= sum(1 for c in km.classes.values() if c.source == "ba") <= 15
+    # ~10 in phase 0; three more on 11 Dec 2026 for the equipment library families (venturi air valve, hydronic
+    # specialty, water treatment equipment)
+    assert 8 <= sum(1 for c in km.classes.values() if c.source == "ba") <= 18
     assert len(km.by_kind("point")) > 50 and len(km.by_kind("equipment")) > 20
 
 

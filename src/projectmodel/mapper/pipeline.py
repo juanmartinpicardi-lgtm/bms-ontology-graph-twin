@@ -80,6 +80,7 @@ class Mapper:
         self.equipment = ClassMatcher(km, "equipment", also=("system",))  # a folder may be a plant / loop
         self.llm = llm or NoLLM()
         self.llm_below = llm_below
+        self._mapped = [t for t in km.templates.values() if t.mapper]
         self._equip_prefixes = {
             k for k, alts in km.name_rules.abbreviations.items()
             if any(w in {"fan", "pump", "chiller", "boiler", "cooling_tower", "heat_exchanger", "vfd"}
@@ -117,7 +118,7 @@ class Mapper:
         for m in EQUIP_ID.finditer(name):
             prefix, num = m.group(1), m.group(2)
             text = f"{prefix.upper()}-{num.upper()}"
-            if prefix.lower() in self._equip_prefixes or any(t.matches_name(text) for t in self.km.templates.values()):
+            if prefix.lower() in self._equip_prefixes or any(t.matches_name(text) for t in self._templates()):
                 return text
         return None
 
@@ -163,6 +164,10 @@ class Mapper:
         rule = self.ignore_rule(r.name)
         return used + ([rule.origin] if rule else [])
 
+    def _templates(self):
+        """The templates the mapper types and refines with: not the library's drawn-only families (Template.mapper)."""
+        return self._mapped
+
     def ignore_rule(self, name: str):
         return next((g for g in self.km.ignore if g.pattern.search(name)), None)
 
@@ -187,9 +192,9 @@ class Mapper:
     def type_equipment(self, g: EquipGroup, guesses: dict[str, ClassGuess]) -> None:
         classes = [guesses[p].cls for p in g.points]
         n = len(g.points)
-        by_name = [t for t in self.km.templates.values() if t.matches_name(g.label)]
+        by_name = [t for t in self._templates() if t.matches_name(g.label)]
         name_guess = self.equipment.classify(g.label)
-        fills = {t.id: self._slot_fill(t, classes) for t in self.km.templates.values()} if n else {}
+        fills = {t.id: self._slot_fill(t, classes) for t in self._templates()} if n else {}
         g.evidence = {"name_patterns": [t.id for t in by_name], "name_guess": name_guess.cls,
                       "slot_fill": {k: v[0] for k, v in fills.items() if v[0] > 0}}
 
@@ -213,7 +218,7 @@ class Mapper:
                 g.cls_method = "rule"
         elif name_guess.cls:
             g.cls, g.cls_conf, g.cls_method = name_guess.cls, name_guess.confidence, "rule"
-            g.template = next((t for t in self.km.templates.values() if self.km.is_a(g.cls, t.brick_class)), None)
+            g.template = next((t for t in self._templates() if self.km.is_a(g.cls, t.brick_class)), None)
         elif fills:
             tid, (fill, fits) = max(fills.items(), key=lambda kv: kv[1])
             t = self.km.templates[tid]
@@ -280,7 +285,7 @@ class Mapper:
         for r in alone:
             first.setdefault(r.name, f"pt:{r.source_id}")
         classes = [guesses[first[n]].cls for n in sorted(typical)]
-        fills = [(self._slot_fill(t, classes), t.id, t) for t in self.km.templates.values()
+        fills = [(self._slot_fill(t, classes), t.id, t) for t in self._templates()
                  if self.km.is_a(t.brick_class, "Terminal_Unit")]
         full = [(fits, len([s for s in t.slots if s.required]), tid, t) for (fill, fits), tid, t in fills if fill == 1.0]
         if not full:

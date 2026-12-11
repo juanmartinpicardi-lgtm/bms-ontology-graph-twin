@@ -4,7 +4,7 @@ manufacturer: American Wheatley
 family: hydronic_specialty
 model_family: American Wheatley hydronic specialty
 brick_class: Equipment
-template: null
+template: hydronic_specialty
 model_codes: []
 capacity: {}
 protocols: []

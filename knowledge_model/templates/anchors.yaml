@@ -308,3 +308,130 @@ _plant_system:
     - {any: [chws, cws, hws, lwt], part: supply_header, at: 0.7}
     - {all: [return, temperature], part: return_header, at: 0.3}
     - {any: [chwr, cwr, hwr, ewt], part: return_header, at: 0.3}
+
+# --- Equipment library families (11 Dec 2026): drawn by the library page from an entry's point list, and on a
+# project's Equipment page for a unit of that class. A point no rule places stays off the drawing (listed).
+
+coil:
+  parts: [casing, fins, supply_header, return_header, supply_pipe, return_pipe, return_pipe.valve,
+          upstream_duct, downstream_duct, freeze_stat]
+  pin_rules:
+    - {any: [freezestat, freeze, frz], part: freeze_stat}
+    - {any: [ewt, hwr, chwr], part: supply_pipe, at: 0.5}
+    - {any: [lwt], part: return_pipe, at: 0.3}
+    - {any: [lat, dat, discharge, leaving], part: downstream_duct, at: 0.6}
+    - {any: [eat, entering, mixed], part: upstream_duct, at: 0.45}
+    - {any: [valve, vlv], part: return_pipe.valve}
+  sub_equipment: {}
+  anchors:
+    valve:              {part: return_pipe.valve}
+    valve_feedback:     {part: return_pipe.valve}
+    leaving_air_temp:   {part: downstream_duct, at: 0.6, label_side: up}
+    leaving_air_sp:     {part: downstream_duct, at: 0.6, label_side: up}
+    entering_air_temp:  {part: upstream_duct, at: 0.45}
+    entering_water_temp: {part: supply_pipe, at: 0.55}
+    leaving_water_temp: {part: return_pipe, at: 0.25}
+    freeze_stat:        {part: freeze_stat}
+
+humidifier:
+  parts: [cabinet, controller, steam_hose, dispersion_tube, duct, high_limit, water_supply, drain, flue, space_sensor]
+  pin_rules:
+    - {any: [limit, hl], part: high_limit}
+    - {any: [space, zone, room, return], part: space_sensor}
+    - {any: [humidity, rh], part: duct, at: 0.82}
+    - {any: [fault, alarm, enable, status, demand, command, output, steam], part: controller}
+    - {any: [water, fill, conductivity], part: water_supply, at: 0.5}
+    - {any: [drain], part: drain, at: 0.5}
+  sub_equipment: {}
+  anchors:
+    demand:             {part: controller}
+    enable:             {part: controller}
+    status:             {part: controller}
+    fault:              {part: controller}
+    duct_humidity:      {part: duct, at: 0.82, label_side: up}
+    duct_humidity_sp:   {part: duct, at: 0.82, label_side: up}
+    high_limit:         {part: high_limit}
+    space_humidity:     {part: space_sensor}
+
+lab_valve:
+  parts: [valve_body, cone, actuator, controller, inlet_duct, outlet_duct]
+  pin_rules:
+    - {any: [position, cone, feedback], part: actuator}
+    - {any: [command, cmd], part: actuator}
+    - {any: [flow, cfm, volume], part: cone}
+    - {any: [alarm, fault, jam, mode, occupied, occupancy, emergency, purge, standby], part: controller}
+  sub_equipment: {}
+  anchors:
+    flow:               {part: cone}
+    flow_sp:            {part: cone}
+    command:            {part: actuator}
+    position:           {part: actuator}
+    alarm:              {part: controller}
+    mode:               {part: controller}
+
+fume_hood:
+  parts: [hood, sash, monitor, presence_sensor, exhaust_duct, exhaust_duct.valve]
+  pin_rules:
+    - {any: [sash], part: sash}
+    - {any: [face, velocity, alarm, mute, emergency, purge], part: monitor}
+    - {any: [occupancy, presence, occupied, zps], part: presence_sensor}
+    - {any: [valve, damper, command], part: exhaust_duct.valve}
+    - {any: [flow, cfm, exhaust], part: exhaust_duct, at: 0.55}
+  sub_equipment: {}
+  anchors:
+    exhaust_flow:       {part: exhaust_duct.valve}
+    exhaust_flow_sp:    {part: exhaust_duct.valve}
+    sash_position:      {part: sash}
+    exhaust_valve:      {part: exhaust_duct.valve}
+    alarm:              {part: monitor}
+    occupancy:          {part: presence_sensor}
+
+vfd:
+  parts: [enclosure, keypad, terminals, disconnect, line_conduit, motor_conduit, motor]
+  pin_rules:
+    - {any: [hand, auto, hoa, local, remote, bypass], part: keypad}
+    - {any: [frequency, hz, speed, rpm, power, kw, current, amps, energy, kwh, voltage, torque], part: keypad}
+    - {any: [fault, alarm, trip, ready, status], part: keypad}
+    - {any: [command, cmd, start, stop, enable, reference], part: terminals}
+    - {any: [disconnect], part: disconnect}
+    - {any: [motor, overload, temperature], part: motor}
+  sub_equipment: {}
+  anchors:
+    speed_cmd:          {part: terminals}
+    run_cmd:            {part: terminals}
+    status:             {part: keypad}
+    frequency:          {part: keypad}
+    speed:              {part: keypad}
+    power:              {part: keypad}
+    current:            {part: keypad}
+    energy:             {part: keypad}
+    fault:              {part: keypad}
+    hand_auto:          {part: keypad}
+
+hydronic_specialty:
+  parts: [vessel, air_vent, inlet_pipe, outlet_pipe, blowdown, bladder, charge_valve]
+  pin_rules:
+    - {any: [pressure, psi], part: inlet_pipe, at: 0.6}
+    - {any: [vent, air], part: air_vent}
+    - {any: [blowdown, drain, dirt], part: blowdown}
+    - {any: [alarm, leak], part: vessel}
+  sub_equipment: {}
+  anchors:
+    pressure:           {part: inlet_pipe, at: 0.6}
+    alarm:              {part: vessel}
+
+water_treatment:
+  parts: [tank, feed_pump, pressure_switch, level_switch, controller, feed_pipe, suction_pipe, fill_cap]
+  pin_rules:
+    - {any: [level, low, tank], part: level_switch}
+    - {any: [pressure, psi], part: pressure_switch}
+    - {any: [pump, run, status, command, start], part: feed_pump}
+    - {any: [alarm, fault], part: controller}
+  sub_equipment: {}
+  anchors:
+    low_level:          {part: level_switch}
+    level:              {part: level_switch}
+    pump_cmd:           {part: feed_pump}
+    pump_status:        {part: feed_pump}
+    pressure:           {part: pressure_switch}
+    alarm:              {part: controller}

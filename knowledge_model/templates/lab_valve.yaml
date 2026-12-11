@@ -1,0 +1,14 @@
+id: lab_valve
+brick_class: Venturi_Air_Valve
+mapper: false  # drawn for the equipment library; the mapper never types a unit with it (a project unit gets it from its class)
+description: Venturi lab air valve (supply, general exhaust or hood exhaust). A cone on a spring-loaded shaft in a round venturi body holds the flow; an actuator positions the cone and the valve's controller reports the flow from its position (no flow sensor in the duct).
+name_patterns: []
+point_count: [1, 12]
+points:
+  - {role: flow, classes: [Air_Flow_Sensor, Supply_Air_Flow_Sensor, Exhaust_Air_Flow_Sensor, Discharge_Air_Flow_Sensor, Fume_Hood_Air_Flow_Sensor], required: true}
+  - {role: flow_sp, classes: [Air_Flow_Setpoint, Exhaust_Air_Flow_Setpoint, Discharge_Air_Flow_Setpoint], required: false}
+  - {role: command, classes: [Damper_Position_Command, Damper_Command], required: false}
+  - {role: position, classes: [Damper_Position_Sensor], required: false}
+  - {role: alarm, classes: [Alarm, Fault_Status], required: false}
+  - {role: mode, classes: [Mode_Command, Mode_Status, Occupancy_Command], required: false}
+relations: []

@@ -253,7 +253,8 @@ const viewer = await Core.createViewer(document.getElementById("view"), document
 const BUILD = { ahu: AHU.build, vav: VAV.build, rvav: VAV.build, fcu: FCU.build, chiller: Chiller.build, boiler: Boiler.build,
                 pump: Pump.build, rtu: RTU.build, exhaust_fan: ExhaustFan.build, unit_heater: UnitHeater.build,
                 split_system: Split.build, cooling_tower: CoolingTower.build, heat_exchanger: HeatExchanger.build,
-                meter: Meter.build };
+                meter: Meter.build, coil: Coil.build, lab_valve: LabValve.build, fume_hood: FumeHood.build, humidifier: Humidifier.build, vfd: VFD.build,
+                hydronic_specialty: HydronicSpecialty.build, water_treatment: WaterTreatment.build };
 const model = BUILD[eq.template](DATA, viewer);
 // X-ray keeps the parts that carry points solid
 model.pointParts = new Set(Object.values(DATA.points).flatMap(p => p.part ? [p.part, p.part.split(".")[0]] : []));

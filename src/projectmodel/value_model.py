@@ -138,6 +138,58 @@ TEMPLATE_ROLES: dict[tuple[str, str], dict] = {
     ("meter", "flow"): _spec("analog", GPM, 40, (0, 300), "generic"),
 }
 
+# The equipment library's families (11 Dec 2026). Library entries have no live unit behind them, so most follow a slow
+# walk round a typical value (the range is the walk's span); the air side follows the site's simulated air handler.
+RH, HZ, AMP = "%RH", "Hz", "A"
+TEMPLATE_ROLES.update({
+    ("coil", "valve"): _spec("command", PCT, 35, (15, 55), "generic"),
+    ("coil", "valve_feedback"): _spec("analog", PCT, 35, (15, 55), "generic"),
+    ("coil", "entering_air_temp"): _spec("analog", TEMP, 55, (45, 65), "supply_temp"),  # the air handler's supply air
+    ("coil", "leaving_air_temp"): _spec("analog", TEMP, 85, (78, 92), "generic"),
+    ("coil", "leaving_air_sp"): _spec("setpoint", TEMP, 85, (55, 105), "constant"),
+    ("coil", "entering_water_temp"): _spec("analog", TEMP, 160, (120, 180), "hw_supply"),
+    ("coil", "leaving_water_temp"): _spec("analog", TEMP, 140, (100, 170), "hw_return"),
+    ("coil", "freeze_stat"): _binary(ALARM, "alarm"),
+    ("humidifier", "demand"): _spec("command", PCT, 35, (15, 55), "generic"),
+    ("humidifier", "enable"): _binary(ON, "unit_run"),
+    ("humidifier", "status"): _binary(RUN, "unit_run"),
+    ("humidifier", "fault"): _binary(ALARM, "alarm"),
+    ("humidifier", "duct_humidity"): _spec("analog", RH, 52, (45, 60), "generic"),
+    ("humidifier", "duct_humidity_sp"): _spec("setpoint", RH, 55, (40, 65), "constant"),
+    ("humidifier", "high_limit"): _spec("analog", RH, 58, (50, 66), "generic"),
+    ("humidifier", "space_humidity"): _spec("analog", RH, 40, (20, 60), "humidity"),
+    ("lab_valve", "flow"): _spec("analog", CFM, 700, (560, 840), "generic"),
+    ("lab_valve", "flow_sp"): _spec("setpoint", CFM, 700, (35, 3000), "constant"),
+    ("lab_valve", "command"): _spec("command", PCT, 45, (30, 60), "generic"),
+    ("lab_valve", "position"): _spec("analog", PCT, 45, (30, 60), "generic"),
+    ("lab_valve", "alarm"): _binary(ALARM, "alarm"),
+    ("lab_valve", "mode"): _binary(OCC, "occupancy"),
+    ("fume_hood", "exhaust_flow"): _spec("analog", CFM, 900, (720, 1080), "generic"),
+    ("fume_hood", "exhaust_flow_sp"): _spec("setpoint", CFM, 900, (100, 1800), "constant"),
+    ("fume_hood", "sash_position"): _spec("analog", PCT, 40, (20, 60), "generic"),
+    ("fume_hood", "exhaust_valve"): _spec("command", PCT, 55, (40, 70), "generic"),
+    ("fume_hood", "alarm"): _binary(ALARM, "alarm"),
+    ("fume_hood", "occupancy"): _binary(OCC, "occupancy"),
+    ("vfd", "speed_cmd"): _spec("command", PCT, 70, (0, 100), "fan_speed", fan="supply"),
+    ("vfd", "run_cmd"): _binary(ON, "fan_run", fan="supply"),
+    ("vfd", "status"): _binary(RUN, "fan_run", fan="supply"),
+    ("vfd", "frequency"): _spec("analog", HZ, 42, (0, 60), "fan_freq", fan="supply"),
+    ("vfd", "speed"): _spec("analog", "rpm", 1240, (1000, 1480), "generic"),
+    ("vfd", "power"): _spec("analog", "kW", 8, (0, 20), "fan_power", fan="supply"),
+    ("vfd", "current"): _spec("analog", AMP, 14, (10, 18), "generic"),
+    ("vfd", "energy"): _spec("analog", "kWh", 48210, (0, 1e9), "constant"),
+    ("vfd", "fault"): _binary(ALARM, "alarm"),
+    ("vfd", "hand_auto"): {**_binary(["HAND", "AUTO"], "constant")},
+    ("hydronic_specialty", "pressure"): _spec("analog", PSI, 18, (16, 20), "generic"),
+    ("hydronic_specialty", "alarm"): _binary(ALARM, "alarm"),
+    ("water_treatment", "low_level"): _binary(["NORMAL", "LOW"], "alarm"),
+    ("water_treatment", "level"): _spec("analog", PCT, 65, (55, 75), "generic"),
+    ("water_treatment", "pump_cmd"): {**_binary(ON, "constant"), "base": 0},  # the make-up pump runs only on a pressure drop
+    ("water_treatment", "pump_status"): {**_binary(RUN, "constant"), "base": 0},
+    ("water_treatment", "pressure"): _spec("analog", PSI, 15, (13, 17), "generic"),
+    ("water_treatment", "alarm"): _binary(ALARM, "alarm"),
+})
+
 # A chiller's refrigerant cycle, by the words of the point's name (first match wins): (words, spec).
 DTEMP = "Δ°F"
 REFRIGERANT = [

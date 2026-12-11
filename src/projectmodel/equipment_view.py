@@ -32,7 +32,7 @@ IMPORTMAP = ('<script type="importmap">\n{ "imports": {\n'
              f'  "three/addons/": "{CDN}/examples/jsm/"\n'
              '} }\n</script>')
 MODULES = ("core.js", "commands.js", "shell.js", "parts.js", "sim.js", "ahu.js", "vav.js", "plant.js", "fcu.js", "chiller.js", "boiler.js", "pump.js",
-           "fans.js", "rtu.js", "terminal.js", "waterside.js",
+           "fans.js", "rtu.js", "terminal.js", "waterside.js", "libparts.js", "coil.js", "lab.js", "humidifier.js", "drive.js", "specialties.js",
            "labels.js", "panels.js")  # inlined in this order into equipment3d.html
 
 
@@ -223,6 +223,38 @@ def variant(template: Template, slots: dict[str, list[str]], name: str, sub_part
     if template.id == "pump":  # the class says the water when it can (Troop D's "CWP" is a chilled water pump)
         by_class = next((m for c, m in PUMP_CLASSES.items() if cls and cls in km.classes and km.is_a(cls, c)), None)
         return {"vfd": has("speed"), "medium": by_class or medium(name, parent_label, km=km) or "water"}
+    return library_variant(template.id, name, words, has, attrs)
+
+
+def library_variant(tid: str, name: str, words: set[str], has, attrs: dict) -> dict:
+    """The equipment library families' drawn options, from the model code, the name's words and the schedule tags the
+    unit is seen under (`attrs["units"]`, a library entry's seen_in): a project unit's own name is its tag."""
+    text = " ".join((name, *(attrs.get("units") or [])))
+    tags = {m.upper() for m in re.findall(r"\b([A-Za-z]{2,3})[-_ ]?\d", text)}
+    if tid == "coil":  # Daikin 5B: a booster coil (small duct reheat); a cooling coil only when its name says so
+        cool = bool(words & {"cooling", "chilled", "cold"})
+        return {"medium": "chilled_water" if cool else "hot_water", "booster": bool(re.search(r"\b5B", name, re.I)),
+                "freeze_stat": has("freeze_stat")}
+    if tid == "lab_valve":  # Phoenix BSVA<n><dd>: n valve bodies (1 single, 2 dual) of dd inches; SAV supplies air
+        m = re.search(r"\b[A-Z]{3,4}([12])(\d{2})", name.upper())
+        service = "supply" if tags & {"SAV", "SV", "MAV"} or "supply" in words else \
+            "exhaust" if tags & {"GEV", "SEV", "HEV", "EXV", "EV"} or "exhaust" in words else None
+        return {"dual": bool(m and m.group(1) == "2"), "size": f"{int(m.group(2))} in" if m else "10 in",
+                "service": service}
+    if tid == "fume_hood":  # ITD's schedules: CH canopy hoods, SN snorkels (exhaust arms); else a bench fume hood
+        kind = "snorkel" if tags & {"SN"} or words & {"snorkel", "arm"} or re.search(r"\bWXS", name, re.I) else \
+            "canopy" if tags & {"CH"} or "canopy" in words else "bench"
+        return {"kind": kind}
+    if tid == "humidifier":  # Carel UG: gaSteam, gas-fired; else an electric (electrode or resistive) steam humidifier
+        gas = bool(re.search(r"\bUG\d", name, re.I)) or "gas" in words
+        return {"gas": gas, "electric": not gas}
+    if tid == "hydronic_specialty":  # tanks: Taco CA, B&G D-nnV; air-and-dirt: Taco 49xxAD; else a tangential separator
+        up = name.upper()
+        if re.search(r"\bCA\d|\bD-?\d+V\b|TANK|EXPANSION", up):
+            return {"kind": "expansion_tank"}
+        return {"kind": "air_dirt_separator" if re.search(r"\b49\d\dAD|\bDIRT\b", up) else "air_separator"}
+    if tid == "water_treatment":
+        return {"kind": "shot_feeder" if re.search(r"\bSHOT|\bPOT\b", name.upper()) else "glycol_feed"}
     return {}
 
 

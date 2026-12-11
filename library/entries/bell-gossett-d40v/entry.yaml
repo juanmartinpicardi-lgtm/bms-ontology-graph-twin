@@ -4,7 +4,7 @@ manufacturer: Bell & Gossett
 family: hydronic_specialty
 model_family: Bell & Gossett D40V
 brick_class: Equipment
-template: null
+template: hydronic_specialty
 model_codes:
 - D40V
 capacity: {}

@@ -4,7 +4,7 @@ manufacturer: Daikin Applied
 family: coil
 model_family: Daikin Applied 5WH1202B
 brick_class: HVAC_Equipment
-template: null
+template: coil
 model_codes:
 - 5WH1202B
 capacity: {}

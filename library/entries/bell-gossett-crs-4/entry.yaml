@@ -4,7 +4,7 @@ manufacturer: Bell & Gossett
 family: hydronic_specialty
 model_family: Bell & Gossett CRS-4
 brick_class: Equipment
-template: null
+template: hydronic_specialty
 model_codes:
 - CRS-4
 capacity: {}

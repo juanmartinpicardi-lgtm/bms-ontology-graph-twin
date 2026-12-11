@@ -4,7 +4,7 @@ manufacturer: ''
 family: water_treatment
 model_family: Representative water treatment
 brick_class: Equipment
-template: null
+template: water_treatment
 model_codes: []
 capacity: {}
 protocols: []
@@ -15,7 +15,7 @@ proposed_by:
   method: template
   by: seed
   date: '2026-11-30'
-  template: null
+  template: water_treatment
 seen_in: []
-notes: Stands in for a unit with no make or model in its documents. This family has no template yet, so no points; a person
-  approves it.
+notes: Stands in for a unit with no make or model in its documents. Good for controls diagrams and estimates; not for field
+  wiring. Built by rule from the knowledge model's template; a person approves it.

@@ -69,6 +69,15 @@ Rules come before models. People decide what a model only proposes.
     the unit's 3D drawing from its own point list, its points, and its documents in the same slots for every item.
     The 3D viewer opens one part at a time from a strip along the bottom (viewer commands `points`, `values`,
     `focus` with `pad`), in the library and on a project's Equipment page. 80 manufacturer links were filed by search, link only (`scripts/library_links.py`);
+  - 11 Dec 2026: every Equipment library entry has a 3D drawing. Seven families that had none got a
+    knowledge-model template (`mapper: false`: the mapper never uses them, Alpha maps the same), anchors and a
+    builder in the existing style (parts strip, explode, X-ray, pins on parts, simulated values marked):
+    duct water coil (`coil.js`, a booster coil drawn small), venturi air valve and fume hood (`lab.js`: single or
+    dual valve from the Phoenix model code; bench hood, canopy hood or snorkel arm from the schedule tag),
+    steam humidifier (`humidifier.js`, gas-fired or electric), VFD (`drive.js`), hydronic specialty and water
+    treatment (`specialties.js`: tangential air separator, air-and-dirt separator, bladder expansion tank; glycol
+    make-up package or pot feeder). The options come from `equipment_view.library_variant`. `render_check.py`
+    draws these families from their library entry (`--only <entry id>` for one entry);
   - 3 Dec 2026: a new mark (the letter G as a path ending on a node) with a wide wordmark; the
     welcome page as a two-act story the person drives (`overview/pitch.py`); a project's header on one row with the
     scores in one chip, and the twin's filters floating on the 3D view. Prototypes of the logo and the welcome page
@@ -225,8 +234,14 @@ The items are in rough order of value. None is started.
    each turn, every control reachable by voice (`voice-and-actions.md`, coverage table). The browser token is settled
    as an engineering fix: a Vertex-only `projectmodel-live` account mints it (`infra/setup_gcp.sh`, `_LIVE_SA`).
    Left: run that IAM step once in the project, with approval; until then the app's own token, cut to the session.
-4. **Equipment library, next steps.** Built on 3 Dec: the workspace, the document slots and the part-by-part 3D.
+4. **Equipment library, next steps.** Built on 3 Dec: the workspace, the document slots and the part-by-part 3D;
+   on 11 Dec a 3D drawing for every family (no entry says "no drawing").
    Left:
+   - the seven new families' Brick classes in `library/families.yaml` are still generic (a lab valve is a
+     `Terminal_Unit`); `ba:Venturi_Air_Valve`, `Fume_Hood`, `ba:Hydronic_Specialty` and
+     `ba:Water_Treatment_Equipment` now exist to move them to;
+   - American Wheatley's "model to confirm" entry is drawn as a typical tangential air separator until its model
+     is known;
    - let the reader (`library_seek`) fetch and read the linked manuals, so they open inside the app at the cited
      page and feed the next two tabs (a download: needs a yes);
    - a **Logic** tab: the typical control logic of the unit as a wiresheet;

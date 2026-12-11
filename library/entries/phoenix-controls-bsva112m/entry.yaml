@@ -4,7 +4,7 @@ manufacturer: Phoenix Controls
 family: lab_valve
 model_family: Phoenix Controls BSVA112M
 brick_class: Terminal_Unit
-template: null
+template: lab_valve
 model_codes:
 - BSVA112M
 capacity: {}

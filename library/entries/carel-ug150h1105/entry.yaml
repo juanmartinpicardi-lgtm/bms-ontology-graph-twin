@@ -4,7 +4,7 @@ manufacturer: Carel
 family: humidifier
 model_family: Carel Ug150H1105
 brick_class: Humidifier
-template: null
+template: humidifier
 model_codes:
 - Ug150H1105
 capacity: {}

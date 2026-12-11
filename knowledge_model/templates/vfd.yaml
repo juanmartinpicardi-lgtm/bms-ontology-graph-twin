@@ -1,0 +1,18 @@
+id: vfd
+brick_class: Variable_Frequency_Drive
+mapper: false  # drawn for the equipment library; the mapper never types a unit with it (a project unit gets it from its class)
+description: Variable frequency drive for a fan or pump motor. A wall-mounted enclosure with its keypad, an input disconnect, the line conduit in and the motor leads out to the motor it drives.
+name_patterns: []
+point_count: [1, 15]
+points:
+  - {role: speed_cmd, classes: [Speed_Command, Fan_Speed_Command], required: true}
+  - {role: run_cmd, classes: [Start_Stop_Command, Run_Enable_Command, Enable_Command, Fan_Command, Pump_Command], required: false}
+  - {role: status, classes: [Run_Status, On_Off_Status, Fan_Status], required: false}
+  - {role: frequency, classes: [Frequency_Sensor], required: false}
+  - {role: speed, classes: [Speed_Sensor], required: false}
+  - {role: power, classes: [Power_Sensor], required: false}
+  - {role: current, classes: [Current_Sensor], required: false}
+  - {role: energy, classes: [Energy_Sensor], required: false}
+  - {role: fault, classes: [Fault_Status, Alarm], required: false}
+  - {role: hand_auto, classes: [Mode_Status, Mode_Command], required: false}
+relations: []

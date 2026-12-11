@@ -173,11 +173,11 @@ def test_library_entry_is_drawn_from_its_template_and_point_list(client):
     assert page.status_code == 200 and "Rebel Packaged Rooftop" in page.text and '"value_source":"simulated"' in page.text
     # an air-cooled chiller is drawn air-cooled (its variant.yaml), though it has condenser points
     assert "air_cooled" in client.get("/api/library/entries/daikin-agz-f").json()["graphic"]["options"]
-    # a family with no template has nothing to draw, and says why
+    # every family has a template and a 3D builder now: no entry says "no drawing" (tests/test_library_3d.py checks
+    # that one without a template says why)
     rows = client.get("/api/library").json()["entries"]
-    plain = next(r["id"] for r in rows if not r["graphic"])
-    assert client.get(f"/api/library/entries/{plain}").json()["graphic"]["why"]
-    assert client.get(f"/api/library/entries/{plain}/view").status_code == 404
+    assert all(r["graphic"] for r in rows), [r["id"] for r in rows if not r["graphic"]]
+    assert client.get("/api/library/entries/car-mon-wxs-100/view").status_code == 200
 
 
 def test_a_person_attaches_a_document_link(client, env):

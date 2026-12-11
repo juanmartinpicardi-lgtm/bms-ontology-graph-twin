@@ -1,0 +1,16 @@
+id: coil
+brick_class: Coil
+mapper: false  # drawn for the equipment library; the mapper never types a unit with it (a project unit gets it from its class)
+description: Duct-mounted water coil (a booster or reheat coil, or a heating or cooling coil in its own duct section) with its control valve.
+name_patterns: []
+point_count: [1, 10]
+points:
+  - {role: valve, classes: [Valve_Command, Valve_Position_Command], required: true}
+  - {role: valve_feedback, classes: [Valve_Position_Sensor], required: false}
+  - {role: leaving_air_temp, classes: [Discharge_Air_Temperature_Sensor, Supply_Air_Temperature_Sensor, Air_Temperature_Sensor], required: false}
+  - {role: leaving_air_sp, classes: [Discharge_Air_Temperature_Setpoint, Supply_Air_Temperature_Setpoint, Air_Temperature_Setpoint], required: false}
+  - {role: entering_air_temp, classes: [Mixed_Air_Temperature_Sensor, Air_Temperature_Sensor], required: false, words: [entering, mixed]}
+  - {role: entering_water_temp, classes: [Entering_Hot_Water_Temperature_Sensor, Entering_Chilled_Water_Temperature_Sensor], required: false}
+  - {role: leaving_water_temp, classes: [Leaving_Hot_Water_Temperature_Sensor, Leaving_Chilled_Water_Temperature_Sensor], required: false}
+  - {role: freeze_stat, classes: [Freeze_Status], required: false}
+relations: []
