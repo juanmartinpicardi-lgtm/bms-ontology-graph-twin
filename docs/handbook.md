@@ -172,6 +172,23 @@ Rules come before models. People decide what a model only proposes.
     example documents were cut from: MSU, ITD and three Missouri sets): recall 100%, precision 85%, and 100% for the
     pages not marked Check.
   - the Documentation area in the left rail (`/docs/<section>`, text in `web/src/docs/*.md`, commands listed live); the API reference moved to `/api/docs`.
+  - the Equipment library's **Logic** tab (11 Dec 2026, `equipment_library/logic.py`, `web/src/library/LogicTab.tsx`,
+    `GET /api/library/entries/{id}/logic`): every entry whose family has a template shows the typical control logic
+    of its family as a wiresheet, bound to the entry's own point list. Inputs on the left are its sensors (or
+    "from the system": the schedule, the plant, the boxes an air handler serves), blocks in the middle (PID loops,
+    resets, trim and respond, enables, interlocks, staging, alarms, the unit's own control) with their typical values
+    inside, outputs on the right are its commands. Each block cites its source and method: Guideline 36-2021 by
+    section where G36 has the sequence (§5.6 VAV, §5.16 multiple-zone AHU, §5.18 single-zone rooftop, §5.20 chiller and
+    tower, §5.21 boiler and pumps), else our typical sequence (pumps' speed loop, fans, fan coils, unit heaters, split
+    systems, heat exchangers); `rule` from the sequence file, `llm` when a model read the entry's own manual (document
+    and page, in `library/entries/<id>/logic.yaml`), `human` when a person changed it (who and when). Options (reheat,
+    economizer, a VFD…) are on when the point list has them, off when it has a list without them (a VAV without reheat
+    is G36 §5.5, cooling only), and drawn dashed "if fitted" when there is no point list yet; an entry's
+    `variant.yaml` wins (the air-cooled Daikin AGZ-F has no condenser water). A point the logic needs that the list
+    lacks is "missing", never invented; values are typical (adj), nothing is simulated. The sequences are data, one
+    reviewed and cited file per family (`knowledge_model/sequences/`, 12 files), checked on load. Families with no
+    template (humidifier, coil, lab valve, fume hood, VFD, hydronic specialties, water treatment) say there is no
+    known sequence.
   - the agent reads the building on screen, and takes files (6 Dec 2026):
     - **Scope follows the screen.** Inside a building's guided setup the agent reads that setup (`agent/setup_tools.py`: `setup_overview`, `setup_find`, `setup_item`, `setup_questions` over the intake's facts), not a project. The setup page publishes `building` (the slug), the selected fact and its document (`SetupBuilding.tsx`); `api/agent.py` `Turn` builds the context by rules: the building, its steps, what was found, the selected item and the items the question names by tag (`ef6` = `EF-6` = `EF 6`), each with file, sheet, page and status. The agent says what is only proposed and which step would add what is not known yet. The conversation is filed as `setup:<slug>`, its model calls as `intake:<slug>`. An opened project behaves as before.
     - **Attachments** (`agent/attachments.py`, `POST /api/agent/files`): a paperclip in the dock, drop and paste. PDFs and images go to the model as they are (document and image blocks), tables as their first 200 rows a sheet with the rest by the `read_attachment` tool, text as text. 20 MB a file, 8 files a message, 40 PDF pages sent as drawn. Files are kept under `data/agent_files/<chat>/` (the bucket when set), cited as `[[file:id#p3]]`, sent again on every follow-up turn, deleted with the conversation, and never added to a project.
@@ -229,7 +246,9 @@ The items are in rough order of value. None is started.
    Left:
    - let the reader (`library_seek`) fetch and read the linked manuals, so they open inside the app at the cited
      page and feed the next two tabs (a download: needs a yes);
-   - a **Logic** tab: the typical control logic of the unit as a wiresheet;
+   - a **Logic** tab: built 11 Dec (§2). Left: a reader job that reads the entry's own controls manual into
+     `logic.yaml` blocks (`llm`, page cited) once the manuals can be fetched, and editing on the page (a person's
+     change saved as `human`; today `logic.yaml` is written by hand); sequences for the families with no template;
    - a **Fixes** tab: alarms and fault finding, read from the service and troubleshooting documents;
    - documents for the 16 models with none (five have no model named yet; for the rest the manufacturer's site
      had nothing for that model), and wiring diagrams, which almost no entry has.
@@ -363,7 +382,7 @@ These are mistakes we made once and shouldn't repeat.
 | Database and files | Cloud SQL `projectmodel-db`; bucket `juan-martin-468414-projectmodel-files` (`intake/`, `outputs/`) |
 | Raw document sets not in git | `data/raw/{msu_mbb,itd_d1_lab,troop_d,liberty_boe}` on the laptop, backed up to `gs://juan-martin-468414-projectmodel-files/backups/data-raw/` (checksums verified 1 Dec 2026). Restore with `gcloud storage rsync --recursive gs://…/backups/data-raw/<set> data/raw/<set>` |
 | Build and deploy | `infra/cloudbuild.yaml`; trigger `projectmodel-main`; GitHub connection `graph-builder-github` |
-| Knowledge model | `knowledge_model/` (classes, templates, name rules, shapes, units, I/O plan) |
+| Knowledge model | `knowledge_model/` (classes, templates, name rules, shapes, units, I/O plan, typical sequences) |
 | Memory and skills | `knowledge/memory/`, `knowledge/skills/` |
 | Slash commands | `knowledge/commands/` (defaults); approved edits in the database (`command_versions`); `docs/slash-commands.md` |
 | Contractor conventions | `conventions/` |

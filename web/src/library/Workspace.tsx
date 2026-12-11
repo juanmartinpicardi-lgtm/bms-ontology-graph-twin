@@ -11,6 +11,7 @@ import { Empty, ErrorNote, Spinner } from "../ui";
 import { Table } from "../pages/shared/Table";
 import { EQUIPMENT_VIEWS, Viewer3D, partLabel } from "../viewer3d/Viewer3D";
 import { activeViewer, onActiveViewer, type PickedPoint, type ViewerHandle } from "../viewer3d/channel";
+import { LogicTab } from "./LogicTab";
 import { PROTOCOLS, STATUS, type ControllerDetail, type Doc, type DocType, type EntryDetail, type Row, type Slot } from "./types";
 
 type Tab = [key: string, label: string, n?: number];
@@ -45,7 +46,7 @@ export function EntryWorkspace({ row, tab, onTab, docTypes, lead }: {
   row: Row; tab: string | null; onTab: (t: string) => void; docTypes: DocType[]; lead: ReactNode;
 }) {
   const { data, error, isLoading } = useQuery({ queryKey: ["library-entry", row.id], queryFn: () => get<EntryDetail>(`/api/library/entries/${encodeURIComponent(row.id)}`) });
-  const tabs: Tab[] = [["graphic", "Graphic"], ["points", "Points", row.points], ["documents", "Documents", row.documents], ["details", "Details"]];
+  const tabs: Tab[] = [["graphic", "Graphic"], ["points", "Points", row.points], ["logic", "Logic"], ["documents", "Documents", row.documents], ["details", "Details"]];
   const cur = tabs.some((t) => t[0] === tab) ? tab! : row.graphic ? "graphic" : "documents";
   const [want, setWant] = useState<string | null>(null); // a point to show on the model once the drawing is open
   useEffect(() => setWant(null), [row.id]);
@@ -53,8 +54,9 @@ export function EntryWorkspace({ row, tab, onTab, docTypes, lead }: {
     <>
       <Head row={row} lead={lead} tabs={tabs} tab={cur} onTab={onTab} />
       {error ? <ErrorNote error={error} /> : isLoading || !data ? <div className="card pad"><Spinner /></div> : (
-        <div className={`lib-body${cur === "graphic" ? " view" : ""}`}>
+        <div className={`lib-body${cur === "graphic" || cur === "logic" ? " view" : ""}`}>
           {cur === "graphic" && <GraphicTab id={row.id} d={data} want={want} onShown={() => setWant(null)} />}
+          {cur === "logic" && <LogicTab id={row.id} onPoints={() => onTab("points")} />}
           {cur === "points" && <PointsTab d={data} onShow={(id) => { setWant(id); onTab("graphic"); }} />}
           {cur === "documents" && (
             <DocumentSlots slots={data.slots} docTypes={docTypes} name={`${row.manufacturer} ${row.model_family}`.trim()} standIn={row.kind === "representative"}

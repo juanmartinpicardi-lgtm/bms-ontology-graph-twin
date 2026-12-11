@@ -1,0 +1,48 @@
+id: split_system
+templates: [split_system]
+title: Split system or VRF indoor unit
+about: >
+  The unit's own controller runs the compressor, the fan and the refrigerant side. The BMS gives it what a
+  thermostat would: on or off by the schedule, the setpoint and the mode. It reads back the space temperature, the
+  status and the faults.
+basis: library
+sources:
+  library: {ref: library, title: Our typical split system sequence (the BMS as the thermostat)}
+  template: {ref: template, title: "The split_system template's slots"}
+options:
+  fan_speed: {label: Fan speed from the BMS, roles: [fan_speed], source: template,
+              without: "The unit picks its own fan speed"}
+
+inputs:
+  - {id: mode_sched, label: Occupancy schedule, from: system, what: "Occupied or unoccupied, from the building's schedule"}
+  - {id: zone_t, label: Space temperature, roles: [zone_temp]}
+  - {id: status, label: Unit status, roles: [status]}
+  - {id: fault, label: Unit fault, roles: [fault], optional: true,
+     what: "Without it the BMS sees only whether the unit runs"}
+
+params:
+  - {id: occ_sp, label: Occupied setpoint, value: 72, unit: °F, source: library}
+  - {id: unocc_sps, label: Unoccupied setback (cooling / heating), value: "85 / 60", unit: °F, source: library}
+  - {id: proof_delay, label: Run proof delay, value: 120, unit: s, source: library}
+  - {id: mode_p, label: Mode, value: auto, source: library, note: "Auto changeover; cool or heat only where the owner asks"}
+  - {id: fan_p, label: Fan speed, value: auto, option: fan_speed, source: library}
+
+blocks:
+  - {id: enable, type: enable, label: Enable, in: [mode_sched, zone_t, unocc_sps], source: library,
+     does: "On while occupied; unoccupied, only when the space drifts past the setback setpoints."}
+  - {id: sp_sel, type: select, label: Setpoint, in: [mode_sched, occ_sp, unocc_sps], source: library,
+     does: "Writes the occupied setpoint, or the setback one when it runs unoccupied."}
+  - {id: own, type: built_in, label: Unit's own control, in: [enable, sp_sel], source: template,
+     does: "The unit's controller runs the compressor, the fan and the reversing valve to hold its setpoint."}
+  - {id: run_alarm, type: alarm, label: Failed to run, in: [enable, status, proof_delay], source: library,
+     does: "Enabled but its status does not show it running."}
+  - {id: fault_alarm, type: alarm, label: Unit fault, in: [fault], source: library,
+     does: "Passes the unit's own fault code to the operator."}
+
+outputs:
+  - {id: enable_out, label: On/off, roles: [enable], in: [enable]}
+  - {id: sp_out, label: Setpoint, roles: [zone_sp], in: [sp_sel], optional: true,
+     what: "Without a writable setpoint the unit's own remote sets it"}
+  - {id: mode_out, label: Mode (auto, cool, heat, fan), roles: [mode], in: [mode_p], optional: true,
+     what: "Without it the unit stays in the mode set at its remote"}
+  - {id: fan_out, label: Fan speed, roles: [fan_speed], in: [fan_p], option: fan_speed}

@@ -6,6 +6,8 @@ and the controller profiles (equipment_library/api.py does the work; this only c
     GET  /api/library/entries/{id}             one entry: its head, documents (with pages, and sorted into the
                                                slots every item has), protocols, point list, and whether it is drawn
     GET  /api/library/entries/{id}/view        the entry's 3D drawing (the equipment viewer page, data inlined)
+    GET  /api/library/entries/{id}/logic       the entry's typical control logic as a wiresheet bound to its own
+                                               point list (equipment_library/logic.py), or why there is none
     POST /api/library/entries/{id}/documents   {type, title, url, note?}: a person attaches a document link
     GET  /api/library/controllers/{id}         one controller: inputs and outputs with their pages, its documents
     POST /api/library/controllers/{id}/documents   the same, for a controller
@@ -106,6 +108,17 @@ def view(entry_id: str, theme: str = "dark") -> HTMLResponse:
     payload["sim"] = {"scenario": "normal", "started": time.time()}
     return HTMLResponse(render_html(payload, theme if theme in ("light", "dark") else None),
                         headers={"Cache-Control": "no-store"})
+
+
+@router.get("/entries/{entry_id}/logic")
+def logic(entry_id: str) -> dict:
+    """The Logic tab: inputs, blocks and outputs, each bound to the entry's points or marked missing, each cited."""
+    from ..equipment_library import logic as wiresheet
+    e = load_entry(LIBRARY / "entries" / _known(entry_id))
+    try:
+        return wiresheet.logic_payload(e, knowledge_model(), LIBRARY)
+    except wiresheet.LogicError as err:
+        raise HTTPException(422, str(err)) from err
 
 
 def _attached(s: Store, user: User, what: str, target: str, d: dict, file: str) -> dict:

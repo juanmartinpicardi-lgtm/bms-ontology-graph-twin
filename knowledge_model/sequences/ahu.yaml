@@ -1,0 +1,91 @@
+id: ahu
+templates: [ahu]
+title: Multiple-zone VAV air handler
+about: >
+  The air handler runs while its zone group is occupied (or warming up or cooling down), holds duct static pressure
+  with the supply fan speed, and holds the supply air temperature by sequencing heating, the economizer and cooling.
+  Both setpoints are reset from what its VAV boxes ask for. Safeties stop the fan.
+basis: g36_516
+sources:
+  g36_516: {ref: ashrae-g36, section: "5.16", title: Multiple-zone VAV air handling units}
+  g36_51: {ref: ashrae-g36, section: "5.1", title: "General requirements: trim and respond, economizer high limits, alarms"}
+  lbnl: {ref: lbnl-g36-modelica, title: "Buildings.Controls.OBC.ASHRAE.G36.AHUs.MultiZone.VAV"}
+  library: {ref: library, title: Our library defaults (the same as the system test, knowledge_model/tests/ahu.yaml)}
+  template: {ref: template, title: "The ahu template's slots"}
+options:
+  economizer: {label: Air-side economizer, roles: [economizer_damper], source: g36_516}
+  heating: {label: Heating coil, roles: [heating_valve], source: g36_516}
+  cooling: {label: Chilled water cooling coil, roles: [cooling_valve], source: g36_516}
+  relief: {label: Return fan or relief damper, roles: [return_fan_cmd, return_fan_speed, relief_damper], source: g36_516}
+
+inputs:
+  - {id: mode, label: Zone group mode, from: system,
+     what: "Occupied, warm-up, cool-down, setback or unoccupied, from the building's schedule for the zones it serves"}
+  - {id: requests, label: Requests from its VAV boxes, from: system,
+     what: "Static pressure and cooling (supply air temperature) requests the boxes send"}
+  - {id: oat, label: Outside air temperature, roles: [outside_temp]}
+  - {id: sat, label: Supply air temperature, roles: [supply_temp]}
+  - {id: mat, label: Mixed air temperature, roles: [mixed_temp], option: economizer, optional: true,
+     what: "Without it the economizer is limited by the supply air temperature only"}
+  - {id: static, label: Duct static pressure, roles: [static_pressure]}
+  - {id: sf_status, label: Supply fan status, roles: [supply_fan_status], avoid: [exhaust, return, relief]}
+  - {id: freeze, label: Freeze stat, classes: [Freeze_Status], optional: true,
+     what: "Without one, a low supply or mixed air temperature trips freeze protection"}
+  - {id: smoke, label: Smoke detector, classes: [Smoke_Detection_Alarm], optional: true,
+     what: "Often wired to the fan starter by the fire alarm system, not to the controller"}
+  - {id: oa_flow, label: Outside airflow, roles: [oa_flow], option: economizer, optional: true,
+     what: "Without it the minimum outdoor air is a fixed damper position set at balancing"}
+  - {id: bldg_p, label: Building static pressure, roles: [building_pressure], option: relief}
+  - {id: filter, label: Filter pressure drop or status, roles: [filter_dp, filter_status], optional: true,
+     what: "Without it there is no dirty filter alarm"}
+
+params:
+  - {id: static_range, label: Duct static setpoint range, value: "0.15 to 1.5", unit: in. w.c.,
+     roles: [static_pressure_sp], source: library}
+  - {id: sat_range, label: Supply air temperature setpoint range, value: "55 to 65", unit: °F, roles: [supply_temp_sp],
+     source: g36_516}
+  - {id: oat_reset, label: Outside air range for the supply air reset, value: "60 to 70", unit: °F, source: g36_516}
+  - {id: econ_limit, label: Economizer high limit (fixed dry bulb), value: 65, unit: °F, option: economizer,
+     source: g36_51, note: "Set by climate zone"}
+  - {id: min_oa, label: Minimum outdoor air, value: design, unit: cfm, option: economizer, source: g36_516,
+     note: "From the ventilation calculation in the schedule or the balancing report"}
+  - {id: bldg_sp, label: Building pressure setpoint, value: 0.05, unit: in. w.c., option: relief, source: library}
+  - {id: proof_delay, label: Fan proof delay, value: 30, unit: s, source: library}
+
+blocks:
+  - {id: safeties, type: interlock, label: Safeties, in: [freeze, smoke], source: g36_516,
+     does: "A freeze stat or smoke trip stops the fans and closes the outdoor air damper; freeze protection opens the heating valve."}
+  - {id: fan_enable, type: enable, label: Supply fan enable, in: [mode, safeties], source: g36_516,
+     does: "The fan runs in occupied, warm-up, cool-down and setback modes, and stops on a safety trip."}
+  - {id: static_reset, type: trim_respond, label: Static pressure reset, in: [requests, static_range, fan_enable],
+     source: g36_51,
+     does: "Trims the duct static setpoint down a little at a time and raises it when the boxes ask for more pressure."}
+  - {id: static_loop, type: pid, label: Static pressure loop, in: [static, static_reset, fan_enable], source: g36_516,
+     does: "Changes the supply fan speed to hold duct static pressure at the reset setpoint."}
+  - {id: sat_reset, type: reset, label: Supply air temperature reset, in: [oat, requests, sat_range, oat_reset],
+     source: g36_516,
+     does: "Warm outdoors the setpoint stays at its minimum; in mild weather it rises toward the maximum the boxes allow (trim and respond on cooling requests)."}
+  - {id: sat_loop, type: pid, label: Supply air temperature loop, in: [sat, sat_reset, fan_enable], source: g36_516,
+     does: "One loop, split in sequence: heating first, then the economizer, then cooling, so they never fight."}
+  - {id: econ_enable, type: compare, label: Economizer enable, in: [oat, econ_limit, fan_enable], option: economizer,
+     source: g36_51, does: "The economizer may open past its minimum while the outside air is below the high limit."}
+  - {id: min_oa_ctl, type: limit, label: Minimum outdoor air, in: [oa_flow, min_oa, mode], option: economizer,
+     source: g36_516, does: "Keeps the outdoor air at its ventilation minimum while the zones are occupied; closed otherwise."}
+  - {id: econ_mix, type: limit, label: Damper position, in: [sat_loop, econ_enable, min_oa_ctl, mat],
+     option: economizer, source: g36_516,
+     does: "The outdoor air damper takes the larger of the minimum and the economizer's share of the loop."}
+  - {id: bldg_loop, type: pid, label: Building pressure loop, in: [bldg_p, bldg_sp, fan_enable], option: relief,
+     source: g36_516, does: "Opens the relief damper (or speeds the return fan) to hold the building's pressure."}
+  - {id: fan_alarm, type: alarm, label: Supply fan failure, in: [fan_enable, sf_status, proof_delay], source: g36_51,
+     does: "The fan was told to run but its status does not prove it within the delay."}
+  - {id: filter_alarm, type: alarm, label: Dirty filter, in: [filter], source: library,
+     does: "The filter's pressure drop (or switch) says it needs changing."}
+
+outputs:
+  - {id: sf_cmd, label: Supply fan start/stop, roles: [supply_fan_cmd], in: [fan_enable]}
+  - {id: sf_speed, label: Supply fan speed, roles: [supply_fan_speed], in: [static_loop], avoid: [exhaust, return, relief]}
+  - {id: heating_valve, label: Heating valve, roles: [heating_valve], in: [sat_loop, safeties], option: heating}
+  - {id: oa_damper, label: Outdoor air damper, roles: [economizer_damper], in: [econ_mix], option: economizer}
+  - {id: cooling_valve, label: Cooling valve, roles: [cooling_valve], in: [sat_loop], option: cooling}
+  - {id: relief, label: Relief damper or return fan, roles: [relief_damper, return_fan_speed], in: [bldg_loop],
+     option: relief}

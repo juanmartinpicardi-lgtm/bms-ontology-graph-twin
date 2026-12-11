@@ -342,7 +342,7 @@ pass again, $0.11):
 
 <!-- voice-coverage:start (scripts/voice_coverage.py writes this part) -->
 
-729 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 64, and 187 more only partly (a button only as the last step of typing a form). By voice now: 718; 9 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
+735 controls in `web/src`, read from the source. By voice before this table (Dec 2026): 64, and 187 more only partly (a button only as the last step of typing a form). By voice now: 724; 9 exceptions, each with its reason; 2 are not controls (a wrapper that only stops a click). `tests/test_voice_controls.py` fails when a new control has no name a person could say, or when this table misses one: run `uv run python scripts/voice_coverage.py`.
 
 | Page | Controls | By voice before | Partly before | Exceptions |
 |---|---:|---:|---:|---:|
@@ -365,7 +365,7 @@ pass again, $0.11):
 | Documentation (user guide) | 14 | 0 | 0 | 0 |
 | Documents | 20 | 1 | 11 | 2 |
 | Equipment | 8 | 1 | 3 | 0 |
-| Equipment library | 36 | 0 | 0 | 0 |
+| Equipment library | 42 | 0 | 0 | 0 |
 | Feedback | 11 | 0 | 0 | 0 |
 | Feedback Dock | 10 | 0 | 0 | 0 |
 | Graph3D | 1 | 1 | 0 | 0 |
@@ -722,30 +722,36 @@ pass again, $0.11):
 | Equipment | button “Next (↓ or J)” | `pages/project/Equipment.tsx:99` | no | press “Next (↓ or J)” |
 | Equipment | button “(computed label)” | `pages/project/Equipment.tsx:104` | partly: only after fill_form typed a field | press “(computed label)” |
 | Equipment | choice “Simulated values: the scenario keeps running as you move bet…” | `pages/project/Equipment.tsx:109` | no | fill_form “Simulated values: the scenario keeps running as you move bet…” (pick) |
+| Equipment library | other “(computed label)” | `library/LogicTab.tsx:106` | new | press “(computed label)” |
+| Equipment library | button “(computed label)” | `library/LogicTab.tsx:123` | new | press “(computed label)” |
+| Equipment library | link “(computed label)” | `library/LogicTab.tsx:160` | new | press “(computed label)” |
+| Equipment library | button “Close the details” | `library/LogicTab.tsx:208` | new | press “Close the details” |
+| Equipment library | button “Open the point list” | `library/LogicTab.tsx:257` | new | press “Open the point list” |
+| Equipment library | button “(computed label)” | `library/LogicTab.tsx:271` | new | press “(computed label)” |
 | Equipment library | link “(computed label)” | `library/ModelCard.tsx:46` | no | press “(computed label)” |
 | Equipment library | other “(computed label)” | `library/ModelCard.tsx:92` | no | press “(computed label)” |
-| Equipment library | tab “(computed label)” | `library/Workspace.tsx:33` | new | press “(computed label)” |
-| Equipment library | button “Close” | `library/Workspace.tsx:114` | new | press “Close” |
-| Equipment library | link “(computed label)” | `library/Workspace.tsx:129` | new | press “(computed label)” |
-| Equipment library | field “Find a point, object or class” | `library/Workspace.tsx:155` | new | fill_form “Find a point, object or class” |
-| Equipment library | button “(computed label)” | `library/Workspace.tsx:160` | new | press “(computed label)” |
-| Equipment library | link “p.” | `library/Workspace.tsx:176` | new | press “p.” |
-| Equipment library | button “(computed label)” | `library/Workspace.tsx:179` | new | press “(computed label)” |
-| Equipment library | link “p.” | `library/Workspace.tsx:226` | new | press “p.” |
-| Equipment library | field “Why (optional, kept with the decision)” | `library/Workspace.tsx:233` | new | fill_form “Why (optional, kept with the decision)” |
-| Equipment library | button “Approve” | `library/Workspace.tsx:235` | new | press “Approve” |
-| Equipment library | button “Reject” | `library/Workspace.tsx:236` | new | press “Reject” |
-| Equipment library | link “(computed label)” | `library/Workspace.tsx:302` | new | press “(computed label)” |
-| Equipment library | button “Attach a link” | `library/Workspace.tsx:354` | new | press “Attach a link” |
-| Equipment library | link “Search the web” | `library/Workspace.tsx:356` | new | press “Search the web” |
-| Equipment library | button “Attach a link” | `library/Workspace.tsx:367` | new | press “Attach a link” |
-| Equipment library | link “(computed label)” | `library/Workspace.tsx:379` | new | press “(computed label)” |
-| Equipment library | link “p.” | `library/Workspace.tsx:388` | new | press “p.” |
-| Equipment library | choice “Kind of document” | `library/Workspace.tsx:417` | new | fill_form “Kind of document” (pick) |
-| Equipment library | field “Title” | `library/Workspace.tsx:421` | new | fill_form “Title” |
-| Equipment library | field “Web address” | `library/Workspace.tsx:422` | new | fill_form “Web address” |
-| Equipment library | button “Attach” | `library/Workspace.tsx:424` | new | press “Attach” |
-| Equipment library | button “Cancel” | `library/Workspace.tsx:425` | new | press “Cancel” |
+| Equipment library | tab “(computed label)” | `library/Workspace.tsx:34` | new | press “(computed label)” |
+| Equipment library | button “Close” | `library/Workspace.tsx:116` | new | press “Close” |
+| Equipment library | link “(computed label)” | `library/Workspace.tsx:131` | new | press “(computed label)” |
+| Equipment library | field “Find a point, object or class” | `library/Workspace.tsx:157` | new | fill_form “Find a point, object or class” |
+| Equipment library | button “(computed label)” | `library/Workspace.tsx:162` | new | press “(computed label)” |
+| Equipment library | link “p.” | `library/Workspace.tsx:178` | new | press “p.” |
+| Equipment library | button “(computed label)” | `library/Workspace.tsx:181` | new | press “(computed label)” |
+| Equipment library | link “p.” | `library/Workspace.tsx:228` | new | press “p.” |
+| Equipment library | field “Why (optional, kept with the decision)” | `library/Workspace.tsx:235` | new | fill_form “Why (optional, kept with the decision)” |
+| Equipment library | button “Approve” | `library/Workspace.tsx:237` | new | press “Approve” |
+| Equipment library | button “Reject” | `library/Workspace.tsx:238` | new | press “Reject” |
+| Equipment library | link “(computed label)” | `library/Workspace.tsx:304` | new | press “(computed label)” |
+| Equipment library | button “Attach a link” | `library/Workspace.tsx:356` | new | press “Attach a link” |
+| Equipment library | link “Search the web” | `library/Workspace.tsx:358` | new | press “Search the web” |
+| Equipment library | button “Attach a link” | `library/Workspace.tsx:369` | new | press “Attach a link” |
+| Equipment library | link “(computed label)” | `library/Workspace.tsx:381` | new | press “(computed label)” |
+| Equipment library | link “p.” | `library/Workspace.tsx:390` | new | press “p.” |
+| Equipment library | choice “Kind of document” | `library/Workspace.tsx:419` | new | fill_form “Kind of document” (pick) |
+| Equipment library | field “Title” | `library/Workspace.tsx:423` | new | fill_form “Title” |
+| Equipment library | field “Web address” | `library/Workspace.tsx:424` | new | fill_form “Web address” |
+| Equipment library | button “Attach” | `library/Workspace.tsx:426` | new | press “Attach” |
+| Equipment library | button “Cancel” | `library/Workspace.tsx:427` | new | press “Cancel” |
 | Equipment library | button “(computed label)” | `pages/shared/EquipmentLibrary.tsx:102` | new | press “(computed label)” |
 | Equipment library | button “Previous” | `pages/shared/EquipmentLibrary.tsx:110` | new | press “Previous” |
 | Equipment library | button “Next” | `pages/shared/EquipmentLibrary.tsx:111` | new | press “Next” |
