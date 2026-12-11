@@ -49,6 +49,23 @@ export function servedBy(e) {
   const a = (up.get(e.id) || []).find(u => byId.get(u.id)?.type === "AHU");
   return a ? byId.get(a.id).name : (e.parent && byId.get(e.parent)?.type === "AHU" ? byId.get(e.parent).name : "");
 }
+// The shortest way from one unit to another through feeds (either way) and parts: a zone -> its AHU -> the plant
+// -> one of its chillers. Each step {from, id, via}, drawn from `from` to `id`.
+export function route(a, b) {
+  const prev = new Map([[a, null]]), q = [a];
+  const nbrs = x => [...(up.get(x) || []).map(u => ({ id: u.id, via: u.via })), ...(down.get(x) || []).map(d => ({ id: d.id, via: d.via })),
+    ...(parts.get(x) || []).map(id => ({ id, via: byId.get(x)?.sys === "Waterside" ? viaOf(x) : "airRef" })),
+    ...(byId.get(x)?.parent ? [{ id: byId.get(x).parent, via: viaOf(byId.get(x).parent) }] : [])];
+  while (q.length) {
+    const x = q.shift(); if (x === b) break;
+    for (const n of nbrs(x)) if (!prev.has(n.id)) { prev.set(n.id, { from: x, via: n.via }); q.push(n.id); }
+  }
+  if (!prev.has(b)) return [];
+  const out = []; for (let x = b; prev.get(x); x = prev.get(x).from) out.unshift({ from: prev.get(x).from, id: x, via: prev.get(x).via, depth: 0 });
+  return out;
+}
+function viaOf(id) { const n = (byId.get(id)?.name || "").toLowerCase();
+  return /hot water|hhw|boiler/.test(n) ? "hotWaterRef" : /chill|chw|condenser|tower/.test(n) ? "chilledWaterRef" : "airRef"; }
 export function chainUp(id, depth = 0, seen = new Set()) {
   if (depth > 4) return [];
   const out = [];
@@ -70,12 +87,11 @@ for (const e of equip) {
   else { s.load = Math.round(30 + r() * 55); s.speed = .4 + r() * .6; }
   sim.set(e.id, s);
 }
-const force = (name, f) => { const e = equip.find(x => x.name === name); if (e) Object.assign(sim.get(e.id), f); };
-force("VAV 1-2-81", { temp: 78.4, damper: 100, flow: 1180 });
-force("DD 1-5-7", { temp: 67.1 });
-force("CH-2", { status: "warning", note: "Chilled water supply 47.8 °F, setpoint 44 °F" });
-force("HHWP-3", { status: "offline", note: "No data for 3 h (simulated comms loss)", speed: 0 });
-force("EF-3", { status: "alarm", note: "Fan commanded on, status off", speed: 0 });
+// The server's operating state (twin_state.py, a demo state such as Alpha's): every unit's status, note and tiles and
+// every point's reading, the same numbers the agent reads. Without one, the values above are the page's own.
+export const STATE = D.state || null;
+if (STATE) for (const e of equip) { const u = STATE.units[e.id]; if (u) Object.assign(sim.get(e.id), u); }
+for (const s of sim.values()) if (s.temp != null) s.base = s.temp;  // drift stays round where the state put it
 export function refreshStatus() {
   for (const e of equip) {
     if (!isZone(e)) continue;
@@ -86,10 +102,11 @@ export function refreshStatus() {
 }
 refreshStatus();
 export function drift() {
-  for (const e of equip) if (isZone(e)) { const s = sim.get(e.id); s.temp += (Math.random() - .5) * .12 + (72 + (s.temp > 76 ? 6.4 : 0) - s.temp) * .01; }
+  for (const e of equip) if (isZone(e)) { const s = sim.get(e.id); s.temp += (Math.random() - .5) * .12 + ((s.base ?? 72) - s.temp) * .05; }
   refreshStatus();
 }
 export function pointValue(e, p) {
+  if (STATE && p.i && STATE.values[p.i] != null) return STATE.values[p.i];
   const r = rng(e.id + p.n), s = sim.get(e.id);
   if (p.k === "Bool") return r() > .3 ? "On" : "Off";
   if (/Zone_Air_Temperature_Sensor/.test(p.c) && s.temp) return s.temp.toFixed(1) + " °F";
@@ -116,9 +133,13 @@ export function tempColor(t) {
 }
 // Impact view (agent tours): the equipment taken out, and everything that loses service because of it.
 export const IMPACT = { src: null, ids: new Set() };
+// Trace (the agent's "what does AHU-2 feed", and /troubleshoot's walk): the units on it keep their status colour,
+// the rest greys out; `edges` are drawn as flow lines in place of the selection's own.
+export const TRACE = { src: null, ids: new Set(), edges: [] };
 export function colorOf(e, mode) {
   const s = sim.get(e.id);
   if (mode === "impact") return e.id === IMPACT.src ? C.warning : IMPACT.ids.has(e.id) ? C.alarm : "#5A6068";
+  if (mode === "trace") return TRACE.ids.has(e.id) ? (s.status === "normal" ? C.Airside : C[s.status]) : "#5A6068";
   if (mode === "temp") return isZone(e) ? tempColor(s.temp) : "#5A6068";
   if (mode === "system") return C[e.sys];
   if (mode === "mapping") return C[e.status];

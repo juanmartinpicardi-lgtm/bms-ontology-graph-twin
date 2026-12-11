@@ -500,6 +500,15 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
             }
             last = r.error ?? "";
           }
+          if (last && v.viewer === "digital_twin" && /no unit or room/.test(last)) {
+            // a name the twin does not know as said ("air handler 2", "chiller two"): the graph's resolver finds it
+            const node = (resolved?.target as Node | undefined) ?? (await resolve(ctx, target, "equipment")).node;
+            const r = await bus.command(v, tool, { target: node.id });
+            if (!r.ok) throw new Error(r.error ?? last);
+            undo.viewer = { win: v.win, viewer: v.viewer, n: 1 };
+            text = `${tool === "select" ? "Selected" : tool === "focus" ? "Focused on" : "Highlighted"} ${r.result?.label ?? node.name}`;
+            break;
+          }
           if (!last) break;
           if (v.viewer !== "equipment3d") throw new Error(last);
         }
@@ -507,6 +516,29 @@ export async function runAction(tool: string, args: Record<string, any>, ctx: Ct
         const { node, note, nav: moved } = await equipPage(ctx, target, resolved?.target as Node | undefined);
         if (moved) undo.path = before;
         text = `Opened ${node.name}${note}`;
+        break;
+      }
+      case "trace": { // what a unit feeds, what feeds it, or the way from one unit to another, drawn on the twin
+        const since = performance.now();
+        const nav = /\/twin(\?|$)/.test(ctx.path()) ? false : go(pagePath("twin", ctx.project));
+        const v = await viewerAfter(nav, since, "digital_twin");
+        if (args.clear) { await run(v, [["trace", { clear: true }]], undo); text = "Cleared the trace"; break; }
+        const a: Record<string, unknown> = { ...args };
+        let r = await bus.command(v, "trace", a);
+        if (!r.ok && /no unit or room/.test(r.error ?? "")) {
+          for (const k of ["from", "to"]) {
+            const name = a[k];
+            if (typeof name !== "string" || !name || name.startsWith("eq:")) continue;
+            a[k] = (resolved?.[k] as Node | undefined)?.id ?? (await resolve(ctx, name, "equipment")).node.id;
+          }
+          r = await bus.command(v, "trace", a);
+        }
+        if (!r.ok) throw new Error(r.error ?? "the trace failed");
+        undo.viewer = { win: v.win, viewer: v.viewer, n: 1 };
+        const res = r.result ?? {};
+        text = res.direction === "path" ? `Traced ${(res.steps ?? []).join(" → ")}`
+          : `${res.from} ${res.direction === "up" ? "is fed by" : "feeds"} ${res.count} units`;
+        detail = res;
         break;
       }
       case "set_view": {

@@ -699,6 +699,17 @@ class GraphTools:
         return {"cite": None, "unit": {"id": eq.id, "name": eq.label}, "available": False,
                 "note": f"No graphic for {eq.label}: its type has no template drawn yet."}
 
+    # operating values (simulated demo state, twin_state.py) --------------------------------------------------
+
+    def read_values(self, node_id: str) -> dict:
+        """A unit's readings now and what they say, by rules. Simulated: only projects with a demo state have them."""
+        from .twin_state import read_values
+        out = read_values(self, node_id)
+        for f in out.get("findings", []):
+            f["cite"] = self._issue(check_cite("fault:" + f["kind"], out["unit"]["id"]), kind="check",
+                                    status="fail", text=f["says"] + " (simulated values)", label=out["unit"]["name"])
+        return out
+
     # the "runs as designed" recipe ----------------------------------------------------------------------------
 
     def diagnose(self, node_id: str) -> dict:
@@ -802,15 +813,24 @@ class GraphTools:
         steps.append({"step": "gaps_and_conflicts", "status": "problem" if issues else "ok", "issues": issues,
                       "says": f"{len(issues)} gaps or conflicts raised on the sequence" if issues else
                       "No gap or conflict raised on the sequence."})
-        live = self._issue(check_cite("live", eq.id), kind="check", status="unknown", label=eq.label,
-                           text="No live or trended BMS values in the graph.")
-        steps.append({"step": "operation", "status": "unknown", "cite": [live],
-                      "says": "Whether the unit actually runs this way is unknown: the graph holds no live or trended "
-                              "BMS values. Check on site or from trends."})
+        vals = self.read_values(eq.id)
+        if vals.get("simulated"):
+            finds = vals.get("findings") or []
+            steps.append({"step": "operation", "status": "problem" if finds else "ok", "simulated": True,
+                          "cite": [f["cite"] for f in finds],
+                          "says": ("Simulated values (demo state): " + " ".join(f["says"] for f in finds)) if finds
+                          else "Simulated values (demo state): nothing off.", "unit_now": vals["unit"]})
+        else:
+            live = self._issue(check_cite("live", eq.id), kind="check", status="unknown", label=eq.label,
+                               text="No live or trended BMS values in the graph.")
+            steps.append({"step": "operation", "status": "unknown", "cite": [live],
+                          "says": "Whether the unit actually runs this way is unknown: the graph holds no live or "
+                                  "trended BMS values. Check on site or from trends."})
         count = {s: sum(x["status"] == s for x in steps) for s in ("ok", "problem", "unknown")}
         return {"unit": {"id": eq.id, "name": eq.label, "class": eq.cls, "trust": trust(eq.prov)},
                 "verdict": (f"On paper: {count['ok']} steps ok, {count['problem']} with problems, {count['unknown']} "
-                            "unknown. In operation: unknown (no live data)."),
+                            "unknown. In operation: " + ("from simulated values, see the operation step."
+                                                         if vals.get("simulated") else "unknown (no live data).")),
                 "steps": steps}
 
     def _setpoints(self, eq: TreeNode, seqs: list[dict], loops: list[dict]) -> dict:
@@ -1021,6 +1041,13 @@ TOOLS = [
     {"name": "show_graphic",
      "description": "The unit's graphic (its 3D model with points on their anchors, and the binding QA result), "
                     "as a link the chat shows.",
+     "input_schema": {"type": "object", "properties": {"node_id": _ID}, "required": ["node_id"]}},
+    {"name": "read_values",
+     "description": "A unit's values now (zone temperature, supply air, valves, chilled water…) and what they say by "
+                    "rules: a zone warm with its box wide open, a coil at full, a chiller off its setpoint, a valve "
+                    "commanded open and not proven open. SIMULATED demo values where the project has a demo state "
+                    "(Alpha); say they are simulated. Use it for 'what's wrong with X', 'is X running right now', "
+                    "'X is too hot'.",
      "input_schema": {"type": "object", "properties": {"node_id": _ID}, "required": ["node_id"]}},
     {"name": "diagnose",
      "description": "Does a unit run as designed? Gathers the evidence step by step: its sequence, each control loop's "

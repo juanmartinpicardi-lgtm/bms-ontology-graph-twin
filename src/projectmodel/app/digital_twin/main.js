@@ -1,5 +1,5 @@
 // The twin page: filters, floor nav, detail panel, and the wiring between the 3D viewer and the plan.
-import { D, REAL, DRAWN, FLOORS, FLOOR_IDX, equip, byId, up, down, parts, sim, isZone, servedBy, chainUp, colorOf, C, pointValue, drift, floorById, IMPACT, mountOf } from "./data.js";
+import { D, REAL, DRAWN, FLOORS, FLOOR_IDX, equip, byId, up, down, parts, sim, isZone, servedBy, chainUp, colorOf, C, pointValue, drift, floorById, IMPACT, TRACE, route, mountOf } from "./data.js";
 import { createViewer } from "./viewer.js";
 import { createPlan } from "./plan.js";
 import { sunPosition, seasonState, weatherState, SEASON_WORDS } from "./env.js";
@@ -189,6 +189,8 @@ function renderFloorNav() {
 function legendHTML() {
   if (S.color === "impact") return `<span>Impact</span><span><i class="dot" style="background:${C.warning}"></i> shut down</span>`
     + `<span><i class="dot" style="background:${C.alarm}"></i> loses service</span><span><i class="dot" style="background:#5A6068"></i> not affected</span>`;
+  if (S.color === "trace") return `<span>Trace</span><span><i class="dot" style="background:${C.Airside}"></i> on the path</span>`
+    + `<span><i class="dot" style="background:${C.warning}"></i> warning</span><span><i class="dot" style="background:${C.alarm}"></i> alarm</span><span><i class="dot" style="background:#5A6068"></i> elsewhere</span>`;
   if (S.color === "temp") return `<span>Zone temp vs setpoint</span><span>−4°F</span><span class="grad"></span><span>+4°F</span>`;
   const keys = { status: ["normal", "warning", "alarm", "offline"], system: ALL.sys, mapping: ["confirmed", "proposed"] }[S.color];
   const name = { status: "Status (simulated)", system: "System", mapping: "Review status" }[S.color];
@@ -278,7 +280,8 @@ function update(viewOpts = {}) {
   viewer.set({ color: S.color, match: matches, sel: S.sel, floor: S.floor, ...viewOpts });
   if (S.plan) plan.render({ ...S, match: matches, filtersOn: filtersOn() });
 }
-function select(id) { S.sel = id; if (id) S.floor = byId.get(id).floor; update(); }
+function clearTrace() { TRACE.src = null; TRACE.ids = new Set(); TRACE.edges = []; if (S.color === "trace") S.color = "status"; }
+function select(id) { clearTrace(); S.sel = id; if (id) S.floor = byId.get(id).floor; update(); }
 function selectFloor(fid) { S.floor = fid; if (S.sel && byId.get(S.sel).floor !== fid) S.sel = null; plan.fit(); update(); }
 
 $("#modeSeg").querySelectorAll("button").forEach(b => b.onclick = () => { S.mode = b.dataset.m; update({ mode: S.mode }); });
@@ -391,9 +394,11 @@ function twinState() {
     labels: S.labels, systems: S.systems, surroundings: S.surroundings, overlay: S.overlay, color: S.color, q: S.q,
     section: { on: S.cut != null, at: S.cut == null ? null : (S.cut + 36) / 72 }, hour: S.hours, quality: S.hq ? "high" : "low",
     now: S.now, date: S.date, season: S.season, weather: S.weather,
+    trace: TRACE.src ? { from: TRACE.src, units: TRACE.ids.size } : null, values: D.state ? D.state.title : "page",
     place: PLACE ? PLACE.label : null, weather_now: WX && S.weather ? `${WX.text}, ${Math.round(WX.temp_c)} °C` : null };
 }
 function twinRestore(st) {
+  clearTrace();
   Object.assign(S, { floor: st.floor, sel: st.selected, plan: st.mode === "2d", mode: st.style, exploded: !!st.explode,
     labels: st.labels, systems: st.systems, surroundings: st.surroundings, overlay: st.overlay, color: st.color, q: st.q,
     cut: st.section.on ? st.section.at * 72 - 36 : null, hours: st.hour, hq: st.quality !== "low",
@@ -423,6 +428,27 @@ if (window.Commands) window.Commands.create({
     focus: ({ target, unit, id }) => {
       if (!(target ?? unit ?? id)) { select(null); return { cleared: true }; }
       const e = equipOf(target ?? unit ?? id); select(e.id); return { id: e.id, label: e.label || e.name, floor: e.floor };
+    },
+    // trace: what a unit feeds (direction down), what feeds it (up), or the way from one unit to another (to), drawn
+    // as flow lines with the units on it lit and the rest greyed; a person's click clears it
+    trace: ({ from, to, direction, clear }) => {
+      if (clear || !from) { clearTrace(); update(); return { cleared: true }; }
+      const a = equipOf(from), name = u => u.label || u.name;
+      let edges, end = null;
+      if (to) {
+        end = equipOf(to); edges = route(a.id, end.id);
+        if (!edges.length) throw new Error(`no way from ${name(a)} to ${name(end)} in the graph`);
+        select(end.id);
+      } else if (direction === "up") { edges = chainUp(a.id); select(a.id); }
+      else { edges = (down.get(a.id) || []).map(d => ({ from: a.id, id: d.id, via: d.via, depth: 0 })); clearTrace(); S.sel = null; }
+      if (!edges.length) throw new Error(`${name(a)} ${direction === "up" ? "has nothing feeding it" : "feeds nothing"} in the graph`);
+      TRACE.src = a.id; TRACE.ids = new Set([a.id, ...edges.flatMap(e => [e.id, e.from])]); TRACE.edges = edges; S.color = "trace";
+      update();
+      const units = [...new Set(edges.map(e => e.id))].map(id => byId.get(id)), types = {}, floors = {};
+      for (const u of units) { types[u.type] = (types[u.type] || 0) + 1; const f = floorById(u.floor)?.name || u.floor; floors[f] = (floors[f] || 0) + 1; }
+      return { from: name(a), to: end ? name(end) : null, direction: to ? "path" : direction || "down", count: units.length,
+        ...(to ? { steps: [name(a), ...edges.map(e => name(byId.get(e.id)))] } : { units: units.slice(0, 12).map(name) }),
+        types, floors, flagged: units.filter(u => sim.get(u.id).status !== "normal").map(u => ({ name: name(u), status: sim.get(u.id).status, note: sim.get(u.id).note })).slice(0, 8) };
     },
     highlight: ({ targets, target, clear }) => {
       if (clear) { S.q = ""; update(); return { cleared: true }; }

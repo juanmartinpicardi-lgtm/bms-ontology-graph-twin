@@ -63,6 +63,7 @@ import yaml
 NAME = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 CONTEXTS = ("equipment", "point", "room", "building")
 GATHERS = ("describe", "chain", "check", "review")
+TWIN_PAGES = ("digital-twin", "Digital_Twin", "twin")
 ANSWERS = ("agent", "rules")
 STATUS = ("active", "draft", "retired")
 SECTIONS = ("When to use", "Instructions")
@@ -881,7 +882,40 @@ def _g_chain(t: Target, store, project, tools, emit) -> dict:
     facts["chains"] = chains
     if len(starts) > 3:
         facts["more_units"] = [u.label for u, _ in starts[3:12]]
+    _operating(facts, starts, tools, emit)
     return facts
+
+
+def _operating(facts: dict, starts: list, tools, emit) -> None:
+    """Where the project has operating values (a simulated demo state, twin_state.py): the walk from each start with
+    what the values say at each link, and the likely cause. Each finding gets a citation the answer can carry."""
+    from ..twin_state import TwinState
+    st = TwinState.for_tools(tools) if hasattr(tools, "tree") else None
+    if st is None or not starts:
+        return
+    walks = []
+    for eq, _point in starts[:3]:
+        w = st.walk(eq.id)
+        for link in w["links"]:
+            for f in link["findings"]:
+                f["cite"] = tools._issue(f"check:fault:{f['kind']}|{link['id']}", kind="check", status="fail",
+                                         text=f["says"] + " (simulated values)", label=link["name"])
+        if w["likely_cause"]:
+            f = w["likely_cause"]["finding"]
+            f.setdefault("cite", tools._issue(f"check:fault:{f['kind']}|{w['likely_cause']['id']}", kind="check",
+                                              status="fail", text=f["says"] + " (simulated values)",
+                                              label=w["likely_cause"]["name"]))
+        w["links"] = [x for x in w["links"] if x["findings"] or x["id"] == eq.id]
+        w["from"] = eq.label
+        walks.append(w)
+        cause = w["likely_cause"]
+        emit("troubleshoot_values", f"Read the values from {eq.label}",
+             f"likely cause: {cause['name']}" if cause else "nothing off")
+    facts["operating"] = {"simulated": True, "state": st.title,
+                          "note": "SIMULATED demo values, not a BMS reading: say so once.", "walks": walks}
+    first = walks[0]
+    if first["likely_cause"]:
+        facts["trace"] = {"from": starts[0][0].id, "to": first["likely_cause"]["id"], "path": first["path"]}
 
 
 def _g_check(t: Target, store, project, tools, emit) -> dict:
@@ -1232,6 +1266,13 @@ def run_command(name: str, args: str, ctx: CommandContext, emit: Callable[..., N
         return res
     link = facts.get("link") or facts.get("review_link") or (facts.get("waiting_for_review") or {}).get("link")
     res = CommandResult(c.name, c.version, target=t.to_dict(), facts=facts, link=link, steps=steps)
+    if facts.get("trace") and page in TWIN_PAGES:
+        # on the twin, the walk is drawn: the start, the links it went through and the likely cause, lit up
+        tr = facts["trace"]
+        if tr["from"] == tr["to"]:  # the cause is the unit itself (chiller 2): select it
+            say("ui", {"tool": "select", "args": {"target": tr["from"]}})
+        else:
+            say("ui", {"tool": "trace", "args": {"from": tr["from"], "to": tr["to"], "path": tr["path"]}})
     agent = ctx.agent
     ready = agent is not None and getattr(agent.router, "ready", False)
     if c.answer == "rules" or not ready:

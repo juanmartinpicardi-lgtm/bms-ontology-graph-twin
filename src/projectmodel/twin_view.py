@@ -81,7 +81,7 @@ def twin_payload(store: Store, project: str, site: str) -> dict:
             p = nodes[e["dst"]]
             spec = describe(p["class"], None)  # units are inferred from the class: blind exports carry none
             points.setdefault(e["src"], []).append({
-                "n": p["label"], "c": p["class"] or "", "u": spec["unit"] or "",
+                "i": p["id"], "n": p["label"], "c": p["class"] or "", "u": spec["unit"] or "",
                 "k": "Bool" if spec["kind"] == "binary" else "Number", "s": p["status"], "m": p["method"],
                 "conf": round(p["confidence"], 2)})
         elif e["rel"] == "hasPart" and nodes[e["dst"]]["kind"] == "equipment":
@@ -124,8 +124,9 @@ def twin_payload(store: Store, project: str, site: str) -> dict:
                 "rooms": rooms, "aspect": aspect, "source": "graph"}
     ahus = floors(equip, feeds)
     levels = ([{"id": "B1", "name": "Basement", "long": "Basement plant", "kind": "plant"}]
-              + [{"id": f, "name": f"Level {f[1]}", "kind": "zones",
-                  "long": f"Level {f[1]}" + (f" · {ahus[f]} zones" if ahus.get(f) else "")} for f in ZONE_FLOORS]
+              + [{"id": f, "name": f"Level {f[1:]}", "kind": "zones",
+                  "long": f"Level {f[1:]}" + (f" · {ahus[f]} zones" if ahus.get(f) else " · lobby")}
+                 for f in zone_floors(equip)]
               + [{"id": "RF", "name": "Roof", "long": "Roof & penthouse", "kind": "roof"}])
     return {"site": {"name": site, "project": project}, "equip": equip, "rels": feeds, "levels": levels,
             "source": "inferred"}
@@ -192,23 +193,45 @@ def place(equip: list[dict], levels: list[dict]) -> list[dict]:
     return levels
 
 
+NUMBERED_MAX = 8  # AHU-1 .. AHU-8 can each have a floor of their own
+
+
+def _ahu_floors(equip: list[dict]) -> tuple[dict[str, str], tuple[str, ...]]:
+    """AHU id -> its zones' floor, and the zone floors bottom to top. When every AHU's name ends in its own number
+    (AHU-2 .. AHU-5), AHU-n's zones are on Level n, and the floors below the first AHU's are lobbies (Alpha's zones
+    are named 1-2-xx under AHU-2, so "Level 2" is where people look for them). Otherwise AHUs in name order take
+    L1..L4 and a fifth AHU's zones share L4."""
+    ahus = sorted((e for e in equip if e["type"] == "AHU"), key=lambda e: natural(e["name"]))
+    nums = [re.search(r"(\d+)\s*$", a["name"]) for a in ahus]
+    if ahus and all(nums) and len({int(m.group(1)) for m in nums}) == len(ahus) \
+            and 0 < min(int(m.group(1)) for m in nums) and max(int(m.group(1)) for m in nums) <= NUMBERED_MAX:
+        top = max(len(ZONE_FLOORS), max(int(m.group(1)) for m in nums))
+        return ({a["id"]: f"L{int(m.group(1))}" for a, m in zip(ahus, nums)},
+                tuple(f"L{k}" for k in range(1, top + 1)))
+    return ({a["id"]: ZONE_FLOORS[min(k, len(ZONE_FLOORS) - 1)] for k, a in enumerate(ahus)}, ZONE_FLOORS)
+
+
+def zone_floors(equip: list[dict]) -> tuple[str, ...]:
+    return _ahu_floors(equip)[1]
+
+
 def floors(equip: list[dict], feeds: list[dict]) -> dict[str, str]:
     """Sets each equipment's floor; returns floor -> the AHU whose zones are on it. Haystack sites carry no floor
-    tags, so: AHUs in name order take L1..L4 and their zones follow them; AHUs, fans and towers sit on the roof;
-    the rest is basement plant. A fifth AHU's zones share L4."""
+    tags, so: each AHU's zones take its floor (_ahu_floors); AHUs, fans and towers sit on the roof; the rest is
+    basement plant."""
     by_id = {e["id"]: e for e in equip}
     ahus = sorted((e for e in equip if e["type"] == "AHU"), key=lambda e: natural(e["name"]))
-    floor_of_ahu = {a["id"]: ZONE_FLOORS[min(k, len(ZONE_FLOORS) - 1)] for k, a in enumerate(ahus)}
+    floor_of_ahu, zf = _ahu_floors(equip)
     served = {f["d"]: f["s"] for f in feeds if f["s"] in floor_of_ahu}
-    known = set(ZONE_FLOORS) | {"B1", "RF"}
+    known = set(zf) | {"B1", "RF"}
     for e in equip:
         hint = e.pop("floor_hint", None)
         e["floor_src"] = "inferred"
         if hint:
-            e["floor"] = hint if hint in known else (f"L{min(4, int(hint[1:]))}" if hint[1:].isdigit() else "B1")
+            e["floor"] = hint if hint in known else (f"L{min(len(zf), int(hint[1:]))}" if hint[1:].isdigit() else "B1")
         elif e["type"].startswith("VAV"):
             ahu = served.get(e["id"]) or (e["parent"] if e["parent"] in floor_of_ahu else None)
-            e["floor"] = floor_of_ahu.get(ahu, ZONE_FLOORS[0])
+            e["floor"] = floor_of_ahu.get(ahu, zf[0])
         elif e["type"] in ROOF or "Penthouse" in e["name"]:
             e["floor"] = "RF"
         else:

@@ -347,7 +347,7 @@ def app_link(project: str, page: str, **query) -> str:
 
 
 @router.get("/{site}/{input}/views/{view}", response_class=HTMLResponse)
-def viewer(site: str, input: str, view: str, s: Store = Depends(store), theme: str = "dark",
+def viewer(request: Request, site: str, input: str, view: str, s: Store = Depends(store), theme: str = "dark",
            equip: str | None = None, scenario: str = "normal", started: float | None = None) -> HTMLResponse:
     """The viewer page itself, as Streamlit shows it (app/*.html, unchanged), with its data inlined. The React app
     puts it in an iframe; selections come back over postMessage (app/bridge.py's protocol)."""
@@ -361,6 +361,13 @@ def viewer(site: str, input: str, view: str, s: Store = Depends(store), theme: s
         # where the building is (its sun, season and weather): the place now, the weather fetched by the page
         from ..weather import place
         payload["env"] = {"place": place(s, site), "weather_url": f"/api/projects/{site}/{input}/weather"}
+        # the operating state the agent reads too (a simulated demo state, twin_state.py), where the building has one
+        from ..twin_state import TwinState, spec_for
+        if spec_for(p) is not None:
+            from .deps import graph_tools
+            st = TwinState.for_tools(graph_tools(request, s, p))
+            if st is not None:
+                payload["state"] = st.twin()
         html = render_html(payload, theme)
     elif view == "graph":
         from ..viz import graph_payload, render_html

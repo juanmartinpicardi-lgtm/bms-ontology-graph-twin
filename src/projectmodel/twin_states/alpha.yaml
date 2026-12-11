@@ -1,0 +1,145 @@
+# Alpha's operating state: the values the digital twin shows and the agent reads (twin_state.py).
+#
+# Alpha is a public Haystack example: it ships no live values. Everything here is SIMULATED, a demo state, and every
+# screen and every answer that uses it says so. Points not named here get a typical value for their slot role
+# (value_model.describe), the same for every page load.
+#
+# The story (one fault, two ways in): the chilled water plant runs on CH-2 alone this afternoon (CH-1 and CH-3 are
+# off). CH-2's condenser isolation valve is commanded open but stuck partly closed, so too little condenser water
+# flows: the water through its condenser warms 16 °F instead of about 10, and CH-2 can only make 47.8 °F water against
+# its 44 °F setpoint. AHU-2's cooling coil, wide open, cannot get its supply air below 59.8 °F (setpoint 55), so the
+# zones on AHU-2 with the most load run warm: VAV 1-2-72 and VAV 1-2-81 at full airflow, a few others warm. The other
+# air handlers have less load and still hold 55 °F, their cooling valves near the top.
+#
+# Units are by their label in the graph (the "Airside " / "Waterside " path prefix left out). `values` are by template
+# slot role first, else by the point's exact name; a value is a number in the point's inferred unit, or a word for a
+# binary point. `text` replaces how a value reads. Zones (VAV boxes) also take `zone` (the twin's tile: temp, sp, flow,
+# damper); their status follows the temperature against the setpoint, as on the twin.
+
+site: alpha
+title: "Afternoon, 15:30: CH-2's condenser valve stuck partly closed"
+simulated: true
+hour: 15.5
+outside_air: 91
+
+units:
+  # --- the plant -----------------------------------------------------------------------------------------------
+  CH-2:
+    status: warning
+    note: "Chilled water supply 47.8 °F, setpoint 44 °F"
+    load: 100
+    speed: 1.0
+    values:
+      chw_leaving_temp: 47.8
+      chw_leaving_sp: 44
+      chw_entering_temp: 55.4
+      cw_entering_temp: 85.2
+      cw_leaving_temp: 101.4
+      status: "RUN"
+      "CH-2 Cond ISO Valve": {value: 100, text: "OPEN"}
+      "CH-2 Cond ISO Valve OPEN": {value: 0, text: "OFF"}
+      "CH-2 Evap ISO Valve": {value: 100, text: "OPEN"}
+      "CH-2 Evap ISO Valve OPEN": {value: 1, text: "ON"}
+  CH-1:
+    status: normal
+    note: "Off (standby)"
+    load: 0
+    speed: 0
+    values:
+      chw_leaving_temp: 55.9
+      chw_entering_temp: 56.1
+      chw_leaving_sp: 44
+      cw_entering_temp: 84.6
+      cw_leaving_temp: 84.8
+      status: "OFF"
+      "Status (CC)": "OFF"
+      "Command": "OFF"
+      "Compressor Frequency Status": "OFF"
+      "CH-1 Cond ISO Valve": {value: 0, text: "CLOSED"}
+      "CH-1 Cond ISO Valve OPEN": {value: 0, text: "OFF"}
+      "CH-1 Evap ISO Valve": {value: 0, text: "CLOSED"}
+      "CH-1 Evap ISO Valve OPEN": {value: 0, text: "OFF"}
+      "Chilled Water Flow (CC)": 0
+      "Cond Water Flow (CC)": 0
+      "Full Load Amp Percentage": 0
+      "Elec Power (BAS)": 0
+      "Chilled Water Load (CC)": 0
+  CH-3:
+    status: normal
+    note: "Off (standby)"
+    load: 0
+    speed: 0
+    values:
+      chw_leaving_temp: 56.0
+      chw_entering_temp: 56.2
+      chw_leaving_sp: 44
+      status: "OFF"
+  CT-1:
+    load: 92
+    values: {"CT-1 Status": "RUN", "CT-1 S/S": "ON", "Fan Frequency": 57.5, "CT-1 ISO Valve": 100}
+  CT-2:
+    load: 92
+    values: {"CT-2 Status": "RUN", "CT-2 S/S": "ON", "Fan Frequency": 57.8, "CT-2 ISO Valve": 100}
+  Chilled Water Plant:
+    values: {"CW Supply Temp": 85.2, "CW Return Temp": 101.4, "CWS Temp SP": 85, "OSA Temperature": 91}
+
+  # --- the air side ---------------------------------------------------------------------------------------------
+  AHU-2:
+    status: warning
+    note: "Supply air 59.8 °F, setpoint 55 °F, cooling valve 100 % open"
+    load: 100
+    speed: 0.92
+    values:
+      supply_temp: 59.8
+      supply_temp_sp: 55
+      cooling_valve: 100
+      heating_valve: 0
+      supply_fan_speed: 92
+      return_temp: 76.4
+      mixed_temp: 79.1
+      outside_temp: 91
+      "Enthalpy": {value: 31.2, text: "31.2"}
+  AHU-3:
+    load: 86
+    values: {supply_temp: 55.6, supply_temp_sp: 55, cooling_valve: 93, heating_valve: 0, outside_temp: 91}
+  AHU-4:
+    load: 88
+    values: {supply_temp: 55.8, supply_temp_sp: 55, cooling_valve: 95, heating_valve: 0, outside_temp: 91}
+  AHU-5:
+    load: 90
+    values: {supply_temp: 56.1, supply_temp_sp: 55, cooling_valve: 96, heating_valve: 0, outside_temp: 91}
+
+  # --- zones -----------------------------------------------------------------------------------------------------
+  VAV 1-2-72:
+    zone: {temp: 77.9, sp: 72, flow: 1236, damper: 100}
+    values:
+      zone_temp: 77.9
+      occ_cooling_sp: 72
+      damper: 100
+      airflow: 1236
+      airflow_sp: 1250
+      discharge_temp: 60.4
+      reheat_valve: 0
+  VAV 1-2-81:
+    zone: {temp: 78.4, sp: 72, flow: 1180, damper: 100}
+    values: {zone_temp: 78.4, occ_cooling_sp: 72, damper: 100, airflow: 1180, airflow_sp: 1200, discharge_temp: 60.6,
+             reheat_valve: 0}
+  VAV 1-2-70:
+    zone: {temp: 75.1, sp: 72, flow: 980, damper: 96}
+    values: {zone_temp: 75.1, occ_cooling_sp: 72, damper: 96, airflow: 980, airflow_sp: 1000, reheat_valve: 0}
+  VAV 1-2-76:
+    zone: {temp: 74.6, sp: 72, flow: 910, damper: 94}
+    values: {zone_temp: 74.6, occ_cooling_sp: 72, damper: 94, airflow: 910, airflow_sp: 930, reheat_valve: 0}
+  DD 1-5-7:
+    zone: {temp: 67.1, sp: 72}
+    values: {zone_temp: 67.1}
+
+  # --- elsewhere (unrelated, as before on the twin) ---------------------------------------------------------------
+  HHWP-3:
+    status: offline
+    note: "No data for 3 h (simulated comms loss)"
+    speed: 0
+  EF-3:
+    status: alarm
+    note: "Fan commanded on, status off"
+    speed: 0

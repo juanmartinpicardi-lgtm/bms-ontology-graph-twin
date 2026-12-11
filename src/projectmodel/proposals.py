@@ -185,6 +185,63 @@ def many(text: str) -> bool:
         words and re.search(r"[a-z]{2,}s$", words[-1]) and not re.search(r"\d", words[-1]))
 
 
+_ONES = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                    "fourteen fifteen sixteen seventeen eighteen nineteen".split())} | {"oh": 0}
+_TENS = {w: 10 * (i + 2) for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety".split())}
+# a unit said in words, and the tag prefix it is written with ("chiller 2" is CH-2, "air handler two" is AHU-2)
+SPOKEN_TAGS = [(r"air[- ]?handl\w*(?:[- ]unit)?|air[- ]?handling[- ]unit", "AHU"), (r"chillers?", "CH"),
+               (r"cooling[- ]towers?|towers?", "CT"), (r"boilers?", "B"), (r"exhaust[- ]fans?", "EF"),
+               (r"heat[- ]exchangers?", "HX"), (r"fan[- ]coils?(?:[- ]units?)?", "FCU"),
+               (r"roof[- ]?top[- ]units?", "RTU")]
+TERMINAL_WORDS = re.compile(r"(?i)\b(zones?|vav|box(es)?|terminal|rooms?|spaces?)\b")
+
+
+def number_words(text: str) -> str:
+    """Spoken numbers as digits, each group kept apart: "one two seventy two" -> "1 2 72", "two" -> "2"."""
+    toks, out, i = re.split(r"[\s]+", text.replace("-", " - ")), [], 0
+    word = lambda k: toks[k].strip(",.?!").lower()  # noqa: E731
+    while i < len(toks):
+        t = word(i)
+        if t in _TENS:
+            v = _TENS[t]
+            if i + 1 < len(toks) and word(i + 1) in _ONES and 0 < _ONES[word(i + 1)] < 10:
+                v += _ONES[word(i + 1)]
+                i += 1
+            out.append(str(v))
+        elif t in _ONES:
+            out.append(str(_ONES[t]))
+        else:
+            out.append(toks[i])
+        i += 1
+    return re.sub(r"\s*-\s*", "-", " ".join(out))
+
+
+def spoken(tools, text: str) -> list[dict]:
+    """A unit named the way people say it, when its written name is not in the words: "chiller 2" -> CH-2, "air
+    handler two" -> AHU-2, "zone 1-2-72" / "zone one two seventy two" / "zone 1 272" -> VAV 1-2-72 (a terminal unit
+    whose name has the same digits). Rules only; [] when nothing or several fit."""
+    t = number_words(text)
+    nums = re.findall(r"\d+", t)
+    if not nums:
+        return []
+    eqs = [n for n in tools.tree.by_id.values() if n.kind == "equipment"]
+    short = lambda n: re.sub(r"^(Airside|Waterside|Utility Bills) ", "", n.label or "")  # noqa: E731
+    out = lambda hits: [{"id": n.id, "name": n.label, "class": n.cls, "kind": n.kind} for n in hits]  # noqa: E731
+    if TERMINAL_WORDS.search(t):
+        digits = "".join(nums)
+        hits = [n for n in eqs if (n.attrs.get("template") in ("vav", "fcu") or re.match(
+            r"(?i)(vav|dd|fvav|fcu|box)\b", short(n))) and re.sub(r"\D", "", short(n)) == digits]
+        if len(hits) == 1:
+            return out(hits)
+    for pattern, tag in SPOKEN_TAGS:
+        if len(nums) == 1 and re.search(rf"(?i)\b(?:{pattern})\b", t):
+            want = re.compile(rf"(?i)^{tag}[- ]?0*{int(nums[0])}$")
+            hits = [n for n in eqs if want.match(short(n))]
+            if len(hits) == 1:
+                return out(hits)
+    return []
+
+
 def _kinds(kind: str) -> tuple[str, ...]:
     return {"equipment": ("equipment", "system"), "point": ("point",)}.get(kind, (kind,))
 
@@ -204,6 +261,8 @@ def resolve(tools, km, text: str, kind: str = "equipment", many: bool = False) -
         raise ProposalError(f"Which {kind}? Say a name or a kind, for example “the chillers”.")
     found = tools.find_nodes(plain, kind=kind if kind != "equipment" else "", limit=50)["nodes"]
     found = [f for f in found if f["kind"] in _kinds(kind)]
+    if not found and kind == "equipment" and (said := spoken(tools, text)):
+        return said
     if not found and (cls := class_of(km, plain, kind)):
         found = [f for f in tools.find_nodes("", cls=cls, limit=200)["nodes"] if f["kind"] in _kinds(kind)]
         many = many or bool(_PLURAL.search(plain.split()[-1])) or "all" in text.lower().split()

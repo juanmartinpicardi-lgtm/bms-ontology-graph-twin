@@ -344,7 +344,7 @@ html.compact main { grid-template-columns: 1fr; }
     <li><b>Real</b> (this project's knowledge graph): equipment, points, classes, method, confidence, review status, source rows, every feeds / hasPart relationship. Rejected items are left out; reviews show up on reload.</li>
     <li><b>Inferred</b>: which floor each asset is on. The source has no floor or space tags; AHUs in name order take Level 1–4 and their zones follow them, plant goes in the basement, AHUs, fans and towers on the roof.</li>
     <li><b>Generated</b>: rooms, furniture, facade, site, equipment models. Parametric per type, at real-world sizes, not the actual building.</li>
-    <li><b>Simulated</b>: temperatures, alarms, fan speeds, point values. On Alpha, VAV 1-2-81 and CH-2 run warm on purpose, to match the agent tour. Units are inferred from each point's class.</li>
+    <li><b>Simulated</b>: temperatures, alarms, fan speeds, point values. Where the building has a demo state (Alpha: CH-2's condenser valve stuck partly closed, so the zones on AHU-2 run warm), the values come from it and the agent reads the same numbers. Units are inferred from each point's class.</li>
     <li><b>Analysis</b> is for reading data; <b>Realistic</b> (the default) is the building as it would look: the real sun for its location and local time, the season (autumn colours, bare winter trees, snow where the climate brings it), and the weather now from Open-Meteo (clouds, rain, snow, fog). <b>Now</b> follows the building's clock; pick a day and an hour to see another one. Without a confirmed location the sun is for 45° N at your own time.</li>
   </ul>
 </div>
