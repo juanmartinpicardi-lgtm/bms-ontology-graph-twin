@@ -3,6 +3,20 @@ documents:
   type: iom_manual
   title: MUH Series unit heater installation and maintenance instructions
   url: https://www.marleymep.com/wp-content/uploads/5200-11106-009_0.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 20
+  local_path: data/library/oem/qmark-muh104/5200-11106-009_0.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/qmark-muh104/5200-11106-009_0.pdf
+  sha256: 608b8bf8445fddcdce406a9824a3bf2700b9bf4921768cbffea600dd27b1c22a
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 5
+    more: 0
+    why:
+    - wiring diagram. VENT ELECTRIC SHOCK HAZARD.
+    method: rule

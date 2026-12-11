@@ -1,0 +1,24 @@
+/* The Fixes tab (FixesTab.tsx): one row per alarm or symptom that opens to its causes, checks and source page. */
+.fix-list { display: grid; container-type: inline-size; }
+.fix { border-bottom: 1px solid var(--line); }
+.fix:last-child { border-bottom: 0; }
+.fix-head {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; align-items: center; gap: 10px;
+  grid-template-columns: 14px 92px minmax(0, 1fr) auto auto; padding: 8px 14px; font-size: var(--fs-sm);
+}
+.fix-head:hover { background: var(--surface-2); }
+.fix-head:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.fix.on .fix-head { background: var(--surface-2); }
+.fix-code { font-family: var(--mono); font-size: var(--fs-xs); color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fix-code.none { color: var(--mute); }
+.fix-head .badge { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a narrow panel (the agent open beside it): the name keeps the room, the category shows when the row opens */
+@container (max-width: 560px) {
+  .fix-head { grid-template-columns: 14px 64px minmax(0, 1fr) auto; }
+  .fix-head .badge { display: none; }
+}
+.fix-body { padding: 4px 14px 12px 38px; display: grid; gap: 10px; }
+.fix-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.fix-cols ol { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 3px; font-size: var(--fs-sm); }
+.fix-body a.link { display: inline-flex; gap: 5px; align-items: center; }
+.fix-searched { margin: 0; padding-left: 18px; text-align: left; font-size: var(--fs-sm); color: var(--text-2); }

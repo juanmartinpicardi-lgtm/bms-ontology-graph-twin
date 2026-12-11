@@ -35,7 +35,7 @@ PROTOCOLS = ("bacnet_ip", "bacnet_mstp", "modbus_rtu", "modbus_tcp", "lonworks",
 PROTOCOL_HOW = ("native", "option_card", "gateway", "not_available")
 DOC_TYPES = ("data_sheet", "iom_manual", "controls_manual", "protocol_guide", "bacnet_pics", "modbus_map",
              "wiring_diagram", "service_schedule", "troubleshooting_guide", "submittal", "spec_sheet", "other")
-OBJECT = re.compile(r"^(AI|AO|AV|BI|BO|BV|MI|MO|MV|MSI|MSO|MSV|CSV|IV|LAV|DEV):\d+$|^(IR|HR|CO|DI):\d+$")
+OBJECT = re.compile(r"^(AI|AO|AV|BI|BO|BV|MI|MO|MV|MSI|MSO|MSV|CSV|IV|PIV|LAV|DEV):\d+$|^(IR|HR|CO|DI):\d+$")
 ACCESS = ("R", "W", "RW")
 
 
@@ -55,6 +55,8 @@ class Document:
     method: str = ""              # how the document got here when not by library_seek: human (a person attached it),
     added_by: str = ""            # llm (a web search found the link), with who and when
     note: str = ""                # what a reader should know: "link only, not read yet", "covers the whole series"
+    sections: list = field(default_factory=list)  # other slots this read document fills, by rule (sections.py):
+                                                   # [{slot, pages, why, method}], e.g. an IOM's wiring diagrams
 
 
 @dataclass
@@ -377,7 +379,7 @@ def write_entry(e: Entry, root: Path = LIBRARY_DIR) -> Path:
                                         "template", "model_codes", "capacity", "protocols", "bacnet_vendor_id",
                                         "status", "approved_by", "proposed_by", "seen_in", "notes")}
     _dump(folder / "entry.yaml", head)
-    _dump(folder / "documents.yaml", {"documents": [{k: v for k, v in vars(d).items() if v not in ("", None)}
+    _dump(folder / "documents.yaml", {"documents": [{k: v for k, v in vars(d).items() if v not in ("", None, [])}
                                                     for d in e.documents]})
     _dump(folder / "points.yaml", {"points": [
         {("class" if k == "cls" else k): v for k, v in vars(p).items() if v not in ("", None) or k in ("name", "object", "protocol", "cls")}

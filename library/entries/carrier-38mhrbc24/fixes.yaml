@@ -1,0 +1,437 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: carrier-38mhrbc24
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 13
+  cost_usd: 0.1122
+  pages:
+  - document: a1
+    page: 34
+    picked_by: rule
+    score: 9
+  - document: a2
+    page: 13
+    picked_by: rule
+    score: 9
+  - document: a1
+    page: 35
+    picked_by: rule
+    score: 8
+  - document: a1
+    page: 28
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 31
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 33
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 36
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 40
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 42
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 27
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 30
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 41
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 22
+    picked_by: rule
+    score: 5
+  - document: a1
+    page: 5
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 6
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 8
+    picked_by: rule
+    score: 4
+notes: Diagnostic codes show on LEDs on the indoor unit and on the outdoor unit microprocessor board; check the indoor unit
+  codes first, because some indoor codes relate to outdoor faults. These pages do not say that any alarm reaches a BMS.
+fixes:
+- code: F4
+  name: EEPROM parameter error
+  kind: alarm
+  category: controls
+  meaning: The PCB main chip gets no feedback from the EEPROM chip.
+  causes:
+  - Installation mistake
+  - PCB faulty
+  actions:
+  - Power off, then restart the unit 2 minutes later
+  - Replace the indoor/outdoor main PCB
+  resets: not_stated
+  document: a1
+  page: 27
+  confidence: 0.8
+  on_page: true
+- code: E1
+  name: Indoor / outdoor unit communication error
+  kind: alarm
+  category: communication
+  meaning: The indoor unit gets no feedback from the outdoor unit for 110 seconds, four times in a row.
+  causes:
+  - Wiring mistake
+  - Indoor or outdoor PCB faulty
+  actions:
+  - Power off, then restart the unit 2 minutes later
+  - Measure Vs between S and N of the outdoor unit for a positive fluctuation
+  - Check the outdoor and indoor wiring connections
+  - Check whether the reactor is normal; replace if not
+  - Replace the indoor main PCB and check if the error clears
+  - Replace the outdoor main PCB and check if the error clears
+  resets: not_stated
+  document: a1
+  page: 28
+  confidence: 0.8
+  on_page: true
+- code: F5
+  name: Outdoor fan speed out of control
+  kind: alarm
+  category: motor_drive
+  meaning: Fan speed stays too low for a certain time, so the unit stops and shows the failure.
+  causes:
+  - Wiring mistake
+  - Fan assembly faulty
+  - Fan motor faulty
+  - PCB faulty
+  actions:
+  - Power off, then restart the unit 2 minutes later
+  - Shut off power and rotate the fan by hand
+  - Check the fan motor wiring and correct connections
+  - Measure the fan motor voltage from the main PCB; replace main PCB if abnormal
+  - Replace the fan motor
+  resets: not_stated
+  document: a1
+  page: 31
+  confidence: 0.8
+  on_page: true
+- code: F1
+  name: Outdoor ambient temperature sensor T4 open or short circuit
+  kind: alarm
+  category: sensor
+  meaning: The T4 sensor sampling voltage is below 0.06V or above 4.94V.
+  causes:
+  - Wiring mistake
+  - Sensor faulty
+  - PCB faulty
+  actions:
+  - Check the connection between sensor and PCB
+  - Measure the sensor resistance; replace sensor if wrong
+  - Replace the outdoor main PCB
+  resets: not_stated
+  document: a1
+  page: 33
+  confidence: 0.85
+  on_page: true
+- code: F2
+  name: Condenser coil temperature sensor T3 open or short circuit
+  kind: alarm
+  category: sensor
+  meaning: The T3 sensor sampling voltage is below 0.06V or above 4.94V.
+  causes:
+  - Wiring mistake
+  - Sensor faulty
+  - PCB faulty
+  actions:
+  - Check the connection between sensor and PCB
+  - Measure the sensor resistance; replace sensor if wrong
+  - Replace the outdoor main PCB
+  resets: not_stated
+  document: a1
+  page: 33
+  confidence: 0.85
+  on_page: true
+- code: F3
+  name: Compressor discharge temperature sensor T5 open or short circuit
+  kind: alarm
+  category: sensor
+  meaning: The T5 sensor sampling voltage is below 0.06V or above 4.94V.
+  causes:
+  - Wiring mistake
+  - Sensor faulty
+  - PCB faulty
+  actions:
+  - Check the connection between sensor and PCB
+  - Measure the sensor resistance; replace sensor if wrong
+  - Replace the outdoor main PCB
+  resets: not_stated
+  document: a1
+  page: 33
+  confidence: 0.85
+  on_page: true
+- code: EC
+  name: Refrigerant leakage detection
+  kind: alarm
+  category: refrigerant
+  meaning: After compressor start, the evaporator coil temperature T2 does not drop enough below its starting value, three
+    times, so the unit shows EC and turns off.
+  causes:
+  - T2 sensor faulty
+  - Indoor PCB faulty
+  - System leakage or blocking
+  actions:
+  - Power off, then restart the unit 2 minutes later
+  - Check for cool air blowing from the indoor air outlet
+  - Check the T2 sensor; replace indoor PCB if the sensor is OK
+  - Check for system leaks; repair the leakage and recharge the refrigerant
+  - Check for system blocking and clear the block
+  resets: not_stated
+  document: a1
+  page: 34
+  confidence: 0.85
+  on_page: true
+- code: F0
+  name: Overload current protection
+  kind: alarm
+  category: electrical
+  meaning: An abnormal current rise is detected by the current detection circuit.
+  causes:
+  - Power supply problems
+  - System blockage
+  - PCB faulty
+  - Wiring mistake
+  - Compressor malfunction
+  actions:
+  - Check the power supply; stop the unit if abnormal
+  - Check for system blockage and clear it
+  - Check compressor resistance values; replace compressor if abnormal
+  - Check connections and wires; correct or replace
+  - Check the reactor; replace outdoor main PCB if abnormal
+  - Otherwise replace the outdoor unit
+  resets: not_stated
+  document: a1
+  page: 35
+  confidence: 0.85
+  on_page: true
+- code: P0
+  name: IPM malfunction or IGBT over-strong current protection
+  kind: alarm
+  category: motor_drive
+  meaning: The IPM voltage signal to the compressor drive chip is abnormal, so the unit shows P0 and turns off.
+  causes:
+  - Wiring mistake
+  - IPM malfunction
+  - Outdoor fan assembly faulty
+  - Compressor malfunction
+  - Outdoor PCB faulty
+  actions:
+  - Check wiring between main PCB and compressor; correct or replace wires and connectors
+  - Check the IPM; replace IPM board or main PCB
+  - Check the outdoor fan and outdoor unit ventilation
+  - Check compressor resistance values; replace compressor if abnormal
+  - Replace the outdoor main PCB
+  resets: not_stated
+  document: a1
+  page: 36
+  confidence: 0.8
+  on_page: true
+- code: P1
+  name: Over voltage or too low voltage protection
+  kind: alarm
+  category: electrical
+  meaning: An abnormal voltage rise or drop is detected by the voltage detection circuit.
+  causes:
+  - Power supply problems
+  - System leakage or block
+  - PCB faulty
+  actions:
+  - Check the power supply; stop the unit if abnormal
+  - Check connections and wires; correct or replace
+  - Check DC voltage between P and N (about 310V); replace IPM board if abnormal
+  - Check the reactor; replace outdoor main PCB if abnormal
+  - Replace the reactor
+  resets: not_stated
+  document: a1
+  page: 40
+  confidence: 0.8
+  on_page: true
+- code: P2
+  name: High temperature protection of compressor top
+  kind: alarm
+  category: temperature_limit
+  meaning: The sampling voltage is not 5V, so the LED displays the failure.
+  causes:
+  - Power supply problems
+  - System leakage or block
+  - PCB faulty
+  actions:
+  - Check the fastening screws on the PCB and IPM radiator
+  - Tighten the screws and apply silicon grease
+  - Replace the outdoor control PCB
+  resets: not_stated
+  document: a1
+  page: 41
+  confidence: 0.6
+  on_page: true
+- code: P4
+  name: Inverter compressor drive error
+  kind: alarm
+  category: motor_drive
+  meaning: The detection circuit finds an abnormal inverter compressor drive (communication, voltage or rotation speed signal).
+  causes:
+  - Wiring mistake
+  - IPM malfunction
+  - Outdoor fan assembly faulty
+  - Compressor malfunction
+  - Outdoor PCB faulty
+  actions:
+  - Check wiring between main PCB and compressor; correct or replace wires and connectors
+  - Check the IPM; replace IPM board or main PCB
+  - Check the outdoor fan and outdoor unit ventilation
+  - Check compressor resistance values; replace compressor if abnormal
+  - Replace the outdoor main PCB
+  resets: not_stated
+  document: a1
+  page: 42
+  confidence: 0.8
+  on_page: true
+- code: P3
+  name: Outdoor low temperature protection
+  kind: alarm
+  category: temperature_limit
+  meaning: Outdoor low temperature protection is active.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a2
+  page: 13
+  confidence: 0.75
+  on_page: true
+- code: P7
+  name: Outdoor IGBT temperature sensor error
+  kind: alarm
+  category: sensor
+  meaning: The outdoor IGBT temperature sensor has an error.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a2
+  page: 13
+  confidence: 0.75
+  on_page: true
+- code: J0
+  name: High temperature protection of indoor coil in heating
+  kind: alarm
+  category: temperature_limit
+  meaning: The indoor coil temperature is too high in heating.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a2
+  page: 13
+  confidence: 0.75
+  on_page: true
+- code: J1
+  name: Outdoor temperature protection of outdoor coil in cooling
+  kind: alarm
+  category: temperature_limit
+  meaning: The outdoor coil temperature protection is active in cooling.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a2
+  page: 13
+  confidence: 0.75
+  on_page: true
+- code: J2
+  name: Discharge temperature protection
+  kind: alarm
+  category: temperature_limit
+  meaning: Compressor discharge temperature protection is active.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a2
+  page: 13
+  confidence: 0.75
+  on_page: true
+- code: J3
+  name: Protection of active PFC module
+  kind: alarm
+  category: electrical
+  meaning: The active PFC module protection is active.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a2
+  page: 13
+  confidence: 0.75
+  on_page: true
+- code: J4
+  name: Communication error between control board and IPM board
+  kind: alarm
+  category: communication
+  meaning: The control board and the IPM board are not communicating.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a2
+  page: 13
+  confidence: 0.75
+  on_page: true
+- code: J5
+  name: High-pressure switch protection
+  kind: alarm
+  category: pressure
+  meaning: The high-pressure switch protection has tripped.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a2
+  page: 13
+  confidence: 0.75
+  on_page: true
+- code: J6
+  name: Low-pressure switch protection
+  kind: alarm
+  category: pressure
+  meaning: The low-pressure switch protection has tripped.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a2
+  page: 13
+  confidence: 0.75
+  on_page: true
+- code: J8
+  name: AC voltage protection
+  kind: alarm
+  category: electrical
+  meaning: AC voltage protection is active.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a2
+  page: 13
+  confidence: 0.75
+  on_page: true

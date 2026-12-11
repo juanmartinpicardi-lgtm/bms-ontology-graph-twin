@@ -1,0 +1,11 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: phoenix-controls-bsva108m
+status: proposed
+approved_by: null
+read:
+  method: rule
+  searched:
+  - document: a1
+    pages: 4
+notes: ''
+fixes: []

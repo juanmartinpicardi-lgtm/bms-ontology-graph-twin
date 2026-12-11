@@ -1,0 +1,512 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: daikin-agz-f
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 30
+  cost_usd: 0.1674
+  pages:
+  - document: a3
+    page: 76
+    picked_by: rule
+    score: 9
+  - document: a3
+    page: 29
+    picked_by: rule
+    score: 8
+  - document: a3
+    page: 49
+    picked_by: rule
+    score: 8
+  - document: a3
+    page: 50
+    picked_by: rule
+    score: 8
+  - document: a3
+    page: 23
+    picked_by: rule
+    score: 7
+  - document: a3
+    page: 30
+    picked_by: rule
+    score: 7
+  - document: a3
+    page: 53
+    picked_by: rule
+    score: 7
+  - document: a3
+    page: 22
+    picked_by: rule
+    score: 6
+  - document: a3
+    page: 28
+    picked_by: rule
+    score: 6
+  - document: a3
+    page: 33
+    picked_by: rule
+    score: 6
+  - document: a3
+    page: 34
+    picked_by: rule
+    score: 6
+  - document: a3
+    page: 47
+    picked_by: rule
+    score: 6
+  - document: a3
+    page: 48
+    picked_by: rule
+    score: 6
+  - document: a3
+    page: 52
+    picked_by: rule
+    score: 6
+  - document: d1
+    page: 33
+    picked_by: rule
+    score: 5
+  - document: d1
+    page: 34
+    picked_by: rule
+    score: 5
+notes: The active fault alarm is available to the BMS as an index in Modbus holding register 30. Mechanical High Pressure
+  Switch and Evaporator Water Freeze Protect alarms cannot be auto cleared, and auto-clearing is limited to 3 successful clears
+  per hour.
+fixes:
+- code: PVM/GFP Fault
+  name: PVM/GFP Fault
+  kind: alarm
+  category: electrical
+  meaning: 'On single point power, PVM/GFP input #1 is off; all circuits shut down and the unit locks out.'
+  causes:
+  - 'PVM/GFP input #1 off'
+  actions: []
+  resets: automatic
+  document: a3
+  page: 47
+  confidence: 0.85
+  on_page: true
+- code: Evaporator Flow Loss
+  name: Evaporator Flow Loss
+  kind: alarm
+  category: water_flow
+  meaning: The evaporator flow input is off while the pump runs or after recirculation timeout; all circuits shut down and
+    the unit locks out.
+  causes:
+  - Evaporator flow input off with pump running
+  - No flow after all pumps tried during recirculation
+  actions: []
+  resets: automatic
+  document: a3
+  page: 47
+  confidence: 0.85
+  on_page: true
+- code: Evaporator Water Freeze Protect
+  name: Evaporator Water Freeze Protect
+  kind: alarm
+  category: temperature_limit
+  meaning: Evaporator LWT stayed below the freeze protect set point; all circuits shut down and the unit locks out.
+  causes:
+  - Evaporator LWT below freeze protect set point
+  actions: []
+  resets: manual
+  document: a3
+  page: 47
+  confidence: 0.85
+  on_page: true
+- code: Evaporator LWT Sensor Fault
+  name: Evaporator LWT Sensor Fault
+  kind: alarm
+  category: sensor
+  meaning: The evaporator leaving water temperature sensor status is not good; all circuits shut down and the unit locks out.
+  causes:
+  - LWT sensor status other than good
+  actions: []
+  resets: automatic
+  document: a3
+  page: 47
+  confidence: 0.85
+  on_page: true
+- code: OAT Sensor Fault
+  name: OAT Sensor Fault
+  kind: alarm
+  category: sensor
+  meaning: The outside air temperature sensor status is not good; all circuits shut down and the unit locks out.
+  causes:
+  - OAT sensor status other than good
+  actions: []
+  resets: automatic
+  document: a3
+  page: 48
+  confidence: 0.85
+  on_page: true
+- code: External Alarm
+  name: External Alarm
+  kind: alarm
+  category: other
+  meaning: The external alarm/event input is off for 5 seconds with the input set as a fault; all circuits shut down and the
+    unit locks out.
+  causes:
+  - External alarm/event input off
+  actions: []
+  resets: automatic
+  document: a3
+  page: 48
+  confidence: 0.85
+  on_page: true
+- code: 'Evaporator Pump #1 Failure'
+  name: 'Evaporator Pump #1 Failure'
+  kind: alarm
+  category: motor_drive
+  meaning: 'Pump control switched from pump #1 to backup pump #2.'
+  causes:
+  - 'Pump control logic switched from pump #1 to pump #2'
+  actions:
+  - Clear manually via the controller HMI or BAS command
+  resets: manual
+  document: a3
+  page: 48
+  confidence: 0.85
+  on_page: true
+- code: 'Evaporator Pump #2 Failure'
+  name: 'Evaporator Pump #2 Failure'
+  kind: alarm
+  category: motor_drive
+  meaning: 'Pump control switched from pump #2 to backup pump #1.'
+  causes:
+  - 'Pump control logic switched from pump #2 to pump #1'
+  actions:
+  - Clear manually via the controller HMI or BAS command
+  resets: manual
+  document: a3
+  page: 48
+  confidence: 0.85
+  on_page: true
+- code: Bad Demand Limit Input
+  name: Bad Demand Limit Input
+  kind: alarm
+  category: controls
+  meaning: Warning that the demand limit input is below 3mA or above 21mA; the demand limit function is ignored.
+  causes:
+  - Demand limit input out of range
+  actions: []
+  resets: automatic
+  document: a3
+  page: 48
+  confidence: 0.85
+  on_page: true
+- code: Transformer Temperature Sensor Error
+  name: Transformer Temperature Sensor Error
+  kind: alarm
+  category: sensor
+  meaning: Fault raised when the transformer temperature sensor status is not good; transformer unload logic is ignored.
+  causes:
+  - Transformer temperature sensor status other than good
+  actions: []
+  resets: automatic
+  document: a3
+  page: 49
+  confidence: 0.8
+  on_page: true
+- code: Bad LWT Reset Input
+  name: Bad LWT Reset Input
+  kind: alarm
+  category: controls
+  meaning: Warning that the LWT reset 4-20mA input is below 3mA or above 21mA; the reset function is ignored.
+  causes:
+  - LWT reset input out of range
+  actions: []
+  resets: automatic
+  document: a3
+  page: 49
+  confidence: 0.85
+  on_page: true
+- code: Low OAT Lockout
+  name: Low OAT Lockout
+  kind: alarm
+  category: temperature_limit
+  meaning: Warning that low ambient lockout is active and the BAS alert set point is enabled.
+  causes:
+  - Outside air temperature below low ambient lockout set point
+  actions: []
+  resets: automatic
+  document: a3
+  page: 49
+  confidence: 0.85
+  on_page: true
+- code: Peripheral Module Comm Failure
+  name: Peripheral Module Comm Failure
+  kind: alarm
+  category: communication
+  meaning: Modbus communication is lost with an expansion module or the dual EXV driver; all circuits shut down and the unit
+    locks out.
+  causes:
+  - Modbus communication lost with expansion or EXV driver module
+  actions: []
+  resets: automatic
+  document: a3
+  page: 49
+  confidence: 0.85
+  on_page: true
+- code: Transformer Overtemperature Fault
+  name: Transformer Overtemperature Fault
+  kind: alarm
+  category: electrical
+  meaning: The transformer over-temperature input is off; all circuits shut down and the unit locks out.
+  causes:
+  - Transformer over-temperature input off
+  actions: []
+  resets: automatic
+  document: a3
+  page: 49
+  confidence: 0.85
+  on_page: true
+- code: PVM/FFP Fault
+  name: PVM/FFP Fault
+  kind: alarm
+  category: electrical
+  meaning: On multi point power, the phase voltage or ground fault monitor input is off; the circuit shuts down and locks
+    out.
+  causes:
+  - PVM/GFP input off
+  actions: []
+  resets: automatic
+  document: a3
+  page: 50
+  confidence: 0.8
+  on_page: true
+- code: Mechanical High Pressure Switch
+  name: Mechanical High Pressure Switch
+  kind: alarm
+  category: pressure
+  meaning: The mechanical high pressure switch input is off; the circuit shuts down and locks out.
+  causes:
+  - Mechanical high pressure switch open
+  actions: []
+  resets: manual
+  document: a3
+  page: 50
+  confidence: 0.85
+  on_page: true
+- code: Low Evaporator Pressure
+  name: Low Evaporator Pressure
+  kind: alarm
+  category: pressure
+  meaning: Evaporator pressure stayed below the low pressure fault set point or the freezestat time was exceeded; the circuit
+    shuts down and locks out.
+  causes:
+  - Evaporator pressure below Low Evaporator Pressure Fault set point
+  - Freeze time exceeded
+  actions: []
+  resets: automatic
+  document: a3
+  page: 50
+  confidence: 0.8
+  on_page: true
+- code: Low Condenser Sat. Temperature
+  name: Low Condenser Sat. Temperature
+  kind: alarm
+  category: temperature_limit
+  meaning: Condenser saturated temperature stayed below the limit for 5 minutes; the circuit shuts down for 60 minutes.
+  causes:
+  - Condenser saturated temperature below limit
+  actions:
+  - Clear via the controller HMI or BAS command after the 60-minute timer
+  resets: manual
+  document: a3
+  page: 52
+  confidence: 0.75
+  on_page: true
+- code: Evaporator Pressure Sensor Fault
+  name: Evaporator Pressure Sensor Fault
+  kind: alarm
+  category: sensor
+  meaning: The evaporator pressure sensor status is not good; the circuit shuts down and locks out.
+  causes:
+  - Evaporator pressure sensor status other than good
+  actions: []
+  resets: automatic
+  document: a3
+  page: 52
+  confidence: 0.85
+  on_page: true
+- code: Condenser Pressure Sensor Fault
+  name: Condenser Pressure Sensor Fault
+  kind: alarm
+  category: sensor
+  meaning: The condenser pressure sensor status is not good; the circuit shuts down and locks out.
+  causes:
+  - Condenser pressure sensor status other than good
+  actions: []
+  resets: automatic
+  document: a3
+  page: 52
+  confidence: 0.85
+  on_page: true
+- code: Discharge Temperature Sensor Fault
+  name: Discharge Temperature Sensor Fault
+  kind: alarm
+  category: sensor
+  meaning: The discharge temperature sensor status is not good; the circuit shuts down and locks out.
+  causes:
+  - Discharge temperature sensor status other than good
+  actions: []
+  resets: automatic
+  document: a3
+  page: 52
+  confidence: 0.85
+  on_page: true
+- code: Suction Temperature Sensor Fault
+  name: Suction Temperature Sensor Fault
+  kind: alarm
+  category: sensor
+  meaning: The suction temperature sensor status is not good; the circuit shuts down and locks out.
+  causes:
+  - Suction temperature sensor status other than good
+  actions: []
+  resets: automatic
+  document: a3
+  page: 52
+  confidence: 0.85
+  on_page: true
+- code: Evap EXV Module Communications Fault
+  name: Evaporator EXV Module Communications Fault
+  kind: alarm
+  category: communication
+  meaning: EXV connection status is false; the circuit shuts down and locks out.
+  causes:
+  - EXV connection status false
+  actions: []
+  resets: automatic
+  document: a3
+  page: 53
+  confidence: 0.8
+  on_page: true
+- code: DC Fan Fault
+  name: DC Fan Fault
+  kind: alarm
+  category: motor_drive
+  meaning: A DC condenser fan reports an alarm and is ignored in condenser staging.
+  causes:
+  - DC fan reports an alarm
+  actions: []
+  resets: automatic
+  document: a3
+  page: 53
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: Compressor Will Not Run
+  kind: symptom
+  category: motor_drive
+  meaning: The compressor does not start or run.
+  causes:
+  - Main or compressor disconnect switch open
+  - Fuse blown; circuit breakers open
+  - Thermal overloads tripped
+  - Defective contactor or coil
+  - System shutdown by equipment protection devices
+  - No cooling required
+  - Liquid line solenoid will not open
+  - Motor electrical trouble
+  - Loose wiring
+  actions:
+  - Close switch
+  - Check electrical circuits and motor windings for shorts or grounds; check connections; replace fuse or reset breakers
+    after fault cause is corrected
+  - Check voltages, cycle times and mechanical operations; allow time for overload auto-reset
+  - Replace contactor or coil
+  - Determine type and cause of shutdown and correct it before restarting
+  - Wait until unit calls for cooling
+  - Repair or replace solenoid; check wiring
+  - Check motor for opens, shorts, or burnout
+  - Check all wire junctions; tighten all terminal screws
+  resets: not_stated
+  document: a3
+  page: 76
+  confidence: 0.9
+  on_page: true
+- code: ''
+  name: Compressor Noisy Or Vibrating
+  kind: symptom
+  category: mechanical
+  meaning: The compressor makes noise or vibrates.
+  causes:
+  - Low lift, inverted start
+  - Compressor running in reverse
+  - Improper piping or support on suction or discharge
+  - Worn compressor isolator bushing
+  - Compressor mechanical failure
+  actions:
+  - Address control issues or add condenser fan VFDs
+  - Check unit and compressor for correct phasing
+  - Relocate, add, or remove hangers
+  - Replace isolator bushing
+  - Replace compressor
+  resets: not_stated
+  document: a3
+  page: 76
+  confidence: 0.9
+  on_page: true
+- code: ''
+  name: High Discharge Pressure
+  kind: symptom
+  category: pressure
+  meaning: Refrigerant discharge pressure is too high.
+  causes:
+  - Noncondensables in system
+  - Circuit overcharged with refrigerant
+  - Optional discharge shutoff valve not open
+  - Condenser fan control wiring not correct
+  - Fan not running
+  - Dirty condenser coil
+  - Air recirculation
+  actions:
+  - Extract noncondensables with approved procedures or replace charge
+  - Remove excess, check liquid subcooling
+  - Open valve
+  - Correct wiring
+  - Check electrical circuit and fan motor
+  - Clean coil
+  - Correct air recirculation
+  resets: not_stated
+  document: a3
+  page: 76
+  confidence: 0.9
+  on_page: true
+- code: ''
+  name: Low Suction Pressure
+  kind: symptom
+  category: pressure
+  meaning: Refrigerant suction pressure is too low.
+  causes:
+  - Rapid load swings
+  - Lack of refrigerant
+  - Fouled liquid line filter drier
+  - Expansion valve malfunctioning
+  - Condensing temperature too low
+  - Compressors not staging properly
+  - Insufficient water flow
+  - Excess or wrong oil used
+  - Evaporator dirty
+  actions:
+  - Stabilize load
+  - Check for leaks, repair, add charge; check liquid sight glass
+  - Check pressure drop across filter drier; replace
+  - Repair or replace valve and adjust for proper superheat
+  - Check means for regulating condenser temperature
+  - See corrective steps for compressor staging intervals too low
+  - Correct flow
+  - Recover or change oil
+  - Back flush or clean evaporator chemically
+  resets: not_stated
+  document: a3
+  page: 76
+  confidence: 0.9
+  on_page: true

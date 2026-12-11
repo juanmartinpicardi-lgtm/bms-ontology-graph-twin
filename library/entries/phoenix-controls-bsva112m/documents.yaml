@@ -1,1 +1,39 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: Medium-pressure Accel II venturi valves, dimensions and installation (MKT-0065)
+  url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/hbt-bms-MediumPressure_AccelValves_Installation_MKT_0065.pdf
+  fetched: '2026-12-11'
+  version: Rev. 04
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 4
+  local_path: data/library/oem/phoenix-controls-bsva112m/hbt-bms-MediumPressure_AccelValves_Installation_MKT_0065.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/phoenix-controls-bsva112m/hbt-bms-MediumPressure_AccelValves_Installation_MKT_0065.pdf
+  sha256: db60c23f0080af8b304154e67c1d1ca52d85b93c07c681104324e073c8685f62
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Phoenix Controls is a
+    Honeywell brand and its literature is on Honeywell's document site. Written for the medium-pressure Accel II valve family.
+- id: a2
+  type: data_sheet
+  title: Medium-pressure valve controller, constant volume, two-state and base upgradable, product data sheet (MKT-0278)
+  url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/ba-bms-Vantage-MP-Controller-CV-2-state-BaseUp-MKT-0278-102017.pdf
+  fetched: '2026-12-11'
+  version: Rev. 10
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 6
+  local_path: data/library/oem/phoenix-controls-bsva112m/ba-bms-Vantage-MP-Controller-CV-2-state-BaseUp-MKT-0278-102017.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/phoenix-controls-bsva112m/ba-bms-Vantage-MP-Controller-CV-2-state-BaseUp-MKT-0278-102017.pdf
+  sha256: 4b72911bb48851725075d200349d5de643edd1f26ec205144229743b9478c107
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Its ordering code names
+    the BSV valve family (BSV A 1 10 M ...).
+  sections:
+  - slot: wiring
+    pages:
+    - 5
+    more: 0
+    why:
+    - WIRING
+    method: rule

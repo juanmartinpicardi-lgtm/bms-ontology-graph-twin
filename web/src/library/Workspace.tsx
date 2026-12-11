@@ -11,10 +11,12 @@ import { Empty, ErrorNote, Spinner } from "../ui";
 import { Table } from "../pages/shared/Table";
 import { EQUIPMENT_VIEWS, Viewer3D, partLabel } from "../viewer3d/Viewer3D";
 import { activeViewer, onActiveViewer, type PickedPoint, type ViewerHandle } from "../viewer3d/channel";
+import { FixesTab } from "./FixesTab";
 import { PROTOCOLS, STATUS, type ControllerDetail, type Doc, type DocType, type EntryDetail, type Row, type Slot } from "./types";
 
 type Tab = [key: string, label: string, n?: number];
-const pageLink = (d: Doc | undefined, page?: number | null) => (d?.url ? (page ? `${d.url}#page=${page}` : d.url) : undefined);
+// a read document opens from the library's own copy (at the page), a link-only one at the manufacturer's address
+const pageLink = (d: Doc | undefined, page?: number | null) => { const u = d?.file ?? d?.url; return u ? (page ? `${u}#page=${page}` : u) : undefined; };
 
 function Head({ row, lead, tabs, tab, onTab }: { row: Row; lead: ReactNode; tabs: Tab[]; tab: string; onTab: (t: string) => void }) {
   return (
@@ -45,7 +47,7 @@ export function EntryWorkspace({ row, tab, onTab, docTypes, lead }: {
   row: Row; tab: string | null; onTab: (t: string) => void; docTypes: DocType[]; lead: ReactNode;
 }) {
   const { data, error, isLoading } = useQuery({ queryKey: ["library-entry", row.id], queryFn: () => get<EntryDetail>(`/api/library/entries/${encodeURIComponent(row.id)}`) });
-  const tabs: Tab[] = [["graphic", "Graphic"], ["points", "Points", row.points], ["documents", "Documents", row.documents], ["details", "Details"]];
+  const tabs: Tab[] = [["graphic", "Graphic"], ["points", "Points", row.points], ["documents", "Documents", row.documents], ["fixes", "Fixes"], ["details", "Details"]];
   const cur = tabs.some((t) => t[0] === tab) ? tab! : row.graphic ? "graphic" : "documents";
   const [want, setWant] = useState<string | null>(null); // a point to show on the model once the drawing is open
   useEffect(() => setWant(null), [row.id]);
@@ -60,6 +62,7 @@ export function EntryWorkspace({ row, tab, onTab, docTypes, lead }: {
             <DocumentSlots slots={data.slots} docTypes={docTypes} name={`${row.manufacturer} ${row.model_family}`.trim()} standIn={row.kind === "representative"}
               postTo={`/api/library/entries/${encodeURIComponent(row.id)}/documents`} cacheKey={["library-entry", row.id]} />
           )}
+          {cur === "fixes" && <FixesTab id={row.id} onDocuments={() => onTab("documents")} />}
           {cur === "details" && <DetailsTab id={row.id} d={data} />}
         </div>
       )}
@@ -374,10 +377,19 @@ function DocumentSlots({ slots, docTypes, name, postTo, cacheKey, standIn }: {
 
 function DocRow({ d }: { d: Doc }) {
   const meta = [d.type_label, d.pages ? `${d.pages} pages` : null, d.version || null].filter(Boolean).join(" · ");
+  const sec = d.section;
+  const open = pageLink(d, sec?.pages[0]);
   return (
     <div className="lib-doc">
-      {d.url ? <a className="link" href={d.url} target="_blank" rel="noreferrer"><ExternalLink size={13} />{d.title || d.url}</a> : <span>{d.title}</span>}
+      {open ? <a className="link" href={open} target="_blank" rel="noreferrer" title={d.file ? "Opens the library's copy" : "Opens the manufacturer's address"}><ExternalLink size={13} />{d.title || d.url}</a> : <span>{d.title}</span>}
       <div className="xs mute">{meta}</div>
+      {sec && (
+        <div className="xs text2" title={`Found by rule: a heading on the page${sec.why.length ? ` ("${sec.why.join('", "')}")` : ""}`}>
+          Inside this document: {sec.pages.length === 1 ? "page" : "pages"} {sec.pages.map((p, i) => (
+            <span key={p}>{i > 0 && ", "}<a className="link" href={pageLink(d, p)} target="_blank" rel="noreferrer">{p}</a></span>
+          ))}{sec.more > 0 && ` and ${sec.more} more`}{sec.why[0] && <span className="mute"> · “{sec.why[0]}”</span>}
+        </div>
+      )}
       <div className="row wrap" style={{ gap: 6 }}>
         {d.read ? <span className="badge good" title="The library fetched this document and read its pages">read {d.fetched}</span>
           : <span className="badge" title="A link only: the library has not fetched or read it">link only</span>}
@@ -385,7 +397,7 @@ function DocRow({ d }: { d: Doc }) {
         {d.method === "llm" && <span className="badge violet" title="Found by a web search, to be confirmed by a person">found by search</span>}
         {(d.cited_pages ?? []).length > 0 && (
           <span className="xs mute">cited: {d.cited_pages!.map((p, i) => (
-            <span key={p}>{i > 0 && ", "}<a className="link" href={`${d.url}#page=${p}`} target="_blank" rel="noreferrer">p. {p}</a></span>
+            <span key={p}>{i > 0 && ", "}<a className="link" href={pageLink(d, p)} target="_blank" rel="noreferrer">p. {p}</a></span>
           ))}</span>
         )}
       </div>

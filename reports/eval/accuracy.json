@@ -1,11 +1,11 @@
 {
- "date": "2026-12-04",
+ "date": "2026-12-11",
  "floor_pct": 85.0,
  "auto_target_pct": 98.0,
  "summary": {
-  "jobs": 24,
-  "meet_floor": 24,
-  "auto_meets_target": 24,
+  "jobs": 25,
+  "meet_floor": 25,
+  "auto_meets_target": 25,
   "below": []
  },
  "blockers": [],
@@ -1326,6 +1326,76 @@
      "opus": 83.3,
      "argon": 91.5,
      "hydrogen": 89.0
+    }
+   }
+  },
+  {
+   "job": "library_fixes",
+   "title": "Equipment library: alarms and fault finding",
+   "metric": "fault codes of the manual's tables read on their page (a code not on the page counts wrong)",
+   "sets": [
+    "oem"
+   ],
+   "best": "hydrogen",
+   "models": [
+    "argon",
+    "hydrogen",
+    "opus"
+   ],
+   "machine_pct": 100.0,
+   "rules_alone_pct": 50.8,
+   "floor_pct": 85.0,
+   "meets_floor": true,
+   "auto": {
+    "n": 0,
+    "right_pct": null,
+    "note": "a person confirms the fixes of each entry once"
+   },
+   "auto_target_pct": 98.0,
+   "auto_meets_target": true,
+   "status": "ok",
+   "why": [],
+   "closes": [],
+   "rows": {
+    "opus": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "argon": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "hydrogen": {
+     "machine_pct": 100.0,
+     "auto_n": 0,
+     "auto_right_pct": null
+    },
+    "rules alone": {
+     "machine_pct": 50.8,
+     "auto_n": 0,
+     "auto_right_pct": null
+    }
+   },
+   "caveat": "A small hand key: a few fault-finding pages of manuals the library read, keyed by reading the page. The rules pick the pages for the model, so the key's pages are ones the rules found; the prompt was written while looking at manuals of the same makes.",
+   "cases": 4,
+   "items": 65,
+   "key": "tests/fixtures/model_jobs/library_fixes.json",
+   "cost_per_case_usd": 0.02976,
+   "opus": {
+    "opus_best": "opus",
+    "opus_pct": 100.0,
+    "gemini_best": "argon",
+    "gemini_pct": 100.0,
+    "switch": false,
+    "default_today": "opus",
+    "keep": "opus",
+    "says": "Keep opus: opus scores 100.0, argon 100.0.",
+    "rows": {
+     "opus": 100.0,
+     "argon": 100.0,
+     "hydrogen": 100.0
     }
    }
   },

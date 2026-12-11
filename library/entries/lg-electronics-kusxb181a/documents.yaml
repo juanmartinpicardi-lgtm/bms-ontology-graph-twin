@@ -1,1 +1,36 @@
-documents: []
+documents:
+- id: a1
+  type: data_sheet
+  title: Single zone mid static ducted R32 engineering manual (lists KSUJB181A, outdoor unit KUSXB181A)
+  url: https://media.us.lg.com/m/698fe941a8f0ddf1/original/EM_SZ_MidStaticDucted_R32.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 115
+  local_path: data/library/oem/lg-electronics-kusxb181a/EM_SZ_MidStaticDucted_R32.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/lg-electronics-kusxb181a/EM_SZ_MidStaticDucted_R32.pdf
+  sha256: 65b5825c70339aa6f4e4dcbf7d35c456c158805a2ca20c7099889832488023e3
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Covers KUSXB181A as the
+    outdoor unit of the mid static ducted system KSUJB181A; the schedule's indoor unit is for a person to confirm.
+  sections:
+  - slot: wiring
+    pages:
+    - 12
+    - 14
+    - 16
+    - 18
+    - 101
+    - 103
+    - 104
+    - 105
+    - 106
+    - 107
+    - 108
+    - 109
+    more: 2
+    why:
+    - Power Wiring / Communication Wiring
+    - Wiring Diagrams on page 103
+    - WIRING DIAGRAMS
+    method: rule

@@ -1,1 +1,32 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: Low-pressure Accel II venturi valves, dimensions and installation (MKT-0062)
+  url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/manuals-and-guides/installation-guides/hbt-bms-LowPressure-Accel-Valves-DimnsnInstallation-MKT-0062-06-28-17-installationguide.pdf
+  fetched: '2026-12-11'
+  version: Rev. 06
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 4
+  local_path: data/library/oem/phoenix-controls-bsva210/hbt-bms-LowPressure-Accel-Valves-DimnsnInstallation-MKT-0062-06-28-17-installationguide.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/phoenix-controls-bsva210/hbt-bms-LowPressure-Accel-Valves-DimnsnInstallation-MKT-0062-06-28-17-installationguide.pdf
+  sha256: e7c4c45b4686fc5062e6da4579fd9552b8549df67958d56ce06c41bb828639b1
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Phoenix Controls is a
+    Honeywell brand and its literature is on Honeywell's document site. Written for the low-pressure Accel II valve family
+    (BSV is one of its families).
+- id: a2
+  type: data_sheet
+  title: Low-pressure Accel II valves, constant volume, two-state and base upgradable, product data sheet (MKT-0274)
+  url: https://prod-edam.honeywell.com/content/dam/honeywell-edam/hbt/en-us/documents/literature-and-specs/datasheets/hbt-bms-Vantage_LP-Accel_CV2-StateBaseUp-MKT-0274.pdf
+  fetched: '2026-12-11'
+  version: Rev. 05
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 3
+  local_path: data/library/oem/phoenix-controls-bsva210/hbt-bms-Vantage_LP-Accel_CV2-StateBaseUp-MKT-0274.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/phoenix-controls-bsva210/hbt-bms-Vantage_LP-Accel_CV2-StateBaseUp-MKT-0274.pdf
+  sha256: 3f584f0ed5b2a5aa087dfb2f650ef0ba2e60e25cb8cfbec087dfe212a08c2805
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Holds the valve family's
+    ordering code (BSV A ...), from which the model code reads.

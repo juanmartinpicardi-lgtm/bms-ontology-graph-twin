@@ -1,1 +1,484 @@
-points: []
+points:
+- name: Actual Speed
+  object: AV:100
+  protocol: bacnet
+  class: Speed_Sensor
+  units: RPM
+  access: R
+  description: Actual speed in RPM
+  document: a3
+  page: 31
+  confidence: 0.9
+- name: Actual speed
+  object: AV:101
+  protocol: bacnet
+  class: Speed_Sensor
+  units: '%'
+  access: R
+  description: Actual speed in %
+  document: a3
+  page: 31
+  confidence: 0.85
+- name: Motor Power
+  object: AV:102
+  protocol: bacnet
+  class: Power_Sensor
+  access: R
+  description: Motor power, unit as configured
+  document: a3
+  page: 31
+  confidence: 0.9
+- name: Motor Input Voltage
+  object: AV:103
+  protocol: bacnet
+  class: Sensor
+  units: Volts
+  access: R
+  description: Motor input voltage
+  document: a3
+  page: 31
+  confidence: 0.6
+- name: Motor Input Current
+  object: AV:104
+  protocol: bacnet
+  class: Current_Sensor
+  units: Amps
+  access: R
+  description: Motor input current
+  document: a3
+  page: 31
+  confidence: 0.9
+- name: Sensorless Head
+  object: AV:105
+  protocol: bacnet
+  class: Pressure_Sensor
+  access: R
+  description: Sensorless head
+  document: a3
+  page: 31
+  confidence: 0.6
+- name: Sensorless Flow
+  object: AV:106
+  protocol: bacnet
+  class: Flow_Sensor
+  access: R
+  description: Sensorless flow
+  document: a3
+  page: 31
+  confidence: 0.8
+- name: Total Flow
+  object: AV:107
+  protocol: bacnet
+  class: Flow_Sensor
+  access: R
+  description: Total flow, parallel sensorless mode
+  document: a3
+  page: 31
+  confidence: 0.7
+- name: Total Power
+  object: AV:108
+  protocol: bacnet
+  class: Power_Sensor
+  access: R
+  description: Total power, parallel sensorless mode
+  document: a3
+  page: 31
+  confidence: 0.7
+- name: No. Of Running Pumps
+  object: AV:109
+  protocol: bacnet
+  class: Calculated_Point
+  access: R
+  description: Running pumps, parallel sensorless mode
+  document: a3
+  page: 31
+  confidence: 0.5
+- name: Max Sensorless Flow
+  object: AV:110
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: Max sensorless flow
+  document: a3
+  page: 31
+  confidence: 0.4
+- name: Max Sensorless Head
+  object: AV:111
+  protocol: bacnet
+  class: Software_Point
+  access: R
+  description: Max sensorless head
+  document: a3
+  page: 31
+  confidence: 0.4
+- name: Run Status
+  object: BV:2
+  protocol: bacnet
+  class: Run_Status
+  access: R
+  description: 1 pump is running
+  document: a3
+  page: 31
+  confidence: 0.95
+- name: Total Pump Running Hours
+  object: AV:275
+  protocol: bacnet
+  class: Run_Time_Sensor
+  access: R
+  description: Total pump running hours
+  document: a3
+  page: 31
+  confidence: 0.9
+- name: Trip Pump Running Hours
+  object: AV:276
+  protocol: bacnet
+  class: Run_Time_Sensor
+  access: RW
+  description: Writing 0 resets the counter
+  document: a3
+  page: 31
+  confidence: 0.8
+- name: Total Controller Running Hours
+  object: AV:277
+  protocol: bacnet
+  class: Run_Time_Sensor
+  access: R
+  description: Total controller running hours
+  document: a3
+  page: 31
+  confidence: 0.6
+- name: Present Controller Running Hours
+  object: AV:278
+  protocol: bacnet
+  class: Run_Time_Sensor
+  access: R
+  description: Running hours since controller powered on
+  document: a3
+  page: 31
+  confidence: 0.6
+- name: Total Pump Running kWh Counter
+  object: AV:279
+  protocol: bacnet
+  class: Energy_Sensor
+  access: R
+  description: Total pump kWh
+  document: a3
+  page: 31
+  confidence: 0.9
+- name: Trip Pump Running kWh Counter
+  object: AV:280
+  protocol: bacnet
+  class: Energy_Sensor
+  access: RW
+  description: Writing 0 resets the counter
+  document: a3
+  page: 31
+  confidence: 0.8
+- name: Control Mode
+  object: AV:300
+  protocol: bacnet
+  class: Mode_Status
+  access: R
+  description: 1 = Parallel ... 10 = Quadratic Pressure with Min and Max Flow
+  document: a3
+  page: 31
+  confidence: 0.8
+- name: HOA State
+  object: AV:301
+  protocol: bacnet
+  class: Mode_Command
+  access: RW
+  description: 0 = OFF; 1 = Hand Mode; 2 = Auto
+  document: a3
+  page: 31
+  confidence: 0.7
+- name: Active Parameters
+  object: AV:302
+  protocol: bacnet
+  class: Mode_Command
+  access: RW
+  description: 1 = standard; 2 = heating mode; 3 = cooling mode
+  document: a3
+  page: 31
+  confidence: 0.7
+- name: Minimum Speed Limit
+  object: AV:303
+  protocol: bacnet
+  class: Software_Point
+  units: RPM
+  access: R
+  description: Minimum speed limit
+  document: a3
+  page: 31
+  confidence: 0.4
+- name: Maximum Speed Limit
+  object: AV:304
+  protocol: bacnet
+  class: Software_Point
+  units: RPM
+  access: R
+  description: Maximum speed limit
+  document: a3
+  page: 31
+  confidence: 0.4
+- name: Hand Mode Speed
+  object: AV:305
+  protocol: bacnet
+  class: Speed_Command
+  access: RW
+  description: Hand mode speed
+  document: a3
+  page: 31
+  confidence: 0.6
+- name: bms Set Speed
+  object: AV:306
+  protocol: bacnet
+  class: Speed_Command
+  access: RW
+  description: BMS speed setting
+  document: a3
+  page: 31
+  confidence: 0.9
+- name: Start/Stop
+  object: BV:14
+  protocol: bacnet
+  class: Start_Stop_Command
+  access: RW
+  description: Start/stop of pump
+  document: a3
+  page: 31
+  confidence: 0.95
+- name: Alarms
+  object: AV:400
+  protocol: bacnet
+  class: Alarm
+  access: R
+  description: Alarm bit field
+  document: a3
+  page: 32
+  confidence: 0.85
+- name: Warnings
+  object: AV:401
+  protocol: bacnet
+  class: Alarm
+  access: R
+  description: Warning bit field
+  document: a3
+  page: 32
+  confidence: 0.7
+- name: Acknowledge Warnings
+  object: AV:402
+  protocol: bacnet
+  class: Command
+  access: RW
+  description: 32-bit field corresponding to the warning field
+  document: a3
+  page: 32
+  confidence: 0.5
+- name: Standard Mode – Zero Flow Head
+  object: AV:500
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Standard active mode value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Standard Mode – Design Head
+  object: AV:501
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Standard active mode value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Standard Mode – Design Flow
+  object: AV:502
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Standard active mode value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Standard Mode – Minimum Flow
+  object: AV:503
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Standard active mode value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Mode 1 – Zero Flow Head
+  object: AV:504
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Active mode 1 value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Mode 1 – Design Head
+  object: AV:505
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Active mode 1 value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Mode 1 – Design Flow
+  object: AV:506
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Active mode 1 value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Mode 1 – Minimum Flow
+  object: AV:507
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Active mode 1 value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Mode 2 – Zero Flow Head
+  object: AV:508
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Active mode 2 value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Mode 2 – Design Head
+  object: AV:509
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Active mode 2 value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Mode 2 – Design Flow
+  object: AV:510
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Active mode 2 value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Mode 2 – Minimum Flow
+  object: AV:511
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Active mode 2 value
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Control Setpoint
+  object: AV:520
+  protocol: bacnet
+  class: Setpoint
+  access: RW
+  description: Setpoint per control mode (constant pressure or constant flow)
+  document: a3
+  page: 32
+  confidence: 0.8
+- name: BMS BACnet Version
+  object: AV:900
+  protocol: bacnet
+  class: Diagnostic_Point
+  access: R
+  description: Version of Armstrong BACnet points
+  document: a3
+  page: 32
+  confidence: 0.7
+- name: Analog In 1
+  object: AI:0
+  protocol: bacnet
+  class: Sensor
+  access: R
+  description: As configured in Pump Control Module
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Analog In 2
+  object: AI:1
+  protocol: bacnet
+  class: Sensor
+  access: R
+  description: As configured in Pump Control Module
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Analog Out 1
+  object: AV:113
+  protocol: bacnet
+  class: Point
+  access: R
+  description: As configured in Pump Control Module
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Digital In 1
+  object: BI:0
+  protocol: bacnet
+  class: Status
+  access: R
+  description: As configured in Pump Control Module
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Digital In 2
+  object: BI:1
+  protocol: bacnet
+  class: Status
+  access: R
+  description: As configured in Pump Control Module
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Digital Out 1
+  object: BV:15
+  protocol: bacnet
+  class: Status
+  access: R
+  description: As configured in Pump Control Module
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Digital Out 2
+  object: BV:16
+  protocol: bacnet
+  class: Status
+  access: R
+  description: As configured in Pump Control Module
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Relay 1
+  object: BV:0
+  protocol: bacnet
+  class: Status
+  access: R
+  description: As configured in Pump Control Module
+  document: a3
+  page: 32
+  confidence: 0.4
+- name: Relay 2
+  object: BV:1
+  protocol: bacnet
+  class: Status
+  access: R
+  description: As configured in Pump Control Module
+  document: a3
+  page: 32
+  confidence: 0.4

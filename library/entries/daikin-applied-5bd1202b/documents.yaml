@@ -3,13 +3,27 @@ documents:
   type: iom_manual
   title: 'Water cooling, heating and high capacity booster coils: installation and maintenance (IM 900)'
   url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/Water%20Coils%20Daikin%20IM%20900.pdf/
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 10
+  local_path: data/library/oem/daikin-applied-5bd1202b/Water_Coils_Daikin_IM_900.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/daikin-applied-5bd1202b/Water_Coils_Daikin_IM_900.pdf
+  sha256: 4acc346aae5e8ea774bf3c55e049aab5d2c37e71350646fce9baef0844602988
   method: llm
   added_by: web search (2026-12-03)
-  note: A manual for the coil family (types HI-F5 and E-F5), not for this model code alone.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). A manual for the coil
+    family (types HI-F5 and E-F5), not for this model code alone.
 - id: a2
   type: data_sheet
   title: Water heating and high capacity booster coils catalog (CAT 412-9)
   url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/Daikin_CAT_412_9%20WH-HiCap_Booster_Coil_Catalog.pdf/
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 34
+  local_path: data/library/oem/daikin-applied-5bd1202b/Daikin_CAT_412_9_WH-HiCap_Booster_Coil_Catalog.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/daikin-applied-5bd1202b/Daikin_CAT_412_9_WH-HiCap_Booster_Coil_Catalog.pdf
+  sha256: eb944ae23ddbfc7e6e6087ea279f6ee9da3a22ed0fa5fc72389299e0938ed875
   method: llm
   added_by: web search (2026-12-03)
-  note: The catalog that explains the 5WH and 5B model codes.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). The catalog that explains
+    the 5WH and 5B model codes.

@@ -3,13 +3,25 @@ documents:
   type: iom_manual
   title: CRS air and sediment separator installation, operation and maintenance
   url: https://www.xylem.com/siteassets/brand/bell-amp-gossett/resources/manual/0121-01_1.0_en-us_2021-01_iom.crs.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 20
+  local_path: data/library/oem/bell-gossett-crs-4/0121-01_1.0_en-us_2021-01_iom.crs.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/bell-gossett-crs-4/0121-01_1.0_en-us_2021-01_iom.crs.pdf
+  sha256: 3fb0c3dd169ae428c16803795dd54815913e07b73ebc2a8769ef3c441ea2d356
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
 - id: a2
   type: spec_sheet
   title: CRS air and sediment separator specifications
   url: https://www.xylem.com/siteassets/brand/bell-amp-gossett/resources/specification/crs-air-sediment-separator-specifications-crs-spec21-r3-4-2021-web.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 4
+  local_path: data/library/oem/bell-gossett-crs-4/crs-air-sediment-separator-specifications-crs-spec21-r3-4-2021-web.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/bell-gossett-crs-4/crs-air-sediment-separator-specifications-crs-spec21-r3-4-2021-web.pdf
+  sha256: 837da6975a41d092dcb77e04ef345505866b6e449c42e561e619741999632432
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).

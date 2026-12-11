@@ -1,0 +1,656 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: carel-ug150h1105
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 15
+  cost_usd: 0.2124
+  pages:
+  - document: a1
+    page: 110
+    picked_by: rule
+    score: 13
+  - document: a1
+    page: 108
+    picked_by: rule
+    score: 12
+  - document: a1
+    page: 109
+    picked_by: rule
+    score: 10
+  - document: a1
+    page: 111
+    picked_by: rule
+    score: 8
+  - document: a1
+    page: 12
+    picked_by: rule
+    score: 5
+  - document: a1
+    page: 47
+    picked_by: rule
+    score: 5
+  - document: a1
+    page: 62
+    picked_by: rule
+    score: 5
+  - document: a1
+    page: 79
+    picked_by: rule
+    score: 5
+  - document: a1
+    page: 15
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 16
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 17
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 29
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 35
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 59
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 116
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 117
+    picked_by: rule
+    score: 4
+notes: The controller has an alarm relay (M6, NO and NC contacts) that activates for certain alarms, and BMS RS485 is on M12;
+  the alarm message on the display must always be cleared manually. Burner calibration and fan speed parameters may only be
+  changed by qualified personnel.
+fixes:
+- code: ALC01
+  name: Autotest failed (unit shutdown)
+  kind: alarm
+  category: water_flow
+  meaning: The autotest failed, probably because of a feedwater, level control or fill solenoid valve problem; check the alarm
+    log for related warnings.
+  causes:
+  - Feedwater problem
+  - Level control problem
+  - Fill solenoid valve problem
+  actions:
+  - Make sure that the unit receives water
+  - Switch the unit off and clean the level control and the fill valve
+  resets: manual
+  document: a1
+  page: 108
+  confidence: 0.85
+  on_page: true
+- code: ALW03
+  name: High conductivity warning
+  kind: alarm
+  category: water_quality
+  meaning: Warning that the water conductivity is high.
+  causes:
+  - High water conductivity
+  actions:
+  - Check feedwater conductivity
+  - If necessary, feature a suitable water treatment system
+  - Softening the feedwater will not solve the problem
+  resets: manual
+  document: a1
+  page: 108
+  confidence: 0.9
+  on_page: true
+- code: ALC02
+  name: High conductivity (unit shutdown)
+  kind: alarm
+  category: water_quality
+  meaning: The feedwater conductivity is high and the unit shuts down.
+  causes:
+  - High feedwater conductivity
+  actions:
+  - Switch the unit off and clean the electrodes that measure the water conductivity
+  - If the problem persists, change the feedwater source or use a suitable treatment system (demineralisation, even partial)
+  - Softening the feedwater will not solve the problem
+  resets: not_stated
+  document: a1
+  page: 108
+  confidence: 0.8
+  on_page: true
+- code: ALC03
+  name: Level sensor blocked (unit shutdown)
+  kind: alarm
+  category: sensor
+  meaning: The level sensor may not be working correctly.
+  causes:
+  - Level sensor not working correctly
+  actions:
+  - Switch the unit off and clean the boiler, the level sensor and the fill solenoid valve
+  - Check correct water supply to the boiler
+  resets: manual
+  document: a1
+  page: 108
+  confidence: 0.85
+  on_page: true
+- code: ALB01
+  name: No water
+  kind: alarm
+  category: water_flow
+  meaning: There is no feedwater.
+  causes:
+  - No feedwater
+  actions:
+  - Check that the supply pipe and internal tubing are not blocked and that there is enough pressure (0.1-0.8 MPa, 1-8 bar)
+  - Check operation of the fill solenoid valve
+  - Check for excessive back-pressure in the steam outlet
+  - Check that the steam outlet hose is not choked and has no condensate pockets
+  - Check that the level sensor works correctly; clean if necessary
+  resets: not_stated
+  document: a1
+  page: 108
+  confidence: 0.85
+  on_page: true
+- code: ALB02
+  name: Low production
+  kind: alarm
+  category: flame_ignition
+  meaning: With the unit on, there is no steam production or water preheating.
+  causes:
+  - Input power not available
+  - Flue gas outlet or air intake blocked
+  - Gas shut-off valve closed
+  - Burner and/or controller malfunction
+  actions:
+  - Check the gas pressure and that the gas shut-off valve is open
+  - Make sure that the air intake is not blocked
+  - Check the fan power connection
+  - Check operation of the brushless fan, the flue gas outlet and the air intake
+  - Check for burner flame malfunction
+  - Check connections between the flame control board and the burner, and between the electrical panel and the flame control
+  - Check connections between the unit controller and the intermediate terminal block
+  resets: manual
+  document: a1
+  page: 108
+  confidence: 0.85
+  on_page: true
+- code: ALA01
+  name: Main probe broken or disconnected
+  kind: alarm
+  category: sensor
+  meaning: The main room probe is not connected or is damaged.
+  causes:
+  - Main room probe not connected or damaged
+  actions:
+  - Check probe connection and the type of control selected
+  resets: manual
+  document: a1
+  page: 108
+  confidence: 0.9
+  on_page: true
+- code: ALA02
+  name: Limit probe broken or disconnected
+  kind: alarm
+  category: sensor
+  meaning: The limit probe or second probe is not connected or is damaged.
+  causes:
+  - Limit probe or second probe not connected or damaged
+  actions:
+  - Check probe connection and the type of control selected
+  resets: manual
+  document: a1
+  page: 108
+  confidence: 0.9
+  on_page: true
+- code: ALA03
+  name: Preheating probe broken or disconnected
+  kind: alarm
+  category: sensor
+  meaning: The NTC water temperature probe is not connected or is damaged.
+  causes:
+  - NTC water temperature probe not connected or damaged
+  actions:
+  - Check preheating operation and the parameter settings on screen Eb02
+  resets: automatic
+  document: a1
+  page: 108
+  confidence: 0.9
+  on_page: true
+- code: ALH01
+  name: High humidity/temperature (main probe)
+  kind: alarm
+  category: controls
+  meaning: Room humidity is high, or room temperature is high with temperature control.
+  causes:
+  - High humidity in the room
+  - High temperature with temperature control
+  actions:
+  - Check operation of the probe and the limits set on screen c01
+  resets: automatic
+  document: a1
+  page: 108
+  confidence: 0.9
+  on_page: true
+- code: ALH02
+  name: Low humidity/temperature (main probe)
+  kind: alarm
+  category: controls
+  meaning: Room humidity is low.
+  causes:
+  - Low humidity in the room
+  actions:
+  - Check operation of the probe and the limits set on screen c01
+  resets: automatic
+  document: a1
+  page: 108
+  confidence: 0.9
+  on_page: true
+- code: ALH03
+  name: High humidity/temp. (limit probe)
+  kind: alarm
+  category: controls
+  meaning: Humidity at the outlet is high.
+  causes:
+  - High humidity at outlet
+  actions:
+  - Check the operation of the outlet limit probe
+  resets: automatic
+  document: a1
+  page: 108
+  confidence: 0.9
+  on_page: true
+- code: ALW01
+  name: Foam warning
+  kind: alarm
+  category: water_quality
+  meaning: Foam is being carried over in the boiler during boiling.
+  causes:
+  - Surfactants in the water (lubricants, solvents, detergents, water treatment or softening agents)
+  - Excessive concentration of dissolved salts
+  actions:
+  - Purge the feedwater lines
+  - Clean the boiler
+  resets: automatic
+  document: a1
+  page: 109
+  confidence: 0.9
+  on_page: true
+- code: ALT01
+  name: Maintenance request
+  kind: alarm
+  category: other
+  meaning: Reminder that planned maintenance is due.
+  causes:
+  - Planned maintenance reminder
+  actions:
+  - Stop the unit and carry out complete maintenance on the humidifier
+  - Reset the boiler operating hours counter (screen Ea07)
+  resets: manual
+  document: a1
+  page: 109
+  confidence: 0.7
+  on_page: true
+- code: ALW02
+  name: Boiler full
+  kind: alarm
+  category: water_flow
+  meaning: The boiler is full of water up to the high level sensor on the cover without a humidification request.
+  causes:
+  - Boiler full to high level sensor without humidification request
+  actions:
+  - Check the fill valve for leaks
+  - Check whether the high level sensor is dirty
+  - Check that there is no condensate return along the steam hose
+  resets: automatic
+  document: a1
+  page: 109
+  confidence: 0.9
+  on_page: true
+- code: ALA04
+  name: Conductivity meter
+  kind: alarm
+  category: sensor
+  meaning: The feedwater conductivity meter is not connected.
+  causes:
+  - Conductivity meter not connected
+  actions:
+  - Check the connection of the feedwater conductivity meter
+  resets: manual
+  document: a1
+  page: 109
+  confidence: 0.9
+  on_page: true
+- code: ALR01
+  name: Retain memory error
+  kind: alarm
+  category: controls
+  meaning: There is a problem in the electronic controller.
+  causes:
+  - Problem in the electronic controller
+  actions:
+  - Replace the controller
+  resets: automatic
+  document: a1
+  page: 109
+  confidence: 0.9
+  on_page: true
+- code: ALM01
+  name: Model not set
+  kind: alarm
+  category: controls
+  meaning: The unit model has not been set.
+  causes:
+  - Model not set
+  actions:
+  - Set a model
+  resets: automatic
+  document: a1
+  page: 109
+  confidence: 0.9
+  on_page: true
+- code: ALA05
+  name: Main wireless probes
+  kind: alarm
+  category: sensor
+  meaning: None of the main wireless probes are working.
+  causes:
+  - All main wireless probes not working
+  actions:
+  - Check probe connections and binding to the access point
+  resets: automatic
+  document: a1
+  page: 109
+  confidence: 0.85
+  on_page: true
+- code: ALA06
+  name: Limit wireless probes
+  kind: alarm
+  category: sensor
+  meaning: None of the limit wireless probes are working.
+  causes:
+  - All limit wireless probes not working
+  actions:
+  - Check probe connections and binding to the access point
+  resets: automatic
+  document: a1
+  page: 109
+  confidence: 0.85
+  on_page: true
+- code: ALP09
+  name: High boiler temperature
+  kind: alarm
+  category: temperature_limit
+  meaning: The boiler temperature read by the NTC probe is above 110°C.
+  causes:
+  - Boiler temperature above 110°C
+  actions:
+  - Check that there is water in the boiler
+  - Check that the level sensor is working and/or clean it
+  resets: manual
+  document: a1
+  page: 109
+  confidence: 0.9
+  on_page: true
+- code: ALA13
+  name: Frost protection check components
+  kind: alarm
+  category: temperature_limit
+  meaning: The temperature is below 5°C, so water is drained with the pump to protect components.
+  causes:
+  - Temperature below 5°C
+  actions:
+  - Check the temperature inside and outside the humidifier
+  - Increase the temperature inside the humidifier by fitting additional heaters where necessary
+  resets: manual
+  document: a1
+  page: 109
+  confidence: 0.85
+  on_page: true
+- code: ALP24
+  name: No secondary model
+  kind: alarm
+  category: controls
+  meaning: No model has been set for the Secondary unit.
+  causes:
+  - No model set for Secondary unit
+  actions:
+  - Set the model on the Secondary unit
+  resets: manual
+  document: a1
+  page: 109
+  confidence: 0.9
+  on_page: true
+- code: ALP25
+  name: Secondary no water
+  kind: alarm
+  category: water_flow
+  meaning: The Secondary unit has no feedwater.
+  causes:
+  - No feedwater
+  actions:
+  - Check that the supply pipe and internal tubing are not blocked and that there is enough pressure (0.1-0.8 MPa)
+  - Check operation of the fill solenoid valve
+  - Check for excessive back-pressure in the steam outlet
+  - Check that the steam outlet hose is not choked and has no condensate pockets
+  - Check that the level sensor works correctly; clean if necessary
+  resets: manual
+  document: a1
+  page: 110
+  confidence: 0.85
+  on_page: true
+- code: ALM21
+  name: Secondary foam alarm
+  kind: alarm
+  category: water_quality
+  meaning: Foam is being carried over in the Secondary unit boiler during boiling.
+  causes:
+  - Surfactants in the water
+  - Excessive concentration of dissolved salts
+  actions:
+  - Purge the feedwater lines
+  - Clean the boiler
+  resets: manual
+  document: a1
+  page: 110
+  confidence: 0.85
+  on_page: true
+- code: ALC05
+  name: Secondary unit level sensor
+  kind: alarm
+  category: sensor
+  meaning: The level sensor on the Secondary unit may not be working correctly.
+  causes:
+  - Level sensor not working correctly
+  actions:
+  - Switch the unit off and clean the boiler, the level sensor and the fill solenoid valve
+  - Check correct water supply to the boiler
+  resets: manual
+  document: a1
+  page: 110
+  confidence: 0.85
+  on_page: true
+- code: ALC07
+  name: Secondary unit high conductivity
+  kind: alarm
+  category: water_quality
+  meaning: The feedwater conductivity on the Secondary unit is high.
+  causes:
+  - High feedwater conductivity
+  actions:
+  - Switch the unit off and clean the conductivity electrodes
+  - If the problem persists, change the feedwater source or fit a suitable treatment system
+  - Softening the feedwater will not solve the problem
+  resets: manual
+  document: a1
+  page: 110
+  confidence: 0.85
+  on_page: true
+- code: ALA18
+  name: Secondary unit preheating probe
+  kind: alarm
+  category: sensor
+  meaning: The NTC water temperature probe on the Secondary unit is not connected or is damaged.
+  causes:
+  - NTC water temperature probe not connected or damaged
+  actions:
+  - Check preheating operation and the settings on screen Eb02
+  resets: manual
+  document: a1
+  page: 110
+  confidence: 0.85
+  on_page: true
+- code: ALA19
+  name: Secondary unit conductivity probe
+  kind: alarm
+  category: sensor
+  meaning: The conductivity meter on the Secondary unit is not connected or is damaged.
+  causes:
+  - Conductivity meter not connected or damaged
+  actions:
+  - Check the connection of the feedwater conductivity meter
+  resets: manual
+  document: a1
+  page: 110
+  confidence: 0.85
+  on_page: true
+- code: ALA23
+  name: Frost protection force drain on Secondary
+  kind: alarm
+  category: temperature_limit
+  meaning: The temperature is below 5°C, so water is drained with the pump to protect the Secondary humidifier.
+  causes:
+  - Temperature below 5°C
+  actions:
+  - Check the temperature inside and outside the humidifier
+  - Fit heaters inside the humidifier where necessary
+  resets: manual
+  document: a1
+  page: 110
+  confidence: 0.85
+  on_page: true
+- code: ALW05
+  name: 'Warning: Level sensor fault'
+  kind: alarm
+  category: sensor
+  meaning: The level sensor may not be working correctly.
+  causes:
+  - Level sensor not working correctly
+  actions:
+  - Switch the unit off and clean the boiler, the level sensor and the fill solenoid valve
+  - Check correct water supply to the boiler
+  resets: not_stated
+  document: a1
+  page: 110
+  confidence: 0.8
+  on_page: true
+- code: ALW04
+  name: 'Warning: Autotest'
+  kind: alarm
+  category: water_flow
+  meaning: Autotest warning, probably caused by a feedwater, level control or fill solenoid valve problem.
+  causes:
+  - Feedwater problem
+  - Level control problem
+  - Fill solenoid valve problem
+  actions:
+  - Make sure that the unit receives water
+  - Switch the unit off and clean the level control and the fill valve
+  resets: not_stated
+  document: a1
+  page: 110
+  confidence: 0.8
+  on_page: true
+- code: ALW06
+  name: 'Warning: Low production'
+  kind: alarm
+  category: flame_ignition
+  meaning: With the unit on, there is no steam production or water preheating.
+  causes:
+  - Input power not available
+  - Flue gas outlet or air intake blocked
+  - Gas shut-off valve closed
+  - Burner and/or controller malfunction
+  actions:
+  - Check the gas pressure and that the gas shut-off valve is open
+  - Make sure that the air intake is not blocked
+  - Check the fan power connection
+  - Check operation of the brushless fan, the flue gas outlet and the air intake
+  - Check for burner flame malfunction
+  - Check flame control board, burner and panel connections
+  - Check connections between the controller and the intermediate terminal block
+  resets: not_stated
+  document: a1
+  page: 110
+  confidence: 0.8
+  on_page: true
+- code: ALW12
+  name: Secondary boiler alarm
+  kind: alarm
+  category: water_flow
+  meaning: The Secondary boiler is full of water up to the high level sensor without a humidification request.
+  causes:
+  - Boiler full without humidification request
+  actions:
+  - Check the fill valve for leaks
+  - Check whether the high level sensor is dirty
+  - Check that there is no condensate return along the steam hose
+  resets: not_stated
+  document: a1
+  page: 110
+  confidence: 0.8
+  on_page: true
+- code: ALR02
+  name: Retain memory on Secondary
+  kind: alarm
+  category: controls
+  meaning: There is a problem in the electronic controller of the Secondary unit.
+  causes:
+  - Problem in the electronic controller
+  actions:
+  - Replace the controller
+  resets: not_stated
+  document: a1
+  page: 110
+  confidence: 0.85
+  on_page: true
+- code: ALW10
+  name: Level sensor warning on Secondary
+  kind: alarm
+  category: sensor
+  meaning: The level sensor on the Secondary unit may not be working correctly.
+  causes:
+  - Level sensor not working correctly
+  actions:
+  - Switch the unit off and clean the boiler, the level sensor and the fill solenoid valve
+  - Check correct water supply to the boiler
+  resets: not_stated
+  document: a1
+  page: 111
+  confidence: 0.85
+  on_page: true
+- code: ALA16
+  name: Frost protection force preheating
+  kind: alarm
+  category: temperature_limit
+  meaning: The temperature is below 10°C, so preheating is activated to protect the humidifier.
+  causes:
+  - Temperature below 10°C
+  actions:
+  - Check the temperature inside and outside the humidifier
+  - Fit heaters inside the humidifier where necessary
+  resets: not_stated
+  document: a1
+  page: 111
+  confidence: 0.85
+  on_page: true

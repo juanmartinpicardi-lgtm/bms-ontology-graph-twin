@@ -1,0 +1,265 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: daikin-dps
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 16
+  cost_usd: 0.1014
+  pages:
+  - document: a1
+    page: 136
+    picked_by: rule
+    score: 11
+  - document: a1
+    page: 138
+    picked_by: rule
+    score: 9
+  - document: d1
+    page: 35
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 22
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 23
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 57
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 137
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 142
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 144
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 146
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 148
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 149
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 151
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 154
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 156
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 158
+    picked_by: rule
+    score: 6
+notes: Inverter and outdoor fan fault codes are read via the MicroTech HMI (Alarm lists, INV/OF Flt Code Details); over BACnet,
+  the highest-priority active alarm is in AlarmValue (AV:27), and fault-class alarms shut the unit down (OffAlm) until corrected
+  and cleared.
+fixes:
+- code: ACS1Err
+  name: ACS1 communication loop interrupted
+  kind: alarm
+  category: communication
+  meaning: The ACS1 loop between the IFB board and the A4P and A5P boards has been interrupted for 65 seconds after communication
+    was established.
+  causes:
+  - Physical break or interruption in loop wiring
+  - Lack of power to both A4P and A5P
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 137
+  confidence: 0.85
+  on_page: true
+- code: ACS3Err
+  name: ACS3 communication loop interrupted
+  kind: alarm
+  category: communication
+  meaning: The ACS3 loop between the IFB board and the EVB board has been interrupted for 65 seconds after communication was
+    established.
+  causes:
+  - Physical break in loop wiring
+  - Lack of power to EVB board
+  - Defect in EVB board
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 137
+  confidence: 0.85
+  on_page: true
+- code: INVErr
+  name: Inverter compressor board communication interrupted
+  kind: alarm
+  category: communication
+  meaning: Communication between the A4P inverter compressor board and the ACS1 loop has been interrupted for 20 seconds after
+    it was established.
+  causes:
+  - Defect in the A4P board (if active more than 120 seconds)
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 137
+  confidence: 0.8
+  on_page: true
+- code: MBErr
+  name: IFB Modbus communication interrupted
+  kind: alarm
+  category: communication
+  meaning: Communication between the MicroTech III controller and the IFB board has been interrupted for 30 seconds.
+  causes: []
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 137
+  confidence: 0.8
+  on_page: true
+- code: E5
+  name: Inverter Compressor Motor Lock
+  kind: alarm
+  category: motor_drive
+  meaning: The inverter compressor motor does not start up even in forced startup mode, detected from an abnormal phase-current
+    waveform.
+  causes:
+  - Inverter compressor lock
+  - High differential pressure (72.5 psi or more)
+  - Incorrect UVW wiring
+  - Faulty inverter PC board
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 144
+  confidence: 0.9
+  on_page: true
+- code: E7
+  name: Malfunction of Outdoor Unit Fan Motor
+  kind: alarm
+  category: motor_drive
+  meaning: Overcurrent or fan speed below the fixed number for more than 6 seconds was detected in the outdoor fan motor circuit;
+    the system goes down after 4 detections.
+  causes:
+  - Failure of fan motor
+  - Defect or connection error of connectors/harness between fan motor and PC board
+  - Fan cannot rotate due to entangled foreign substances
+  actions: []
+  resets: automatic
+  document: a1
+  page: 146
+  confidence: 0.8
+  on_page: true
+- code: H7
+  name: Abnormal Outdoor Fan Motor Signal
+  kind: alarm
+  category: motor_drive
+  meaning: An abnormal signal from the fan motor was detected at fan motor start.
+  causes:
+  - Abnormal fan motor signal (circuit malfunction)
+  - Broken, short or disconnected fan motor cable connector
+  - Fan inverter PC board malfunction (A2P)
+  actions:
+  - Perform Check 1 and Check 2 on page 142
+  resets: not_stated
+  document: a1
+  page: 148
+  confidence: 0.9
+  on_page: true
+- code: L1
+  name: Defective Inverter PC Board
+  kind: alarm
+  category: electrical
+  meaning: Overcurrent during waveform output, current sensor malfunction during synchronous operation, or IPM failure was
+    detected on the inverter PC board.
+  causes:
+  - IPM failure
+  - Current sensor failure
+  - Drive circuit failure
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 149
+  confidence: 0.85
+  on_page: true
+- code: L4
+  name: Malfunction of Inverter Radiating Fin Temperature Rise
+  kind: alarm
+  category: temperature_limit
+  meaning: The inverter radiation fin temperature rose above 188.6°F as detected by the fin thermistor.
+  causes:
+  - Actuation of fin thermal (above 188.6°F)
+  - Defect of inverter PC board
+  - Defect of fin thermistor
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 151
+  confidence: 0.9
+  on_page: true
+- code: L5
+  name: Momentary Overcurrent of Inverter Compressor
+  kind: alarm
+  category: electrical
+  meaning: An excessive current, including an instantaneous overcurrent, flowed in the power transistor.
+  causes:
+  - Defect of compressor coil (disconnected, defective insulation)
+  - Compressor start-up malfunction (mechanical lock)
+  - Defect of inverter PC board
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 154
+  confidence: 0.9
+  on_page: true
+- code: L8
+  name: Momentary Overcurrent of Inverter Compressor
+  kind: alarm
+  category: electrical
+  meaning: A compressor overload was detected from inverter secondary current staying above set limits for 5 or 260 seconds.
+  causes:
+  - Compressor overload
+  - Compressor coil disconnected
+  - Defect of inverter PC board
+  - Faulty compressor
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 156
+  confidence: 0.85
+  on_page: true
+- code: L9
+  name: Inverter Compressor Starting Failure
+  kind: alarm
+  category: motor_drive
+  meaning: Starting of the compressor did not complete, based on the compressor signal waveform.
+  causes:
+  - Defective compressor
+  - Wiring connection error to the compressor
+  - Large pressure difference before starting
+  - Defective inverter PC board
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 158
+  confidence: 0.9
+  on_page: true

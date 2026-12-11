@@ -1,0 +1,588 @@
+{
+ "shape": "model_job",
+ "job": "library_fixes",
+ "title": "Equipment library: alarms and fault finding",
+ "metric": "fault codes of the manual's tables read on their page (a code not on the page counts wrong)",
+ "date": "2026-12-11",
+ "sets": [
+  "oem"
+ ],
+ "cases": 4,
+ "items": 65,
+ "key": "tests/fixtures/model_jobs/library_fixes.json",
+ "caveat": "A small hand key: a few fault-finding pages of manuals the library read, keyed by reading the page. The rules pick the pages for the model, so the key's pages are ones the rules found; the prompt was written while looking at manuals of the same makes.",
+ "person": "a person confirms the fixes of each entry once",
+ "rows": [
+  {
+   "label": "rules (codes at the start of a line)",
+   "model": "rules alone",
+   "kind": "rules",
+   "machine_pct": 50.8,
+   "right": 33,
+   "n": 65,
+   "cases": 4,
+   "cases_all_right": 2,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0,
+   "usd_per_case": null,
+   "latency_s_per_case": null,
+   "by_set": {
+    "oem": 50.8
+   },
+   "wrong": [
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "1 p58",
+     "got": null,
+     "want": "VSD over temperature"
+    },
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "2 p58",
+     "got": null,
+     "want": "VSD over current"
+    },
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "3 p58",
+     "got": null,
+     "want": "External VSD voltage"
+    },
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "4 p58",
+     "got": null,
+     "want": "Internal VSD voltage"
+    },
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "5 p58",
+     "got": null,
+     "want": "Internal VSD"
+    },
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "6 p58",
+     "got": null,
+     "want": "VSD parameter"
+    },
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "7 p58",
+     "got": null,
+     "want": "VSD startup"
+    },
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "8 p58",
+     "got": null,
+     "want": "Other VSD"
+    },
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "9 p58",
+     "got": null,
+     "want": "VSD communication"
+    },
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "10 p58",
+     "got": null,
+     "want": "VSD speed"
+    },
+    {
+     "case": "armstrong_4380_alarms",
+     "what": "11 p58",
+     "got": null,
+     "want": "VSD initialization failure"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "1 p59",
+     "got": null,
+     "want": "VSD over temperature"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "2 p59",
+     "got": null,
+     "want": "VSD over current"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "3 p59",
+     "got": null,
+     "want": "External VSD voltage"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "4 p59",
+     "got": null,
+     "want": "Internal VSD voltage"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "5 p59",
+     "got": null,
+     "want": "Internal VSD"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "7 p59",
+     "got": null,
+     "want": "VSD startup"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "8 p59",
+     "got": null,
+     "want": "Other VSD"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "9 p59",
+     "got": null,
+     "want": "VSD communication"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "10 p59",
+     "got": null,
+     "want": "VSD speed"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "11 p59",
+     "got": null,
+     "want": "VSD wiring"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "12 p59",
+     "got": null,
+     "want": "System over temperature"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "13 p59",
+     "got": null,
+     "want": "System under temperature"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "14 p59",
+     "got": null,
+     "want": "Battery under voltage"
+    },
+    {
+     "case": "armstrong_4380_warnings",
+     "what": "15 p59",
+     "got": null,
+     "want": "BMS communication loss"
+    }
+   ]
+  },
+  {
+   "label": "opus",
+   "model": "opus",
+   "kind": "model",
+   "machine_pct": 100.0,
+   "right": 65,
+   "n": 65,
+   "cases": 4,
+   "cases_all_right": 4,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.2121,
+   "usd_per_case": 0.05302,
+   "latency_s_per_case": 16.47,
+   "by_set": {
+    "oem": 100.0
+   },
+   "wrong": [],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 1,
+      "mean_conf_pct": 75.0,
+      "accuracy_pct": 100.0,
+      "gap": 25.0
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 14,
+      "mean_conf_pct": 85.0,
+      "accuracy_pct": 100.0,
+      "gap": 15.0
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 50,
+      "mean_conf_pct": 91.8,
+      "accuracy_pct": 100.0,
+      "gap": 8.2
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 65,
+      "mean_conf_pct": 100.0,
+      "accuracy_pct": 100.0,
+      "gap": 0.0
+     }
+    ],
+    "worst_gap": 0.0
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 65,
+    "share_pct": 100.0,
+    "wrong": 0,
+    "right_pct": 100.0
+   }
+  },
+  {
+   "label": "argon",
+   "model": "argon",
+   "kind": "model",
+   "machine_pct": 100.0,
+   "right": 65,
+   "n": 65,
+   "cases": 4,
+   "cases_all_right": 4,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.1588,
+   "usd_per_case": 0.03971,
+   "latency_s_per_case": 30.29,
+   "by_set": {
+    "oem": 100.0
+   },
+   "wrong": [],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 65,
+      "mean_conf_pct": 99.2,
+      "accuracy_pct": 100.0,
+      "gap": 0.8
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 65,
+      "mean_conf_pct": 100.0,
+      "accuracy_pct": 100.0,
+      "gap": 0.0
+     }
+    ],
+    "worst_gap": 0.0
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 65,
+    "share_pct": 100.0,
+    "wrong": 0,
+    "right_pct": 100.0
+   }
+  },
+  {
+   "label": "hydrogen",
+   "model": "hydrogen",
+   "kind": "model",
+   "machine_pct": 100.0,
+   "right": 65,
+   "n": 65,
+   "cases": 4,
+   "cases_all_right": 4,
+   "failed": 0,
+   "errors": [],
+   "cost_usd": 0.1191,
+   "usd_per_case": 0.02976,
+   "latency_s_per_case": 22.63,
+   "by_set": {
+    "oem": 100.0
+   },
+   "wrong": [],
+   "calibration": {
+    "raw": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 65,
+      "mean_conf_pct": 95.7,
+      "accuracy_pct": 100.0,
+      "gap": 4.3
+     }
+    ],
+    "calibrated": [
+     {
+      "band": "0.0-0.2",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.2-0.4",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.4-0.6",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.6-0.7",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.7-0.8",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.8-0.9",
+      "n": 0,
+      "mean_conf_pct": null,
+      "accuracy_pct": null,
+      "gap": null
+     },
+     {
+      "band": "0.9-1.0",
+      "n": 65,
+      "mean_conf_pct": 100.0,
+      "accuracy_pct": 100.0,
+      "gap": 0.0
+     }
+    ],
+    "worst_gap": 0.0
+   },
+   "auto": {
+    "threshold": 0.9,
+    "n": 65,
+    "share_pct": 100.0,
+    "wrong": 0,
+    "right_pct": 100.0
+   }
+  }
+ ],
+ "best": "hydrogen",
+ "calibration": {
+  "items": 195,
+  "fitted": null
+ },
+ "seconds": 159.4,
+ "why": [],
+ "closes": []
+}

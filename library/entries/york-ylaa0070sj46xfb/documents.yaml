@@ -3,13 +3,66 @@ documents:
   type: data_sheet
   title: YLAA air-cooled scroll chiller engineering guide (Form 150.72-EG6)
   url: https://docs.johnsoncontrols.com/chillers/api/khub/documents/XgpCwgA3nTjTt7q8esVWXg/content
+  fetched: '2026-12-11'
+  version: Form 150.72-EG6
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 76
+  local_path: data/library/oem/york-ylaa0070sj46xfb/content_d9a5de8c.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/york-ylaa0070sj46xfb/content_d9a5de8c.pdf
+  sha256: a999cb8f73c23fa586fb145511249448259d88f3217678cab1e2e638a676dc63
   method: llm
   added_by: web search (2026-12-03)
-  note: Check the style letter of this unit against the guide.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Check the style letter
+    of this unit against the guide.
+  sections:
+  - slot: wiring
+    pages:
+    - 43
+    - 60
+    - 61
+    - 62
+    - 63
+    more: 0
+    why:
+    - 9. Field wiring by others which complies to the NEC and local codes.
+    - Wiring diagram
+    - Wiring diagram, continued
+    method: rule
 - id: a2
   type: service_schedule
   title: YLAA log sheet (Form 150.72-MR1)
   url: https://docs.johnsoncontrols.com/chillers/api/khub/documents/l2VYWvhzDRKTAc~IxZmN4w/content
+  fetched: '2026-12-11'
+  version: FORM 150.72-MR1
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 4
+  local_path: data/library/oem/york-ylaa0070sj46xfb/content_eeb01787.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/york-ylaa0070sj46xfb/content_eeb01787.pdf
+  sha256: 93537ea747cef95db1904c672a47af6a25894818d38ca5c7f1488ba60bc1aedb
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+- id: a3
+  type: iom_manual
+  title: YLAA air-cooled scroll chiller style B, 60 Hz, with R-410A (installation, operation and maintenance)
+  url: https://docs.johnsoncontrols.com/chillers/api/khub/documents/QS2c2ztuI1TvynaEflvz3g/content
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 16
+  local_path: data/library/oem/york-ylaa0070sj46xfb/content_a2fa977b.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/york-ylaa0070sj46xfb/content_a2fa977b.pdf
+  sha256: cda08a10e034bb2a6bfb2972ec61d704662ff1d29d4eab739bbef4e30262165f
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 4
+    - 9
+    - 10
+    more: 0
+    why:
+    - Wiring
+    - field wiring should be connected to XTBC1 – Terminals
+    method: rule

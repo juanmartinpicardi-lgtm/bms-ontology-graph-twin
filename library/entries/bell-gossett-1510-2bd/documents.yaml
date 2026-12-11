@@ -3,6 +3,21 @@ documents:
   type: iom_manual
   title: Series 1510 instruction manual (P81673)
   url: https://www.xylem.com/siteassets/brand/bell-amp-gossett/resources/manual/series-1510-p81673k.pdf
+  fetched: '2026-12-11'
+  version: Rev K
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 44
+  local_path: data/library/oem/bell-gossett-1510-2bd/series-1510-p81673k.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/bell-gossett-1510-2bd/series-1510-p81673k.pdf
+  sha256: ae511d567df1504991edbdcdbd31e9779155c0d68d38b14565c72c7c360174e3
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 8
+    more: 0
+    why:
+    - Electrical connections
+    method: rule

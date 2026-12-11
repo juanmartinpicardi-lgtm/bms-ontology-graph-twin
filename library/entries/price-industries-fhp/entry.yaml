@@ -237,4 +237,5 @@ seen_in:
   unit: FC-3.1
   file: MSU_schedules_M101-M102_M401.pdf
   page: 1
-notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'
+notes: 'From the equipment schedule. Price''s site refuses automated downloads (HTTP 503 on 11 Dec 2026): its manual stays
+  a link a person opens.'

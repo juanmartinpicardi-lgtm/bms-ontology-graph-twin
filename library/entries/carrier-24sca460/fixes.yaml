@@ -1,0 +1,21 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: carrier-24sca460
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 11
+  cost_usd: 0.012
+  pages:
+  - document: a1
+    page: 10
+    picked_by: rule
+    score: 3
+notes: The supplied page lists no alarms, fault codes or troubleshooting symptoms. Refrigerant circuit repairs on this unit
+  require recovery equipment certified for flammable refrigerants, a nitrogen purge, and evacuation to 1500 microns before
+  the circuit is opened.
+fixes: []

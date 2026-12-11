@@ -1,1 +1,9 @@
-documents: []
+documents:
+- id: a1
+  type: iom_manual
+  title: R-32 multi-functional outdoor unit installation manual (lists KUSXA421A)
+  url: https://media.us.lg.com/asset/ea5cec3e-efc3-4b38-9708-3037ac76ebc2/IM_R-32-Multi-Functional-Outdoor-Unit-Installation_10_02_24-pdf.pdf
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: The schedule writes KSUXA421A; LG's documents list KUSXA421A. Not guessed as the same model - a person confirms against
+    the nameplate or the submittal.

@@ -156,12 +156,33 @@ def test_library_lists_controllers_filters_and_document_slots(client):
     keys = [s["key"] for s in e["slots"]]
     assert keys[:5] == ["points", "manual", "wiring", "service", "data"]
     have = {s["key"]: s["documents"] for s in e["slots"]}
-    assert have["points"] and have["points"][0]["type_label"] == "Protocol guide" and not have["wiring"]
+    assert have["points"] and have["points"][0]["type_label"] == "Protocol guide"
+    # a wiring slot is filled only by a wiring diagram, or by the pages of a read manual a rule found (a section)
+    assert all(x["type"] == "wiring_diagram" or x.get("section", {}).get("pages") for x in have["wiring"])
     # a controller: its inputs and outputs with the page they are read from, and its documents in the same slots
     c = client.get(f"/api/library/controllers/{d['controllers'][0]['id']}").json()
     assert c["io"] and c["controller"]["io_source"]["document"] and c["documents"]
     assert {s["key"] for s in c["slots"]} >= {"points", "manual", "wiring", "data"}
     assert client.get("/api/library/controllers/nope").status_code == 404
+
+
+def test_library_fixes_tab_and_document_files(client):
+    # the Fixes tab: rows citing a document page, or what is missing; never invented rows
+    f = client.get("/api/library/entries/representative-boiler/fixes").json()
+    assert f["fixes"] == [] and f["missing"]["why"] == "stand_in" and f["categories"]
+    f = client.get("/api/library/entries/car-mon-wxs-100/fixes").json()
+    assert f["fixes"] == [] and f["missing"]["text"]
+    assert client.get("/api/library/entries/nope/fixes").status_code == 404
+    # a link-only document has no file here; a read one opens from the library's copy (or 404 when not on disk)
+    e = client.get("/api/library/entries/lochinvar-knight").json()
+    for d in e["documents"]:
+        r = client.get(f"/api/library/entries/lochinvar-knight/documents/{d['id']}/file")
+        assert r.status_code == (200 if d.get("file") and r.status_code == 200 else 404)
+        if r.status_code == 200:
+            assert r.headers["content-type"] == "application/pdf" and r.content[:5] == b"%PDF-"
+    assert client.get("/api/library/entries/lochinvar-knight/documents/zz/file").status_code == 404
+    review = client.post("/api/library/entries/representative-boiler/fixes/review", json={"decision": "approved"})
+    assert review.status_code == 404  # nothing read: nothing to confirm
 
 
 def test_library_entry_is_drawn_from_its_template_and_point_list(client):

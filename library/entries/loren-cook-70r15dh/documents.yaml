@@ -3,6 +3,21 @@ documents:
   type: iom_manual
   title: AC / VCR centrifugal roof and wall exhausters installation, operation and maintenance (B51003)
   url: https://www.lorencook.com/pdfs/ioms/ac_vcr_iom.pdf
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 12
+  local_path: data/library/oem/loren-cook-70r15dh/ac_vcr_iom.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/loren-cook-70r15dh/ac_vcr_iom.pdf
+  sha256: 7ba1b7eb0a12bb3489e98126463be63adedf8e97fbdee119bcd9943693360a79
   method: llm
   added_by: web search (2026-12-03)
-  note: The model code reads like an ACRU upblast roof exhauster; confirm against the schedule before relying on it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). The model code reads
+    like an ACRU upblast roof exhauster; confirm against the schedule before relying on it.
+  sections:
+  - slot: wiring
+    pages:
+    - 2
+    more: 0
+    why:
+    - Wiring
+    method: rule

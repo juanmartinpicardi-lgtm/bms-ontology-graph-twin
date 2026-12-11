@@ -1,0 +1,164 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: krueger-kqfp
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 17
+  cost_usd: 0.0513
+  pages:
+  - document: a1
+    page: 42
+    picked_by: rule
+    score: 5
+  - document: a1
+    page: 45
+    picked_by: rule
+    score: 5
+  - document: a1
+    page: 47
+    picked_by: rule
+    score: 5
+notes: The pages list only symptoms with no fault codes, so nothing here is reported to the BMS as an alarm. Pneumatic controls
+  need at least 15 psi main air at the controller.
+fixes:
+- code: ''
+  name: Controller does not reset to maximum or minimum set point during balancing procedure
+  kind: symptom
+  category: controls
+  meaning: During balancing the pneumatic controller will not reset to its maximum or minimum set point.
+  causes:
+  - Thermostat signal is being used for control signal
+  actions:
+  - Use an artificial signal
+  resets: not_stated
+  document: a1
+  page: 42
+  confidence: 0.75
+  on_page: true
+- code: ''
+  name: Controller does not reset to maximum or minimum set point during operation
+  kind: symptom
+  category: controls
+  meaning: During operation the pneumatic controller will not reset to its maximum or minimum set point.
+  causes:
+  - Thermostat is not demanding maximum or minimum air volume
+  - Main air pressure at the controller is less than 15 psi
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 42
+  confidence: 0.7
+  on_page: true
+- code: ''
+  name: Pneumatic actuator does not stroke fully
+  kind: symptom
+  category: pressure
+  meaning: The pneumatic damper actuator does not travel its full stroke.
+  causes:
+  - Leak in pneumatic tubing between controller and actuator
+  - Main air pressure at the controller less than 15 psi
+  - Leak in the actuator diaphragm
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 42
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: Air valve stays in wide open position
+  kind: symptom
+  category: airflow
+  meaning: The primary air valve remains fully open.
+  causes:
+  - Differential pressure sensor blocked or obstructed
+  - Insufficient supply air pressure in the unit inlet
+  actions: []
+  resets: not_stated
+  document: a1
+  page: 42
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: Wrong rotation direction or stroke range
+  kind: symptom
+  category: controls
+  meaning: The analog controller actuator turns the wrong way or over the wrong range.
+  causes: []
+  actions:
+  - Check the position of the direction jumper
+  - Check the Min and Max flow limits on the thermostat
+  - Check the adjustable stop position
+  resets: not_stated
+  document: a1
+  page: 45
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: No pressure output signal from inlet sensor
+  kind: symptom
+  category: sensor
+  meaning: The inlet airflow sensor gives no pressure signal to the controller.
+  causes: []
+  actions:
+  - Check the wiring
+  - Check air flow and sensor
+  - Make sure tubing is free of kinks and restrictions
+  - Make sure sensor is oriented in the correct airflow direction
+  resets: not_stated
+  document: a1
+  page: 45
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: Fan motor runs, excessive noise
+  kind: symptom
+  category: mechanical
+  meaning: The fan runs but the unit is excessively noisy.
+  causes: []
+  actions:
+  - Make sure blower and components have no clearance problems and are securely attached
+  - Verify ductwork integrity; no leaks or loose connections rattling diffusers or balancing dampers
+  - Confirm maximum CFM is not too high or discharge static pressure too low
+  resets: not_stated
+  document: a1
+  page: 47
+  confidence: 0.8
+  on_page: true
+- code: ''
+  name: Fan motor runs, insufficient airflow
+  kind: symptom
+  category: airflow
+  meaning: The fan runs but airflow is too low.
+  causes:
+  - Discharge static pressure too high
+  actions:
+  - Check for ductwork restrictions, dirty air filters and clogged water coils
+  - Re-adjust fan speed control
+  resets: not_stated
+  document: a1
+  page: 47
+  confidence: 0.75
+  on_page: true
+- code: ''
+  name: Fan motor does not run
+  kind: symptom
+  category: motor_drive
+  meaning: The terminal unit fan motor does not start.
+  causes: []
+  actions:
+  - Make sure blower wheel rotates freely
+  - Remove fan packing
+  - Verify no freight or installation damage
+  - Check for proper unit power
+  - Make sure disconnects are on and check optional fusing
+  - Check control signal, pie switch setting, 24 VAC at fan contactor and that the coil is energized
+  resets: not_stated
+  document: a1
+  page: 47
+  confidence: 0.85
+  on_page: true

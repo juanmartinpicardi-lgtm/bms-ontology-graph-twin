@@ -1,0 +1,658 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: lochinvar-ftxl
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 27
+  cost_usd: 0.1942
+  pages:
+  - document: a1
+    page: 41
+    picked_by: rule
+    score: 9
+  - document: a1
+    page: 42
+    picked_by: rule
+    score: 9
+  - document: a1
+    page: 44
+    picked_by: rule
+    score: 9
+  - document: a1
+    page: 45
+    picked_by: rule
+    score: 9
+  - document: a1
+    page: 47
+    picked_by: rule
+    score: 9
+  - document: a1
+    page: 48
+    picked_by: rule
+    score: 9
+  - document: a1
+    page: 43
+    picked_by: rule
+    score: 8
+  - document: a1
+    page: 46
+    picked_by: rule
+    score: 8
+  - document: d1
+    page: 34
+    picked_by: rule
+    score: 8
+  - document: a1
+    page: 37
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 38
+    picked_by: rule
+    score: 7
+  - document: d1
+    page: 35
+    picked_by: rule
+    score: 7
+  - document: d1
+    page: 45
+    picked_by: rule
+    score: 7
+  - document: a1
+    page: 5
+    picked_by: rule
+    score: 6
+  - document: a1
+    page: 40
+    picked_by: rule
+    score: 6
+  - document: d1
+    page: 44
+    picked_by: rule
+    score: 6
+notes: Over ModBus/BACnet, Input Register 30016 (AI15) reports the lockout code; only treat it as a lockout when status register
+  30014 (AI13) reads 40. Most fault messages are manual-reset lockouts that need the RESET button on the SMART SYSTEM display.
+fixes:
+- code: ''
+  name: No Display
+  kind: symptom
+  category: electrical
+  meaning: The boiler display is blank.
+  causes:
+  - No 120 vac supplied to unit
+  - No voltage through the switch
+  - Bad display board
+  - Bad main control board
+  - Blown fuse
+  actions:
+  - Check external line switch, fuse or breaker
+  - Turn ON/OFF switch to ON
+  - Check 120 vac through ON/OFF switch
+  - Check harness between display and main control board
+  - Replace switch
+  - Replace display board
+  - Replace main control board
+  - Replace fuse F3
+  resets: not_stated
+  document: a1
+  page: 38
+  confidence: 0.8
+  on_page: true
+- code: ''
+  name: No Burner Operation
+  kind: symptom
+  category: controls
+  meaning: The burner does not fire.
+  causes:
+  - Control set point satisfied
+  - Remote thermostat satisfied
+  - Outdoor temperature above WWSD set point
+  - Unit locked out on fault
+  - Unit in Shutdown Mode
+  actions:
+  - Review temperature setting
+  - Review remote thermostat setting
+  - Check outdoor sensor location and resistance
+  - Consult display for specific fault
+  - Take unit out of Shutdown Mode
+  resets: not_stated
+  document: a1
+  page: 38
+  confidence: 0.8
+  on_page: true
+- code: ''
+  name: Unit Does Not Modulate Above 50%
+  kind: symptom
+  category: controls
+  meaning: The unit will not fire above 50% rate.
+  causes:
+  - Ramp delay active
+  - Boiler controlled by BMS
+  - Flue sensor open
+  actions:
+  - Check ramp delay settings or turn ramp delay off
+  - Check BMS parameter settings
+  - Verify flue sensor location in flue outlet
+  - Check flue sensor wiring
+  - Check flue sensor resistance against Table 3-2D
+  resets: not_stated
+  document: a1
+  page: 38
+  confidence: 0.8
+  on_page: true
+- code: ''
+  name: Noisy Operation
+  kind: symptom
+  category: mechanical
+  meaning: The boiler operates noisily.
+  causes:
+  - Supply gas problem
+  - Gas/air mixture problem
+  - Dirty/damaged burner
+  - Low water flow through heat exchanger
+  - Air in piping system
+  - Low system water pressure
+  actions:
+  - Check gas supply per Installation manual
+  - Check gas valve setting
+  - Verify vent/air intake lengths
+  - Clean or replace burner
+  - Verify minimum flow and pumps running
+  - Purge air from piping
+  - Verify system pressure at least 12 psi
+  resets: not_stated
+  document: a1
+  page: 40
+  confidence: 0.8
+  on_page: true
+- code: ''
+  name: No Pump Operation - Boiler, System or DHW Pump
+  kind: symptom
+  category: motor_drive
+  meaning: A boiler, system or DHW pump does not run.
+  causes:
+  - Blown fuse
+  - Faulty pump
+  - Internal fault on control board
+  actions:
+  - Replace fuse F1; pump amperage not over 1.8 A
+  - Replace pump
+  - Replace main control board
+  resets: not_stated
+  document: a1
+  page: 40
+  confidence: 0.8
+  on_page: true
+- code: ''
+  name: No Blower Operation
+  kind: symptom
+  category: motor_drive
+  meaning: The blower does not run.
+  causes:
+  - Internal fault on control board
+  - Faulty blower
+  - Faulty blower relay
+  actions:
+  - Replace control board
+  - Replace blower
+  - Replace relay
+  resets: not_stated
+  document: a1
+  page: 40
+  confidence: 0.85
+  on_page: true
+- code: ''
+  name: Relief Valve Opening
+  kind: symptom
+  category: pressure
+  meaning: System pressure exceeds the relief valve setting.
+  causes:
+  - System pressure exceeds relief valve setting
+  - Improperly sized expansion tank
+  actions:
+  - Lower system pressure below 30 psi or fit higher rated valve up to heat exchanger maximum
+  resets: not_stated
+  document: a1
+  page: 40
+  confidence: 0.7
+  on_page: true
+- code: ''
+  name: No Pump Operation - DHW Recirculation Pump
+  kind: symptom
+  category: motor_drive
+  meaning: The DHW recirculation pump does not run.
+  causes:
+  - Failed external relay
+  - Line voltage shut off
+  - Faulty pump
+  - Faulty DHW recirculation sensor
+  - Fault in connection board
+  - Fault in control board
+  actions:
+  - Check external relay
+  - Check line voltage to external relay
+  - Check recirculation pump
+  - Check DHW recirculation sensor
+  - Check low voltage connection board
+  - Replace control board
+  resets: not_stated
+  document: a1
+  page: 40
+  confidence: 0.8
+  on_page: true
+- code: Gas Pressure SW
+  name: Gas Pressure SW
+  kind: alarm
+  category: pressure
+  meaning: The optional low or high gas pressure switch opened, or the gas pressure switch contacts on the Low Voltage Connection
+    Board are open.
+  causes:
+  - Low or high gas pressure switch opened
+  - Gas pressure switch contacts on connection board open
+  actions:
+  - Measure supply gas pressure (natural 4-14 in. w.c., LP 8-14 in. w.c.)
+  - Refer to Section 7 - Gas Connections of the Installation manual
+  - Correct supply gas pressure if necessary
+  - Check for loose or misplaced jumper if pressure switches not installed
+  - Check for loose or misplaced jumper on Low Voltage Connection Board
+  - Check for added device wired across gas pressure switch terminals
+  resets: manual
+  document: a1
+  page: 41
+  confidence: 0.85
+  on_page: true
+- code: Flow Switch/LWCO
+  name: Flow Switch/LWCO
+  kind: alarm
+  category: water_flow
+  meaning: Either the optional flow switch or the low water cutoff is not making.
+  causes:
+  - Flow switch or LWCO not making
+  - Blown fuse
+  actions:
+  - Check boiler pump operation on a call for heat
+  - Check for closed valves or obstructions in boiler piping
+  - Verify system is full of water and air purged
+  - Check for loose or misplaced jumper if flow switch not installed
+  - Replace LWCO
+  - Replace fuse F3 on the control board
+  resets: manual
+  document: a1
+  page: 41
+  confidence: 0.85
+  on_page: true
+- code: Blocked Drain SW
+  name: Blocked Drain SW
+  kind: alarm
+  category: water_quality
+  meaning: The blocked drain switch has detected excessive condensate build up inside the unit.
+  causes:
+  - Excessive condensate build up
+  actions:
+  - Check condensate tube to floor drain for installation and obstructions
+  - Inspect condensate trap for blockage and clean
+  - Check for loose wiring at wire harness plug
+  - Replace bad blocked drain switch
+  resets: manual
+  document: a1
+  page: 41
+  confidence: 0.85
+  on_page: true
+- code: Too Many Recyclings
+  name: Too Many Recyclings
+  kind: alarm
+  category: controls
+  meaning: One or more limit switches has opened more than five times during the last call for heat.
+  causes:
+  - Limit switch opening repeatedly
+  actions:
+  - Check louver proving, blocked drain, air pressure and gas pressure switches for intermittent operation
+  - Check harness connections at control board and low voltage connection board
+  resets: not_stated
+  document: a1
+  page: 41
+  confidence: 0.85
+  on_page: true
+- code: Anti-cycling
+  name: Anti-cycling
+  kind: alarm
+  category: controls
+  meaning: The burner recently turned off.
+  causes:
+  - Burner recently turned off
+  actions:
+  - Control board releases call for heat after a set time
+  - Control board releases call for heat if outlet temperature drops too quickly
+  resets: automatic
+  document: a1
+  page: 42
+  confidence: 0.75
+  on_page: true
+- code: Flame Fail Ign
+  name: Flame Fail Ign
+  kind: alarm
+  category: flame_ignition
+  meaning: The unit has failed to prove main burner ignition after several attempts.
+  causes: []
+  actions:
+  - Inspect spark electrode and wiring; replace if necessary
+  - Check electrical grounding
+  - Check supply gas pressure
+  - Verify gas valve to air inlet hose is connected and undamaged
+  - Verify vent/air intake pipes installed and unobstructed
+  - Check 24 vac to gas valve at control board during ignition; replace board if absent
+  - If present, check wiring to gas valve
+  - Check gas valve outlet pressure change with manometer; replace gas valve if not opening
+  - Inspect flame sensor and wiring
+  - Inspect and clean heat exchanger
+  - Inspect burner
+  - Replace main control board
+  resets: manual
+  document: a1
+  page: 42
+  confidence: 0.85
+  on_page: true
+- code: Flame Sequence
+  name: Flame Sequence
+  kind: alarm
+  category: flame_ignition
+  meaning: The flame detector circuit is seeing a flame signal while the gas valve is off.
+  causes: []
+  actions:
+  - Check supply voltage polarity
+  - Check external wiring for voltage feedback
+  - Check flame rod is clean
+  - Check internal wiring for bad connections
+  - Replace main control board
+  resets: manual
+  document: a1
+  page: 43
+  confidence: 0.85
+  on_page: true
+- code: Outlet ARHL
+  name: Outlet ARHL
+  kind: alarm
+  category: temperature_limit
+  meaning: The outlet water temperature has exceeded the setting of the automatic reset high limit.
+  causes: []
+  actions:
+  - Adjust auto reset limit higher, up to 200°F
+  - Verify system full of water and air purged
+  - Verify boiler piped properly
+  - Check 120 vac to boiler pump on call for heat; check wiring if absent
+  - Replace pump if voltage present but not running
+  - Ensure variable speed system flow not less than boiler flow
+  - Check control temperature setting if not on outlet sensor
+  - Check water sensor resistance; replace if needed
+  - Replace main control board if necessary
+  resets: automatic
+  document: a1
+  page: 43
+  confidence: 0.8
+  on_page: true
+- code: Outlet MRHL
+  name: Outlet MRHL
+  kind: alarm
+  category: temperature_limit
+  meaning: The outlet water temperature has exceeded the setting of the manual reset high limit.
+  causes: []
+  actions:
+  - Adjust manual reset limit higher, up to 210°F
+  - Verify system full of water and air purged
+  - Verify boiler piped properly
+  - Check 120 vac to boiler pump on call for heat; check wiring if absent
+  - Replace pump if voltage present but not running
+  - Ensure variable speed system flow not less than boiler flow
+  - Check control temperature setting if not on outlet sensor
+  - Check water sensor resistance; replace if needed
+  - Replace main control board if necessary
+  resets: manual
+  document: a1
+  page: 43
+  confidence: 0.85
+  on_page: true
+- code: Fan Speed
+  name: Fan Speed
+  kind: alarm
+  category: motor_drive
+  meaning: The actual fan RPM is 30% lower or higher than the fan speed target.
+  causes:
+  - Vent/air intake lengths exceed maximum
+  - Blown fuse
+  actions:
+  - Check vent/air intake lengths
+  - Check for obstruction in vent/air intake or terminations
+  - Check wiring at fan and control board
+  - Check fan with RLY20119 test tool
+  - Replace the fan
+  - Replace main control board
+  - Replace fuse F2 on the control board
+  resets: manual
+  document: a1
+  page: 44
+  confidence: 0.8
+  on_page: true
+- code: Inlet, Outlet, or Flue Sensor Fault
+  name: Inlet, Outlet, or Flue Sensor Fault
+  kind: alarm
+  category: sensor
+  meaning: The flue, inlet water or outlet water temperature sensor has been disconnected or shorted.
+  causes:
+  - Sensor disconnected
+  - Sensor shorted
+  actions:
+  - Check sensors and wiring; repair or replace
+  - Measure sensor resistance against tables on page 39
+  - Replace sensor if necessary
+  resets: manual
+  document: a1
+  page: 44
+  confidence: 0.85
+  on_page: true
+- code: Louver Proving Sw
+  name: Louver Proving Sw
+  kind: alarm
+  category: airflow
+  meaning: An optional remote proving switch is not making.
+  causes: []
+  actions:
+  - Check function of remote devices
+  - Check for loose or misplaced jumper if switch not connected
+  resets: manual
+  document: a1
+  page: 45
+  confidence: 0.85
+  on_page: true
+- code: Outlet Temp Diff
+  name: Outlet Temp Diff
+  kind: alarm
+  category: sensor
+  meaning: The temperature difference between the two outlet sensors is too high.
+  causes: []
+  actions:
+  - Check sensor wiring; repair if necessary
+  - Measure sensor resistance against Table 3-2C; replace if needed
+  - Restore parameter defaults from PC software
+  - Replace control module
+  resets: manual
+  document: a1
+  page: 45
+  confidence: 0.85
+  on_page: true
+- code: Flue Temp Limit
+  name: Flue Temp Limit
+  kind: alarm
+  category: temperature_limit
+  meaning: The stack temperature has exceeded the Flue Temp Limit set parameters.
+  causes: []
+  actions:
+  - Inspect and clean heat exchanger flue side
+  - Inspect flue sensor and wiring; check resistance against Table 3-2D
+  - Verify vent/air intake pipes installed and unobstructed
+  - Replace main control board
+  resets: manual
+  document: a1
+  page: 45
+  confidence: 0.85
+  on_page: true
+- code: Fatal Error
+  name: Fatal Error
+  kind: alarm
+  category: controls
+  meaning: The control module has detected corrupted parameter settings.
+  causes:
+  - Corrupted parameter settings
+  actions:
+  - Restore parameter defaults from PC software
+  - Replace control module
+  resets: not_stated
+  document: a1
+  page: 45
+  confidence: 0.8
+  on_page: true
+- code: Memory Error
+  name: Memory Error
+  kind: alarm
+  category: controls
+  meaning: A lockout occurred at the same time as a power outage.
+  causes:
+  - Lockout during power outage
+  actions:
+  - Reset control module
+  resets: manual
+  document: a1
+  page: 45
+  confidence: 0.75
+  on_page: true
+- code: Flue Temp High
+  name: Flue Temp High
+  kind: alarm
+  category: temperature_limit
+  meaning: The stack temperature has exceeded the set parameters for the boiler.
+  causes: []
+  actions:
+  - Inspect and clean heat exchanger flue side
+  - Inspect flue sensor and wiring; check resistance
+  - Verify vent/air intake pipes installed and unobstructed
+  - Replace main control board
+  resets: not_stated
+  document: a1
+  page: 46
+  confidence: 0.85
+  on_page: true
+- code: Delta T High
+  name: Delta T High
+  kind: alarm
+  category: water_flow
+  meaning: The temperature rise across the heat exchanger has exceeded the set parameters.
+  causes: []
+  actions:
+  - Verify system full of water and air purged
+  - Verify boiler piped properly
+  - Check 120 vac to boiler pump; check wiring or replace board
+  - Replace pump if voltage present but not running
+  - Verify pump speed and size
+  resets: not_stated
+  document: a1
+  page: 46
+  confidence: 0.85
+  on_page: true
+- code: Outlet Temp High
+  name: Outlet Temp High
+  kind: alarm
+  category: temperature_limit
+  meaning: Outlet water temperature has exceeded the maximum outlet water temperature.
+  causes: []
+  actions:
+  - Verify system full of water and air purged
+  - Verify boiler piped properly
+  - Check 120 vac to boiler pump; check wiring or replace board
+  - Replace pump if voltage present but not running
+  - Verify pump speed and size
+  - Replace main control board
+  resets: not_stated
+  document: a1
+  page: 46
+  confidence: 0.85
+  on_page: true
+- code: Low 24 vac
+  name: Low 24 vac
+  kind: alarm
+  category: electrical
+  meaning: 120 vac input to the main control board has dropped below 80 vac.
+  causes: []
+  actions:
+  - Check 120 vac supply to transformer
+  - Check wiring at low voltage terminal strip
+  - Check wire size/length to remote devices
+  - Replace transformer
+  resets: not_stated
+  document: a1
+  page: 47
+  confidence: 0.85
+  on_page: true
+- code: Watch Dog Error
+  name: Watch Dog Error
+  kind: alarm
+  category: controls
+  meaning: The main control board has detected an internal fault.
+  causes:
+  - Internal control board fault
+  actions:
+  - Cycle power to the boiler
+  - Replace main control board
+  resets: not_stated
+  document: a1
+  page: 47
+  confidence: 0.9
+  on_page: true
+- code: Write EEProm
+  name: Write EEProm
+  kind: alarm
+  category: controls
+  meaning: The main control board has detected an internal fault.
+  causes:
+  - Internal control board fault
+  actions:
+  - Cycle power to the boiler
+  - Replace main control board
+  resets: not_stated
+  document: a1
+  page: 47
+  confidence: 0.9
+  on_page: true
+- code: CRC Parameters
+  name: CRC Parameters
+  kind: alarm
+  category: controls
+  meaning: The main control board has detected an internal fault.
+  causes:
+  - Internal control board fault
+  actions:
+  - Cycle power to the boiler
+  - Replace main control board
+  resets: not_stated
+  document: a1
+  page: 47
+  confidence: 0.9
+  on_page: true
+- code: No Error Stored
+  name: No Error Stored
+  kind: alarm
+  category: controls
+  meaning: The particular lockout information has been lost.
+  causes:
+  - Lockout information lost
+  actions:
+  - Press the RESET button
+  - Replace main control board
+  resets: manual
+  document: a1
+  page: 47
+  confidence: 0.85
+  on_page: true

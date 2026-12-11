@@ -69,6 +69,13 @@ Rules come before models. People decide what a model only proposes.
     the unit's 3D drawing from its own point list, its points, and its documents in the same slots for every item.
     The 3D viewer opens one part at a time from a strip along the bottom (viewer commands `points`, `values`,
     `focus` with `pad`), in the library and on a project's Equipment page. 80 manufacturer links were filed by search, link only (`scripts/library_links.py`);
+  - 11 Dec 2026: the Equipment library reads its documents (`library/coverage.md`). 108 manufacturer PDFs fetched
+    by the polite fetcher into `data/library/oem/` (not in git; the bucket copy waits for `library_read.py --upload`),
+    so 112 of 120 filed documents are read and open at the cited page; 36 more found by search. Heading rules file a
+    manual's wiring pages, troubleshooting chapter and BACnet table into those slots (wiring: 0 to 22 models and 11
+    controllers). Point lists for Armstrong 4380 and Carel gaSteam. A **Fixes** tab: 232 alarms and fault-finding
+    rows over 14 entries, each citing its page (job `library_fixes`, Opus; bake-off 100% on 65 hand-keyed codes);
+    an entry with nothing to read says why;
   - 3 Dec 2026: a new mark (the letter G as a path ending on a node) with a wide wordmark; the
     welcome page as a two-act story the person drives (`overview/pitch.py`); a project's header on one row with the
     scores in one chip, and the twin's filters floating on the 3D view. Prototypes of the logo and the welcome page
@@ -226,13 +233,14 @@ The items are in rough order of value. None is started.
    as an engineering fix: a Vertex-only `projectmodel-live` account mints it (`infra/setup_gcp.sh`, `_LIVE_SA`).
    Left: run that IAM step once in the project, with approval; until then the app's own token, cut to the session.
 4. **Equipment library, next steps.** Built on 3 Dec: the workspace, the document slots and the part-by-part 3D.
-   Left:
-   - let the reader (`library_seek`) fetch and read the linked manuals, so they open inside the app at the cited
-     page and feed the next two tabs (a download: needs a yes);
-   - a **Logic** tab: the typical control logic of the unit as a wiresheet;
-   - a **Fixes** tab: alarms and fault finding, read from the service and troubleshooting documents;
-   - documents for the 16 models with none (five have no model named yet; for the rest the manufacturer's site
-     had nothing for that model), and wiring diagrams, which almost no entry has.
+   Built on 11 Dec: the reader fetches and reads the linked manuals, sections fill wiring and service slots, and the
+   Fixes tab (`library/coverage.md`). The Logic tab is another session's work. Left:
+   - upload `data/library/oem/` to the bucket (`scripts/library_read.py --upload`, needs a `gcloud auth login`);
+   - a person confirms the filed documents, point lists and fixes (all `proposed`), and the two model codes that
+     differ from the manufacturer's (B&G D40V, LG KSUXA421A);
+   - the five "model to confirm" entries need their model from a nameplate or submittal before any search;
+   - Johnson Controls' Metasys guides and PICS are web pages (kept as links) and Price refuses downloads: a person
+     attaches the PDFs.
 5. **Known gaps** (`testing-guide.md` §4):
    - W6 plans: scanned sheets, zones, and schedules with an unknown layout. Room outlines: a person's pass over `data/ground_truth/floor_outlines_check.csv`; walls that grey existing work leaves open (MSU 152, 160, 163); outlines read from an enlarged detail view are not placed in the building.
    - W6 plans on the four floor-plan-only examples (`research-floor-plans.md` §11). Fixed 5 Dec: room numbers
@@ -319,6 +327,7 @@ The items are in rough order of value. None is started.
 | 8 Dec | A project card's twin share is the completeness card's "Twin from facts": equipment in a room or on a floor the documents state. A twin laid out from names (no floors or rooms in the input) shows "—", not a red 0%, as completeness does. "Twin ready" needs both 90% trusted and 90% placed from facts. |
 | 9 Dec | A step reads only the pages a person confirmed, from any file in the building: the package is uploaded once and each step picks its pages (option A, the page grid, of three drawn on the canvas; the user chose it over a strip of ranges and a sort-once board). The app ticks the step's pages and marks the unsure ones; it never reads a pick on its own. The pick is a human fact like any answer (who, when), facts keep the file's own page numbers, and a step without a pick still reads every page so the API, the evaluation and the tests are unchanged. A shared file is one stored upload, not a copy; removing it from one step keeps it for the others. |
 | 8 Dec | The feedback interview no longer asks about the person (role, work, when or how they used the app): testers found those questions took them out of giving feedback. It opens by saying it is here to gather feedback, lets them talk, invites more rather than closing with "Got it", and plays each point back for a yes before asking for the next (`feedback_interview` v2, `feedback_next` v2; rules fallback: two open digs, a playback in their words, then "What else?"). A plain "no" ends it only as the answer to "What else?". |
+| 11 Dec | The library downloads manufacturers' public documents to read them (the user asked for a complete library): only from sites in `manufacturers.yaml`, robots.txt obeyed, a wait between requests, a generic user agent. The PDFs stay out of git, in `data/library/oem/` and the bucket (restored lazily, not at start-up). A brand's literature on its owner's site counts as its own site (Phoenix Controls on honeywell.com); a distributor's copy does not. Slots inside a read manual are found by heading rules, never by a model. Fixes: rules pick the pages, the model reads only those, every row cites its page, a person confirms. |
 
 ## 6. Lessons learned
 
@@ -353,6 +362,15 @@ These are mistakes we made once and shouldn't repeat.
 
 - **Sorting a whole package with the readers' word reader is too slow.** pdfplumber takes 0.4 to 1.7 s a drawing page (MSU's 78 pages: 5 minutes cold, so half an hour on Cloud Run). The page sort reads words with PDFium instead (`pdfdoc.quick_words`, about 0.02 s a page, same picks on every example set); the readers keep pdfplumber for the pages they read.
 - **A PDF's bookmarks are the best page signal.** Drawing sets carry one bookmark per sheet ("M5.0 - MECHANICAL SCHEDULES") even where the page's own text has no sheet number. Without them the pick ticked electrical plans and panel schedules (precision 57%); with them, 85%.
+- **Read every row of a long table, page by page.** Asked for Carel's BACnet table in one call (4 pages, about 226
+  objects), Opus returned 40 rows and no error. A point table of more than 60 objects is now read one page per call
+  (`seek._batches`): 218 rows. Count the objects on the pages and compare with what came back.
+- **Manufacturers spell objects many ways.** Armstrong writes `av:100`, Carel `AnalogValue 3`: the rules that find
+  point-table pages missed both until they matched case and the long names. A heading rule tuned on equipment
+  manuals missed controller guides ("Wiring", "FCBusTerminalBlockWiring" with the spaces lost). Check rules on a new
+  maker's pages before trusting an empty result.
+- **A re-run must keep what a person needs to check.** Reading a document replaced the note it was filed with ("the
+  schedule writes D40V; B&G writes D-40") by a generic line; the notes were restored and `read_note` now keeps them.
 
 ## 7. Where things live
 

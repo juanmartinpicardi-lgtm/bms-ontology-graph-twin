@@ -8,7 +8,22 @@ template: pump
 model_codes:
 - '4380'
 capacity: {}
-protocols: []
+protocols:
+- protocol: bacnet_mstp
+  how: native
+  document: a5
+  page: 1
+  quote: 'Protocol (standard):  bacnet™ ms/tp'
+- protocol: bacnet_ip
+  how: native
+  document: a5
+  page: 1
+  quote: bacnet™ tcp/ip
+- protocol: modbus_rtu
+  how: native
+  document: a5
+  page: 1
+  quote: Modbus rtu
 bacnet_vendor_id: 114
 status: proposed
 approved_by: null
@@ -16,6 +31,26 @@ proposed_by:
   method: rule
   by: 'seed: equipment schedule'
   date: '2026-11-28'
+  points:
+    method: llm
+    job: library_seek
+    model: opus
+    date: '2026-12-11'
+    calls:
+    - 9
+    cost_usd: 0.1532
+    pages:
+    - a3 p27
+    - a3 p28
+    - a3 p31
+    - a3 p32
+    - a4 p26
+    - a4 p27
+    - a4 p30
+    - a4 p31
+    - a3 p3
+    - a4 p3
+    - a5 p1
 seen_in:
 - project: itd_d1_lab
   unit: HWP-1
@@ -25,4 +60,9 @@ seen_in:
   unit: HWP-2
   file: ITD_schedules_M5.0-M5.3.pdf
   page: 1
-notes: 'From the equipment schedule; no manufacturer document yet: library_seek can read them.'
+notes: 'From the equipment schedule.
+
+  Points listed are from the version 2 BACnet object list for firmware v1.17 and newer; firmware v1.16 and older uses version
+  1, which lacks Start/Stop (bv:14) and Control Setpoint (av:520), has read-only mode parameters and maps I/O to ao:0/bo:0/bo:1.
+  BACnet MS/TP and IP are standard per the submittal and Modbus RTU is a listed option there; many analog values use units
+  as configured in the Pump Control Module.'

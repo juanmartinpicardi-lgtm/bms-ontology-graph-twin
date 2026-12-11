@@ -3,24 +3,133 @@ documents:
   type: protocol_guide
   title: ENGINEERING SUBMITTAL DATA / ED 19131-1 / APRIL 2026
   url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/ED 19131-1.pdf/
-  fetched: '2026-11-28'
+  fetched: '2026-12-11'
   version: ED 19131-1
   licence: Manufacturer's public document; stored for reading only (plan §2.4)
   pages: 48
   local_path: data/library/oem/daikin-agz-f/ED_19131-1.pdf
-  gcs_path: gs://<project-bucket>/library/oem/daikin-agz-f/ED_19131-1.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/daikin-agz-f/ED_19131-1.pdf
   sha256: cee0226e2e4c0ffdb7aee06d7f3d327c7585212b0eb1f50c5f60fa8df9e17226
+  note: Fetched and read by the library on 2026-12-11.
+  sections:
+  - slot: service
+    pages:
+    - 34
+    - 35
+    - 37
+    more: 0
+    why:
+    - Alarm Code Description
+    method: rule
+  - slot: points
+    pages:
+    - 5
+    - 6
+    - 18
+    more: 0
+    why:
+    - BACnet Objects
+    - Object List 76 Sequence of BACnetObjectIdentifer
+    - Modbus Register Mapping
+    method: rule
 - id: a1
   type: data_sheet
   title: Trailblazer AGZ air-cooled scroll chiller catalog (CAT 635-3)
   url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/CAT635-3.pdf/
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 19
+  local_path: data/library/oem/daikin-agz-f/CAT635-3.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/daikin-agz-f/CAT635-3.pdf
+  sha256: 234b16bc1c48541f9081902378ecd071529416795a21dac3901263005bff233d
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: wiring
+    pages:
+    - 6
+    more: 0
+    why:
+    - wiring and control costs — flow throttling valve
+    method: rule
+  - slot: points
+    pages:
+    - 16
+    more: 0
+    why:
+    - Protocol Implementation Conformance Statement
+    method: rule
 - id: a2
   type: protocol_guide
   title: MicroTech chiller unit controller Modbus communication manual (IM 969-7)
   url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/Daikin_Applied_IM_969-7_MT_Chiller_Modbus_Comm_Manual.pdf/
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 14
+  local_path: data/library/oem/daikin-agz-f/Daikin_Applied_IM_969-7_MT_Chiller_Modbus_Comm_Manual.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/daikin-agz-f/Daikin_Applied_IM_969-7_MT_Chiller_Modbus_Comm_Manual.pdf
+  sha256: c01baf74a992e29bd2d46fef1bf4ab1b59d4d9a95f2aff6dbced2491c94cc9ce
   method: llm
   added_by: web search (2026-12-03)
-  note: A link a web search found and that opens; not read by the library yet. A person confirms it.
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it).
+  sections:
+  - slot: service
+    pages:
+    - 12
+    more: 0
+    why:
+    - Troubleshooting
+    method: rule
+  - slot: points
+    pages:
+    - 10
+    more: 0
+    why:
+    - Modbus registers www.DaikinApplied.com.
+    method: rule
+- id: a3
+  type: iom_manual
+  title: Trailblazer AGZ-F air-cooled scroll chiller, installation, operation and maintenance manual (IOM 1359)
+  url: https://tahoeweb.daikinapplied.com/api/general/DownloadDocumentByName/media/IOM1359.pdf/
+  fetched: '2026-12-11'
+  licence: Manufacturer's public document; stored for reading only (plan §2.4)
+  pages: 86
+  local_path: data/library/oem/daikin-agz-f/IOM1359.pdf
+  gcs_path: gs://juan-martin-468414-projectmodel-files/library/oem/daikin-agz-f/IOM1359.pdf
+  sha256: 3f55656203f8a49f9fd3f4430f873c1fa5b4adca88686b11e47a6b586766b0fe
+  method: llm
+  added_by: web search (2026-12-11) (2026-12-11)
+  note: Fetched and read by the library on 2026-12-11 (found by a web search; a person confirms it). Daikin's IOM manuals
+    page names IOM 1359 as the Trailblazer AGZ-F manual.
+  sections:
+  - slot: wiring
+    pages:
+    - 19
+    - 20
+    - 21
+    - 57
+    more: 0
+    why:
+    - wiring diagrams.
+    - Field Wiring
+    - 'Figure 16: Field Wiring for Multi-Point'
+    method: rule
+  - slot: service
+    pages:
+    - 22
+    - 47
+    - 48
+    - 49
+    - 50
+    - 52
+    - 53
+    - 64
+    - 76
+    - 77
+    more: 0
+    why:
+    - troubleshooting if a system failure occurs. Every MicroTech
+    - Alarm Message Module Module Payload
+    - Alarm Message Module Module Payload 153 8 1,2 0
+    method: rule

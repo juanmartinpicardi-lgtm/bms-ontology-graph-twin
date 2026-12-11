@@ -1,0 +1,41 @@
+# Alarms and fault finding read from this entry's documents (equipment_library/fixes.py). Every row cites its document and page; a person confirms it.
+entry: qmark-muh104
+status: proposed
+approved_by: null
+read:
+  method: llm
+  job: library_fixes
+  model: opus
+  date: '2026-12-11'
+  calls:
+  - 23
+  cost_usd: 0.0473
+  pages:
+  - document: a1
+    page: 1
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 5
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 8
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 12
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 15
+    picked_by: rule
+    score: 4
+  - document: a1
+    page: 19
+    picked_by: rule
+    score: 4
+notes: 'These pages hold only specifications and wiring instructions, with no fault or troubleshooting table. Two points matter
+  for controls: line voltage is present on some control terminal board terminals, and external line-voltage thermostats should
+  be treated as single stage only.'
+fixes: []
