@@ -18,7 +18,8 @@ from .roadmap import BY_ID
 
 DEMO = "alpha"
 
-# fact -> (what to do, app page that does it or None, roadmap package or None). Documents-first wording: a new
+# fact -> (what to do, app page that does it or None, roadmap package or None). A page is named as story_html.ROUTES
+# names it (the old Streamlit file name), which turns it into the React app's path. Documents-first wording: a new
 # building comes through the guided setup.
 NEXT = {
     "site": ("Add the building in the guided setup: its name and address make the site and building, its floor plans "

@@ -1,7 +1,7 @@
 # The web app (React + API)
 
-The new app: a React front end (`web/`) and a Python API (`src/projectmodel/api/`). It replaces the Streamlit app page
-by page. Pages not moved yet open in the Streamlit app from the menu.
+The app: a React front end (`web/`) and a Python API (`src/projectmodel/api/`). It replaced the Streamlit app page by
+page; the Streamlit app was removed on 12 Dec 2026.
 
 ## Run it with one command
 
@@ -38,7 +38,7 @@ cd web && npm install && npm run dev
 ```
 
 Open **http://localhost:5173**. Vite forwards `/api` and `/fonts` to the API. Without `PM_DATABASE_URL` the API uses
-the SQLite file `data/kg.sqlite`, the same one the Streamlit app uses.
+the SQLite file `data/kg.sqlite`.
 
 The API's routes, with their shapes, are listed at **http://localhost:8000/api/docs**. (`/docs` is the app's user guide.)
 
@@ -56,7 +56,7 @@ The API's routes, with their shapes, are listed at **http://localhost:8000/api/d
 | `infra/` | The one-time GCP setup and the deploy pipeline (see [`deploy_gcp.md`](deploy_gcp.md)) |
 
 The 3D viewers (`src/projectmodel/app/*.html`) are embedded unchanged. They talk to the page over `postMessage`, as
-`app/bridge.py` describes.
+[`viewer-commands.md`](viewer-commands.md) describes.
 
 ## Keys
 
@@ -77,7 +77,7 @@ The 3D viewers (`src/projectmodel/app/*.html`) are embedded unchanged. They talk
 | `PM_AUTH` | `dev` | `iap` on GCP: login through Identity-Aware Proxy |
 | `PM_IAP_AUDIENCE` | none | With IAP: check the signed login token too |
 | `PM_DEV_USER` | `dev@localhost` | Who you are on a local run |
-| `PM_GCP_PROJECT` | from `.streamlit/secrets.toml` | Where Vertex AI runs |
+| `PM_GCP_PROJECT` | `[ai]` in `.streamlit/secrets.toml` (local, git-ignored), else gcloud's project | Where Vertex AI runs |
 | `GOOGLE_MAPS_API_KEY` | none (OpenStreetMap) | Better address search in the guided setup |
 
 ## Tests

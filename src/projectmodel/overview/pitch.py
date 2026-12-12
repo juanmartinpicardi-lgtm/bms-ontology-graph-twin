@@ -9,8 +9,7 @@ and ends in one line. The person can pick a question, hover or click a hop, turn
 The building is illustrative (a plant, three air handlers, twelve boxes and rooms, like Alpha's); the page says so.
 Its two buttons open the projects and the guided setup.
 
-The page is one standalone document: app/views/pitch.py shows it in Streamlit, api/overview.py serves it to the React
-app. It uses the app's tokens in both themes (docs/design-language.md)."""
+The page is one standalone document: api/overview.py serves it to the React app. It uses the app's tokens in both themes (docs/design-language.md)."""
 
 from __future__ import annotations
 
@@ -419,7 +418,7 @@ function draw(dt) {
   if (hit) { tip.innerHTML = `${hit.of ? hit.of.name + " · " : ""}${hit.name}<small>${hit.cls} · read from ${SRC[hit.src].name.toLowerCase()}</small>`;
     tip.style.left = hit.x + "px"; tip.style.top = hit.y + "px"; tip.style.opacity = 1; } else tip.style.opacity = 0;
 }
-// a button that leaves the page asks the app to go there (the bridge every framed page uses, app/bridge.py)
+// a button that leaves the page asks the app to go there (the page protocol in docs/viewer-commands.md)
 const post = value => parent !== window && parent.postMessage({ pm: "event", value }, "*");
 document.addEventListener("click", e => { const b = e.target.closest("[data-to]"); if (b) post({ name: "go", to: b.dataset.to }); });
 if (parent !== window) parent.postMessage({ pm: "ready" }, "*");

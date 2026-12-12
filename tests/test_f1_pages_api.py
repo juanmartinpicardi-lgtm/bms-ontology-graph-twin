@@ -354,15 +354,6 @@ def test_accuracy_model_cost_and_floor_note(client, monkeypatch, tmp_path):
     assert client.get("/api/accuracy").status_code == 404
 
 
-# The Streamlit pages still draw the same pages ------------------------------------------------------------------------
-
-@pytest.mark.parametrize("view", ["ontology", "pitch", "workflow"])
-def test_streamlit_overview_views_run(view):
-    from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / f"src/projectmodel/app/views/{view}.py"), default_timeout=120).run()
-    assert not at.exception
-
-
 def test_twin_is_realistic_with_its_place_and_weather(client, monkeypatch):
     """Round 2 items 5-7: the twin opens realistic, knows where the building is, and asks the app for the weather;
     the app reads it from Open-Meteo (no key, only coordinates), cached and logged."""

@@ -6,10 +6,11 @@ Every number below was measured when its PR merged (#26 to #42). The commands ar
 ## 1. Start
 
 ```bash
-.venv/bin/python -m streamlit run src/projectmodel/app/main.py --server.port 8521
+docker compose up --build
 ```
 
-Then open http://localhost:8521.
+Then open http://localhost:8080 (`docs/web-app.md`). This guide was written for the Streamlit app, removed on 12 Dec
+2026; its pages are in the React app under the same names.
 
 - **Rules only.** Without Vertex AI credentials, or with `PM_AI=off`, every page works and the AI steps say they are off.
 - **With AI.** With credentials, the setup's AI steps run on Gemini Hydrogen or Argon. Claude models return 404 on our

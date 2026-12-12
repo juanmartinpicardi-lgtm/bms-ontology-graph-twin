@@ -318,20 +318,3 @@ def test_troop_d_schedule_scan_reads_make_and_model(lib):
     ch = units.get("CH01A") or units.get("CH01a".upper())
     assert ch and ch.manufacturer == "York" and ch.model.replace(" ", "") == "YLAA0070SJ46XFB"
     assert ch.src["page"] >= 1
-
-
-def test_library_page_runs():
-    from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / "src/projectmodel/app/views/equipment_library.py"), default_timeout=120).run()
-    assert not at.exception
-    assert at.button(key="el_ok").disabled  # the first entry is a proposal; no approver named yet
-
-
-def test_library_page_queues_the_stand_ins():
-    from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / "src/projectmodel/app/views/equipment_library.py"), default_timeout=120).run()
-    at.radio(key="el_kind").set_value("Representative stand-ins").run()
-    assert not at.exception
-    assert at.selectbox(key="el_pick").value.startswith("representative-")
-    assert any("stand-in waiting for a person" in i.value for i in at.info)
-    assert at.button(key="el_ok").disabled  # no approver named yet

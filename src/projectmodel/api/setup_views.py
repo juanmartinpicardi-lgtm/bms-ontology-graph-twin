@@ -4,7 +4,7 @@ every document as pages a person can open, page through and zoom, with what was 
 links back to its fact, and each fact to its page and place).
 
     GET /api/setup/{slug}/views/{view}/page?theme=          the viewer page (twin, graph, sequences), app/*.html as is
-    GET /api/setup/{slug}/views/{view}/data?sel=&theme=     what the page is sent over postMessage (app/bridge.py)
+    GET /api/setup/{slug}/views/{view}/data?sel=&theme=     what the page is sent over postMessage (the page protocol in docs/viewer-commands.md)
     GET /api/setup/{slug}/doc?file=                         a document's pages (size in PDF points, sheet number) and
                                                             the facts read on each page (box, status, label)
     GET /api/setup/{slug}/doc/page.jpg?file=&page=&width=   one page as an image (page from 0)

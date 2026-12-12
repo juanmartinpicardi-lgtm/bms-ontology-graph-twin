@@ -1,14 +1,14 @@
 """Where model calls go: GCP project, Vertex AI region, and whether calls are allowed at all.
 
 Credentials: Application Default Credentials (`gcloud auth application-default login` on a laptop, the attached
-service account on GCP), or, where there is no ADC (Streamlit Community Cloud), a service account key kept in the
-app's secrets, section [ai.service_account] (the fields of the key's JSON file). No key is ever in the repo.
+service account on GCP), or, where there is no ADC, a service account key kept in the local secrets file, section
+[ai.service_account] (the fields of the key's JSON file). No key is ever in the repo.
 
 The project and region are looked up, first match wins:
 
   1. environment: PM_GCP_PROJECT (or GOOGLE_CLOUD_PROJECT), PM_VERTEX_REGION
-  2. the app's secrets, section [ai]: project, region (Streamlit's secrets store; locally `.streamlit/secrets.toml`,
-     which is git-ignored); else the service account's own project
+  2. the local secrets file, section [ai]: project, region (`.streamlit/secrets.toml`, git-ignored; the folder's name
+     is left from the old Streamlit app); else the service account's own project
   3. the active gcloud configuration (`gcloud config get-value project`)
   4. the project ADC itself names
 
@@ -54,40 +54,13 @@ def _plain(value: Any) -> Any:
     return value
 
 
-def _on_streamlit() -> bool:
-    try:
-        from streamlit.runtime import exists
-
-        return exists()
-    except Exception:  # noqa: BLE001
-        return False
-
-
 def _secrets() -> dict:
-    """Section [ai] of the app's secrets: Streamlit's store when the app runs in Streamlit (on Cloud too), else the
-    repo's `.streamlit/secrets.toml`."""
-    if _on_streamlit():
-        try:
-            import streamlit as st
-
-            return _plain(st.secrets.get("ai", {}))
-        except Exception:  # noqa: BLE001 - no secrets at all is a normal state
-            pass
+    """Section [ai] of the local secrets file, `.streamlit/secrets.toml` (git-ignored); empty when there is none."""
     path = ROOT / ".streamlit" / "secrets.toml"
     try:
         return tomllib.loads(path.read_text()).get("ai", {}) if path.exists() else {}
     except (OSError, tomllib.TOMLDecodeError):
         return {}
-
-
-def _secret_sections() -> list[str]:
-    """The names (only) of the app's top-level secrets, to say what is there when [ai] is missing."""
-    try:
-        import streamlit as st
-
-        return sorted(st.secrets.keys())
-    except Exception:  # noqa: BLE001
-        return []
 
 
 def _service_account(info: dict | None) -> Any:
@@ -135,8 +108,8 @@ def request_timeout_s() -> float:
 
 
 def load_config() -> AIConfig:
-    """The config for the secrets and environment as they are now. Built once per distinct value: secrets saved on
-    Streamlit Cloud while the server runs reach the next call, with no restart."""
+    """The config for the secrets and environment as they are now. Built once per distinct value: secrets saved while
+    the server runs reach the next call, with no restart."""
     sec = _secrets()
     return _load(json.dumps([sec, [os.environ.get(v) for v in _ENV]], sort_keys=True, default=str))
 
@@ -159,12 +132,7 @@ def _load(key: str) -> AIConfig:
     if g := os.environ.get("PM_VERTEX_REGION_GEMINI"):
         regions["gemini"] = g
     if not project:
-        if _on_streamlit():
-            seen = ", ".join(f"[{n}]" for n in _secret_sections()) or "none"
-            why = (f"no GCP project: the app's secrets need an [ai.service_account] section (secret sections seen: "
-                   f"{seen}; see docs/deploy_streamlit_cloud.md)")
-        else:
-            why = "no GCP project: set PM_GCP_PROJECT or run `gcloud config set project …`"
+        why = "no GCP project: set PM_GCP_PROJECT or run `gcloud config set project …`"
         return AIConfig(project=None, region=region, enabled=False, why_off=why)
     return AIConfig(project=project, region=region, regions=regions, credentials=credentials)
 

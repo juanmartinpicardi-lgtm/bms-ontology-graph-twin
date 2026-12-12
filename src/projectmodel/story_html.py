@@ -1,4 +1,4 @@
-"""A scroll-synced story: the layout of the Overview pages, with no Streamlit in it, so both apps draw the same pages.
+"""A scroll-synced story: the layout of the Overview pages.
 
 A column of section cards (text on the left, one simple visual on the right) with a navigation that stays on
 screen beside them. The section nearest the middle of the screen is the active one: a highlight slides to its
@@ -6,12 +6,11 @@ name in the navigation, and clicking a name scrolls that section to the middle. 
 is hidden and the cards stack.
 
 A page (projectmodel/overview/) builds a Page: a title, a lead paragraph and a list of Section, or one block of HTML.
-The Streamlit app draws it with app/story.py; the React app shows `render_page` (a standalone document, served by
-api/overview.py) in a frame. The small builders below (pills, tiles, steps...) make the visuals, so every page
+The React app shows `render_page` (a standalone document, served by api/overview.py) in a frame. The small builders below (pills, tiles, steps...) make the visuals, so every page
 draws from the same few shapes. Everything a builder is given is escaped unless the argument is named *_html.
 
-A link (Go) names a Streamlit page; `route` turns it into the React app's path, so a click in the frame opens the
-same page in the new app.
+A link (Go) names a page by its old Streamlit file name (views/tree.py...); `route` turns it into the React app's
+path, so a click in the frame opens that page.
 """
 from __future__ import annotations
 
@@ -369,7 +368,7 @@ class Page:
     sources: list[str] = field(default_factory=list)
 
 
-# Streamlit page -> the React app's path. Project pages are relative ("tree"): they open on the project the link
+# Old Streamlit page name -> the React app's path. Project pages are relative ("tree"): they open on the project the link
 # names (query "project"), else on the project open in the app ("{project}", filled in by the React page).
 ROUTES = {
     "views/workflow.py": "/flow", "views/pitch.py": "/idea",
@@ -384,7 +383,7 @@ ROUTES = {
 
 
 def route(page: str, query: dict | None = None) -> str:
-    """The React path of a Streamlit page link, with its query (minus `project`, which goes in the path)."""
+    """The React path of a page link, with its query (minus `project`, which goes in the path)."""
     to = ROUTES.get(page, "/projects")
     q = dict(query or {})
     if not to.startswith("/"):
@@ -395,7 +394,7 @@ def route(page: str, query: dict | None = None) -> str:
 
 # The standalone page (React) ---------------------------------------------------------------------------------------
 
-# The app's colours (docs/design-language.md, web/src/styles/tokens.css), for pages drawn outside Streamlit.
+# The app's colours (docs/design-language.md, web/src/styles/tokens.css), for the standalone pages.
 COLORS = {
     "dark": {"bg": "#202020", "card": "#252525", "card2": "#202020", "text": "#F0F0F0", "mute": "#B0B0B0",
              "line": "#454545", "accent": "#7CC1FA", "good": "#89B445"},
@@ -404,7 +403,7 @@ COLORS = {
 }
 ICON_FONT = "/fonts/MaterialSymbolsRounded.woff2"  # served by the API next to Roobert (api/main.py mounts /fonts)
 
-# The design language's corners and no shadows, over the story's softer Streamlit shapes.
+# The design language's corners and no shadows, over the story's softer shapes.
 FLAT = """
 .story .card, .story .vis, .story .box, .story .pill, .story .tile, .story .walk li, .story .bar, .story .stat,
 .story .rec, .story .src, .story .layer, .story .gloss > div, .story .side button, .story .glider, .story .on-map,
@@ -509,7 +508,7 @@ PAGE_JS = """
 
 def render_page(page: Page, theme: str | None = "dark", fonts: bool = True) -> str:
     """The page as a standalone document for the React app's frame, in its theme. Links post {pm: "event", value:
-    {name: "go", to}} to the parent (the bridge every viewer uses, app/bridge.py)."""
+    {name: "go", to}} to the parent (the page protocol in docs/viewer-commands.md)."""
     from .fonts import with_fonts
 
     t = theme if theme in COLORS else "dark"

@@ -157,7 +157,7 @@ function ProjectTabs({ project, p }: { project: string; p?: Project }) {
   return (
     <SubTabs className="proj-tabs" label={`${p?.name ?? "Project"} sections`} after={(
       <nav className="seg proj-pages" aria-label={`${group.title} pages`}>
-        {group.pages.map((k) => byKey.get(k)).filter((t) => t && t.later === undefined).map((t) => (
+        {group.pages.map((k) => byKey.get(k)).filter((t) => t !== undefined).map((t) => (
           <NavLink key={t!.key} to={t!.key} {...warm(t!.key)} title={limits[t!.key] ? `Not for this building. ${limits[t!.key]}` : t!.hint}
             aria-label={t!.title} aria-describedby={`tab-hint-${t!.key}`}
             className={({ isActive }) => `${isActive ? "on" : ""}${limits[t!.key] ? " off" : ""}`}>

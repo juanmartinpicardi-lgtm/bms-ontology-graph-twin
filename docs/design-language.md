@@ -1,26 +1,26 @@
 # Design language
 
-The app has one look, in Streamlit and in React. Read this before you change a style, add a page or add a
+The app has one look. Read this before you change a style, add a page or add a
 component. If a new page needs something this doesn't cover, use the nearest thing here and keep it plain. Don't
 invent a new style for one page.
 
 **Where it lives**
 
-| | Streamlit | React (`web/`) |
-|---|---|---|
-| Colours | `THEME`, `NAV_THEME` in `src/projectmodel/app/shell.py`; `.streamlit/config.toml` | `web/src/styles/tokens.css` |
-| Components | `chrome_css()` in `shell.py` | `web/src/styles/base.css`, `components.css` |
-| Data grid | `st.dataframe` (config.toml) | `web/src/styles/grid.ts` (AG Grid) |
-| 3D viewers, standalone views | `?theme=light|dark` on their URL | the same pages, same parameter |
+| | Where |
+|---|---|
+| Colours | `web/src/styles/tokens.css`; the standalone pages' copy is `COLORS` in `src/projectmodel/story_html.py` |
+| Components | `web/src/styles/base.css`, `components.css` |
+| Data grid | `web/src/styles/grid.ts` (AG Grid) |
+| 3D viewers, standalone views | `?theme=light|dark` on their URL |
 
-The two must agree. If you change a value on one side, change it on the other side too.
+If you change a colour token, change its copy in `story_html.py` too. (The Streamlit app, with its own copy of these
+values, was removed on 12 Dec 2026.)
 
 ## The name
 
-The app is called **Graph Builder**, in both apps and everywhere it names itself to the user or the agent. That
-covers the top bar (`APP_NAME` in `shell.py`, `Shell.tsx`), the browser tab (`st.set_page_config`, `index.html`,
-`state.tsx`), the agent's prompts (`ai/prompts/agent_*.md`, `agent/foundations.py`), the API title and the default
-author of generated files. In the top bar it's the mark, then the name in 13px capitals set wide (0.32em), the second word quieter. The mark is the letter G drawn as one path with cut corners that ends on a square node, in the bar's text colour with no tile (`Mark` in `web/src/auth/Login.tsx`, `TOP_BAR` in `shell.py`, the favicon in `index.html`). "Project Model" is
+The app is called **Graph Builder**, everywhere it names itself to the user or the agent. That
+covers the top bar (`Shell.tsx`), the browser tab (`index.html`, `state.tsx`), the agent's prompts (`ai/prompts/agent_*.md`, `agent/foundations.py`), the API title and the default
+author of generated files. In the top bar it's the mark, then the name in 13px capitals set wide (0.32em), the second word quieter. The mark is the letter G drawn as one path with cut corners that ends on a square node, in the bar's text colour with no tile (`Mark` in `web/src/auth/Login.tsx`, the favicon in `index.html`). "Project Model" is
 only the codebase's name (`projectmodel`, README); don't show it to users.
 
 ## The rules
@@ -34,7 +34,7 @@ only the codebase's name (`projectmodel`, README); don't show it to users.
    count pills, primary and secondary buttons, focus and the selected row. Don't add another accent colour.
 5. **Near-square corners.** Everything is 4px. Only pills (counts) and avatars are round.
 6. **No shadows.** The one exception is floating layers: popovers, the command palette and toasts. They use
-   `--shadow-lg`, as Streamlit's popover does. A card never gets a shadow, even on hover. On hover, the outline
+   `--shadow-lg`. A card never gets a shadow, even on hover. On hover, the outline
    brightens.
 7. **Roobert, regular weights.** The body is 14px/20px at 400. Headings, labels and the selected item use 500.
    Nothing is heavier than 500. A page title is 28px at 400.
@@ -94,7 +94,7 @@ Each `-soft` status colour is the same colour at 9–16%, used behind its text i
 | `--fs-md` / `--fs-lg` / `--fs-xl` / `--fs-2xl` | 16 (tabs, h3) / 20 (h2) / 24 (h1) / 28px (page title) |
 | `--w` / `--w-strong` | 400 / 500 |
 | `--track-caps` | 1.2px, for uppercase labels |
-| `--top-h` / `--menu-w-min` / `--menu-w` | 50 / 56 / 232px, the same as Streamlit's `TOP_H` and `RAIL_W` |
+| `--top-h` / `--menu-w-min` / `--menu-w` | 50 / 56 / 232px |
 
 ## Components
 
@@ -179,7 +179,7 @@ All of these are classes in `components.css`. Use them as they are, and don't re
   example.
   On a sheet, what rules read is outlined in `--good`, what the model proposed in `--violet`, what waits for a
   person in `--warn`. Each card of the side ledger fills a 2px bar while its step runs. The tour writes nothing: a
-  review answer it shows is not sent, and the one question it asks the agent leaves no conversation behind. The three veil tokens exist in React only: Streamlit has no such layer. One soft chord plays on
+  review answer it shows is not sent, and the one question it asks the agent leaves no conversation behind. One soft chord plays on
   opening (`sound.ts`, made with Web Audio, quiet, with a mute button that is remembered).
 - **Feedback mode** (`web/src/feedback/`, `.fb-*`). The one place a second colour family is used: the feedback
   greens `--fb-1`, `--fb-2`, `--fb-3` (with `--fb-soft`, `--fb-line` and `--on-fb`). They mean "what you say is

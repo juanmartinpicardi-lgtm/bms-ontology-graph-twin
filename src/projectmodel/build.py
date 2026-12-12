@@ -1,6 +1,6 @@
 """Build a project's knowledge graph: map one blind export into the database, then store its sequences' behaviour.
 
-Used by scripts/run_mapper.py and by the app on first start (a fresh checkout, e.g. on Streamlit Cloud, has no
+Used by scripts/run_mapper.py and by the app on first start (a fresh checkout has no
 database: data/*.sqlite is not in git). Rules only, no LLM: same result every time, no key needed.
 """
 

@@ -1,5 +1,5 @@
 """Projects and their knowledge graph: the list of buildings, a project's tree, its nodes and edges with provenance,
-and the 3D viewers (served as the same pages Streamlit shows, unchanged).
+and the 3D viewers (app/*.html, served with their data).
 
     GET  /api/projects                                   every building, with its numbers
     GET  /api/projects/twins                              every building's twin in a few numbers (the project cards)
@@ -349,8 +349,8 @@ def app_link(project: str, page: str, **query) -> str:
 @router.get("/{site}/{input}/views/{view}", response_class=HTMLResponse)
 def viewer(request: Request, site: str, input: str, view: str, s: Store = Depends(store), theme: str = "dark",
            equip: str | None = None, scenario: str = "normal", started: float | None = None) -> HTMLResponse:
-    """The viewer page itself, as Streamlit shows it (app/*.html, unchanged), with its data inlined. The React app
-    puts it in an iframe; selections come back over postMessage (app/bridge.py's protocol)."""
+    """The viewer page itself (app/*.html, unchanged), with its data inlined. The React app
+    puts it in an iframe; selections come back over postMessage (the page protocol in docs/viewer-commands.md)."""
     p = require_project(s, project_id(site, input))
     theme = theme if theme in ("light", "dark") else None
     if view == "twin":

@@ -1,15 +1,12 @@
-// The navigation, as in the Streamlit app (src/projectmodel/app/main.py): the menu holds only the three areas
-// (Overview, Projects, Shared knowledge); each area's pages are a row of tabs at the top of the area, and a project's
-// pages are the tabs of the project header. Pages that have not moved say so (`later`).
+// The navigation: the menu holds the areas (Overview, Projects, Shared knowledge, Documentation); each area's pages
+// are a row of tabs at the top of the area, and a project's pages are the tabs of the project header.
 import {
   Bot, BookOpen, Box, Brain, FileOutput, Building2, Factory, CheckCheck, GitCompare, Cpu, FileText, FolderOpen, Gauge, Layers, ListTree, MapPin,
   Orbit, Package, Plus, Server, Shapes, Sparkles, StickyNote, Table2, Target, Users, Workflow, type LucideIcon,
   Receipt, Route,
 } from "lucide-react";
 
-export const STREAMLIT = (import.meta.env.VITE_STREAMLIT_URL as string | undefined) ?? "https://bms-ontology-graph-twin.streamlit.app";
-
-export type Item = { key: string; title: string; icon: LucideIcon; later?: string; hint?: string; words?: string };
+export type Item = { key: string; title: string; icon: LucideIcon; hint?: string; words?: string };
 
 /** Other words people search with, verbs first (ux-review F15): ⌘K matches them as well as the page's name. */
 export const WORDS: Record<string, string> = {
@@ -93,7 +90,7 @@ export const PROJECT_GROUPS: PageGroup[] = [
 /** The group a project page belongs to. */
 export const groupOf = (page: string) => PROJECT_GROUPS.find((g) => g.pages.includes(page)) ?? PROJECT_GROUPS[0];
 
-// In the Streamlit order (knowledge model first); Memory is new here.
+// Knowledge model first; Memory last.
 export const SHARED: Item[] = [
   { key: "km", title: "Knowledge model", icon: BookOpen, hint: "The shared model, measured on a project" },
   { key: "tribal", title: "Tribal knowledge", icon: Users, hint: "Conventions proposed from review fixes, to approve or reject" },
@@ -109,7 +106,7 @@ export const DOCS: Item[] = [
 export type AreaKey = "overview" | "projects" | "shared" | "docs";
 export type Area = { key: AreaKey; title: string; sub: string; items: Item[]; home: string };
 
-// The menu's three entries; `sub` is the line beside the area's title (Streamlit's AREA_SUBTITLES).
+// The menu's entries; `sub` is the line beside the area's title.
 export const AREAS: Area[] = [
   { key: "overview", title: "Overview", home: "/flow", items: OVERVIEW,
     sub: "Why a knowledge graph of the building matters, how it is built, and what a complete one looks like." },
@@ -123,7 +120,7 @@ export const AREAS: Area[] = [
 
 /** The path of an area's page. */
 export const itemPath = (area: AreaKey, it: Item) =>
-  it.later !== undefined ? `/later/${it.key}` : area === "projects" ? (it.key === "projects" ? "/projects" : "/setup") : `/${it.key}`;
+  area === "projects" ? (it.key === "projects" ? "/projects" : "/setup") : `/${it.key}`;
 
 /** The area a path belongs to. */
 export function areaOf(pathname: string): AreaKey {
@@ -131,26 +128,20 @@ export function areaOf(pathname: string): AreaKey {
   const first = pathname.split("/")[1] ?? "";
   if (first === "docs") return "docs";
   if (first === "memory" || SHARED.some((i) => i.key === first)) return "shared";
-  if (first === "later") {
-    const k = pathname.split("/")[2];
-    if (SHARED.some((i) => i.key === k)) return "shared";
-  }
   return "overview";
 }
 
 /** Is this path one of the area's own pages? Only those are remembered as "where the person left the area": `/` and
  * unknown paths redirect, and remembering them sent the Overview link to Projects (ux-review F1). */
 export function areaOwns(area: AreaKey, pathname: string): boolean {
-  const [, first = "", second = ""] = pathname.split("/");
+  const [, first = ""] = pathname.split("/");
   if (area === "projects") return /^\/(p|projects|setup)(\/|$)/.test(pathname);
   const items = area === "overview" ? OVERVIEW : SHARED;
-  if (first === "later") return items.some((i) => i.key === second);
   if (area === "shared" && first === "memory") return true;
   return items.some((i) => i.key === first);
 }
 
 export const ALL_PAGES = [...OVERVIEW, ...PROJECTS, ...SHARED];
-export const ALL_LATER = [...OVERVIEW, ...PROJECT_PAGES, ...SHARED].filter((i) => i.later !== undefined);
 
 export const projectPath = (project: string, page = "twin") => `/p/${project}/${page}`;
 export const DOC_ICON = FileText;

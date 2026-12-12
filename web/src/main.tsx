@@ -26,7 +26,6 @@ const Review = page(() => import("./pages/project/Review"), "Review");
 const Changes = page(() => import("./pages/project/Changes"), "Changes");
 const PointSchedule = page(() => import("./pages/project/PointSchedule"), "PointSchedule");
 const DataTables = page(() => import("./pages/project/DataTables"), "DataTables");
-const Later = page(() => import("./pages/Later"), "Later");
 const Collaborate = page(() => import("./pages/Collaborate"), "Collaborate");
 const SetupHome = page(() => import("./pages/setup/SetupHome"), "SetupHome");
 const SetupBuilding = page(() => import("./pages/setup/SetupBuilding"), "SetupBuilding");
@@ -91,7 +90,6 @@ const router = createBrowserRouter([
       { path: "projects", element: <Projects /> },
       { path: "setup", element: <SetupHome /> },
       { path: "setup/:slug/:step?", element: <SetupBuilding /> },
-      { path: "later/:page", element: <Later /> },
       { path: "memory", element: <MemoryPage /> },
       { path: "memory/journal/:eid", element: <MemoryPage /> },
       // F1 part 2: the Overview pages, shared knowledge and the accuracy page (Q1)
@@ -132,7 +130,6 @@ const router = createBrowserRouter([
           { path: "changes", element: <Suspense fallback={<Loading what="Opening the changes" shape="table" />}><Changes /></Suspense> },
           { path: "memory", element: <ProjectMemory /> },
           { path: "project-tribal", element: <ProjectTribal /> },
-          { path: "later/:page", element: <Later /> },
           { path: "*", element: <NotFound /> },
         ],
       },

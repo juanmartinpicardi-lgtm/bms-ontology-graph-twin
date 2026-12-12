@@ -1,4 +1,4 @@
-"""The Overview pages in the React app (F1): the same pages as the Streamlit app, built once in projectmodel/overview/
+"""The Overview pages in the React app (F1): built once in projectmodel/overview/
 and served here as standalone documents the React page shows in a frame (like the viewers). Nothing here writes.
 
     GET  /api/overview                               the pages: key, title, kind (story, html, frame) and their sources

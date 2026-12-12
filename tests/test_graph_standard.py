@@ -4,7 +4,6 @@ Status tests run on the mapped Alpha graph in data/kg.sqlite (skipped when it ha
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from projectmodel.db.store import Store
 from projectmodel.graph_standard import PROJECT, definition, render_html, status
@@ -44,10 +43,3 @@ def test_page_is_self_contained():
              project_label="x")
     html = render_html(d, "dark")
     assert "/*__DATA__*/null" not in html and '<html lang="en" data-theme="dark">' in html
-
-
-@needs_db
-def test_runs_in_the_app():
-    # no longer in either app's menu (round 2 item 11); the page itself still runs on its own
-    at = AppTest.from_file(str(ROOT / "src/projectmodel/app/views/complete_graph.py"), default_timeout=60).run()
-    assert not at.exception

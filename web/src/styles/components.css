@@ -187,10 +187,6 @@
 .menu-item.active svg {
   color: var(--nav-fg);
 }
-.menu-item .later {
-  margin-left: auto;
-  color: var(--faint);
-}
 .menu-project {
   margin: 8px 12px 4px;
   padding: 8px 10px;
@@ -217,7 +213,6 @@
   transition: width 260ms var(--ease), box-shadow 260ms var(--ease);
 }
 .shell.menu-min .menu-group,
-.shell.menu-min .menu-item .later,
 .shell.menu-min .menu-project {
   display: none;
 }

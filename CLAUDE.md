@@ -41,7 +41,7 @@ Source adapters  →  Raw records  →  Mapper  →  Knowledge graph  →  Revie
 ## 4. Stack (prototype)
 
 - Python 3.11, SQLite, `rdflib` + `brickschema` (Haystack → Brick conversion, SHACL validation)
-- Streamlit for the review screen and tree view
+- React (`web/`) and a FastAPI API (`src/projectmodel/api/`) for every screen; the Streamlit app was removed on 12 Dec 2026
 - One LLM provider behind a small interface so it can be swapped
 - pytest for the scoring script and parsers
 
@@ -80,5 +80,5 @@ Download from project-haystack.org/example (CSV or Zinc). Store raw downloads in
 - Keep adapters thin; all intelligence lives in the mapper + knowledge model.
 - Every fact must be traceable to its source and method.
 - Prefer rules and templates over LLM calls; log every LLM call with input, output, cost, latency.
-- Every screen follows one design language, in Streamlit and in React: `docs/design-language.md`. It is dark first, with a black top bar and rail, flat outlined panels, one light-blue accent, 4px corners, no shadows and Roobert at regular weights. Use its tokens (`web/src/styles/tokens.css`, `THEME` in `src/projectmodel/app/shell.py`) and its component classes. Don't invent a new look for a page, and don't change a value on one side without changing the other.
+- Every screen follows one design language: `docs/design-language.md`. It is dark first, with a black top bar and rail, flat outlined panels, one light-blue accent, 4px corners, no shadows and Roobert at regular weights. Use its tokens (`web/src/styles/tokens.css`; the standalone pages' copy is `COLORS` in `src/projectmodel/story_html.py`) and its component classes. Don't invent a new look for a page, and don't change a token without changing its copy.
 - Auth and deployment are asked for (28 Nov 2026, `docs/plan-delivery.md` §7): Cloud Run, Cloud SQL Postgres, Cloud Storage, Identity-Aware Proxy login, region `us-central1`. Still no graph database.

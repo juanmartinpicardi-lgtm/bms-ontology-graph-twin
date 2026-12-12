@@ -99,7 +99,7 @@ export function ErrorNote({ error }: { error: unknown }) {
 }
 
 /**
- * A viewer page (app/*.html, served by the API) in an iframe, unchanged. It talks over postMessage as app/bridge.py
+ * A viewer page (app/*.html, served by the API) in an iframe, unchanged. It talks over postMessage as docs/viewer-commands.md
  * describes: the page says {pm: "ready"}, we post {pm: "data", data: msg}; it sends {pm: "event", value} back.
  * The 3D equipment page also posts {type: "open-equipment", id} when a related unit is clicked.
  */
