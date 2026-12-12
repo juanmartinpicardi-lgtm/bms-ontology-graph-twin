@@ -8,8 +8,8 @@
    graph lights the nodes it uses. The agent's box carries the AI edge.
 
 The building, documents and readings are examples; the page says so. It is one standalone document, made from the
-files in overview/flow/ (the v2 "four boxes" prototype in prototypes/overview-idea/v2/): app/views/workflow.py shows
-it in Streamlit, api/overview.py serves it to the React app. It uses the app's tokens in both themes
+files in overview/flow/ (the v2 "four boxes" prototype in prototypes/overview-idea/v2/): api/overview.py serves it to
+the React app. It uses the app's tokens in both themes
 (docs/design-language.md)."""
 
 from __future__ import annotations

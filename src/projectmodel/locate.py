@@ -2,7 +2,7 @@
 becomes candidates with a full address and coordinates; the one the person picks is stored as the site's location.
 
 Two providers behind one interface:
-  google         Google Maps Platform Geocoding API. Needs an API key (.streamlit/secrets.toml, never in git).
+  google         Google Maps Platform Geocoding API. Needs an API key (GOOGLE_MAPS_API_KEY, never in git).
   openstreetmap  Nominatim, OpenStreetMap's public geocoder. No key; at most one request per second, no bulk use.
 The typed address is sent to the chosen provider: the only place where project data leaves the app. Nothing is
 written to any source tool. The stored location records the provider, the query and who confirmed it.

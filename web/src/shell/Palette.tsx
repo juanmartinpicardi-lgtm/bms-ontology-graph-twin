@@ -34,9 +34,8 @@ export function Palette({ project }: { project: string | null }) {
           {project && (
             <Command.Group heading="This project">
               {PROJECT_PAGES.map((p) => (
-                <Command.Item key={p.key} value={`project ${p.title}`} keywords={WORDS[p.key]?.split(" ")} onSelect={() => go(`/p/${project}/${p.later !== undefined ? `later/${p.key}` : p.key}`)}>
+                <Command.Item key={p.key} value={`project ${p.title}`} keywords={WORDS[p.key]?.split(" ")} onSelect={() => go(`/p/${project}/${p.key}`)}>
                   <p.icon size={16} /> {p.title}
-                  {p.later !== undefined && <span className="hint">current app</span>}
                 </Command.Item>
               ))}
             </Command.Group>
@@ -61,8 +60,8 @@ export function Palette({ project }: { project: string | null }) {
           )}
           <Command.Group heading="Shared knowledge and overview">
             {[...SHARED, ...OVERVIEW].map((p) => (
-              <Command.Item key={p.key} value={`page ${p.title}`} keywords={WORDS[p.key]?.split(" ")} onSelect={() => go(p.later !== undefined ? `/later/${p.key}` : `/${p.key}`)}>
-                <p.icon size={16} /> {p.title} {p.later !== undefined && <span className="hint">current app</span>}
+              <Command.Item key={p.key} value={`page ${p.title}`} keywords={WORDS[p.key]?.split(" ")} onSelect={() => go(`/${p.key}`)}>
+                <p.icon size={16} /> {p.title}
               </Command.Item>
             ))}
           </Command.Group>

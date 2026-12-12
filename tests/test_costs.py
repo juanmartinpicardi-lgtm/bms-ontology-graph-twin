@@ -3,7 +3,6 @@
 import json
 
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from projectmodel import costs
 from projectmodel.ai import Router, Scripted, run_job
@@ -172,23 +171,6 @@ def test_as_dict_is_json_ready(store):
     json.dumps(d)
     assert d["building"] == TROOP and d["calls"] == 10 and d["per_1000_points"] > 0
     assert {"key", "label", "calls", "cost_usd", "seconds"} <= set(d["by_step"][0])
-
-
-def test_the_breakdown_draws_the_same_numbers(store):
-    def page(db):
-        from projectmodel.app.costs_ui import breakdown, step_line
-        from projectmodel.costs import building_cost
-        from projectmodel.db.store import Store
-        s = Store(db)
-        breakdown(building_cost(s, "troop-d-crime-lab", points=847))
-        step_line(s, "troop-d-crime-lab", "plans", 1)
-
-    at = AppTest.from_function(page, args=(store.path,), default_timeout=60)
-    at.run()
-    assert not at.exception
-    text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
-    assert "**$0.60** in 10 model calls" in text  # 0.60 = the sum in llm_calls
-    assert "2 calls, $0.21, 1 min" in text         # the plans step: 70 s of model time
 
 
 def test_the_cost_tab_lists_every_call_of_the_building(store):

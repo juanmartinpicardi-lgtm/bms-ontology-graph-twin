@@ -89,8 +89,8 @@ class CachedFiles(StaticFiles):
 
 
 def _seed(app: FastAPI) -> None:
-    """An empty database (a fresh Postgres, a fresh checkout): map the Alpha site into it, as Streamlit does on its
-    first start (build.py)."""
+    """An empty database (a fresh Postgres, a fresh checkout): map the Alpha site into it on the first start
+    (build.py)."""
     try:
         s = Store(app.state.db)
         if list_projects(s):
@@ -220,7 +220,7 @@ def create_app(db: Path | str = DB, seed: bool = True, serve_web: bool = True) -
     async def http_error(request: Request, exc: HTTPException):
         return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)
 
-    if FONTS.is_dir():  # the app's typeface, shared with the Streamlit app and the viewers
+    if FONTS.is_dir():  # the app's typeface, shared with the viewers
         app.mount("/fonts", CachedFiles(directory=FONTS, cache=FONT_CACHE), name="fonts")
     if serve_web and WEB.is_dir():
         app.mount("/assets", CachedFiles(directory=WEB / "assets", cache=IMMUTABLE), name="assets")

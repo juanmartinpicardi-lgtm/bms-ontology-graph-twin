@@ -115,6 +115,6 @@ def payload(b: dict, plans: dict[str, dict], selected: str | None, needs_you: di
 
 
 def page() -> str:
-    """The viewer page. It holds no data: the app posts the payload to it (app/bridge.py)."""
+    """The viewer page. It holds no data: the app posts the payload to it (the page protocol in docs/viewer-commands.md)."""
     controls = (TEMPLATE.parent / "viewer_controls.js").read_text()
     return with_fonts(TEMPLATE.read_text().replace("/*__CONTROLS__*/", controls))

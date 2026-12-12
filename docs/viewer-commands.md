@@ -5,6 +5,20 @@ The 3D viewers (equipment page `equipment3d.html`, plant page `plant3d.html`, an
 embeds them. Voice (D4), the agent and the React shell (F1) drive the view this way. Commands only change the view:
 camera, modes, selection and the simulated playback. They never write to the graph or to a source.
 
+## Data in, clicks out
+
+A viewer page runs in its own frame and gets its data from the page that embeds it, without reloading
+(`ViewerFrame` in `web/src/ui.tsx`):
+
+```js
+parent.postMessage({ pm: "ready" }, "*");                       // the viewer, once, when it can take data
+frame.contentWindow.postMessage({ pm: "data", data: msg }, "*"); // the app: the data, again on every change
+parent.postMessage({ pm: "event", value: { ... } }, "*");       // the viewer: a click or a selection
+```
+
+A new `msg` is posted to the page that is already there, so the viewer keeps its camera. A framed page that wants to
+leave posts `{ name: "go", to }`, and the app opens that page.
+
 ## Sending a command
 
 ```js

@@ -54,7 +54,7 @@ PRINCIPLES = [
     ("person_check", "People decide", "Low-confidence facts go to review; nothing a model says is final until a "
                                        "person or a rule confirms it."),
 ]
-STACK = ["Python 3.11", "SQLite", "rdflib + brickschema (Brick, SHACL)", "Streamlit", "three.js (3D views)",
+STACK = ["Python 3.11", "SQLite", "rdflib + brickschema (Brick, SHACL)", "FastAPI + React", "three.js (3D views)",
          "Vertex AI: Claude and Gemini", "pytest"]
 
 # (area, page, what it is for)

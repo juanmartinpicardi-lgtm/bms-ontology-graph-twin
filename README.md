@@ -17,17 +17,7 @@ knowledge). Each step has a **Use the test file** button that loads the matching
 
 Buildings, documents and reviews are kept in Cloud SQL and Cloud Storage, so a restart loses nothing.
 
-The older Streamlit version of the app is still in the code (`src/projectmodel/app/`) and runs locally (below); the
-app above is the one to use.
-
 ## Run it locally
-
-```bash
-uv sync
-.venv/bin/streamlit run src/projectmodel/app/main.py
-```
-
-### The new web app (React + API)
 
 ```bash
 docker compose up --build
@@ -40,4 +30,4 @@ Then open http://localhost:8080. See [`docs/web-app.md`](docs/web-app.md), and
 
 - [`CLAUDE.md`](CLAUDE.md): the build brief (goal, vocabulary, architecture, phase 0 tasks)
 - [`docs/`](docs/README.md): feature specs
-- [`docs/deploy_streamlit_cloud.md`](docs/deploy_streamlit_cloud.md): how the app is deployed
+- [`docs/deploy_gcp.md`](docs/deploy_gcp.md): how the app is deployed

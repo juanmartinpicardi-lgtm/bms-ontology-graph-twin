@@ -54,9 +54,7 @@ def test_opus_is_the_only_claude_model():
     used = {m for j in JOBS.values() for m in (j.default, *j.contender, *j.escalate) if m} | set(VOTE_POOL)
     assert used <= set(MODELS)
     from projectmodel.api import agent as api_agent
-    from projectmodel.app import agent_ui
-    for picks, notes in ((api_agent.PICKS, api_agent.PICK_NOTE), (agent_ui.PICKS, agent_ui.PICK_NOTE)):
-        assert set(picks) - {"auto"} <= set(MODELS) and set(notes) <= set(MODELS)  # the React app's and Streamlit's
+    assert set(api_agent.PICKS) - {"auto"} <= set(MODELS) and set(api_agent.PICK_NOTE) <= set(MODELS)
 
 
 def test_model_id_can_be_overridden(monkeypatch):
@@ -87,7 +85,7 @@ def test_project_from_environment(monkeypatch):
 
 
 def test_service_account_from_the_app_secrets(monkeypatch):
-    """Streamlit Cloud: no ADC, a key in the app's secrets gives the credentials and the project."""
+    """No ADC: a key in the local secrets file gives the credentials and the project."""
     from google.oauth2 import service_account
 
     from projectmodel.ai import config
@@ -115,21 +113,19 @@ def test_service_account_from_the_app_secrets(monkeypatch):
 
 
 def test_secrets_saved_while_running_reach_the_next_call(monkeypatch):
-    """Streamlit Cloud: secrets pasted while the server runs must not need a restart."""
+    """Secrets saved while the server runs must not need a restart."""
     from projectmodel.ai import calls, config
     for var in ("PM_AI", "PM_GCP_PROJECT", "GOOGLE_CLOUD_PROJECT"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setattr(config, "_gcloud_project", lambda: None)
     monkeypatch.setattr(config, "_adc_project", lambda: None)
-    monkeypatch.setattr(config, "_on_streamlit", lambda: True)
-    monkeypatch.setattr(config, "_secret_sections", lambda: ["google_maps_api_key"])
     secrets = {}
     monkeypatch.setattr(config, "_secrets", lambda: dict(secrets))
     load_config.cache_clear()
     calls.set_default_router(None)
     try:
         before = calls.default_router()
-        assert not before.ready and "[google_maps_api_key]" in before.why_not_ready()
+        assert not before.ready and "no GCP project" in before.why_not_ready()
         before.provider("gemini")  # a call while off creates NoModel: still not ready
         assert not before.ready
         secrets["project"] = "now-set"

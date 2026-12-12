@@ -270,14 +270,3 @@ def test_committed_reports_are_readable():
             assert scope in export_run.SCOPES.values() and rep["roundtrip"]["ok"], (name, scope)
             assert all({"label", "targets", "passed", "failed", "failing"} <= set(r) for r in rep["rules"])
             assert rep["turtle"].startswith("data/export/") and str(ROOT) not in json.dumps(rep)
-
-
-@pytest.mark.skipif(not DB.exists(), reason="run scripts/run_mapper.py first")
-def test_complete_graph_page_shows_the_shacl_report():
-    from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file(str(ROOT / "src/projectmodel/app/views/complete_graph.py"), default_timeout=120).run()
-    assert not at.exception
-    assert any("SHACL" in h.value for h in at.header)
-    assert at.dataframe and any(m.label == "Building rules passing" for m in at.metric)
-    at.selectbox(key="shacl_project").set_value("troop_d").run()
-    assert not at.exception and any(m.label == "Nodes exported" for m in at.metric)

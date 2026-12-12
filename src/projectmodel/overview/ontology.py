@@ -2,10 +2,10 @@
 each input of the app (floor plans, equipment schedules, sequences, controls submittal and riser, BMS points, tribal
 knowledge) lands in that framework. Ends with what a complete graph still needs.
 
-A scroll-synced story (app/story.py). Counts are read from the knowledge model, the tag rules
+A scroll-synced story (story_html.py). Counts are read from the knowledge model, the tag rules
 and the code's own relation lists, so the page follows the model when it changes.
 
-Built here, with no Streamlit, so both apps show the same page: app/views/ontology.py draws it in Streamlit, api/overview.py serves it to the React app."""
+api/overview.py serves it to the React app."""
 
 from __future__ import annotations
 

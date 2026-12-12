@@ -5,7 +5,6 @@ Runs on the mapped Alpha graph in data/kg.sqlite (skipped when it has not been b
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from projectmodel.agent_tour import ROLES, render_html, tour_payload
 from projectmodel.db.store import Store
@@ -49,9 +48,3 @@ def test_page_is_self_contained(payload):
     assert "/*__SIM__*/" not in html and "const Sim = " in html
     assert '<html lang="en" data-theme="dark">' in html
     assert "</script>" not in html.split("const DATA = ", 1)[1].split("\n", 1)[0]  # the inlined viewer can't close it
-
-
-def test_runs_in_the_app():
-    at = AppTest.from_file(str(ROOT / "src/projectmodel/app/main.py"), default_timeout=60)
-    at.switch_page("views/agent_tour.py").run()
-    assert not at.exception

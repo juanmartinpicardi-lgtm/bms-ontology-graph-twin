@@ -8,7 +8,7 @@ import { Suspense, lazy } from "react";
 // ⌘K search loads on first use (ux-review S3)
 const Palette = lazy(() => import("./Palette").then((m) => ({ default: m.Palette })));
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Bot, ExternalLink, Inbox, Laptop, LifeBuoy, Menu, Monitor, Moon, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
+import { BookOpen, Bot, Inbox, Laptop, LifeBuoy, Menu, Monitor, Moon, Settings as SettingsIcon, Sparkles, Sun } from "lucide-react";
 import { get } from "../api/client";
 import type { Project } from "../api/types";
 import { AREAS, areaOf, areaOwns, itemPath, type Area, type AreaKey } from "../nav";
@@ -83,7 +83,6 @@ export function AreaTabs({ area }: { area: Area }) {
       {area.items.map((it) => (
         <NavLink key={it.key} to={itemPath(area.key, it)} end={it.key === "projects"} className={({ isActive }) => `setup-step${isActive ? " on" : ""}`} title={it.hint} aria-label={it.title}>
           {it.title}
-          {it.later !== undefined && <ExternalLink size={12} className="mute" />}
         </NavLink>
       ))}
     </>

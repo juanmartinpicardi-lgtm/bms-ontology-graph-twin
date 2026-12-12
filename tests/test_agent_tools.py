@@ -215,39 +215,3 @@ def test_answer_scoring():
                         ["u:1"])
     assert s["answer"] == 1.0 and s["citation"] == 1.0 and s["precision"] == 0.5 and s["forbidden"]
     assert sa.score_answer(q, "Holds 53 °F.", [], [])["citation"] == 0.0
-
-
-def _dock_answer(root: str):
-    """An answered turn in the dock, citing a page, a sequence section, a check, a point and a made-up id."""
-    import json as _json
-    from pathlib import Path as _Path
-
-    from projectmodel.agent.documents import DocumentIndex
-    from projectmodel.agent_tools import GraphTools as _GT
-    from projectmodel.app import agent_ui
-    from projectmodel.db.store import Store as _Store
-    from projectmodel.intake.state import Intake
-    from projectmodel.knowledge_model import load_knowledge_model as _km
-
-    meta = _json.loads((_Path(root) / "build.json").read_text())
-    docs = DocumentIndex(meta["project"], Intake(meta["slug"], root=_Path(root) / "intake"))
-    tools = _GT(_Store(_Path(root) / "troop_d.sqlite"), _km(), meta["project"], docs)
-    p = "pt:TROOPD-NAE01/FC-1.AHU-1.DA-SP"
-    cited = ["src:2_equipment_schedules.pdf#p1", "seq:air-handling-unit/K", f"check:setpoint.K|{p}", p, "unit:NOPE"]
-    tools.diagnose("unit:AHU1")
-    agent_ui._show({"role": "assistant", "text": " ".join(f"Fact [[{c}]] *likely*." for c in cited), "cited": cited,
-                    "bad_cites": ["unit:NOPE"], "steps": []}, tools)
-
-
-def test_dock_shows_citations_as_pages_and_links(td, tmp_path_factory):
-    from streamlit.testing.v1 import AppTest
-    root = str(td.docs.intake.dir.parent.parent)
-    at = AppTest.from_function(_dock_answer, args=(root,), default_timeout=60).run()
-    assert not at.exception, at.exception
-    text = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
-    pages = [c for img in at.get("image") for c in img.proto.imgs and [img.proto.imgs[0].caption]]
-    assert "2_equipment_schedules.pdf · M-401 · page 1" in pages  # the schedule page, cropped around AHU01's row
-    assert any(c.startswith("3_sequences.pdf · M-304") for c in pages)  # section K, and the setpoint check's point
-    assert len(at.get("popover")) == 4  # one per cited id that a tool returned
-    assert "not from a tool" in text  # the made-up id is struck through
-    assert "agrees with the sequence" in text  # the check's own text

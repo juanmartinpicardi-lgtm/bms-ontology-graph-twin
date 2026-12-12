@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from projectmodel import progress, roadmap
+from projectmodel.story_html import ROUTES
 from projectmodel.db.store import Claim, Edge, Node, Store
 from projectmodel.graph_standard import FACTS, LAYERS, status
 from projectmodel.knowledge_model import load_knowledge_model
@@ -19,7 +20,7 @@ def test_every_fact_has_a_next_step_and_packages_exist():
     for action, page, pkg in progress.NEXT.values():
         assert action
         assert pkg is None or pkg in roadmap.BY_ID, pkg
-        assert page is None or (ROOT / "src/projectmodel/app" / page).exists(), page
+        assert page is None or page in ROUTES, page  # a page name the React app routes (story_html.route)
     assert {p["wave"] for p in roadmap.PACKAGES} <= set(roadmap.WAVES)
 
 

@@ -4,7 +4,6 @@ page runs in the app. Runs on the mapped Alpha graph in data/kg.sqlite (skipped 
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from projectmodel.db.store import SCHEMA, Edge, Node, Store
 from projectmodel.graph_standard import behaviour_facts
@@ -139,10 +138,3 @@ def test_page_is_self_contained(payload):
     html = render_html(payload, "light")
     assert "/*__DATA__*/null" not in html.split("const D = ", 1)[1][:20]
     assert '<html lang="en" data-theme="light">' in html
-
-
-@needs_db
-def test_runs_in_the_app():
-    at = AppTest.from_file(str(ROOT / "src/projectmodel/app/main.py"), default_timeout=90)
-    at.switch_page("views/sequences.py").run()
-    assert not at.exception
