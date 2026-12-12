@@ -338,6 +338,9 @@ The items are in rough order of value. None is started.
    - click and drag to move the page in the PDF window, which is not possible today.
 11. **Other building systems in the graph** (`backlog.md` item 27, captured 6 Dec, major, not specced yet). Fire and
     security first; potentially power, energy, water and others later, so the graph represents the whole building.
+12. **3D models and model imports** (`backlog.md` items 28–29, captured 11 Dec, not specced yet):
+    - GLB for the 3D graphics. Today three.js draws every unit in code and loads no model files;
+    - start a building from BIM, DWG and IFC files. Today they are refused, and IFC is only an output.
 
 ## 5. Decisions worth remembering
 
